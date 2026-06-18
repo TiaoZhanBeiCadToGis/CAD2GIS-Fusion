@@ -1,0 +1,38 @@
+# ============================================================
+# CAD2GIS —— Python 依赖清单
+# 建议使用 conda 创建虚拟环境，避免 GDAL/Shapely 编译问题
+# ============================================================
+
+# ── CAD 解析 ───────────────────────────────────────
+ezdxf>=1.3.1
+# ODA File Converter: 需单独下载安装（https://www.opendesign.com/guestfiles）
+# LibreDWG: 可选（brew install libredwg / apt-get install libredwg-utils）
+
+# ── GIS 处理 ───────────────────────────────────────
+shapely>=2.0
+geopandas>=1.0
+pyproj>=3.6
+rtree>=1.2
+
+# ── LLM 推理（语义识别核心功能）─────────────
+torch>=2.0
+transformers>=4.40
+sentence-transformers>=2.0
+# llama-cpp-python>=0.2.90  # 若使用 GGUF 本地推理
+
+# ── 数据模型与配置 ──────────────────────────────
+pydantic>=2.0
+pyyaml>=6.0
+
+# ── 服务层（可选，服务化部署）─────────────
+fastapi>=0.110
+uvicorn>=0.27
+
+# ── 代码质量与测试 ───────────────────────────
+pytest>=7.0
+ruff>=0.3
+mypy>=1.9
+
+# ── QGIS 插件运行时（QGIS 自带，开发时不需安装）───
+# PyQt5（QGIS 自带）
+# qgis.PyQt（QGIS 自带）
