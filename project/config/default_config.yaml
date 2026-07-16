@@ -1,0 +1,69 @@
+# CAD2GIS 全局配置
+# 加载优先级：本文件 → 环境变量覆盖 → 命令行参数覆盖
+
+# ── 坐标系 ──
+source_epsg: 4547          # 源坐标系（CGCS2000 3度带，中央经线114°）
+target_epsg: null           # 目标坐标系（null=不转换，4326=WGS84）
+
+# ── 预处理 ──
+merge_tolerance: 0.01       # 断线连接的端点距离阈值（图层单位）
+topology_tolerance: 0.01    # 拓扑构建的端点聚类阈值
+
+# ── 语义映射 ──
+confidence_threshold: 0.6   # 低置信度阈值，低于此值触发LLM [STD-15]
+annotation_max_distance: 5.0  # 标注空间关联的最大搜索距离（图层单位）
+
+# ── 主动学习 ──
+active_learning_batch_size: 50  # 每次展示给人工审核的样本数
+
+# ── LLM配置 ──
+# API Key等敏感信息通过环境变量读取，不在此文件中配置
+# OPENAI_API_KEY: 从 .env 文件读取
+# OPENAI_BASE_URL: 从 .env 文件读取
+# OPENAI_MODEL: 从 .env 文件读取
+llm_model: "gpt-3.5-turbo"
+llm_base_url: "https://api.openai.com/v1"
+llm_api_key: ""             # 留空则从环境变量读取
+
+# ── 输出 ──
+output_format: "geojson"    # geojson / gpkg / shapefile
+
+# ── 文字模式规则 ──
+# 这些规则在 default_rules.json 中详细定义
+# 此处仅列出分类关键词示例
+text_pattern_categories:
+  capacity: "\\d+芯"
+  feature_name: "基站|机房|光交箱|配电站|分光箱|光缆"
+  specification: "[A-Z]+-\\d+[A-Z]?\\d*"
+  id_number: "[A-Z]+[-]?\\d{3,}"
+  structure: "砖|混凝土|钢结构|木"
+  floor: "\\d+层"
+
+# ── 闭合多段线→面决策规则 [STD-07] ──
+closed_to_polygon_rules:
+  # 图层名包含以下关键词时，闭合线自动转为面
+  layer_keywords:
+    - "建筑"
+    - "机房"
+    - "用地"
+    - "房屋"
+    - "区域"
+    - "边界"
+  # 面积阈值（平方米），超过此值的闭合线自动转面
+  area_threshold: 50.0
+
+# ── 标准分类体系（示例，需根据实际编码体系补全）──
+standard_categories:
+  - code: "4101011"
+    name: "基站"
+    ext_code: 1
+    geometry: "Point"
+  - code: "4202012"
+    name: "道路"
+    ext_code: 3
+    geometry: "LineString"
+  - code: "4303013"
+    name: "机房"
+    ext_code: 7
+    geometry: "Polygon"
+  # ... 需要补全完整编码体系

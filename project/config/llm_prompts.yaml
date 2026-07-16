@@ -1,0 +1,48 @@
+# LLM提示词模板
+
+classification_prompt:
+  system: |
+    你是一个CAD图纸语义识别专家，专门识别通信工程CAD图元对应的地理要素类型。
+    你必须严格按照给定的标准分类体系输出结果，不得编造不存在的类型。
+
+  user_template: |
+    请判断以下CAD图元对应的通信设施类型：
+
+    【几何信息】：{geometry_type}，面积约{area}平方米
+    【图层名】：{layer}
+    【关联文字标注】：{text_content}
+    【扩展属性（XData）】：{xdata}
+    【图块属性】：{block_attrs}
+    【方向角】：{orientation}（如有）
+
+    【标准分类体系】：
+    {standard_schema}
+
+    【扩展码说明】：
+    1=简单点, 2=有向点, 3=简单无向线, 4=有向线, 5=复合线, 7=面, 9=注记
+
+    请从以上类型中选择，输出JSON格式：
+    {{"type": "...", "code": "...", "ext_code": 1, "confidence": 0.85, "reason": "..."}}
+
+    如果无法确定，请输出：
+    {{"type": "未知", "code": "", "ext_code": 0, "confidence": 0.1, "reason": "信息不足"}}
+
+  response_format:
+    type: "object"
+    properties:
+      type:
+        type: "string"
+        description: "标准类型名称"
+      code:
+        type: "string"
+        description: "标准编码"
+      ext_code:
+        type: "integer"
+        description: "扩展码"
+      confidence:
+        type: "number"
+        description: "LLM给出的置信度 0-1"
+      reason:
+        type: "string"
+        description: "判断理由"
+    required: ["type", "code", "ext_code", "confidence", "reason"]

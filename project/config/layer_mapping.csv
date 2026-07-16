@@ -1,0 +1,11 @@
+source_layer,geometry_type,target_code,mapping_type,priority,filter_condition,gis_layer_type,gis_field
+基站,Point,4101011,1:1,1,,PT,YSDM
+机房,Polygon,4303013,1:1,1,,PL,YSDM
+道路,LineString,4202012,1:1,1,,LN,YSDM
+Road,LineString,4202012,n:1,1,,LN,YSDM
+光缆,LineString,4203011,1:1,1,,LN,YSDM
+管孔,Point,4102011,1:1,1,,PT,YSDM
+接头盒,Point,4103011,1:1,1,,PT,YSDM
+光交箱,Point,4104011,1:1,1,,PT,YSDM
+Layer1,Polygon,4303013,1:n,2,area>50,PL,YSDM
+Layer1,Polygon,4101011,1:n,3,area<=50,PT,YSDM
