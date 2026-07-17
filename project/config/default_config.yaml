@@ -1,0 +1,20 @@
+paths:
+  profile_dir: config/profiles/ftth
+  output_dir: data/output
+crs: null
+ingest:
+  curve_flattening_distance: 0.2
+preflight:
+  duplicate_tolerance: 0.001
+  minimum_line_length: 0.01
+text_association:
+  max_distance: 8.0
+  max_texts_per_entity: 4
+topology:
+  endpoint_tolerance: 1.0
+llm:
+  enabled: false
+  base_url: null
+  model: null
+  api_key_env: CAD2GIS_LLM_API_KEY
+  timeout_seconds: 30

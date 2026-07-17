@@ -1,0 +1,29 @@
+profile: ftth_v1
+default_crs: null
+primary_output: GPKG
+layers:
+  IMB:
+    geometry: Point
+    required_fields: [CODE, REF_PLAQUE]
+  SITE:
+    geometry: Point
+    required_fields: [CODE, REF_PLAQUE, REF_NRO, TYPE]
+  BOITE:
+    geometry: Point
+    required_fields: [CODE, CODE_PTC, REF_PLAQUE, REF_PM, TYPE, CAPACITE]
+  CABLE:
+    geometry: LineString
+    required_fields: [CODE, REF_PLAQUE, REF_PM, ORIGINE, EXTREMITE, TYPE_CABLE, CAPACITE]
+  PTECH:
+    geometry: Point
+    required_fields: [CODE, REF_PLAQUE, TYPE, NATURE]
+  INFRASTRUCTURE:
+    geometry: LineString
+    required_fields: [CODE, REF_PLAQUE, ORIGINE, EXTREMITE, TYPE]
+  ZNRO:
+    geometry: Polygon
+    required_fields: [CODE, REF_PLAQUE, REF_NRO]
+  ZPM:
+    geometry: Polygon
+    required_fields: [CODE, REF_PLAQUE, REF_NRO, REF_SRO]
+

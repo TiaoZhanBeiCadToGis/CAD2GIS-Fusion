@@ -1,0 +1,3 @@
+unknown_signature_resolution: |
+  将同一 CAD 签名映射为 FTTH 八图层之一。仅依据提供的图层、图块、文字和几何信息；
+  不得编造坐标、业务编号或拓扑。无法判断时返回 UNRESOLVED 且 review_required=true。
