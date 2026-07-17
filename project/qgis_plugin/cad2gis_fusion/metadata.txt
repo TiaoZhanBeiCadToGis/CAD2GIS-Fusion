@@ -1,0 +1,11 @@
+[general]
+name=CAD2GIS Fusion FTTH
+qgisMinimumVersion=3.22
+version=0.1.0
+author=CAD2GIS-Fusion Team
+description=Rule-first FTTH CAD to GeoPackage conversion and validation.
+about=QGIS shell for the standalone CAD2GIS-Fusion pipeline. Requires project/src to be installed or on PYTHONPATH.
+category=Vector
+hasProcessingProvider=no
+experimental=True
+deprecated=False
