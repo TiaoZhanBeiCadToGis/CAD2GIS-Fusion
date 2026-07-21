@@ -52,18 +52,85 @@ closed_to_polygon_rules:
   # 面积阈值（平方米），超过此值的闭合线自动转面
   area_threshold: 50.0
 
-# ── 标准分类体系（示例，需根据实际编码体系补全）──
+# ── 标准分类体系（YSDM 要素代码）──
+# 完整覆盖 layer_mapping.csv / encoding_mapping.csv / default_rules.json 出现的全部 target_code。
+# 供 semantic_mapper._resolve_feature_name(code→name) 与 llm_engine 标准体系prompt使用。
+#
+# ★ 编码结构说明（[STD-02] 复核结论 2026-07-20）：
+#   - target_code 为 7 位要素代码，前缀 41/42/43 约定 Point/Line/Polygon；
+#   - **几何类型以 ext_code 独立字段为权威来源**，不依赖编码末位；
+#   - 编码末位为历史子类标识，与 ext_code 不严格对齐（如线码 4203011 末位1、
+#     面码 4303013 末位3，均不等于其 ext_code）。development-standards.md STD-02
+#     已据此修正措辞。
+#   两套编码体系并存：
+#   (A) YSDM 通信要素代码（本项目主体系）：41/42/43 前缀，ext_code 见下。
+#   (B) GB/T 基础地理信息代码（encoding_mapping 的非通信要素）：ext_code=编码末位，
+#       如 3101013 末位3、1101021 末位1。geometry 按地物语义判定（房屋=面、三角点=点）。
 standard_categories:
+  # ── 点状要素 (Point) ──
+  - code: "4101000"
+    name: "未分类点"
+    ext_code: 0
+    geometry: "Point"            # geometry_pattern Point 回退专用 [STD-02 ext=0 NO_DETAIL]
   - code: "4101011"
-    name: "基站"
+    name: "楼宇"
     ext_code: 1
-    geometry: "Point"
+    geometry: "Point"            # IMB=IMMEUBLE 楼宇/建筑（基站归 SITE 4102011）
+  - code: "4102011"
+    name: "站点"
+    ext_code: 1
+    geometry: "Point"            # SITE 局站（基站为 SITE 子类）
+  - code: "4103011"
+    name: "箱体"
+    ext_code: 1
+    geometry: "Point"            # BOITE=BOITIER 通用箱体（PM/PBO/BPE 子类由 TYPE 字段区分）
+  - code: "4104011"
+    name: "技术点"
+    ext_code: 1
+    geometry: "Point"            # PTECH 人井/电杆/管孔
+  - code: "4105011"
+    name: "分光箱"
+    ext_code: 1
+    geometry: "Point"            # 分光器/分光箱(PBO)
+  - code: "1101021"
+    name: "三角点"
+    ext_code: 1
+    geometry: "Point"            # GB/T 测量控制点
+  - code: "2020011"
+    name: "高程点"
+    ext_code: 1
+    geometry: "Point"            # GB/T 地貌高程点
+  - code: "3805011"
+    name: "路灯"
+    ext_code: 1
+    geometry: "Point"            # GB/T 市政设施
+  # ── 线状要素 (LineString) ──
   - code: "4202012"
-    name: "道路"
+    name: "未分类线"
     ext_code: 3
-    geometry: "LineString"
+    geometry: "LineString"       # geometry_pattern 兜底
+  - code: "4203011"
+    name: "光缆"
+    ext_code: 3
+    geometry: "LineString"       # CABLE 光缆段
+  - code: "4204011"
+    name: "管道"
+    ext_code: 3
+    geometry: "LineString"       # INFRASTRUCTURE 管道
+  # ── 面状要素 (Polygon) ──
   - code: "4303013"
     name: "机房"
     ext_code: 7
-    geometry: "Polygon"
-  # ... 需要补全完整编码体系
+    geometry: "Polygon"          # 闭合建筑轮廓/机房（建筑物 geometry 回退亦归此）
+  - code: "4304011"
+    name: "SRO片区"
+    ext_code: 7
+    geometry: "Polygon"          # ZPM=ZONE SRO（字段 REF_SRO；PM范围图层亦归此）
+  - code: "4305011"
+    name: "NRO片区"
+    ext_code: 7
+    geometry: "Polygon"          # ZNRO=ZONE NRO（OLT范围图层亦归此）
+  - code: "3101013"
+    name: "一般房屋"
+    ext_code: 3
+    geometry: "Polygon"          # GB/T 居民地房屋（ext=末位3，GB/T 体系例外）

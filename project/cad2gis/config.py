@@ -68,7 +68,7 @@ def load_layer_mapping(filename: str = "layer_mapping.csv",
     """
     加载表1：要素重分类分层对照表 [STD-12]
 
-    CSV格式：source_layer,geometry_type,target_code,mapping_type,priority,filter_condition,gis_layer_type,gis_field
+    CSV格式：source_layer,geometry_type,target_code,mapping_type,priority,filter_condition,gis_layer_type,gis_field,category_type
     """
     path = _find_config(filename, config_dir)
     rows: List[LayerMappingRow] = []
@@ -85,6 +85,7 @@ def load_layer_mapping(filename: str = "layer_mapping.csv",
                     filter_condition=row.get("filter_condition", "").strip(),
                     gis_layer_type=row.get("gis_layer_type", "").strip(),
                     gis_field=row.get("gis_field", "").strip(),
+                    category_type=row.get("category_type", "stuff").strip(),
                 ))
     except Exception as ex:
         raise ConfigError(f"layer_mapping.csv加载失败: {path} → {ex}", source_file=str(path))

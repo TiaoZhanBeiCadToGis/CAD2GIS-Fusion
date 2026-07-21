@@ -1,0 +1,359 @@
+# -*- coding: utf-8 -*-
+"""
+pipeline.py — CAD2GIS 总调度器（Pipeline Orchestrator）
+
+串联六层流水线：
+  层1 input_parser.parse_cad      → CADPrimitive + annotations
+  层2 preprocessor.preprocess      → 清洗后图元 + 预检报告（保留源投影坐标系，do_reproject=False）
+  层3 semantic_mapper.map_all      → SemanticResult（双引擎融合 + 置信度，面积阈值按米²比较）
+  层5a build_gis_feature           → GISFeature（几何+语义配对）
+  层3b annotation_processor         → 标注空间关联（写 fixed_props + TEXT_LABELS，reproject 前按米）
+  层4 preprocessor.reproject       → 坐标转换至目标EPSG（语义映射+标注之后）
+  层5b output_writer.write_output  → GIS 文件
+  层6 design_checker.check_all     → 设计合理性检查报告
+
+参照标准：
+  [STD-04] SOURCE_FILE 全链路溯源
+  [STD-25] 进度上报
+  [STD-24] 错误处理（自定义异常）
+
+命令行：python -m cad2gis.pipeline --input xx.dxf --output xx.geojson
+"""
+
+from __future__ import annotations
+
+import logging
+import os
+from typing import Dict, List, Optional, Tuple
+
+from .config import AppConfig
+from .context import PipelineContext
+from .exceptions import CAD2GISError
+from .input_parser import parse_cad
+from .preprocessor import preprocess, reproject, reproject_geometries
+from .semantic_mapper import SemanticMapper
+from .annotation_processor import AnnotationProcessor
+from .topology_builder import TopologyBuilder
+from .output_writer import build_gis_feature, write_output
+from .design_checker import DesignChecker
+from .models import CADPrimitive, GISFeature, SemanticResult
+
+logger = logging.getLogger(__name__)
+
+
+class Pipeline:
+    """六层流水线调度器"""
+
+    def __init__(self, config: Optional[AppConfig] = None,
+                 enable_llm: bool = False):
+        self.config = config or AppConfig().load()
+        self.enable_llm = enable_llm
+        # 原始图层名 → 标准GIS图层名（供 design_checker 按8层分组）
+        self._layer_to_gis: Dict[str, str] = {}
+        for row in (self.config.layer_mappings or []):
+            if row.source_layer and row.gis_layer_type:
+                # 首次出现的映射优先（priority 高的在前）
+                self._layer_to_gis.setdefault(row.source_layer, row.gis_layer_type)
+
+    def run(
+        self,
+        input_path: str,
+        output_path: Optional[str] = None,
+        output_format: Optional[str] = None,
+        on_progress=None,
+    ) -> PipelineContext:
+        """
+        串联六层流水线 [STD-04][STD-25]
+
+        Args:
+            input_path: 输入 DXF/DWG 路径
+            output_path: 输出路径（None 则用 data/output/）
+            output_format: geojson/gpkg/shapefile（None 用配置默认）
+            on_progress: 进度回调 Callable[[str], None]
+
+        Returns:
+            PipelineContext（含各层输出 + 摘要）
+        """
+        ctx = PipelineContext(
+            input_path=os.path.abspath(input_path),
+            source_epsg=self.config.source_epsg,
+            target_epsg=self.config.target_epsg,
+            output_format=(output_format or self.config.output_format or "geojson"),
+            on_progress=on_progress,
+        )
+
+        try:
+            self._stage1_parse(ctx)
+            self._stage2_preprocess(ctx)
+            self._stage3_semantic_map(ctx)
+            self._stage5_build_features(ctx)
+            self._stage3b_annotation(ctx)
+            self._stage5c_topology(ctx)
+            self._stage4_reproject(ctx)
+            self._stage5b_write(ctx, output_path)
+            self._stage6_design_check(ctx)
+        except CAD2GISError as ex:
+            logger.error("流水线失败: %s (handle=%s, file=%s)",
+                         ex, ex.handle, ex.source_file)
+            raise
+        except Exception as ex:
+            logger.exception("流水线未预期错误: %s", ex)
+            raise
+
+        # 轻量完成消息（完整摘要由调用方/CLI 打印，避免进度回调刷屏）
+        msg = (f"[pipeline] 完成: {len(ctx.gis_features)} 要素 → {ctx.output_path}"
+               f", 预检 {ctx.precheck_report.issue_count if ctx.precheck_report else 0} 问题")
+        if ctx.health_report:
+            msg += f", 映射率 {ctx.health_report.mapping_rate:.1%}, 评分 {ctx.health_report.score:.3f}"
+        ctx.report_progress(msg)
+        return ctx
+
+    # ── 层1：输入解析 ──
+
+    def _stage1_parse(self, ctx: PipelineContext) -> None:
+        ctx.report_progress(f"[层1] 解析 CAD: {ctx.input_path}")
+        primitives, annotations = parse_cad(
+            ctx.input_path,
+            source_epsg=ctx.source_epsg,
+            on_progress=ctx.on_progress,
+        )
+        ctx.primitives = primitives
+        ctx.annotations = annotations
+        ctx.report_progress(
+            f"[层1] 解析完成: {len(primitives)} 图元, {len(annotations)} 标注"
+        )
+
+    # ── 层2：预处理 ──
+
+    def _stage2_preprocess(self, ctx: PipelineContext) -> None:
+        ctx.report_progress("[层2] 预处理")
+        cfg = self.config
+        # 闭合线→面 规则
+        closed_rules = cfg.get("closed_to_polygon_rules") or {}
+        # do_reproject=False：坐标转换推迟到层4（semantic_map 之后），
+        # 保证层2 闭合线→面阈值与层3 rule_engine 的 area_min/area>50 按源投影坐标系米²比较 [STD-16]
+        cleaned, precheck = preprocess(
+            ctx.primitives,
+            source_file=ctx.input_path,
+            source_epsg=ctx.source_epsg,
+            target_epsg=ctx.target_epsg,
+            merge_tolerance=cfg.merge_tolerance,
+            closed_to_polygon_layer_keywords=closed_rules.get("layer_keywords"),
+            closed_to_polygon_area_threshold=closed_rules.get("area_threshold", 50.0),
+            do_reproject=False,
+            on_progress=ctx.on_progress,
+        )
+        ctx.cleaned_primitives = cleaned
+        ctx.precheck_report = precheck
+        ctx.report_progress(
+            f"[层2] 预处理完成: {len(cleaned)} 图元, 预检 {precheck.issue_count} 问题"
+        )
+
+    # ── 层3：语义映射 ──
+
+    def _stage3_semantic_map(self, ctx: PipelineContext) -> None:
+        ctx.report_progress("[层3] 语义映射")
+        mapper = SemanticMapper(self.config, enable_llm=self.enable_llm)
+        results = mapper.map_all(
+            ctx.cleaned_primitives,
+            annotations=ctx.annotations,
+            on_progress=ctx.on_progress,
+        )
+        ctx.semantic_results = results
+        n_review = sum(1 for r in results if r.review_required)
+        ctx.report_progress(
+            f"[层3] 语义映射完成: {len(results)} 结果, {n_review} 待复核"
+        )
+
+    # ── 层4：坐标转换 ──
+
+    def _stage4_reproject(self, ctx: PipelineContext) -> None:
+        """语义映射+拓扑后将几何转换至目标EPSG [STD-16]
+
+        推迟到 semantic_map / annotation / topology 之后：面积阈值、标注距离、
+        拓扑聚类均按源投影坐标系米设计（决策#11/#14/#15），只在源坐标系下成立。
+        此处转换 gis_features（写出用）+ network_nodes/edges（拓扑产物）。
+        cleaned_primitives 下游无人使用，不再转换。
+
+        修复：原实现仅转 cleaned_primitives，而 gis_features.geometry 在 stage5a
+        引用了源坐标的不可变几何对象、未跟随转换，导致输出声明 WGS84 实为源坐标。
+        """
+        if ctx.target_epsg is None or ctx.target_epsg == ctx.source_epsg:
+            return
+        ctx.report_progress(
+            f"[层4] 坐标转换 EPSG:{ctx.source_epsg}→{ctx.target_epsg}"
+        )
+        reproject_geometries(ctx.gis_features, ctx.source_epsg, ctx.target_epsg)
+        if ctx.network_nodes:
+            reproject_geometries(ctx.network_nodes, ctx.source_epsg, ctx.target_epsg)
+        if ctx.network_edges:
+            reproject_geometries(ctx.network_edges, ctx.source_epsg, ctx.target_epsg)
+        ctx.report_progress("[层4] 坐标转换完成")
+
+    # ── 层5a：构建 GIS 要素 ──
+
+    def _stage5_build_features(self, ctx: PipelineContext) -> None:
+        """几何(清洗后图元) + 语义(SemanticResult) → GISFeature，按 Handle 配对"""
+        ctx.report_progress("[层5a] 构建 GIS 要素")
+        # handle → SemanticResult 索引（配对）
+        sem_by_handle: Dict[str, SemanticResult] = {
+            r.handle: r for r in ctx.semantic_results
+        }
+        # handle → prim 索引（清洗后）
+        prim_by_handle: Dict[str, CADPrimitive] = {
+            p.handle: p for p in ctx.cleaned_primitives
+        }
+
+        gis_features: List[GISFeature] = []
+        for sem in ctx.semantic_results:
+            prim = prim_by_handle.get(sem.handle)
+            if prim is None:
+                # 构造的 n:m 结果无对应 prim，跳过
+                continue
+            gis_features.append(build_gis_feature(prim, sem))
+        ctx.gis_features = gis_features
+        ctx.report_progress(f"[层5a] 构建完成: {len(gis_features)} 要素")
+
+    # ── 层3b：标注空间关联 ──
+
+    def _stage3b_annotation(self, ctx: PipelineContext) -> None:
+        """标注 → 最近 GIS 要素关联，写 fixed_props + TEXT_LABELS
+
+        在 reproject 前执行：annotation_max_distance 按源投影坐标系米（与面积阈值同理）。
+        关联对象为已构建的 GISFeature，结构化值写入且不覆盖语义映射已有值。
+        """
+        if not ctx.gis_features or not ctx.annotations:
+            return
+        ctx.report_progress("[层3b] 标注空间关联")
+        proc = AnnotationProcessor(self.config)
+        anno_map = proc.process(ctx.annotations, ctx.gis_features,
+                                on_progress=ctx.on_progress)
+        n_linked = sum(len(v) for v in anno_map.values())
+        ctx.report_progress(f"[层3b] 标注关联: {n_linked} 个 → {len(anno_map)} 要素")
+
+    # ── 层5c：网络拓扑构建 ──
+
+    def _stage5c_topology(self, ctx: PipelineContext) -> None:
+        """从线要素构建网络拓扑（节点+边）
+
+        在 reproject 前执行：topology_tolerance 按源投影坐标系米（与面积/标注
+        阈值同理，决策#15）。产物存 ctx.network_nodes/edges，几何随后由 stage4
+        转至目标坐标系。
+        """
+        if not ctx.gis_features:
+            return
+        ctx.report_progress("[层5c] 网络拓扑构建")
+        builder = TopologyBuilder(self.config)
+        nodes, edges = builder.build(ctx.gis_features, on_progress=ctx.on_progress)
+        ctx.network_nodes = nodes
+        ctx.network_edges = edges
+        ctx.report_progress(
+            f"[层5c] 拓扑完成: {len(nodes)} 节点, {len(edges)} 边"
+        )
+
+    # ── 层5b：写 GIS 文件 ──
+
+    def _stage5b_write(self, ctx: PipelineContext, output_path: Optional[str]) -> None:
+        ctx.report_progress("[层5b] 输出 GIS 文件")
+
+        # 输出路径
+        if output_path is None:
+            ext = {"geojson": "geojson", "gpkg": "gpkg",
+                   "shapefile": "shp", "shp": "shp"}.get(ctx.output_format, "geojson")
+            base = os.path.splitext(os.path.basename(ctx.input_path))[0]
+            output_path = os.path.join("data", "output", f"{base}_out.{ext}")
+        os.makedirs(os.path.dirname(os.path.abspath(output_path)) or ".",
+                    exist_ok=True)
+
+        written = write_output(
+            ctx.gis_features, output_path, ctx.output_format,
+            source_crs=ctx.target_epsg or ctx.source_epsg,
+            layer_name=os.path.splitext(os.path.basename(ctx.input_path))[0],
+        )
+        ctx.output_path = written
+        ctx.report_progress(
+            f"[层5b] 输出完成: {len(ctx.gis_features)} 要素 → {written}"
+        )
+
+    # ── 层6：设计合理性检查 ──
+
+    def _stage6_design_check(self, ctx: PipelineContext) -> None:
+        ctx.report_progress("[层6] 设计合理性检查")
+        # 按标准GIS图层分组（原始 layer → 标准 layer）
+        features_by_layer: Dict[str, List[GISFeature]] = {}
+        for feat in ctx.gis_features:
+            gis_layer = self._layer_to_gis.get(feat.layer, feat.layer)
+            features_by_layer.setdefault(gis_layer, []).append(feat)
+
+        checker = DesignChecker()
+        report, items = checker.check_all(
+            features_by_layer,
+            source_epsg=ctx.source_epsg,
+            expected_epsg=ctx.target_epsg,
+        )
+        ctx.health_report = report
+        ctx.stats["validation_items"] = [
+            {"rule_id": it.rule_id, "category": it.category,
+             "layer": it.layer, "severity": it.severity,
+             "message": it.message, "handle": it.handle}
+            for it in items
+        ]
+        n_err = sum(1 for it in items if it.severity == "ERROR")
+        ctx.report_progress(
+            f"[层6] 设计检查完成: {n_err} 错误, 健康评分 {report.score:.3f}"
+        )
+
+
+# ──────────────────────────────────────────────────────────────
+# 便捷函数
+# ──────────────────────────────────────────────────────────────
+
+def run(
+    input_path: str,
+    output_path: Optional[str] = None,
+    config: Optional[AppConfig] = None,
+    output_format: Optional[str] = None,
+    enable_llm: bool = False,
+    on_progress=None,
+) -> PipelineContext:
+    """单文件转换便捷入口"""
+    pipe = Pipeline(config or AppConfig().load(), enable_llm=enable_llm)
+    return pipe.run(input_path, output_path, output_format, on_progress)
+
+
+def run_batch(
+    input_paths: List[str],
+    output_dir: str,
+    config: Optional[AppConfig] = None,
+    output_format: Optional[str] = None,
+    enable_llm: bool = False,
+    on_progress=None,
+) -> List[PipelineContext]:
+    """批量转换：每个输入文件 → 一个输出文件"""
+    pipe = Pipeline(config or AppConfig().load(), enable_llm=enable_llm)
+    os.makedirs(output_dir, exist_ok=True)
+    results: List[PipelineContext] = []
+    for i, ip in enumerate(input_paths):
+        base = os.path.splitext(os.path.basename(ip))[0]
+        ext = (output_format or pipe.config.output_format or "geojson")
+        out_ext = {"geojson": "geojson", "gpkg": "gpkg",
+                   "shapefile": "shp", "shp": "shp"}.get(ext, "geojson")
+        out_path = os.path.join(output_dir, f"{base}_out.{out_ext}")
+        ctx = pipe.run(ip, out_path, output_format, on_progress)
+        results.append(ctx)
+        if on_progress:
+            try:
+                on_progress(f"[batch] {i + 1}/{len(input_paths)} 完成: {ip}")
+            except Exception:
+                pass
+    return results
+
+
+# ──────────────────────────────────────────────────────────────
+# 命令行入口：python -m cad2gis.pipeline --input xx.dxf --output xx.geojson
+# ──────────────────────────────────────────────────────────────
+
+if __name__ == "__main__":
+    import sys
+    from cad2gis.__main__ import main
+    sys.exit(main())

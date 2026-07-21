@@ -1,16 +1,15 @@
 {
   "text_patterns": [
-    {"pattern": "基站|基站设备", "target_code": "4101011", "target_name": "基站", "ext_code": 1},
+    {"pattern": "基站|基站设备", "target_code": "4102011", "target_name": "基站", "ext_code": 1},
     {"pattern": "机房|通信机房|设备间", "target_code": "4303013", "target_name": "机房", "ext_code": 7},
     {"pattern": "光缆|光缆段|光缆线路", "target_code": "4203011", "target_name": "光缆", "ext_code": 3},
-    {"pattern": "管孔|管道孔", "target_code": "4102011", "target_name": "管孔", "ext_code": 1},
+    {"pattern": "管孔|管道孔", "target_code": "4104011", "target_name": "管孔", "ext_code": 1},
     {"pattern": "接头盒|光缆接头", "target_code": "4103011", "target_name": "接头盒", "ext_code": 1},
-    {"pattern": "光交箱|光缆交接箱", "target_code": "4104011", "target_name": "光交箱", "ext_code": 1},
-    {"pattern": "配电站|配电房", "target_code": "4303013", "target_name": "配电站", "ext_code": 7},
+    {"pattern": "光交箱|光缆交接箱", "target_code": "4103011", "target_name": "光交箱", "ext_code": 1},
     {"pattern": "分光箱|分光器", "target_code": "4105011", "target_name": "分光箱", "ext_code": 1}
   ],
   "geometry_patterns": [
-    {"geometry_type": "Point", "area_max": 0, "target_code": "4101011", "target_name": "未分类点", "ext_code": 1},
+    {"geometry_type": "Point", "area_max": 0, "target_code": "4101000", "target_name": "未分类点", "ext_code": 0},
     {"geometry_type": "LineString", "is_closed": false, "target_code": "4202012", "target_name": "未分类线", "ext_code": 3},
     {"geometry_type": "Polygon", "area_min": 50, "target_code": "4303013", "target_name": "建筑物", "ext_code": 7}
   ]

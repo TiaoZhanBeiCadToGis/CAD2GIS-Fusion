@@ -65,6 +65,17 @@ class MappingType(str):
 
 
 # ──────────────────────────────────────────────────────────────
+# category_type 枚举 [STD-27]
+# 来源：FloorPlanCAD thing/stuff 双层分类
+# ──────────────────────────────────────────────────────────────
+
+class CategoryType:
+    """要素分类：thing（可数实例）/ stuff（不可数语义）[STD-27]"""
+    THING = "thing"   # 可数实例（基站、机房、光交箱）→ 需分配INSTANCE_ID
+    STUFF = "stuff"   # 不可数语义（光缆段、管道）→ 仅语义标签
+
+
+# ──────────────────────────────────────────────────────────────
 # 层1 输出：原始CAD图元 [STD-01][STD-03][STD-04]
 # ──────────────────────────────────────────────────────────────
 
@@ -86,6 +97,11 @@ class CADPrimitive:
     color: Optional[int] = None             # CAD颜色索引
     linetype: Optional[str] = None          # CAD线型名
     attributes: Dict[str, Any] = field(default_factory=dict)   # 其他原始属性
+    # ★ 方向角连续化表示（GAT-CADNet cos2α+sin2α思想）[STD-28]
+    orientation_cos2: Optional[float] = None  # cos(2 * orientation_rad)
+    orientation_sin2: Optional[float] = None  # sin(2 * orientation_rad)
+    # ★ 8维摘要向量（SymPoint一图元一点思想）[STD-29]
+    summary_vector: Optional[List[float]] = None  # [cx, cy, angle, length, type_onehot_4]
 
     @property
     def geometry_type_name(self) -> str:
@@ -150,6 +166,7 @@ class LayerMappingRow:
     filter_condition: str = ""  # 如 "area>50"
     gis_layer_type: str = ""    # PT / LN / PL / AN
     gis_field: str = ""
+    category_type: str = "stuff"  # thing / stuff [STD-27]
 
 
 @dataclass
@@ -196,6 +213,38 @@ class SemanticResult:
     ext_code: int = 0                       # [STD-02]
     review_required: bool = False           # 置信度<0.6时为True
     llm_hint: Optional[str] = None          # LLM的解释性说明
+    category_type: str = "stuff"            # thing / stuff [STD-27]
+    conflict_hint: Optional[str] = None     # BFR冲突消解记录 [STD-30]
+
+
+# ──────────────────────────────────────────────────────────────
+# ★ 层3c 输出：最终语义结果（含冲突标记）[STD-30]
+# 来源：VecFormer BFR分支融合思想
+# ──────────────────────────────────────────────────────────────
+
+@dataclass
+class FinalSemanticResult(SemanticResult):
+    """三引擎融合后的最终语义结果，含BFR冲突消解标记 [STD-30]"""
+
+    @classmethod
+    def from_semantic(cls, result: SemanticResult) -> "FinalSemanticResult":
+        """从 SemanticResult 构建 FinalSemanticResult"""
+        return cls(
+            handle=result.handle,
+            feature_type=result.feature_type,
+            standard_code=result.standard_code,
+            confidence_geo=result.confidence_geo,
+            confidence_sem=result.confidence_sem,
+            confidence=result.confidence,
+            attributes=result.attributes,
+            source=result.source,
+            mapping_type=result.mapping_type,
+            ext_code=result.ext_code,
+            review_required=result.review_required,
+            llm_hint=result.llm_hint,
+            category_type=result.category_type,
+            conflict_hint=result.conflict_hint,
+        )
 
 
 # ──────────────────────────────────────────────────────────────
@@ -214,6 +263,8 @@ class GISFeature:
     source_file: str = ""                   # ★ [STD-04]
     confidence: float = 0.0
     orientation: Optional[float] = None     # ★ [STD-08]
+    category_type: str = "stuff"            # thing / stuff [STD-27]
+    instance_id: Optional[str] = None       # thing类要素的唯一实例ID [STD-27]
 
     # 固定字段
     fixed_props: Dict[str, Any] = field(default_factory=dict)
@@ -234,6 +285,8 @@ class GISFeature:
             "SOURCE_FILE": self.source_file,
             "CONFIDENCE": round(self.confidence, 4),
             "ORIENTATION": self.orientation,
+            "CATEGORY_TYPE": self.category_type,
+            "INSTANCE_ID": self.instance_id,
         }
         props.update(self.fixed_props)
         props["CAD_XDATA"] = self.cad_xdata_json
@@ -297,6 +350,7 @@ class DesignHealthReport:
     hole_polygons_handled: int = 0
     precheck_comparison: Dict[str, Any] = field(default_factory=dict)
     error_analysis: ErrorAnalysis = field(default_factory=ErrorAnalysis)
+    geometry_relation_issues: List[Dict[str, Any]] = field(default_factory=list)  # 平行/正交/共端点异常 [STD-31]
     score: float = 0.0
     warnings: List[str] = field(default_factory=list)
     suggestions: List[str] = field(default_factory=list)

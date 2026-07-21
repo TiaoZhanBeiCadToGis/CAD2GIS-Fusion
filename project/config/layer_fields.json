@@ -1,0 +1,1262 @@
+{
+  "_meta": {
+    "description": "8个GIS图层的完整字段定义，源自 data/layer_statistics/图层表字段说明和数据校验规则.xlsx",
+    "coordinate_system": "WGS84",
+    "version": "2026-07-19",
+    "source_field_convention": {
+      "xlsx_direct": "xlsx原表明确写出了该字段的类型/长度/必填等定义",
+      "xlsx_inferred": "xlsx原表留白或整行残缺，本文件按业务语义和同层字段推断补全；design_checker对此类字段只做软告警(WARNING)，不做P0硬阻塞"
+    },
+    "required_vs_rule_required": {
+      "required": "取自xlsx字段表 Obligatoire 列(O/C/N)，反映字段定义层面的必填性",
+      "rule_required": "取自xlsx校验规则sheet 4.x的“必填非空字段清单”，口径更宽(含部分required=C/N的字段)。design_checker规则4的非空校验应以rule_required为准",
+      "default": "未标rule_required的字段，规则4不强制非空(如COMMENT/NOM等可选辅助字段)"
+    },
+    "type_mapping_fr_to_en": {
+      "Texte": "Text",
+      "Entier": "Integer",
+      "Double": "Double",
+      "Réel": "Double"
+    }
+  },
+  "IMB": {
+    "name_cn": "建筑/地址",
+    "name_fr": "IMMEUBLE",
+    "geometry_type": "Point",
+    "fields": [
+      {
+        "name": "CODE",
+        "desc": "地址唯一编码",
+        "type": "Text",
+        "length": 30,
+        "required": "O",
+        "format": "TrigrammeVillePlaque-TrigrammeQuartierPM-BAT-000000001",
+        "rule_required": "O"
+      },
+      {
+        "name": "REF_PLAQUE",
+        "desc": "归属面板编码",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "format": "<TrigrammeVillePlaque>-<NomQuartierNumPM>",
+        "rule_required": "O"
+      },
+      {
+        "name": "REGION",
+        "desc": "大区名称",
+        "type": "Text",
+        "length": 100,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "PROVINCE",
+        "desc": "省份名称",
+        "type": "Text",
+        "length": 100,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "VILLE",
+        "desc": "城市名称",
+        "type": "Text",
+        "length": 100,
+        "required": "C",
+        "condition": "Si la commune est dans une Ville",
+        "rule_required": "O"
+      },
+      {
+        "name": "COMMUNE",
+        "desc": "市镇名称",
+        "type": "Text",
+        "length": 100,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "QUARTIER",
+        "desc": "街区名称",
+        "type": "Text",
+        "length": 100,
+        "required": "O"
+      },
+      {
+        "name": "CODE_POSTAL",
+        "desc": "邮政编码",
+        "type": "Integer",
+        "length": 5,
+        "required": "C",
+        "condition": "Si existant",
+        "rule_required": "O"
+      },
+      {
+        "name": "NUMERO_VOIE",
+        "desc": "门牌号",
+        "type": "Integer",
+        "length": 10,
+        "required": "O",
+        "note": "0 si non renseigné",
+        "rule_required": "O"
+      },
+      {
+        "name": "COMPLEMENT_NUM",
+        "desc": "地址重复标识(bis等)",
+        "type": "Text",
+        "length": 10,
+        "required": "C",
+        "condition": "Si existant"
+      },
+      {
+        "name": "TYPE_VOIE",
+        "desc": "道路类型",
+        "type": "Text",
+        "length": 10,
+        "required": "O",
+        "value_list": "l_imb_type_voie",
+        "rule_required": "O"
+      },
+      {
+        "name": "NOM_VOIE",
+        "desc": "道路名称",
+        "type": "Text",
+        "length": 100,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "COMPLEMENT_VOIE",
+        "desc": "地址补充信息(小区等)",
+        "type": "Text",
+        "length": 100,
+        "required": "N"
+      },
+      {
+        "name": "NOM_BATIMENT",
+        "desc": "建筑物名称",
+        "type": "Text",
+        "length": 100,
+        "required": "O"
+      },
+      {
+        "name": "TYPE_BATIMENT",
+        "desc": "建筑物类型",
+        "type": "Text",
+        "length": 50,
+        "required": "N",
+        "value_list": "l_imb_bat",
+        "rule_required": "O"
+      },
+      {
+        "name": "TYPE_CLIENT",
+        "desc": "客户类型",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "value_list": "l_imb_client",
+        "rule_required": "O"
+      },
+      {
+        "name": "NB_LOC_RES",
+        "desc": "住宅端口数量",
+        "type": "Integer",
+        "length": 10,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "NB_LOC_PRO",
+        "desc": "商用端口数量",
+        "type": "Integer",
+        "length": 10,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "NB_LOC_TOT",
+        "desc": "端口总数",
+        "type": "Integer",
+        "length": 10,
+        "required": "O",
+        "note": "NB_LOC_RES + NB_LOC_PRO",
+        "rule_required": "O"
+      },
+      {
+        "name": "RACCORDEMENT",
+        "desc": "接入方式",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "value_list": "l_imb_racco",
+        "rule_required": "O"
+      },
+      {
+        "name": "STATUT",
+        "desc": "部署状态",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "value_list": "l_statut",
+        "rule_required": "O"
+      },
+      {
+        "name": "GESTION",
+        "desc": "建筑物管理人",
+        "type": "Text",
+        "length": 50,
+        "required": "C",
+        "condition": "Si adresse à conventionner"
+      },
+      {
+        "name": "NUM_GESTIONNAIRE",
+        "desc": "管理人联系方式",
+        "type": "Text",
+        "length": 23,
+        "required": "N"
+      },
+      {
+        "name": "NB_ETAGE",
+        "desc": "楼层数",
+        "type": "Integer",
+        "length": 2,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "COL_MONTANTE",
+        "desc": "是否有垂直主干管",
+        "type": "Text",
+        "length": 3,
+        "required": "O",
+        "value_list": "OUI/NON/NC",
+        "rule_required": "O"
+      },
+      {
+        "name": "SOUS_SOL",
+        "desc": "是否有地下室",
+        "type": "Text",
+        "length": 3,
+        "required": "O",
+        "value_list": "OUI/NON/NC",
+        "rule_required": "O"
+      },
+      {
+        "name": "SOUS_SOL_COMMUN",
+        "desc": "是否有公共地下室",
+        "type": "Text",
+        "length": 3,
+        "required": "N",
+        "value_list": "OUI/NON/NC",
+        "rule_required": "O"
+      },
+      {
+        "name": "BPE_CODE",
+        "desc": "归属光分纤箱编码",
+        "type": "Text",
+        "length": 20,
+        "required": "O",
+        "format": "PBO-/BPE-/BPI- 开头",
+        "rule_required": "O"
+      },
+      {
+        "name": "X",
+        "desc": "地理坐标X",
+        "type": "Double",
+        "required": "O",
+        "note": "WGS84自动计算",
+        "rule_required": "O"
+      },
+      {
+        "name": "Y",
+        "desc": "地理坐标Y",
+        "type": "Double",
+        "required": "O",
+        "note": "WGS84自动计算",
+        "rule_required": "O"
+      },
+      {
+        "name": "COMMENT",
+        "desc": "备注信息",
+        "type": "Text",
+        "length": 50,
+        "required": "C"
+      }
+    ]
+  },
+  "SITE": {
+    "name_cn": "技术站点",
+    "name_fr": "SITE TECHNIQUE",
+    "geometry_type": "Point",
+    "fields": [
+      {
+        "name": "CODE",
+        "desc": "技术站点编码",
+        "type": "Text",
+        "length": 20,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "REF_PLAQUE",
+        "desc": "归属面板编码",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "REF_NRO",
+        "desc": "归属NRO编码",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "TYPE",
+        "desc": "类型",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "value_list": "l_site_type",
+        "note": "PM等",
+        "rule_required": "O"
+      },
+      {
+        "name": "FABRIQUANT",
+        "desc": "光缆厂商编号",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "REF_PRODUIT",
+        "desc": "产品型号",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "MODE_POSE",
+        "desc": "站点安装方式",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "value_list": "l_site_type_phy",
+        "rule_required": "O"
+      },
+      {
+        "name": "STATUT",
+        "desc": "部署状态",
+        "type": "Text",
+        "length": 30,
+        "required": "O",
+        "value_list": "l_statut",
+        "rule_required": "O"
+      },
+      {
+        "name": "PROPRIETAIRE",
+        "desc": "产权方",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "GESTIONNAIRE",
+        "desc": "管理方",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "ADRESSSE",
+        "desc": "站点附近地址",
+        "type": "Text",
+        "length": 50,
+        "required": "C",
+        "condition": "Si existant",
+        "rule_required": "O"
+      },
+      {
+        "name": "COMMUNE",
+        "desc": "市镇",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "CODE_POSTAL",
+        "desc": "邮政编码",
+        "type": "Integer",
+        "length": 5,
+        "required": "C",
+        "condition": "Si existant",
+        "rule_required": "O"
+      },
+      {
+        "name": "X",
+        "desc": "地理坐标X",
+        "type": "Double",
+        "required": "O",
+        "note": "WGS84",
+        "rule_required": "O"
+      },
+      {
+        "name": "Y",
+        "desc": "地理坐标Y",
+        "type": "Double",
+        "required": "O",
+        "note": "WGS84",
+        "rule_required": "O"
+      },
+      {
+        "name": "COMMENT",
+        "desc": "备注信息",
+        "type": "Text",
+        "length": 50,
+        "required": "C"
+      }
+    ]
+  },
+  "BOITE": {
+    "name_cn": "光箱",
+    "name_fr": "BOITIER OPTIQUE",
+    "geometry_type": "Point",
+    "fields": [
+      {
+        "name": "CODE",
+        "desc": "光箱编码",
+        "type": "Text",
+        "length": 30,
+        "required": "O",
+        "format": "PBO-/BPE-/BPI- 开头",
+        "rule_required": "O"
+      },
+      {
+        "name": "CODE_PTC",
+        "desc": "光箱安装技术点编码",
+        "type": "Text",
+        "length": 30,
+        "required": "O",
+        "format": "CHA- 开头",
+        "rule_required": "O"
+      },
+      {
+        "name": "REF_PLAQUE",
+        "desc": "归属面板编码",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "REF_NRO",
+        "desc": "归属NRO编码",
+        "type": "Text",
+        "length": 50,
+        "required": "N",
+        "rule_required": "O"
+      },
+      {
+        "name": "REF_PM",
+        "desc": "归属PM编码",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "TYPE",
+        "desc": "箱体类型",
+        "type": "Text",
+        "required": "O",
+        "value_list": "l_bpe_type",
+        "note": "BPE/BPI/PBO",
+        "rule_required": "O"
+      },
+      {
+        "name": "TYPE_STRUCTURE",
+        "desc": "传输网络/分配网络",
+        "type": "Text",
+        "required": "N",
+        "note": "Transport/Distribution；xlsx未定义类型/长度/必填，按推断标注",
+        "source": "xlsx_inferred",
+        "rule_required": "O"
+      },
+      {
+        "name": "MODE_POSE",
+        "desc": "安装方式",
+        "type": "Text",
+        "length": 30,
+        "required": "O",
+        "value_list": "l_bpe_mode_pose",
+        "note": "Façade/Chambre/Aerien",
+        "rule_required": "O"
+      },
+      {
+        "name": "CAPACITE",
+        "desc": "箱体总熔接容量",
+        "type": "Integer",
+        "length": 3,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "NB_LOGEMENT",
+        "desc": "可接入住户数",
+        "type": "Integer",
+        "length": 10,
+        "required": "N",
+        "rule_required": "O",
+        "source": "xlsx_inferred"
+      },
+      {
+        "name": "NB_SPLICES",
+        "desc": "熔接数量",
+        "type": "Integer",
+        "length": 3,
+        "required": "N",
+        "note": "xlsx未定义length，按同层NB_FIBRE_UTIL推断为3",
+        "source": "xlsx_inferred",
+        "rule_required": "O"
+      },
+      {
+        "name": "NB_FIBRE_UTIL",
+        "desc": "光纤总数",
+        "type": "Integer",
+        "length": 3,
+        "required": "O",
+        "rule_required": "O",
+        "source": "xlsx_inferred"
+      },
+      {
+        "name": "FABRIQUANT",
+        "desc": "厂商编号",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "REF_BPE",
+        "desc": "产品型号",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "NB_CASSETTES_MAX",
+        "desc": "最大托盘容纳数量",
+        "type": "Integer",
+        "length": 3,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "CABLE_AMONT",
+        "desc": "上游/入箱光缆编号",
+        "type": "Text",
+        "length": 20,
+        "required": "O",
+        "format": "CDI-UNF-<PMParent>-<NumTiroir>-<NumCableSortant>-<Increment>",
+        "rule_required": "O"
+      },
+      {
+        "name": "STATUT",
+        "desc": "部署状态",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "value_list": "l_statut",
+        "rule_required": "O"
+      },
+      {
+        "name": "PROPRIETAIRE",
+        "desc": "产权方",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "GESTIONNAIRE",
+        "desc": "管理方",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "ADRESSSE",
+        "desc": "箱体附近地址",
+        "type": "Text",
+        "length": 50,
+        "required": "C",
+        "condition": "Si existant",
+        "rule_required": "O"
+      },
+      {
+        "name": "VILLE",
+        "desc": "城市",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "CODE_POSTAL",
+        "desc": "邮政编码",
+        "type": "Integer",
+        "length": 5,
+        "required": "C",
+        "condition": "Si existant",
+        "rule_required": "O"
+      },
+      {
+        "name": "X",
+        "desc": "地理坐标X",
+        "type": "Double",
+        "required": "O",
+        "note": "WGS84自动计算",
+        "rule_required": "O"
+      },
+      {
+        "name": "Y",
+        "desc": "地理坐标Y",
+        "type": "Double",
+        "required": "O",
+        "note": "WGS84自动计算",
+        "rule_required": "O"
+      },
+      {
+        "name": "COMMENT",
+        "desc": "备注信息",
+        "type": "Text",
+        "length": 50,
+        "required": "C"
+      }
+    ]
+  },
+  "CABLE": {
+    "name_cn": "光缆",
+    "name_fr": "CABLE",
+    "geometry_type": "LineString",
+    "fields": [
+      {
+        "name": "CODE",
+        "desc": "光缆编码",
+        "type": "Text",
+        "length": 30,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "NOM",
+        "desc": "现场命名",
+        "type": "Text",
+        "length": 30,
+        "required": "C",
+        "condition": "Nom terrain sinon code"
+      },
+      {
+        "name": "REF_PLAQUE",
+        "desc": "归属面板编码",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "REF_NRO",
+        "desc": "归属NRO编码",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "REF_PM",
+        "desc": "归属PM编码",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "CODE_INFRA",
+        "desc": "光缆承载基础设施编码",
+        "type": "Text",
+        "length": 20,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "ORIGINE",
+        "desc": "光缆上游箱体/站点编码",
+        "type": "Text",
+        "length": 20,
+        "required": "O",
+        "note": "对应BOITE.CODE或SITE.CODE",
+        "rule_required": "O"
+      },
+      {
+        "name": "EXTREMITE",
+        "desc": "光缆下游箱体/站点编码",
+        "type": "Text",
+        "length": 20,
+        "required": "O",
+        "note": "对应BOITE.CODE或SITE.CODE",
+        "rule_required": "O"
+      },
+      {
+        "name": "TYPE_CABLE",
+        "desc": "光缆类型",
+        "type": "Text",
+        "length": 15,
+        "required": "O",
+        "value_list": "l_cable_type",
+        "note": "DISTRIBUTION等",
+        "rule_required": "O"
+      },
+      {
+        "name": "DIAMETRE",
+        "desc": "直径",
+        "type": "Integer",
+        "length": 2,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "MODE_POSE",
+        "desc": "敷设方式",
+        "type": "Text",
+        "length": 30,
+        "required": "O",
+        "value_list": "l_mode_pose",
+        "note": "SOUTERRAIN/AERIEN/FACADE",
+        "rule_required": "O"
+      },
+      {
+        "name": "CAPACITE",
+        "desc": "光纤容量",
+        "type": "Integer",
+        "length": 3,
+        "required": "O",
+        "note": "2/6/12/24/36/48/72...",
+        "rule_required": "O"
+      },
+      {
+        "name": "MODULO",
+        "desc": "模块化",
+        "type": "Integer",
+        "length": 2,
+        "required": "O",
+        "note": "2/6/12",
+        "rule_required": "O"
+      },
+      {
+        "name": "FABRIQUANT",
+        "desc": "光缆厂商编号",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "REF_PRODUIT",
+        "desc": "产品型号",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "TYPE_FIBRE",
+        "desc": "光纤类型",
+        "type": "Text",
+        "length": 10,
+        "required": "N",
+        "value_list": "l_fibre_type",
+        "note": "G657A2等",
+        "rule_required": "O"
+      },
+      {
+        "name": "NB_FIBRE_UTIL",
+        "desc": "已用光纤数",
+        "type": "Integer",
+        "length": 3,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "NB_FIBRE_DISP",
+        "desc": "可用光纤数",
+        "type": "Integer",
+        "length": 3,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "STATUT",
+        "desc": "部署状态",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "value_list": "l_statut",
+        "rule_required": "O"
+      },
+      {
+        "name": "PROPRIETAIRE",
+        "desc": "产权方",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "GESTIONNAIRE",
+        "desc": "管理方",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "TYPE_PROP",
+        "desc": "产权类型",
+        "type": "Text",
+        "length": 30,
+        "required": "N",
+        "value_list": "l_type_prop",
+        "rule_required": "O"
+      },
+      {
+        "name": "LONGUEUR",
+        "desc": "光缆长度(m)",
+        "type": "Double",
+        "length": 10,
+        "required": "O",
+        "note": "基于投影计算",
+        "rule_required": "O"
+      },
+      {
+        "name": "COMMENT",
+        "desc": "备注信息",
+        "type": "Text",
+        "length": 50,
+        "required": "C"
+      }
+    ]
+  },
+  "PTECH": {
+    "name_cn": "技术点(杆井)",
+    "name_fr": "POINT TECHNIQUE",
+    "geometry_type": "Point",
+    "fields": [
+      {
+        "name": "CODE",
+        "desc": "技术点标识",
+        "type": "Text",
+        "length": 30,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "NOM",
+        "desc": "现场/业主数据库中的名称",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "note": "同CODE if UNIFIBER; 空if不存在",
+        "rule_required": "O"
+      },
+      {
+        "name": "REF_PLAQUE",
+        "desc": "归属面板编码",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "TYPE",
+        "desc": "技术点类型",
+        "type": "Text",
+        "length": 30,
+        "required": "O",
+        "value_list": "l_ptc_type",
+        "note": "POTEAU/CHAMBRE",
+        "rule_required": "O"
+      },
+      {
+        "name": "NATURE",
+        "desc": "技术点性质",
+        "type": "Text",
+        "length": 30,
+        "required": "O",
+        "value_list": "l_ptc_nature",
+        "note": "PBOI/L2T/PNS3",
+        "rule_required": "O"
+      },
+      {
+        "name": "HAUTEUR_APPUI",
+        "desc": "支撑高度(米)",
+        "type": "Double",
+        "length": 10,
+        "required": "C",
+        "condition": "Si TYPE=POTEAU; sinon 0",
+        "rule_required": "O"
+      },
+      {
+        "name": "TYPE_APPUI",
+        "desc": "支撑类型",
+        "type": "Double",
+        "length": 10,
+        "required": "C",
+        "condition": "Si TYPE=POTEAU; sinon vide",
+        "note": "S=单杆/Moisé/Haubané/Couple",
+        "rule_required": "O"
+      },
+      {
+        "name": "EFFORT_APPUI",
+        "desc": "支撑额定拉力(daN)",
+        "type": "Double",
+        "length": 10,
+        "required": "O",
+        "condition": "Si TYPE=POTEAU",
+        "rule_required": "O"
+      },
+      {
+        "name": "NB_BOITIERS",
+        "desc": "技术点内箱体数量",
+        "type": "Integer",
+        "required": "N",
+        "note": "xlsx例子为0,1,2，值域疑似枚举；xlsx未定义类型/长度/必填，按推断标注",
+        "source": "xlsx_inferred",
+        "rule_required": "O"
+      },
+      {
+        "name": "STATUT",
+        "desc": "部署状态",
+        "type": "Text",
+        "length": 30,
+        "required": "O",
+        "value_list": "l_statut",
+        "rule_required": "O"
+      },
+      {
+        "name": "PROPRIETAIRE",
+        "desc": "产权方",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "GESTIONNAIRE",
+        "desc": "管理方",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "ADRESSSE",
+        "desc": "箱体附近地址",
+        "type": "Text",
+        "length": 50,
+        "required": "C",
+        "condition": "Si existant",
+        "rule_required": "O"
+      },
+      {
+        "name": "VILLE",
+        "desc": "城市",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "CODE_POSTAL",
+        "desc": "邮政编码",
+        "type": "Integer",
+        "length": 5,
+        "required": "C",
+        "condition": "Si existant",
+        "rule_required": "O"
+      },
+      {
+        "name": "X",
+        "desc": "地理坐标X",
+        "type": "Double",
+        "required": "O",
+        "note": "WGS84自动计算",
+        "rule_required": "O"
+      },
+      {
+        "name": "Y",
+        "desc": "地理坐标Y",
+        "type": "Double",
+        "required": "O",
+        "note": "WGS84自动计算",
+        "rule_required": "O"
+      },
+      {
+        "name": "COMMENT",
+        "desc": "备注信息",
+        "type": "Text",
+        "length": 50,
+        "required": "C"
+      }
+    ]
+  },
+  "INFRASTRUCTURE": {
+    "name_cn": "管道/基础设施",
+    "name_fr": "INFRASTRUCTURE",
+    "geometry_type": "LineString",
+    "fields": [
+      {
+        "name": "CODE",
+        "desc": "基础设施编码",
+        "type": "Text",
+        "length": 30,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "NOM",
+        "desc": "现场命名",
+        "type": "Text",
+        "length": 30,
+        "required": "C",
+        "condition": "Nom terrain sinon code"
+      },
+      {
+        "name": "REF_PLAQUE",
+        "desc": "归属面板编码",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "ORIGINE",
+        "desc": "基础设施起点技术点编码",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "note": "引用PTECH.CODE；xlsx留白但与CABLE.ORIGINE一致判为必填，否则孤立性校验放过断链",
+        "rule_required": "O"
+      },
+      {
+        "name": "EXTREMITE",
+        "desc": "基础设施终点技术点编码",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "note": "引用PTECH.CODE；xlsx留白但与CABLE.EXTREMITE一致判为必填，否则孤立性校验放过断链",
+        "rule_required": "O"
+      },
+      {
+        "name": "COMPOSITION",
+        "desc": "管道组合",
+        "type": "Text",
+        "length": 50,
+        "required": "C",
+        "condition": "Si conduite",
+        "note": "Nb fx & Type fx & Diam fx séparateur |",
+        "rule_required": "O"
+      },
+      {
+        "name": "TYPE",
+        "desc": "基础设施类型",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "value_list": "l_mode_pose",
+        "note": "AERIEN/SOUTERRAIN",
+        "rule_required": "O"
+      },
+      {
+        "name": "TYPE_LOG",
+        "desc": "逻辑类型",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "value_list": "l_type_log",
+        "note": "DISTRIBUTION等",
+        "rule_required": "O"
+      },
+      {
+        "name": "STATUT",
+        "desc": "部署状态",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "value_list": "l_statut",
+        "rule_required": "O"
+      },
+      {
+        "name": "PROPRIETAIRE",
+        "desc": "产权方",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "GESTIONNAIRE",
+        "desc": "管理方",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "LONGUEUR",
+        "desc": "基础设施长度(m)",
+        "type": "Double",
+        "length": 10,
+        "required": "O",
+        "note": "基于投影计算",
+        "rule_required": "O"
+      },
+      {
+        "name": "COMMENT",
+        "desc": "备注信息",
+        "type": "Text",
+        "length": 50,
+        "required": "C"
+      }
+    ]
+  },
+  "ZNRO": {
+    "name_cn": "OLT/NRO覆盖区",
+    "name_fr": "ZONE NRO",
+    "geometry_type": "Polygon",
+    "fields": [
+      {
+        "name": "CODE",
+        "desc": "部署区域编码",
+        "type": "Text",
+        "length": 30,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "REF_PLAQUE",
+        "desc": "归属面板编码",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "REF_NRO",
+        "desc": "NRO名称",
+        "type": "Text",
+        "length": 30,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "STATUT",
+        "desc": "部署状态",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "value_list": "l_statut",
+        "rule_required": "O"
+      },
+      {
+        "name": "NB_PRISES",
+        "desc": "端口总数",
+        "type": "Integer",
+        "length": 10,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "COMMENT",
+        "desc": "备注信息",
+        "type": "Text",
+        "length": 50,
+        "required": "C",
+        "source": "xlsx_inferred",
+        "note": "xlsx原ZNRO sheet该行整体右移错位(多1列)，type/length已按ZPM同构字段人工校正"
+      }
+    ]
+  },
+  "ZPM": {
+    "name_cn": "PM/SRO覆盖区",
+    "name_fr": "ZONE SRO",
+    "geometry_type": "Polygon",
+    "fields": [
+      {
+        "name": "CODE",
+        "desc": "部署区域编码",
+        "type": "Text",
+        "length": 30,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "REF_PLAQUE",
+        "desc": "归属面板编码",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "REF_NRO",
+        "desc": "NRO名称",
+        "type": "Text",
+        "length": 30,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "REF_SRO",
+        "desc": "PM名称",
+        "type": "Text",
+        "length": 30,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "STATUT",
+        "desc": "部署状态",
+        "type": "Text",
+        "length": 50,
+        "required": "O",
+        "value_list": "l_statut",
+        "rule_required": "O"
+      },
+      {
+        "name": "NB_PRISES",
+        "desc": "住宅总数",
+        "type": "Integer",
+        "length": 10,
+        "required": "O",
+        "rule_required": "O"
+      },
+      {
+        "name": "COMMENT",
+        "desc": "备注信息",
+        "type": "Text",
+        "length": 50,
+        "required": "C"
+      }
+    ],
+    "_rule_note": "校验规则4.11原文必填字段写 REF_PM，实为 REF_SRO 的笔误(ZPM别名ZASRO，字段表无REF_PM)。design_checker应做 REF_PM→REF_SRO 别名映射，不得对真实数据误报REF_PM缺失"
+  }
+}
