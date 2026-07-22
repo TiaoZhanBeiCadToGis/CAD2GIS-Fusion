@@ -12,33 +12,36 @@ The current target schema contains `IMB`, `SITE`, `BOITE`, `CABLE`, `PTECH`, `IN
 
 ## What is implemented
 
-| Component | Current implementation | Verification |
-| --- | --- | --- |
-| DXF ingestion | POINT, LINE, LWPOLYLINE, POLYLINE, INSERT, TEXT, MTEXT, CIRCLE, ARC, ELLIPSE, SPLINE, 3DFACE, SOLID, TRACE | Unit + integration test |
-| CAD inventory | Counts every model-space entity and reports unsupported types instead of silently dropping them | Unit + JSON assertion |
-| Provenance | Source path, SHA-256, CAD Handle, source layer, block metadata | JSON report/GPKG fields |
-| Preflight | Empty/short geometry checks, tolerance-based duplicate detection, validity findings | Unit test |
-| Text association | Nearest labels; line labels ranked from line midpoint | Integration test |
-| FTTH mapping | Exact target layers, reviewed aliases, committee-sample term heuristics, subtype/code/capacity/REF_PM extraction, layout-name filtering | Unit + integration test |
-| Topology | CABLE endpoint matching to SITE/BOITE within configured tolerance | GPKG value assertions |
-| Validation | Geometry/required fields, CODE uniqueness, REF_PM, cable references/positions, ZPM containment | JSON/HTML findings |
-| Output | Multi-layer GPKG, complete JSON evidence report, compact HTML report | Integration test |
-| Optional LLM | Unknown-signature grouping, JSON-schema request, persistent cache, mandatory review flag | Fake-resolver boundary test only |
-| API | Local FastAPI health and conversion endpoints | Health test |
-| QGIS | Minimal source-checkout adapter | Not yet tested inside QGIS |
-| Progress | Optional ingest/normalize/map/resolve/validate/write stage callback; CLI `--verbose` display | Integration test |
+| Component          | Current implementation                                                                                                                  | Verification                     |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| DWG→DXF conversion | AutoCAD accoreconsole (primary), ODA File Converter / LibreDWG (fallback); automatic detection, ConversionRecord provenance             | Unit + integration test          |
+| DXF ingestion      | POINT, LINE, LWPOLYLINE, POLYLINE, INSERT, TEXT, MTEXT, CIRCLE, ARC, ELLIPSE, SPLINE, 3DFACE, SOLID, TRACE                              | Unit + integration test          |
+| CAD inventory      | Counts every model-space entity and reports unsupported types instead of silently dropping them                                         | Unit + JSON assertion            |
+| Provenance         | Source path, SHA-256, CAD Handle, source layer, block metadata                                                                          | JSON report/GPKG fields          |
+| Preflight          | Empty/short geometry checks, tolerance-based duplicate detection, validity findings                                                     | Unit test                        |
+| Text association   | Nearest labels; line labels ranked from line midpoint                                                                                   | Integration test                 |
+| FTTH mapping       | Exact target layers, reviewed aliases, committee-sample term heuristics, subtype/code/capacity/REF_PM extraction, layout-name filtering | Unit + integration test          |
+| Topology           | CABLE endpoint matching to SITE/BOITE within configured tolerance                                                                       | GPKG value assertions            |
+| Validation         | Geometry/required fields, CODE uniqueness, REF_PM, cable references/positions, ZPM containment                                          | JSON/HTML findings               |
+| Output             | Multi-layer GPKG, complete JSON evidence report, compact HTML report                                                                    | Integration test                 |
+| Optional LLM       | Unknown-signature grouping, JSON-schema request, persistent cache, mandatory review flag                                                | Fake-resolver boundary test only |
+| API                | Local FastAPI health and conversion endpoints                                                                                           | Health test                      |
+| QGIS               | Minimal source-checkout adapter                                                                                                         | Not yet tested inside QGIS       |
+| Progress           | Optional ingest/normalize/map/resolve/validate/write stage callback; CLI `--verbose` display                                            | Integration test                 |
 
 ## Method
 
 ```text
-DXF
- └─ ingest: entity inventory + supported geometry + source Handle/SHA-256
-     └─ normalize: conservative checks + label association
-         └─ map: FTTH profile and deterministic evidence rules
-             ├─ optional LLM: grouped unknown signatures only
-             └─ topology: cable endpoint/reference enrichment
-                 └─ validate: schema + reference + spatial findings
-                     └─ write: GPKG + JSON + HTML
+DWG/DXF
+ ├─ [DWG only] preprocess: accoreconsole/ODA/LibreDWG → DXF + ConversionRecord
+ └─ DXF
+     └─ ingest: entity inventory + supported geometry + source Handle/SHA-256
+         └─ normalize: conservative checks + label association
+             └─ map: FTTH profile and deterministic evidence rules
+                 ├─ optional LLM: grouped unknown signatures only
+                 └─ topology: cable endpoint/reference enrichment
+                     └─ validate: schema + reference + spatial findings
+                         └─ write: GPKG + JSON + HTML
 ```
 
 The LLM branch is not on the critical path. With `llm.enabled: false`, the entire implemented pipeline remains runnable offline.
@@ -58,7 +61,7 @@ The former `CAD2GIS-Fusion_previous` tree has been consolidated rather than kept
 
 - Windows PowerShell commands are shown below; the package itself supports Python 3.10+.
 - Python 3.13 is the environment currently tested in this workspace.
-- QGIS/ODA is optional and only needed for DWG conversion or QGIS interaction.
+- AutoCAD (accoreconsole.exe) is auto-detected for DWG→DXF conversion; ODA File Converter or LibreDWG can serve as fallbacks.
 
 ### Reproducible environment
 
@@ -117,15 +120,15 @@ data/output/synthetic_smoke/
 
 The audited run on 2026-07-17 produced:
 
-| Item | Observed value |
-| --- | --- |
-| Parsed supported primitives | 6 |
-| Mapped GIS features | 3 |
-| GPKG layers | SITE, BOITE, CABLE |
-| CABLE fields | CODE=CABLE-001, CAPACITE=16, REF_PM=PM-01 |
-| CABLE topology | ORIGINE=PM-01, EXTREMITE=PBO-001 |
-| Validation errors | 0 |
-| Validation warnings | 6 |
+| Item                        | Observed value                            |
+| --------------------------- | ----------------------------------------- |
+| Parsed supported primitives | 6                                         |
+| Mapped GIS features         | 3                                         |
+| GPKG layers                 | SITE, BOITE, CABLE                        |
+| CABLE fields                | CODE=CABLE-001, CAPACITE=16, REF_PM=PM-01 |
+| CABLE topology              | ORIGINE=PM-01, EXTREMITE=PBO-001          |
+| Validation errors           | 0                                         |
+| Validation warnings         | 6                                         |
 
 The six warnings are expected: the synthetic file omits several mandatory delivery fields and has no ZPM. Passing this smoke test proves file parsing, mapping, topology, writing, and report plumbing—not real-world semantic accuracy.
 
@@ -141,23 +144,31 @@ The six warnings are expected: the synthetic file omits several mandatory delive
 
 Use the actual source CRS. Ordinary DXF files do not provide a trustworthy EPSG code, so the program does not guess one.
 
-### DWG hand-off procedure
+### DWG input (automatic conversion)
 
-The core CLI deliberately rejects DWG. Before running it:
+The CLI accepts `.dwg` files directly. When a DWG is detected, the preprocessor automatically converts it to DXF before entering the standard pipeline:
 
-1. Preserve the original DWG and calculate/record its hash.
-2. Convert it with a team-approved QGIS or ODA workflow.
-3. Record converter name/version, time, source/output paths, and conversion warnings.
-4. Compare entity counts/layers and visually inspect the converted DXF.
-5. Run the resulting DXF through this pipeline with the confirmed CRS.
+1. **Detection** — `DWGConverter.detect()` searches for an available converter in priority order: AutoCAD `accoreconsole.exe` (found via registry, COM CLSID, or drive scan) → COM registration → ODA File Converter → LibreDWG `dwg2dxf`.
+2. **Conversion** — `accoreconsole.exe` runs headlessly with a `DXFOUT` script, avoiding COM Automation's `RPC_E_CALL_REJECTED` fatal crash. The converted DXF enters the normal pipeline unchanged.
+3. **Provenance** — A `ConversionRecord` captures converter name/version, source/converted SHA-256, actual DXF version, duration, and warnings. This record appears in both JSON (`dwg_conversion` field) and HTML reports.
+4. **No reader changes** — `CADReader` still only accepts DXF; the DWG→DXF step is a transparent preprocessing layer.
 
-The third-party plugin under `vendor/` contains a DWG conversion baseline, but it is not wired into the standalone pipeline and is not covered by current tests.
+```powershell
+.\.venv\Scripts\cad2gis.exe drawing.dwg `
+  --crs EPSG:3857 `
+  --output-dir data\output\dwg_result `
+  --verbose
+```
+
+The `dwg` section in `config/default_config.yaml` controls `converter_preference` (auto/autocad/oda/libredwg), `dxf_version`, `autocad_progid`, `oda_path`, and `delete_temp_dxf`.
+
+The third-party plugin under `vendor/` contains an older ODA-based DWG conversion baseline; it is not wired into the standalone pipeline and is not covered by current tests.
 
 ## Inputs and outputs
 
 ### Input boundary
 
-- Model-space DXF only.
+- Model-space DXF, or DWG (auto-converted to DXF via accoreconsole/ODA/LibreDWG).
 - Every model-space entity is counted. Unsupported types are skipped from mapping but listed by type and count in both reports.
 - INSERT is represented by its insertion point and preserves block attributes, rotation, and scale. Nested block geometry is not expanded by the core reader.
 - LWPOLYLINE bulges, CIRCLE, ARC, ELLIPSE, and SPLINE are flattened using the configurable `ingest.curve_flattening_distance`; this remains an approximation.
@@ -185,13 +196,13 @@ Each non-empty FTTH target layer is written separately. Besides extracted busine
 
 ## Configuration and FTTH profile
 
-| File | Purpose |
-| --- | --- |
-| `config/default_config.yaml` | Paths, CRS, geometric tolerances, LLM switch |
-| `config/profiles/ftth/schema.yaml` | Eight target layers and required fields |
-| `config/profiles/ftth/aliases.yaml` | Reviewed layer/block aliases and text patterns |
-| `config/profiles/ftth/rules.yaml` | Rule catalogue derived from available validation material |
-| `config/profiles/ftth/llm_output.schema.json` | Allowed LLM response structure |
+| File                                          | Purpose                                                   |
+| --------------------------------------------- | --------------------------------------------------------- |
+| `config/default_config.yaml`                  | Paths, CRS, geometric tolerances, LLM switch              |
+| `config/profiles/ftth/schema.yaml`            | Eight target layers and required fields                   |
+| `config/profiles/ftth/aliases.yaml`           | Reviewed layer/block aliases and text patterns            |
+| `config/profiles/ftth/rules.yaml`             | Rule catalogue derived from available validation material |
+| `config/profiles/ftth/llm_output.schema.json` | Allowed LLM response structure                            |
 
 Important: v0.1 code implements a tested subset of `rules.yaml`; the YAML file is not yet a fully generic executable DSL. Only aliases confirmed by drawing evidence or human review should enter the committed profile.
 
@@ -240,7 +251,13 @@ The QGIS adapter is under `qgis_plugin/cad2gis_fusion/`. It currently assumes ac
 .\.venv\Scripts\ruff.exe check src tests scripts
 ```
 
-Current result: 11 tests pass. The only warning comes from the installed FastAPI/Starlette test client compatibility path; it does not affect conversion. The integration test generates a DXF, writes a GPKG, reopens it, verifies layer names, CABLE code and endpoint references, pipeline progress order, and the entity inventory. A reader unit test covers ELLIPSE/SOLID ingestion and unsupported-entity accounting.
+Current result: 24 tests pass (excluding 4 `@pytest.mark.slow` integration tests that require real AutoCAD, and 1 pre-existing pydantic/Python 3.9 compatibility issue). The DWG converter has 14 unit tests (mock-based, no AutoCAD needed) covering detection logic, config loading, error handling, and reader regression. The 4 slow integration tests convert the committee DWG via accoreconsole and verify the full CLI end-to-end pipeline produces GPKG + reports with conversion provenance.
+
+Run slow integration tests (requires AutoCAD installed):
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/test_dwg_integration.py -m slow -v
+```
 
 ## Repository layout
 
@@ -250,7 +267,7 @@ project/
 │   ├── contracts.py             shared IR and result contracts
 │   ├── settings.py              configuration loader
 │   ├── pipeline.py              end-to-end orchestration
-│   ├── ingest/                  DXF reader
+│   ├── ingest/                  DWG→DXF converter + DXF reader
 │   ├── normalize/               conservative checks and labels
 │   ├── domain/ftth/             profile, mapping, topology, validation
 │   ├── llm/                     optional constrained resolver
@@ -276,7 +293,8 @@ project/
 - Empty target layers are not materialized in the GPKG.
 - `ZNRO`/`ZPM` service-area generation from topology is not implemented yet; the mapper only accepts explicit compatible polygon geometry.
 - Auxiliary construction symbols are not emitted as a separate `WORK_ITEM` layer in v0.1.
-- DWG conversion, QGIS packaging, and a real LLM endpoint remain unverified paths.
+- DWG→DXF conversion is verified via accoreconsole on AutoCAD 2026; ODA and LibreDWG fallbacks are implemented but not yet tested on this machine.
+- QGIS packaging and a real LLM endpoint remain unverified paths.
 
 ## Recommended next experiments
 
