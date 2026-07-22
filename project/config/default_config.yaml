@@ -12,6 +12,12 @@ text_association:
   max_texts_per_entity: 4
 topology:
   endpoint_tolerance: 1.0
+dwg:
+  converter_preference: auto
+  dxf_version: ACAD2013
+  autocad_progid: AutoCAD.Application
+  oda_path: null
+  delete_temp_dxf: false
 llm:
   enabled: false
   base_url: null

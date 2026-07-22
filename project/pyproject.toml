@@ -14,6 +14,7 @@ dependencies = [
   "pyproj>=3.6,<4",
   "pyyaml>=6,<7",
   "pydantic>=2,<3",
+  'pywin32>=306; platform_system == "Windows"',
 ]
 
 [tool.setuptools]
@@ -28,3 +29,4 @@ cad2gis = "cad2gis.cli:main"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+markers = ["slow: 需要真实 AutoCAD/ODA 的集成测试"]

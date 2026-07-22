@@ -7,7 +7,7 @@ from enum import Enum
 from pathlib import Path
 from typing import Callable
 
-from cad2gis.contracts import PipelineResult
+from cad2gis.contracts import ConversionRecord, PipelineResult
 from cad2gis.domain.ftth import FTTHMapper, FTTHProfile, FTTHTopologyBuilder, FTTHValidator
 from cad2gis.ingest import CADReader
 from cad2gis.llm import OpenAICompatibleResolver, resolve_unresolved_candidates
@@ -38,6 +38,7 @@ class CAD2GISPipeline:
         input_file: Path,
         output_dir: Path | None = None,
         on_progress: ProgressCallback | None = None,
+        conversion_record: ConversionRecord | None = None,
     ) -> PipelineResult:
         input_file = input_file.resolve()
         output_dir = (output_dir or self.settings.output_dir).resolve()
@@ -75,6 +76,7 @@ class CAD2GISPipeline:
             primitive_count=len(primitives),
             entity_counts=reader.entity_counts,
             unsupported_entity_counts=reader.unsupported_entity_counts,
+            conversion_record=conversion_record,
         )
         return PipelineResult(
             input_file=str(input_file),
@@ -85,6 +87,7 @@ class CAD2GISPipeline:
             review_queue=review_queue,
             findings=findings,
             counters=artifacts.counters,
+            conversion_record=conversion_record,
         )
 
 

@@ -41,6 +41,17 @@ class LLMSettings:
 
 
 @dataclass(frozen=True)
+class DWGSettings:
+    """DWG→DXF 预处理转换配置。优先 AutoCAD COM，降级 ODA / LibreDWG。"""
+
+    converter_preference: str = "auto"  # auto | autocad | oda | libredwg
+    dxf_version: str = "ACAD2013"
+    autocad_progid: str = "AutoCAD.Application"
+    oda_path: str | None = None
+    delete_temp_dxf: bool = False
+
+
+@dataclass(frozen=True)
 class AppSettings:
     project_dir: Path
     profile_dir: Path
@@ -51,6 +62,7 @@ class AppSettings:
     text_association: TextAssociationSettings = field(default_factory=TextAssociationSettings)
     topology: TopologySettings = field(default_factory=TopologySettings)
     llm: LLMSettings = field(default_factory=LLMSettings)
+    dwg: DWGSettings = field(default_factory=DWGSettings)
 
     @classmethod
     def load(cls, config_path: Path, *, crs: str | None = None, llm_enabled: bool | None = None) -> "AppSettings":
@@ -73,6 +85,7 @@ class AppSettings:
             text_association=_section(TextAssociationSettings, raw.get("text_association", {})),
             topology=_section(TopologySettings, raw.get("topology", {})),
             llm=_section(LLMSettings, llm_raw),
+            dwg=_section(DWGSettings, raw.get("dwg", {})),
         )
 
 

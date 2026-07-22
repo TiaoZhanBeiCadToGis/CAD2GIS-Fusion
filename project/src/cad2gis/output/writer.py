@@ -9,7 +9,7 @@ from typing import Any
 import geopandas as gpd
 from shapely.geometry import shape
 
-from cad2gis.contracts import GISFeature, SemanticCandidate, ValidationFinding
+from cad2gis.contracts import ConversionRecord, GISFeature, SemanticCandidate, ValidationFinding
 from cad2gis.domain.ftth.profile import FTTHProfile
 from cad2gis.settings import AppSettings
 from cad2gis.utils import dump_json
@@ -39,6 +39,7 @@ class ArtifactWriter:
         primitive_count: int,
         entity_counts: dict[str, int],
         unsupported_entity_counts: dict[str, int],
+        conversion_record: ConversionRecord | None = None,
     ) -> OutputArtifacts:
         output_dir.mkdir(parents=True, exist_ok=True)
         stem = input_file.stem
@@ -70,6 +71,7 @@ class ArtifactWriter:
             "crs": self.settings.crs or self.profile.default_crs,
             "crs_status": "declared" if self.settings.crs or self.profile.default_crs else "unresolved",
             "outputs": {"gpkg": str(gpkg_path) if gpkg_path else None},
+            "dwg_conversion": conversion_record.as_dict() if conversion_record else None,
             "entity_inventory": {
                 "all": entity_counts,
                 "unsupported": unsupported_entity_counts,
@@ -109,8 +111,23 @@ class ArtifactWriter:
         metrics = "".join(f"<tr><td>{name}</td><td>{value}</td></tr>" for name, value in counters.items())
         entity_rows = "".join(f"<tr><td>{name}</td><td>{value}</td></tr>" for name, value in inventory["all"].items())
         unsupported = ", ".join(f"{name}={value}" for name, value in inventory["unsupported"].items()) or "无"
+        dwg = report.get("dwg_conversion")
+        dwg_section = ""
+        if dwg:
+            warnings_text = "; ".join(dwg.get("warnings", [])) or "无"
+            dwg_section = (
+                f"<h2>DWG→DXF 转换</h2>"
+                f"<p>转换器：{dwg['converter_name']}"
+                f"（{dwg.get('converter_version') or '版本未知'}）</p>"
+                f"<p>源文件 SHA-256：{dwg['source_sha256']}</p>"
+                f"<p>转换后 SHA-256：{dwg.get('converted_sha256') or 'N/A'}</p>"
+                f"<p>DXF 版本：{dwg['dxf_version']}</p>"
+                f"<p>转换耗时：{dwg['duration_seconds']}s</p>"
+                f"<p>警告：{warnings_text}</p>"
+            )
         return f"""<!doctype html><html lang='zh-CN'><meta charset='utf-8'><title>CAD2GIS 转换报告</title>
 <body><h1>CAD2GIS FTTH 转换报告</h1><p>输入：{report['input_file']}</p><p>CRS：{report['crs'] or '未解析'}</p>
+{dwg_section}
 <h2>统计</h2><table border='1'><tr><th>指标</th><th>数值</th></tr>{metrics}</table>
 <h2>CAD 图元清单</h2><table border='1'><tr><th>类型</th><th>数量</th></tr>{entity_rows}</table><p>未支持：{unsupported}</p>
 <h2>校验结果（前 100 条）</h2><ul>{rows or '<li>无问题</li>'}</ul></body></html>"""

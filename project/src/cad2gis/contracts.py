@@ -85,6 +85,25 @@ class ValidationFinding:
     source_handles: tuple[str, ...] = ()
 
 
+@dataclass(frozen=True)
+class ConversionRecord:
+    """Provenance record for a DWG→DXF conversion step."""
+
+    source_file: str
+    converted_file: str
+    converter_name: str  # "AutoCAD COM" | "ODA File Converter" | "LibreDWG"
+    converter_version: str | None
+    dxf_version: str
+    source_sha256: str
+    converted_sha256: str | None
+    converted_at: str
+    duration_seconds: float
+    warnings: list[str] = field(default_factory=list)
+
+    def as_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
 @dataclass
 class PipelineResult:
     input_file: str
@@ -95,6 +114,7 @@ class PipelineResult:
     review_queue: list[SemanticCandidate]
     findings: list[ValidationFinding]
     counters: dict[str, int]
+    conversion_record: ConversionRecord | None = None
 
     def as_dict(self) -> dict[str, Any]:
         return asdict(self)
