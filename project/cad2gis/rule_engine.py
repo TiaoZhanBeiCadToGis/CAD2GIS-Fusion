@@ -77,12 +77,20 @@ def load_mapping_tables(config) -> Dict[str, Any]:
     rules = getattr(config, "rules", {}) or {}
     text_patterns = rules.get("text_patterns", []) or []
     geometry_patterns = rules.get("geometry_patterns", []) or []
+    code_prefix_rules = rules.get("code_prefix_rules", []) or []
+    layer_keyword_rules = rules.get("layer_keyword_rules", []) or []
+    ignored_name_patterns = rules.get("ignored_name_patterns", []) or []
+    subtype_rules = rules.get("subtype_rules", {}) or {}
 
     return {
         "layer_index": layer_index,
         "encoding_index": encoding_index,
         "text_patterns": text_patterns,
         "geometry_patterns": geometry_patterns,
+        "code_prefix_rules": code_prefix_rules,
+        "layer_keyword_rules": layer_keyword_rules,
+        "ignored_name_patterns": ignored_name_patterns,
+        "subtype_rules": subtype_rules,
     }
 
 
@@ -291,6 +299,106 @@ def match_by_text(
     return RuleMatch(matched=False, match_type="none")
 
 
+def match_by_code_prefix(
+    prim: CADPrimitive,
+    code_prefix_rules: List[Dict[str, Any]],
+) -> RuleMatch:
+    """FTTH 实例编号前缀匹配 [STD-13]
+
+    CODE 前缀(BAT-/BPE-/CDI-/IAM- 等)比图层名更直接的分类信号。
+    检查三源(按优先级):prim.instance_code(INSERT 路径提取)→
+    prim.text_content → prim.block_attrs 值,首匹配 prefix 规则即返回。
+
+    优先级在 exact_layer 之后、xdata_pattern 之前:layer 仍是最强短路,
+    code_prefix 只在 layer 未命中时跑;不命中则继续 xdata/text/geometry。
+    """
+    # 候选编号字符串:instance_code 优先,其次 text_content,再扫 block_attrs 值
+    candidates: List[str] = []
+    if prim.instance_code:
+        candidates.append(prim.instance_code)
+    if prim.text_content:
+        candidates.append(prim.text_content)
+    for v in (prim.block_attrs or {}).values():
+        if isinstance(v, str) and v:
+            candidates.append(v)
+    if not candidates:
+        return RuleMatch(matched=False, match_type="none")
+
+    for rule in code_prefix_rules:
+        prefix = rule.get("prefix", "")
+        if not prefix:
+            continue
+        for cand in candidates:
+            # 子串匹配(非 startswith):CODE 格式不一,类型前缀可能在中间
+            # (如 IMB 的 JAD-MAR-BAT-0001,BAT- 在工程代号后);前缀均含 '-',误匹配风险低
+            if prefix in cand:
+                return RuleMatch(
+                    matched=True,
+                    match_type="code_prefix",
+                    target_code=rule.get("target_code", ""),
+                    target_name=rule.get("target_name", ""),
+                    ext_code=int(rule.get("ext_code", 0) or 0),
+                    mapping_type="1:1",
+                )
+    return RuleMatch(matched=False, match_type="none")
+
+
+def match_by_layer_keyword(
+    prim: CADPrimitive,
+    layer_keyword_rules: List[Dict[str, Any]],
+) -> RuleMatch:
+    """图层名关键词匹配(保守高置信语义)[STD-13]
+
+    真实 DWG 图层名(FDT/FAT/POLE/MICRO CABLE 等)不等于项目预设 IMB/SITE,
+    exact_layer 失配。此路用图层名含关键词(CABLE/POLE/PIPE)做语义分类,
+    避免几何兜底。只收高置信明确 FTTH 语义(BOM/Slimbox/FDT 等模糊的不收,
+    待配对数据验证)。
+    """
+    layer = (prim.layer or "").upper()
+    if not layer:
+        return RuleMatch(matched=False, match_type="none")
+    for rule in layer_keyword_rules:
+        kw = (rule.get("keyword") or "").upper()
+        if kw and kw in layer:
+            return RuleMatch(
+                matched=True,
+                match_type="layer_keyword",
+                target_code=rule.get("target_code", ""),
+                target_name=rule.get("target_name", ""),
+                ext_code=int(rule.get("ext_code", 0) or 0),
+                mapping_type="1:1",
+            )
+    return RuleMatch(matched=False, match_type="none")
+
+
+def extract_subtype(
+    target_code: str,
+    layer: str,
+    block_name: str,
+    text_content: str,
+    subtype_rules: Dict[str, List[Dict[str, Any]]],
+) -> Optional[str]:
+    """从图层名+块名+文字提取子类型(填 TYPE 字段用)[移植队友 subtype taxonomy]
+
+    按 subtype_rules[target_code] 的 pattern 顺序正则匹配(IGNORECASE),
+    返回首个命中的 subtype;无命中返回 None(调用方决定兜底)。
+
+    子类型不影响 target_code 分类(BOITE 统一 4103011),只细化 TYPE 属性。
+    """
+    rules = subtype_rules.get(target_code) if subtype_rules else None
+    if not rules:
+        return None
+    corpus = " ".join(p for p in (layer or "", block_name or "", text_content or "") if p)
+    if not corpus:
+        return None
+    for rule in rules:
+        pattern = rule.get("pattern") or ""
+        subtype = rule.get("subtype") or ""
+        if pattern and subtype and re.search(pattern, corpus, re.IGNORECASE):
+            return subtype
+    return None
+
+
 def match_by_geometry(
     prim: CADPrimitive,
     geom_patterns: List[Dict[str, Any]],
@@ -347,6 +455,8 @@ def resolve_one_to_many(
 # 匹配类型 → R 值（与 ConfidenceFramework.compute_r 一致）
 _R_BY_TYPE = {
     "exact_layer": 0.95,
+    "code_prefix": 0.85,
+    "layer_keyword": 0.80,
     "xdata_pattern": 0.80,
     "geometry_pattern": 0.70,
     "text_pattern": 0.65,
@@ -361,19 +471,48 @@ class RuleEngine:
         self.tables = load_mapping_tables(config) if config is not None else {
             "layer_index": {}, "encoding_index": {},
             "text_patterns": [], "geometry_patterns": [],
+            "code_prefix_rules": [], "layer_keyword_rules": [],
+            "ignored_name_patterns": [], "subtype_rules": {},
         }
+
+    def _is_ignored(self, prim: CADPrimitive) -> bool:
+        """版面要素过滤:图层名/块名匹配 ignored_name_patterns 则丢弃。
+
+        图框/图例/指北针/轮廓等版面对象非网络要素,过滤后不进 GISFeature。
+        在 match() 最前置,优先于所有匹配路。"0" 层不进 pattern(CAD 默认层可能含真实数据)。
+        """
+        patterns = self.tables.get("ignored_name_patterns", []) or []
+        if not patterns:
+            return False
+        # 图层名 + 块名 拼接做版面判定
+        block_name = getattr(prim, "block_name", "") or ""
+        parts = [p for p in (prim.layer or "", block_name) if p]
+        if not parts:
+            return False
+        name = " ".join(parts)
+        return any(re.search(pat, name) for pat in patterns)
 
     def match(self, prim: CADPrimitive) -> RuleMatch:
         """按工程优先级依次匹配，首个命中即返回 [STD-05][STD-14]
 
         优先级（几何类型为粗粒度推断，作为兜底放最后）：
-          exact_layer(0.95) > xdata_pattern(0.80) > text_pattern(0.65) > geometry_pattern(0.70)
+          exact_layer(0.95) > code_prefix(0.85) > layer_keyword(0.80) > xdata_pattern(0.80) > text_pattern(0.65) > geometry_pattern(0.70)
 
         说明：R 值不在本处用于"取最高"，而是留给 semantic_mapper 在置信度综合阶段
         按 (N₁×0.5 + N₂×0.3)×R 计算。此处短路返回首个命中，避免几何 fallback
-        （如"未分类点"）压过精确的文字/图层匹配。
+        （如"未分类点"）压过精确的文字/图层匹配。code_prefix 用 FTTH 实例编号前缀
+        (BAT-/BPE-/CDI- 等)做分类，比图层名更直接，放 layer 之后。
         """
+        # 版面要素预过滤(图框/图例/指北针等),优先于所有匹配
+        if self._is_ignored(prim):
+            return RuleMatch(matched=False, match_type="ignored_layout")
         m = match_by_layer(prim, self.tables["layer_index"])
+        if m.matched:
+            return m
+        m = match_by_code_prefix(prim, self.tables.get("code_prefix_rules", []))
+        if m.matched:
+            return m
+        m = match_by_layer_keyword(prim, self.tables.get("layer_keyword_rules", []))
         if m.matched:
             return m
         m = match_by_xdata(prim, self.tables["encoding_index"])

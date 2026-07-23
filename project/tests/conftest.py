@@ -10,7 +10,8 @@ conftest.py — CAD2GIS 测试共享 fixtures
 设计要点：
   - 小 DXF 不入库（.gitignore 忽略 *.dxf），每次动态生成到 tmp_path
   - 工厂造内存 CADPrimitive，绕开 DXF，供层2/3/5/6 单元测试精确控制输入
-  - 坐标用 EPSG:4547 量级（50万,300万），与项目默认源投影一致
+  - 坐标用 50万,300万 量级（模拟投影米坐标）。默认透传不转换；
+    测试需转 WGS84 时显式设 source_epsg=4547 + target_epsg=4326
 """
 
 from __future__ import annotations
@@ -99,7 +100,7 @@ def make_text():
 def small_dxf(tmp_path) -> str:
     """ezdxf 动态生成小 DXF，返回路径。
 
-    内容（5 实体，EPSG:4547 量级坐标）：
+    内容（5 实体，50万量级坐标模拟投影米，默认透传不转换）：
       - POINT @ IMB            (500100, 3000100)   几何图元
       - POINT @ 基站           (500300, 3000300)   几何图元（中文图层）
       - LWPOLYLINE 开放 @ CABLE 3点折线            几何图元

@@ -177,7 +177,7 @@
 
 | 阻塞项 | 需要什么 | 解锁哪些任务 | 提供方式 |
 |--------|---------|-------------|---------|
-| **样本DXF文件** | 2-3个实际通信工程CAD图纸 | input_parser真实数据调试、全流程端到端验证 | 放入 `data/sample/` |
+| **样本DXF文件** | 2-3个实际通信工程CAD图纸 | input_parser真实数据调试、全流程端到端验证 | 放入 `data/cad_input/` |
 | **图层名清单** | 样本DXF中实际使用的图层名列表 | layer_mapping.csv补全、rule_engine测试 | 文本/截图 |
 | **标准编码体系** | 通信设施完整编码+名称对照表 | LLM Prompt上下文、编码完整性检查、standard_code值域 | CSV/Excel |
 | **CASS XData样例** | 含XData的实际DXF | XData解析逻辑验证、encoding_mapping.csv补全 | DXF文件 |

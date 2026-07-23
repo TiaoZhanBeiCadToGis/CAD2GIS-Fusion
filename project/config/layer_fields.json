@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "description": "8个GIS图层的完整字段定义，源自 data/layer_statistics/图层表字段说明和数据校验规则.xlsx",
+    "description": "8个GIS图层的完整字段定义，源自 data/reference/field_specs/图层表字段说明和数据校验规则.xlsx",
     "coordinate_system": "WGS84",
     "version": "2026-07-19",
     "source_field_convention": {
@@ -209,7 +209,7 @@
         "condition": "Si adresse à conventionner"
       },
       {
-        "name": "NUM_GESTIONNAIRE",
+        "name": "NUM_GESTION",
         "desc": "管理人联系方式",
         "type": "Text",
         "length": 23,
@@ -224,7 +224,7 @@
         "rule_required": "O"
       },
       {
-        "name": "COL_MONTANTE",
+        "name": "COLONNE_MONTANTE",
         "desc": "是否有垂直主干管",
         "type": "Text",
         "length": 3,
@@ -242,7 +242,7 @@
         "rule_required": "O"
       },
       {
-        "name": "SOUS_SOL_COMMUN",
+        "name": "SOUS_SOL_COUNT",
         "desc": "是否有公共地下室",
         "type": "Text",
         "length": 3,
@@ -552,7 +552,7 @@
         "rule_required": "O"
       },
       {
-        "name": "NB_CASSETTES_MAX",
+        "name": "NB_CASSETTES",
         "desc": "最大托盘容纳数量",
         "type": "Integer",
         "length": 3,
@@ -917,7 +917,7 @@
       {
         "name": "TYPE_APPUI",
         "desc": "支撑类型",
-        "type": "Double",
+        "type": "Text",
         "length": 10,
         "required": "C",
         "condition": "Si TYPE=POTEAU; sinon vide",

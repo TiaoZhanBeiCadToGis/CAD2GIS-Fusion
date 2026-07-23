@@ -1,317 +1,370 @@
-# CAD2GIS project —— 工程代码开发指南
+# CAD2GIS — 电信工程 CAD 智能转 GIS
 
-> 本目录包含 CAD2GIS 项目的全部工程代码，采用**单层扁平 + 按功能分目录**的结构，便于 GIS 组与大模型组并行开发、清晰协作。
-
----
-
-## 目录速览
-
-```
-project/
-├── lib/                     # 只读：开源 CAD-to-GIS 转换插件
-│   └── cad_to_gis_convert/  #   提供 DWG/DXF 解析 + 坐标变换 + GPKG/SHP 输出
-│
-├── cad2gis/                 # ★ 核心代码（按6层流水线一个文件）
-│   ├── __init__.py
-│   ├── input_parser.py      # 层1：CAD 输入解析
-│   ├── preprocessor.py      # 层2：预处理（几何清洗）
-│   ├── rule_engine.py       # 层3a：规则引擎（关键词/图层/几何模式）
-│   ├── llm_engine.py        # 层3b：LLM 语义理解引擎
-│   ├── semantic_mapper.py   # 层3c：双引擎融合 + 置信度计算
-│   ├── active_learning.py   # 层4：主动学习与人机协同
-│   ├── output_writer.py     # 层5：GIS 输出（调用 lib 的输出能力）
-│   ├── design_checker.py    # 层6：设计合理性检查
-│   ├── pipeline.py          # 总调度器（Pipeline Orchestrator）
-│   ├── models.py            # 数据模型（Pydantic / dataclass）
-│   ├── config.py            # 配置管理
-│   ├── utils.py             # 通用工具函数
-|   ├── exceptions.py        # 自定义异常类（统一错误处理）
-|   └── context.py           # ★ 流水线上下文（跨模块状态传递）
-│   
-|
-├── qgis_plugin/             # QGIS 插件（图形化界面）
-│   ├── __init__.py
-│   ├── plugin.py            # 插件主入口（register/unregister）
-│   ├── ui_converter.py      # 转换主界面（选文件→设置→运行）
-│   ├── ui_active_learning.py # 主动学习交互（低置信度样本确认/修正）
-│   └── ui_design_report.py  # 设计健康报告展示界面
-│
-├── services/                # 服务层（对外 API / 调用封装）
-│   ├── __init__.py
-│   ├── conversion_api.py    # 转换服务 API（FastAPI，可选 Web 部署）
-│   └── llm_service.py       # LLM 推理服务封装（统一的 LLM 调用接口）
-│
-├── scripts/                 # 命令行工具
-│   ├── __init__.py
-│   └── batch_convert.py     # 批量转换脚本（无需 QGIS 即可运行）
-│
-├── config/                  # 配置文件（JSON / YAML）
-│   ├── default_rules.json   # 默认规则集（图层→要素、关键词、几何模式）
-│   ├── llm_prompts.yaml     # LLM 提示词模板（结构化 JSON 输入）
-│   └── default_config.yaml  # 全局配置（路径、模型、默认参数）
-│
-├── tests/                   # 测试（扁平，文件名对应被测模块）
-│   ├── test_input_parser.py
-│   ├── test_preprocessor.py
-│   ├── test_rule_engine.py
-│   ├── test_llm_engine.py
-│   ├── test_semantic_mapper.py
-│   ├── test_output_writer.py
-│   ├── test_design_checker.py
-│   ├── test_pipeline.py     # 集成测试：完整 1→6 流水线
-│   └── testdata/            # 测试输入文件（小型 DXF，便于快速测试）
-│
-├── data/                    # 本地测试数据（需 .gitignore）
-│   ├── sample/              # 用户测试用的 CAD 图纸
-│   ├── output/              # 临时输出目录
-|   ├── ground_truth/        # 人工标注验证集（用于评估）
-│   └── logs/                # 运行日志
-|   
-├── models/                  # 模型权重（需 .gitignore）
-│
-├── requirements.txt         # Python 依赖清单
-├── .gitignore               # 忽略 data/、models/、__pycache__/ 等
-└── README.md                # 本文件（代码开发指南）
-```
+> 通信工程 CAD 图纸(DWG/DXF)→ 标准 GIS 要素的智能转换,面向 FTTH 光纤到户网络。
+> 挑战杯竞赛项目。6 层流水线,规则引擎 + LLM 双引擎融合 + 置信度框架。
 
 ---
 
-## 开发规范与协作流程
+## 1. 项目简介
 
-### 1. 模块职责边界（避免跨职责修改）
+把电信工程的 CAD 图纸(光缆、箱体、技术点、机房等)自动转换为带语义分类和标准编码的 GIS 要素,输出 GeoJSON / GeoPackage / Shapefile。核心思路:
 
-| 模块 | 负责组 | 应做什么 | 不应做什么 |
-|------|--------|---------|-----------|
-| `cad2gis/input_parser.py` | GIS | 调用 lib 的 DWG/DXF 解析、提取图元、构建 CADPrimitive 对象 | 不做语义推断、不做坐标变换 |
-| `cad2gis/preprocessor.py` | GIS | 几何清洗（闭合、合并、去冗）、块展开、图层规范 | 不做语义推断 |
-| `cad2gis/rule_engine.py` | GIS | 关键词匹配、图层映射规则、几何模式识别 | 不调用 LLM、不做机器学习 |
-| `cad2gis/llm_engine.py` | 大模型 | 封装 LLM 调用、提示词构建、响应解析 | 不做几何操作、不写 GIS 输出 |
-| `cad2gis/semantic_mapper.py` | 两组协作 | 融合规则与 LLM 结果、计算置信度 | 不修改几何数据 |
-| `cad2gis/active_learning.py` | 两组协作 | 不确定样本筛选、标注回写、规则库/模型更新接口 | 不做 UI 逻辑 |
-| `cad2gis/output_writer.py` | GIS | GIS 格式输出（调用 lib）、属性表写入、坐标变换 | 不做语义识别 |
-| `cad2gis/design_checker.py` | GIS | 设计合理性检查、健康报告生成 | 不修改输出数据 |
-| `cad2gis/pipeline.py` | 两组协作 | 串联1-6层、进度上报、错误处理 | 不实现具体算法逻辑（只调用其他模块） |
-| `cad2gis/models.py` | 两组协作 | 定义数据模型（CADPrimitive、GISFeature、Rule...） | 不做数据处理逻辑 |
-| `cad2gis/config.py` | 两组协作 | 加载配置、提供默认值 | 不做业务逻辑 |
-| `qgis_plugin/*` | GIS | 插件 UI、事件绑定 | 不实现核心算法（调用 cad2gis/*） |
-| `services/*` | 两组协作 | API 封装、服务化部署 | 不修改核心逻辑 |
-
-### 2. 数据协议（模块间通信规范）
-
-> 以下模型在 `cad2gis/models.py` 中统一定义，为全项目共享的"数据契约"。
-
-```python
-# ── 层1 输出 ─────────────────────────────────────────
-@dataclass
-class CADPrimitive:
-    entity_id: str           # 全局唯一图元 ID
-    cad_type: str           # "LINE" / "POLYLINE" / "CIRCLE" / "TEXT" / "BLOCK" / ...
-    layer: str              # 原始图层名
-    geometry: Geometry       # Shapely 几何对象（2D 本地坐标）
-    text_content: str | None  # TEXT/MTEXT 的文字内容
-    block_name: str | None    # BLOCK 的块名
-    attributes: dict          # 其他原始属性（颜色、线宽等）
-
-# ── 层2 输出 ─────────────────────────────────────────
-class CleanedPrimitive(CADPrimitive):
-    is_merged: bool = False  # 是否经过合并
-    is_closed: bool = False  # 是否闭合（针对 Polygon 类）
-    dedup_signature: str      # 去重指纹
-
-# ── 层3a/b 输出 ───────────────────────────────────────
-@dataclass
-class SemanticResult:
-    entity_id: str           # 与 CADPrimitive 对齐
-    feature_type: str        # "光缆" / "基站" / "管孔" / "机房" / "接头盒" / "未知"
-    confidence: float        # 0~1
-    attributes: dict          # {"芯数": 48, "材质": "GYTA", "井号": "MH-003"}
-    source: str              # "RULE" / "LLM" / "CONSENSUS" / "REVIEW"
-
-# ── 层3c 输出 ─────────────────────────────────────────
-@dataclass
-class FinalSemanticResult(SemanticResult):
-    review_required: bool    # 是否需要人工审核
-    llm_hint: str | None       # LLM 解释性说明，供参考
-
-# ── 层5 输出 ─────────────────────────────────────────
-@dataclass
-class GISFeature:
-    entity_id: str           # 溯源到 CADPrimitive
-    feature_type: str        # 语义类别
-    geometry: Geometry       # 已变换到目标 EPSG
-    attributes: dict          # 语义属性 + 原始属性
-    meta: dict              # 转换元数据（置信度、来源等）
-
-# ── 层6 输出 ─────────────────────────────────────────
-@dataclass
-class DesignHealthReport:
-    feature_coverage: dict     # 每个要素类型的检出数量
-    conflicts: list           # 检测到的冲突 [(geom_a, geom_b, reason)]
-    missing_hints: list         # 疑似缺失的要素
-    suggestions: list          # 改进建议
-    score: float              # 综合健康评分 (0~1)
-```
-
-### 3. 开发顺序建议
-
-为降低集成难度，建议按以下顺序开发（自顶向下依赖清晰）：
-
-1. **阶段 0（两组协作）**：完成 `cad2gis/models.py` 定义（数据协议定稿）
-2. **阶段 1（GIS 组）**：`input_parser.py` + `preprocessor.py` + `output_writer.py` → 基础转换可用
-3. **阶段 2（GIS 组）**：`rule_engine.py` → 规则驱动的语义识别可用
-4. **阶段 3（大模型组）**：`llm_engine.py` + `services/llm_service.py` → LLM 推理可用
-5. **阶段 4（两组协作）**：`semantic_mapper.py` + `pipeline.py` → 完整流水线
-6. **阶段 5（GIS 组）**：`active_learning.py` + `design_checker.py` + `qgis_plugin/*` → 产品化完善
-
-### 4. 测试规范
-
-- 每个 `cad2gis/*.py` 对应 `tests/test_*.py`
-- 测试使用 `pytest`，遵循 AAA（Arrange → Act → Assert）模式
-- 测试数据放在 `tests/testdata/`，使用小型、构造的 DXF，确保可快速通过
-- `test_pipeline.py` 为端到端集成测试，确保 1→6 层完整流程
-
-### 5. 与 `lib/` 的调用关系
-
-```
-本项目代码                            开源插件代码
-────────────────────                ─────────────────────
-
-cad2gis/input_parser.py  ────────► lib/cad_to_gis_convert/services/
-                                 │   precise_convert()
-                                 │   dwg_to_temp_dxf_auto()
-                                 │
-cad2gis/output_writer.py ───────►│   write_outputs()
-                                 │
-(其他模块不直接调用 lib)          │
-```
-
-**关键原则**：`lib/` 目录为**只读**。本项目不修改开源插件的代码，只通过 Python import 调用其公开接口。如需扩展功能，在 `cad2gis/*` 中实现。
+- **6 层流水线**:解析 → 预处理 → 语义映射 → 标注/拓扑 → 输出 → 设计检查
+- **双引擎融合**:规则引擎(确定性,6 路匹配)+ LLM(低置信度样本触发)
+- **置信度框架**:N₁(几何观测)∧ N₂(语义上下文)× R(规则)→ 综合置信度,低于阈值转人工复核
+- **CODE 双字段**:STANDARD_CODE(中国 YSDM 7 位分类码)+ INSTANCE_CODE(法国 FTTH 实例编号),两套维度并存
+- **设计合理性检查**:7 大类校验(字段/孤立性/几何/数据逻辑),输出健康评分
 
 ---
 
-## 安装与运行
+## 2. 目录结构
+
+```
+cadTogis/
+├── cad2gis/                  # ★ 核心代码(19 个模块,按流水线分层)
+│   ├── input_parser.py       #   层1: CAD 解析(DXF via ezdxf,DWG via ODA 转 DXF)
+│   ├── preprocessor.py       #   层2: 几何清洗(闭合转面/合并断线/去重/reproject)
+│   ├── annotation_processor.py #  层2b/3b: TEXT CODE 预关联 + 标注空间关联
+│   ├── rule_engine.py        #   层3a: 规则引擎(6 路匹配:exact_layer/code_prefix/...)
+│   ├── llm_engine.py         #   层3b: LLM 语义引擎(OpenAI 兼容 API)
+│   ├── semantic_mapper.py    #   层3c: 双引擎融合 + 置信度计算
+│   ├── topology_builder.py   #   层5c: 网络拓扑(节点/边)+ 端点→设备 CODE 引用
+│   ├── output_writer.py      #   层5: GIS 输出(GeoJSON/GPKG/Shapefile)
+│   ├── design_checker.py     #   层6: 设计合理性检查(7 类校验)
+│   ├── active_learning.py    #   主动学习闭环(低置信样本筛选→人工确认→回写规则)
+│   ├── metrics.py            #   评估指标(precision/recall/F1/kappa + 对齐)
+│   ├── dwg_converter.py      #   DWG→DXF(调用 ODA File Converter / LibreDWG)
+│   ├── pipeline.py           #   ★ 总调度器(串联 6 层)
+│   ├── __main__.py           #   命令行入口
+│   ├── models.py             #   数据模型(数据契约)
+│   ├── config.py / context.py #  配置加载 / 流水线上下文
+│   ├── exceptions.py / utils.py
+│
+├── config/                   # 配置文件
+│   ├── default_config.yaml   #   全局参数(坐标系/tolerance/置信度阈值)
+│   ├── default_rules.json    #   规则集(6 路匹配规则)
+│   ├── layer_mapping.csv     #   原始图层 → 标准 GIS 图层 + 编码
+│   ├── encoding_mapping.csv  #   编码转换映射
+│   ├── layer_fields.json     #   8 图层 124 字段定义(源自赛方 xlsx)
+│   ├── field_truncation_aliases.json  # shp 10 字符截断名 → 全名
+│   ├── value_domains/        #   13 个值域码表(枚举校验)
+│   └── llm_prompts.yaml      #   LLM 提示词模板
+│
+├── tests/                    # 测试(14 文件,261 passed)
+│   ├── conftest.py           #   工厂 fixture(动态生成 DXF,不依赖外部数据)
+│   └── test_layer*.py        #   每层 golden 样例
+│
+├── data/                     # 数据(.gitignore 忽略,不入库)
+│   ├── cad_input/            #   赛方 CAD 输入(2 份 DWG:印尼/摩洛哥)
+│   ├── reference/            #   赛方参考数据(评估基准)
+│   │   ├── golden/           #     4 份成品 GIS(标准答案,8 层 shp)
+│   │   └── field_specs/      #     字段说明 xlsx
+│   ├── output/               #   流水线输出产物
+│   ├── ground_truth/         #   人工标注验证集(后续评估用,预留)
+│   └── logs/                 #   运行日志(预留)
+│
+├── qgis_plugin/              # QGIS 插件(产品化预留,竞赛展示阶段填充)
+├── scripts/                  # 命令行工具(批量转换等,预留)
+├── services/                 # 服务层(FastAPI/LLM 服务封装,预留)
+├── models/                   # 模型权重(预留,.gitignore 忽略)
+│
+├── docs/                     # 文档
+│   ├── development-standards.md  # 26 条开发标准 [STD-XX]
+│   ├── architecture.md / pipeline-dataflow.md
+│   ├── reference_output_analysis.md  # 赛方成品解读(评估基准来源)
+│   └── progress/             #   CHANGELOG.md / project_status.md / NEXT-STEPS.md
+│
+├── requirements.txt
+└── README.md                 # 本文件
+```
+
+> `qgis_plugin/`、`scripts/`、`services/`、`models/` 为产品化与模型权重预留目录(当前含 `.gitkeep` 占位),竞赛展示与服务化阶段填充,详见第 11 节。
+
+---
+
+## 3. 快速开始
 
 ### 依赖安装
 
 ```bash
-# 创建虚拟环境（推荐使用 conda 以避免 GDAL 编译问题）
-conda create -n cad2gis python=3.11
-conda activate cad2gis
+# 虚拟环境(Python 3.12)
+python -m venv .venv
+.venv\Scripts\activate          # Windows
+# source .venv/bin/activate     # Linux/Mac
 
-# 安装项目依赖
 pip install -r requirements.txt
 ```
 
-### 依赖清单（requirements.txt）
+真实依赖:ezdxf / shapely / geopandas / pyproj / rtree / numpy / pandas / openai / python-dotenv / scipy / pydantic / PyYAML。
 
-```
-# ── CAD 解析 ─────────────────────
-ezdxf>=1.3.1            # DXF 精细解析
-# ODA File Converter:   # 需单独安装（非 Python 包）
-# LibreDWG:             # 可选（dwgread 命令行工具）
+### ODA File Converter(DWG 解析必需)
 
-# ── GIS 处理 ─────────────────────
-shapely>=2.0            # 几何对象操作
-geopandas>=1.0          # 空间 DataFrame
-pyproj>=3.6             # 坐标变换
-rtree>=1.2              # 空间索引
+ezdxf 只能读 DXF,DWG 需先用 [ODA File Converter](https://www.opendesign.com/guestfiles/oda_file_converter) 转 DXF。安装后设环境变量:
 
-# ── LLM 推理（可选，但核心功能需要）──
-torch>=2.0              # PyTorch（transformers 需要）
-transformers>=4.40      # Hugging Face 模型加载
-sentence-transformers>=2.0 # 文本语义嵌入
-# llama-cpp-python>=0.2.90  # 若使用 GGUF 本地推理
-
-# ── 数据模型与配置 ─────────────────
-pydantic>=2.0           # 数据模型与校验
-pyyaml>=6.0             # YAML 配置文件
-
-# ── 服务层（可选）─────────────────
-fastapi>=0.110          # 服务化部署
-uvicorn>=0.27           # ASGI 服务器
-
-# ── 代码质量与测试 ─────────────────
-pytest>=7.0             # 测试框架
-ruff>=0.3               # 格式化 + lint
-mypy>=1.9               # 类型检查
-
-# ── QGIS 插件运行时（在 QGIS 中内置，开发时不需安装）──
-# PyQt5（QGIS 自带）
-# qgis.PyQt（QGIS 自带）
+```powershell
+# Windows(用户级持久)
+[Environment]::SetEnvironmentVariable("ODA_CONVERTER", "D:\Tools\ODAFileConverter\ODAFileConverter.exe", "User")
 ```
 
-### 运行测试
+`dwg_converter.find_oda()` 会依次查:环境变量 `ODA_CONVERTER` → PATH → Windows 默认安装路径。
+
+### LLM 配置(可选)
+
+LLM 仅对低置信度样本触发(默认关闭)。启用需在项目根目录建 `.env`:
+
+```
+OPENAI_API_KEY=sk-xxx
+OPENAI_BASE_URL=https://your-endpoint/v1   # 兼容 OpenAI 协议的任意服务
+```
+
+`.env` 已在 `.gitignore` 中,不入库。不启用 LLM 时流水线纯规则运行(测试用 `_FakeLLM` mock)。
+
+### 一条命令跑通
 
 ```bash
-cd project
-pytest tests/ -v
+python -m cad2gis -i "data/cad_input/AGA-Al Baraka TR2-含坐标系.dwg" \
+                  -o data/output/morocco.gpkg -f gpkg
 ```
 
-### 命令行批处理（待代码完成后）
+输出 GPKG + 转换摘要(要素数/映射率/健康评分/设计检查错误数)。
+
+---
+
+## 4. 6 层流水线
+
+```
+DWG/DXF
+  │
+  ├─[层1] input_parser       解析图元 → CADPrimitive + annotations
+  ├─[层2] preprocessor       几何清洗(源投影坐标系,do_reproject=False)
+  ├─[层2b] link_codes        TEXT CODE 预关联 → prim.instance_code
+  ├─[层3] semantic_mapper    规则+LLM 融合 → SemanticResult(置信度)
+  ├─[层5a] build_gis_feature 几何+语义 → GISFeature
+  ├─[层3b] annotation        标注空间关联 → fixed_props(CAPACITE 等)
+  ├─[层5c] topology          节点/边 + 端点→设备 CODE(ORIGINE/EXTREMITE)
+  ├─[层4] reproject          坐标转换(默认透传 null 不转换)
+  ├─[层5b] output_writer     写 GeoJSON/GPKG/Shapefile
+  └─[层6] design_checker     7 类校验 → 健康评分
+```
+
+### 核心数据模型(`cad2gis/models.py`)
+
+| 类 | 角色 | 关键字段 |
+|---|---|---|
+| `CADPrimitive` | 层1 输出,原始图元 | handle / entity_type / layer / geometry / text_content / block_attrs / instance_code |
+| `SemanticResult` | 层3 输出,语义映射 | handle / feature_type / standard_code / confidence / review_required |
+| `GISFeature` | 层5 输出,双层结构 | handle / standard_code / instance_id / geometry / fixed_props / source_crs |
+| `NetworkNode/Edge` | 层5c 拓扑产物 | id / geometry / us_node_id / ds_node_id |
+
+### 规则引擎 6 路匹配(优先级降序)
+
+| 匹配类型 | R 值 | 依据 |
+|---|---|---|
+| exact_layer | 0.95 | 图层名精确匹配 layer_mapping |
+| code_prefix | 0.85 | INSTANCE_CODE 前缀(BAT→IMB / CDI→CABLE 等) |
+| layer_keyword | 0.80 | 图层名含关键词(CABLE/POLE/PIPE) |
+| xdata | 0.80 | XData 应用名匹配 |
+| geometry | 0.70 | 几何模式(面积/闭合性)兜底 |
+| text | 0.65 | 文字模式匹配 |
+
+短路返回首个命中,R 值供置信度综合 `(N₁×0.5 + N₂×0.3) × R`。
+
+---
+
+## 5. 数据说明
+
+| 目录 | 内容 | 角色 |
+|---|---|---|
+| `data/cad_input/` | 2 份赛方 DWG:印尼 Gorontalo + 摩洛哥 AGA | 流水线**输入** |
+| `data/reference/golden/` | 4 份摩洛哥成品 GIS(每份 8 层 shp):EJA01/EJA02-MRJ02/HCA02/HCA03 | **相似 GIS 参考**(非配对真值;官方口径摩洛哥 CAD 有"相似的GIS工程文件对应") |
+| `data/reference/field_specs/` | 字段说明 + 校验规则 xlsx | layer_fields.json 依据 |
+| `data/output/` | 流水线产物 | 可重新生成 |
+
+### 输出格式
+
+默认 `-f gpkg`(或 `-f shapefile`)按**标准 8 层分文件**输出,贴近赛方 golden 的 `Shape/` 组织:
+
+```
+data/output/<工程名>/
+├── shapefile/          # 每层一组 .shp(.shp/.shx/.dbf/.prj/.cpg)
+│   ├── IMB.shp
+│   ├── BOITE.shp
+│   └── ...(8 层)
+└── gpkg/               # 多图层单文件
+    └── <工程名>.gpkg    # 8 层作 8 张表
+```
+
+Shapefile + GeoPackage 双格式并存(后期团队内部再取舍)。手写 `.cpg`(UTF-8)避免中/法文字段值乱码。`-f geojson` 走单文件(无图层概念)。
+
+> ⚠️ **当前限制**:输出的图层名取决于 `_layer_to_gis` 映射(`layer_mapping.csv`)。赛方 DWG 图层名(BOM/Slimbox/FDT)不在映射表里时(图层名失配),会 fallback 到原始 CAD 层名,产出几十个乱名 shp 而非标准 8 层。这是图层名失配根问题(见第8节),非输出逻辑 bug。待以相似成品 schema 对照补全映射规则后,输出即对齐标准 8 层。
+>
+> `.qml`/`.qgz` 样式文件需在 QGIS 里手动配后导出,非代码生成。
+
+> ⚠️ **要素级真精度不可得(官方口径已厘清)**:4 份摩洛哥成品是**相似 GIS 参考非配对真值**,官方不会给配对数据(见 `memory/no-paired-data-official.md`)。要素级 precision/recall/kappa 永久做不了——这是赛题约束非能力缺陷。转以 schema 一致性 + 分布对照 + 设计检查覆盖率间接佐证(均不依赖配对)。详见 `docs/progress/project_status.md`。
+
+---
+
+## 6. 配置文件
+
+| 文件 | 作用 |
+|---|---|
+| `default_config.yaml` | source/target_epsg(默认 null 透传)、tolerance、置信度阈值、endpoint_link_tolerance |
+| `default_rules.json` | 6 路匹配规则(精确层/前缀/关键词/几何/文字/xdata) |
+| `layer_mapping.csv` | 原始 CAD 图层 → 标准 8 层(IMB/SITE/BOITE/CABLE/PTECH/INFRASTRUCTURE/ZNRO/ZPM)+ YSDM 编码 |
+| `layer_fields.json` | 8 图层 124 字段定义(必填/类型/长度,源自赛方 xlsx) |
+| `value_domains/` | 13 个值域码表(TYPE_CABLE/FIBRE_TYPE 等,枚举校验) |
+| `field_truncation_aliases.json` | shp 10 字符截断名 ↔ 全名(metrics schema 评估用) |
+
+---
+
+## 7. 测试
 
 ```bash
-python scripts/batch_convert.py \
-    --input ./data/sample/ \
-    --output ./data/output/ \
-    --source-epsg 4547 \
-    --target-epsg 4326 \
-    --output-format gpkg \
-    --enable-llm
+pytest tests/ -v          # 261 passed,14 文件,每层 golden 样例
 ```
 
-### QGIS 插件安装（待代码完成后）
-
-1. 打包 `qgis_plugin/` 为 ZIP（或直接复制整个目录）
-2. QGIS → Plugins → Manage and Install Plugins → Install from ZIP
-3. 启用 "CAD2GIS Converter" 插件
-4. 同时确保 `lib/cad_to_gis_convert/` 也已安装为 QGIS 插件（作为核心依赖）
+测试用 `conftest.py` 的工厂 fixture(`make_point/line/polygon/text`)+ `small_dxf`(ezdxf 动态生成 DXF)**不依赖外部数据**,可复现。LLM 用 `_FakeLLM` mock 不联网。
 
 ---
 
-## 下一步工作清单
+## 8. 当前状态与已知问题
 
-| # | 模块 | 优先级 | 说明 |
-|---|------|--------|------|
-| 1 | `cad2gis/models.py` | 🔴 最高 | 先定义数据协议（所有模块的基础）|
-| 2 | `cad2gis/config.py` | 🔴 高 | 配置加载逻辑（读取 config/*.yaml/json） |
-| 3 | `config/default_rules.json` | 🔴 高 | 通信工程要素的规则定义 |
-| 4 | `cad2gis/input_parser.py` | 🔴 高 | CAD 解析入口（调用 lib） |
-| 5 | `cad2gis/preprocessor.py` | 🟠 中高 | 几何清洗（让后续步骤更准） |
-| 6 | `cad2gis/rule_engine.py` | 🟠 中 | 规则匹配逻辑（Baseline 语义识别） |
-| 7 | `cad2gis/semantic_mapper.py` | 🟠 中 | 融合 + 置信度（RULE + LLM 基础） |
-| 8 | `cad2gis/output_writer.py` | 🟠 中 | GIS 输出（完整链路打通的标志） |
-| 9 | `services/llm_service.py` | 🟠 中 | LLM 调用封装（与模型组对接） |
-| 10 | `cad2gis/llm_engine.py` | 🟡 中 | LLM 提示词构建 + 响应解析 |
-| 11 | `cad2gis/pipeline.py` | 🟡 中 | 串联1→6层（里程碑：首个完整 Demo） |
-| 12 | `cad2gis/design_checker.py` | 🟢 中低 | 设计健康报告（创新点加分项） |
-| 13 | `cad2gis/active_learning.py` | 🟢 中低 | 主动学习闭环（准确率提升关键） |
-| 14 | `qgis_plugin/*` | 🟢 中低 | 图形化界面（演示与交付使用） |
-| 15 | `tests/test_*.py` | 🔴 高 | 每个模块完成后同步写对应测试 |
+**已跑通**:端到端流水线,印尼 DWG(10175 要素)/ 摩洛哥 DWG(739 要素)均能输出 GIS 文件 + 健康评分。
 
-> 建议并行开发：GIS 组负责 1-6、8、11-14，大模型组负责 7、9-10，测试由两组协作推进。
+**自动转换率**(#51 口径改动后,语义命中即自动接受):
 
----
+| 数据 | 自动率 | 复核 | 健康评分 |
+|---|---|---|---|
+| 摩洛哥 AGA | 89.8%(477/531) | 54(43 个"0"层 + 11 零碎制图) | 0.75 |
+| 印尼 Gorontalo | 58.6%(4064/6938) | 2874(Line/Core 泛名层无语义线索) | 0.93 |
 
-## 文件约定
+口径:语义命中(exact_layer/code_prefix/layer_keyword/xdata/text)且无冲突=自动;几何兜底/未命中/冲突=复核。confidence 降级为排序用(旧公式 N₂≈0 数学封顶,<0.6 全 review 致自动率曾为 0)。
 
-- **配置文件**：`config/*.json` 和 `config/*.yaml` 中使用 UTF-8 编码，支持中文注释
-- **日志**：使用 Python 标准 `logging` 模块，不使用 `print`
-- **错误处理**：自定义异常类（在 `utils.py` 定义），不裸抛 Exception
-- **进度上报**：长耗时操作（批处理/LLM 推理）需提供 progress callback
+**已知问题**:
+
+| 问题 | 现状 |
+|---|---|
+| 图层名失配 | 已大幅改善:BOM 按长度分流(箱体符号→BOITE/入户缆→CABLE/建筑→机房)、PBO 无连字符前缀、零碎层 keyword 补全;摩洛哥标准8层命中从 0 提升 |
+| CODE 提取率 | 9.9%(大部分 CODE 在 TEXT 标注不在 INSERT 块属性,提取受限) |
+| 印尼泛名层 | Line(2211)/Core(421)无 CODE 无 text 无语义线索,留复核(数据缺失非能力缺陷);Base Map 制图底图已 ignored |
+| 真精度评估 | 要素级做不了(官方只给相似参考非配对真值,见上);转 schema/分布/设计检查间接佐证 |
+
+详见 `docs/progress/project_status.md`(已完成 #1-#51 + 待办 + 卡点)和 `docs/progress/CHANGELOG.md`(逐项变更记录)。
 
 ---
 
-## 关键设计决策记录
+## 9. 关键设计决策
 
 | 决策 | 选择 | 理由 |
-|------|------|------|
-| 目录结构 | 单层扁平（最多两层） | 小组协作，减少"查找文件"认知成本 |
-| 模块间通信 | Pydantic/dataclass 数据模型 | 类型安全、易于调试、与 JSON/GeoJSON 双向转换 |
-| lib 策略 | 只读、通过 import 调用 | 开源插件更新无需合并冲突 |
-| LLM 策略 | 仅对低置信度样本触发 | 控制成本与推理时间，保留规则引擎的确定性 |
-| QGIS 插件 | 轻量 UI + 调用 cad2gis 核心 | UI 与核心逻辑解耦，便于命令行也可用 |
-| 测试策略 | 每个模块对应一个 test_*.py | 模块化开发 → 模块化测试 → 快速定位问题 |
+|---|---|---|
+| 坐标系 | 透传不重投影 | 赛方成品实测全 EPSG:4326,沿用输入原坐标系,甲方自主重投影;SOURCE_CRS 元字段双层记录 |
+| CODE 体系 | STANDARD_CODE + INSTANCE_CODE 双字段 | 中国 YSDM 分类码与法国 FTTH 实例编号是不同维度,并存 |
+| DWG 转换 | ODA File Converter CLI | 参数顺序 input/output/version/type/recurse/audit/filter |
+| 规则匹配 | 短路优先(非 R 最高) | 几何兜底放最后,避免压过精确匹配 |
+| LLM | 仅低置信度触发 | 控制成本,保留规则引擎确定性 |
+| 拓扑引用容差 | endpoint_link_tolerance 与 6.6 共用 | 匹配容差=重合检查容差,填的 ORIGINE 不误报 |
+
+完整决策记录见 `docs/progress/CHANGELOG.md`(关键决策 #1-#24)。
 
 ---
 
-> 开发中遇到问题：先看本 README 的模块职责边界；如涉及数据结构调整，需在 `cad2gis/models.py` 讨论并更新，不要在各模块中"各自为政"定义数据结构。
+## 10. 开发规范
+
+- **数据契约**:`cad2gis/models.py` 是全项目共享数据模型,修改前确认下游兼容
+- **测试**:每个 `cad2gis/*.py` 对应 `tests/test_*.py`,AAA 模式,工厂 fixture 造输入
+- **错误处理**:自定义异常(`exceptions.py`),不裸抛 Exception
+- **进度上报**:长耗时操作提供 progress callback
+- **日志**:Python `logging`,不用 `print`(CLI 摘要除外)
+
+> 开发中遇到问题:先看本 README 第 4 节流水线;涉及数据结构调整,在 `models.py` 讨论更新,不要各模块各自为政。
+
+---
+
+## 11. 产品化目录规划(services 已做,qgis_plugin 待开发)
+
+services/ 已落地 FastAPI 薄壳;qgis_plugin/scripts/models 仍为 `.gitkeep` 占位,竞赛展示阶段填充:
+
+| 目录 | 状态 | 用途 | 关键文件 |
+|---|---|---|---|
+| `services/` | ✅ #50 | 对外 HTTP API(FastAPI) | `conversion_api.py`(POST /convert + GET /files 下载,薄壳包 run()) |
+| `qgis_plugin/` | 待开发 | QGIS 插件图形界面 | `plugin.py`、`ui_converter.py`、`ui_active_learning.py`、`ui_design_report.py` |
+| `scripts/` | 待开发 | 命令行工具(无需 QGIS) | `batch_convert.py`、`test_rule_engine_on_samples.py` |
+| `models/` | 待开发 | 模型权重(.gitignore 忽略) | LLM/嵌入模型权重 |
+
+### services/ 运行
+
+```bash
+pip install fastapi "uvicorn[standard]" python-multipart   # 已在 requirements.txt
+uvicorn services.conversion_api:app --reload --port 8000
+# 或:python -m services.conversion_api
+```
+
+浏览器开 `http://127.0.0.1:8000/` 可直接上传 DXF/DWG 转换;`GET /health` 健康检查;`POST /convert` 支持文件上传或 `input_path` 本地路径;产物经 `GET /files/{job_id}/{filename}` 下载。DWG 需服务器装 ODA File Converter(设 `ODA_CONVERTER` 环境变量),DXF 无外部依赖。
+
+**接口契约**(#50 锁定,核心代码改动基本不牵连):API 响应只吐 `ctx.summary()`+`health_report`+`stats` 聚合字段,不暴露 `gis_features` 等原始对象;后续数据模型加字段往 `summary()` 加 key 即可,HTTP 天然向后兼容。
+
+**原则**:UI/服务层只调用 `cad2gis/*` 核心逻辑,不实现算法——保证命令行与图形界面行为一致。
+
+---
+
+## 12. 模块职责边界(协作分工)
+
+| 模块 | 应做什么 | 不应做什么 |
+|------|---------|-----------|
+| `input_parser.py` | ezdxf 解析 DXF、提取图元、构建 CADPrimitive | 不做语义推断、不做坐标变换 |
+| `preprocessor.py` | 几何清洗(闭合/合并/去重)、reproject | 不做语义推断 |
+| `rule_engine.py` | 6 路匹配、filter_condition、1:n/n:1 | 不调用 LLM |
+| `llm_engine.py` | LLM 调用、提示词构建、响应解析 | 不做几何操作、不写 GIS 输出 |
+| `semantic_mapper.py` | 融合规则与 LLM、计算置信度 | 不修改几何数据 |
+| `annotation_processor.py` | 标注分类、空间关联、写 fixed_props | 不做语义识别 |
+| `topology_builder.py` | 节点/边构建、端点→设备引用 | 不做字段校验 |
+| `output_writer.py` | GeoPandas 直写、双层结构、CRS 透传 | 不做语义识别 |
+| `design_checker.py` | 7 类校验、健康报告 | 不修改输出数据 |
+| `active_learning.py` | 低置信筛选、反馈回写规则 | 不接入 pipeline.run() 主路径(离线工具) |
+| `metrics.py` | 精度指标、对齐、schema/分布评估 | 不侵入 pipeline(离线工具) |
+| `pipeline.py` | 串联 1-6 层、进度上报、错误处理 | 不实现具体算法(只调用其他模块) |
+| `models.py` | 定义数据模型(数据契约) | 不做数据处理逻辑 |
+| `qgis_plugin/*` `services/*` | UI、API 封装 | 不实现核心算法(调用 cad2gis/*) |
+
+---
+
+## 13. 开发顺序与下一步
+
+### 已完成阶段(详见 CHANGELOG #1-#44)
+
+1. **基础**(1-16):开发标准 / 数据模型 / 配置 / 映射表 / 输入解析 / venv
+2. **解耦**(17-19):开源插件归档,项目独立
+3. **流水线**(20-28):6 层全实现 + CLI 端到端
+4. **增强**(29-35):标准分类 / 坐标 reproject / 编码复核 / 标注关联 / 拓扑 / 主动学习
+5. **测试**(36-37):pytest 套件 + merge bug 修复
+6. **真实数据**(38-44):坐标透传 / CODE 双字段 / DWG 转换器 / metrics 评估 / 关键词匹配 / TEXT 预关联 / 拓扑引用字段
+
+### 下一步(优先级)
+
+| # | 项 | 依赖 | 说明 |
+|---|---|---|---|
+| ✅ | schema/分布对照评估 | 4 份相似成品 | 已完成 #47:BOITE/CABLE 量级接近 golden,PTECH/INFRASTRUCTURE/IMB 严重偏低定位图层失配(见 `docs/schema_distribution_compare.md`) |
+| ✅ | layer_fields.json 字段类型校准 | 4 份成品 | 已完成 #48:对齐 140 字段 dtype(1硬错+4改名+aliases补漏) |
+| ✅ | 融合 stage2(审计/报告/复核/Evidence/版面/子类型/IMB) | 队友代码 | 已完成 #48+#49:CAD审计+HTML报告+review_queue+Evidence+版面过滤+子类型taxonomy+IMB前缀 |
+| ✅ | 产品化 services(FastAPI 薄壳) | 无 | 已完成 #50:POST /convert+GET /files 下载,锁接口契约(只吐 summary 聚合不暴露原始对象);241 passed |
+| ✅ | 自动转换率口径(语义命中即自动) | 无 | 已完成 #51:置信度公式数学封顶致自动率曾为 0,改口径语义命中即自动;BOM 按长度分流+PBO 无连字符+字段检查评分封顶;摩洛哥 89.8%/印尼 58.6%(印尼 Line/Core 泛名层无解留复核);261 passed |
+| 1 | 产品化(qgis_plugin) | 无 | 竞赛展示硬通货,QGIS 插件 GUI(留 1-2 周调环境) |
+
+> ~~向赛方索要配对 DWG+成品~~ 不再列:官方口径只给相似参考非配对真值,不会有配对数据(见 `memory/no-paired-data-official.md`)。
+
+完整待办分解见 `docs/progress/NEXT-STEPS.md`,进度总览见 `docs/progress/project_status.md`。
+
+---
+
+## 14. 与开源参考实现的关系
+
+```
+本项目代码                            开源插件代码(参考,不调用)
+─────────────────────                ─────────────────────
+cad2gis/input_parser.py  ─────────► docs/references/cad_to_gis_convert/
+                                    (仅作算法参考,不 import)
+cad2gis/dwg_converter.py ─────────►   dwg_support.py 逻辑(已独立复写)
+cad2gis/output_writer.py ─────────►   write_outputs() 逻辑(已用 GeoPandas 直写)
+```
+
+`docs/references/` 为**只读参考**,本项目不调用其代码,只作算法对比和设计参考。所有核心逻辑在 `cad2gis/*` 独立实现。详见 `docs/references/README.md`。

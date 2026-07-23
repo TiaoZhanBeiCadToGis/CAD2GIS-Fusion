@@ -10,10 +10,14 @@
 """
 
 import pytest
-from shapely.geometry import LineString
+from shapely.geometry import LineString, Point
 
 from cad2gis.models import GISFeature
-from cad2gis.topology_builder import TopologyBuilder, build_topology
+from cad2gis.topology_builder import (
+    TopologyBuilder,
+    build_topology,
+    link_endpoints_to_devices,
+)
 
 
 def _line_feat(handle, coords):
@@ -82,3 +86,81 @@ class TestTopologyBuilder:
         nodes, edges = builder.build([f1, f2])
         assert len(nodes) == 3
         assert len(edges) == 2
+
+
+# ── 端点→设备 CODE 引用(ORIGINE/EXTREMITE)───────────
+
+def _dev_feat(handle, x, y, instance_id=None, code=None):
+    """设备点(Point),可单独给 instance_id 或 fixed_props.CODE"""
+    props = {}
+    if code:
+        props["CODE"] = code
+    return GISFeature(handle=handle, feature_type="箱体", standard_code="4103011",
+                      layer="BOITE", geometry=Point(x, y),
+                      instance_id=instance_id, fixed_props=props)
+
+
+class TestLinkEndpoints:
+    def test_origine_extremite_from_instance_id(self):
+        """线起点接设备A、终点接设备B → ORIGINE/EXTREMITE 取 instance_id"""
+        dev_a = _dev_feat("da", 0, 0, instance_id="PBO-001")
+        dev_b = _dev_feat("db", 10, 0, instance_id="PBO-002")
+        cable = _line_feat("c1", [(0, 0), (10, 0)])
+        n = link_endpoints_to_devices([dev_a, dev_b, cable], tolerance=0.5)
+        assert n == 2
+        assert cable.fixed_props["ORIGINE"] == "PBO-001"
+        assert cable.fixed_props["EXTREMITE"] == "PBO-002"
+
+    def test_fixed_props_code_preferred_over_instance_id(self):
+        """设备 fixed_props.CODE 优先于 instance_id"""
+        dev_a = _dev_feat("da", 0, 0, instance_id="IID-A", code="CODE-A")
+        dev_b = _dev_feat("db", 10, 0, instance_id="IID-B", code="CODE-B")
+        cable = _line_feat("c1", [(0, 0), (10, 0)])
+        link_endpoints_to_devices([dev_a, dev_b, cable], tolerance=0.5)
+        assert cable.fixed_props["ORIGINE"] == "CODE-A"
+        assert cable.fixed_props["EXTREMITE"] == "CODE-B"
+
+    def test_no_device_no_write(self):
+        """端点无设备 → ORIGINE/EXTREMITE 不写"""
+        cable = _line_feat("c1", [(0, 0), (10, 0)])
+        n = link_endpoints_to_devices([cable], tolerance=0.5)
+        assert n == 0
+        assert "ORIGINE" not in cable.fixed_props
+        assert "EXTREMITE" not in cable.fixed_props
+
+    def test_device_without_code_not_candidate(self):
+        """设备无 instance_id 也无 CODE → 不参与(不引空)"""
+        dev_no_code = _dev_feat("dx", 0, 0)  # 无 instance_id 无 CODE
+        cable = _line_feat("c1", [(0, 0), (10, 0)])
+        n = link_endpoints_to_devices([dev_no_code, cable], tolerance=0.5)
+        assert n == 0
+        assert "ORIGINE" not in cable.fixed_props
+
+    def test_does_not_overwrite_existing(self):
+        """线已有 ORIGINE/EXTREMITE → 不覆盖(语义/标注优先)"""
+        dev_a = _dev_feat("da", 0, 0, instance_id="PBO-001")
+        dev_b = _dev_feat("db", 10, 0, instance_id="PBO-002")
+        cable = _line_feat("c1", [(0, 0), (10, 0)])
+        cable.fixed_props["ORIGINE"] = "EXIST-ORIG"
+        cable.fixed_props["EXTREMITE"] = "EXIST-EXT"
+        n = link_endpoints_to_devices([dev_a, dev_b, cable], tolerance=0.5)
+        assert n == 0  # 两个端点都已有值,均不写
+        assert cable.fixed_props["ORIGINE"] == "EXIST-ORIG"
+        assert cable.fixed_props["EXTREMITE"] == "EXIST-EXT"
+
+    def test_too_far_no_link(self):
+        """设备距端点 > tolerance → 不关联"""
+        dev_a = _dev_feat("da", 100, 100, instance_id="PBO-001")
+        cable = _line_feat("c1", [(0, 0), (10, 0)])
+        n = link_endpoints_to_devices([dev_a, cable], tolerance=0.5)
+        assert n == 0
+        assert "ORIGINE" not in cable.fixed_props
+
+    def test_only_one_endpoint_has_device(self):
+        """仅起点有设备 → 只写 ORIGINE,EXTREMITE 不写"""
+        dev_a = _dev_feat("da", 0, 0, instance_id="PBO-001")
+        cable = _line_feat("c1", [(0, 0), (10, 0)])
+        n = link_endpoints_to_devices([dev_a, cable], tolerance=0.5)
+        assert n == 1
+        assert cable.fixed_props["ORIGINE"] == "PBO-001"
+        assert "EXTREMITE" not in cable.fixed_props

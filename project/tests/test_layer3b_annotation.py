@@ -17,8 +17,9 @@ from shapely.geometry import Point
 from cad2gis.annotation_processor import (
     AnnotationProcessor,
     classify_annotation,
+    link_codes_to_primitives,
 )
-from cad2gis.models import GISFeature
+from cad2gis.models import CADPrimitive, GISFeature
 
 
 # ── classify_annotation 6 类 ─────────────────────────
@@ -133,3 +134,57 @@ class TestApplyRules:
         AnnotationProcessor(app_config).process([anno], [feat])
         labels = json.loads(feat.text_labels_json)
         assert "24芯" in labels
+
+
+# ── TEXT CODE 预关联(stage2b)──────────────────
+
+class TestLinkCodes:
+    def test_links_code_to_prim(self, app_config):
+        """TEXT CODE 预关联到邻近 prim.instance_code"""
+        prim = CADPrimitive(handle="p1", entity_type="POINT", layer="0",
+                            geometry=Point(1, 1))
+        anno = CADPrimitive(handle="a1", entity_type="TEXT", layer="0",
+                           geometry=Point(1.2, 1.2), text_content="JAD-MAR-BAT-0001")
+        n = link_codes_to_primitives([anno], [prim], max_distance=5.0)
+        assert n == 1
+        assert prim.instance_code == "JAD-MAR-BAT-0001"
+
+    def test_no_override_insert_path(self, app_config):
+        """prim 已有 instance_code(INSERT 路径)则不覆盖"""
+        prim = CADPrimitive(handle="p1", entity_type="INSERT", layer="0",
+                            geometry=Point(1, 1), instance_code="INSERT-CODE")
+        anno = CADPrimitive(handle="a1", entity_type="TEXT", layer="0",
+                           geometry=Point(1.2, 1.2), text_content="JAD-MAR-BAT-0001")
+        n = link_codes_to_primitives([anno], [prim], max_distance=5.0)
+        assert n == 0  # 已有值不覆盖
+        assert prim.instance_code == "INSERT-CODE"
+
+    def test_no_code_no_link(self, app_config):
+        """TEXT 无 CODE 不关联"""
+        prim = CADPrimitive(handle="p1", entity_type="POINT", layer="0",
+                            geometry=Point(1, 1))
+        anno = CADPrimitive(handle="a1", entity_type="TEXT", layer="0",
+                           geometry=Point(1.2, 1.2), text_content="24芯")
+        n = link_codes_to_primitives([anno], [prim], max_distance=5.0)
+        assert n == 0
+        assert prim.instance_code is None
+
+    def test_too_far_no_link(self, app_config):
+        """距离超 max_distance 不关联"""
+        prim = CADPrimitive(handle="p1", entity_type="POINT", layer="0",
+                            geometry=Point(0, 0))
+        anno = CADPrimitive(handle="a1", entity_type="TEXT", layer="0",
+                           geometry=Point(100, 100), text_content="JAD-MAR-BAT-0001")
+        n = link_codes_to_primitives([anno], [prim], max_distance=5.0)
+        assert n == 0
+        assert prim.instance_code is None
+
+    def test_pbo112_no_hyphen(self, app_config):
+        """PBO112 无连字符 CODE 也提取(#34 泛化正则)"""
+        prim = CADPrimitive(handle="p1", entity_type="POINT", layer="0",
+                            geometry=Point(1, 1))
+        anno = CADPrimitive(handle="a1", entity_type="TEXT", layer="0",
+                           geometry=Point(1.2, 1.2), text_content="PBO112")
+        n = link_codes_to_primitives([anno], [prim], max_distance=5.0)
+        assert n == 1
+        assert prim.instance_code == "PBO112"

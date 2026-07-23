@@ -25,7 +25,7 @@ from typing import Any, Dict, Optional
 import yaml
 
 from .exceptions import LLMError, LLMResponseParseError
-from .models import CADPrimitive, RuleMatch, SemanticResult
+from .models import CADPrimitive, Evidence, RuleMatch, SemanticResult
 from .utils import cad_angle_to_gis_orientation
 
 logger = logging.getLogger(__name__)
@@ -263,7 +263,7 @@ class LLMEngine:
         """
         try:
             obj = self.call(prim)
-            return SemanticResult(
+            res = SemanticResult(
                 handle=prim.handle,
                 feature_type=obj.get("type", "未知") or "未知",
                 standard_code=obj.get("code", "") or "",
@@ -271,8 +271,14 @@ class LLMEngine:
                 confidence=float(obj.get("confidence", 0.1)),
                 source="LLM",
                 llm_hint=obj.get("reason", ""),
-                review_required=float(obj.get("confidence", 0.1)) < 0.6,
+                review_required=float(obj.get("confidence", 0.1))
+                < float(getattr(self.config, "confidence_threshold", 0.6)
+                        if self.config else 0.6),
             )
+            res.evidence.append(
+                Evidence("llm_inference", obj, "llm", (prim.handle,))
+            )
+            return res
         except LLMError as ex:
             logger.debug("LLM 增强跳过 handle=%s: %s", prim.handle, ex)
             return SemanticResult(

@@ -1,6 +1,6 @@
 # 比赛数据规范 xlsx 解析与使用指南
 
-> 来源：`data/layer_statistics/` 目录下的 xlsx 文件
+> 来源：`data/reference/field_specs/` 目录下的 xlsx 文件
 > 生成日期：2026-07-16
 
 ---

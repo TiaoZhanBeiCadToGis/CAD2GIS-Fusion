@@ -1,0 +1,30 @@
+{
+  "_meta": {
+    "说明": "Shapefile 10字符字段名截断/缩写 → layer_fields.json 全名映射(赛方成品 shp 字段被截断或用缩写,项目输出 GPKG 用全名)。metrics schema 评估/design_checker 对照用。来源 reference_output_analysis 第5节实测 4 份成品。注:成品原样拼法(FABRIQUANT/ADRESSSE 含 typo)不在此映射,layer_fields.json 已对齐成品原样,直接匹配。",
+    "来源": "data/reference/golden 4 份 shp 实测"
+  },
+  "NB_LOGEMEN": "NB_LOGEMENT",
+  "NB_FIBRE_U": "NB_FIBRE_UTIL",
+  "PROPRIETAI": "PROPRIETAIRE",
+  "GESTIONNAI": "GESTIONNAIRE",
+  "CODE_POSTA": "CODE_POSTAL",
+  "TYPE_STRUC": "TYPE_STRUCTURE",
+  "REF_PRODUI": "REF_PRODUIT",
+  "NOM_BATIME": "NOM_BATIMENT",
+  "TYPE_BATIM": "TYPE_BATIMENT",
+  "RACCORDEME": "RACCORDEMENT",
+  "COL_MONTAN": "COLONNE_MONTANTE",
+  "CABLE_AMON": "CABLE_AMONT",
+  "HAUTEUR_AP": "HAUTEUR_APPUI",
+  "NB_BOITIER": "NB_BOITIERS",
+  "NUMERO_VOI": "NUMERO_VOIE",
+  "COMPLEME_1": "COMPLEMENT_2",
+  "NUM_GESTIO": "NUM_GESTION",
+  "SOUS_SOL_C": "SOUS_SOL_COUNT",
+  "EFFORT_APP": "EFFORT_APPUI",
+  "NB_CASSETT": "NB_CASSETTES",
+  "TYPE_CLIEN": "TYPE_CLIENT",
+  "COMPL_VOIE": "COMPLEMENT_VOIE",
+  "NB_FIBRE_D": "NB_FIBRE_DISP",
+  "COMPOSITIO": "COMPOSITION"
+}

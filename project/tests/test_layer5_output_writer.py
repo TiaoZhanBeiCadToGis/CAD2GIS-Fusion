@@ -23,6 +23,8 @@ from cad2gis.output_writer import (
     write_gpkg,
     write_gpkg_by_layer,
     write_output,
+    write_output_by_layer,
+    write_shapefile_by_layer,
     _write_shapefile,
 )
 
@@ -141,3 +143,87 @@ class TestWriteOutput:
         feat = _feat(make_point)
         with pytest.raises(OutputError):
             write_output([feat], str(tmp_path / "o.xxx"), "xxx")
+
+
+# ── 按标准 8 层分文件(贴近赛方 golden)────────────────
+
+def _two_layer_feats():
+    """IMB Point + CABLE Line,两层各一要素"""
+    f1 = GISFeature(handle="h1", feature_type="楼宇", standard_code="4101011",
+                    layer="IMB", geometry=Point(1, 1))
+    f2 = GISFeature(handle="h2", feature_type="光缆", standard_code="4203011",
+                    layer="CABLE", geometry=LineString([(0, 0), (1, 1)]))
+    return [f1, f2]
+
+
+class TestWriteShapefileByLayer:
+    def test_writes_one_shp_per_layer(self, tmp_path):
+        """两层要素 → out_dir 下 IMB.shp + CABLE.shp 各一组(.shp/.shx/.dbf/.cpg 必有;
+        .prj 仅声明 CRS 时有,透传 crs=None 不生成)"""
+        shp_dir = str(tmp_path / "shapefile")
+        write_shapefile_by_layer(_two_layer_feats(), shp_dir)
+        for layer in ("IMB", "CABLE"):
+            for ext in (".shp", ".shx", ".dbf", ".cpg"):
+                assert os.path.exists(os.path.join(shp_dir, layer + ext)), \
+                    f"缺 {layer}{ext}"
+
+    def test_readback_feature_count(self, tmp_path):
+        """读回 IMB.shp 要素数 = 1"""
+        shp_dir = str(tmp_path / "shapefile")
+        write_shapefile_by_layer(_two_layer_feats(), shp_dir)
+        g = gpd.read_file(os.path.join(shp_dir, "IMB.shp"))
+        assert len(g) == 1
+
+    def test_prj_written_when_crs_declared(self, tmp_path):
+        """声明 CRS(4326)时生成 .prj;透传 crs=None 不生成"""
+        shp_dir = str(tmp_path / "shapefile")
+        write_shapefile_by_layer(_two_layer_feats(), shp_dir, crs=4326)
+        assert os.path.exists(os.path.join(shp_dir, "IMB.prj"))
+
+    def test_layer_map_renames_layer(self, tmp_path):
+        """原始层 BOM 经 layer_map→BOITE,产出 BOITE.shp 非 BOM.shp"""
+        f1 = GISFeature(handle="h1", feature_type="箱体", standard_code="4103011",
+                        layer="BOM", geometry=Point(1, 1))
+        shp_dir = str(tmp_path / "shapefile")
+        write_shapefile_by_layer([f1], shp_dir, layer_map={"BOM": "BOITE"})
+        assert os.path.exists(os.path.join(shp_dir, "BOITE.shp"))
+        assert not os.path.exists(os.path.join(shp_dir, "BOM.shp"))
+
+
+class TestWriteGpkgByLayerMap:
+    def test_layer_map_renames_gpkg_layer(self, tmp_path):
+        """write_gpkg_by_layer 传 layer_map,图层名按标准层而非原始层"""
+        f1 = GISFeature(handle="h1", feature_type="箱体", standard_code="4103011",
+                        layer="BOM", geometry=Point(1, 1))
+        path = str(tmp_path / "out.gpkg")
+        write_gpkg_by_layer([f1], path, layer_map={"BOM": "BOITE"})
+        layers = gpd.list_layers(path)
+        layer_names = set(layers["name"].astype(str))
+        assert "BOITE" in layer_names
+        assert "BOM" not in layer_names
+
+    def test_no_layer_map_uses_original_layer(self, tmp_path):
+        """layer_map=None 时按 feat.layer 原始层(向后兼容)"""
+        f1 = GISFeature(handle="h1", feature_type="箱体", standard_code="4103011",
+                        layer="BOM", geometry=Point(1, 1))
+        path = str(tmp_path / "out.gpkg")
+        write_gpkg_by_layer([f1], path)  # layer_map=None
+        layers = gpd.list_layers(path)
+        assert "BOM" in set(layers["name"].astype(str))
+
+
+class TestWriteOutputByLayer:
+    def test_produces_both_subdirs(self, tmp_path):
+        """write_output_by_layer → out_dir/shapefile/ + out_dir/gpkg/ 都在"""
+        out_dir = str(tmp_path / "AGA")
+        write_output_by_layer(_two_layer_feats(), out_dir, base_name="AGA")
+        assert os.path.isdir(os.path.join(out_dir, "shapefile"))
+        assert os.path.isdir(os.path.join(out_dir, "gpkg"))
+        # shapefile 有 IMB.shp + CABLE.shp
+        assert os.path.exists(os.path.join(out_dir, "shapefile", "IMB.shp"))
+        assert os.path.exists(os.path.join(out_dir, "shapefile", "CABLE.shp"))
+        # gpkg 有 AGA.gpkg 多图层
+        gpkg_path = os.path.join(out_dir, "gpkg", "AGA.gpkg")
+        assert os.path.exists(gpkg_path)
+        layers = gpd.list_layers(gpkg_path)
+        assert len(layers) >= 2

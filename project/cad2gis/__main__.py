@@ -4,7 +4,7 @@ cad2gis.pipeline.__main__ — 命令行入口
 
 用法：
   python -m cad2gis.pipeline --input xx.dxf --output xx.geojson
-  python -m cad2gis.pipeline -i ./data/sample/ -o ./data/output/ --batch
+  python -m cad2gis.pipeline -i ./data/cad_input/ -o ./data/output/ --batch
   python -m cad2gis.pipeline -i xx.dwg -o xx.gpkg -f gpkg --enable-llm
 """
 
@@ -71,7 +71,7 @@ def main(argv=None) -> int:
 
     # 加载配置
     config = AppConfig(config_dir=args.config_dir).load()
-    if args.source_epsg:
+    if args.source_epsg is not None:
         config._raw["source_epsg"] = args.source_epsg
     if args.target_epsg is not None:
         config._raw["target_epsg"] = args.target_epsg
@@ -97,12 +97,14 @@ def main(argv=None) -> int:
             return 0
         else:
             out = args.output
+            fmt = (args.output_format or config.output_format or "gpkg").lower()
             if out and os.path.isdir(out):
-                base = os.path.splitext(os.path.basename(args.input))[0]
-                ext = args.output_format or config.output_format or "geojson"
-                ext = {"geojson": "geojson", "gpkg": "gpkg",
-                       "shapefile": "shp"}.get(ext, "geojson")
-                out = os.path.join(out, f"{base}_out.{ext}")
+                # gpkg/shapefile: 按标准8层分文件双格式,pipeline 内部建 <工程名>/ 子目录
+                # geojson: 单文件,拼文件名
+                if fmt == "geojson":
+                    base = os.path.splitext(os.path.basename(args.input))[0]
+                    out = os.path.join(out, f"{base}_out.geojson")
+                # else: out 保持目录,pipeline 用作 out_dir
             ctx = run(
                 args.input, out, config,
                 output_format=args.output_format,
@@ -125,6 +127,14 @@ def main(argv=None) -> int:
                 n_err = sum(1 for it in ctx.stats.get("validation_items", [])
                             if it["severity"] == "ERROR")
                 print(f"  设计检查错误数: {n_err}")
+            inv = ctx.stats.get("entity_inventory", {})
+            n_unsup = sum((inv.get("unsupported", {}) or {}).values())
+            print(f"  CAD图元审计: {sum((inv.get('all', {}) or {}).values())} 图元"
+                  f" ({n_unsup} 未支持)")
+            rq = ctx.stats.get("review_queue", [])
+            print(f"  复核队列: {len(rq)} 项")
+            if ctx.stats.get("report_html"):
+                print(f"  审计报告: {ctx.stats['report_html']}")
             return 0
     except Exception as ex:
         logging.exception("转换失败")

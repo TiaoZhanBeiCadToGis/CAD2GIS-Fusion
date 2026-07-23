@@ -48,9 +48,16 @@ Thumbs.db
 *.code-workspace
 
 # ──────────────────────────────────────────────────────────────
-# 4. 项目测试数据（大文件、敏感图纸、生成文件，不进仓库）
+# 4. 项目数据（大文件、敏感图纸、生成文件，不进仓库）
 # ──────────────────────────────────────────────────────────────
-data/sample/
+# data/cad_input/   赛方CAD输入(含真实工程数据,公开仓库前需脱敏)
+# data/reference/   赛方参考数据(成品GIS+字段说明xlsx,含摩洛哥运营商网络,需脱敏)
+# data/output/      流水线产物(可重新生成)
+# data/ground_truth/ 人工标注验证集(后续评估用,预留)
+# data/logs/        运行日志(预留)
+# *.dwg/*.shp/*.gpkg 等已全局忽略,目录忽略是双保险 + 覆盖 xlsx
+data/cad_input/
+data/reference/
 data/output/
 data/ground_truth/
 data/logs/
@@ -89,6 +96,7 @@ models/
 # ──────────────────────────────────────────────────────────────
 *.log
 logs/
+docs/_draft/
 *.out
 *.err
 

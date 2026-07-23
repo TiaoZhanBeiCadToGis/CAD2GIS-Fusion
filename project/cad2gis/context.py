@@ -62,8 +62,8 @@ class PipelineContext:
     health_report: Optional[DesignHealthReport] = None
 
     # ── 配置 ──
-    source_epsg: int = 4547
-    target_epsg: Optional[int] = None
+    source_epsg: Optional[int] = None    # 声明的源 CRS（null=不声明/沿用输入原坐标，透传）
+    target_epsg: Optional[int] = None    # 目标 CRS（null=不转换；显式指定则 reproject）
     output_path: str = ""
     output_format: str = "geojson"
 

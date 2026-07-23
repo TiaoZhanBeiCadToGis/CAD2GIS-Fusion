@@ -19,3 +19,6 @@ OLT范围,Polygon,4305011,n:1,1,,ZNRO,YSDM,stuff
 PM范围,Polygon,4304011,n:1,1,,ZPM,YSDM,stuff
 Layer1,Point,4103011,1:n,2,area<=50,BOITE,YSDM,thing
 Layer1,Polygon,4304011,1:n,2,area>50,ZPM,YSDM,stuff
+BOM,LineString,4103011,1:n,1,length<2,BOITE,YSDM,thing
+BOM,LineString,4203011,1:n,2,length>=2,CABLE,YSDM,stuff
+BOM,Polygon,4303013,1:1,1,,机房,YSDM,thing

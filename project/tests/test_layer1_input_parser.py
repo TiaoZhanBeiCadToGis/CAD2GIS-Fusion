@@ -88,6 +88,53 @@ class TestParseCad:
             parse_cad("nonexistent_file.dxf")
 
 
+class TestEntityInventory:
+    """CAD 输入审计:全图元类型计数 + 未支持清单(移植自队友 entity_inventory)"""
+
+    def test_stats_none_by_default(self, small_dxf):
+        """不传 stats 时行为不变(向后兼容)"""
+        prims, annos = parse_dxf(small_dxf)
+        assert len(prims) == 4 and len(annos) == 1
+
+    def test_entity_counts_all_types(self, small_dxf):
+        stats = {}
+        parse_dxf(small_dxf, stats=stats)
+        all_counts = stats["entity_counts"]
+        # small_dxf: 2 POINT + 2 LWPOLYLINE + 1 TEXT
+        assert all_counts.get("POINT") == 2
+        assert all_counts.get("LWPOLYLINE") == 2
+        assert all_counts.get("TEXT") == 1
+        assert sum(all_counts.values()) == 5
+
+    def test_unsupported_empty_when_all_supported(self, small_dxf):
+        """small_dxf 全是支持类型,unsupported 应为空"""
+        stats = {}
+        parse_dxf(small_dxf, stats=stats)
+        assert stats["unsupported_entity_counts"] == {}
+
+    def test_unsupported_collected_for_unknown_type(self, tmp_path):
+        """含不支持图元(RAY)时,unsupported 计数"""
+        import ezdxf
+        path = tmp_path / "with_unsup.dxf"
+        doc = ezdxf.new("R2010")
+        msp = doc.modelspace()
+        msp.add_point((100, 200), dxfattribs={"layer": "IMB"})  # 支持
+        msp.add_ray((0, 0), (1, 0))  # RAY 不在白名单 → UNKNOWN
+        doc.saveas(str(path))
+        stats = {}
+        prims, _ = parse_dxf(str(path), stats=stats)
+        assert len(prims) == 1  # 只 POINT 进 primitives
+        assert stats["entity_counts"].get("RAY") == 1
+        assert stats["unsupported_entity_counts"].get("RAY") == 1
+
+    def test_parse_cad_passes_stats_through(self, small_dxf):
+        """parse_cad 透传 stats 到 parse_dxf"""
+        stats = {}
+        parse_cad(small_dxf, stats=stats)
+        assert "entity_counts" in stats
+        assert stats["entity_counts"].get("POINT") == 2
+
+
 class TestRouteByGeometry:
     """route_by_geometry 四路路由 [STD-05] —— 通过 parse_dxf 输出间接验证"""
 

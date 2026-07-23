@@ -48,6 +48,10 @@ _CLASSIFICATION_RULES: List[Tuple[str, "re.Pattern", str]] = [
 # 标注分类 → 属性字段映射（id_number 写 CODE 仅当要素无 CODE 时，见 apply_to_features）
 CATEGORY_TO_FIELD = {cat: fld for cat, _, fld in _CLASSIFICATION_RULES}
 
+# CODE 正则:与 input_parser._extract_insert_entity 一致(#34 泛化)
+# 有连字符多段(JAD-MAR-BAT-0001/PB01-1) 或 无连字符字母2-4+数字2+(PBO112)
+_CODE_RE = re.compile(r"[A-Za-z][\w-]*-\d+[\w-]*|[A-Za-z]{2,4}\d{2,}")
+
 
 def classify_annotation(text: str) -> Tuple[str, Dict[str, str]]:
     """第一步：标注分类 [STD-13]
@@ -154,6 +158,78 @@ def spatial_join(
     return result
 
 
+def link_codes_to_primitives(
+    annotations: List[Any],
+    primitives: List[Any],
+    max_distance: float = 5.0,
+    on_progress=None,
+) -> int:
+    """TEXT 标注 CODE 预关联:把 TEXT 里的 CODE 挂到邻近 prim.instance_code(stage2b)
+
+    在 semantic_map(stage3)前执行,让 match_by_code_prefix 能用 TEXT CODE 做分类
+    (现 INSERT 路径只覆盖块属性,大部分 CODE 在 TEXT 标注)。
+    INSERT 块属性路径已填的 instance_code 不覆盖(块属性更精确)。
+    直接填 prim(不通过 handle 中转,避免 cleaned_primitives handle 经 preprocess 变化)。
+    """
+    if not annotations or not primitives:
+        return 0
+
+    # 仅对有几何的 prim 建索引
+    valid_idx: List[int] = []
+    geoms: List[Any] = []
+    for i, prim in enumerate(primitives):
+        g = getattr(prim, "geometry", None)
+        if g is not None and not g.is_empty:
+            valid_idx.append(i)
+            geoms.append(g)
+    if not geoms:
+        return 0
+    tree = STRtree(geoms)
+
+    n_linked = 0
+    for i, anno in enumerate(annotations):
+        text = getattr(anno, "text_content", None)
+        if not text:
+            continue
+        m = _CODE_RE.search(text)
+        if not m:
+            continue
+        code = m.group(0)
+        if len(code) < 6:  # 避免短串误匹配
+            continue
+        g = getattr(anno, "geometry", None)
+        if g is None or g.is_empty:
+            continue
+        pt = g.centroid if g.geom_type != "Point" else g
+        try:
+            candidates = tree.query(pt.buffer(max_distance))
+        except Exception:
+            candidates = tree.query(pt)
+        best_idx = -1
+        best_dist = max_distance
+        for c in candidates:
+            pi = valid_idx[int(c)]
+            d = pt.distance(primitives[pi].geometry)
+            if d < best_dist:
+                best_dist = d
+                best_idx = pi
+        if best_idx < 0:
+            continue
+        prim = primitives[best_idx]
+        if not getattr(prim, "instance_code", None):  # 不覆盖 INSERT 路径
+            prim.instance_code = code
+            n_linked += 1
+
+        if on_progress and (i + 1) % 500 == 0:
+            try:
+                on_progress(f"[link] 已处理 {i + 1}/{len(annotations)} 标注")
+            except Exception:
+                pass
+
+    logger.info("TEXT CODE 预关联: %d 标注 → prim.instance_code", n_linked)
+    return n_linked
+
+
 # ──────────────────────────────────────────────────────────────
 # 属性赋值
 # ──────────────────────────────────────────────────────────────
@@ -200,6 +276,11 @@ def apply_to_features(
                 if feat.fixed_props.get(key):
                     continue
                 feat.fixed_props[key] = value
+                wrote_field = True
+            # 兜底写 INSTANCE_ID:若 build_gis_feature 未从 INSERT 路径填,
+            # 用标注解析的 id_number CODE 写 instance_id(stage3b 在 stage5a 后,不覆盖)
+            if not feat.instance_id and category == "id_number" and parsed.get("CODE"):
+                feat.instance_id = parsed["CODE"]
                 wrote_field = True
 
         if labels:

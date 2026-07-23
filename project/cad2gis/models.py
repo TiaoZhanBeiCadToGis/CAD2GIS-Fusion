@@ -93,6 +93,7 @@ class CADPrimitive:
     orientation: Optional[float] = None     # 方向角 [STD-08]: 正北0°，顺时针，[0,360)
     xdata: Dict[str, Any] = field(default_factory=dict)       # ★ XData完整保留 [STD-09]
     block_attrs: Dict[str, Any] = field(default_factory=dict)  # ★ 图块增强属性 [STD-06]
+    instance_code: Optional[str] = None    # ★ FTTH 实例编号(如 JAD-MAR-BAT-0001),INSERT 块属性/TEXT 提取,供前缀匹配+instance_id
     source_file: str = ""                   # ★ 源文件路径 [STD-04]
     color: Optional[int] = None             # CAD颜色索引
     linetype: Optional[str] = None          # CAD线型名
@@ -186,6 +187,23 @@ class EncodingMappingRow:
 # ──────────────────────────────────────────────────────────────
 
 @dataclass
+class Evidence:
+    """单条决策证据(可追溯"为什么判成这类")[移植队友 contracts.Evidence]
+
+    kind: 决策来源类型
+      exact_layer / code_prefix / layer_keyword / xdata / text / geometry
+      llm_inference / ignored_layout / subtype_inference
+    value: 命中的值(图层名/前缀/关键词/子类型等)
+    rule_id: 触发的规则标识(映射行 source_layer / prefix / pattern 等)
+    source_handles: 源图元 handle 元组
+    """
+    kind: str
+    value: Any = None
+    rule_id: Optional[str] = None
+    source_handles: tuple = ()
+
+
+@dataclass
 class RuleMatch:
     """规则匹配结果（传递给置信度框架的输入）"""
     matched: bool = False
@@ -215,6 +233,7 @@ class SemanticResult:
     llm_hint: Optional[str] = None          # LLM的解释性说明
     category_type: str = "stuff"            # thing / stuff [STD-27]
     conflict_hint: Optional[str] = None     # BFR冲突消解记录 [STD-30]
+    evidence: List["Evidence"] = field(default_factory=list)  # 决策证据链(仅报告用,不进GIS输出)
 
 
 # ──────────────────────────────────────────────────────────────
@@ -244,6 +263,7 @@ class FinalSemanticResult(SemanticResult):
             llm_hint=result.llm_hint,
             category_type=result.category_type,
             conflict_hint=result.conflict_hint,
+            evidence=list(result.evidence),
         )
 
 
@@ -265,6 +285,7 @@ class GISFeature:
     orientation: Optional[float] = None     # ★ [STD-08]
     category_type: str = "stuff"            # thing / stuff [STD-27]
     instance_id: Optional[str] = None       # thing类要素的唯一实例ID [STD-27]
+    source_crs: Optional[int] = None        # 声明的源坐标系EPSG（null=沿用输入原坐标）[STD-16]
 
     # 固定字段
     fixed_props: Dict[str, Any] = field(default_factory=dict)
@@ -287,6 +308,7 @@ class GISFeature:
             "ORIENTATION": self.orientation,
             "CATEGORY_TYPE": self.category_type,
             "INSTANCE_ID": self.instance_id,
+            "SOURCE_CRS": self.source_crs,
         }
         props.update(self.fixed_props)
         props["CAD_XDATA"] = self.cad_xdata_json
@@ -441,6 +463,10 @@ class ConfidenceFramework:
         mt = rule_match.match_type
         if mt == "exact_layer":
             return 0.95
+        elif mt == "code_prefix":
+            return 0.85
+        elif mt == "layer_keyword":
+            return 0.80
         elif mt == "geometry_pattern":
             return 0.70
         elif mt == "text_pattern":

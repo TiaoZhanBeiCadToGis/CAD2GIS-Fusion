@@ -113,6 +113,7 @@ class TestGISFeature:
             ext_code=1, layer="IMB", source_file="a.dxf",
             confidence=0.8, orientation=45.0,
             category_type=CategoryType.THING, instance_id="IMB_001",
+            source_crs=4547,
         )
         props = feat.to_geojson_properties()
         assert props["FEATURE_TYPE"] == "楼宇"
@@ -122,6 +123,7 @@ class TestGISFeature:
         assert props["SOURCE_FILE"] == "a.dxf"
         assert props["ORIENTATION"] == 45.0
         assert props["INSTANCE_ID"] == "IMB_001"
+        assert props["SOURCE_CRS"] == 4547
 
     def test_json_fallback_fields_present(self):
         """JSON 兜底字段（CAD_XDATA/BLOCK_ATTRS/TEXT_LABELS）必须存在且可解析"""

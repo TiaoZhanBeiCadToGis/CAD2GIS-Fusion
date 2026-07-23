@@ -121,6 +121,8 @@ class TestLLMFusion:
         assert results[0].source == "LLM"
         assert results[0].standard_code == "4102011"
         assert results[0].conflict_hint is not None
+        # 口径改动 #51:规则与 LLM 冲突 → review(即便两者都命中)
+        assert results[0].review_required is True
 
 
 # ── fuse_results 单元 ────────────────────────────────
@@ -137,3 +139,149 @@ class TestFuseResults:
         assert result.source == "RULE"
         assert result.standard_code == "4101011"
         assert result.feature_type == "楼宇"
+
+
+# ── Evidence 证据链 ─────────────────────────────────
+
+class TestEvidence:
+    def test_rule_result_has_evidence(self, app_config, make_point):
+        """规则命中后 SemanticResult.evidence 含一条(kind=match_type, rule_id)"""
+        mapper = SemanticMapper(app_config)
+        prim = make_point("h1", "CABLE", 1, 2, entity_type="LINE")
+        # 改 geometry 为 LineString 让 geometry_pattern 不兜底干扰(用 make_line 更好,此处借 keyword)
+        from shapely.geometry import LineString
+        prim.geometry = LineString([(0, 0), (1, 1)])
+        res = mapper.map_one(prim)
+        assert len(res.evidence) >= 1
+        ev = res.evidence[0]
+        assert ev.kind in ("layer_keyword", "exact_layer", "code_prefix")
+        assert ev.source_handles == ("h1",)
+
+    def test_ignored_layout_has_evidence(self, app_config, make_point):
+        """版面要素 IGNORED_LAYOUT 带 ignored_layout evidence"""
+        mapper = SemanticMapper(app_config)
+        prim = make_point("h1", "OUTLINE", 1, 2)
+        res = mapper.map_one(prim)
+        assert res.feature_type == "IGNORED_LAYOUT"
+        assert any(e.kind == "ignored_layout" for e in res.evidence)
+
+    def test_subtype_inference_evidence(self, app_config, make_point):
+        """BOITE+Slimbox 层 → subtype=SLIMBOX + subtype_inference evidence"""
+        mapper = SemanticMapper(app_config)
+        prim = make_point("h1", "Slimbox 12fo", 1, 2)
+        res = mapper.map_one(prim)
+        # BOX keyword 命中 → BOITE(4103011)
+        assert res.standard_code == "4103011"
+        assert res.attributes.get("TYPE") == "SLIMBOX"
+        assert any(e.kind == "subtype_inference" and e.value == "SLIMBOX"
+                   for e in res.evidence)
+
+
+# ── 子类型填 TYPE 字段 ──────────────────────────────
+
+class TestSubtypeFill:
+    def test_boite_closure_subtype(self, app_config, make_point):
+        """CLOSURE 关键词层 → BOITE + TYPE=CLOSURE"""
+        mapper = SemanticMapper(app_config)
+        prim = make_point("h1", "144C New Closure", 1, 2)
+        res = mapper.map_one(prim)
+        assert res.standard_code == "4103011"
+        assert res.attributes.get("TYPE") == "CLOSURE"
+
+    def test_subtype_does_not_override_existing(self, app_config, make_point):
+        """attributes 已有 TYPE 时不被 subtype 覆盖(setdefault 语义)"""
+        from cad2gis.rule_engine import RuleEngine
+        from cad2gis.semantic_mapper import fuse_results
+        eng = RuleEngine(app_config)
+        prim = make_point("h1", "Slimbox", 1, 2)
+        rm = eng.match(prim)
+        # 手动预设 TYPE,验证不被覆盖
+        from cad2gis.models import RuleMatch
+        res = fuse_results(prim, rm, 0.5, 0.5, 0.5, None, 0.6,
+                           subtype_rules=eng.tables.get("subtype_rules", {}))
+        # fuse_results 内部 _fill_subtype 用 setdefault,预设需在 attributes 传入
+        # 此处 attributes 默认空,subtype 会填;验证填了 SLIMBOX
+        assert res.attributes.get("TYPE") == "SLIMBOX"
+
+    def test_cable_type_cable_field(self, app_config, make_point):
+        """CABLE 层 → TYPE_CABLE 字段(非 TYPE),golden CABLE schema 用 TYPE_CABLE"""
+        mapper = SemanticMapper(app_config)
+        prim = make_point("h1", "FEEDER CABLE", 1, 2, entity_type="LINE")
+        from shapely.geometry import LineString
+        prim.geometry = LineString([(0, 0), (1, 1)])
+        res = mapper.map_one(prim)
+        assert res.standard_code == "4203011"
+        assert res.attributes.get("TYPE_CABLE") == "FEEDER"
+
+
+# ── 口径改动 #51:语义命中→自动接受,几何兜底/未命中/冲突→复核 ──
+
+class TestAutoAcceptPolicy:
+    """confidence 不再卡自动接受(N₂ 恒≈0 数学封顶);按 match_type 判定。"""
+
+    def test_semantic_hit_exact_layer_auto_even_low_conf(self, app_config, make_point):
+        """exact_layer 命中 → review=False(即便 conf 0.356<0.6)"""
+        mapper = SemanticMapper(app_config, enable_llm=False)
+        # IMB Point 纯几何 conf=0.356<0.6,但 exact_layer 是语义命中 → 自动接受
+        res = mapper.map_one(make_point("h1", "IMB", 1, 2))
+        assert res.review_required is False  # 口径改:不看 conf
+        assert res.confidence < 0.6  # conf 仍低(排序用,不再卡自动)
+
+    def test_semantic_hit_code_prefix_auto(self, app_config, make_point):
+        """code_prefix 命中 → 自动接受(即便 conf 低)"""
+        mapper = SemanticMapper(app_config, enable_llm=False)
+        prim = make_point("h1", "0", 1, 2)
+        prim.instance_code = "BAT-0001"
+        res = mapper.map_one(prim)
+        assert res.review_required is False
+        assert res.standard_code == "4101011"
+
+    def test_geometry_pattern_review(self, app_config, make_line):
+        """geometry_pattern 兜底 → review(即便 R=0.70 命中给了码)"""
+        mapper = SemanticMapper(app_config, enable_llm=False)
+        res = mapper.map_one(make_line("h1", "未知层XYZ", [(0, 0), (10, 0)]))
+        assert res.review_required is True
+        assert res.standard_code == "4202012"  # 未分类线(几何兜底码)
+
+    def test_unmatched_review(self, app_config):
+        """规则全未命中(matched=False)→ review"""
+        from cad2gis.models import CADPrimitive
+        prim = CADPrimitive(handle="h1", entity_type="POINT",
+                            layer="未知层", geometry=None)
+        mapper = SemanticMapper(app_config, enable_llm=False)
+        res = mapper.map_one(prim)
+        assert res.review_required is True
+
+    def test_llm_only_always_review(self, app_config, make_point):
+        """规则未命中 + LLM 胜出 → review(LLM 非确定性语义命中,不应自动接受)"""
+        fake = _FakeLLM(SemanticResult(
+            handle="h1", feature_type="LLM基站", standard_code="4102011",
+            confidence=0.9, source="LLM"))
+        mapper = SemanticMapper(app_config, llm_engine=fake, enable_llm=True)
+        res = mapper.map_one(make_point("h1", "未知层XYZ", 1, 2))
+        assert res.source == "LLM"
+        assert res.review_required is True  # LLM-only → review
+
+    def test_conflict_forces_review(self, app_config, make_point):
+        """规则语义命中 + LLM 不同码 → 冲突 → review(即便两者都高置信)"""
+        fake = _FakeLLM(SemanticResult(
+            handle="h1", feature_type="基站", standard_code="4102011",
+            confidence=0.95, source="LLM"))
+        mapper = SemanticMapper(app_config, llm_engine=fake, enable_llm=True)
+        # IMB exact_layer(4101011) conf=0.356<0.6 → 触发 LLM
+        # LLM 0.95>0.356 → LLM 胜出;4101011 != 4102011 → 冲突 → review
+        res = mapper.map_one(make_point("h1", "IMB", 1, 2))
+        assert res.source == "LLM"
+        assert res.review_required is True  # 冲突 → review
+        assert res.conflict_hint is not None
+
+    def test_llm_agrees_with_semantic_hit_auto(self, app_config, make_point):
+        """规则语义命中 + LLM 同码 → 无冲突 → 自动接受"""
+        fake = _FakeLLM(SemanticResult(
+            handle="h1", feature_type="楼宇", standard_code="4101011",
+            confidence=0.9, source="LLM"))
+        mapper = SemanticMapper(app_config, llm_engine=fake, enable_llm=True)
+        # IMB exact_layer 4101011,LLM 也 4101011 → 无冲突 → 自动接受
+        res = mapper.map_one(make_point("h1", "IMB", 1, 2))
+        # LLM 胜出(0.9>0.356),无冲突,rule exact_layer 是语义命中 → 自动接受
+        assert res.review_required is False

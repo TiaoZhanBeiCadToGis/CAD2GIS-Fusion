@@ -110,9 +110,11 @@ def convert_with_oda(dwg_path: str, out_dir: str,
         )
 
     in_folder = os.path.dirname(os.path.abspath(dwg_path)) or "."
+    # ODA CLI 参数顺序: input output version type recurse audit filter
+    # (filter 在最后可选,默认 *.DWG;*.DXF;此处显式 *.dwg 只转 DWG)
+    # audit=1 转换前自动修复 DWG 错误(recurse=0 不递归子目录)
     cmd = [
-        exe, in_folder, out_dir, "*", dxf_version, "DXF", "0",
-        os.path.abspath(dwg_path),
+        exe, in_folder, out_dir, dxf_version, "DXF", "0", "1", "*.dwg",
     ]
     try:
         res = subprocess.run(

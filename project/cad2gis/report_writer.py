@@ -1,0 +1,345 @@
+# -*- coding: utf-8 -*-
+"""
+report_writer.py — CAD2GIS 审计报告生成(HTML + JSON)
+
+移植自队友 alt_impl/project/src/cad2gis/output/writer.py(ArtefactWriter),
+扩展主干独有的 DesignHealthReport 内容(健康评分/映射率/ErrorAnalysis三维度八分类/
+topology_issues/unmapped_entities/geometry_relation_issues)。
+
+报告输入:PipelineContext(已含 entity_inventory / validation_items /
+review_queue / health_report / gis_features / primitives)。
+
+不是数据交付(数据在 gpkg/shp),是转换过程的可审计/可交付报告。
+"""
+
+from __future__ import annotations
+
+import html
+import logging
+import os
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+from .utils import dump_json
+
+logger = logging.getLogger(__name__)
+
+
+# 8 标准层(供 per-layer 计数排序)
+STANDARD_LAYERS = ["IMB", "SITE", "BOITE", "CABLE", "PTECH",
+                   "INFRASTRUCTURE", "ZNRO", "ZPM"]
+
+
+class ReportWriter:
+    """生成 HTML + JSON 审计报告。"""
+
+    def write(self, *, ctx, output_path: Optional[str] = None,
+              layer_map: Optional[Dict[str, str]] = None) -> Tuple[Path, Path]:
+        """生成报告,返回 (json_path, html_path)。
+
+        报告输出到 GIS 输出同目录(ctx.output_path 指向的目录)。
+
+        Args:
+            layer_map: 原始 CAD 层 → 标准 8 层映射(pipeline._layer_to_gis),
+                       供 per-standard-layer 要素计数。None 时按 feat.layer 原样计数。
+        """
+        report = self._build_report(ctx, layer_map=layer_map)
+        report_dir = self._resolve_dir(ctx, output_path)
+        stem = os.path.splitext(os.path.basename(ctx.input_path))[0]
+        json_path = report_dir / f"{stem}_report.json"
+        html_path = report_dir / f"{stem}_report.html"
+
+        json_path.write_text(dump_json(report, indent=2), encoding="utf-8")
+        html_path.write_text(self._render_html(report), encoding="utf-8")
+        logger.info("审计报告: %s + %s", html_path, json_path)
+        return json_path, html_path
+
+    # ── 组装报告 dict ──
+
+    def _build_report(self, ctx, layer_map: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
+        inv = ctx.stats.get("entity_inventory", {}) or {}
+        all_counts = inv.get("all", {}) or {}
+        unsup_counts = inv.get("unsupported", {}) or {}
+        findings = ctx.stats.get("validation_items", []) or []
+        review_queue = ctx.stats.get("review_queue", []) or []
+        health = ctx.health_report
+
+        n_err = sum(1 for it in findings if it.get("severity") == "ERROR")
+        n_warn = sum(1 for it in findings if it.get("severity") == "WARNING")
+
+        # per-standard-layer 要素计数(用 layer_map 映射原始层→标准层)
+        layer_counts = self._count_by_standard_layer(ctx, layer_map)
+        # 标准层之外的(图层失配,未映射到8层)汇总为 layer_other
+        std_total = sum(layer_counts.get(l, 0) for l in STANDARD_LAYERS)
+        layer_other = len(ctx.gis_features) - std_total
+        # 按 standard_code 统计(反映分类结果,不受图层名失配影响)
+        code_counts = self._count_by_standard_code(ctx)
+
+        crs_status = "declared" if (ctx.source_epsg or ctx.target_epsg) else "unresolved"
+
+        report: Dict[str, Any] = {
+            "input_file": ctx.input_path,
+            "output_path": ctx.output_path,
+            "crs": {
+                "source_epsg": ctx.source_epsg,
+                "target_epsg": ctx.target_epsg,
+                "status": crs_status,
+            },
+            "entity_inventory": {
+                "all": all_counts,
+                "unsupported": unsup_counts,
+            },
+            "counters": {
+                "cad_entities_total": sum(all_counts.values()),
+                "input_primitives": len(ctx.primitives),
+                "annotations": len(ctx.annotations),
+                "cleaned_primitives": len(ctx.cleaned_primitives),
+                "unsupported_entities": sum(unsup_counts.values()),
+                "mapped_features": len(ctx.gis_features),
+                "review_required": len(review_queue),
+                # 自动转换率(口径改动 #51):语义命中且无冲突→自动接受,几何兜底/未命中/冲突→复核
+                "auto_accepted": len(ctx.gis_features) - len(review_queue),
+                "auto_conversion_rate": round(
+                    (len(ctx.gis_features) - len(review_queue))
+                    / max(len(ctx.gis_features), 1), 4
+                ),
+                "validation_errors": n_err,
+                "validation_warnings": n_warn,
+                "ignored_layout_features": ctx.stats.get("ignored_layout_features", 0),
+                **{f"layer_{l}": layer_counts.get(l, 0) for l in STANDARD_LAYERS},
+                "layer_other": layer_other,
+            },
+            "health": self._health_dict(health),
+            "findings": findings,
+            "review_queue": review_queue,
+            "layer_distribution": dict(sorted(layer_counts.items(),
+                                              key=lambda kv: -kv[1])),
+            "classification_by_code": dict(sorted(code_counts.items(),
+                                                 key=lambda kv: -kv[1])),
+        }
+        return report
+
+    def _count_by_standard_layer(self, ctx, layer_map: Optional[Dict[str, str]]) -> Dict[str, int]:
+        """按标准层统计要素数(用 layer_map 把原始 CAD 层映射到标准 8 层)。"""
+        lm = layer_map or {}
+        counts: Dict[str, int] = {}
+        for feat in ctx.gis_features:
+            layer = lm.get(feat.layer, feat.layer)
+            counts[layer] = counts.get(layer, 0) + 1
+        return counts
+
+    def _count_by_standard_code(self, ctx) -> Dict[str, int]:
+        """按 standard_code 统计(反映分类结果,不受图层名失配影响)。
+
+        比 layer 计数更准:即便原始 CAD 层名(BOM/Slimbox)未映射到标准层,
+        只要 standard_code 命中(如 4103011=BOITE),就计入对应分类。
+        """
+        counts: Dict[str, int] = {}
+        for feat in ctx.gis_features:
+            code = feat.standard_code or "未分类"
+            counts[code] = counts.get(code, 0) + 1
+        return counts
+
+    def _health_dict(self, health) -> Dict[str, Any]:
+        if health is None:
+            return {"available": False}
+        ea = health.error_analysis
+        return {
+            "available": True,
+            "score": round(health.score, 4),
+            "mapping_rate": round(health.mapping_rate, 4),
+            "total_entities": health.total_entities,
+            "mapped_entities": health.mapped_entities,
+            "hole_polygons_handled": health.hole_polygons_handled,
+            "error_analysis": ea.to_dict() if ea else {},
+            "topology_issues": health.topology_issues,
+            "unmapped_entities": health.unmapped_entities,
+            "geometry_relation_issues": health.geometry_relation_issues,
+            "missing_types": health.missing_types,
+            "warnings": health.warnings,
+            "suggestions": health.suggestions,
+        }
+
+    def _resolve_dir(self, ctx, output_path: Optional[str]) -> Path:
+        out = ctx.output_path or output_path
+        if out:
+            if os.path.isdir(out):
+                return Path(out)
+            d = os.path.dirname(os.path.abspath(out))
+            if d:
+                return Path(d)
+        base = os.path.splitext(os.path.basename(ctx.input_path))[0]
+        return Path("data") / "output" / base
+
+    # ── HTML 渲染(丰富版,纯 f-string + <details> 折叠) ──
+
+    def _render_html(self, report: Dict[str, Any]) -> str:
+        c = report["counters"]
+        h = report["health"]
+        inv = report["entity_inventory"]
+        findings = report["findings"]
+        rq = report["review_queue"]
+        crs = report["crs"]
+
+        # 1. 统计表
+        metric_rows = "".join(
+            f"<tr><td>{html.escape(str(k))}</td><td>{v}</td></tr>"
+            for k, v in c.items()
+        )
+        health_block = ""
+        if h.get("available"):
+            health_block = (
+                f"<p>健康评分: <b>{h['score']}</b> | 映射率: <b>{h['mapping_rate']*100:.1f}%</b>"
+                f" | 要素 {h['mapped_entities']}/{h['total_entities']}</p>"
+            )
+
+        # 2. CAD 图元清单
+        all_rows = "".join(
+            f"<tr><td>{html.escape(t)}</td><td>{n}</td></tr>"
+            for t, n in inv.get("all", {}).items()
+        )
+        unsup = inv.get("unsupported", {}) or {}
+        unsup_str = ", ".join(f"{html.escape(t)}={n}" for t, n in unsup.items()) or "无"
+
+        # 2b. 输出图层分布(映射后,标准8层 + 未映射原始层)
+        layer_dist = report.get("layer_distribution", {}) or {}
+        layer_dist_rows = "".join(
+            f"<tr><td>{html.escape(l)}</td><td>{n}</td></tr>"
+            for l, n in layer_dist.items()
+        )
+
+        # 2c. 按 standard_code 分类(反映分类结果,不受图层名失配影响)
+        code_dist = report.get("classification_by_code", {}) or {}
+        code_dist_rows = "".join(
+            f"<tr><td>{html.escape(c)}</td><td>{n}</td></tr>"
+            for c, n in code_dist.items()
+        )
+
+        # 3. 校验结果(按 category 分组折叠)
+        by_cat: Dict[str, list] = {}
+        for it in findings:
+            by_cat.setdefault(it.get("category", "其他"), []).append(it)
+        findings_block = "".join(
+            self._render_cat_group(cat, items) for cat, items in sorted(by_cat.items())
+        ) or "<p>无校验问题</p>"
+
+        # 4. review_queue(含 evidence 列)
+        rq_rows = "".join(
+            f"<tr><td>{html.escape(str(s.get('handle','')))}</td>"
+            f"<td>{html.escape(str(s.get('layer','')))}</td>"
+            f"<td>{s.get('confidence','')}</td>"
+            f"<td>{html.escape(str(s.get('feature_type','')))}</td>"
+            f"<td>{html.escape(str(s.get('standard_code','')))}</td>"
+            f"<td>{html.escape(str(s.get('source','')))}</td>"
+            f"<td><small>{html.escape(str(s.get('evidence','')))}</small></td></tr>"
+            for s in rq
+        ) or "<tr><td colspan='7'>无</td></tr>"
+
+        # 5. ErrorAnalysis 三维度八分类
+        ea_block = self._render_error_analysis(h.get("error_analysis", {}))
+
+        # 6. topology / unmapped / geometry_relation
+        topo_block = self._render_issue_list("拓扑问题", h.get("topology_issues", []))
+        unmapped_block = self._render_issue_list("未映射要素", h.get("unmapped_entities", []))
+        geomrel_block = self._render_issue_list("几何关系问题", h.get("geometry_relation_issues", []))
+        warnings_block = self._render_str_list("警告", h.get("warnings", []))
+        suggestions_block = self._render_str_list("建议", h.get("suggestions", []))
+
+        return f"""<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>CAD2GIS 转换报告</title>
+<style>
+body {{ font-family: -apple-system, "Microsoft YaHei", sans-serif; margin: 24px; color: #222; }}
+h1 {{ color: #1a5276; }} h2 {{ color: #2874a6; border-bottom: 1px solid #ddd; padding-bottom: 4px; margin-top: 28px; }}
+table {{ border-collapse: collapse; margin: 8px 0; }} td, th {{ border: 1px solid #bbb; padding: 4px 10px; }}
+th {{ background: #ebf5fb; }} .unsup {{ color: #c0392b; font-weight: bold; }}
+details {{ margin: 6px 0; }} summary {{ cursor: pointer; font-weight: bold; color: #2874a6; }}
+.sev-ERROR {{ color: #c0392b; font-weight: bold; }} .sev-WARNING {{ color: #d68910; }}
+code {{ background: #f4f4f4; padding: 1px 4px; border-radius: 3px; }}
+</style></head><body>
+<h1>CAD2GIS FTTH 转换审计报告</h1>
+<p>输入: <code>{html.escape(report.get('input_file',''))}</code></p>
+<p>输出: <code>{html.escape(str(report.get('output_path','')))}</code></p>
+<p>CRS: source={crs.get('source_epsg')} target={crs.get('target_epsg')} ({crs.get('status')})</p>
+{health_block}
+
+<h2>1. 统计</h2>
+<table><tr><th>指标</th><th>数值</th></tr>{metric_rows}</table>
+
+<h2>2. CAD 图元清单</h2>
+<table><tr><th>类型</th><th>数量</th></tr>{all_rows}</table>
+<p>未支持: <span class="unsup">{unsup_str}</span></p>
+
+<h2>2b. 输出图层分布</h2>
+<p>映射后要素分布(标准8层 + 未映射的原始CAD层,按数量降序)</p>
+<table><tr><th>图层</th><th>数量</th></tr>{layer_dist_rows}</table>
+
+<h2>2c. 按 standard_code 分类</h2>
+<p>按分类码统计(反映语义分类结果,不受图层名失配影响;4103011=BOITE/4203011=CABLE/4202012=未分类线等)</p>
+<table><tr><th>standard_code</th><th>数量</th></tr>{code_dist_rows}</table>
+
+<h2>3. 校验结果</h2>
+<p>共 {len(findings)} 项 (ERROR {c['validation_errors']}, WARNING {c['validation_warnings']})</p>
+{findings_block}
+
+<h2>4. 待人工复核 (review_queue)</h2>
+<p>共 {len(rq)} 项待复核 (review_required=True;confidence 仅用于排序)</p>
+<details open><summary>展开复核队列</summary>
+<table><tr><th>handle</th><th>layer</th><th>conf</th><th>feature_type</th><th>standard_code</th><th>source</th><th>evidence</th></tr>
+{rq_rows}</table></details>
+
+<h2>5. 误差分析(三维度八分类)</h2>
+{ea_block}
+
+<h2>6. 其他问题</h2>
+{topo_block}
+{unmapped_block}
+{geomrel_block}
+{warnings_block}
+{suggestions_block}
+</body></html>"""
+
+    def _render_cat_group(self, cat: str, items: list) -> str:
+        rows = "".join(
+            f"<li><code>{html.escape(str(it.get('rule_id','')))}</code> "
+            f"<span class='sev-{it.get('severity','')}'>[{it.get('severity','')}]</span> "
+            f"[{html.escape(str(it.get('layer','')))}] "
+            f"{html.escape(str(it.get('message','')))}</li>"
+            for it in items[:200]
+        )
+        extra = f" <small>(仅显示前 200 / 共 {len(items)})</small>" if len(items) > 200 else ""
+        return (f"<details><summary>{html.escape(cat)} ({len(items)} 项){extra}</summary>"
+                f"<ul>{rows}</ul></details>")
+
+    def _render_error_analysis(self, ea: Dict[str, Any]) -> str:
+        if not ea:
+            return "<p>无误差分析数据</p>"
+        dims = [
+            ("完整性 integrity", ea.get("integrity", {})),
+            ("准确性 accuracy", ea.get("accuracy", {})),
+            ("一致性 consistency", ea.get("consistency", {})),
+        ]
+        blocks = []
+        for name, d in dims:
+            rows = "".join(
+                f"<tr><td>{html.escape(str(k))}</td><td>{v}</td></tr>"
+                for k, v in d.items()
+            )
+            blocks.append(f"<details><summary>{name} (合计 {sum(d.values())})</summary>"
+                          f"<table><tr><th>子类</th><th>数量</th></tr>{rows}</table></details>")
+        total = ea.get("total_errors", 0)
+        return f"<p>总误差数: <b>{total}</b></p>" + "".join(blocks)
+
+    def _render_issue_list(self, title: str, items: list) -> str:
+        if not items:
+            return ""
+        rows = "".join(
+            f"<li><code>{html.escape(str(it))}</code></li>" for it in items[:100]
+        )
+        return (f"<details><summary>{title} ({len(items)})</summary><ul>{rows}</ul></details>")
+
+    def _render_str_list(self, title: str, items: list) -> str:
+        if not items:
+            return ""
+        rows = "".join(f"<li>{html.escape(str(s))}</li>" for s in items)
+        return f"<details><summary>{title} ({len(items)})</summary><ul>{rows}</ul></details>"

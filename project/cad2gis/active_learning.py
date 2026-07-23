@@ -32,6 +32,16 @@ from .models import SemanticResult
 logger = logging.getLogger(__name__)
 
 
+def _evidence_to_str(evidence) -> str:
+    """把 SemanticResult.evidence 列表拼成可读字符串(kind:rule_id | ...)供报告渲染。"""
+    if not evidence:
+        return ""
+    return " | ".join(
+        f"{getattr(e, 'kind', '')}:{getattr(e, 'rule_id', '') or ''}"
+        for e in evidence
+    )
+
+
 # ──────────────────────────────────────────────────────────────
 # 步骤1：低置信度样本筛选
 # ──────────────────────────────────────────────────────────────
@@ -42,14 +52,15 @@ def select_active_samples(
     primitives_by_handle: Optional[Dict[str, Any]] = None,
     limit: int = 0,
 ) -> List[Dict[str, Any]]:
-    """筛选低置信度/待复核样本 [STD-15][STD-30]
+    """筛选待复核样本 [STD-15][STD-30]
 
-    条件：confidence < threshold 或 review_required=True。
-    按置信度升序（最低的优先送审）。
+    条件(口径改动 #51):review_required=True。
+    confidence 不再卡入选(N₂ 恒≈0 致数学封顶,见 docs/progress/CHANGELOG #51),
+    降级为排序用——按置信度升序(最低的优先送审)。
 
     Args:
         results: SemanticResult 列表
-        threshold: 置信度阈值（< 此值入选）
+        threshold: 保留用于排序对照(不再用于筛选)
         primitives_by_handle: 可选 {handle: CADPrimitive}，补 layer/geometry_type/text_content
         limit: 最多返回数（0=不限）
 
@@ -59,7 +70,7 @@ def select_active_samples(
     samples: List[Dict[str, Any]] = []
     pbh = primitives_by_handle or {}
     for r in results:
-        if not (r.review_required or r.confidence < threshold):
+        if not r.review_required:
             continue
         prim = pbh.get(r.handle)
         geom_type = layer = text_content = ""
@@ -81,6 +92,7 @@ def select_active_samples(
             "review_required": r.review_required,
             "llm_hint": r.llm_hint,
             "conflict_hint": r.conflict_hint,
+            "evidence": _evidence_to_str(getattr(r, "evidence", [])),
         })
     samples.sort(key=lambda s: s["confidence"])
     if limit > 0:

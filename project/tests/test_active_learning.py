@@ -45,7 +45,10 @@ class TestSelect:
         assert all(c < 0.6 for c in confs)
 
     def test_limit_truncates(self):
-        results = [_sem("h1", 0.3), _sem("h2", 0.4), _sem("h3", 0.5)]
+        # 口径改动 #51:select 只按 review_required 筛选,confidence 仅排序
+        results = [_sem("h1", 0.3, review=True),
+                   _sem("h2", 0.4, review=True),
+                   _sem("h3", 0.5, review=True)]
         learner = ActiveLearner(threshold=0.6)
         samples = learner.select(results, limit=2)
         assert len(samples) == 2
@@ -53,7 +56,7 @@ class TestSelect:
 
     def test_supplements_from_primitives(self):
         """传 primitives_by_handle 补 layer/geometry_type/text_content"""
-        results = [_sem("h1", 0.3)]
+        results = [_sem("h1", 0.3, review=True)]
         prims = {"h1": CADPrimitive(handle="h1", entity_type="POINT",
                                     layer="IMB", geometry=Point(1, 2),
                                     text_content="楼宇")}

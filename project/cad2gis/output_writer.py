@@ -36,6 +36,7 @@ def build_gis_feature(
     prim: CADPrimitive,
     sem_result: Optional[SemanticResult] = None,
     text_labels: Optional[List[str]] = None,
+    source_crs: Optional[int] = None,
 ) -> GISFeature:
     """CADPrimitive + SemanticResult → GISFeature [STD-18]
 
@@ -43,10 +44,12 @@ def build_gis_feature(
         prim: 解析+预处理后的图元
         sem_result: 语义映射结果；为 None 时用"未分类"兜底（confidence=0）
         text_labels: 关联的文字标注列表（来自 annotation_processor）
+        source_crs: 声明的源坐标系 EPSG（null=沿用输入原坐标，透传不声明）
 
     双层结构：
       - 固定字段：FEATURE_TYPE/STANDARD_CODE/EXT_CODE/LAYER/HANDLE/
-                   SOURCE_FILE/CONFIDENCE/ORIENTATION/CATEGORY_TYPE/INSTANCE_ID
+                   SOURCE_FILE/CONFIDENCE/ORIENTATION/CATEGORY_TYPE/INSTANCE_ID/
+                   SOURCE_CRS
       - 语义属性：sem_result.attributes → fixed_props
       - JSON 兜底：CAD_XDATA / BLOCK_ATTRS / TEXT_LABELS
     """
@@ -70,7 +73,8 @@ def build_gis_feature(
         confidence=sem_result.confidence,
         orientation=prim.orientation,
         category_type=sem_result.category_type,
-        instance_id=None,  # thing 类的实例 ID 由 active_learning 阶段分配
+        instance_id=prim.instance_code,  # INSTANCE_CODE(INSERT 路径提取;TEXT 路径由 stage3b 兜底)
+        source_crs=source_crs,
     )
 
     # 语义属性 → fixed_props
@@ -105,6 +109,7 @@ def _safe_json(obj: Any) -> str:
 _FIXED_FIELD_ORDER = [
     "FEATURE_TYPE", "STANDARD_CODE", "EXT_CODE", "LAYER", "HANDLE",
     "SOURCE_FILE", "CONFIDENCE", "ORIENTATION", "CATEGORY_TYPE", "INSTANCE_ID",
+    "SOURCE_CRS",
 ]
 
 
@@ -158,18 +163,15 @@ def write_geojson(
 ) -> str:
     """双层结构 GeoJSON 输出（固定字段 + JSON兜底）[STD-10][STD-18]
 
-    GeoJSON 规范要求 WGS84(EPSG:4326)。若 source_crs 非 4326，给出警告
-    （调用方应先 reproject 到 4326 再写）。
+    透传策略：不强制 WGS84，按 source_crs 声明坐标系（null=沿用输入原坐标不声明），
+    由甲方自主重投影适配。
     """
     os.makedirs(os.path.dirname(os.path.abspath(output_path)) or ".", exist_ok=True)
 
-    if source_crs is not None and int(source_crs) != 4326:
-        logger.warning(
-            "GeoJSON 应使用 WGS84(EPSG:4326)，当前 crs=%s，"
-            "建议先调用 preprocessor.reproject 转换", source_crs,
-        )
+    if source_crs is None:
+        logger.info("GeoJSON 输出未声明 CRS，沿用输入原坐标（透传，不重投影）")
 
-    gdf = _to_geodataframe(features, crs=4326)
+    gdf = _to_geodataframe(features, crs=source_crs)
     try:
         gdf.to_file(output_path, driver="GeoJSON", encoding="utf-8")
     except Exception as ex:
@@ -186,7 +188,7 @@ def write_gpkg(
     features: List[GISFeature],
     output_path: str,
     layer_name: str = "cad2gis",
-    crs: Optional[int] = 4326,
+    crs: Optional[int] = None,
 ) -> str:
     """GeoPackage 输出（单图层）[STD-18]"""
     os.makedirs(os.path.dirname(os.path.abspath(output_path)) or ".", exist_ok=True)
@@ -206,11 +208,16 @@ def write_gpkg(
 def write_gpkg_by_layer(
     features: List[GISFeature],
     output_path: str,
-    crs: Optional[int] = 4326,
+    crs: Optional[int] = None,
+    layer_map: Optional[Dict[str, str]] = None,
 ) -> str:
-    """按原始图层名分组写入 GeoPackage 多图层 [STD-18]
+    """按图层分组写入 GeoPackage 多图层 [STD-18]
 
     每个图层名 → 一个 GPKG layer（图层名经 sanitize 适配 OGR 命名规范）。
+
+    Args:
+        layer_map: 原始 CAD 图层 → 标准 GIS 图层(IMB/SITE/...)映射。None 时按
+            feat.layer 原始层分组(向后兼容)。按标准 8 层分组贴近赛方 golden 组织。
     """
     os.makedirs(os.path.dirname(os.path.abspath(output_path)) or ".", exist_ok=True)
 
@@ -223,8 +230,10 @@ def write_gpkg_by_layer(
 
     from .utils import sanitize_layer_name
     by_layer: Dict[str, List[GISFeature]] = {}
+    lmap = layer_map or {}
     for feat in features:
-        by_layer.setdefault(feat.layer or "unknown", []).append(feat)
+        layer = lmap.get(feat.layer, feat.layer) or "unknown"
+        by_layer.setdefault(layer, []).append(feat)
 
     for layer, feats in by_layer.items():
         gdf = _to_geodataframe(feats, crs=crs)
@@ -267,15 +276,15 @@ def write_output(
     if fmt == "geojson":
         return write_geojson(features, output_path, source_crs=source_crs)
     if fmt == "gpkg":
-        return write_gpkg(features, output_path, layer_name=layer_name)
+        return write_gpkg(features, output_path, layer_name=layer_name, crs=source_crs)
     if fmt in ("shapefile", "shp"):
-        return _write_shapefile(features, output_path, crs=source_crs or 4326)
+        return _write_shapefile(features, output_path, crs=source_crs)
 
     raise OutputError(f"不支持的输出格式: {output_format}")
 
 
 def _write_shapefile(
-    features: List[GISFeature], output_path: str, crs: int = 4326,
+    features: List[GISFeature], output_path: str, crs: Optional[int] = None,
 ) -> str:
     """ESRI Shapefile 输出（字段名 >10 字符会被 OGR 截断，破坏双层结构）"""
     logger.warning(
@@ -290,3 +299,91 @@ def _write_shapefile(
         raise OutputError(f"Shapefile 写入失败: {output_path} → {ex}")
     logger.info("Shapefile 输出: %d 要素 → %s", len(features), output_path)
     return output_path
+
+
+# ──────────────────────────────────────────────────────────────
+# 按标准 8 层分文件输出（贴近赛方 golden 组织）
+# ──────────────────────────────────────────────────────────────
+
+def write_shapefile_by_layer(
+    features: List[GISFeature],
+    out_dir: str,
+    layer_map: Optional[Dict[str, str]] = None,
+    crs: Optional[int] = None,
+) -> str:
+    """按标准 8 层分组写 Shapefile（每层一组 .shp 文件）
+
+    与赛方 golden 的 Shape/ 组织一致：每个图层一组 .shp/.shx/.dbf/.prj，
+    额外手写 .cpg（UTF-8 编码声明，避免中/法文字段值乱码）。
+
+    Args:
+        out_dir: 输出目录（shapefile/ 子夹）
+        layer_map: 原始 CAD 图层 → 标准 GIS 图层映射；None 时按 feat.layer 分组
+        crs: 坐标系 EPSG（透传时 None）
+
+    Returns:
+        out_dir
+    """
+    os.makedirs(out_dir, exist_ok=True)
+    lmap = layer_map or {}
+    by_layer: Dict[str, List[GISFeature]] = {}
+    for feat in features:
+        layer = lmap.get(feat.layer, feat.layer) or "unknown"
+        by_layer.setdefault(layer, []).append(feat)
+
+    from .utils import sanitize_layer_name
+    for layer, feats in by_layer.items():
+        name = sanitize_layer_name(layer) or "layer"
+        shp_path = os.path.join(out_dir, f"{name}.shp")
+        gdf = _to_geodataframe(feats, crs=crs)
+        try:
+            gdf.to_file(shp_path, driver="ESRI Shapefile", encoding="utf-8")
+        except Exception as ex:
+            logger.warning("Shapefile 图层 %s 写入失败: %s", name, ex)
+            continue
+        # 手写 .cpg：OGR 写 shp 不一定生成 cpg，中文/法文值会乱码
+        cpg_path = os.path.join(out_dir, f"{name}.cpg")
+        try:
+            with open(cpg_path, "w", encoding="ascii") as f:
+                f.write("UTF-8")
+        except OSError:
+            pass
+
+    logger.info("Shapefile 按层输出: %d 图层, %d 要素 → %s",
+                len(by_layer), len(features), out_dir)
+    return out_dir
+
+
+def write_output_by_layer(
+    features: List[GISFeature],
+    out_dir: str,
+    source_crs: Optional[int] = None,
+    layer_map: Optional[Dict[str, str]] = None,
+    base_name: Optional[str] = None,
+) -> str:
+    """按标准 8 层分文件，Shapefile + GPKG 双格式并存
+
+    生成 out_dir/shapefile/（8 层 .shp 组）+ out_dir/gpkg/<base>.gpkg（多图层），
+    两种格式都产出，贴近赛方 golden 组织，后期团队内部再取舍。
+
+    Args:
+        out_dir: 工程输出目录（data/output/<工程名>/）
+        layer_map: 原始 CAD 图层 → 标准 GIS 图层映射
+        base_name: GPKG 文件名（默认用 out_dir 的 basename）
+
+    Returns:
+        out_dir
+    """
+    os.makedirs(out_dir, exist_ok=True)
+    base = base_name or os.path.basename(os.path.normpath(out_dir)) or "cad2gis"
+
+    shp_dir = os.path.join(out_dir, "shapefile")
+    gpkg_dir = os.path.join(out_dir, "gpkg")
+    write_shapefile_by_layer(features, shp_dir, layer_map=layer_map, crs=source_crs)
+    write_gpkg_by_layer(
+        features, os.path.join(gpkg_dir, f"{base}.gpkg"),
+        crs=source_crs, layer_map=layer_map,
+    )
+    logger.info("按层双格式输出: %d 要素 → %s (shapefile/ + gpkg/)",
+                len(features), out_dir)
+    return out_dir

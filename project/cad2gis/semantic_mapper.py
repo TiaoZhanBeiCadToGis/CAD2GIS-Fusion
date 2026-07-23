@@ -27,15 +27,42 @@ from typing import Any, Dict, List, Optional, Tuple
 from .models import (
     CADPrimitive,
     ConfidenceFramework,
+    Evidence,
     ExtCode,
     FinalSemanticResult,
     RuleMatch,
     SemanticResult,
 )
-from .rule_engine import RuleEngine
+from .rule_engine import RuleEngine, extract_subtype
 from .llm_engine import LLMEngine
 
 logger = logging.getLogger(__name__)
+
+
+# 语义命中 match_type 集合(口径改动 #51):
+# 这些命中走"自动接受"——规则已确定语义,无需人工复核。
+# 不在集合内(→ review):geometry_pattern(几何兜底,无语义)/ none(未命中)/ ignored_layout。
+# confidence 不再卡自动接受,降级为复核队列排序用(N₂ 恒≈0 致数学封顶,见 docs/progress/CHANGELOG #51)。
+SEMANTIC_HIT_MATCH_TYPES = frozenset({
+    "exact_layer",      # R=0.95 图层名精确匹配
+    "code_prefix",      # R=0.85 INSTANCE_CODE 前缀
+    "layer_keyword",    # R=0.80 图层名关键词
+    "xdata_pattern",    # R=0.80 XData 应用名
+    "text_pattern",     # R=0.65 文字模式
+})
+
+
+def _should_review(rule_match: RuleMatch, has_conflict: bool = False) -> bool:
+    """口径改动 #51:按 match_type 判定 review_required,不再用 confidence < threshold。
+
+    - 冲突(规则 vs LLM target_code 不一致)→ review
+    - 规则未命中(matched=False / match_type="none")→ review
+    - 几何兜底(geometry_pattern)→ review
+    - 语义命中集合 + 无冲突 → 自动接受 (review=False)
+    """
+    if has_conflict or not rule_match.matched:
+        return True
+    return rule_match.match_type not in SEMANTIC_HIT_MATCH_TYPES
 
 
 # ──────────────────────────────────────────────────────────────
@@ -95,6 +122,7 @@ def fuse_results(
     llm_result: Optional[SemanticResult],
     threshold: float,
     code_to_name: Optional[Dict[str, str]] = None,
+    subtype_rules: Optional[Dict] = None,
 ) -> SemanticResult:
     """规则优先 + LLM 补充的融合策略 [STD-14][STD-30]
 
@@ -121,8 +149,12 @@ def fuse_results(
         source="RULE",
         mapping_type=rule_match.mapping_type,
         ext_code=ext_code,
-        review_required=rule_conf < threshold,
+        review_required=_should_review(rule_match),
     )
+    # 决策证据链:从 rule_match.match_type + 命中行构造一条 Evidence [移植队友]
+    _append_rule_evidence(rule_result, prim, rule_match)
+    # 子类型提取:填 TYPE/TYPE_CABLE 属性(不覆盖已有值)
+    _fill_subtype(rule_result, prim, rule_match, subtype_rules)
 
     # LLM 融合
     if llm_result is not None:
@@ -132,24 +164,97 @@ def fuse_results(
             llm_result.confidence_geo = n1
             llm_result.confidence_sem = max(n2, llm_conf)
             llm_result.confidence = max(llm_conf, rule_conf)
-            llm_result.review_required = llm_result.confidence < threshold
-            # 记录 BFR 冲突消解 [STD-30]
-            if rule_match.matched and rule_match.target_code and \
-                    llm_result.standard_code and \
-                    rule_match.target_code != llm_result.standard_code:
+            # 冲突判定 [STD-30]:规则与 LLM target_code 都非空且不一致
+            has_conflict = bool(
+                rule_match.matched and rule_match.target_code
+                and llm_result.standard_code
+                and rule_match.target_code != llm_result.standard_code
+            )
+            if has_conflict:
                 llm_result.conflict_hint = (
                     f"规则={rule_match.target_code}/{rule_match.target_name or ''}"
                     f" vs LLM={llm_result.standard_code}/{llm_result.feature_type}，"
                     f"取置信度高者"
                 )
+            # 口径改动 #51:按 match_type + 冲突 判定 review,不再用 confidence < threshold。
+            # LLM 胜出时:rule 未命中→review;rule 语义命中+LLM 同码→auto;冲突→review。
+            llm_result.review_required = _should_review(rule_match, has_conflict=has_conflict)
+            # LLM 胜出:把规则侧 evidence 作为补充证据 append
+            for ev in rule_result.evidence:
+                llm_result.evidence.append(ev)
             return llm_result
         else:
             # 规则胜出，LLM 结果作为 hint 保留
             rule_result.llm_hint = llm_result.llm_hint
             if llm_result.conflict_hint:
                 rule_result.conflict_hint = llm_result.conflict_hint
+            # LLM evidence 作为补充证据 append
+            for ev in llm_result.evidence:
+                rule_result.evidence.append(ev)
 
     return rule_result
+
+
+def _append_rule_evidence(
+    result: SemanticResult, prim: CADPrimitive, rule_match: RuleMatch,
+) -> None:
+    """从 rule_match.match_type + 命中行构造一条 Evidence 挂到 result.evidence。"""
+    mt = rule_match.match_type or "none"
+    value = None
+    rule_id = None
+    if mt == "exact_layer":
+        value = prim.layer
+        rule_id = (rule_match.layer_mapping_row.source_layer
+                   if rule_match.layer_mapping_row else prim.layer)
+    elif mt == "code_prefix":
+        value = prim.instance_code or prim.text_content
+        rule_id = "code_prefix"
+    elif mt == "layer_keyword":
+        value = prim.layer
+        rule_id = "layer_keyword"
+    elif mt == "xdata_pattern":
+        value = (rule_match.encoding_mapping_row.source_code
+                 if rule_match.encoding_mapping_row else None)
+        rule_id = "xdata_pattern"
+    elif mt == "text_pattern":
+        value = prim.text_content
+        rule_id = "text_pattern"
+    elif mt == "geometry_pattern":
+        value = prim.geometry_type_name
+        rule_id = "geometry_pattern"
+    elif mt == "ignored_layout":
+        value = prim.layer
+        rule_id = "ignored_name_pattern"
+    result.evidence.append(Evidence(mt, value, rule_id, (prim.handle,)))
+
+
+def _fill_subtype(
+    result: SemanticResult, prim: CADPrimitive, rule_match: RuleMatch,
+    subtype_rules: Optional[Dict],
+) -> None:
+    """从图层名/块名/文字提取子类型,填 TYPE(BOITE/PTECH/SITE)或 TYPE_CABLE(CABLE)。
+
+    不覆盖已有值(setdefault 语义);子类型不影响 target_code 分类,只细化属性。
+    无 subtype_rules 配置时跳过。
+    """
+    if not subtype_rules or not rule_match.target_code:
+        return
+    subtype = extract_subtype(
+        rule_match.target_code,
+        prim.layer or "",
+        getattr(prim, "block_name", "") or "",
+        prim.text_content or "",
+        subtype_rules,
+    )
+    if not subtype:
+        return
+    # CABLE 用 TYPE_CABLE 字段(golden CABLE schema 有 TYPE_CABLE),其余用 TYPE
+    field = "TYPE_CABLE" if rule_match.target_code == "4203011" else "TYPE"
+    if field not in result.attributes:
+        result.attributes[field] = subtype
+        result.evidence.append(
+            Evidence("subtype_inference", subtype, "subtype_rule", (prim.handle,))
+        )
 
 
 def _resolve_feature_name(
@@ -237,13 +342,27 @@ class SemanticMapper:
     def map_one(self, prim: CADPrimitive) -> SemanticResult:
         """单图元映射：规则→置信度→(LLM)→融合"""
         rm, n1, n2, conf = apply_rule_engine(prim, self.rule_engine)
+        # 版面要素(ignored_layout):不建业务要素,返回占位结果供 pipeline 跳过+计数
+        if rm.match_type == "ignored_layout":
+            res = SemanticResult(
+                handle=prim.handle,
+                feature_type="IGNORED_LAYOUT",
+                standard_code="",
+                confidence=1.0,
+                source="RULE",
+                review_required=False,
+            )
+            _append_rule_evidence(res, prim, rm)
+            return res
         llm_result = apply_llm_if_needed(
             prim, conf, rm, self.llm_engine,
             self.threshold, self.enable_llm,
         )
+        subtype_rules = self.rule_engine.tables.get("subtype_rules", {}) or {}
         return fuse_results(
             prim, rm, n1, n2, conf, llm_result, self.threshold,
             code_to_name=self._code_to_name,
+            subtype_rules=subtype_rules,
         )
 
     def map_all(

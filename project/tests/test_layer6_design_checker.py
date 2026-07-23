@@ -10,6 +10,7 @@
 """
 
 import pytest
+from shapely.geometry import LineString, Point
 
 from cad2gis.design_checker import DesignChecker, ValidationItem
 from cad2gis.models import GISFeature
@@ -104,6 +105,21 @@ class TestReport:
         report, _ = checker.check_all({"ZPM": [_zpm_feat()]})  # 全空 → 有 errors
         assert report.score < 1.0
 
+    def test_field_check_capped_not_zeroed(self):
+        """口径 #51:大量字段空不刷穿评分(字段检查封顶扣 0.2)。
+
+        造 50 个 ZPM 全空要素 → 字段检查 ERROR 数百个,但 score 不应为 0
+        (字段缺失属数据补全范畴,不扣穿健康评分)。
+        """
+        checker = DesignChecker()
+        feats = [_zpm_feat() for _ in range(50)]  # 50 要素全空必填
+        report, items = checker.check_all({"ZPM": feats})
+        field_errs = [it for it in items
+                      if it.rule_id == "4.10" and it.category == "字段检查"]
+        assert len(field_errs) > 50  # 大量字段空 ERROR
+        assert report.score > 0.0    # 封顶后不被刷穿
+        assert report.score >= 0.7   # 字段检查最多扣 0.2
+
 
 class TestValidationItem:
     def test_fields(self):
@@ -114,3 +130,164 @@ class TestValidationItem:
         assert it.category == "字段检查"
         assert it.severity == "ERROR"
         assert it.handle == "h1"
+
+
+# ── _device_code 兜底(让孤立性检查对 instance_id 设备生效)──
+
+class TestDeviceCode:
+    def test_prefers_fixed_props_code(self):
+        """fixed_props.CODE 优先于 instance_id"""
+        feat = GISFeature(handle="h1", feature_type="x", standard_code="4103011",
+                          layer="BOITE", instance_id="IID",
+                          fixed_props={"CODE": "FCODE"})
+        assert DesignChecker._device_code(feat) == "FCODE"
+
+    def test_fallback_to_instance_id(self):
+        """CODE 空 → 兜底 INSTANCE_ID(#39/#43 提取的 instance_id 可被孤立性检查识别)"""
+        feat = GISFeature(handle="h1", feature_type="x", standard_code="4103011",
+                          layer="BOITE", instance_id="PBO-001", fixed_props={})
+        assert DesignChecker._device_code(feat) == "PBO-001"
+
+    def test_empty_when_neither(self):
+        feat = GISFeature(handle="h1", feature_type="x", standard_code="4103011",
+                          layer="BOITE", fixed_props={})
+        assert DesignChecker._device_code(feat) == ""
+
+    def test_isolation_no_dangling_when_device_has_instance_id(self):
+        """BOITE 仅有 instance_id(无 fixed_props.CODE),CABLE.ORIGINE/EXTREMITE 指向它
+        → 5.40 不报'端点悬空',逆向2 不报'箱体无光缆连接'
+
+        无 _device_code 兜底时:boite_codes 读 fixed_props.CODE 为空 →
+        ORIGINE=PBO-001 找不到 → 误报悬空 + 误报箱体无光缆。
+        """
+        boite = GISFeature(handle="b1", feature_type="箱体", standard_code="4103011",
+                           layer="BOITE", instance_id="PBO-001",
+                           fixed_props={"TYPE": "PBO"})
+        cable = GISFeature(handle="c1", feature_type="光缆", standard_code="4203011",
+                           layer="CABLE", instance_id="CDI-001",
+                           geometry=LineString([(0, 0), (10, 0)]),
+                           fixed_props={"TYPE_CABLE": "DISTRIBUTION",
+                                        "ORIGINE": "PBO-001",
+                                        "EXTREMITE": "PBO-001"})
+        checker = DesignChecker()
+        _, items = checker.check_all({"BOITE": [boite], "CABLE": [cable]})
+        isolation_540 = [it for it in items
+                         if it.rule_id == "5.40"]
+        assert isolation_540 == []  # 既不报悬空也不报箱体无光缆
+
+
+# ── 6.6 端点重合检查容差(与 link_endpoints 共用)──
+
+def _dev_point(handle, x, y, code, btype="PBO"):
+    return GISFeature(handle=handle, feature_type="箱体", standard_code="4103011",
+                      layer="BOITE", instance_id=code, geometry=Point(x, y),
+                      fixed_props={"TYPE": btype})
+
+
+class TestEndpointTolerance:
+    def _cable(self):
+        return GISFeature(handle="c1", feature_type="光缆", standard_code="4203011",
+                          layer="CABLE", instance_id="CDI-001",
+                          geometry=LineString([(0, 0), (10, 0)]),
+                          fixed_props={"TYPE_CABLE": "DISTRIBUTION",
+                                       "ORIGINE": "PBO-001",
+                                       "EXTREMITE": "PBO-002"})
+
+    def test_no_false_positive_within_tolerance(self):
+        """设备距线端点 0.5米,endpoint_tolerance=1.0 → 6.60 不报不重合
+
+        link_endpoints 用 1.0 匹配填的 ORIGINE,6.6 用同一 1.0 判重合 → 不误报
+        (两者共用 endpoint_link_tolerance 的自洽保证)。
+        """
+        dev_a = _dev_point("ba", 0.5, 0, "PBO-001")   # 距起点 0.5
+        dev_b = _dev_point("bb", 9.5, 0, "PBO-002")   # 距终点 0.5
+        checker = DesignChecker()
+        _, items = checker.check_all(
+            {"BOITE": [dev_a, dev_b], "CABLE": [self._cable()]},
+            endpoint_tolerance=1.0,
+        )
+        not_coincide = [it for it in items
+                        if it.rule_id == "6.60" and "不重合" in it.message]
+        assert not_coincide == []
+
+    def test_reports_when_tolerance_too_strict(self):
+        """同上但 endpoint_tolerance=0.001 → 6.60 报不重合(0.5 >> 0.001)
+
+        赛方成品理想精度 0.001:输入端点不严格重合时如实暴露。
+        """
+        dev_a = _dev_point("ba", 0.5, 0, "PBO-001")
+        dev_b = _dev_point("bb", 9.5, 0, "PBO-002")
+        checker = DesignChecker()
+        _, items = checker.check_all(
+            {"BOITE": [dev_a, dev_b], "CABLE": [self._cable()]},
+            endpoint_tolerance=0.001,
+        )
+        not_coincide = [it for it in items
+                        if it.rule_id == "6.60" and "不重合" in it.message]
+        assert len(not_coincide) >= 1
+
+
+# ── dtype 校准(layer_fields.json 字段类型/命名对齐 4 份成品)──
+
+class TestFieldTypeAlignment:
+    """校验 layer_fields.json 字段类型/命名已对齐 4 份成品实际 dtype(移植4)"""
+
+    def _fields(self, layer):
+        return DesignChecker().layer_fields.get(layer, {}).get("fields", [])
+
+    def test_ptech_type_appui_is_text_not_double(self):
+        """硬错修复:PTECH.TYPE_APPUI 实测全为 str(枚举 S=/Moisé/...),原 Double 错"""
+        f = next(x for x in self._fields("PTECH") if x["name"] == "TYPE_APPUI")
+        assert f["type"] == "Text"
+
+    def test_imb_fields_renamed_to_golden_original(self):
+        """4 处字段名对齐成品原样(经 aliases 还原后的全名)"""
+        names = {f["name"] for f in self._fields("IMB")}
+        assert "COLONNE_MONTANTE" in names  # 原 COL_MONTANTE
+        assert "NUM_GESTION" in names          # 原 NUM_GESTIONNAIRE
+        assert "SOUS_SOL_COUNT" in names       # 原 SOUS_SOL_COMMUN
+        # 旧名不再存在
+        assert "COL_MONTANTE" not in names
+        assert "NUM_GESTIONNAIRE" not in names
+        assert "SOUS_SOL_COMMUN" not in names
+
+    def test_boite_nb_cassettes_renamed(self):
+        names = {f["name"] for f in self._fields("BOITE")}
+        assert "NB_CASSETTES" in names  # 原 NB_CASSETTES_MAX
+        assert "NB_CASSETTES_MAX" not in names
+
+    def test_fabriquant_adressse_kept_as_golden_typo(self):
+        """成品原样 typo(FABRIQUANT/ADRESSSE)保留,不"纠正"为标准拼写"""
+        boite_names = {f["name"] for f in self._fields("BOITE")}
+        assert "FABRIQUANT" in boite_names
+        assert "FABRICANT" not in boite_names
+
+    def test_aliases_no_typo_rewrite(self):
+        """aliases 不再把成品 typo 改写成标准拼写(会致对照失配)"""
+        from cad2gis.metrics import _load_truncation_aliases
+        al = _load_truncation_aliases()
+        assert "FABRIQUANT" not in al  # 不该有 FABRIQUANT→FABRICANT
+        assert "ADRESSSE" not in al    # 不该有 ADRESSSE→ADRESSE
+        # 新补 4 条遗漏截断名
+        assert al.get("TYPE_CLIEN") == "TYPE_CLIENT"
+        assert al.get("NB_FIBRE_D") == "NB_FIBRE_DISP"
+        assert al.get("COMPOSITIO") == "COMPOSITION"
+        assert al.get("COMPL_VOIE") == "COMPLEMENT_VOIE"
+
+
+class TestSubtypeValueDomain:
+    """扩展后 Type boite.csv 含新子类型(FDT/CLOSURE/SLIMBOX 等)"""
+
+    def test_new_subtypes_in_domain(self):
+        checker = DesignChecker()
+        domain = checker.value_domains.get("TYPE", set())
+        for sub in ["FDT", "FAT", "CLOSURE", "SPLITTER", "OTB", "ONT",
+                    "SLIMBOX", "BLACKBOX", "ACCESS_BOX"]:
+            assert sub in domain, f"缺子类型 {sub}"
+
+    def test_legacy_subtypes_retained(self):
+        """原 4 个子类型(BPE/PBO/BPI/PTO)保留不丢"""
+        checker = DesignChecker()
+        domain = checker.value_domains.get("TYPE", set())
+        for sub in ["BPE", "PBO", "BPI", "PTO"]:
+            assert sub in domain

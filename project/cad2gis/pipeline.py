@@ -32,10 +32,11 @@ from .exceptions import CAD2GISError
 from .input_parser import parse_cad
 from .preprocessor import preprocess, reproject, reproject_geometries
 from .semantic_mapper import SemanticMapper
-from .annotation_processor import AnnotationProcessor
+from .annotation_processor import AnnotationProcessor, link_codes_to_primitives
 from .topology_builder import TopologyBuilder
-from .output_writer import build_gis_feature, write_output
+from .output_writer import build_gis_feature, write_output, write_output_by_layer
 from .design_checker import DesignChecker
+from .active_learning import select_active_samples
 from .models import CADPrimitive, GISFeature, SemanticResult
 
 logger = logging.getLogger(__name__)
@@ -85,6 +86,7 @@ class Pipeline:
         try:
             self._stage1_parse(ctx)
             self._stage2_preprocess(ctx)
+            self._stage2b_link_codes(ctx)
             self._stage3_semantic_map(ctx)
             self._stage5_build_features(ctx)
             self._stage3b_annotation(ctx)
@@ -92,6 +94,7 @@ class Pipeline:
             self._stage4_reproject(ctx)
             self._stage5b_write(ctx, output_path)
             self._stage6_design_check(ctx)
+            self._stage7_report(ctx, output_path)
         except CAD2GISError as ex:
             logger.error("流水线失败: %s (handle=%s, file=%s)",
                          ex, ex.handle, ex.source_file)
@@ -112,13 +115,20 @@ class Pipeline:
 
     def _stage1_parse(self, ctx: PipelineContext) -> None:
         ctx.report_progress(f"[层1] 解析 CAD: {ctx.input_path}")
+        parse_stats: Dict = {}
         primitives, annotations = parse_cad(
             ctx.input_path,
             source_epsg=ctx.source_epsg,
             on_progress=ctx.on_progress,
+            stats=parse_stats,
         )
         ctx.primitives = primitives
         ctx.annotations = annotations
+        # CAD 输入审计:全图元类型计数 + 未支持清单(移植自队友 entity_inventory)
+        ctx.stats["entity_inventory"] = {
+            "all": parse_stats.get("entity_counts", {}),
+            "unsupported": parse_stats.get("unsupported_entity_counts", {}),
+        }
         ctx.report_progress(
             f"[层1] 解析完成: {len(primitives)} 图元, {len(annotations)} 标注"
         )
@@ -148,6 +158,24 @@ class Pipeline:
         ctx.report_progress(
             f"[层2] 预处理完成: {len(cleaned)} 图元, 预检 {precheck.issue_count} 问题"
         )
+
+    # ── 层2b：TEXT CODE 预关联(match 前,让 code_prefix 能用 TEXT CODE) ──
+
+    def _stage2b_link_codes(self, ctx: PipelineContext) -> None:
+        """把 TEXT 标注里的 CODE 预关联到 cleaned_primitives.instance_code。
+
+        在 semantic_map(stage3)前执行:match_by_code_prefix 现只用 INSERT 块属性 CODE,
+        但大部分 CODE 在 TEXT 标注。预关联后 TEXT CODE 可用于 match 分类 + instance_id 输出。
+        坐标仍源投影(do_reproject=False),max_distance 按米(与 stage3b 同)。
+        """
+        if not ctx.cleaned_primitives or not ctx.annotations:
+            return
+        cfg = self.config
+        n = link_codes_to_primitives(
+            ctx.annotations, ctx.cleaned_primitives,
+            max_distance=cfg.annotation_max_distance,
+        )
+        ctx.report_progress(f"[层2b] TEXT CODE 预关联: {n} 个")
 
     # ── 层3：语义映射 ──
 
@@ -188,6 +216,10 @@ class Pipeline:
             reproject_geometries(ctx.network_nodes, ctx.source_epsg, ctx.target_epsg)
         if ctx.network_edges:
             reproject_geometries(ctx.network_edges, ctx.source_epsg, ctx.target_epsg)
+        # reproject 后要素坐标已是目标 CRS，更新 SOURCE_CRS 元字段使其与文件级 CRS 一致
+        # （SOURCE_CRS 语义=要素当前坐标的声明 CRS：透传时为源/None，reproject 后为目标）
+        for feat in ctx.gis_features:
+            feat.source_crs = ctx.target_epsg
         ctx.report_progress("[层4] 坐标转换完成")
 
     # ── 层5a：构建 GIS 要素 ──
@@ -205,14 +237,22 @@ class Pipeline:
         }
 
         gis_features: List[GISFeature] = []
+        n_ignored = 0
         for sem in ctx.semantic_results:
+            # 版面要素(ignored_layout)不建业务要素,仅计数供报告
+            if sem.feature_type == "IGNORED_LAYOUT":
+                n_ignored += 1
+                continue
             prim = prim_by_handle.get(sem.handle)
             if prim is None:
                 # 构造的 n:m 结果无对应 prim，跳过
                 continue
-            gis_features.append(build_gis_feature(prim, sem))
+            gis_features.append(build_gis_feature(prim, sem, source_crs=ctx.source_epsg))
         ctx.gis_features = gis_features
-        ctx.report_progress(f"[层5a] 构建完成: {len(gis_features)} 要素")
+        if n_ignored:
+            ctx.stats["ignored_layout_features"] = n_ignored
+        ctx.report_progress(f"[层5a] 构建完成: {len(gis_features)} 要素"
+                            f"{f' (过滤 {n_ignored} 版面要素)' if n_ignored else ''}")
 
     # ── 层3b：标注空间关联 ──
 
@@ -247,8 +287,12 @@ class Pipeline:
         nodes, edges = builder.build(ctx.gis_features, on_progress=ctx.on_progress)
         ctx.network_nodes = nodes
         ctx.network_edges = edges
+        # 语义引用：线端点 → 近邻设备 CODE，写 fixed_props.ORIGINE/EXTREMITE
+        # （依赖 instance_id 提取 #39/#43，在 reproject 前按源投影米）
+        n_ep = builder.link_endpoints(ctx.gis_features, on_progress=ctx.on_progress)
         ctx.report_progress(
-            f"[层5c] 拓扑完成: {len(nodes)} 节点, {len(edges)} 边"
+            f"[层5c] 拓扑完成: {len(nodes)} 节点, {len(edges)} 边, "
+            f"端点引用 {n_ep}"
         )
 
     # ── 层5b：写 GIS 文件 ──
@@ -256,23 +300,46 @@ class Pipeline:
     def _stage5b_write(self, ctx: PipelineContext, output_path: Optional[str]) -> None:
         ctx.report_progress("[层5b] 输出 GIS 文件")
 
-        # 输出路径
-        if output_path is None:
-            ext = {"geojson": "geojson", "gpkg": "gpkg",
-                   "shapefile": "shp", "shp": "shp"}.get(ctx.output_format, "geojson")
-            base = os.path.splitext(os.path.basename(ctx.input_path))[0]
-            output_path = os.path.join("data", "output", f"{base}_out.{ext}")
-        os.makedirs(os.path.dirname(os.path.abspath(output_path)) or ".",
-                    exist_ok=True)
+        fmt = (ctx.output_format or "gpkg").lower()
+        base = os.path.splitext(os.path.basename(ctx.input_path))[0]
 
-        written = write_output(
-            ctx.gis_features, output_path, ctx.output_format,
+        # GeoJSON 走单文件(无图层概念);gpkg/shapefile 默认按标准 8 层分文件双格式,
+        # 贴近赛方 golden 组织(data/output/<工程名>/shapefile/ + gpkg/)
+        if fmt == "geojson":
+            if output_path is None:
+                output_path = os.path.join("data", "output", f"{base}_out.geojson")
+            os.makedirs(os.path.dirname(os.path.abspath(output_path)) or ".",
+                        exist_ok=True)
+            written = write_output(
+                ctx.gis_features, output_path, "geojson",
+                source_crs=ctx.target_epsg or ctx.source_epsg,
+                layer_name=base,
+            )
+            ctx.output_path = written
+            ctx.report_progress(
+                f"[层5b] 输出完成: {len(ctx.gis_features)} 要素 → {written}"
+            )
+            return
+
+        # 按层分文件双格式:out_dir = output_path 或 data/output/<base>/
+        out_dir = output_path
+        if out_dir is None:
+            out_dir = os.path.join("data", "output", base)
+        # 若 output_path 是已有文件(非目录),取其父目录作 out_dir
+        elif os.path.isfile(out_dir):
+            out_dir = os.path.dirname(os.path.abspath(out_dir))
+        os.makedirs(out_dir, exist_ok=True)
+
+        write_output_by_layer(
+            ctx.gis_features, out_dir,
             source_crs=ctx.target_epsg or ctx.source_epsg,
-            layer_name=os.path.splitext(os.path.basename(ctx.input_path))[0],
+            layer_map=self._layer_to_gis,
+            base_name=base,
         )
-        ctx.output_path = written
+        ctx.output_path = out_dir
         ctx.report_progress(
-            f"[层5b] 输出完成: {len(ctx.gis_features)} 要素 → {written}"
+            f"[层5b] 输出完成: {len(ctx.gis_features)} 要素 → {out_dir} "
+            f"(shapefile/ + gpkg/ 按标准8层)"
         )
 
     # ── 层6：设计合理性检查 ──
@@ -290,6 +357,7 @@ class Pipeline:
             features_by_layer,
             source_epsg=ctx.source_epsg,
             expected_epsg=ctx.target_epsg,
+            endpoint_tolerance=self.config.endpoint_link_tolerance,
         )
         ctx.health_report = report
         ctx.stats["validation_items"] = [
@@ -302,6 +370,53 @@ class Pipeline:
         ctx.report_progress(
             f"[层6] 设计检查完成: {n_err} 错误, 健康评分 {report.score:.3f}"
         )
+
+    # ── 层7：审计报告(CAD图元审计 + review_queue + HTML/JSON 报告) ──
+
+    def _stage7_report(self, ctx: PipelineContext, output_path: Optional[str]) -> None:
+        """生成 CAD 输入审计 + 人工复核队列 + HTML/JSON 审计报告。
+
+        - review_queue 复用 active_learning.select_active_samples(零侵入,不改自动指标),
+          区别于 active_learning 的回写闭环:此处仅收集供人工复核,不回写规则。
+        - HTML/JSON 报告由 ReportWriter 生成,输出到输出数据同目录。
+        """
+        ctx.report_progress("[层7] 生成审计报告")
+        # review_queue:低置信/conf<阈值/review_required 的要素(审计用,不回写)
+        prim_by_handle = {p.handle: p for p in ctx.cleaned_primitives}
+        review_queue = select_active_samples(
+            ctx.semantic_results,
+            threshold=self.config.confidence_threshold,
+            primitives_by_handle=prim_by_handle,
+        )
+        ctx.stats["review_queue"] = review_queue
+        # 自动转换率(口径改动 #51):供 API summary + 报告
+        _mapped = len(ctx.gis_features)
+        _review_n = len(review_queue)
+        ctx.stats["auto_accepted"] = _mapped - _review_n
+        ctx.stats["auto_conversion_rate"] = round(
+            (_mapped - _review_n) / max(_mapped, 1), 4
+        )
+
+        # HTML/JSON 报告(lazy import,避免循环/顺序依赖)
+        try:
+            from .report_writer import ReportWriter
+        except ImportError as ex:
+            logger.warning("ReportWriter 不可用,跳过报告生成: %s", ex)
+            return
+        reporter = ReportWriter()
+        try:
+            json_path, html_path = reporter.write(
+                ctx=ctx, output_path=output_path,
+                layer_map=self._layer_to_gis,
+            )
+            ctx.stats["report_json"] = str(json_path)
+            ctx.stats["report_html"] = str(html_path)
+            ctx.report_progress(
+                f"[层7] 报告生成: {html_path.name} + {json_path.name}, "
+                f"复核队列 {len(review_queue)} 项"
+            )
+        except Exception as ex:
+            logger.warning("审计报告生成失败(不影响主输出): %s", ex)
 
 
 # ──────────────────────────────────────────────────────────────

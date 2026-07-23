@@ -169,8 +169,10 @@ class AppConfig:
     # ── 便捷属性 ──
 
     @property
-    def source_epsg(self) -> int:
-        return int(self._raw.get("source_epsg", 4547))
+    def source_epsg(self) -> Optional[int]:
+        """声明的源坐标系 EPSG（null=不声明/沿用输入原坐标，透传不转换）"""
+        v = self._raw.get("source_epsg")
+        return int(v) if v else None
 
     @property
     def target_epsg(self) -> Optional[int]:
@@ -222,6 +224,17 @@ class AppConfig:
     @property
     def topology_tolerance(self) -> float:
         return float(self._raw.get("topology_tolerance", 0.01))
+
+    @property
+    def endpoint_link_tolerance(self) -> float:
+        """线端点→设备点 CODE 匹配容差 + 6.6 端点重合检查容差（共用）
+
+        两者共用保证自洽：link_endpoints 填的 ORIGINE/EXTREMITE 不会触发 6.6 误报
+        （匹配距离 ≤ 重合检查容差）。赛方成品理想 0.001（端点精确重合），但 CAD
+        输入绘制误差大（摩洛哥实测端点-设备中位距离 22 米），默认 1.0 米为合理
+        工程容差；精确输入或配对数据可调回 0.001。源投影坐标系米。
+        """
+        return float(self._raw.get("endpoint_link_tolerance", 1.0))
 
     def get(self, key: str, default: Any = None) -> Any:
         """获取任意配置项"""

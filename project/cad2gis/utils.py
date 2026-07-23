@@ -110,3 +110,47 @@ def group_by_layer(primitives: list) -> Dict[str, list]:
     for prim in primitives:
         result.setdefault(prim.layer, []).append(prim)
     return result
+
+
+# ──────────────────────────────────────────────────────────────
+# JSON 序列化(审计报告用,处理 dataclass/Enum/Path) [移植自队友 utils.py]
+# ──────────────────────────────────────────────────────────────
+
+def json_default(obj: Any) -> Any:
+    """json.dumps 的 default 钩子:处理 dataclass/Enum/Path/集合等。
+
+    - dataclass → asdict
+    - Enum → .value
+    - Path → str
+    - set → sorted list
+    - 其他有 __dict__ 的对象 → __dict__
+    """
+    import dataclasses
+    from enum import Enum
+    from pathlib import Path
+    if dataclasses.is_dataclass(obj) and not isinstance(obj, type):
+        return dataclasses.asdict(obj)
+    if isinstance(obj, Enum):
+        return obj.value
+    if isinstance(obj, Path):
+        return str(obj)
+    if isinstance(obj, (set, frozenset)):
+        return sorted(obj, key=lambda x: str(x))
+    if hasattr(obj, "__dict__"):
+        # 兜底:取实例属性(跳过私有/几何等不可序列化对象)
+        out = {}
+        for k, v in vars(obj).items():
+            if k.startswith("_"):
+                continue
+            try:
+                out[k] = v
+            except Exception:
+                out[k] = str(v)
+        return out
+    return str(obj)
+
+
+def dump_json(obj: Any, *, indent: int = 2, ensure_ascii: bool = False) -> str:
+    """序列化为 JSON 字符串,用 json_default 处理 dataclass/Enum/Path。"""
+    return json.dumps(obj, default=json_default, indent=indent,
+                      ensure_ascii=ensure_ascii)

@@ -2,7 +2,7 @@
 """
 design_checker.py — 设计合理性检查模块
 
-7大类校验规则，源自 data/layer_statistics/图层表字段说明和数据校验规则.xlsx
+7大类校验规则，源自 data/reference/field_specs/图层表字段说明和数据校验规则.xlsx
 
 校验类别：
   1. 文件完整性检查 — 8个图层文件是否齐全
@@ -39,8 +39,28 @@ REQUIRED_LAYERS = ["IMB", "SITE", "BOITE", "CABLE", "PTECH", "INFRASTRUCTURE", "
 # ZPM 字段别名：xlsx校验规则4.11原文把 REF_SRO 误写为 REF_PM（ZPM别名ZASRO，字段表无REF_PM）。
 # 真实数据两种列名都可能存在，任一非空即视为该字段有值，避免对 REF_SRO/REF_PM 互为笔误的数据误报缺失。
 # 注意：REF_PM 在 BOITE/CABLE 是真实字段，故别名仅对 ZPM 层生效。
+# 2026-07-22 扩：跨层拼写差异(EJA 系列 ADRESSSE 拼错 vs HCA ADRESSE 正确；
+# IMB COMPLEMEN vs COMPL_NUM)，双向互指兜底。来源 reference_output_analysis 第3节实测。
 FIELD_ALIASES_BY_LAYER: Dict[str, Dict[str, str]] = {
     "ZPM": {"REF_PM": "REF_SRO", "REF_SRO": "REF_PM"},
+    "BOITE": {"ADRESSSE": "ADRESSE", "ADRESSE": "ADRESSSE"},
+    "PTECH": {"ADRESSSE": "ADRESSE", "ADRESSE": "ADRESSSE"},
+    "SITE": {"ADRESSSE": "ADRESSE", "ADRESSE": "ADRESSSE"},
+    "IMB": {"COMPLEMEN": "COMPL_NUM", "COMPL_NUM": "COMPLEMEN"},
+}
+
+
+# 字段→码表文件映射(值域校验,码表 csv 放 config/value_domains/)。
+# 码表来源:赛方成品 Shape/l_*.csv(需复制到 config/value_domains/ 才生效;空则跳过)。
+VALUE_DOMAIN_MAP: Dict[str, str] = {
+    "TYPE": "Type boite.csv",        # BOITE.TYPE → BPE/PBO/BPI/PTO
+    "TYPE_CABLE": "l_cable_type.csv",
+    "TYPE_FIBRE": "l_fibre_type.csv",
+    "MODE_POSE": "l_mode_pose.csv",
+    "TYPE_BATIM": "l_imb_bat.csv",
+    "TYPE_CLIEN": "l_imb_type.csv",
+    "NATURE": "l_ptc_nature.csv",
+    "STATUT": "l_statut.csv",
 }
 
 
@@ -74,7 +94,35 @@ class DesignChecker:
 
     def __init__(self, layer_fields_path: Optional[str] = None):
         self.layer_fields = self._load_layer_fields(layer_fields_path)
+        self.value_domains = self._load_value_domains()
         self.items: List[ValidationItem] = []
+
+    @staticmethod
+    def _load_value_domains() -> Dict[str, set]:
+        """加载 config/value_domains/ 码表为 {字段: 值集合}。空目录则返回空(校验跳过)。"""
+        vd_dir = Path(__file__).resolve().parent.parent / "config" / "value_domains"
+        domains: Dict[str, set] = {}
+        if not vd_dir.is_dir():
+            return domains
+        for field, fname in VALUE_DOMAIN_MAP.items():
+            p = vd_dir / fname
+            if not p.is_file():
+                continue
+            vals = set()
+            try:
+                with open(p, "r", encoding="utf-8-sig") as f:
+                    for line in f:
+                        line = line.strip()
+                        if not line:
+                            continue
+                        v = line.split(";")[0].strip()  # 分号分隔,取第一列
+                        if v:
+                            vals.add(v)
+            except Exception as ex:
+                logger.warning("加载码表 %s 失败: %s", fname, ex)
+            if vals:
+                domains[field] = vals
+        return domains
 
     @staticmethod
     def _load_layer_fields(path: Optional[str] = None) -> Dict[str, Any]:
@@ -93,14 +141,23 @@ class DesignChecker:
         features_by_layer: Dict[str, List[GISFeature]],
         source_epsg: Optional[int] = None,
         expected_epsg: Optional[int] = None,
+        endpoint_tolerance: float = 0.001,
     ) -> Tuple[DesignHealthReport, List[ValidationItem]]:
-        """执行全部7类校验，返回报告和详细校验项"""
+        """执行全部7类校验，返回报告和详细校验项
+
+        Args:
+            endpoint_tolerance: 6.6 端点重合检查容差（源投影米）。默认 0.001（赛方
+                成品理想精度）；pipeline 传 endpoint_link_tolerance（CAD 输入误差
+                容差，默认 1.0），与 link_endpoints 共用保证填的 ORIGINE 不误报。
+        """
         self.items = []
+        self._endpoint_tolerance = float(endpoint_tolerance)
 
         self._check_layer_completeness(features_by_layer)
         self._check_coordinate_consistency(features_by_layer, source_epsg, expected_epsg)
         self._check_empty_layers(features_by_layer)
         self._check_fields(features_by_layer)
+        self._check_value_domain(features_by_layer)
         self._check_isolation(features_by_layer)
         self._check_geometry(features_by_layer)
         self._check_data_logic(features_by_layer)
@@ -202,6 +259,42 @@ class DesignChecker:
                             handle=feat.handle,
                         ))
                     codes_seen.add(code)
+
+    # ── 4c. 值域检查(码表校验)──
+
+    def _check_value_domain(self, fbl: Dict[str, List[GISFeature]]) -> None:
+        """对 TYPE/MODE_POSE 等字段做值域校验(值不在码表则 WARNING)。
+
+        项目输出无这些字段时跳过(不报错)。码表来源 config/value_domains/。
+        """
+        if not self.value_domains:
+            return
+        for layer_name, features in fbl.items():
+            if not features:
+                continue
+            for feat in features:
+                props = feat.to_geojson_properties()
+                for field, domain in self.value_domains.items():
+                    val = props.get(field)
+                    if val is None or str(val).strip() == "":
+                        continue
+                    val_s = str(val).strip()
+                    if val_s in domain:
+                        continue
+                    # 别名兜底
+                    alias = FIELD_ALIASES_BY_LAYER.get(layer_name, {}).get(field)
+                    if alias:
+                        av = props.get(alias)
+                        if av is not None and str(av).strip() in domain:
+                            continue
+                    self.items.append(ValidationItem(
+                        rule_id="4.30",
+                        category="值域检查",
+                        layer=layer_name,
+                        severity="WARNING",
+                        message=f"{field}={val_s!r} 不在码表({len(domain)}个合法值)",
+                        handle=feat.handle,
+                    ))
 
     # ── 5. 孤立性检查 ──
 
@@ -473,10 +566,10 @@ class DesignChecker:
                     ))
 
         # ── 6.6: 光缆端点与箱体坐标重合 + ORIGINE≠EXTREMITE ──
-        # 构建BOITE和SITE的CODE→坐标映射
+        # 构建BOITE和SITE的CODE→坐标映射（CODE 空兜底 INSTANCE_ID，与孤立性检查一致）
         boite_code_coord: Dict[str, Point] = {}
         for bf in boite_features:
-            code = self._get_prop(bf, "CODE")
+            code = self._device_code(bf)
             if code and bf.geometry and bf.geometry.geom_type == "Point":
                 boite_code_coord[code] = bf.geometry
         site_pm_code_coord: Dict[str, Point] = {}
@@ -485,11 +578,11 @@ class DesignChecker:
             if self._get_prop(f, "TYPE") == "PM"
         ]
         for sf in site_pm_list:
-            code = self._get_prop(sf, "CODE")
+            code = self._device_code(sf)
             if code and sf.geometry and sf.geometry.geom_type == "Point":
                 site_pm_code_coord[code] = sf.geometry
 
-        tolerance = 0.001
+        tolerance = getattr(self, "_endpoint_tolerance", 0.001)
         for feat in cable_features:
             cable_type = self._get_prop(feat, "TYPE_CABLE")
             if cable_type != "DISTRIBUTION":
@@ -644,10 +737,27 @@ class DesignChecker:
             return 0
 
     @staticmethod
+    def _device_code(feat: GISFeature) -> str:
+        """设备要素的引用主键：fixed_props["CODE"] 优先，否则 INSTANCE_ID 兜底
+
+        孤立性检查(5.4/6.6 等)按 CODE 字段建设备映射，但 INSTANCE_CODE 提取
+        (#39/#43)后存在 INSTANCE_ID 字段、未同步到 fixed_props["CODE"]——
+        CODE 空时兜底 INSTANCE_ID，让孤立性检查对有 instance_id 的设备生效。
+        两者语义同（FTTH 实例编号），兜底安全。仅用于建设备映射（被引用方），
+        要素自身 CODE（报错消息）仍用 _get_prop("CODE")。
+        """
+        code = feat.fixed_props.get("CODE")
+        if code and str(code).strip():
+            return str(code)
+        if feat.instance_id and str(feat.instance_id).strip():
+            return str(feat.instance_id)
+        return ""
+
+    @staticmethod
     def _get_code_map(features: List[GISFeature]) -> Dict[str, GISFeature]:
         result = {}
         for f in features:
-            code = DesignChecker._get_prop(f, "CODE")
+            code = DesignChecker._device_code(f)
             if code:
                 result[code] = f
         return result
@@ -668,7 +778,14 @@ class DesignChecker:
             consistency={"topology_error": sum(1 for e in errors if e.category == "几何检测")},
         )
 
-        score = max(0.0, 1.0 - len(errors) * 0.05 - len(warnings) * 0.01)
+        # 评分 #51:结构性错误(孤立性/拓扑/几何/文件完整性等)按原公式扣分;
+        # "字段检查"(必填字段空)属数据缺失——CAD 输入本无 GIS 成品属性,分类阶段无法
+        # 填补,属性补全是后续工作。单独封顶扣 0.2,避免大量空字段刷穿健康评分。
+        field_check_items = [e for e in errors if e.category == "字段检查"]
+        structural_errors = [e for e in errors if e.category != "字段检查"]
+        structural_penalty = len(structural_errors) * 0.05 + len(warnings) * 0.01
+        field_penalty = min(len(field_check_items) * 0.001, 0.2)
+        score = max(0.0, 1.0 - structural_penalty - field_penalty)
 
         return DesignHealthReport(
             total_entities=total,

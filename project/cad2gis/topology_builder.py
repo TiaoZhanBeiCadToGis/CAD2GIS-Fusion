@@ -175,6 +175,123 @@ def _line_endpoints(feat: GISFeature) -> Tuple[Point, Point]:
     return Point(first[0]), Point(last[-1])
 
 
+def _nearest_geom_index(tree: STRtree, geoms: List[Any], pt: Point,
+                        tolerance: float) -> int:
+    """在裸几何 STRtree 中找距 pt 最近且 ≤ tolerance 的几何下标
+
+    与 _nearest_node 同模式，但 geoms 为裸 Shapely 几何列表（无 .geometry 属性）。
+    供 link_endpoints_to_devices 复用。
+
+    Returns:
+        geoms 内的下标，无匹配返回 -1
+    """
+    try:
+        candidates = tree.query(pt.buffer(tolerance))
+    except Exception:
+        candidates = tree.query(pt)
+    best_idx = -1
+    best_dist = tolerance
+    for c in candidates:
+        i = int(c)
+        d = pt.distance(geoms[i])
+        if d < best_dist:
+            best_dist = d
+            best_idx = i
+    return best_idx
+
+
+# ──────────────────────────────────────────────────────────────
+# 语义引用：线端点 → 近邻设备点 CODE（ORIGINE/EXTREMITE）
+# ──────────────────────────────────────────────────────────────
+
+def link_endpoints_to_devices(
+    features: List[GISFeature],
+    tolerance: float = 0.01,
+    on_progress=None,
+) -> int:
+    """线要素端点 → 近邻设备点 CODE，写到 fixed_props.ORIGINE/EXTREMITE
+
+    与 build_topology 的几何节点聚类是不同维度：build_topology 产 NODE_NNNNNN
+    （端点聚类的几何节点），本函数产 ORIGINE/EXTREMITE（语义设备引用，赛方成品
+    字段，引用 BOITE/SITE/PTECH 的 CODE）。
+
+    对每条线（LineString/MultiLineString）取起点/终点，在设备点（Point 且有 CODE）
+    中找容差内最近者，把设备 CODE 写到线 ORIGINE（起点）/EXTREMITE（终点），
+    不覆盖已有值（语义映射/标注优先）。
+
+    设备 CODE 取值：fixed_props["CODE"] 优先（标注/语义填），否则 instance_id
+    （INSERT 块属性 / TEXT 预关联填，#39/#43）。无 CODE 的点不参与（引用空值无意义）。
+
+    不限定设备图层：真实 DWG 图层名失配（95% 几何兜底），且 feat.layer 为原始 CAD
+    图层名不可靠；端点容差内最近设备点几乎必为线所接箱体/技术点，自然排除远处楼宇。
+
+    在 reproject 前执行，tolerance 按源投影坐标系米（与 build_topology 同，决策#15）。
+
+    Args:
+        features: GISFeature 列表（线 + 点混合，自动分拣）
+        tolerance: 端点↔设备点匹配距离阈值（源投影坐标系米）
+        on_progress: 进度回调
+
+    Returns:
+        写入的端点数（ORIGINE + EXTREMITE 各计 1）
+    """
+    if not features:
+        return 0
+
+    # 设备点候选：Point 且有 CODE（fixed_props["CODE"] 或 instance_id）
+    dev_geoms: List[Any] = []
+    dev_codes: List[str] = []
+    for feat in features:
+        g = feat.geometry
+        if g is None or g.is_empty or g.geom_type != "Point":
+            continue
+        code = feat.fixed_props.get("CODE") or feat.instance_id
+        if not code:
+            continue
+        dev_geoms.append(g)
+        dev_codes.append(str(code))
+    if not dev_geoms:
+        logger.info("端点→设备引用跳过: 无有 CODE 的设备点")
+        return 0
+    tree = STRtree(dev_geoms)
+
+    n_linked = 0
+    n_lines = 0
+    for k, feat in enumerate(features):
+        g = feat.geometry
+        if g is None or g.is_empty:
+            continue
+        if g.geom_type not in ("LineString", "MultiLineString"):
+            continue
+        n_lines += 1
+        try:
+            start_pt, end_pt = _line_endpoints(feat)
+        except (IndexError, ValueError):
+            continue
+        # 起点 → ORIGINE（不覆盖已有）
+        if not feat.fixed_props.get("ORIGINE"):
+            ci = _nearest_geom_index(tree, dev_geoms, start_pt, tolerance)
+            if ci >= 0:
+                feat.fixed_props["ORIGINE"] = dev_codes[ci]
+                n_linked += 1
+        # 终点 → EXTREMITE（不覆盖已有）
+        if not feat.fixed_props.get("EXTREMITE"):
+            ci = _nearest_geom_index(tree, dev_geoms, end_pt, tolerance)
+            if ci >= 0:
+                feat.fixed_props["EXTREMITE"] = dev_codes[ci]
+                n_linked += 1
+
+        if on_progress and (k + 1) % 1000 == 0:
+            try:
+                on_progress(f"[topo-link] 已处理 {k + 1}/{len(features)} 要素")
+            except Exception:
+                pass
+
+    logger.info("端点→设备引用: %d 线, %d 端点写入 ORIGINE/EXTREMITE",
+                n_lines, n_linked)
+    return n_linked
+
+
 # ──────────────────────────────────────────────────────────────
 # 主入口：四步法
 # ──────────────────────────────────────────────────────────────
@@ -258,14 +375,22 @@ class TopologyBuilder:
     持有 tolerance，build(features) 串联四步法。
     """
 
-    def __init__(self, config=None, tolerance: float = 0.01):
+    def __init__(self, config=None, tolerance: float = 0.01,
+                 endpoint_tolerance: float = 1.0):
         if config is not None:
             t = getattr(config, "topology_tolerance", None)
             if t is None and hasattr(config, "get"):
                 t = config.get("topology_tolerance", 0.01)
             if t is not None:
                 tolerance = float(t)
+            et = getattr(config, "endpoint_link_tolerance", None)
+            if et is None and hasattr(config, "get"):
+                et = config.get("endpoint_link_tolerance", 1.0)
+            if et is not None:
+                endpoint_tolerance = float(et)
         self.tolerance = float(tolerance)
+        # 端点→设备 CODE 匹配容差（与 design_checker 6.6 重合检查共用，自洽不误报）
+        self.endpoint_tolerance = float(endpoint_tolerance)
 
     def build(
         self,
@@ -273,3 +398,19 @@ class TopologyBuilder:
         on_progress=None,
     ) -> Tuple[List[NetworkNode], List[NetworkEdge]]:
         return build_topology(features, self.tolerance, on_progress)
+
+    def link_endpoints(
+        self,
+        features: List[GISFeature],
+        on_progress=None,
+    ) -> int:
+        """线端点 → 近邻设备 CODE，写 fixed_props.ORIGINE/EXTREMITE
+
+        用 endpoint_tolerance（非 topology_tolerance）：端点→设备是语义近邻匹配，
+        CAD 绘制误差大于端点聚类，需更宽容差。与 design_checker 6.6 重合检查共用
+        同一容差，保证填的 ORIGINE 不会触发 6.6 误报。在 reproject 前按源投影米。
+        原地修改 features 的 fixed_props。
+        """
+        return link_endpoints_to_devices(
+            features, self.endpoint_tolerance, on_progress,
+        )

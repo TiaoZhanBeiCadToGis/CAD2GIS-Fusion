@@ -20,8 +20,10 @@ from __future__ import annotations
 import logging
 import math
 import os
+import re
 import tempfile
 import shutil
+from collections import Counter
 from typing import Any, Dict, List, Optional, Tuple
 
 from shapely.geometry import LineString, MultiLineString, Point, Polygon
@@ -148,13 +150,25 @@ def _extract_insert_entity(entity, source_path: str) -> CADPrimitive:
     except Exception:
         pass
 
-    # INSERT的attribs（属性标签）
+    # INSERT的attribs（属性标签）+ 实例编号提取
+    instance_code: Optional[str] = None
+    # CODE 正则:有连字符多段(JAD-MAR-BAT-0001/PB01-1) 或 无连字符字母2-4+数字2+(PBO112)。
+    # 不收 P001(1字母+数字,太宽易误匹配);印尼 CODE 体系不同,待真实数据按图层名限定后扩展
+    code_re = re.compile(r"[A-Za-z][\w-]*-\d+[\w-]*|[A-Za-z]{2,4}\d{2,}")
     try:
-        for attr in entity.attribs():
+        # ezdxf 较新版本 attribs 是 list 属性,旧版是方法;兼容两者
+        attribs = entity.attribs
+        if callable(attribs):
+            attribs = attribs()
+        for attr in attribs:
             tag = safe_str(getattr(attr.dxf, "tag", None))
             val = safe_str(getattr(attr.dxf, "text", None))
             if tag:
                 block_attrs[f"att_{tag}"] = val
+            if not instance_code and val:
+                m = code_re.search(val)
+                if m and len(m.group(0)) >= 6:  # 避免误匹配短串(如 A-1)
+                    instance_code = m.group(0)
     except Exception:
         pass
 
@@ -166,6 +180,7 @@ def _extract_insert_entity(entity, source_path: str) -> CADPrimitive:
         block_name=block_name,
         orientation=orientation,
         block_attrs=block_attrs,
+        instance_code=instance_code,
         source_file=source_path,
         color=getattr(entity.dxf, "color", None),
         linetype=getattr(entity.dxf, "linetype", None),
@@ -423,7 +438,8 @@ def _hatch_to_polygons(entity) -> List[Polygon]:
 
 def parse_dxf(dxf_path: str,
               source_epsg: int = 4547,
-              on_progress=None) -> Tuple[List[CADPrimitive], List[CADPrimitive]]:
+              on_progress=None,
+              stats: Optional[Dict[str, Any]] = None) -> Tuple[List[CADPrimitive], List[CADPrimitive]]:
     """
     解析DXF文件，返回(图元列表, 标注列表) [STD-05]
 
@@ -434,6 +450,9 @@ def parse_dxf(dxf_path: str,
         dxf_path: DXF文件路径
         source_epsg: 源坐标系EPSG代码
         on_progress: 进度回调 [STD-25]
+        stats: 可选输出字典,若提供则填充 CAD 输入审计:
+            stats["entity_counts"] = {dxftype: 数量, ...}(全图元类型计数)
+            stats["unsupported_entity_counts"] = {dxftype: 数量, ...}(route==UNKNOWN 未支持清单)
 
     Returns:
         (primitives, annotations)
@@ -457,6 +476,10 @@ def parse_dxf(dxf_path: str,
     primitives: List[CADPrimitive] = []
     annotations: List[CADPrimitive] = []
 
+    # CAD 输入审计:全图元类型计数 + 未支持清单(移植自队友 entity_inventory)
+    entity_counts: Counter = Counter()
+    unsupported_counts: Counter = Counter()
+
     count = 0
     for entity in msp:
         count += 1
@@ -465,6 +488,13 @@ def parse_dxf(dxf_path: str,
                 on_progress(f"[parse] 已处理 {count} 个实体...")
             except Exception:
                 pass
+
+        # 全类型计数(审计,route 判定前)
+        try:
+            entity_type = entity.dxftype()
+        except Exception:
+            entity_type = "UNKNOWN"
+        entity_counts[entity_type] += 1
 
         try:
             route = route_by_geometry(entity)
@@ -493,7 +523,8 @@ def parse_dxf(dxf_path: str,
                 continue  # 标注不加入primitives
 
             else:
-                # UNKNOWN类型，跳过
+                # UNKNOWN类型，跳过 + 计入未支持审计清单
+                unsupported_counts[entity_type] += 1
                 logger.debug(f"跳过未知实体类型: {entity.dxftype()} handle={entity.dxf.handle}")
                 continue
 
@@ -511,6 +542,11 @@ def parse_dxf(dxf_path: str,
         except Exception:
             pass
 
+    # 回填审计统计(若调用方提供 stats 字典)
+    if stats is not None:
+        stats["entity_counts"] = dict(sorted(entity_counts.items()))
+        stats["unsupported_entity_counts"] = dict(sorted(unsupported_counts.items()))
+
     return primitives, annotations
 
 
@@ -518,7 +554,8 @@ def parse_cad(cad_path: str,
               source_epsg: int = 4547,
               dwg_prefer: str = "auto",
               dxf_version: str = "ACAD2013",
-              on_progress=None) -> Tuple[List[CADPrimitive], List[CADPrimitive]]:
+              on_progress=None,
+              stats: Optional[Dict[str, Any]] = None) -> Tuple[List[CADPrimitive], List[CADPrimitive]]:
     """
     解析CAD文件（DXF或DWG）的统一入口
 
@@ -531,6 +568,7 @@ def parse_cad(cad_path: str,
         dwg_prefer: DWG转换偏好 'auto'/'oda'/'libredwg'
         dxf_version: DWG转换的目标DXF版本
         on_progress: 进度回调
+        stats: 可选输出字典,透传给 parse_dxf 填充 CAD 输入审计(entity_counts/unsupported_entity_counts)
 
     Returns:
         (primitives, annotations)
@@ -551,10 +589,10 @@ def parse_cad(cad_path: str,
         temp_dir = os.path.dirname(temp_dxf)
         try:
             return parse_dxf(temp_dxf, source_epsg=source_epsg,
-                             on_progress=on_progress)
+                             on_progress=on_progress, stats=stats)
         finally:
             if temp_dir and os.path.isdir(temp_dir):
                 shutil.rmtree(temp_dir, ignore_errors=True)
     else:
         return parse_dxf(cad_path, source_epsg=source_epsg,
-                         on_progress=on_progress)
+                         on_progress=on_progress, stats=stats)
