@@ -29,6 +29,27 @@ def _setup_logging(verbose: bool) -> None:
     )
 
 
+def _ensure_utf8_stdio() -> None:
+    """将标准输出/错误流强制为 UTF-8。
+
+    Windows 控制台默认 cp1252/gbk,print 中文(转换摘要/进度)会 UnicodeEncodeError,
+    导致流水线跑完后在打印阶段非 0 退出。reconfigure 失败则回退到 utf-8 包装流。
+    """
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            import io
+            new = io.TextIOWrapper(
+                stream.buffer, encoding="utf-8", errors="replace",
+                line_buffering=stream.line_buffering,
+            )
+            if stream is sys.stdout:
+                sys.stdout = new
+            else:
+                sys.stderr = new
+
+
 def _collect_inputs(path: str) -> list:
     """输入路径 → 文件列表（支持目录批量）"""
     p = Path(path)
@@ -42,6 +63,7 @@ def _collect_inputs(path: str) -> list:
 
 
 def main(argv=None) -> int:
+    _ensure_utf8_stdio()
     parser = argparse.ArgumentParser(
         prog="cad2gis.pipeline",
         description="CAD2GIS 通信工程CAD图纸智能转GIS",
