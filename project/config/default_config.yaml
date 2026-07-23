@@ -31,6 +31,11 @@ active_learning_batch_size: 50  # 每次展示给人工审核的样本数
 llm_model: "gpt-3.5-turbo"
 llm_base_url: "https://api.openai.com/v1"
 llm_api_key: ""             # 留空则从环境变量读取
+# ── LLM 缓存 [移植队友签名分组缓存] ──
+# 按 (model, prompt) sha256 签名缓存解析结果,同签名复用,省 token 省调用。
+# 内存层(进程内 dict)+ 磁盘层(JSON 持久化,跨运行复用)。缓存不入库。
+llm_cache_enabled: true
+llm_cache_path: "config/llm_cache.json"
 
 # ── 输出 ──
 output_format: "geojson"    # geojson / gpkg / shapefile

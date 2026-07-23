@@ -218,6 +218,16 @@ class AppConfig:
         )
 
     @property
+    def llm_cache_enabled(self) -> bool:
+        """LLM 解析结果缓存开关(内存+磁盘)[移植队友签名缓存]"""
+        return bool(self._raw.get("llm_cache_enabled", True))
+
+    @property
+    def llm_cache_path(self) -> str:
+        """LLM 缓存磁盘文件路径(JSON,不入库)"""
+        return self._raw.get("llm_cache_path", "config/llm_cache.json")
+
+    @property
     def output_format(self) -> str:
         return self._raw.get("output_format", "geojson")
 

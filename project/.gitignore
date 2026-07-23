@@ -138,6 +138,7 @@ $RECYCLE.BIN/
 *.local
 config/local_*.yaml
 config/local_*.json
+config/llm_cache.json          # LLM 解析缓存(本地,不入库)[移植队友签名缓存]
 .env.local
 secrets.yaml
 

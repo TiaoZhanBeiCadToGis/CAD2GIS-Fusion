@@ -70,6 +70,11 @@ def route_by_geometry(entity) -> str:
                 pass
         return "LINE"
 
+    # 面图元 3DFACE/SOLID/TRACE:按闭合多段线保守策略存 LineString+is_closed [STD-07]
+    # (不直接转 Polygon,下游规则引擎按线处理;移植自队友 reader.py:_face_polygon)
+    if t in ("3DFACE", "SOLID", "TRACE"):
+        return "LINE_CLOSED"
+
     if t in ("HATCH", "REGION"):
         return "POLYGON"
 
@@ -262,6 +267,73 @@ def _extract_polygon_entity(entity, source_path: str) -> CADPrimitive:
         entity_type=entity.dxftype(),
         layer=getattr(entity.dxf, "layer", "0") or "0",
         geometry=geom,
+        source_file=source_path,
+        color=getattr(entity.dxf, "color", None),
+        linetype=getattr(entity.dxf, "linetype", None),
+    )
+
+
+def _extract_face_entity(entity, source_path: str) -> CADPrimitive:
+    """提取3DFACE/SOLID/TRACE面实体为闭合LineString [STD-07]
+
+    面图元天然闭合,按闭合多段线保守策略存为LineString+is_closed(不直接转Polygon)。
+    从 vtx0..vtx3 提取顶点(参考队友 reader.py:_face_polygon),去相邻重复点;
+    退化(点数<2)时落 Point。
+    """
+    et = entity.dxftype()
+    handle = getattr(entity.dxf, "handle", "") or ""
+    layer = getattr(entity.dxf, "layer", "0") or "0"
+
+    # 收集 vtx0..vtx3 顶点
+    xy: List[Tuple[float, float]] = []
+    for name in ("vtx0", "vtx1", "vtx2", "vtx3"):
+        value = getattr(entity.dxf, name, None)
+        if value is None:
+            continue
+        try:
+            pt = (float(value[0]), float(value[1]))
+        except Exception:
+            continue
+        if not xy or xy[-1] != pt:  # 去相邻重复点
+            xy.append(pt)
+
+    # 退化:单点或空 → Point(对齐 _extract_line_entity 退化分支)
+    if len(xy) < 2:
+        geom = Point(xy[0][0], xy[0][1]) if xy else Point(0, 0)
+        return CADPrimitive(
+            handle=handle,
+            entity_type=et,
+            layer=layer,
+            geometry=geom,
+            is_closed=True,
+            source_file=source_path,
+            color=getattr(entity.dxf, "color", None),
+            linetype=getattr(entity.dxf, "linetype", None),
+        )
+
+    # 闭合处理:首尾重合则去掉尾点(对齐 _extract_line_entity 闭合分支)
+    if xy[0] == xy[-1] and len(xy) >= 3:
+        xy = xy[:-1]
+        if len(xy) < 2:
+            geom = Point(xy[0][0], xy[0][1])
+        else:
+            geom = LineString(xy)
+    else:
+        geom = LineString(xy)
+
+    # 方向角 [STD-08]
+    orientation = None
+    if len(xy) >= 2:
+        orientation = compute_line_orientation(xy[0][0], xy[0][1],
+                                               xy[1][0], xy[1][1])
+
+    return CADPrimitive(
+        handle=handle,
+        entity_type=et,
+        layer=layer,
+        geometry=geom,
+        is_closed=True,
+        orientation=orientation,
         source_file=source_path,
         color=getattr(entity.dxf, "color", None),
         linetype=getattr(entity.dxf, "linetype", None),
@@ -512,7 +584,10 @@ def parse_dxf(dxf_path: str,
                 prim = _extract_line_entity(entity, dxf_path, is_closed=False)
 
             elif route == "LINE_CLOSED":
-                prim = _extract_line_entity(entity, dxf_path, is_closed=True)
+                if entity.dxftype() in ("3DFACE", "SOLID", "TRACE"):
+                    prim = _extract_face_entity(entity, dxf_path)
+                else:
+                    prim = _extract_line_entity(entity, dxf_path, is_closed=True)
 
             elif route == "POLYGON":
                 prim = _extract_polygon_entity(entity, dxf_path)

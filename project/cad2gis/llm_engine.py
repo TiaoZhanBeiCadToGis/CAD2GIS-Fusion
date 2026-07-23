@@ -16,10 +16,12 @@ API 不可用时优雅降级，返回低置信度 SemanticResult，不阻塞流�
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import os
 import re
+from pathlib import Path
 from typing import Any, Dict, Optional
 
 import yaml
@@ -32,6 +34,16 @@ logger = logging.getLogger(__name__)
 
 # 默认 prompt 模板文件
 _DEFAULT_PROMPT_FILE = "llm_prompts.yaml"
+
+
+def _signature(prompt: str, model: str) -> str:
+    """LLM 调用签名:按 (model, prompt) sha256 哈希 [移植队友签名缓存]
+
+    prompt 已含 layer/geom/xdata/block_attrs/standard_schema,同签名即同输入→结果可复用。
+    纳入 model 避免换模型后命中旧缓存。
+    """
+    raw = f"{model}\x00{prompt}"
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
 # ──────────────────────────────────────────────────────────────
@@ -206,6 +218,52 @@ class LLMEngine:
         self.config = config
         self.prompt_template = self._load_prompt_template(config, prompt_path)
         self.standard_schema = self._build_standard_schema(config)
+        # ── LLM 缓存 [移植队友签名缓存] 内存+磁盘混合 ──
+        self.cache_enabled = bool(getattr(config, "llm_cache_enabled", True)
+                                  if config is not None else True)
+        cache_path_str = (getattr(config, "llm_cache_path",
+                                  "config/llm_cache.json")
+                          if config is not None else "config/llm_cache.json")
+        self.cache_path: Optional[Path] = Path(cache_path_str) if cache_path_str else None
+        self._mem_cache: Dict[str, Dict[str, Any]] = {}
+        if self.cache_enabled:
+            self._mem_cache = self._load_disk_cache()
+
+    def _load_disk_cache(self) -> Dict[str, Dict[str, Any]]:
+        """从磁盘加载缓存 JSON;文件不存在/损坏返回空 dict(容错)。"""
+        if not self.cache_path:
+            return {}
+        try:
+            p = self.cache_path
+            if not p.is_absolute():
+                from .config import PROJECT_ROOT
+                p = PROJECT_ROOT / p
+            if not p.exists():
+                return {}
+            data = json.loads(p.read_text(encoding="utf-8"))
+            return data if isinstance(data, dict) else {}
+        except (OSError, json.JSONDecodeError) as ex:
+            logger.debug("LLM 缓存加载失败,重建: %s", ex)
+            return {}
+
+    def _save_disk_cache(self) -> None:
+        """原子写缓存到磁盘(写 .tmp 再 os.replace,避免并发/中断损坏)。"""
+        if not self.cache_path:
+            return
+        try:
+            p = self.cache_path
+            if not p.is_absolute():
+                from .config import PROJECT_ROOT
+                p = PROJECT_ROOT / p
+            p.parent.mkdir(parents=True, exist_ok=True)
+            tmp = p.with_suffix(p.suffix + ".tmp")
+            tmp.write_text(
+                json.dumps(self._mem_cache, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+            os.replace(tmp, p)
+        except OSError as ex:
+            logger.debug("LLM 缓存写入失败(忽略,仅内存层生效): %s", ex)
 
     @staticmethod
     def _load_prompt_template(config, prompt_path: Optional[str]) -> Dict[str, Any]:
@@ -247,10 +305,25 @@ class LLMEngine:
         return self.prompt_template.get("system", "")
 
     def call(self, prim: CADPrimitive) -> Dict[str, Any]:
-        """构建prompt→调用→解析，返回结构化结果"""
+        """构建prompt→调用→解析,返回结构化结果(带签名缓存)[移植队友签名缓存]
+
+        缓存命中(同 model+prompt)直接复用解析结果,不调 API;
+        未命中则调用并缓存。LLMError 路径不写缓存(降级结果不污染)。
+        """
         prompt = self.build_prompt(prim)
+        sig: Optional[str] = None
+        if self.cache_enabled:
+            model = getattr(self.config, "llm_model", "") if self.config else ""
+            sig = _signature(prompt, model)
+            cached = self._mem_cache.get(sig)
+            if cached is not None:
+                return cached  # 命中,复用解析结果
         raw = call_llm(prompt, self.system_prompt, self.config, self)
-        return parse_llm_response(raw)
+        obj = parse_llm_response(raw)
+        if self.cache_enabled and sig is not None:
+            self._mem_cache[sig] = obj
+            self._save_disk_cache()  # 增量持久化
+        return obj
 
     def enhance(
         self,

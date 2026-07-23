@@ -135,6 +135,78 @@ class TestEntityInventory:
         assert stats["entity_counts"].get("POINT") == 2
 
 
+class TestFaceEntities:
+    """3DFACE/SOLID/TRACE 面图元 → 闭合 LineString(保守策略 [STD-07])
+    移植自队友 reader.py:_face_polygon,改写为 LineString 而非 Polygon。"""
+
+    @staticmethod
+    def _dxf_with_face(face_kind: str, tmp_path):
+        """造含一个面图元 + 一个 POINT 的 DXF。face_kind: '3DFACE'/'SOLID'/'TRACE'"""
+        import ezdxf
+        path = tmp_path / f"face_{face_kind}.dxf"
+        doc = ezdxf.new("R2010")
+        msp = doc.modelspace()
+        msp.add_point((100, 200), dxfattribs={"layer": "IMB"})
+        add = getattr(msp, {"3DFACE": "add_3dface",
+                            "SOLID": "add_solid",
+                            "TRACE": "add_trace"}[face_kind])
+        add([(0, 0), (10, 0), (10, 10), (0, 10)], dxfattribs={"layer": "FACE"})
+        doc.saveas(str(path))
+        return path
+
+    @pytest.mark.parametrize("face_kind", ["3DFACE", "SOLID", "TRACE"])
+    def test_face_routed_to_primitive_not_unsupported(self, face_kind, tmp_path):
+        """面图元进 primitives,不进 unsupported 清单(移植前会被丢弃)"""
+        path = self._dxf_with_face(face_kind, tmp_path)
+        stats = {}
+        prims, _ = parse_dxf(str(path), stats=stats)
+        # 1 POINT + 1 面 = 2
+        assert len(prims) == 2
+        # entity_counts 计到面图元
+        assert stats["entity_counts"].get(face_kind) == 1
+        # unsupported 不含面图元
+        assert face_kind not in stats.get("unsupported_entity_counts", {})
+
+    @pytest.mark.parametrize("face_kind", ["3DFACE", "SOLID", "TRACE"])
+    def test_face_kept_as_closed_linestring(self, face_kind, tmp_path):
+        """面图元保守存为 LineString + is_closed=True(不转 Polygon)[STD-07]"""
+        path = self._dxf_with_face(face_kind, tmp_path)
+        prims, _ = parse_dxf(str(path))
+        face = [p for p in prims if p.entity_type == face_kind]
+        assert len(face) == 1
+        assert face[0].geometry.geom_type == "LineString"
+        assert face[0].is_closed is True
+        # 顶点 ≥ 3(矩形四顶点,去首尾重复后至少 3)
+        assert len(face[0].geometry.coords) >= 3
+
+    def test_face_preserves_original_type_name(self, tmp_path):
+        """entity_type 保留原始 3DFACE(审计可见是面图元)"""
+        path = self._dxf_with_face("3DFACE", tmp_path)
+        prims, _ = parse_dxf(str(path))
+        assert any(p.entity_type == "3DFACE" for p in prims)
+
+    def test_face_has_orientation(self, tmp_path):
+        """面图元提取方向角 [STD-08]"""
+        path = self._dxf_with_face("3DFACE", tmp_path)
+        prims, _ = parse_dxf(str(path))
+        face = [p for p in prims if p.entity_type == "3DFACE"][0]
+        assert face.orientation is not None
+
+    def test_degenerate_face_falls_back_to_point(self, tmp_path):
+        """退化面图元(顶点<2)落 Point,不抛错"""
+        import ezdxf
+        path = tmp_path / "degenerate.dxf"
+        doc = ezdxf.new("R2010")
+        msp = doc.modelspace()
+        # 单点面(vtx0 有值,其余重复)→ 去重后 1 点
+        msp.add_3dface([(5, 5), (5, 5), (5, 5), (5, 5)], dxfattribs={"layer": "DEGEN"})
+        doc.saveas(str(path))
+        prims, _ = parse_dxf(str(path))
+        degen = [p for p in prims if p.entity_type == "3DFACE"]
+        assert len(degen) == 1
+        assert degen[0].geometry.geom_type == "Point"
+
+
 class TestRouteByGeometry:
     """route_by_geometry 四路路由 [STD-05] —— 通过 parse_dxf 输出间接验证"""
 
