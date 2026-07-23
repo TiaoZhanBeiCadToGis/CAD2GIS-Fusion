@@ -20,7 +20,7 @@
 ## 2. 目录结构
 
 ```
-cadTogis/
+project/
 ├── cad2gis/                  # ★ 核心代码(19 个模块,按流水线分层)
 │   ├── input_parser.py       #   层1: CAD 解析(DXF via ezdxf,DWG via ODA 转 DXF)
 │   ├── preprocessor.py       #   层2: 几何清洗(闭合转面/合并断线/去重/reproject)
@@ -93,9 +93,9 @@ python -m venv .venv
 # source .venv/bin/activate     # Linux/Mac
 
 pip install -r requirements.txt
+# 注:当前开发机 venv 在同级 cadTogis/.venv(未随仓库迁入 project/),
+#     可直接用 ../../cadTogis/.venv/Scripts/python.exe 代替 python。
 ```
-
-真实依赖:ezdxf / shapely / geopandas / pyproj / rtree / numpy / pandas / openai / python-dotenv / scipy / pydantic / PyYAML。
 
 ### ODA File Converter(DWG 解析必需)
 

@@ -3,7 +3,7 @@
 > 本文档记录待开发任务的具体分解，每项任务需达到"拿到就能写代码"的粒度。
 > 状态：🔴 阻塞（等外部输入）| 🟡 可开发（不依赖外部数据）| ✅ 已完成
 
-> ✅ **测试基础设施已就绪（2026-07-21）**：`tests/` 13 文件 141 用例 + `pytest.ini` + `conftest.py`，每层有固定输入输出样例（golden）。运行 `PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -m pytest tests/ -q`。详见 CHANGELOG #36-37。任务 1-10 代码层面均已完成。
+> ✅ **测试基础设施已就绪（2026-07-21）**：`tests/` 13 文件 141 用例 + `pytest.ini` + `conftest.py`，每层有固定输入输出样例（golden）。运行(venv 在同级 `../../cadTogis/.venv`):`PYTHONIOENCODING=utf-8 ../../cadTogis/.venv/Scripts/python.exe -m pytest tests/ -q`。详见 CHANGELOG #36-37。任务 1-10 代码层面均已完成。
 
 ---
 

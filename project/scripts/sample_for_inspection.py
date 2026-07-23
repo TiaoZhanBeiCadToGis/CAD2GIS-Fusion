@@ -18,7 +18,7 @@ CSV 留空列供数据组填写:
   NOTE              根因备注(缺规则/缺CODE/几何兜底错/...)
 
 用法(项目根):
-  .venv/Scripts/python.exe scripts/sample_for_inspection.py \\
+  ../../cadTogis/.venv/Scripts/python.exe scripts/sample_for_inspection.py \\
       --input "data/cad_input/AGA-Al Baraka TR2-含坐标系.dwg" \\
       --per-layer 15 --review-per-layer 10 \\
       --output data/output/inspection_sample.csv

@@ -82,7 +82,7 @@ INSERT 108  LINE 140  LWPOLYLINE 254  POLYLINE 37  TEXT 505  MTEXT 1  OLE2FRAME 
 
 ```bash
 # 转 DXF(队友只吃 DXF)
-ODA_CONVERTER=D:/Tools/... .venv/Scripts/python -c "from cad2gis.dwg_converter import dwg_to_dxf; import shutil; shutil.move(dwg_to_dxf('data/cad_input/AGA...dwg'), 'data/temp/morocco.dxf')"
+ODA_CONVERTER=D:/Tools/... ../../cadTogis/.venv/Scripts/python -c "from cad2gis.dwg_converter import dwg_to_dxf; import shutil; shutil.move(dwg_to_dxf('data/cad_input/AGA...dwg'), 'data/temp/morocco.dxf')"
 
 # 我们
 python -m cad2gis -i data/cad_input/AGA...dwg -o data/output/AGA -f gpkg
