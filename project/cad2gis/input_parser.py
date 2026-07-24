@@ -36,6 +36,8 @@ from .utils import (
     compute_line_orientation,
     parse_xdata,
     safe_str,
+    build_code_regex,
+    DEFAULT_CODE_PREFIXES,
 )
 
 logger = logging.getLogger(__name__)
@@ -157,9 +159,9 @@ def _extract_insert_entity(entity, source_path: str) -> CADPrimitive:
 
     # INSERT的attribs（属性标签）+ 实例编号提取
     instance_code: Optional[str] = None
-    # CODE 正则:有连字符多段(JAD-MAR-BAT-0001/PB01-1) 或 无连字符字母2-4+数字2+(PBO112)。
-    # 不收 P001(1字母+数字,太宽易误匹配);印尼 CODE 体系不同,待真实数据按图层名限定后扩展
-    code_re = re.compile(r"[A-Za-z][\w-]*-\d+[\w-]*|[A-Za-z]{2,4}\d{2,}")
+    # CODE 正则:白名单前缀(PBO/PB0/PM/BPE... 见 utils.DEFAULT_CODE_PREFIXES)
+    # 旧泛正则 [A-Za-z]{2,4}\d{2,} 误收 Distribution 假码,2026-07-24 改白名单
+    code_re = build_code_regex(DEFAULT_CODE_PREFIXES)
     try:
         # ezdxf 较新版本 attribs 是 list 属性,旧版是方法;兼容两者
         attribs = entity.attribs

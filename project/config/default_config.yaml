@@ -19,6 +19,10 @@ endpoint_link_tolerance: 1.0
 # ── 语义映射 ──
 confidence_threshold: 0.6   # 低置信度阈值，低于此值触发LLM [STD-15]
 annotation_max_distance: 5.0  # 标注空间关联的最大搜索距离（图层单位）
+# CODE(实例编号)前缀白名单。旧泛正则误收 Distribution 等英文单词假码,
+# 2026-07-24 改白名单(摩洛哥 AGA 实测:PBO 箱体 + PB0 变体)。换数据前缀不同时改这里,不改代码。
+# 留空 [] → 用 cad2gis/utils.py 的 DEFAULT_CODE_PREFIXES 默认值
+code_prefixes: ["PBO", "PB0", "PM", "BPE", "BPI", "PTO", "CDI", "BAT"]
 
 # ── 主动学习 ──
 active_learning_batch_size: 50  # 每次展示给人工审核的样本数

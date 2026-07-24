@@ -174,6 +174,7 @@ class Pipeline:
         n = link_codes_to_primitives(
             ctx.annotations, ctx.cleaned_primitives,
             max_distance=cfg.annotation_max_distance,
+            code_prefixes=cfg.code_prefixes,
         )
         ctx.report_progress(f"[层2b] TEXT CODE 预关联: {n} 个")
 

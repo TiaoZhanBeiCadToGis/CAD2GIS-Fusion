@@ -9,10 +9,37 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from math import atan2, degrees
 from typing import Any, Dict, List, Optional, Tuple
 
 logger = logging.getLogger(__name__)
+
+
+# ──────────────────────────────────────────────────────────────
+# CODE(实例编号)正则 [STD-06 / 抽检闭环 instance_code]
+# ──────────────────────────────────────────────────────────────
+# 已知 FTTH 实例编号前缀白名单。旧正则 [A-Za-z]{2,4}\d{2,} 太宽,
+# 会误收英文单词(Distribution-1/2 假码),#42→2026-07-24 改白名单。
+# 摩洛哥 AGA 实测:PBO(Slimbox 箱体 74 次)+ PB0(PB01-1 变体 2 次)。
+# 换数据前缀不同时改 config/default_config.yaml 的 code_prefixes,不改代码。
+DEFAULT_CODE_PREFIXES: Tuple[str, ...] = (
+    "PBO", "PB0", "PM", "BPE", "BPI", "PTO", "CDI", "BAT",
+)
+
+
+def build_code_regex(prefixes: Optional[List[str]] = None) -> re.Pattern:
+    """从 CODE 前缀白名单编译正则。
+
+    形态:PBO242 / PB01-1 / CDI-001 / JAD-MAR-BAT-0001。
+    尾段必须是白名单前缀+数字(防英文单词误匹配),前导可带多段连字符(国家/项目段)。
+    长度过滤(>=6)由调用方按需加,白名单本身已防 Distribution 类误匹配。
+    """
+    pfx = tuple(prefixes) if prefixes else DEFAULT_CODE_PREFIXES
+    # 按长度降序避免短前缀吞长前缀(PB0 不该被 PB 抢)
+    pfx_sorted = "|".join(sorted(pfx, key=len, reverse=True))
+    # 可选前导段(字母+连字符,如 JAD-MAR-)+ 白名单前缀 + 数字 + 可选连字符数字段
+    return re.compile(rf"(?:[A-Za-z]+(?:-[A-Za-z]+)*-)?(?:{pfx_sorted})-?\d+(?:-\d+)*")
 
 
 def cad_angle_to_gis_orientation(cad_angle_deg: float) -> float:

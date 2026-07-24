@@ -193,6 +193,12 @@ class AppConfig:
         return float(self._raw.get("annotation_max_distance", 5.0))
 
     @property
+    def code_prefixes(self) -> List[str]:
+        """CODE 实例编号前缀白名单(换数据时改 config 不改代码)。None/空→用默认。"""
+        v = self._raw.get("code_prefixes")
+        return list(v) if v else []
+
+    @property
     def active_learning_batch_size(self) -> int:
         return int(self._raw.get("active_learning_batch_size", 50))
 
