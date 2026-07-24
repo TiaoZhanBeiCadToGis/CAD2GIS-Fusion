@@ -1,6 +1,6 @@
 # schema/分布对照(4 份相似成品 vs 我们输出)
 
-> 2026-07-22。对着 4 份摩洛哥相似成品(EJA02-MRJ02/HCA02/HCA03/Plan_de_récolement)做图层组织 + schema 字段 + 分布对照。**不是精度评估**(官方口径:相似参考非配对真值,见 memory/no-paired-data-official.md),是 schema 合理性 + 分类分布的横向佐证。
+> 2026-07-22。对着 4 份摩洛哥相似成品(EJA02-MRJ02/HCA02/HCA03/Plan_de_récolement)做图层组织 + schema 字段 + 分布对照。**不是精度评估**(官方口径:相似参考非配对真值,见 `docs/progress/project_status.md` §4.1),是 schema 合理性 + 分类分布的横向佐证。
 
 ## 1. 图层组织对照
 
@@ -103,7 +103,7 @@ AGA_guess 总要素: **739**
 | 类别 | 说明 | 例子 |
 |---|---|---|
 | **命名异义同** | 同一字段值不同名(我们的设计决策) | golden.`CODE`(法国实例编号) ↔ 我们.`INSTANCE_ID`(#39 CODE 双字段:INSTANCE_CODE 提取存 INSTANCE_ID;我们另留 STANDARD_CODE 存 YSDM 分类码,golden 无此概念) |
-| **业务属性未填** | golden 有丰富业务字段,我们未 populate | golden.BOITE 的 CAPACITE/NB_FIBRE_UTIL/NB_LOGEMENT/TYPE/STATUT/FABRICANT/ADRESSE;CABLE 的 LONGUEUR/ORIGINE/EXTREMITE/DIAMETRE/MODE_POSE。这些来自 TEXT 标注/XData,受 CODE 提取率 9.9% + 标注关联未全量覆盖限制(卡点2) |
+| **业务属性未填** | golden 有丰富业务字段,我们未 populate | golden.BOITE 的 CAPACITE/NB_FIBRE_UTIL/NB_LOGEMENT/TYPE/STATUT/FABRICANT/ADRESSE;CABLE 的 LONGUEUR/ORIGINE/EXTREMITE/DIAMETRE/MODE_POSE。这些来自 TEXT 标注/XData,受 CODE 提取率 14.3%(#53 白名单后,原9.9%) + 标注关联未全量覆盖限制(卡点2) |
 | **溯源元字段我们独有** | 我们多带的 provenance/classification | CAD_XDATA/BLOCK_ATTRS/TEXT_LABELS(JSON 兜底)/CONFIDENCE/HANDLE/SOURCE_CRS/SOURCE_FILE/EXT_CODE(几何权威码)/STANDARD_CODE(YSDM 分类) |
 
 **结论**:我们的输出是「分类骨架 + 溯源元字段」(STANDARD_CODE 定类 + INSTANCE_ID 对齐 golden.CODE + JSON 兜底原始属性),golden 是「业务属性富集」。要对齐 golden 业务字段需提升 CODE/标注提取率(卡点2),非 schema 定义问题——layer_fields.json 已含这些字段定义(源自 4 份成品 xlsx),只是运行时未填满。
@@ -125,6 +125,6 @@ AGA_guess 总要素: **739**
 ## 4. 结论(真精度不可得下的间接佐证)
 
 1. **图层组织对齐**:golden 8 标准层是赛方目标组织,我们 AGA_guess 已收敛到其中 5 层 + UNCLASSIFIED,方向正确;缺 IMB/ZNRO/ZPM + UNCLASSIFIED 73% 是图层名失配根问题(见 project_status 卡点1),非 schema 评估能解。
-2. **schema 合理性**:字段名级「公共」=0,但语义有对齐——golden.`CODE`(法国实例编号)↔ 我们.`INSTANCE_ID`(#39 双字段决策,值同命名异);我们额外带 STANDARD_CODE(YSDM 分类,golden 无此概念)+ 溯源元字段(CAD_XDATA/BLOCK_ATTRS/CONFIDENCE/HANDLE/SOURCE_CRS)。golden 的业务属性(CAPACITE/NB_FIBRE/LONGUEUR/ORIGINE/TYPE/STATUT 等)我们 layer_fields.json **已定义**(源自 4 份成品 xlsx + dtype 校准 #48),但运行时未填满——受 CODE 提取率 9.9% + 标注关联覆盖限制(卡点2),非 schema 定义缺失。
+2. **schema 合理性**:字段名级「公共」=0,但语义有对齐——golden.`CODE`(法国实例编号)↔ 我们.`INSTANCE_ID`(#39 双字段决策,值同命名异);我们额外带 STANDARD_CODE(YSDM 分类,golden 无此概念)+ 溯源元字段(CAD_XDATA/BLOCK_ATTRS/CONFIDENCE/HANDLE/SOURCE_CRS)。golden 的业务属性(CAPACITE/NB_FIBRE/LONGUEUR/ORIGINE/TYPE/STATUT 等)我们 layer_fields.json **已定义**(源自 4 份成品 xlsx + dtype 校准 #48),但运行时未填满——受 CODE 提取率 14.3%(#53 白名单后,原9.9%) + 标注关联覆盖限制(卡点2),非 schema 定义缺失。
 3. **分布差异**:golden 占比 INFRASTRUCTURE 32.9% > PTECH 20.4% > CABLE 18.7% > BOITE 14.9% > IMB 12.5%;我们 BOITE 13.7%/CABLE 11.8% 与 golden 量级接近(猜测映射对这两类较准),但 PTECH 0.4%/INFRASTRUCTURE 0.7%/IMB 0% 严重偏低 + UNCLASSIFIED 73.2% 偏高——根因是图层名失配(BOM/BOEDER/outline 等未映射到 PTECH/INFRASTRUCTURE/IMB,全落 UNCLASSIFIED),与卡点1 一致。
 4. **能宣称什么**:在无配对数据约束下,可宣称「输出 schema 与赛方 4 份相似成品字段对齐、图层组织收敛到标准 8 层中的 5 层、分布趋势合理(CABLE/BOITE 主导)」;**不可宣称要素级准确率**(官方只给相似参考非配对真值)。

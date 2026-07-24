@@ -36,7 +36,7 @@
 | 难点 | 性质 | 能否解 |
 |---|---|---|
 | 印尼 Line(2211)/Core(421)泛名层 | 无 CODE 无 text 无语义,纯几何 | 规则无解,需 LLM 推断或人工标注;留 review(数据缺失非能力缺陷) |
-| CODE 提取率 9.9% | 大部分 CODE 在 TEXT 标注不在 INSERT 块属性 | 已做 TEXT 预关联(#43),提升有限(真实 TEXT CODE 少) |
+| CODE 提取率 14.3% | 大部分 CODE 在 TEXT 标注不在 INSERT 块属性 | #53 白名单正则(9.9%→14.3%,杀18个 Distribution 假码,真 PBO/PB0 76个全保留);关联策略改进2(按前缀选目标类型)待定 |
 | 摩洛哥 AGA 43 个"0"层 | CAD 默认层无图层名 | 留 review(CAD "0" 层不 ignored,保留数据) |
 | 要素级真精度 | 官方无配对数据 | 不可得,转间接佐证 |
 
@@ -68,9 +68,10 @@
 
 ## 去哪看详情
 
+- **卡点/难点/待办/解法集中清单:`docs/progress/ISSUES.md`(2026-07-24,答辩排期看这个)**
 - 全量进度 + 卡点:`docs/progress/project_status.md`
-- 逐项变更:`docs/progress/CHANGELOG.md`(#1-#51)
-- 自动率口径细节:`memory/auto-rate-policy.md`
-- 印尼泛名层:`memory/indo-anonymous-layers.md`
-- 无配对数据口径:`memory/no-paired-data-official.md`
+- 逐项变更:`docs/progress/CHANGELOG.md`(#1-#52)
+- 自动率口径细节:本文件 §"已解决的核心难点 1"(旧 `memory/auto-rate-policy.md` 未落盘)
+- 印尼泛名层:本文件 §"仍存在的难点"(旧 `memory/indo-anonymous-layers.md` 未落盘)
+- 无配对数据口径:`docs/progress/project_status.md` §4.1(旧 `memory/no-paired-data-official.md` 未落盘)
 - 跑通命令:README §3

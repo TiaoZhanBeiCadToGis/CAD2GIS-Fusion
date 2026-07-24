@@ -1,13 +1,13 @@
 # CAD2GIS 项目状态总览
 
-> 截至 2026-07-23。已完成 + 待办汇总,后续推进参考。详细变更见 CHANGELOG.md(#1-#51),待办分解见 NEXT-STEPS.md,赛方数据解读见 reference_output_analysis.md。
+> 截至 2026-07-23。已完成 + 待办汇总,后续推进参考。详细变更见 CHANGELOG.md(#1-#52),卡点/难点/待办集中清单见 ISSUES.md(2026-07-24),待办分解见 NEXT-STEPS.md,赛方数据解读见 reference_output_analysis.md。
 
 ## 1. 项目概览
 
 - **目标**:电信工程 CAD(DWG/DXF)→ GIS 转换,FTTH 光纤到户,挑战杯竞赛
 - **架构**:6 层流水线 input_parser → preprocessor → semantic_mapper(rule+llm) → annotation/topology → output_writer → design_checker
 - **8 标准图层**:IMB/SITE/BOITE/CABLE/PTECH/INFRASTRUCTURE/ZNRO/ZPM
-- **数据**:赛方给 4 份摩洛哥成品 GIS(2422 要素)+ 2 份 CAD 输入(印尼 Gorontalo + 摩洛哥 AGA)。**官方口径:摩洛哥 CAD 有"相似的GIS工程文件对应",非配对真值;印尼 CAD 无任何参考 GIS**(详见 memory/no-paired-data-official.md)。4 份成品价值=schema/字段/图层组织参照(已用于 layer_fields.json/value_domains),非要素级真值
+- **数据**:赛方给 4 份摩洛哥成品 GIS(2422 要素)+ 2 份 CAD 输入(印尼 Gorontalo + 摩洛哥 AGA)。**官方口径:摩洛哥 CAD 有"相似的GIS工程文件对应",非配对真值;印尼 CAD 无任何参考 GIS**(详见 README §5 末段 ⚠️ + 本文件 §4.1)。4 份成品价值=schema/字段/图层组织参照(已用于 layer_fields.json/value_domains),非要素级真值
 
 ## 2. 已完成
 
@@ -47,7 +47,7 @@
 | design_checker 别名(ADRESSSE↔ADRESSE 等)+ 值域校验(13码表) | ✅ |
 | layer_keyword 关键词匹配(CABLE/POLE/PIPE) | ✅ 几何兜底降18% |
 | CODE 正则泛化(PBO112 无连字符) | ✅ 提取率4%→9.1% |
-| topology 引用字段 ORIGINE/EXTREMITE | ✅ 机制完整(13单测);摩洛哥 5/464 线(1.1%,受限于 instance_id 9.9%) |
+| topology 引用字段 ORIGINE/EXTREMITE | ✅ 机制完整(13单测);摩洛哥 5/464 线(1.1%,受限于 instance_id 14.3% #53 后) |
 | 孤立性检查激活(_device_code 兜底 INSTANCE_ID) | ✅ 5.4/6.6 对 instance_id 设备生效 |
 | CAD 输入审计(entity_inventory 全图元计数+未支持清单) | ✅ #48 移植队友;摩洛哥 AGA 与队友 entity_inventory 完全一致(INSERT108/LINE140/LWPOLYLINE254/...) |
 | HTML/JSON 审计报告(丰富版6 section) | ✅ #48 移植队友;统计/CAD图元/图层分布/校验折叠/review_queue折叠/ErrorAnalysis三维度八分类 |
@@ -65,7 +65,7 @@
 ### 4.1 真精度评估——官方不可得(已厘清)
 | 项 | 说明 | 现状 |
 |---|---|---|
-| 要素级真精度 | precision/recall/F1/kappa 需配对 DWG+成品对照 | **官方口径只给相似参考非配对真值,不会有配对数据**(见 memory/no-paired-data-official.md)。这是赛题约束,非能力缺陷,不再作为待解锁卡点 |
+| 要素级真精度 | precision/recall/F1/kappa 需配对 DWG+成品对照 | **官方口径只给相似参考非配对真值,不会有配对数据**(见 README §5 末段 ⚠️)。这是赛题约束,非能力缺陷,不再作为待解锁卡点 |
 | 竞赛"90%准确率" | 无配对数据无法严格验证 | 转以 schema 一致性 + 分布对照 + 设计检查覆盖率间接佐证(均不依赖配对) |
 | 图层重映射验证 | BOM/Slimbox→标准层靠语义猜测 | 用 4 份相似成品的图层/字段组织做 schema 对照(猜测映射 vs 成品 BOITE schema),非要素对齐 |
 
@@ -74,8 +74,8 @@
 ### 4.2 需前置(完成后解锁其他)
 | 项 | 说明 | 解锁什么 |
 |---|---|---|
-| ✅ TEXT 标注 CODE 预关联(#43) | stage2b link_codes_to_primitives(STRtree+code_re,不覆盖 INSERT) | instance_id 9.1%→9.9%(摩洛哥微提升,TEXT CODE 少);解锁 topology 引用字段 |
-| ✅ topology 引用字段 ORIGINE/EXTREMITE(#44) | link_endpoints_to_devices(线端点→近邻设备 CODE)+ _device_code 兜底 + 6.6 共用容差 | 孤立性检查 5.4/6.6 对 instance_id 设备生效;摩洛哥 5/464 线(受限于 instance_id 9.9%+端点中位22米) |
+| ✅ TEXT 标注 CODE 预关联(#43) | stage2b link_codes_to_primitives(STRtree+code_re,不覆盖 INSERT) | instance_id 9.1%→9.9%(#43 摩洛哥微提升,TEXT CODE 少;#53 白名单后 14.3%);解锁 topology 引用字段 |
+| ✅ topology 引用字段 ORIGINE/EXTREMITE(#44) | link_endpoints_to_devices(线端点→近邻设备 CODE)+ _device_code 兜底 + 6.6 共用容差 | 孤立性检查 5.4/6.6 对 instance_id 设备生效;摩洛哥 5/464 线(受限于 instance_id 14.3% #53 后+端点中位22米) |
 | ✅ layer_fields.json 字段类型校准(#48) | 拿 4 份成品 dtype 校准 140 字段:1硬错+4改名对齐成品原样+10漂移保留+aliases删2补4 | 字段定义与赛方成品 dtype 对齐 |
 
 ### 4.3 可独立做(不依赖外部/前置)
@@ -88,7 +88,7 @@
 ## 5. 卡点总结
 
 1. **图层名失配(已大幅改善 #51)**:BOM 按长度分流(箱体符号→BOITE/入户缆→CABLE/建筑→机房)+PBO 无连字符前缀+零碎层 keyword(OLT/FTTS/CHAMBER/GC)+版面过滤,摩洛哥标准8层命中从 0 提升、自动率 0→89.8%。残留:印尼 Line(2211)/Core(421)泛名层无 CODE 无 text 无语义线索,留复核(数据缺失非能力缺陷)。
-2. **CODE 提取率 9%**:大部分 CODE 在 TEXT 标注不在 INSERT 块属性,INSERT 路径覆盖率低。
+2. **CODE 提取率 14.3%**(#53 白名单正则后,原9.9%):大部分 CODE 在 TEXT 标注不在 INSERT 块属性,白名单杀 Distribution 假码后真 PBO/PB0 76个;关联策略改进2(按前缀选目标类型,让 CODE 挂箱体而非 LINE)待定。
 3. **要素级真精度不可得(官方口径已厘清)**:4 份摩洛哥成品是相似 GIS 参考非配对真值,官方不会给配对数据。转 schema/分布/设计检查评估(不依赖配对)。
 
 ## 6. 关键技术决策(详见 CHANGELOG)
@@ -103,8 +103,8 @@
 
 ## 7. 下一步建议(优先级)
 
-1. ✅ ~~TEXT 标注 CODE 预关联~~(已完成 #43,摩洛哥 9.1→9.9% 微提升,真实 TEXT CODE 少)
-2. ✅ ~~topology 引用字段 ORIGINE/EXTREMITE~~(已完成 #44,机制完整 13 单测;摩洛哥 5/464 线 1.1%,受限于 instance_id 9.9%+端点中位 22 米;孤立性检查 5.4/6.6 激活)
+1. ✅ ~~TEXT 标注 CODE 预关联~~(已完成 #43,摩洛哥 9.1→9.9% 微提升,真实 TEXT CODE 少;#53 白名单后 14.3%)
+2. ✅ ~~topology 引用字段 ORIGINE/EXTREMITE~~(已完成 #44,机制完整 13 单测;摩洛哥 5/464 线 1.1%,受限于 instance_id 14.3% #53 后+端点中位 22 米;孤立性检查 5.4/6.6 激活)
 3. ✅ ~~输出按标准8层分文件~~(已完成 #45,Shapefile+GPKG 双格式;摩洛哥结构正确但层名是原始 CAD 名非标准8层,受限于图层失配)
 4. ✅ ~~schema/分布对照评估~~(已完成 #47,对着4份相似成品;BOITE/CABLE 量级接近 golden 印证猜测方向对,PTECH/INFRASTRUCTURE/IMB 严重偏低定位图层失配;详见 docs/schema_distribution_compare.md)
 5. ✅ ~~融合 stage2 移植~~(已完成 #48,CAD审计+HTML报告+review_queue+dtype校准;entity_inventory 与队友完全一致印证移植正确,未做 Evidence 结构化/数据模型大改)
@@ -113,4 +113,4 @@
 8. ✅ ~~自动转换率口径~~(已完成 #51,置信度公式数学封顶致自动率曾为 0,改口径语义命中即自动;BOM 按长度分流+PBO 无连字符+字段检查评分封顶;摩洛哥 AGA 0→89.8% auto/health 0→0.75,印尼 0→58.6% auto/health 0.93;261 passed)
 9. **产品化 qgis_plugin**(竞赛展示硬通货,QGIS 插件 GUI,留 1-2 周调环境)
 
-> ~~向赛方索要配对 DWG+成品~~ 不再列为卡点:官方口径只给相似参考非配对真值,不会有配对数据(见 memory/no-paired-data-official.md)。
+> ~~向赛方索要配对 DWG+成品~~ 不再列为卡点:官方口径只给相似参考非配对真值,不会有配对数据(见 README §5 末段 ⚠️ + 本文件 §4.1)。

@@ -200,7 +200,7 @@ Shapefile + GeoPackage 双格式并存(后期团队内部再取舍)。手写 `.c
 >
 > `.qml`/`.qgz` 样式文件需在 QGIS 里手动配后导出,非代码生成。
 
-> ⚠️ **要素级真精度不可得(官方口径已厘清)**:4 份摩洛哥成品是**相似 GIS 参考非配对真值**,官方不会给配对数据(见 `memory/no-paired-data-official.md`)。要素级 precision/recall/kappa 永久做不了——这是赛题约束非能力缺陷。转以 schema 一致性 + 分布对照 + 设计检查覆盖率间接佐证(均不依赖配对)。详见 `docs/progress/project_status.md`。
+> ⚠️ **要素级真精度不可得(官方口径已厘清)**:4 份摩洛哥成品是**相似 GIS 参考非配对真值**,官方不会给配对数据。要素级 precision/recall/kappa 永久做不了——这是赛题约束非能力缺陷。转以 schema 一致性 + 分布对照 + 设计检查覆盖率间接佐证(均不依赖配对)。详见 `docs/progress/project_status.md` §4.1。
 
 ---
 
@@ -245,7 +245,7 @@ pytest tests/ -v          # 261 passed,14 文件,每层 golden 样例
 | 问题 | 现状 |
 |---|---|
 | 图层名失配 | 已大幅改善:BOM 按长度分流(箱体符号→BOITE/入户缆→CABLE/建筑→机房)、PBO 无连字符前缀、零碎层 keyword 补全;摩洛哥标准8层命中从 0 提升 |
-| CODE 提取率 | 9.9%(大部分 CODE 在 TEXT 标注不在 INSERT 块属性,提取受限) |
+| CODE 提取率 | 14.3%(#53 白名单正则杀 Distribution 假码后,9.9%→14.3%;真 PBO/PB0 共76个全保留。关联策略改进2待定) |
 | 印尼泛名层 | Line(2211)/Core(421)无 CODE 无 text 无语义线索,留复核(数据缺失非能力缺陷);Base Map 制图底图已 ignored |
 | 真精度评估 | 要素级做不了(官方只给相似参考非配对真值,见上);转 schema/分布/设计检查间接佐证 |
 
@@ -350,7 +350,7 @@ uvicorn services.conversion_api:app --reload --port 8000
 | ✅ | 自动转换率口径(语义命中即自动) | 无 | 已完成 #51:置信度公式数学封顶致自动率曾为 0,改口径语义命中即自动;BOM 按长度分流+PBO 无连字符+字段检查评分封顶;摩洛哥 89.8%/印尼 58.6%(印尼 Line/Core 泛名层无解留复核);261 passed |
 | 1 | 产品化(qgis_plugin) | 无 | 竞赛展示硬通货,QGIS 插件 GUI(留 1-2 周调环境) |
 
-> ~~向赛方索要配对 DWG+成品~~ 不再列:官方口径只给相似参考非配对真值,不会有配对数据(见 `memory/no-paired-data-official.md`)。
+> ~~向赛方索要配对 DWG+成品~~ 不再列:官方口径只给相似参考非配对真值,不会有配对数据(见 `docs/progress/project_status.md` §4.1)。
 
 完整待办分解见 `docs/progress/NEXT-STEPS.md`,进度总览见 `docs/progress/project_status.md`。
 

@@ -4,6 +4,16 @@
 
 ---
 
+## 2026-07-24
+
+### 已完成
+
+| # | 模块 | 文件 | 说明 | 验证 |
+|---|------|------|------|------|
+| 53 | CODE 正则白名单:杀 Distribution 假码,CODE 提取率 9.9%→14.3% | `cad2gis/utils.py`+`cad2gis/input_parser.py`+`cad2gis/annotation_processor.py`+`cad2gis/config.py`+`cad2gis/pipeline.py`+`config/default_config.yaml` | **根因诊断**(推翻旧"9.9% 是 CAD 标注密度天花板"判断):摩洛哥 AGA 实测两问题——(1)**正则太宽吃噪声**:55 个 TEXT 命中 CODE 里 18 个是 `Distribution-1/2` 英文单词假码(旧泛正则 `[A-Za-z]{2,4}\d{2,}` + 连字符分支误收);(2)**关联对了空间错了对象**:55 个 CODE 全关联到 LINE(PBO 箱体 CODE 标在入户缆旁,空间最近的是 LINE 不是箱体 INSERT),非关联保守(命中率 100%,5米容差够,距离 0.76-1.41m)。**改进1(白名单正则,已落地)**:`utils.py` 加 `DEFAULT_CODE_PREFIXES`(`PBO/PB0/PM/BPE/BPI/PTO/CDI/BAT`)+ `build_code_regex(prefixes)` 共享函数(按长度降序避免 PB0 被 PB 吞;尾段必须白名单前缀+数字防英文单词;前导可带多段连字符如 `JAD-MAR-BAT-0001`);`input_parser`/`annotation_processor` 两处正则统一调它;`default_config.yaml` 加 `code_prefixes` 可配(换数据改配置不改代码)+ `config.py` `code_prefixes` 属性 + `pipeline._stage2b_link_codes` 传参。**实测**:CODE 提取率 9.9%→**14.3%**(+4.4pp),18 个 Distribution 假码**全清除**,真 PBO/PB0 共 76 个**全保留**;质量提升大于数字提升(假码不再污染分类/拓扑)。**改进2(关联策略)待定**:按 CODE 前缀选目标类型(PBO/PM/BPE 找 INSERT/Point,CDI 找 LINE),让 topology 引用字段能真正用上,见 ISSUES §A2。**Why**:假码误导分类与拓扑,白名单先清噪声再谈关联优化;换数据前缀不同改 config 不改代码 | ✅ 323 passed 全绿无回归(含旧有 test_links_code_to_prim 的 JAD-MAR-BAT-0001 多段连字符用例验证前导段不被吞;test_layer3b_annotation+test_layer1_input_parser 45 用例直接覆盖正则);AGA 端到端 instance_id 9.9%→14.3%,Distribution 假码 0,真 PBO/PB0 76 全保留 |
+
+---
+
 ## 2026-07-23
 
 ### 已完成
