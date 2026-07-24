@@ -25,9 +25,10 @@ from .utils import dump_json
 logger = logging.getLogger(__name__)
 
 
-# 8 标准层(供 per-layer 计数排序)
+# 8 标准层 + 机房(供 per-layer 计数排序)。机房为可选输出层,不进 REQUIRED_LAYERS
+# (design_checker 仍按 8 标准层校验必交图层),仅作 gpkg 分表与报告统计。
 STANDARD_LAYERS = ["IMB", "SITE", "BOITE", "CABLE", "PTECH",
-                   "INFRASTRUCTURE", "ZNRO", "ZPM"]
+                   "INFRASTRUCTURE", "ZNRO", "ZPM", "机房"]
 
 
 class ReportWriter:
@@ -40,7 +41,7 @@ class ReportWriter:
         报告输出到 GIS 输出同目录(ctx.output_path 指向的目录)。
 
         Args:
-            layer_map: 原始 CAD 层 → 标准 8 层映射(pipeline._layer_to_gis),
+            layer_map: standard_code → 标准 GIS 图层映射(pipeline._code_to_gis_layer),
                        供 per-standard-layer 要素计数。None 时按 feat.layer 原样计数。
         """
         report = self._build_report(ctx, layer_map=layer_map)
@@ -67,13 +68,16 @@ class ReportWriter:
         n_err = sum(1 for it in findings if it.get("severity") == "ERROR")
         n_warn = sum(1 for it in findings if it.get("severity") == "WARNING")
 
-        # per-standard-layer 要素计数(用 layer_map 映射原始层→标准层)
+        # per-standard-layer 要素计数(用 layer_map 映射 standard_code→标准层)
         layer_counts = self._count_by_standard_layer(ctx, layer_map)
         # 标准层之外的(图层失配,未映射到8层)汇总为 layer_other
         std_total = sum(layer_counts.get(l, 0) for l in STANDARD_LAYERS)
         layer_other = len(ctx.gis_features) - std_total
         # 按 standard_code 统计(反映分类结果,不受图层名失配影响)
         code_counts = self._count_by_standard_code(ctx)
+        # 按 feature_type(中文)统计——与 gpkg FEATURE_TYPE 字段同源同字符串,
+        # 供直接对账(英文 layer_* 与中文 FEATURE_TYPE 是两套命名,易混淆)
+        feature_type_counts = self._count_by_feature_type(ctx)
 
         crs_status = "declared" if (ctx.source_epsg or ctx.target_epsg) else "unresolved"
 
@@ -116,16 +120,34 @@ class ReportWriter:
                                               key=lambda kv: -kv[1])),
             "classification_by_code": dict(sorted(code_counts.items(),
                                                  key=lambda kv: -kv[1])),
+            "feature_type_counts": dict(sorted(feature_type_counts.items(),
+                                               key=lambda kv: -kv[1])),
         }
         return report
 
     def _count_by_standard_layer(self, ctx, layer_map: Optional[Dict[str, str]]) -> Dict[str, int]:
-        """按标准层统计要素数(用 layer_map 把原始 CAD 层映射到标准 8 层)。"""
+        """按标准层统计要素数(用 layer_map 把 standard_code 映射到标准层)。
+
+        layer_map 现为 code→layer(与规则引擎同源),避免旧 layer→layer 简易映射
+        把 1:n 分流(如 BOM 三路)塌缩成单路。
+        """
         lm = layer_map or {}
         counts: Dict[str, int] = {}
         for feat in ctx.gis_features:
-            layer = lm.get(feat.layer, feat.layer)
+            layer = lm.get(feat.standard_code) or feat.layer
             counts[layer] = counts.get(layer, 0) + 1
+        return counts
+
+    def _count_by_feature_type(self, ctx) -> Dict[str, int]:
+        """按 feature_type(中文要素名)统计——与 gpkg FEATURE_TYPE 字段同源。
+
+        供报告直接对账:此 dict 的 key/value 与 gpkg FEATURE_TYPE 列的值完全一致
+        (箱体/机房/光缆/未分类线/...),不像 layer_*(英文层名)需经 code 转换。
+        """
+        counts: Dict[str, int] = {}
+        for feat in ctx.gis_features:
+            name = feat.feature_type or "未分类"
+            counts[name] = counts.get(name, 0) + 1
         return counts
 
     def _count_by_standard_code(self, ctx) -> Dict[str, int]:
@@ -215,6 +237,13 @@ class ReportWriter:
             for c, n in code_dist.items()
         )
 
+        # 2d. 按 feature_type 中文分类(与 gpkg FEATURE_TYPE 字段同源,供直接对账)
+        ft_dist = report.get("feature_type_counts", {}) or {}
+        ft_dist_rows = "".join(
+            f"<tr><td>{html.escape(ft)}</td><td>{n}</td></tr>"
+            for ft, n in ft_dist.items()
+        )
+
         # 3. 校验结果(按 category 分组折叠)
         by_cat: Dict[str, list] = {}
         for it in findings:
@@ -277,6 +306,10 @@ code {{ background: #f4f4f4; padding: 1px 4px; border-radius: 3px; }}
 <h2>2c. 按 standard_code 分类</h2>
 <p>按分类码统计(反映语义分类结果,不受图层名失配影响;4103011=BOITE/4203011=CABLE/4202012=未分类线等)</p>
 <table><tr><th>standard_code</th><th>数量</th></tr>{code_dist_rows}</table>
+
+<h2>2d. 按 feature_type 分类(中文,与 gpkg FEATURE_TYPE 同源)</h2>
+<p>按中文要素类型统计,与 gpkg 输出的 FEATURE_TYPE 字段值完全一致(箱体/机房/光缆/未分类线/...),供直接对账。</p>
+<table><tr><th>feature_type</th><th>数量</th></tr>{ft_dist_rows}</table>
 
 <h2>3. 校验结果</h2>
 <p>共 {len(findings)} 项 (ERROR {c['validation_errors']}, WARNING {c['validation_warnings']})</p>

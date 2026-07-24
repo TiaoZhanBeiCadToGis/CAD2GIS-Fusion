@@ -49,12 +49,15 @@ class Pipeline:
                  enable_llm: bool = False):
         self.config = config or AppConfig().load()
         self.enable_llm = enable_llm
-        # 原始图层名 → 标准GIS图层名（供 design_checker 按8层分组）
-        self._layer_to_gis: Dict[str, str] = {}
+        # standard_code → 标准GIS图层名(供 design_checker/output_writer/report_writer 分组)
+        # 与规则引擎同源:feat.standard_code 经此映射得 gpkg 分表层名。
+        # 用 code 反查而非 layer 正查,避免 1:n 分流(如 BOM 短线→BOITE/长线→CABLE/面→机房)
+        # 被 setdefault 塌缩成单路(旧 _layer_to_gis bug)。
+        self._code_to_gis_layer: Dict[str, str] = {}
         for row in (self.config.layer_mappings or []):
-            if row.source_layer and row.gis_layer_type:
-                # 首次出现的映射优先（priority 高的在前）
-                self._layer_to_gis.setdefault(row.source_layer, row.gis_layer_type)
+            if row.target_code and row.gis_layer_type:
+                # 同一 target_code 多行只保留首个非空(实测一致)
+                self._code_to_gis_layer.setdefault(row.target_code, row.gis_layer_type)
 
     def run(
         self,
@@ -334,7 +337,7 @@ class Pipeline:
         write_output_by_layer(
             ctx.gis_features, out_dir,
             source_crs=ctx.target_epsg or ctx.source_epsg,
-            layer_map=self._layer_to_gis,
+            layer_map=self._code_to_gis_layer,
             base_name=base,
         )
         ctx.output_path = out_dir
@@ -350,7 +353,7 @@ class Pipeline:
         # 按标准GIS图层分组（原始 layer → 标准 layer）
         features_by_layer: Dict[str, List[GISFeature]] = {}
         for feat in ctx.gis_features:
-            gis_layer = self._layer_to_gis.get(feat.layer, feat.layer)
+            gis_layer = self._code_to_gis_layer.get(feat.standard_code) or feat.layer or "unknown"
             features_by_layer.setdefault(gis_layer, []).append(feat)
 
         checker = DesignChecker()
@@ -408,7 +411,7 @@ class Pipeline:
         try:
             json_path, html_path = reporter.write(
                 ctx=ctx, output_path=output_path,
-                layer_map=self._layer_to_gis,
+                layer_map=self._code_to_gis_layer,
             )
             ctx.stats["report_json"] = str(json_path)
             ctx.stats["report_html"] = str(html_path)

@@ -232,7 +232,7 @@ def write_gpkg_by_layer(
     by_layer: Dict[str, List[GISFeature]] = {}
     lmap = layer_map or {}
     for feat in features:
-        layer = lmap.get(feat.layer, feat.layer) or "unknown"
+        layer = lmap.get(feat.standard_code) or feat.layer or "unknown"
         by_layer.setdefault(layer, []).append(feat)
 
     for layer, feats in by_layer.items():
@@ -328,7 +328,7 @@ def write_shapefile_by_layer(
     lmap = layer_map or {}
     by_layer: Dict[str, List[GISFeature]] = {}
     for feat in features:
-        layer = lmap.get(feat.layer, feat.layer) or "unknown"
+        layer = lmap.get(feat.standard_code) or feat.layer or "unknown"
         by_layer.setdefault(layer, []).append(feat)
 
     from .utils import sanitize_layer_name
@@ -368,7 +368,8 @@ def write_output_by_layer(
 
     Args:
         out_dir: 工程输出目录（data/output/<工程名>/）
-        layer_map: 原始 CAD 图层 → 标准 GIS 图层映射
+        layer_map: standard_code → 标准 GIS 图层名映射(与规则引擎同源,
+            避免 1:n 分流被塌缩;standard_code 为空则回退原始 CAD 图层名)
         base_name: GPKG 文件名（默认用 out_dir 的 basename）
 
     Returns:

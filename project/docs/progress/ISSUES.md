@@ -1,22 +1,24 @@
 # 项目卡点 / 难点 / 待办 / 解法清单(ISSUES)
 
 > 截至 2026-07-24。本文件是"当前所有卡壳、难点、该做什么、怎么解"的集中清单,供组会/答辩/排期参考。
-> 数字口径以本文件为准(已实跑核实)。详情关联:`project_status.md`(全量进度)、`HANDOFF.md`(速览)、`CHANGELOG.md`(#1-#52)。
+> 数字口径以本文件为准(已实跑核实)。详情关联:`project_status.md`(全量进度)、`HANDOFF.md`(速览)、`CHANGELOG.md`(#1-#54)。
+> 2026-07-24 #54:修 output_writer/report_writer 分组与统计的 standard_code 同源(BOM 1:n 不再塌缩)+ 报告口径双轨(新增 feature_type_counts 中文对账)。gpkg 分表 BOITE/CABLE/机房 从"全挤 BOITE 288"修正为 186/145/152。
 > 分类色:🔴 技术可解该修 | 🟡 需外部输入卡人 | ⚫ 赛题约束不可解(别投入,报告诚实说明)。
 
 ---
 
 ## A. 卡点 / 难点(7 项,按"能否解"分三类)
 
-### 🔴 A5. output_writer shp 几何混合 bug(non-polygon to POLYGON)
+### 🔴 A5. output_writer shp 几何混合 bug(non-polygon to POLYGON)[gpkg 分组 bug 已 #54 修,shp 几何混合仍待修]
 
 - **位置**:`cad2gis/output_writer.py:308-343`(`write_shapefile_by_layer`)
 - **现象**:按图层分组写 shp,ESRI Shapefile 要求单文件单几何类型。同层混了 LineString+Polygon(如 layer_map=None 的原始 BOM 层)时 `gdf.to_file(driver="ESRI Shapefile")` 抛异常,代码 `except Exception... continue`(L341-343)静默跳过该层 → **shp 缺层不报错**。
 - **影响**:不影响抽检(读 ctx 不读 shp),但批量入库/演示产物会缺层,评委查会发现。layer_map 正确配置时(BOM 已 #51 分流到 BOITE/CABLE/机房三路)不触发,但未配置层名场景会触发。
-- **已尝试**:无。HANDOFF 标"待修"。
+- **已尝试**:**#54 修复了相邻的 gpkg/shp 共用分组 bug**(详见下条),但 A5 本身(shp 几何混合 except-continue 静默跳过)未修,仍待修。HANDOFF 标"待修"。
 - **解法**:写 shp 前按 `feat.geometry.geom_type` 二次拆分,同层拆成 `<layer>_line.shp` / `<layer>_polygon.shp` / `<layer>_point.shp`。改 L335-343 循环体。
 - **工作量**:0.5 天 + 1-2 个测试用例。
 - **验收**:构造混合几何层写入不报错不跳过,每个几何类型独立 .shp。
+- **本次 #54 相邻修复(已落地,gpkg 路径)**:`pipeline.py` 的 `_layer_to_gis` 用 `setdefault` 把 BOM 1:n 三路分流(行22-24)塌缩成 BOM→BOITE 单路,CABLE/机房被丢 → 连累 `counters.layer_BOITE=288`(含本该 CABLE/机房的)、gpkg 分表全写 BOITE 表、design_checker 全按 BOITE 校验。规则引擎本身分流是对的(gpkg FEATURE_TYPE 正确),只有侧链错。**解法**:废弃 `_layer_to_gis`,改 `_code_to_gis_layer`(从 `feat.standard_code` 反查标准层),统计/分表/校验三处同源;`report_writer` 新增 `feature_type_counts`(中文,与 gpkg FEATURE_TYPE 同源)解决英文层名 vs 中文要素名口径分裂。**实测**:gpkg 分表 BOITE 288→186 / CABLE 0→145 / 机房 0→152,三方对账一致,324 passed 无回归。
 
 ### 🔴 A7. qgis_plugin 未开发(目录都不存在)
 
@@ -84,7 +86,7 @@
 | # | 任务 | 优先级理由 | 依赖 | 验收标准 | 工作量 | 动哪 |
 |---|---|---|---|---|---|---|
 | **B1** | 数据组填人工真标签 → 出真正确率 | 竞赛硬通货,当前所有正确率都是代理 | 无(工具就绪) | CSV 三列非空 150 条 → accuracy 出 Wilson CI → curve --write 持久化 | 标注 1-2 天 + 跑 0.5 天 | 不改代码,产 `data/inspection/AGA_labeled.csv` |
-| **B2** | 修 shp 几何混合 bug(A5) | 技术债 + 演示前置 | 无 | 混合层拆 `_line`/`_polygon` 各写,不跳过 + 测试 | 0.5 天 | `output_writer.py:335-343` + `tests/test_layer5_output_writer.py` |
+| **B2** | 修 shp 几何混合 bug(A5) | 技术债 + 演示前置 | 无 | 混合层拆 `_line`/`_polygon` 各写,不跳过 + 测试 | 0.5 天 | `output_writer.py:335-343` + `tests/test_layer5_output_writer.py`。注:相邻的 gpkg 分组 bug 已 #54 修,B2 仅剩 shp 几何混合 |
 | **B3** | qgis_plugin adapter + 骨架(A7) | 竞赛硬通货,先做不依赖环境的部分 | 无 | adapter 包装 run() 成可测函数,pytest 覆盖 | 1-2 天 | 新建 `qgis_plugin/adapter.py` + `__init__.py` + `tests/test_qgis_adapter.py` |
 | **B4** | 文档数字同步(见 §D) | 口径一致,答辩前必做 | 无 | 全统一实测 passed / #1-#52 | 0.5 天 | README / project_status / HANDOFF / 全景导览 |
 | **B5** | `scripts/batch_convert.py` | 演示加分,报告全量数据用 | B2(shp 修完批量才不缺层) | 跑通两份 DWG 产双格式 + 报告 | 0.5 天 | 新建 `scripts/batch_convert.py` |
@@ -105,6 +107,8 @@
 | 模拟人工修正后 | 72.4%→75.9%(+3.5pp,模拟非真实) | #52 |
 | instance_id 提取率 | 14.3%(改进1 白名单正则后,原9.9%) | #53 |
 | topology ORIGINE/EXTREMITE | 5/464 线(1.1%) | #44 |
+| gpkg 分表(BOITE/CABLE/机房) | 186/145/152(BOM 1:n 正确分流,#54 修;修前全挤 BOITE 288) | #54 |
+| 未分类线/点 | 36/2(#54 补 8 条 layer_keyword 后;36 为"0"层数据缺失留 review) | #54 |
 
 ### C2. 印尼 Gorontalo(无规则文件)
 

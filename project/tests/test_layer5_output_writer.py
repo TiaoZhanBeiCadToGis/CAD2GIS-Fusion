@@ -181,22 +181,24 @@ class TestWriteShapefileByLayer:
         assert os.path.exists(os.path.join(shp_dir, "IMB.prj"))
 
     def test_layer_map_renames_layer(self, tmp_path):
-        """原始层 BOM 经 layer_map→BOITE,产出 BOITE.shp 非 BOM.shp"""
+        """standard_code 4103011 经 layer_map→BOITE,产出 BOITE.shp 非 BOM.shp
+        (layer_map 现为 code→layer,与规则引擎同源;feat.layer 原始层名不再作 key)"""
         f1 = GISFeature(handle="h1", feature_type="箱体", standard_code="4103011",
                         layer="BOM", geometry=Point(1, 1))
         shp_dir = str(tmp_path / "shapefile")
-        write_shapefile_by_layer([f1], shp_dir, layer_map={"BOM": "BOITE"})
+        write_shapefile_by_layer([f1], shp_dir, layer_map={"4103011": "BOITE"})
         assert os.path.exists(os.path.join(shp_dir, "BOITE.shp"))
         assert not os.path.exists(os.path.join(shp_dir, "BOM.shp"))
 
 
 class TestWriteGpkgByLayerMap:
     def test_layer_map_renames_gpkg_layer(self, tmp_path):
-        """write_gpkg_by_layer 传 layer_map,图层名按标准层而非原始层"""
+        """write_gpkg_by_layer 传 layer_map,图层名按标准层而非原始层
+        (layer_map 现为 code→layer,用 standard_code 查)"""
         f1 = GISFeature(handle="h1", feature_type="箱体", standard_code="4103011",
                         layer="BOM", geometry=Point(1, 1))
         path = str(tmp_path / "out.gpkg")
-        write_gpkg_by_layer([f1], path, layer_map={"BOM": "BOITE"})
+        write_gpkg_by_layer([f1], path, layer_map={"4103011": "BOITE"})
         layers = gpd.list_layers(path)
         layer_names = set(layers["name"].astype(str))
         assert "BOITE" in layer_names
@@ -210,6 +212,31 @@ class TestWriteGpkgByLayerMap:
         write_gpkg_by_layer([f1], path)  # layer_map=None
         layers = gpd.list_layers(path)
         assert "BOM" in set(layers["name"].astype(str))
+
+    def test_bom_split_by_code_to_gis_layer(self, tmp_path):
+        """BOM 1:n 三路分流:同 layer=BOM 的 3 要素按 standard_code 分到 BOITE/CABLE/机房
+        三表,不再被塌缩成单 BOITE 表(回归 _layer_to_gis setdefault bug)。"""
+        # BOM 短线→箱体(4103011)、BOM 长线→光缆(4203011)、BOM 面→机房(4303013)
+        f_short = GISFeature(handle="h1", feature_type="箱体", standard_code="4103011",
+                             layer="BOM", geometry=Point(1, 1))
+        f_long = GISFeature(handle="h2", feature_type="光缆", standard_code="4203011",
+                            layer="BOM", geometry=LineString([(0, 0), (100, 0)]))
+        f_poly = GISFeature(handle="h3", feature_type="机房", standard_code="4303013",
+                            layer="BOM",
+                            geometry=LineString([(0, 0), (10, 0), (10, 10), (0, 10)]).buffer(0))
+        # code→layer 映射(等价 pipeline._code_to_gis_layer 对 BOM 三行的构建结果)
+        code_map = {"4103011": "BOITE", "4203011": "CABLE", "4303013": "机房"}
+        path = str(tmp_path / "bom.gpkg")
+        write_gpkg_by_layer([f_short, f_long, f_poly], path, layer_map=code_map)
+        layers = gpd.list_layers(path)
+        names = set(layers["name"].astype(str))
+        assert "BOITE" in names, f"BOM 短线应分到 BOITE 表,实际图层: {names}"
+        assert "CABLE" in names, f"BOM 长线应分到 CABLE 表,实际图层: {names}"
+        assert "机房" in names, f"BOM 面应分到 机房 表,实际图层: {names}"
+        # 每表各 1 要素(未被塌缩)
+        for lname, expect in (("BOITE", 1), ("CABLE", 1), ("机房", 1)):
+            g = gpd.read_file(path, layer=lname)
+            assert len(g) == expect, f"图层 {lname} 应有 {expect} 要素,实际 {len(g)}"
 
 
 class TestWriteOutputByLayer:

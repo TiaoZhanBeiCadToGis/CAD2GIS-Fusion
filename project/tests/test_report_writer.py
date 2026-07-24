@@ -126,6 +126,11 @@ class TestReportWriter:
         assert report["health"]["available"] is True
         assert report["health"]["score"] == 0.94
         assert report["health"]["error_analysis"]["total_errors"] == 2
+        # feature_type_counts(中文,与 gpkg FEATURE_TYPE 同源):楼宇+光缆各 1
+        assert "feature_type_counts" in report
+        assert report["feature_type_counts"].get("楼宇") == 1
+        assert report["feature_type_counts"].get("光缆") == 1
+        assert sum(report["feature_type_counts"].values()) == 2
 
     def test_html_contains_all_sections(self, tmp_path):
         ctx = _make_ctx(tmp_path)
@@ -139,6 +144,9 @@ class TestReportWriter:
         for section in ["1. 统计", "2. CAD 图元清单", "3. 校验结果",
                         "4. 待人工复核", "5. 误差分析", "6. 其他问题"]:
             assert section in html_text, f"缺 section: {section}"
+        # 2d. feature_type 中文分布节(与 gpkg FEATURE_TYPE 同源)
+        assert "2d. 按 feature_type 分类" in html_text
+        assert "楼宇" in html_text and "光缆" in html_text
         # 未支持标红 + 含 RAY
         assert "RAY" in html_text
         # 误差分析三维度

@@ -8,7 +8,7 @@ INFRASTRUCTURE,LineString,4204011,1:1,1,,INFRASTRUCTURE,YSDM,stuff
 ZNRO,Polygon,4305011,1:1,1,,ZNRO,YSDM,stuff
 ZPM,Polygon,4304011,1:1,1,,ZPM,YSDM,stuff
 基站,Point,4102011,n:1,1,,SITE,YSDM,thing
-机房,Polygon,4303013,n:1,2,,,YSDM,thing
+机房,Polygon,4303013,n:1,2,,机房,YSDM,thing
 光交箱,Point,4103011,n:1,1,,BOITE,YSDM,thing
 光缆,LineString,4203011,n:1,1,,CABLE,YSDM,stuff
 管道,LineString,4204011,n:1,1,,INFRASTRUCTURE,YSDM,stuff
