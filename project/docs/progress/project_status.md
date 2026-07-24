@@ -1,6 +1,6 @@
 # CAD2GIS 项目状态总览
 
-> 截至 2026-07-23。已完成 + 待办汇总,后续推进参考。详细变更见 CHANGELOG.md(#1-#52),卡点/难点/待办集中清单见 ISSUES.md(2026-07-24),待办分解见 NEXT-STEPS.md,赛方数据解读见 reference_output_analysis.md。
+> 截至 2026-07-24。已完成 + 待办汇总,后续推进参考。详细变更见 CHANGELOG.md(#1-#55),卡点/难点/待办集中清单见 ISSUES.md(2026-07-24),待办分解见 NEXT-STEPS.md,赛方数据解读见 reference_output_analysis.md。
 
 ## 1. 项目概览
 
@@ -30,7 +30,7 @@
 | 收尾 | 42 | 别名/截断名/正则泛化/关键词匹配 | ✅ |
 
 ### 2.3 测试 & 数据
-- pytest **261 passed**(14 文件,每层 golden 样例)
+- pytest **324 passed**(15 文件,每层 golden 样例)
 - conftest 工厂(make_point/line/polygon/text)+ small_dxf(ezdxf 动态生成)
 - LLM 用 _FakeLLM mock 不联网
 - 真实 DWG 验证:印尼 10175 要素/98.1%、摩洛哥 739 要素/99.9% 端到端跑通
@@ -58,7 +58,7 @@
 | 子类型 taxonomy(填 TYPE) | ✅ #49 移植队友;BOITE 补 keyword(BOX/CLOSURE/FDT)+subtype 提取;AGA BOITE 0→100 |
 | IMB- 前缀(PTECH CODE 子型) | ✅ #49 实测确认是 PTECH CODE 前缀(HCA 166条),非图层名;补 code_prefix,对当前输入零影响 |
 | HTTP 服务(services/ FastAPI 薄壳) | ✅ #50 POST /convert(上传或本地路径)+GET /files 下载+GET /health;薄壳包 run() 不实现算法;响应只吐 summary 聚合不暴露原始对象(锁接口契约) |
-| 自动转换率口径(语义命中即自动) | ✅ #51 旧公式 N₂≈0 数学封顶致自动率曾为 0,改口径:语义命中且无冲突=自动,几何兜底/未命中/冲突=复核。BOM 按长度分流(箱体符号→BOITE/入户缆→CABLE/建筑→机房)+PBO 无连字符前缀+字段检查评分封顶。摩洛哥 AGA 0→89.8%(auto 477/531,health 0→0.75);印尼 0→58.6%(auto 4064/6938,Base Map 制图底图 ignored,Line/Core 泛名层无语义线索留复核) |
+| 自动转换率口径(语义命中即自动) | ✅ #51 旧公式 N₂≈0 数学封顶致自动率曾为 0,改口径:语义命中且无冲突=自动,几何兜底/未命中/冲突=复核。BOM 按长度分流(箱体符号→BOITE/入户缆→CABLE/建筑→机房)+PBO 无连字符前缀+字段检查评分封顶。摩洛哥 AGA 0→91.53%(auto 486/531,health 0.75,#54 分组同源+#55 实跑验证);印尼 0→58.6%(auto 4064/6938,Base Map 制图底图 ignored,Line/Core 泛名层无语义线索留复核) |
 
 ## 4. 待办(按依赖分类)
 
@@ -87,7 +87,7 @@
 
 ## 5. 卡点总结
 
-1. **图层名失配(已大幅改善 #51)**:BOM 按长度分流(箱体符号→BOITE/入户缆→CABLE/建筑→机房)+PBO 无连字符前缀+零碎层 keyword(OLT/FTTS/CHAMBER/GC)+版面过滤,摩洛哥标准8层命中从 0 提升、自动率 0→89.8%。残留:印尼 Line(2211)/Core(421)泛名层无 CODE 无 text 无语义线索,留复核(数据缺失非能力缺陷)。
+1. **图层名失配(已大幅改善 #51)**:BOM 按长度分流(箱体符号→BOITE/入户缆→CABLE/建筑→机房)+PBO 无连字符前缀+零碎层 keyword(OLT/FTTS/CHAMBER/GC)+版面过滤,摩洛哥标准8层命中从 0 提升、自动率 0→91.53%。残留:印尼 Line(2211)/Core(421)泛名层无 CODE 无 text 无语义线索,留复核(数据缺失非能力缺陷)。
 2. **CODE 提取率 14.3%**(#53 白名单正则后,原9.9%):大部分 CODE 在 TEXT 标注不在 INSERT 块属性,白名单杀 Distribution 假码后真 PBO/PB0 76个;关联策略改进2(按前缀选目标类型,让 CODE 挂箱体而非 LINE)待定。
 3. **要素级真精度不可得(官方口径已厘清)**:4 份摩洛哥成品是相似 GIS 参考非配对真值,官方不会给配对数据。转 schema/分布/设计检查评估(不依赖配对)。
 
@@ -110,7 +110,7 @@
 5. ✅ ~~融合 stage2 移植~~(已完成 #48,CAD审计+HTML报告+review_queue+dtype校准;entity_inventory 与队友完全一致印证移植正确,未做 Evidence 结构化/数据模型大改)
 6. ✅ ~~融合 stage2 剩余~~(已完成 #49,Evidence结构化+版面过滤+子类型taxonomy+IMB前缀;AGA BOITE 0→100,版面过滤208噪音;子类型填TYPE、Evidence仅报告不进输出列)
 7. ✅ ~~产品化 services~~(已完成 #50,FastAPI 薄壳包 run();锁接口契约——响应只吐 summary 聚合不暴露 gis_features 原始对象,后续核心改数据模型不牵连 API;241 passed)
-8. ✅ ~~自动转换率口径~~(已完成 #51,置信度公式数学封顶致自动率曾为 0,改口径语义命中即自动;BOM 按长度分流+PBO 无连字符+字段检查评分封顶;摩洛哥 AGA 0→89.8% auto/health 0→0.75,印尼 0→58.6% auto/health 0.93;261 passed)
+8. ✅ ~~自动转换率口径~~(已完成 #51,置信度公式数学封顶致自动率曾为 0,改口径语义命中即自动;BOM 按长度分流+PBO 无连字符+字段检查评分封顶;摩洛哥 AGA 0→91.53% auto/health 0.75,印尼 0→58.6% auto/health 0.93;324 passed)
 9. **产品化 qgis_plugin**(竞赛展示硬通货,QGIS 插件 GUI,留 1-2 周调环境)
 
 > ~~向赛方索要配对 DWG+成品~~ 不再列为卡点:官方口径只给相似参考非配对真值,不会有配对数据(见 README §5 末段 ⚠️ + 本文件 §4.1)。
