@@ -1,0 +1,78 @@
+{
+  "overall": {
+    "correct": 42,
+    "total": 58,
+    "rate": 0.7241,
+    "ci_low": 0.598,
+    "ci_high": 0.8225
+  },
+  "auto": {
+    "correct": 35,
+    "total": 35,
+    "rate": 1.0,
+    "ci_low": 0.9011,
+    "ci_high": 1.0
+  },
+  "review": {
+    "correct": 7,
+    "total": 23,
+    "rate": 0.3043,
+    "ci_low": 0.156,
+    "ci_high": 0.5087
+  },
+  "by_feature_type": {
+    "光缆": {
+      "correct": 10,
+      "total": 10,
+      "rate": 1.0,
+      "ci_low": 0.7225,
+      "ci_high": 1.0
+    },
+    "未分类点": {
+      "correct": 0,
+      "total": 6,
+      "rate": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.3903
+    },
+    "未分类线": {
+      "correct": 0,
+      "total": 10,
+      "rate": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.2775
+    },
+    "机房": {
+      "correct": 17,
+      "total": 17,
+      "rate": 1.0,
+      "ci_low": 0.8157,
+      "ci_high": 1.0
+    },
+    "站点": {
+      "correct": 2,
+      "total": 2,
+      "rate": 1.0,
+      "ci_low": 0.3424,
+      "ci_high": 1.0
+    },
+    "管道": {
+      "correct": 3,
+      "total": 3,
+      "rate": 1.0,
+      "ci_low": 0.4385,
+      "ci_high": 1.0
+    },
+    "箱体": {
+      "correct": 10,
+      "total": 10,
+      "rate": 1.0,
+      "ci_low": 0.7225,
+      "ci_high": 1.0
+    }
+  },
+  "error_causes": {
+    "heuristic:几何兜底待人工定类型": 14,
+    "人工:CH=Chamber人井→PTECH,补layer规则": 2
+  }
+}

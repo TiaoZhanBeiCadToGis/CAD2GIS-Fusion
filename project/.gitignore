@@ -48,32 +48,17 @@ Thumbs.db
 *.code-workspace
 
 # ──────────────────────────────────────────────────────────────
-# 4. 项目数据（大文件、敏感图纸、生成文件，不进仓库）
+# 4. 项目数据(已纳入版本控制)
 # ──────────────────────────────────────────────────────────────
-# data/cad_input/   赛方CAD输入(含真实工程数据,公开仓库前需脱敏)
-# data/reference/   赛方参考数据(成品GIS+字段说明xlsx,含摩洛哥运营商网络,需脱敏)
-# data/output/      流水线产物(可重新生成)
-# data/ground_truth/ 人工标注验证集(后续评估用,预留)
-# data/logs/        运行日志(预留)
-# *.dwg/*.shp/*.gpkg 等已全局忽略,目录忽略是双保险 + 覆盖 xlsx
-data/cad_input/
-data/reference/
-data/output/
-data/ground_truth/
-data/logs/
-*.dwg
-*.dxf
-*.dgn
-*.shp
-*.shx
-*.dbf
-*.prj
-*.gpkg
-*.geojson
-*.mdb
-*.gdb/
-*.tab
-*.map
+# data/cad_input/     赛方CAD输入(含真实工程数据)
+# data/reference/     赛方参考数据(成品GIS+字段说明xlsx,含摩洛哥运营商网络)
+# data/output/        流水线产物(可重新生成,仍入库以便复现)
+# data/ground_truth/  人工标注验证集(后续评估用)
+# data/logs/          运行日志
+#
+# ⚠️ data/ 含真实运营商网络数据(UNIFIBER/INWI 等),公开仓库前必须脱敏!
+#    原全局 *.dwg/*.shp/*.gpkg 等忽略已按需求移除,data/ 下二进制数据现在会进仓库。
+#    若日后需对仓库其他位置恢复某类文件忽略,在此重新添加对应通配符(如 *.dwg)。
 
 # ──────────────────────────────────────────────────────────────
 # 5. 模型权重文件（大文件，各人自行下载/训练）
@@ -96,7 +81,6 @@ models/
 # ──────────────────────────────────────────────────────────────
 *.log
 logs/
-docs/_draft/
 *.out
 *.err
 

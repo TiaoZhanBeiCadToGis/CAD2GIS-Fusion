@@ -1,0 +1,166 @@
+{
+  "input": "data/cad_input/AGA-Al Baraka TR2-含坐标系.dwg",
+  "sample_size": 58,
+  "before": {
+    "overall": {
+      "correct": 35,
+      "total": 58,
+      "rate": 0.6034,
+      "ci_low": 0.4749,
+      "ci_high": 0.7191
+    },
+    "auto": {
+      "correct": 35,
+      "total": 35,
+      "rate": 1.0,
+      "ci_low": 0.9011,
+      "ci_high": 1.0
+    },
+    "review": {
+      "correct": 0,
+      "total": 23,
+      "rate": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.1431
+    },
+    "by_feature_type": {
+      "光缆": {
+        "correct": 10,
+        "total": 10,
+        "rate": 1.0,
+        "ci_low": 0.7225,
+        "ci_high": 1.0
+      },
+      "未分类点": {
+        "correct": 0,
+        "total": 6,
+        "rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.3903
+      },
+      "未分类线": {
+        "correct": 0,
+        "total": 10,
+        "rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.2775
+      },
+      "机房": {
+        "correct": 10,
+        "total": 17,
+        "rate": 0.5882,
+        "ci_low": 0.3601,
+        "ci_high": 0.7839
+      },
+      "站点": {
+        "correct": 2,
+        "total": 2,
+        "rate": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0
+      },
+      "管道": {
+        "correct": 3,
+        "total": 3,
+        "rate": 1.0,
+        "ci_low": 0.4385,
+        "ci_high": 1.0
+      },
+      "箱体": {
+        "correct": 10,
+        "total": 10,
+        "rate": 1.0,
+        "ci_low": 0.7225,
+        "ci_high": 1.0
+      }
+    },
+    "error_causes": {
+      "heuristic:几何兜底待人工定类型": 23
+    }
+  },
+  "after": {
+    "overall": {
+      "correct": 35,
+      "total": 58,
+      "rate": 0.6034,
+      "ci_low": 0.4749,
+      "ci_high": 0.7191
+    },
+    "auto": {
+      "correct": 35,
+      "total": 35,
+      "rate": 1.0,
+      "ci_low": 0.9011,
+      "ci_high": 1.0
+    },
+    "review": {
+      "correct": 0,
+      "total": 23,
+      "rate": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.1431
+    },
+    "by_feature_type": {
+      "光缆": {
+        "correct": 10,
+        "total": 10,
+        "rate": 1.0,
+        "ci_low": 0.7225,
+        "ci_high": 1.0
+      },
+      "未分类点": {
+        "correct": 0,
+        "total": 6,
+        "rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.3903
+      },
+      "未分类线": {
+        "correct": 0,
+        "total": 10,
+        "rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.2775
+      },
+      "机房": {
+        "correct": 10,
+        "total": 17,
+        "rate": 0.5882,
+        "ci_low": 0.3601,
+        "ci_high": 0.7839
+      },
+      "站点": {
+        "correct": 2,
+        "total": 2,
+        "rate": 1.0,
+        "ci_low": 0.3424,
+        "ci_high": 1.0
+      },
+      "管道": {
+        "correct": 3,
+        "total": 3,
+        "rate": 1.0,
+        "ci_low": 0.4385,
+        "ci_high": 1.0
+      },
+      "箱体": {
+        "correct": 10,
+        "total": 10,
+        "rate": 1.0,
+        "ci_low": 0.7225,
+        "ci_high": 1.0
+      }
+    },
+    "error_causes": {
+      "heuristic:几何兜底待人工定类型": 23
+    },
+    "handles_missing_in_rerun": 0
+  },
+  "rules_applied": {
+    "layer": 0,
+    "text": 0,
+    "geometry": 0
+  },
+  "skipped": 23,
+  "temp_config": "C:\\Users\\ssss\\AppData\\Local\\Temp\\cad2gis_curve_4sjdlwcz\\config"
+}

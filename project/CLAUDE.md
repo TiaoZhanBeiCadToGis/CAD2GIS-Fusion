@@ -115,7 +115,7 @@ input_parser(1) → preprocessor(2) → link_codes(2b) → semantic_mapper(3)
 - **坐标系透传**:`source_epsg`/`target_epsg` 默认 null 不重投影,沿用输入原坐标系。赛方成品实测全 EPSG:4326。`SOURCE_CRS` 元字段双层记录。
 - **要素级真精度不可得**:赛方只给"相似 GIS 参考"非配对真值,precision/recall/kappa 永久做不了(赛题约束非能力缺陷)。转 schema 一致性 + 分布对照 + 设计检查间接佐证。别再列"向赛方索要配对数据"。
 - **`.env` 含真实 API key**(`.gitignore` 已忽略),push 前确认没提交。
-- **`data/cad_input/` + `data/reference/` 含真实摩洛哥运营商(UNIFIBER)数据**,公开仓库前必须脱敏。`data/` 整体 gitignore 不入库。
+- **`data/` 已纳入版本控制**(含 `cad_input/`+`reference/`+`output/` 等,含 .dwg/.shp/.gpkg 等二进制,见 `.gitignore` §4)。其中 `data/cad_input/` + `data/reference/` 含真实摩洛哥运营商(UNIFIBER/INWI)网络数据——**仓库公开前必须脱敏,或仓库设为 private**;push 前确认这一条。
 - **融合方式**:直接改我们 `cad2gis/*` 代码,不 import 队友代码。`alt_impl/` 已删除。`docs/references/` 只读参考,不调用。
 - **`feature_type` 口径**:中文细类型名(光缆/机房/箱体...)+ IGNORED_LAYER/未分类点线,非 8 标准层名;抽检正确率排除 IGNORED_LAYER。
 - **output_writer 遗留 bug**:按"层"写 shp 时线/面几何混入同一文件会报错(non-polygon to POLYGON),批量/演示产物前要查。
