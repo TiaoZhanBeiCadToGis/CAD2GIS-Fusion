@@ -11,10 +11,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## 环境与命令
 
 ```bash
-# ⚠️ venv 在 repo 外,不在 project/ 内。PATH 上的 python 是 Anaconda base,缺 ezdxf/shapely/pytest,
-#    naive `python -m pytest` 会 ImportError。用同级目录的 venv(ezdxf 1.4.4 / shapely 2.1.2 / pytest 9.1.1):
-PY=/d/挑战杯/2026年挑战杯/cadTogis/.venv/Scripts/python.exe   # 即 <repo>/../cadTogis/.venv
-# 若该路径失效:find /d/挑战杯 -maxdepth 6 -path "*site-packages/ezdxf" 重定位(见 memory/project-venv-location.md)
+# ⚠️ PATH 上的 python 是 Anaconda base,缺 ezdxf/shapely/pytest,naive `python -m pytest` 会 ImportError。
+#    用本项目自有 venv(project/.venv,Python 3.12.4,ezdxf 1.4.4 / shapely 2.1.2 / pytest 9.1.1):
+PY=/d/挑战杯/2026年挑战杯/CAD2GIS/project/.venv/Scripts/python.exe   # 本项目 .venv;PowerShell $PROFILE 已设 $PY/$env:ODA_CONVERTER
+# venv 不在则建: /d/code.app/Anaconda/python -m venv .venv && .venv/Scripts/python -m pip install -r requirements.txt
 "$PY" -m pip install -r requirements.txt                       # 装依赖到该 venv
 "$PY" -m cad2gis -i <input.dxf|dwg> -o <out> -f gpkg           # 单文件
 "$PY" -m cad2gis -i <dir> -o data/output --batch              # 批量(目录)
