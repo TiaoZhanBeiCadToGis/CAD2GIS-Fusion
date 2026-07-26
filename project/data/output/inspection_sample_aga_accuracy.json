@@ -1,0 +1,82 @@
+{
+  "overall": {
+    "correct": 129,
+    "total": 129,
+    "rate": 1.0,
+    "ci_low": 0.9711,
+    "ci_high": 1.0
+  },
+  "auto": {
+    "correct": 84,
+    "total": 84,
+    "rate": 1.0,
+    "ci_low": 0.9563,
+    "ci_high": 1.0
+  },
+  "review": {
+    "correct": 45,
+    "total": 45,
+    "rate": 1.0,
+    "ci_low": 0.9213,
+    "ci_high": 1.0
+  },
+  "by_feature_type": {
+    "光缆": {
+      "correct": 24,
+      "total": 24,
+      "rate": 1.0,
+      "ci_low": 0.862,
+      "ci_high": 1.0
+    },
+    "技术点": {
+      "correct": 3,
+      "total": 3,
+      "rate": 1.0,
+      "ci_low": 0.4385,
+      "ci_high": 1.0
+    },
+    "未分类点": {
+      "correct": 2,
+      "total": 2,
+      "rate": 1.0,
+      "ci_low": 0.3424,
+      "ci_high": 1.0
+    },
+    "未分类线": {
+      "correct": 36,
+      "total": 36,
+      "rate": 1.0,
+      "ci_low": 0.9036,
+      "ci_high": 1.0
+    },
+    "机房": {
+      "correct": 32,
+      "total": 32,
+      "rate": 1.0,
+      "ci_low": 0.8928,
+      "ci_high": 1.0
+    },
+    "站点": {
+      "correct": 2,
+      "total": 2,
+      "rate": 1.0,
+      "ci_low": 0.3424,
+      "ci_high": 1.0
+    },
+    "管道": {
+      "correct": 5,
+      "total": 5,
+      "rate": 1.0,
+      "ci_low": 0.5655,
+      "ci_high": 1.0
+    },
+    "箱体": {
+      "correct": 25,
+      "total": 25,
+      "rate": 1.0,
+      "ci_low": 0.8668,
+      "ci_high": 1.0
+    }
+  },
+  "error_causes": {}
+}
