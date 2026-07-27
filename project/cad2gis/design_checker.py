@@ -56,6 +56,7 @@ VALUE_DOMAIN_MAP: Dict[str, str] = {
     "TYPE": "Type boite.csv",        # BOITE.TYPE → BPE/PBO/BPI/PTO
     "TYPE_CABLE": "l_cable_type.csv",
     "TYPE_FIBRE": "l_fibre_type.csv",
+    "TYPE_STRUCTURE": "l_boite_type_structure.csv",  # BOITE.TYPE_STRUCTURE → TRANSPORT/DISTRIBUTION
     "MODE_POSE": "l_mode_pose.csv",
     "TYPE_BATIM": "l_imb_bat.csv",
     "TYPE_CLIEN": "l_imb_type.csv",

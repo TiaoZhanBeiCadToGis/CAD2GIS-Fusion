@@ -4,6 +4,31 @@
 
 ---
 
+## 2026-07-27
+
+### 已完成
+
+| # | 模块 | 文件 | 说明 | 验证 |
+|---|------|------|------|------|
+| 58 | 配置校准:4套成品字段对照 → required/别名/值域/码表 | `config/layer_fields.json`+`config/field_truncation_aliases.json`+`config/value_domains/l_boite_type_structure.csv`(新)+`config/value_domains_observed.json`(新)+`cad2gis/design_checker.py`+`scripts/sync_field_config_from_xlsx.py`(新)+`tests/test_layer6_design_checker.py` | 基于 `data/reference/field_specs/有问题字段校对.xlsx` 两个 Sheet(图表 Sheet 4套成品字段值横向对比 + EJA02—MRJ02 Sheet 单套逐层问题清单)做三件事。**(1)必填性校正(24字段)**:方法论=4套全部有数据→O,部分有→C,全0/NULL/NA占位→N。主要变更:NB_LOC_PRO O→C(3套=0)、GESTION C→N(全NA/NR)、TYPE_BATIMENT 留空→O(4套全有值IMMEUBLE COLLECTIF)、REF_NRO N→O(总表标N但4套全有数据)、HAUTEUR_APPUI C→N(4套全=0)、EFFORT_APPUI O→N(4套全=0)、TYPE_FIBRE N→O(4套全有值)、TYPE_PROP N→O(4套全CONSTRUCTION)、DIAMETRE O→C(2套=0)、MODULO O→C(1套=0)、REF_PRODUIT O→C(EJA02=NA)、COMMENT 7层统一→N(全NULL)。**(2)字段名对齐xlsx标准**:`COLONNE_MONTANTE`→`COL_MONTANTE`、`SOUS_SOL_COUNT`→`SOUS_SOL_COMMUN`、`NUM_GESTION`→`NUM_GESTIONNAIRE`、`NB_CASSETTES`→`NB_CASSETTES_MAX`;补漏字段 `CODE_VOIE`(xlsx标准有,4套成品中字段名不统一)。**(3)别名映射补全**:`field_truncation_aliases.json` 从 22 条扩到 37 条,新增 ADRESSE→ADRESSSE、CODE_POSE→CODE_POSTAL、COMPL_VOIE→COMPLEMENT_VOIE、COMPL_NUM→COMPLEMENT_NUM、NB_CASSETTI→NB_CASSETTES_MAX;修正 COMPLEME_1→COMPLEMENT_VOIE(旧映射到 COMPLEMENT_2 是错的)。**(4)值域码表**:新建 `l_boite_type_structure.csv`(TRANSPORT/DISTRIBUTION,4套全为DISTRIBUTION),挂到 `design_checker.VALUE_DOMAIN_MAP`,激活 TYPE_STRUCTURE 值域校验;`value_domains_observed.json` 文档化 4 套成品观测值域。**(5)第一轮抽检复盘**:记录 `docs/progress/inspection_round1_retrospective.md`——129条全部标IS_CORRECT=1,CORRECT_TYPE全空→0规则生成→对规则完善零贡献;原因是标注标准太松(几何大类对的就算对)且未填CORRECT_TYPE,下一轮改进:重点看review批次+必填CORRECT_TYPE | ✅ 367 passed 零回归;现有码表(imb_bat/fibre_type/type_prop/cable_type/statut等)5个观测值全覆盖;2个测试用例更新断言方向(旧名→新名) |
+
+### 关键决策记录
+
+27. **4套成品一致性方法论定required口径**:不再沿用 xlsx Obligatoire 列(O/C/N 混合总表与附表两套标准),改为纯数据驱动——4套全部有实际值→O,部分有/部分0→C,全0/NULL/NA/NON占位→N。好处:(a)与赛方成品实测一致,不因 xlsx 笔误/留白歪曲口径;(b)design_checker 规则4非空校验基于校正后的 rule_required,减少误报(原 EFFORT_APPUI=O 但 4 套全=0 会刷 ERROR)。已跑通 367 全绿验证无回归。
+28. **SHP 10字符截断→标准名 37条全覆盖**:`field_truncation_aliases.json` 覆盖 8 层全部截断实例,跨层通用(PROPRIETAI→PROPRIETAIRE等3条)+ 层特定(34条)。注意 ADRESSE→ADRESSSE 不是拼写纠正——xlsx 标准字段名本身就含双 S(ADRESSSE),SHP 截断去掉了末尾 S;成品原样 typo 不在此映射中(码表/layer_fields 直接对齐成品原样)。
+
+| # | 模块 | 文件 | 说明 | 验证 |
+|---|------|------|------|------|
+| 56 | instance_code 两阶段提取(方案3):白名单前缀→CODE值模式兜底,INSTANCE_ID 填表率大幅提升 | `cad2gis/utils.py`+`cad2gis/input_parser.py`+`cad2gis/annotation_processor.py`+`cad2gis/semantic_mapper.py`+`tests/test_layer1_input_parser.py` | **根因诊断**:同一块属性值 "PB242" 入了 CODE(经 `_fill_technical_fields` 的 block_attrs→CODE 路径)却不入 INSTANCE_ID(旧 whitelist 正则 `build_code_regex` 要求前缀+连字符,PB242/PB241/ODF01/BJ01 等短码全不匹配)。`input_parser._extract_insert_entity` 和 `annotation_processor.link_codes_to_primitives` 两处各自维护正则,不一致。**解法**:`utils.py` 新增 `extract_instance_code(text, prefixes)` 两阶段提取——阶段1 白名单前缀 `build_code_regex`(处理 JAD-MAR-BAT-0001 完整码,长度≥6);阶段2 `_CODE_VALUE_RE`(`^[A-Z]{2,6}\d{2,}(?:-\d+)*$`) 兜底(PB242/PB241/ODF01/BJ01 等短码,长度≥4)——`input_parser`/`annotation_processor`/`semantic_mapper` 三处统一调,删掉三处各自维护的正则副本。**实测**:BOITE INSTANCE_ID 21%→**40%**(+95%),机房 INSTANCE_ID 0%→**26%**(新增),总 INSTANCE_ID 填表率 7%→**22%**(+200%)。PB242/PB241/BJ01/ODF01 等短码全收,Distribution-1/OUTPUT/12C 假码拒绝。**Why**:INSTANCE_ID 是 topology 引用字段 ORIGINE/EXTREMITE 的数据源(引用设备 CODE),填表率提升直接解锁孤立性检查覆盖率;两阶段提取白名单优先保证假码不污染,兜底模式收短码不丢真数据 | ✅ 367 passed(原354+13新 extract_instance_code 单测);PB242 两端对账一致(CODE=PB242,INSTANCE_ID=PB242);Distribution/OUTPUT/12C 假码零误收 |
+| 57 | 空字段说明文档化(方案5):行政字段确认不可修复,HTML报告三分类文档 | `cad2gis/report_writer.py` | **数据扫描结论**(摩洛哥 AGA 全量):(1)块属性只有 CODE/CAPACITE/OUT 7 个 key;(2)XData **完全为空**(0 实体);(3)TEXT 506 条含 62 CODE-like + 82 芯数 + 10 标题栏名称("URBAN COMMUNITY OF Agadir"/"FiberHome")——标题栏是**全局制图文本**,非逐要素结构化数据;(4)golden 参考成品**所有 IMB 要素共享同值 REGION/PROVINCE/COMMUNE**(51 条 IMB 全同)——证明行政字段是项目级常量,来自运营商 GIS 业务库 JOIN,非 CAD 数据源。**解法**(用户决策"5 是确定不可修复么"):报告加"空字段说明"节(HTML section 2e),三分类文档化——✅ CAD 数据可填(CODE/CAPACITE/TYPE/TYPE_CABLE,带实时填表率);🟡 CAD 可填但覆盖率受限(INSTANCE_ID/ORIGINE/EXTREMITE/LONGUEUR);⚫ 需运营商业务库 JOIN(CAD 无此数据:行政区域7字段/产权管理3字段/厂商产品3字段/地址门牌/容量端口/技术参数/网元引用/安装施工,共~40 字段)。每类带中文说明+当前实填率(动态计算)。JSON 报告同步输出 `empty_fields_explanation`。**Why**:竞赛评委看到大量空字段会质疑工具质量;文档化区分"我们能填但数据缺"vs"CAD 本无此数据需业务库 JOIN",诚实说明非能力缺陷 | ✅ 367 passed 零回归;HTML 报告 section 2e 三分类可折叠;摩洛哥 AGA 实跑 JSON 报告含完整 empty_fields_explanation |
+
+### 关键决策记录
+
+25. **instance_code 两阶段提取:白名单优先,CODE值模式兜底**:白名单(DEFAULT_CODE_PREFIXES: PBO/PB0/PM/BPE/BPI/PTO/CDI/BAT)先匹配完整码如 JAD-MAR-BAT-0001(长度≥6);白名单不命中再用 `_CODE_VALUE_RE`(`[A-Z]{2,6}\d{2,}`)兜底短码如 PB242(长度≥4)。白名单路径防 Distribution 等英文假码(短码路径不收单词),兜底路径收不在白名单但结构合法的短码(如 BJ01/ODF01,换不同运营商数据时白名单可能没覆盖)。`input_parser`/`annotation_processor`/`semantic_mapper` 三处统一调 `extract_instance_code`,不再各自维护正则。
+26. **行政字段确认为 CAD 无数据源(非工具缺陷)**:全量摩洛哥 CAD 数据扫描结论——块属性仅 7 个 key(CODE/CAPACITE/OUT/EQPT_TYPE/HAUTEUR/NB_ETAGE/Annee),XData 0 实体,TEXT 中"URBAN COMMUNITY OF Agadir"是全局标题栏不是逐要素属性,golden 成品 51 条 IMB 行政字段全同印证是项目级常量。REGION/PROVINCE/COMMUNE 等 ~40 个字段**在 CAD 输入中不存在任何数据源,无法通过代码修复**。文档化到报告 HTML/JSON,诚实说明:这些字段需运营商 GIS 业务库 JOIN 填充,是赛题数据约束非能力缺陷。
+
+---
+
 ## 2026-07-24
 
 ### 已完成

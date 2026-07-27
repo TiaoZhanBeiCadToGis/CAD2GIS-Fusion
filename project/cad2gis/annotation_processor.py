@@ -27,13 +27,9 @@ from typing import Any, Dict, List, Tuple
 from shapely.strtree import STRtree
 
 from .models import GISFeature
-from .utils import build_code_regex, DEFAULT_CODE_PREFIXES
+from .utils import extract_instance_code
 
 logger = logging.getLogger(__name__)
-
-# CODE 正则:与 input_parser._extract_insert_entity 一致(utils 共享白名单)
-# 旧泛正则 [A-Za-z]{2,4}\d{2,} 误收 Distribution 假码,2026-07-24 改白名单
-_CODE_RE = build_code_regex(DEFAULT_CODE_PREFIXES)
 
 
 # ──────────────────────────────────────────────────────────────
@@ -51,9 +47,6 @@ _CLASSIFICATION_RULES: List[Tuple[str, "re.Pattern", str]] = [
 ]
 
 # 标注分类 → 属性字段映射（id_number 写 CODE 仅当要素无 CODE 时，见 apply_to_features）
-CATEGORY_TO_FIELD = {cat: fld for cat, _, fld in _CLASSIFICATION_RULES}
-
-# _CODE_RE 见模块顶部 import 后定义(白名单前缀,与 input_parser 共享)
 
 
 def classify_annotation(text: str) -> Tuple[str, Dict[str, str]]:
@@ -180,9 +173,6 @@ def link_codes_to_primitives(
     if not annotations or not primitives:
         return 0
 
-    # CODE 正则:白名单前缀,默认与 input_parser 共享;config 可覆盖
-    code_re = build_code_regex(code_prefixes) if code_prefixes else _CODE_RE
-
     # 仅对有几何的 prim 建索引
     valid_idx: List[int] = []
     geoms: List[Any] = []
@@ -200,11 +190,8 @@ def link_codes_to_primitives(
         text = getattr(anno, "text_content", None)
         if not text:
             continue
-        m = code_re.search(text)
-        if not m:
-            continue
-        code = m.group(0)
-        if len(code) < 6:  # 避免短串误匹配
+        code = extract_instance_code(text, code_prefixes)
+        if not code:
             continue
         g = getattr(anno, "geometry", None)
         if g is None or g.is_empty:

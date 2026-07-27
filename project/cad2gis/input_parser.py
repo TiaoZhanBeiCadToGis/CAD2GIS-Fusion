@@ -34,10 +34,9 @@ from .models import CADPrimitive
 from .utils import (
     cad_angle_to_gis_orientation,
     compute_line_orientation,
+    extract_instance_code,
     parse_xdata,
     safe_str,
-    build_code_regex,
-    DEFAULT_CODE_PREFIXES,
 )
 
 logger = logging.getLogger(__name__)
@@ -159,9 +158,6 @@ def _extract_insert_entity(entity, source_path: str) -> CADPrimitive:
 
     # INSERT的attribs（属性标签）+ 实例编号提取
     instance_code: Optional[str] = None
-    # CODE 正则:白名单前缀(PBO/PB0/PM/BPE... 见 utils.DEFAULT_CODE_PREFIXES)
-    # 旧泛正则 [A-Za-z]{2,4}\d{2,} 误收 Distribution 假码,2026-07-24 改白名单
-    code_re = build_code_regex(DEFAULT_CODE_PREFIXES)
     try:
         # ezdxf 较新版本 attribs 是 list 属性,旧版是方法;兼容两者
         attribs = entity.attribs
@@ -173,9 +169,9 @@ def _extract_insert_entity(entity, source_path: str) -> CADPrimitive:
             if tag:
                 block_attrs[f"att_{tag}"] = val
             if not instance_code and val:
-                m = code_re.search(val)
-                if m and len(m.group(0)) >= 6:  # 避免误匹配短串(如 A-1)
-                    instance_code = m.group(0)
+                code = extract_instance_code(val)
+                if code:
+                    instance_code = code
     except Exception:
         pass
 
@@ -546,6 +542,15 @@ def parse_dxf(dxf_path: str,
         raise DXFReadError(f"DXF读取失败: {dxf_path} → {ex}", source_file=dxf_path)
 
     msp = doc.modelspace()
+
+    # 坐标系类型检测(只读 header + 坐标量级,失败不影响主流程)
+    # 结果仅入报告 crs.detected 标注,不写推断 EPSG 到要素级 SOURCE_CRS
+    if stats is not None:
+        try:
+            from .utils import detect_crs
+            stats["crs_detection"] = detect_crs(doc)
+        except Exception as ex:
+            logger.debug("CRS 检测失败: %s", ex)
 
     primitives: List[CADPrimitive] = []
     annotations: List[CADPrimitive] = []

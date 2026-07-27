@@ -1,18 +1,18 @@
 # 会话恢复速览(HANDOFF)
 
-> 新对话开场用。详情看 project_status.md / CHANGELOG.md(#1-#55),口径细节看 memory/。
-> 最近更新:2026-07-24
+> 新对话开场用。详情看 project_status.md / CHANGELOG.md(#1-#57),口径细节看 memory/。
+> 最近更新:2026-07-27
 
 ## 一句话
 
-电信 CAD(DWG/DXF)→ GIS 转换,FTTH 光纤到户,挑战杯竞赛。6 层流水线 + 规则/LLM 双引擎,端到端跑通,324 tests 全绿。
+电信 CAD(DWG/DXF)→ GIS 转换,FTTH 光纤到户,挑战杯竞赛。6 层流水线 + 规则/LLM 双引擎,端到端跑通,367 tests 全绿。
 
 ## 当前进度
 
 | 指标 | 值 |
 |---|---|
-| 里程碑 | #1-#55 全完成 |
-| 测试 | 324 passed(15 文件) |
+| 里程碑 | #1-#58 全完成 |
+| 测试 | 367 passed(15 文件) |
 | 摩洛哥 AGA | 自动率 0→91.53%(486/531),健康 0.75,#55 实跑验证 |
 | 印尼 Gorontalo | 自动率 0→58.6%(4064/6938),健康 0.93 |
 | services | FastAPI 薄壳 #50,锁接口契约 |
@@ -36,9 +36,21 @@
 | 难点 | 性质 | 能否解 |
 |---|---|---|
 | 印尼 Line(2211)/Core(421)泛名层 | 无 CODE 无 text 无语义,纯几何 | 规则无解,需 LLM 推断或人工标注;留 review(数据缺失非能力缺陷) |
-| CODE 提取率 14.3% | 大部分 CODE 在 TEXT 标注不在 INSERT 块属性 | #53 白名单正则(9.9%→14.3%,杀18个 Distribution 假码,真 PBO/PB0 76个全保留);关联策略改进2(按前缀选目标类型)待定 |
+| CODE 提取率/INSTANCE_ID 填表率 | 大部分 CODE 在 TEXT 标注不在 INSERT 块属性 | #53 白名单正则(CODE 提取率 9.9%→14.3%,杀18个 Distribution 假码);#56 两阶段提取(INSTANCE_ID 7%→22%,BOITE 21%→40%);关联策略改进2(按前缀选目标类型)待定 |
 | 摩洛哥 AGA 43 个"0"层 | CAD 默认层无图层名 | 留 review(CAD "0" 层不 ignored,保留数据) |
 | 要素级真精度 | 官方无配对数据 | 不可得,转间接佐证 |
+
+## 最近进展(2026-07-27)
+
+- **#58 配置校准(基于4套成品字段对照)**:读取 `data/reference/field_specs/有问题字段校对.xlsx`(图表 Sheet 4套对比 + EJA02 Sheet 逐层问题清单),做三件事——**(1)24字段 required/rule_required 按4套成品共识重算**(4套全有数据→O,部分有→C,全占位值→N):TYPE_BATIMENT N→O、REF_NRO N→O、HAUTEUR_APPUI C→N、EFFORT_APPUI O→N、TYPE_FIBRE N→O 等;**(2)字段名对齐xlsx标准**:COLONNE_MONTANTE→COL_MONTANTE, SOUS_SOL_COUNT→SOUS_SOL_COMMUN, NUM_GESTION→NUM_GESTIONNAIRE, NB_CASSETTES→NB_CASSETTES_MAX, 补漏 CODE_VOIE;**(3)别名+值域**:`field_truncation_aliases.json` 22→37条(补 ADRESSE/CODE_POSE/COMPL_VOIE 等),新建 `l_boite_type_structure.csv`(TRANSPORT/DISTRIBUTION)挂到 design_checker 值域校验。`scripts/sync_field_config_from_xlsx.py` 一键重复执行。
+- **第一轮抽检复盘**:`docs/progress/inspection_round1_retrospective.md`——129条全部 IS_CORRECT=1,CORRECT_TYPE 全空 → 0 规则生成;根因标注标准太松(几何大类对就算对)且未填 CORRECT_TYPE;下一轮改进:重点看 review 批次+必填 CORRECT_TYPE(只判错不给正确答案=对规则完善零贡献)。
+- 367 passed 零回归。
+
+## 最近进展(2026-07-25)
+
+- **#56 instance_code 两阶段提取(方案3)**:`utils.py` 新增 `extract_instance_code(text, prefixes)`——阶段1 白名单前缀(处理 JAD-MAR-BAT-0001 完整码),阶段2 `_CODE_VALUE_RE`(`[A-Z]{2,6}\d{2,}`)兜底(处理 PB242/PB241/ODF01/BJ01 短码)。`input_parser`/`annotation_processor`/`semantic_mapper` 三处统一调,删各自维护的正则副本。INSTANCE_ID 填表率:BOITE 21%→**40%**(+95%),机房 0%→**26%**(新),总 7%→**22%**(+200%)。新增 13 条单测(PB242/ODF01/BJ01/Distribution 假码拒收等)。
+- **#57 空字段说明文档化(方案5)**:全量数据扫描确认行政字段(REGION/PROVINCE/COMMUNE 等~40字段)CAD 完全无数据源(golden 成品 51 条 IMB 行政字段全同→项目级常量,来自运营商 GIS 业务库 JOIN)。报告 HTML 新增 section 2e"空字段说明"三分类(✅CAD可填/🟡部分可填/⚫需业务库JOIN),每类带实时填表率+中文说明。JSON 报告同步输出 `empty_fields_explanation`。
+- 367 passed(原 354+13 新),零回归。
 
 ## 最近进展(2026-07-24)
 
@@ -76,7 +88,7 @@
 
 - **卡点/难点/待办/解法集中清单:`docs/progress/ISSUES.md`(2026-07-24,答辩排期看这个)**
 - 全量进度 + 卡点:`docs/progress/project_status.md`
-- 逐项变更:`docs/progress/CHANGELOG.md`(#1-#55)
+- 逐项变更:`docs/progress/CHANGELOG.md`(#1-#57)
 - 自动率口径细节:本文件 §"已解决的核心难点 1"
 - 印尼泛名层:本文件 §"仍存在的难点"
 - 无配对数据口径:`docs/progress/project_status.md` §4.1

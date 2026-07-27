@@ -134,6 +134,34 @@ class TestEntityInventory:
         assert "entity_counts" in stats
         assert stats["entity_counts"].get("POINT") == 2
 
+    def test_stats_includes_crs_detection(self, small_dxf):
+        """parse_dxf 把坐标系检测结果塞进 stats['crs_detection']"""
+        stats = {}
+        parse_dxf(small_dxf, stats=stats)
+        assert "crs_detection" in stats
+        det = stats["crs_detection"]
+        # small_dxf 坐标 50万/300万量级 → 投影米
+        assert det["coord_type"] == "projected_meters"
+        assert det["unit"] == "meters"
+        assert det["candidate_epsg"]  # UTM 候选非空
+
+    def test_crs_detection_failure_does_not_break_parse(self, tmp_path, monkeypatch):
+        """detect_crs 异常时 parse_dxf 不崩,stats 不含 crs_detection key"""
+        import ezdxf
+        path = tmp_path / "t.dxf"
+        doc = ezdxf.new()
+        doc.modelspace().add_point((100, 200), dxfattribs={"layer": "IMB"})
+        doc.saveas(str(path))
+
+        import cad2gis.input_parser as ip
+        def _boom(doc):
+            raise RuntimeError("boom")
+        monkeypatch.setattr("cad2gis.utils.detect_crs", _boom)
+        stats = {}
+        prims, _ = parse_dxf(str(path), stats=stats)  # 不抛
+        assert len(prims) == 1
+        assert "crs_detection" not in stats  # 失败时不写 key
+
 
 class TestFaceEntities:
     """3DFACE/SOLID/TRACE 面图元 → 闭合 LineString(保守策略 [STD-07])
@@ -214,3 +242,78 @@ class TestRouteByGeometry:
         _, annotations = parse_dxf(small_dxf)
         # TEXT 进入 annotations 即说明路由为 ANNOTATION
         assert len(annotations) == 1
+
+
+# ── 方案3: extract_instance_code 两阶段提取 ──
+
+class TestExtractInstanceCode:
+    """extract_instance_code:白名单前缀 → CODE值模式兜底"""
+
+    def test_whitelist_pbo_matches(self):
+        """白名单前缀 PBO242 命中"""
+        from cad2gis.utils import extract_instance_code
+        assert extract_instance_code("PBO242") == "PBO242"
+
+    def test_whitelist_pb0_matches(self):
+        """白名单前缀 PB01-1 命中(PB0 在白名单)"""
+        from cad2gis.utils import extract_instance_code
+        assert extract_instance_code("PB01-1") == "PB01-1"
+
+    def test_whitelist_full_qualified_code(self):
+        """白名单前缀处理完整码 JAD-MAR-BAT-0001"""
+        from cad2gis.utils import extract_instance_code
+        assert extract_instance_code("JAD-MAR-BAT-0001") == "JAD-MAR-BAT-0001"
+
+    def test_fallback_pb_code(self):
+        """PB 不在白名单,兜底 CODE值模式匹配 PB242"""
+        from cad2gis.utils import extract_instance_code
+        assert extract_instance_code("PB242") == "PB242"
+
+    def test_fallback_pb_variant(self):
+        """PB241 兜底匹配"""
+        from cad2gis.utils import extract_instance_code
+        assert extract_instance_code("PB241") == "PB241"
+
+    def test_fallback_odf_code(self):
+        """ODF01 兜底匹配(ODF 不在白名单)"""
+        from cad2gis.utils import extract_instance_code
+        assert extract_instance_code("ODF01") == "ODF01"
+
+    def test_fallback_bj_code(self):
+        """BJ01 兜底匹配(BJ 不在白名单,2字母+2数字)"""
+        from cad2gis.utils import extract_instance_code
+        assert extract_instance_code("BJ01") == "BJ01"
+
+    def test_short_string_rejected(self):
+        """长度<4 拒绝(如 'A1'=2),4字合法码(如 BJ01)接受"""
+        from cad2gis.utils import extract_instance_code
+        assert extract_instance_code("A1") is None
+        assert extract_instance_code("AB1") is None  # 只有1个数字
+
+    def test_distribution_false_positive_rejected(self):
+        """Distribution-1 假码拒绝(单数字不满足双数字要求)"""
+        from cad2gis.utils import extract_instance_code
+        assert extract_instance_code("Distribution-1") is None
+
+    def test_english_word_rejected(self):
+        """纯英文单词拒绝(无后续数字)"""
+        from cad2gis.utils import extract_instance_code
+        assert extract_instance_code("OUTPUT") is None
+
+    def test_capacity_string_rejected(self):
+        """容量串 12C/24C 拒绝(数字在字母前)"""
+        from cad2gis.utils import extract_instance_code
+        assert extract_instance_code("12C") is None
+        assert extract_instance_code("24C") is None
+
+    def test_empty_and_none(self):
+        """空串/None 安全返回 None"""
+        from cad2gis.utils import extract_instance_code
+        assert extract_instance_code("") is None
+        assert extract_instance_code("   ") is None
+
+    def test_non_code_value_rejected(self):
+        """非编码值 IN F0 / OUT 拒绝"""
+        from cad2gis.utils import extract_instance_code
+        assert extract_instance_code("IN F0") is None
+        assert extract_instance_code("OUT") is None

@@ -1,6 +1,6 @@
 # CAD2GIS 项目状态总览
 
-> 截至 2026-07-24。已完成 + 待办汇总,后续推进参考。详细变更见 CHANGELOG.md(#1-#55),卡点/难点/待办集中清单见 ISSUES.md(2026-07-24),待办分解见 NEXT-STEPS.md,赛方数据解读见 reference_output_analysis.md。
+> 截至 2026-07-27。已完成 + 待办汇总,后续推进参考。详细变更见 CHANGELOG.md(#1-#58),卡点/难点/待办集中清单见 ISSUES.md(2026-07-24),待办分解见 NEXT-STEPS.md,赛方数据解读见 reference_output_analysis.md。
 
 ## 1. 项目概览
 
@@ -30,7 +30,7 @@
 | 收尾 | 42 | 别名/截断名/正则泛化/关键词匹配 | ✅ |
 
 ### 2.3 测试 & 数据
-- pytest **324 passed**(15 文件,每层 golden 样例)
+- pytest **367 passed**(15 文件,每层 golden 样例)
 - conftest 工厂(make_point/line/polygon/text)+ small_dxf(ezdxf 动态生成)
 - LLM 用 _FakeLLM mock 不联网
 - 真实 DWG 验证:印尼 10175 要素/98.1%、摩洛哥 739 要素/99.9% 端到端跑通
@@ -47,7 +47,9 @@
 | design_checker 别名(ADRESSSE↔ADRESSE 等)+ 值域校验(13码表) | ✅ |
 | layer_keyword 关键词匹配(CABLE/POLE/PIPE) | ✅ 几何兜底降18% |
 | CODE 正则泛化(PBO112 无连字符) | ✅ 提取率4%→9.1% |
-| topology 引用字段 ORIGINE/EXTREMITE | ✅ 机制完整(13单测);摩洛哥 5/464 线(1.1%,受限于 instance_id 14.3% #53 后) |
+| topology 引用字段 ORIGINE/EXTREMITE | ✅ 机制完整(13单测);覆盖率随 INSTANCE_ID 提升(#56 后 22%) |
+| instance_id 填表率 | ✅ #56 两阶段提取(白名单→CODE值兜底),BOITE 21%→40%·机房 0→26%·总 7%→22% |
+| 空字段文档化 | ✅ #57 HTML 报告 section 2e 三分类(✅CAD可填/🟡部分可填/⚫需业务库JOIN),JSON 同步输出 |
 | 孤立性检查激活(_device_code 兜底 INSTANCE_ID) | ✅ 5.4/6.6 对 instance_id 设备生效 |
 | CAD 输入审计(entity_inventory 全图元计数+未支持清单) | ✅ #48 移植队友;摩洛哥 AGA 与队友 entity_inventory 完全一致(INSERT108/LINE140/LWPOLYLINE254/...) |
 | HTML/JSON 审计报告(丰富版6 section) | ✅ #48 移植队友;统计/CAD图元/图层分布/校验折叠/review_queue折叠/ErrorAnalysis三维度八分类 |
@@ -59,6 +61,7 @@
 | IMB- 前缀(PTECH CODE 子型) | ✅ #49 实测确认是 PTECH CODE 前缀(HCA 166条),非图层名;补 code_prefix,对当前输入零影响 |
 | HTTP 服务(services/ FastAPI 薄壳) | ✅ #50 POST /convert(上传或本地路径)+GET /files 下载+GET /health;薄壳包 run() 不实现算法;响应只吐 summary 聚合不暴露原始对象(锁接口契约) |
 | 自动转换率口径(语义命中即自动) | ✅ #51 旧公式 N₂≈0 数学封顶致自动率曾为 0,改口径:语义命中且无冲突=自动,几何兜底/未命中/冲突=复核。BOM 按长度分流(箱体符号→BOITE/入户缆→CABLE/建筑→机房)+PBO 无连字符前缀+字段检查评分封顶。摩洛哥 AGA 0→91.53%(auto 486/531,health 0.75,#54 分组同源+#55 实跑验证);印尼 0→58.6%(auto 4064/6938,Base Map 制图底图 ignored,Line/Core 泛名层无语义线索留复核) |
+| 配置校准(4套成品 → required/别名/值域) | ✅ #58 基于 `有问题字段校对.xlsx` 两Sheet:24字段 required 按4套共识重算(type_batiment N→O, ref_nro N→O, effort_appui O→N 等);4字段名对齐 xlsx 标准(col_montante/sous_sol_commun/num_gestionnaire/nb_cassettes_max,补 CODE_VOIE);别名 22→37条(补 ADRESSE/CODE_POSE/COMPL_VOIE/COMPL_NUM 等);新建 `l_boite_type_structure.csv` 值域码表(TRANSPORT/DISTRIBUTION,挂 design_checker);`value_domains_observed.json` 文档化 4 套成品观测值域 |
 
 ## 4. 待办(按依赖分类)
 
@@ -88,7 +91,7 @@
 ## 5. 卡点总结
 
 1. **图层名失配(已大幅改善 #51)**:BOM 按长度分流(箱体符号→BOITE/入户缆→CABLE/建筑→机房)+PBO 无连字符前缀+零碎层 keyword(OLT/FTTS/CHAMBER/GC)+版面过滤,摩洛哥标准8层命中从 0 提升、自动率 0→91.53%。残留:印尼 Line(2211)/Core(421)泛名层无 CODE 无 text 无语义线索,留复核(数据缺失非能力缺陷)。
-2. **CODE 提取率 14.3%**(#53 白名单正则后,原9.9%):大部分 CODE 在 TEXT 标注不在 INSERT 块属性,白名单杀 Distribution 假码后真 PBO/PB0 76个;关联策略改进2(按前缀选目标类型,让 CODE 挂箱体而非 LINE)待定。
+2. **CODE/INSTANCE_ID 提取**:#53 白名单正则 CODE 提取率 9.9%→14.3% + #56 两阶段提取 INSTANCE_ID 7%→22%(BOITE 21%→40%,机房 0→26%)。关联策略改进2(按前缀选目标类型,让 CODE 挂箱体而非 LINE)待定。
 3. **要素级真精度不可得(官方口径已厘清)**:4 份摩洛哥成品是相似 GIS 参考非配对真值,官方不会给配对数据。转 schema/分布/设计检查评估(不依赖配对)。
 
 ## 6. 关键技术决策(详见 CHANGELOG)
@@ -100,6 +103,8 @@
 - **layer_keyword 保守语义**:只收高置信(CABLE/POLE/PIPE),模糊层(BOM/Slimbox)不猜待配对验证。
 - **instance_id 陈旧 TODO 修复**:output_writer 注释说 active_learning 分配,实际从未填;CODE 双字段修复填 prim.instance_code。
 - **attribs() 既有 bug**:ezdxf 新版 attribs 是 list 属性非方法,被 try/except 静默吞,INSERT 块属性从没提取过;改兼容写法。
+- **#25 instance_code 两阶段提取**:白名单前缀先匹配完整码(如 JAD-MAR-BAT-0001),CODE值模式 `[A-Z]{2,6}\d{2,}` 兜底短码(如 PB242/ODF01)。白名单防假码,兜底收不在白名单但结构合法的短码。
+- **#26 行政字段确认为 CAD 无数据源**:全量扫描:块属性仅 7 key,XData 0 实体,golden 51 IMB 行政字段全同→项目级常量,需运营商 GIS 业务库 JOIN。文档化到报告 HTML 2e 节。
 
 ## 7. 下一步建议(优先级)
 
@@ -111,6 +116,7 @@
 6. ✅ ~~融合 stage2 剩余~~(已完成 #49,Evidence结构化+版面过滤+子类型taxonomy+IMB前缀;AGA BOITE 0→100,版面过滤208噪音;子类型填TYPE、Evidence仅报告不进输出列)
 7. ✅ ~~产品化 services~~(已完成 #50,FastAPI 薄壳包 run();锁接口契约——响应只吐 summary 聚合不暴露 gis_features 原始对象,后续核心改数据模型不牵连 API;241 passed)
 8. ✅ ~~自动转换率口径~~(已完成 #51,置信度公式数学封顶致自动率曾为 0,改口径语义命中即自动;BOM 按长度分流+PBO 无连字符+字段检查评分封顶;摩洛哥 AGA 0→91.53% auto/health 0.75,印尼 0→58.6% auto/health 0.93;324 passed)
-9. **产品化 qgis_plugin**(竞赛展示硬通货,QGIS 插件 GUI,留 1-2 周调环境)
+9. ✅ ~~instance_code 两阶段提取 + 空字段文档化~~(已完成 #56+#57,INSTANCE_ID 7%→22%·BOITE 21%→40%·机房 0→26%;HTML 报告空字段三分类文档化;367 passed)
+10. **产品化 qgis_plugin**(竞赛展示硬通货,QGIS 插件 GUI,留 1-2 周调环境)
 
 > ~~向赛方索要配对 DWG+成品~~ 不再列为卡点:官方口径只给相似参考非配对真值,不会有配对数据(见 README §5 末段 ⚠️ + 本文件 §4.1)。

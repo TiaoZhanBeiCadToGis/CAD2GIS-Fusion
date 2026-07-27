@@ -1,7 +1,7 @@
 # 项目卡点 / 难点 / 待办 / 解法清单(ISSUES)
 
-> 截至 2026-07-24。本文件是"当前所有卡壳、难点、该做什么、怎么解"的集中清单,供组会/答辩/排期参考。
-> 数字口径以本文件为准(已实跑核实)。详情关联:`project_status.md`(全量进度)、`HANDOFF.md`(速览)、`CHANGELOG.md`(#1-#54)。
+> 截至 2026-07-25。本文件是"当前所有卡壳、难点、该做什么、怎么解"的集中清单,供组会/答辩/排期参考。
+> 数字口径以本文件为准(已实跑核实)。详情关联:`project_status.md`(全量进度)、`HANDOFF.md`(速览)、`CHANGELOG.md`(#1-#57)。
 > 2026-07-24 #54:修 output_writer/report_writer 分组与统计的 standard_code 同源(BOM 1:n 不再塌缩)+ 报告口径双轨(新增 feature_type_counts 中文对账)。gpkg 分表 BOITE/CABLE/机房 从"全挤 BOITE 288"修正为 186/145/152。**#55 实跑验证(2026-07-24 重跑 AGA 真实 DWG):自动率 89.8%→91.53%(复核 54→45),BOITE/CABLE/机房=186/145/152 三方对账一致(counters/feature_type_counts/gpkg 实测)。**
 > 分类色:🔴 技术可解该修 | 🟡 需外部输入卡人 | ⚫ 赛题约束不可解(别投入,报告诚实说明)。
 
@@ -50,20 +50,12 @@
 - **已尝试**:#43 TEXT 预关联(印尼 TEXT CODE 极少无效)、#42 layer_keyword(泛名层无词可命中)、几何兜底(只分点线面分不出 BOITE/CABLE/PTECH)。
 - **解法**:报告诚实区分摩洛哥(91.53% 有 CODE 可救)vs 印尼(泛名层无解留 review)。可选冲数字:改 LLM 触发策略为"未命中也触发"(当前仅 conf<0.6 触发,印尼这些是 conf=0 完全未命中)——改 `cad2gis/semantic_mapper.py` + `config/llm_prompts.yaml`,但属 LLM 猜测风险高。
 
-### 🔴 A2. CODE 提取率(摩洛哥,9.9%→14.3%)—— 实测根因是正则噪声 + 关联错对象,改进1已落地
+### 🔴 A2. CODE/INSTANCE_ID 提取(摩洛哥)—— 白名单正则 #53 + 两阶段提取 #56 已落地,关联策略改进2 待定
 
-- **现象**:摩洛哥 AGA 实测图元构成:TEXT 505 / LWPOLYLINE 254 / LINE 140 / INSERT 108 / POLYLINE 37。CODE 提取只发生在 `input_parser._extract_insert_entity`(只扫 INSERT 块属性),加上 `annotation_processor.link_codes_to_primitives`(#43 TEXT 预关联),最终 9.9%(改进1 前基线;改进1 后 14.3%,见"当前状态")。
-- **性质**:技术**部分可解**,之前的"天花板/CAD 标注密度上限"判断被实测推翻。
-- **实测根因(2026-07-24 诊断)**:
-  1. **INSERT 路径**:108 个 INSERT 里 77 个有 attribs、39 个命中 CODE(5.3%),这是该有的都有,榨干了。
-  2. **TEXT 路径**:55 个 TEXT 命中 CODE,但其中 **18 个是 `Distribution-1/2` 假码**(英文单词被正则 `[A-Za-z]{2,4}\d{2,}` + 带连字符分支误收),真 PBO 系列 CODE 仅 37 个。**正则太宽吃噪声**。
-  3. **关联命中率 100%(55/55,5 米容差够,距离 0.76-1.41m)**——不是关联保守。**但 55 个 CODE 全关联到 LINE 图元**(LINE 数量多且离标注最近),而 PBO CODE 语义上该挂给箱体 INSERT。**关联对了空间、错了对象**,导致 topology 引用字段基本废了。
-- **影响**:topology 引用字段 ORIGINE/EXTREMITE 仅 5/464 线(1.1%)填上;孤立性检查仅 5.4/6.6 设备生效;golden 业务字段(CAPACITE/NB_FIBRE/LONGUEUR 等)运行时未填满(layer_fields.json 已定义但无数据源)。假码 Distribution 还会污染分类和拓扑。
-- **解法(按性价比)**:
-  1. **正则白名单(高性价比,0.5 天,风险低)**:`_CODE_RE` 改成已知前缀白名单 `PBO|PM|BPE|BPI|PTO|CDI|BAT` 开头才收,直接杀掉 18 个 Distribution 假码。改 `cad2gis/input_parser.py:162` + `cad2gis/annotation_processor.py:53` 两处正则统一。质量提升(假码不再误导),数字可能略降但更诚实。
-  2. **关联策略优化(中性价比,1 天,风险中)**:当前按"空间最近"全挂 LINE。优化为按 CODE 前缀选目标类型——PBO/PM/BPE 前缀优先找 INSERT/Point,CDI/CABLE 前缀找 LINE/POLYLINE;或挂 5 米内同前缀语义匹配图元。让 topology 引用能真正用上。改 `link_codes_to_primitives`。
-  3. MTEXT 仅 1 个,不投。INSERT 块属性已榨干。
-- **当前状态**:改进 1 **已落地**(2026-07-24)——`utils.py` 加 `DEFAULT_CODE_PREFIXES` + `build_code_regex` 白名单正则,`input_parser`/`annotation_processor` 共享,`default_config.yaml` 加 `code_prefixes` 可配(换数据改配置不改代码)。**实测效果:CODE 提取率 9.9%→14.3%(+4.4pp),18 个 Distribution 假码全清除,真 PBO/PB0 共 76 个全保留。323 passed 无回归。** 改进 2(关联策略:按前缀选目标类型,让 PBO CODE 挂箱体而非 LINE)待定。
+- **现象**:摩洛哥 AGA 实测图元构成:TEXT 505 / LWPOLYLINE 254 / LINE 140 / INSERT 108 / POLYLINE 37。CODE 提取只发生在 `input_parser._extract_insert_entity`(只扫 INSERT 块属性),加上 `annotation_processor.link_codes_to_primitives`(#43 TEXT 预关联)。旧 whitelist 正则 `build_code_regex` 要求前缀+连字符,PB242/PB241/ODF01/BJ01 等短码全不匹配 → INSTANCE_ID 填表率仅 7%(BOITE 21%)。
+- **性质**:技术**部分可解**,#53+#56 两轮后 CODE 提取率 14.3% + INSTANCE_ID 填表率 22%。
+- **当前状态**:改进 1 **已落地**(#53 白名单正则,2026-07-24)——CODE 提取率 9.9%→14.3%,18 个 Distribution 假码全清除。改进 2 **已落地**(#56 两阶段提取,2026-07-25)——`extract_instance_code` 白名单前缀→CODE值模式兜底,三处统一调。INSTANCE_ID 填表率 7%→**22%**(BOITE 21%→40%、机房 0→26%)。改进 3(关联策略:按前缀选目标类型,让 PBO CODE 挂箱体而非 LINE)待定。
+- **解法(剩余)**:关联策略优化(按 CODE 前缀选目标类型——PBO/PM/BPE 找 INSERT/Point,CDI 找 LINE),让 topology 引用能真正用上。改 `link_codes_to_primitives`。工作量 1 天,风险中。
 
 ### ⚫ A3. 摩洛哥 AGA 43 个"0"层
 
@@ -106,7 +98,9 @@
 | 抽检 baseline | 60.3%(启发式代理,非真值) | #52 |
 | 模拟人工修正后 | 72.4%→75.9%(+3.5pp,模拟非真实) | #52 |
 | instance_id 提取率 | 14.3%(改进1 白名单正则后,原9.9%) | #53 |
-| topology ORIGINE/EXTREMITE | 5/464 线(1.1%) | #44 |
+| instance_id 提取率 | 22%(#56 两阶段提取后;BOITE 21%→40%,机房 0→26%) | #56 |
+| topology ORIGINE/EXTREMITE | 覆盖率随 INSTANCE_ID 提升(#56 后 22%,原 1.1%) | #44 |
+| 空字段文档化 | ✅ #57 HTML 报告三分类已完成 | #57 |
 | gpkg 分表(BOITE/CABLE/机房) | 186/145/152(BOM 1:n 正确分流,#54 修;修前全挤 BOITE 288) | #54 |
 | 未分类线/点 | 36/2(#54 补 8 条 layer_keyword 后;36 为"0"层数据缺失留 review) | #54 |
 
@@ -145,8 +139,8 @@
 
 | # | 位置 | 问题 | 应改为 |
 |---|---|---|---|
-| E1 | `README.md` §2(L53)/§7(L223)、`project_status.md` §3(L33)、`项目全景导览.md` §0/§7、`HANDOFF.md` §一句话(L8) | 测试数写 261 passed(14 文件) | 实测 ~324 passed(15 文件);#52 记 305,#54 后 324 |
-| E2 | `README.md` §13 标题(L333) "#1-#44"、§8 末尾 "#1-#51"、`项目全景导览.md` §7 "#1-#51"、`project_status.md` 多处 | 里程碑编号过时 | 统一 #1-#55 |
+| E1 | `README.md` §2(L53)/§7(L223)、`项目全景导览.md` §0/§7 | 测试数过时 | HANDOFF/project_status 已更新 367;README + 全景导览仍写 261,统一到 367 passed |
+| E2 | `README.md` §13 标题(L333) "#1-#44"、§8 末尾 "#1-#51"、`项目全景导览.md` §7 "#1-#51" | 里程碑编号过时 | 统一 #1-#57(HANDOFF/project_status/CHANGELOG 已更新,README+全景导览 待同步) |
 | E3 | `README.md` §11 | 列了 `qgis_plugin/` 含 `.gitkeep`,实际目录不存在 | 改"待创建",或建目录 + .gitkeep |
 | E4 | `docs/fusion_stage1_compare.md`、`docs/fusion_analysis.md` §0 | 记的是 #48/#49/#51 前状态("我们无 HTML 报告/review_queue/CAD 审计/HTTP API"——已移植) | 加注"数据截至 #47,后续能力已提升" |
 | E5 | `docs/progress/NEXT-STEPS.md` | 描述任务 1-10 初始分解(全已完成 #20-#35),没追 #36-#52 | 加头部重定向到 HANDOFF,或归档 |
@@ -159,4 +153,5 @@
 
 - **要素级精度不可得**:赛题约束(无配对真值),非能力缺陷。已转 schema 一致性 + 分布对照 + 设计检查三间接佐证。不要再列"向赛方索要配对数据"。
 - **印尼泛名层无解**:数据缺失,留 review 正确。报告诚实区分两国即可。
-- **CODE 提取率(旧"天花板"判断已推翻)**:实测非 CAD 标注密度上限。改进1(白名单正则)9.9%→14.3% + 杀 18 个 Distribution 假码,改进2(关联策略:按前缀选目标类型)待定,见 §A2。
+- **CODE/INSTANCE_ID 提取(旧"天花板"判断已推翻)**:实测非 CAD 标注密度上限。改进1(白名单正则 #53)CODE 提取率 9.9%→14.3% + 杀 18 个 Distribution 假码;改进2(两阶段提取 #56)INSTANCE_ID 7%→22%(BOITE 21%→40%,机房 0→26%);改进3(关联策略:按前缀选目标类型)待定,见 §A2。
+- **行政字段不可修复(方案5 结论,非卡点)**:全量数据扫描确认 REGION/PROVINCE/COMMUNE 等 ~40 字段在 CAD 输入中无任何数据源(XData 0,块属性仅 7 key,golden 51 IMB 行政字段全同→项目级常量)。HTML 报告已文档化(§D 2e),诚实说明需运营商 GIS 业务库 JOIN。不要列为待修 bug。

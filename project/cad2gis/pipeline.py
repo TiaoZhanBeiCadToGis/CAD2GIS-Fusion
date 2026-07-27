@@ -132,6 +132,9 @@ class Pipeline:
             "all": parse_stats.get("entity_counts", {}),
             "unsupported": parse_stats.get("unsupported_entity_counts", {}),
         }
+        # 坐标系类型检测(层1 detect_crs 产出,仅报告标注用)
+        if parse_stats.get("crs_detection") is not None:
+            ctx.stats["crs_detection"] = parse_stats["crs_detection"]
         ctx.report_progress(
             f"[层1] 解析完成: {len(primitives)} 图元, {len(annotations)} 标注"
         )
