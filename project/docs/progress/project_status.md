@@ -1,6 +1,6 @@
 # CAD2GIS 项目状态总览
 
-> 截至 2026-07-27。已完成 + 待办汇总,后续推进参考。详细变更见 CHANGELOG.md(#1-#58),卡点/难点/待办集中清单见 ISSUES.md(2026-07-24),待办分解见 NEXT-STEPS.md,赛方数据解读见 reference_output_analysis.md。
+> 截至 2026-07-27。已完成 + 待办汇总,后续推进参考。详细变更见 CHANGELOG.md(#1-#59),卡点/难点/待办集中清单见 ISSUES.md(2026-07-24),待办分解见 NEXT-STEPS.md,赛方数据解读见 reference_output_analysis.md。
 
 ## 1. 项目概览
 
@@ -30,10 +30,22 @@
 | 收尾 | 42 | 别名/截断名/正则泛化/关键词匹配 | ✅ |
 
 ### 2.3 测试 & 数据
-- pytest **367 passed**(15 文件,每层 golden 样例)
+- pytest **387 passed**(15 文件,每层 golden 样例)
 - conftest 工厂(make_point/line/polygon/text)+ small_dxf(ezdxf 动态生成)
 - LLM 用 _FakeLLM mock 不联网
 - 真实 DWG 验证:印尼 10175 要素/98.1%、摩洛哥 739 要素/99.9% 端到端跑通
+
+### 2.4 抽检闭环(#52→#59,完整链路)
+
+| 指标 | 值 |
+|---|---|
+| 工具链 | `sample_for_inspection.py` → 人工标注 CSV → `close_inspection_loop.py accuracy/apply/curve` |
+| 样本量 | 99 条(auto=70, review=29) |
+| 可评估正确率 | **86.8%**(46/53, CI 75.2%-93.5%) |
+| 不确定 | 46 条(0层无线索 20/BOM无编号 12/非FTTH图层 6/其他 8) |
+| 修正规则 | `BOM,Polygon→4303013(机房)` 改为 `→4103011(箱体)` |
+| 回写 | `layer_mapping.csv` + `active_learning_feedback.jsonl`(7条BOM修正) |
+| CI 问题 | 宽度>18pp,需扩大样本到150-200条收窄至~10pp |
 
 ## 3. 真实数据能力盘点
 

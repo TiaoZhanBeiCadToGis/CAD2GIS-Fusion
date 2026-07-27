@@ -1,20 +1,21 @@
 # 会话恢复速览(HANDOFF)
 
-> 新对话开场用。详情看 project_status.md / CHANGELOG.md(#1-#57),口径细节看 memory/。
+> 新对话开场用。详情看 project_status.md / CHANGELOG.md(#1-#59),口径细节看 memory/。
 > 最近更新:2026-07-27
 
 ## 一句话
 
-电信 CAD(DWG/DXF)→ GIS 转换,FTTH 光纤到户,挑战杯竞赛。6 层流水线 + 规则/LLM 双引擎,端到端跑通,367 tests 全绿。
+电信 CAD(DWG/DXF)→ GIS 转换,FTTH 光纤到户,挑战杯竞赛。6 层流水线 + 规则/LLM 双引擎,端到端跑通,387 tests 全绿。
 
 ## 当前进度
 
 | 指标 | 值 |
 |---|---|
-| 里程碑 | #1-#58 全完成 |
-| 测试 | 367 passed(15 文件) |
-| 摩洛哥 AGA | 自动率 0→91.53%(486/531),健康 0.75,#55 实跑验证 |
-| 印尼 Gorontalo | 自动率 0→58.6%(4064/6938),健康 0.93 |
+| 里程碑 | #1-#59 全完成 |
+| 测试 | 387 passed(15 文件) |
+| 摩洛哥 AGA | 自动率 91.53%(486/531),健康 0.75,#55 实跑验证 |
+| 印尼 Gorontalo | 自动率 58.6%(4064/6938),健康 0.93 |
+| 抽检正确率 | **86.8%**(46/53,CI 75.2%-93.5%),99条,#59 闭环验证 |
 | services | FastAPI 薄壳 #50,锁接口契约 |
 | qgis_plugin | 未开发(待做) |
 
@@ -24,7 +25,7 @@
 - 根因:不是规则没补全,是置信度公式 `Confidence=(N₁×0.5+N₂×0.3)×R` 数学封顶。N₂ 四来源(xdata/text/block_attrs/neighbors)对真实 CAD 线要素恒空 → N₂≈0 → 最高 exact_layer(R0.95)才 0.475 < 0.6 → 全 review。补规则在旧公式下白干。
 - 方案:改口径,语义命中(exact_layer/code_prefix/layer_keyword/xdata/text)且无冲突 = 自动接受;几何兜底/未命中/冲突 = review。confidence 降级排序用。
 - 关键陷阱:`active_learning.select_active_samples` 筛选条件必须只信 `review_required`,不能 `or conf<threshold`,否则自动率仍 0。
-- BOM 288 条按长度分流:85 短线(1.13m 箱体符号)→BOITE、144 长线(124m 带 PBO CODE 入户缆)→CABLE、118 Polygon→机房。
+- BOM 288 条按长度分流:85 短线(1.13m 箱体符号)→BOITE、144 长线(124m 带 PBO CODE 入户缆)→CABLE、118 Polygon→箱体(#59修正,原误为机房)。
 - 字段检查评分封顶 0.2(否则 BOM 分类正确后 6875 字段空 ERROR 刷穿健康评分到 0)。
 
 **2. 图层名失配**:BOM/Slimbox/FDT 等不在映射表 → 几何兜底乱名。已补 keyword + PBO 无连字符前缀 + 版面过滤,大幅改善。
@@ -39,12 +40,13 @@
 | CODE 提取率/INSTANCE_ID 填表率 | 大部分 CODE 在 TEXT 标注不在 INSERT 块属性 | #53 白名单正则(CODE 提取率 9.9%→14.3%,杀18个 Distribution 假码);#56 两阶段提取(INSTANCE_ID 7%→22%,BOITE 21%→40%);关联策略改进2(按前缀选目标类型)待定 |
 | 摩洛哥 AGA 43 个"0"层 | CAD 默认层无图层名 | 留 review(CAD "0" 层不 ignored,保留数据) |
 | 要素级真精度 | 官方无配对数据 | 不可得,转间接佐证 |
+| 抽检 CI 仍需收窄 | 99条 86.8% 但 CI 75.2%-93.5%,宽度>18pp | 扩大样本到150-200条可收窄至~10pp;下次加印尼样本 |
 
 ## 最近进展(2026-07-27)
 
-- **#58 配置校准(基于4套成品字段对照)**:读取 `data/reference/field_specs/有问题字段校对.xlsx`(图表 Sheet 4套对比 + EJA02 Sheet 逐层问题清单),做三件事——**(1)24字段 required/rule_required 按4套成品共识重算**(4套全有数据→O,部分有→C,全占位值→N):TYPE_BATIMENT N→O、REF_NRO N→O、HAUTEUR_APPUI C→N、EFFORT_APPUI O→N、TYPE_FIBRE N→O 等;**(2)字段名对齐xlsx标准**:COLONNE_MONTANTE→COL_MONTANTE, SOUS_SOL_COUNT→SOUS_SOL_COMMUN, NUM_GESTION→NUM_GESTIONNAIRE, NB_CASSETTES→NB_CASSETTES_MAX, 补漏 CODE_VOIE;**(3)别名+值域**:`field_truncation_aliases.json` 22→37条(补 ADRESSE/CODE_POSE/COMPL_VOIE 等),新建 `l_boite_type_structure.csv`(TRANSPORT/DISTRIBUTION)挂到 design_checker 值域校验。`scripts/sync_field_config_from_xlsx.py` 一键重复执行。
-- **第一轮抽检复盘**:`docs/progress/inspection_round1_retrospective.md`——129条全部 IS_CORRECT=1,CORRECT_TYPE 全空 → 0 规则生成;根因标注标准太松(几何大类对就算对)且未填 CORRECT_TYPE;下一轮改进:重点看 review 批次+必填 CORRECT_TYPE(只判错不给正确答案=对规则完善零贡献)。
-- 367 passed 零回归。
+- **#59 抽检闭环第二轮(标注→回写→规则修正,完整闭环)**:修复 `sample_for_inspection.py` 的 _m 派生图元字段丢失(PARENT_HANDLE 列+cleaned_primitives 双层查找)。99 条标注完成,可评估正确率 **86.8%**(CI 75.2%-93.5%),7 条错误全为 BOM Polygon 误判机房。复核确认 BOM=Boîte(箱体层)+PBO 编号+分纤端口号→确认为箱体。规则已回写 `layer_mapping.csv`(BOM,Polygon→4103011 箱体),387 tests 全绿。
+- **#58 配置校准(基于4套成品字段对照)**:24字段 required 按4套成品共识重算,字段名对齐 xlsx 标准(COLONNE_MONTANTE→COL_MONTANTE 等5处),别名 22→37条,新建 BOITE TYPE_STRUCTURE 值域码表。第一轮抽检复盘:129条全 IS_CORRECT=1→0 规则生成。
+- 387 passed 零回归。
 
 ## 最近进展(2026-07-25)
 
@@ -72,7 +74,7 @@
 
 ## 下一步(按优先级)
 
-1. **抽检闭环数据组填真标签(当前正事)**:工具链已通(#52),现在缺**人工填的真实 CORRECT_TYPE**。数据组用 `sample_for_inspection.py` 抽 150 条人工标注(尤其 review 批的几何兜底行)→ `close_inspection_loop.py accuracy` 出真基线 → `curve` 跑提升曲线。启发式标签只能验证链路闭合,真正确率数字必须人工填。
+1. **扩大抽检样本收窄 CI(#59 后续)**：当前 99 条 CI 75.2%-93.5% 太宽。再抽样 50-100 条(含印尼 Gorontalo)使 CI 收窄到 ~10pp。同时跑 `curve` 验证 BOM→箱体规则修正的 before→after 提升（118 个要素从机房→箱体）。**组员执行流程见 `docs/抽检标注指南.md` §0-3,已简化为半自动:AI 预标→人工复核不确定行→交回跑闭环。**
 2. **qgis_plugin**(竞赛展示硬通货):QGIS 插件 GUI。本机未装 QGIS/PyQt5。拆"现在可测的 adapter+骨架+测试"+"等环境的 PyQt 胶水"。UI 只调 `cad2gis/*` 核心逻辑,不实现算法。
 3. **印尼泛名层**(可选,冲数字):非规则可解。报告诚实区分摩洛哥(91.53% 有 CODE)vs 印尼(58.6% 泛名层无解)。
 4. **output_writer shp 几何混合 bug(A5/B2)**:批量/演示前修——写 shp 前按 `geom_type` 二次拆 `<layer>_line/_polygon/_point.shp`。

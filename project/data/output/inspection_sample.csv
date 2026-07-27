@@ -25,10 +25,10 @@ auto,10070E02,机房,4303013,0.589,RULE,BOM,Polygon,,,,,exact_layer:BOM,,,,
 auto,10071706,机房,4303013,0.589,RULE,BOM,Polygon,,,,,exact_layer:BOM,,,,
 auto,10071639,机房,4303013,0.589,RULE,BOM,Polygon,,PBO392,,,exact_layer:BOM,,,,
 auto,100716F5,机房,4303013,0.589,RULE,BOM,Polygon,,,,,exact_layer:BOM,,,,
-auto,1007111D,机房,4303013,0.589,RULE,BOM,Polygon,,PBO212,,,exact_layer:BOM,,,,
+auto,1007111D,机房,4303013,0.589,RULE,BOM,Polygon,,PBO212,,,exact_layer:BOM,0,箱体,4103011,BOM Polygon+PBO编号，箱体层+光纤端口号，确认为箱体非机房
 auto,100710E2,机房,4303013,0.589,RULE,BOM,Polygon,,,,,exact_layer:BOM,,,,
 auto,10070E04,机房,4303013,0.589,RULE,BOM,Polygon,,,,,exact_layer:BOM,,,,
-auto,100715DA,机房,4303013,0.589,RULE,BOM,Polygon,,PBO331,,,exact_layer:BOM,,,,
+auto,100715DA,机房,4303013,0.589,RULE,BOM,Polygon,,PBO331,,,exact_layer:BOM,0,箱体,4103011,BOM Polygon+PBO编号，箱体层+光纤端口号，确认为箱体非机房
 auto,10070755,站点,4102011,0.544,RULE,FTTS site,Point,,,,,layer_keyword:layer_keyword,,,,
 auto,1007074E,站点,4102011,0.544,RULE,OLT,Point,,,,,layer_keyword:layer_keyword,,,,
 auto,10070767,管道,4204011,0.496,RULE,GC EXISTING,LineString,,,,,layer_keyword:layer_keyword,,,,
