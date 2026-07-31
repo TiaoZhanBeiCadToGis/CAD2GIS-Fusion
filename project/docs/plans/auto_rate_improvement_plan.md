@@ -386,4 +386,4 @@ v3 人工复核完成
 - `cad2gis/topology_builder.py:256-279` — link_endpoints_to_devices（路径 C 前提）
 - `cad2gis/llm_engine.py` — LLM 调用 + 缓存（路径 D）
 - `docs/progress/ISSUES.md §A2` — CODE 关联策略卡点
-- `docs/抽检标注指南.md §0-3` — 抽检轮次与预期
+- `docs/inspection/抽检标注指南.md §0-3` — 抽检轮次与预期

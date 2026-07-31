@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-> 本文件是开发速查。完整说明见 `README.md`(使用者总览)、`docs/development-standards.md`(26 条 [STD-XX] 权威标准)、`docs/progress/HANDOFF.md`(当前状态)、`docs/progress/ISSUES.md`(卡点/待办/方案)。
+> 本文件是开发速查。完整说明见 `README.md`(使用者总览)、`docs/赛题定位与指标.md`(赛题边界+指标现状)、`docs/architecture/development-standards.md`(26 条 [STD-XX] 权威标准)、`docs/progress/HANDOFF.md`(当前状态)、`docs/progress/ISSUES.md`(卡点/待办/方案)。
 
 ## 是什么
 
@@ -129,9 +129,12 @@ input_parser(1) → preprocessor(2) → link_codes(2b) → semantic_mapper(3)
 
 ## 去哪看
 
-- 当前进度/卡点/下一步:`docs/progress/HANDOFF.md`(开场先读)→ `docs/progress/ISSUES.md`(卡点+方案)→ `CHANGELOG.md`(#1-#59)
-- 架构与数据流:`docs/architecture.md`、`docs/pipeline-dataflow.md`
-- 26 条开发标准:`docs/development-standards.md`
-- 赛方成品解读(评估基准来源):`docs/reference_output_analysis.md`
-- 项目全景导览:`docs/_draft/项目全景导览.md`
+- 赛题定位与指标:`docs/赛题定位与指标.md`(主攻赛题2,指标现状,开工前先看)
+- 文档地图:`docs/README.md`(找文档先看这个)
+- 当前进度/卡点/下一步:`docs/progress/HANDOFF.md`(开场先读)→ `docs/progress/ISSUES.md`(卡点+方案)→ `CHANGELOG.md`(#1-#62)
+- 架构与数据流:`docs/architecture/architecture.md`、`docs/architecture/pipeline-dataflow.md`
+- 26 条开发标准:`docs/architecture/development-standards.md`
+- 赛方成品解读(评估基准来源):`docs/references/reference_output_analysis.md`
+- 项目全景导览:`docs/architecture/项目全景导览.md`
 - 协作开发指南:`docs/协作开发指南.md`(队友上手+AI协作规则)
+- 待执行方案:`docs/plans/`(自动率提升/通用引擎重构/印尼策略)

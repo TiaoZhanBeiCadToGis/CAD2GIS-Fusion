@@ -50,7 +50,7 @@ project/
 │   ├── value_domains/        #   13 个值域码表(枚举校验)
 │   └── llm_prompts.yaml      #   LLM 提示词模板
 │
-├── tests/                    # 测试(15 文件,387 passed)
+├── tests/                    # 测试(15 文件,405 passed)
 │   ├── conftest.py           #   工厂 fixture(动态生成 DXF,不依赖外部数据)
 │   └── test_layer*.py        #   每层 golden 样例
 │
@@ -68,12 +68,18 @@ project/
 ├── services/                 # 服务层(FastAPI/LLM 服务封装,预留)
 ├── models/                   # 模型权重(预留,.gitignore 忽略)
 │
-├── docs/                     # 文档
-│   ├── development-standards.md  # 26 条开发标准 [STD-XX]
-│   ├── architecture.md / pipeline-dataflow.md
-│   ├── reference_output_analysis.md  # 赛方成品解读(评估基准来源)
-│   └── progress/             #   CHANGELOG.md / HANDOFF.md / ISSUES.md
-│       └── archive/          #   已归档的旧文档(只读)
+├── docs/                     # 文档(入口:docs/README.md 文档地图)
+│   ├── README.md             #   ★ 文档地图(找文档先看这个)
+│   ├── 赛题定位与指标.md      #   ★ 赛题1-3 定位与指标对照(开工前先看)
+│   ├── 协作开发指南.md        #   协作规则 + AI 用法 + 文档更新规则
+│   ├── 环境配置文档.md
+│   ├── progress/             #   活的状态(权威来源):HANDOFF.md(数字)/ISSUES.md(卡点)/CHANGELOG.md(历史)
+│   │   └── archive/          #     progress 旧文档(只读)
+│   ├── architecture/         #   架构参考:architecture/pipeline-dataflow/development-standards/项目全景导览
+│   ├── plans/                #   待执行方案:auto_rate_improvement_plan/通用引擎重构方案/印尼图纸处理策略
+│   ├── inspection/           #   抽检闭环:标注指南/判断规则/样本分析
+│   ├── references/           #   只读参考:赛方成品解读/xlsx分析/图层映射推断(含 cad_to_gis_convert 开源参考)
+│   └── archive/              #   已归档过时文档(⚠️ 不作开发依据,每篇有归档头注)
 │
 ├── requirements.txt
 └── README.md                 # 本文件
@@ -221,7 +227,7 @@ Shapefile + GeoPackage 双格式并存(后期团队内部再取舍)。手写 `.c
 ## 7. 测试
 
 ```bash
-pytest tests/ -v          # 387 passed,15 文件,每层 golden 样例
+pytest tests/ -v          # 405 passed,15 文件,每层 golden 样例
 ```
 
 测试用 `conftest.py` 的工厂 fixture(`make_point/line/polygon/text`)+ `small_dxf`(ezdxf 动态生成 DXF)**不依赖外部数据**,可复现。LLM 用 `_FakeLLM` mock 不联网。
@@ -253,7 +259,7 @@ pytest tests/ -v          # 387 passed,15 文件,每层 golden 样例
 | 问题 | 现状 |
 |---|---|
 | 图层名失配 | 已大幅改善:BOM 按长度分流(箱体符号→BOITE/入户缆→CABLE/建筑→机房)、PBO 无连字符前缀、零碎层 keyword 补全;摩洛哥标准8层命中从 0 提升 |
-| CODE 提取率 | 14.3%(#53 白名单正则杀 Distribution 假码后,9.9%→14.3%;真 PBO/PB0 共76个全保留。关联策略改进2待定) |
+| CODE 提取率 | CODE 14.3% / INSTANCE_ID 22%(#53 白名单正则杀 Distribution 假码,#56 两阶段提取短码;INSERT+TEXT+XData 三源穷尽,接近 CAD 标注密度上限) |
 | 印尼泛名层 | Line(2211)/Core(421)无 CODE 无 text 无语义线索,留复核(数据缺失非能力缺陷);Base Map 制图底图已 ignored |
 | 真精度评估 | 要素级做不了(官方只给相似参考非配对真值,见上);转 schema/分布/设计检查间接佐证 |
 
@@ -338,7 +344,7 @@ uvicorn services.conversion_api:app --reload --port 8000
 
 ## 13. 开发顺序与下一步
 
-### 已完成阶段(详见 CHANGELOG #1-#44)
+### 已完成阶段(详见 CHANGELOG #1-#62)
 
 1. **基础**(1-16):开发标准 / 数据模型 / 配置 / 映射表 / 输入解析 / venv
 2. **解耦**(17-19):开源插件归档,项目独立
@@ -346,18 +352,22 @@ uvicorn services.conversion_api:app --reload --port 8000
 4. **增强**(29-35):标准分类 / 坐标 reproject / 编码复核 / 标注关联 / 拓扑 / 主动学习
 5. **测试**(36-37):pytest 套件 + merge bug 修复
 6. **真实数据**(38-44):坐标透传 / CODE 双字段 / DWG 转换器 / metrics 评估 / 关键词匹配 / TEXT 预关联 / 拓扑引用字段
+7. **融合与产品化**(45-50):schema 对照 / 字段校准 / 队友代码移植(审计+报告+复核+Evidence+版面+子类型) / FastAPI 薄壳
+8. **口径校准**(51-55):自动接受口径(语义命中即自动,BOM 按长度分流,PBO 无连字符) / 抽检闭环(accuracy/apply/curve) / 配置校准(4 套成品字段对照)
+9. **抽检与拓扑收尾**(56-62):INSTANCE_CODE 两阶段提取(22%) / 空字段三分类文档化 / 抽检 v3 扩样(130 条,AI 预标) / H1 curve 验证(86.8%→100%) / shp 几何拆分 / 拓扑线 buffer 搜索(端点引用 0→169) / CODE 关联策略
 
-### 下一步(优先级)
+### 下一步(优先级,详见 `docs/赛题定位与指标.md` + `docs/progress/HANDOFF.md`)
 
-| # | 项 | 依赖 | 说明 |
-|---|---|---|---|
-| ✅ | schema/分布对照评估 | 4 份相似成品 | 已完成 #47:BOITE/CABLE 量级接近 golden,PTECH/INFRASTRUCTURE/IMB 严重偏低定位图层失配(见 `docs/schema_distribution_compare.md`) |
-| ✅ | layer_fields.json 字段类型校准 | 4 份成品 | 已完成 #48:对齐 140 字段 dtype(1硬错+4改名+aliases补漏) |
-| ✅ | 融合 stage2(审计/报告/复核/Evidence/版面/子类型/IMB) | 队友代码 | 已完成 #48+#49:CAD审计+HTML报告+review_queue+Evidence+版面过滤+子类型taxonomy+IMB前缀 |
-| ✅ | 产品化 services(FastAPI 薄壳) | 无 | 已完成 #50:POST /convert+GET /files 下载,锁接口契约(只吐 summary 聚合不暴露原始对象);241 passed |
-| ✅ | 自动转换率口径(语义命中即自动) | 无 | 已完成 #51:置信度公式数学封顶致自动率曾为 0,改口径语义命中即自动;BOM 按长度分流+PBO 无连字符+字段检查评分封顶;摩洛哥 91.53%/印尼 58.6%(印尼 Line/Core 泛名层无解留复核);387 passed |
-| 1 | 产品化(qgis_plugin) | 无 | 竞赛展示硬通货,QGIS 插件 GUI(留 1-2 周调环境) |
+| 优先级 | 项 | 说明 |
+|---|---|---|
+| P1 | 人工复核 46 条 IS_CORRECT=2 | 填 CSV → 跑 accuracy → 出 v3 正确率基线(等数据组) |
+| P1 | 印尼抽检 50 条 | AI 预标 + 人工复核 → 出印尼独立正确率(防答辩穿帮) |
+| P1 | 路径 A 几何推断 | 短线→光缆 / 大面→机房 / 小面→箱体,两国自动率同提升 |
+| P2 | qgis_plugin adapter | 不依赖 QGIS 的 adapter + pytest(赛题1 对接能力) |
+| P2 | services 真实 DWG 全链路 | curl 上传 AGA.dwg → 转换 → 下载验证 |
 
+> 赛题1(QGIS 智能设计)的完整策略讨论见 `docs/赛题定位与指标.md` 第 5 节——待赛题2/3 的 P1 做完后再定。
+>
 > ~~向赛方索要配对 DWG+成品~~ 不再列:官方口径只给相似参考非配对真值,不会有配对数据(见 `docs/progress/ISSUES.md` §已厘清)。
 
 完整待办见 `docs/progress/ISSUES.md`,进度总览见 `docs/progress/HANDOFF.md`。

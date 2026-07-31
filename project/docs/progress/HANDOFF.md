@@ -75,4 +75,4 @@
 - **所有卡壳 + 待办 + 方案**：`docs/progress/ISSUES.md`
 - **逐项变更历史**：`docs/progress/CHANGELOG.md`（#1-#61）
 - **开发速查**：`CLAUDE.md`（命令/架构/测试/约束）
-- **抽检标注流程**：`docs/抽检标注指南.md`
+- **抽检标注流程**：`docs/inspection/抽检标注指南.md`
