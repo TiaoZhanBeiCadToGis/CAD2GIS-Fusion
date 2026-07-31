@@ -252,6 +252,16 @@ class AppConfig:
         """
         return float(self._raw.get("endpoint_link_tolerance", 1.0))
 
+    @property
+    def device_search_radius(self) -> float:
+        """线 buffer 搜索设备点半径（#62 线buffer搜索）
+
+        沿整条线 buffer 搜索设备 CODE，非仅搜端点。解决 CAD 制图误差致设备点
+        距缆线端点 20-30m 的填表率瓶颈。默认 25.0m，源投影坐标系米。
+        独立于 endpoint_link_tolerance（后者用于 design_checker 6.6 严格检查）。
+        """
+        return float(self._raw.get("device_search_radius", 25.0))
+
     def get(self, key: str, default: Any = None) -> Any:
         """获取任意配置项"""
         return self._raw.get(key, default)

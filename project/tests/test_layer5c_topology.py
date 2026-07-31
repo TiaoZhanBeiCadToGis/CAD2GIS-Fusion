@@ -149,8 +149,8 @@ class TestLinkEndpoints:
         assert cable.fixed_props["EXTREMITE"] == "EXIST-EXT"
 
     def test_too_far_no_link(self):
-        """设备距端点 > tolerance → 不关联"""
-        dev_a = _dev_feat("da", 100, 100, instance_id="PBO-001")
+        """设备远离线(> device_search_radius) → 不关联"""
+        dev_a = _dev_feat("da", 500, 500, instance_id="PBO-001")
         cable = _line_feat("c1", [(0, 0), (10, 0)])
         n = link_endpoints_to_devices([dev_a, cable], tolerance=0.5)
         assert n == 0
@@ -164,3 +164,57 @@ class TestLinkEndpoints:
         assert n == 1
         assert cable.fixed_props["ORIGINE"] == "PBO-001"
         assert "EXTREMITE" not in cable.fixed_props
+
+    # ── 线 buffer 搜索(#62) ──
+
+    def test_device_along_line_not_at_endpoint(self):
+        """设备在线中间(非端点) → 按投影分配给近端"""
+        # 线 0→100，设备在 20m 和 80m 处（距端点 20m，旧算法会漏）
+        dev_a = _dev_feat("da", 20, 0, instance_id="PBO-START")
+        dev_b = _dev_feat("db", 80, 0, instance_id="PBO-END")
+        cable = _line_feat("c1", [(0, 0), (100, 0)])
+        n = link_endpoints_to_devices(
+            [dev_a, dev_b, cable], tolerance=0.5, device_search_radius=5.0,
+        )
+        assert n == 2
+        assert cable.fixed_props["ORIGINE"] == "PBO-START"
+        assert cable.fixed_props["EXTREMITE"] == "PBO-END"
+
+    def test_device_beyond_endpoint_still_linked(self):
+        """设备在线延长线方向(距端点 15m) → 仍关联到该端点"""
+        # 线 0→100，设备在 115m 处(buffer 25m 包含)
+        dev = _dev_feat("dx", 115, 0, instance_id="PBO-FAR")
+        cable = _line_feat("c1", [(0, 0), (100, 0)])
+        n = link_endpoints_to_devices(
+            [dev, cable], tolerance=0.5, device_search_radius=25.0,
+        )
+        assert n == 1
+        # 投影到线末端 → EXTREMITE
+        assert cable.fixed_props["EXTREMITE"] == "PBO-FAR"
+
+    def test_single_device_mid_line_to_nearest_endpoint(self):
+        """仅一个设备在中间偏前 → 分配给投影更近的端点(ORIGINE)"""
+        dev = _dev_feat("dx", 30, 0, instance_id="PBO-MID")
+        cable = _line_feat("c1", [(0, 0), (100, 0)])
+        n = link_endpoints_to_devices(
+            [dev, cable], tolerance=0.5, device_search_radius=5.0,
+        )
+        assert n == 1
+        assert cable.fixed_props["ORIGINE"] == "PBO-MID"
+        assert "EXTREMITE" not in cable.fixed_props
+
+    def test_device_search_radius_controls_buffer(self):
+        """device_search_radius 过小 → 搜不到远处设备"""
+        dev = _dev_feat("dx", 50, 0, instance_id="PBO-FAR")
+        cable = _line_feat("c1", [(0, 0), (100, 0)])
+        n = link_endpoints_to_devices(
+            [dev, cable], tolerance=0.5, device_search_radius=0.1,
+        )
+        # 设备在线上但 buffer 极小 → 刚好交到（点在线上）
+        # 换个真实场景：设备距线 5m
+        dev2 = _dev_feat("dy", 55, 5, instance_id="PBO-OFF")
+        cable2 = _line_feat("c2", [(0, 0), (100, 0)])
+        n2 = link_endpoints_to_devices(
+            [dev2, cable2], tolerance=0.5, device_search_radius=2.0,
+        )
+        assert n2 == 0  # 5m 距离超出 2m buffer

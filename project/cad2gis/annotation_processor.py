@@ -22,7 +22,7 @@ from __future__ import annotations
 import json
 import logging
 import re
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from shapely.strtree import STRtree
 
@@ -30,6 +30,42 @@ from .models import GISFeature
 from .utils import extract_instance_code
 
 logger = logging.getLogger(__name__)
+
+
+# ──────────────────────────────────────────────────────────────
+# CODE 前缀 → 目标几何类型（关联策略，#62）
+#
+# FTTH 实例编号前缀含义固定，物理上不可混淆：
+#   PBO/PM/BPE/BPI/PTO = 箱体编号 → INSERT/Point（箱体图块）
+#   CDI = 光缆段编号 → LineString（缆段）
+#   BAT = 建筑编号 → Polygon（建筑轮廓）
+#
+# 优化 link_codes_to_primitives 的空间最近邻：先按前缀过滤目标类型，
+# 在过滤后的候选里找最近的，避免 PBO CODE 被关联到旁边的入户缆 LINE。
+# ──────────────────────────────────────────────────────────────
+
+_CODE_PREFIX_GEOM_TARGET: Dict[str, str] = {
+    "PBO": "Point",
+    "PB0": "Point",
+    "PM":  "Point",
+    "BPE": "Point",
+    "BPI": "Point",
+    "PTO": "Point",
+    "CDI": "LineString",
+    "BAT": "Polygon",
+}
+
+
+def _match_code_prefix(code: str) -> Optional[str]:
+    """返回 CODE 匹配的前缀（前缀可在 CODE 任意位置，如 JAD-MAR-BAT-0001→BAT）。"""
+    if not code:
+        return None
+    code_upper = code.upper()
+    # 按长度降序，PB0 不会被 PBO 误吞
+    for prefix in sorted(_CODE_PREFIX_GEOM_TARGET, key=len, reverse=True):
+        if prefix in code_upper:
+            return prefix
+    return None
 
 
 # ──────────────────────────────────────────────────────────────
@@ -166,7 +202,10 @@ def link_codes_to_primitives(
     在 semantic_map(stage3)前执行,让 match_by_code_prefix 能用 TEXT CODE 做分类
     (现 INSERT 路径只覆盖块属性,大部分 CODE 在 TEXT 标注)。
     INSERT 块属性路径已填的 instance_code 不覆盖(块属性更精确)。
-    直接填 prim(不通过 handle 中转,避免 cleaned_primitives handle 经 preprocess 变化)。
+
+    关联策略(#62):按 CODE 前缀选目标几何类型——
+    PBO/PM/BPE/BPI/PTO→Point(箱体), CDI→LineString(光缆), BAT→Polygon(建筑)。
+    先按前缀过滤候选,在过滤后的候选里找最近邻。前缀无映射时退化为全类型最近邻。
 
     code_prefixes:CODE 前缀白名单(见 utils.DEFAULT_CODE_PREFIXES),换数据时从 config 传。
     """
@@ -201,14 +240,25 @@ def link_codes_to_primitives(
             candidates = tree.query(pt.buffer(max_distance))
         except Exception:
             candidates = tree.query(pt)
+
+        # ── 按 CODE 前缀过滤候选几何类型(#62) ──
+        target_geom = _CODE_PREFIX_GEOM_TARGET.get(
+            _match_code_prefix(code) or ""
+        )
         best_idx = -1
         best_dist = max_distance
         for c in candidates:
             pi = valid_idx[int(c)]
-            d = pt.distance(primitives[pi].geometry)
+            prim_candidate = primitives[pi]
+            # 前缀有映射时过滤几何类型;无映射时不过滤(全类型最近邻兜底)
+            if target_geom is not None:
+                if prim_candidate.geometry_type_name != target_geom:
+                    continue
+            d = pt.distance(prim_candidate.geometry)
             if d < best_dist:
                 best_dist = d
                 best_idx = pi
+
         if best_idx < 0:
             continue
         prim = primitives[best_idx]

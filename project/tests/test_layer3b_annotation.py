@@ -12,12 +12,14 @@
 import json
 
 import pytest
-from shapely.geometry import Point
+from shapely.geometry import Point, LineString, Polygon
 
 from cad2gis.annotation_processor import (
     AnnotationProcessor,
     classify_annotation,
     link_codes_to_primitives,
+    _match_code_prefix,
+    _CODE_PREFIX_GEOM_TARGET,
 )
 from cad2gis.models import CADPrimitive, GISFeature
 
@@ -141,8 +143,9 @@ class TestApplyRules:
 class TestLinkCodes:
     def test_links_code_to_prim(self, app_config):
         """TEXT CODE 预关联到邻近 prim.instance_code"""
-        prim = CADPrimitive(handle="p1", entity_type="POINT", layer="0",
-                            geometry=Point(1, 1))
+        prim = CADPrimitive(handle="p1", entity_type="LWPOLYLINE", layer="0",
+                            geometry=Polygon([(0, 0), (2, 0), (2, 2), (0, 2)]),
+                            is_closed=True)
         anno = CADPrimitive(handle="a1", entity_type="TEXT", layer="0",
                            geometry=Point(1.2, 1.2), text_content="JAD-MAR-BAT-0001")
         n = link_codes_to_primitives([anno], [prim], max_distance=5.0)
@@ -188,3 +191,96 @@ class TestLinkCodes:
         n = link_codes_to_primitives([anno], [prim], max_distance=5.0)
         assert n == 1
         assert prim.instance_code == "PBO112"
+
+    # ── CODE 前缀 → 几何类型过滤(#62) ──
+
+    def test_pbo_prefers_point_over_line(self, app_config):
+        """PBO CODE → 优先关联 Point(箱体),即使 LineString(缆)更近"""
+        prim_point = CADPrimitive(handle="p1", entity_type="INSERT", layer="0",
+                                  geometry=Point(3, 3))
+        prim_line = CADPrimitive(handle="p2", entity_type="LINE", layer="0",
+                                 geometry=LineString([(1, 1), (2, 2)]))
+        anno = CADPrimitive(handle="a1", entity_type="TEXT", layer="0",
+                           geometry=Point(1.5, 1.5), text_content="PBO242")
+        # LINE 距离 0.7 < Point 距离 2.1,旧逻辑会错关联到 LINE
+        n = link_codes_to_primitives([anno], [prim_line, prim_point], max_distance=5.0)
+        assert n == 1
+        assert prim_point.instance_code == "PBO242"
+        assert prim_line.instance_code is None
+
+    def test_cdi_prefers_linestring_over_point(self, app_config):
+        """CDI CODE → 优先关联 LineString(光缆),即使 Point 更近"""
+        prim_line = CADPrimitive(handle="p1", entity_type="LINE", layer="0",
+                                 geometry=LineString([(3, 3), (4, 4)]))
+        prim_point = CADPrimitive(handle="p2", entity_type="INSERT", layer="0",
+                                  geometry=Point(1.5, 1.5))
+        anno = CADPrimitive(handle="a1", entity_type="TEXT", layer="0",
+                           geometry=Point(1.2, 1.2), text_content="CDI-005")
+        # Point 距离 0.4 < Line 距离 2.5,旧逻辑会关联到 Point
+        n = link_codes_to_primitives([anno], [prim_point, prim_line], max_distance=5.0)
+        assert n == 1
+        assert prim_line.instance_code == "CDI-005"
+        assert prim_point.instance_code is None
+
+    def test_pbo_fallback_when_no_point_in_range(self, app_config):
+        """PBO CODE 但范围内无 Point → 不退化为全类型,保持不关联"""
+        prim_line = CADPrimitive(handle="p1", entity_type="LINE", layer="0",
+                                 geometry=LineString([(1, 1), (2, 2)]))
+        anno = CADPrimitive(handle="a1", entity_type="TEXT", layer="0",
+                           geometry=Point(1.2, 1.2), text_content="PBO242")
+        n = link_codes_to_primitives([anno], [prim_line], max_distance=5.0)
+        assert n == 0  # 范围内只有 LINE,前缀过滤后无候选
+        assert prim_line.instance_code is None
+
+    def test_bat_prefers_polygon(self, app_config):
+        """BAT CODE → 优先关联 Polygon(建筑)"""
+        prim_poly = CADPrimitive(handle="p1", entity_type="LWPOLYLINE", layer="0",
+                                 geometry=Polygon([(3, 3), (7, 3), (7, 7), (3, 7)]),
+                                 is_closed=True)
+        prim_point = CADPrimitive(handle="p2", entity_type="INSERT", layer="0",
+                                  geometry=Point(1.5, 1.5))
+        anno = CADPrimitive(handle="a1", entity_type="TEXT", layer="0",
+                           geometry=Point(1.2, 1.2), text_content="BAT-001")
+        # Point 距离 0.4 < Polygon 距离 ~3.6,旧逻辑会关联到 Point
+        n = link_codes_to_primitives([anno], [prim_point, prim_poly], max_distance=10.0)
+        assert n == 1
+        assert prim_poly.instance_code == "BAT-001"
+        assert prim_point.instance_code is None
+
+    def test_unknown_prefix_no_filtering(self, app_config):
+        """无映射前缀 → 退化为全类型最近邻(兜底)"""
+        prim_point = CADPrimitive(handle="p1", entity_type="INSERT", layer="0",
+                                  geometry=Point(1.5, 1.5))
+        prim_line = CADPrimitive(handle="p2", entity_type="LINE", layer="0",
+                                 geometry=LineString([(3, 3), (4, 4)]))
+        anno = CADPrimitive(handle="a1", entity_type="TEXT", layer="0",
+                           geometry=Point(1.2, 1.2), text_content="ABC123")
+        # ABC 不在 _CODE_PREFIX_GEOM_TARGET,全类型最近邻(CODE值模式兜底提取)
+        n = link_codes_to_primitives([anno], [prim_point, prim_line], max_distance=5.0)
+        assert n == 1
+        assert prim_point.instance_code == "ABC123"  # 最近的是 Point
+
+
+# ── _match_code_prefix ──
+
+class TestMatchCodePrefix:
+    def test_pbo_matches(self):
+        assert _match_code_prefix("PBO242") == "PBO"
+
+    def test_pb0_matches(self):
+        assert _match_code_prefix("PB01-1") == "PB0"
+
+    def test_cdi_matches(self):
+        assert _match_code_prefix("CDI-005") == "CDI"
+
+    def test_bat_matches_full_code(self):
+        assert _match_code_prefix("JAD-MAR-BAT-0001") == "BAT"
+
+    def test_unknown_returns_none(self):
+        assert _match_code_prefix("XYZ-001") is None
+
+    def test_empty_returns_none(self):
+        assert _match_code_prefix("") is None
+
+    def test_case_insensitive(self):
+        assert _match_code_prefix("pbo112") == "PBO"

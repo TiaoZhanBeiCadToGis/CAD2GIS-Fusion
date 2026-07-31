@@ -201,35 +201,42 @@ def _nearest_geom_index(tree: STRtree, geoms: List[Any], pt: Point,
 
 
 # ──────────────────────────────────────────────────────────────
-# 语义引用：线端点 → 近邻设备点 CODE（ORIGINE/EXTREMITE）
+# 语义引用：线 buffer → 沿线设备点 CODE（ORIGINE/EXTREMITE）
 # ──────────────────────────────────────────────────────────────
 
 def link_endpoints_to_devices(
     features: List[GISFeature],
     tolerance: float = 0.01,
+    device_search_radius: float = 25.0,
     on_progress=None,
 ) -> int:
-    """线要素端点 → 近邻设备点 CODE，写到 fixed_props.ORIGINE/EXTREMITE
+    """线要素 → 沿线设备点 CODE，写到 fixed_props.ORIGINE/EXTREMITE（#62 线buffer搜索）
 
     与 build_topology 的几何节点聚类是不同维度：build_topology 产 NODE_NNNNNN
     （端点聚类的几何节点），本函数产 ORIGINE/EXTREMITE（语义设备引用，赛方成品
     字段，引用 BOITE/SITE/PTECH 的 CODE）。
 
-    对每条线（LineString/MultiLineString）取起点/终点，在设备点（Point 且有 CODE）
-    中找容差内最近者，把设备 CODE 写到线 ORIGINE（起点）/EXTREMITE（终点），
+    算法（线buffer搜索，替代旧端点搜索）：
+      1. 对每条线 buffer device_search_radius → 找到 buffer 内所有设备点
+      2. 每个设备点投影到线上 → 归一化位置 [0, 1]（0=起点, 1=终点）
+      3. 投影最接近 0 的设备 → ORIGINE，最接近 1 的设备 → EXTREMITE
+      4. 只有一个设备时 → 投影近起点→ORIGINE，近终点→EXTREMITE
+
+    FTTH 图纸中箱体符号常距缆线端点 20-30m（CAD 制图精度），旧算法只搜端点
+    tolerance 内致 ORIGINE/EXTREMITE 填表率 ≈0。线 buffer 搜索沿整条线找设备，
+    按线投影位置自然确定上下游。
+
     不覆盖已有值（语义映射/标注优先）。
 
-    设备 CODE 取值：fixed_props["CODE"] 优先（标注/语义填），否则 instance_id
-    （INSERT 块属性 / TEXT 预关联填，#39/#43）。无 CODE 的点不参与（引用空值无意义）。
+    设备 CODE 取值：fixed_props["CODE"] 优先，否则 instance_id。
+    无 CODE 的点不参与。不限定设备图层。
 
-    不限定设备图层：真实 DWG 图层名失配（95% 几何兜底），且 feat.layer 为原始 CAD
-    图层名不可靠；端点容差内最近设备点几乎必为线所接箱体/技术点，自然排除远处楼宇。
-
-    在 reproject 前执行，tolerance 按源投影坐标系米（与 build_topology 同，决策#15）。
+    在 reproject 前执行，distance 按源投影坐标系米。
 
     Args:
         features: GISFeature 列表（线 + 点混合，自动分拣）
-        tolerance: 端点↔设备点匹配距离阈值（源投影坐标系米）
+        tolerance: 端点↔设备点匹配距离阈值（保留，供强约束场景用）
+        device_search_radius: 线 buffer 搜索半径（源投影米，默认 25m）
         on_progress: 进度回调
 
     Returns:
@@ -238,10 +245,11 @@ def link_endpoints_to_devices(
     if not features:
         return 0
 
-    # 设备点候选：Point 且有 CODE（fixed_props["CODE"] 或 instance_id）
+    # 设备点候选：Point 且有 CODE
     dev_geoms: List[Any] = []
     dev_codes: List[str] = []
-    for feat in features:
+    dev_indices: List[int] = []  # 在 features 中的下标
+    for i, feat in enumerate(features):
         g = feat.geometry
         if g is None or g.is_empty or g.geom_type != "Point":
             continue
@@ -250,6 +258,7 @@ def link_endpoints_to_devices(
             continue
         dev_geoms.append(g)
         dev_codes.append(str(code))
+        dev_indices.append(i)
     if not dev_geoms:
         logger.info("端点→设备引用跳过: 无有 CODE 的设备点")
         return 0
@@ -268,17 +277,54 @@ def link_endpoints_to_devices(
             start_pt, end_pt = _line_endpoints(feat)
         except (IndexError, ValueError):
             continue
-        # 起点 → ORIGINE（不覆盖已有）
+
+        # ── 线 buffer 搜索设备点（#62）──
+        line_buffer = g.buffer(device_search_radius)
+        try:
+            candidates = tree.query(line_buffer)
+        except Exception:
+            candidates = tree.query(g)  # fallback 到线本身
+
+        # 收集 buffer 内设备点，投影到线上
+        device_projections: List[Tuple[int, float]] = []  # [(dev_index, normalized_pos)]
+        for c in candidates:
+            ci = int(c)
+            dev_pt = dev_geoms[ci]
+            if not line_buffer.intersects(dev_pt):
+                continue
+            try:
+                # shapely LineString.project(normalized=True) → [0,1]
+                proj = g.project(dev_pt, normalized=True)
+            except Exception:
+                continue
+            device_projections.append((ci, proj))
+
+        if not device_projections:
+            continue  # 线沿途无可关联设备
+
+        # 按投影位置排序
+        device_projections.sort(key=lambda x: x[1])
+
+        # 投影最接近 0 → ORIGINE，最接近 1 → EXTREMITE
+        # 单设备时按投影偏向分配（<0.5→ORIGINE, ≥0.5→EXTREMITE）
+        best_origin = device_projections[0]      # 最小投影
+        best_extremite = device_projections[-1]  # 最大投影
+        is_single_device = (best_origin[0] == best_extremite[0])
+
         if not feat.fixed_props.get("ORIGINE"):
-            ci = _nearest_geom_index(tree, dev_geoms, start_pt, tolerance)
-            if ci >= 0:
-                feat.fixed_props["ORIGINE"] = dev_codes[ci]
+            if is_single_device and best_origin[1] < 0.5:
+                feat.fixed_props["ORIGINE"] = dev_codes[best_origin[0]]
                 n_linked += 1
-        # 终点 → EXTREMITE（不覆盖已有）
+            elif not is_single_device:
+                feat.fixed_props["ORIGINE"] = dev_codes[best_origin[0]]
+                n_linked += 1
+
         if not feat.fixed_props.get("EXTREMITE"):
-            ci = _nearest_geom_index(tree, dev_geoms, end_pt, tolerance)
-            if ci >= 0:
-                feat.fixed_props["EXTREMITE"] = dev_codes[ci]
+            if is_single_device and best_extremite[1] >= 0.5:
+                feat.fixed_props["EXTREMITE"] = dev_codes[best_extremite[0]]
+                n_linked += 1
+            elif not is_single_device:
+                feat.fixed_props["EXTREMITE"] = dev_codes[best_extremite[0]]
                 n_linked += 1
 
         if on_progress and (k + 1) % 1000 == 0:
@@ -287,8 +333,8 @@ def link_endpoints_to_devices(
             except Exception:
                 pass
 
-    logger.info("端点→设备引用: %d 线, %d 端点写入 ORIGINE/EXTREMITE",
-                n_lines, n_linked)
+    logger.info("端点→设备引用: %d 线, %d 端点写入 ORIGINE/EXTREMITE (buffer=%.0fm)",
+                n_lines, n_linked, device_search_radius)
     return n_linked
 
 
@@ -376,7 +422,8 @@ class TopologyBuilder:
     """
 
     def __init__(self, config=None, tolerance: float = 0.01,
-                 endpoint_tolerance: float = 1.0):
+                 endpoint_tolerance: float = 1.0,
+                 device_search_radius: float = 25.0):
         if config is not None:
             t = getattr(config, "topology_tolerance", None)
             if t is None and hasattr(config, "get"):
@@ -388,9 +435,16 @@ class TopologyBuilder:
                 et = config.get("endpoint_link_tolerance", 1.0)
             if et is not None:
                 endpoint_tolerance = float(et)
+            dsr = getattr(config, "device_search_radius", None)
+            if dsr is None and hasattr(config, "get"):
+                dsr = config.get("device_search_radius", 25.0)
+            if dsr is not None:
+                device_search_radius = float(dsr)
         self.tolerance = float(tolerance)
         # 端点→设备 CODE 匹配容差（与 design_checker 6.6 重合检查共用，自洽不误报）
         self.endpoint_tolerance = float(endpoint_tolerance)
+        # 线 buffer 搜索半径（#62: CAD 制图误差大，沿整条线搜设备）
+        self.device_search_radius = float(device_search_radius)
 
     def build(
         self,
@@ -404,13 +458,17 @@ class TopologyBuilder:
         features: List[GISFeature],
         on_progress=None,
     ) -> int:
-        """线端点 → 近邻设备 CODE，写 fixed_props.ORIGINE/EXTREMITE
+        """线 → 沿线设备 CODE（线buffer搜索），写 fixed_props.ORIGINE/EXTREMITE
 
-        用 endpoint_tolerance（非 topology_tolerance）：端点→设备是语义近邻匹配，
-        CAD 绘制误差大于端点聚类，需更宽容差。与 design_checker 6.6 重合检查共用
-        同一容差，保证填的 ORIGINE 不会触发 6.6 误报。在 reproject 前按源投影米。
+        用 device_search_radius（非 topology_tolerance 或 endpoint_tolerance）：
+        搜索整条线 buffer 内的设备点，按线投影位置分配上下游。
+        与 design_checker 6.6 独立——ORIGINE/EXTREMITE 填的是线沿途设备，
+        不要求端点精确重合的设计检查用单独的 endpoint_tolerance。
         原地修改 features 的 fixed_props。
         """
         return link_endpoints_to_devices(
-            features, self.endpoint_tolerance, on_progress,
+            features,
+            tolerance=self.endpoint_tolerance,
+            device_search_radius=self.device_search_radius,
+            on_progress=on_progress,
         )
