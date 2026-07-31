@@ -175,7 +175,7 @@ def write_report(per_product, layer_totals, golden_total, golden_fields,
     out = ROOT / "docs" / "schema_distribution_compare.md"
     lines = []
     lines.append("# schema/分布对照(4 份相似成品 vs 我们输出)\n")
-    lines.append(f"> 2026-07-22。对着 4 份摩洛哥相似成品(EJA02-MRJ02/HCA02/HCA03/Plan_de_récolement)做图层组织 + schema 字段 + 分布对照。**不是精度评估**(官方口径:相似参考非配对真值,见 docs/progress/project_status.md §4.1),是 schema 合理性 + 分类分布的横向佐证。\n")
+    lines.append(f"> 2026-07-22。对着 4 份摩洛哥相似成品(EJA02-MRJ02/HCA02/HCA03/Plan_de_récolement)做图层组织 + schema 字段 + 分布对照。**不是精度评估**(官方口径:相似参考非配对真值,见 docs/progress/ISSUES.md §已厘清),是 schema 合理性 + 分类分布的横向佐证。\n")
 
     # 1. 图层组织
     lines.append("## 1. 图层组织对照\n")

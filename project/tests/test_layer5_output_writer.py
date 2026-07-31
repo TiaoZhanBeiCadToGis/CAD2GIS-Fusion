@@ -13,7 +13,7 @@ import os
 
 import pytest
 import geopandas as gpd
-from shapely.geometry import LineString, Point
+from shapely.geometry import LineString, Point, Polygon
 
 from cad2gis.exceptions import OutputError
 from cad2gis.models import GISFeature, SemanticResult
@@ -189,6 +189,35 @@ class TestWriteShapefileByLayer:
         write_shapefile_by_layer([f1], shp_dir, layer_map={"4103011": "BOITE"})
         assert os.path.exists(os.path.join(shp_dir, "BOITE.shp"))
         assert not os.path.exists(os.path.join(shp_dir, "BOM.shp"))
+
+    def test_splits_mixed_geom_types(self, tmp_path):
+        """同层 Point+Polygon 混合 → BOITE_point.shp + BOITE_polygon.shp"""
+        f1 = GISFeature(handle="h1", feature_type="箱体", standard_code="4103011",
+                        layer="BOITE", geometry=Point(1, 1))
+        f2 = GISFeature(handle="h2", feature_type="箱体", standard_code="4103011",
+                        layer="BOITE", geometry=Polygon([(0, 0), (1, 0), (1, 1), (0, 1)]))
+        shp_dir = str(tmp_path / "shapefile")
+        with pytest.warns(UserWarning, match="混合几何类型"):
+            write_shapefile_by_layer([f1, f2], shp_dir)
+        assert os.path.exists(os.path.join(shp_dir, "BOITE_point.shp"))
+        assert os.path.exists(os.path.join(shp_dir, "BOITE_polygon.shp"))
+        assert not os.path.exists(os.path.join(shp_dir, "BOITE.shp"))
+        # 读回验证要素数
+        g1 = gpd.read_file(os.path.join(shp_dir, "BOITE_point.shp"))
+        g2 = gpd.read_file(os.path.join(shp_dir, "BOITE_polygon.shp"))
+        assert len(g1) == 1
+        assert len(g2) == 1
+
+    def test_single_geom_type_no_split(self, tmp_path):
+        """单一几何类型不触发拆分"""
+        f1 = GISFeature(handle="h1", feature_type="箱体", standard_code="4103011",
+                        layer="BOITE", geometry=Point(1, 1))
+        f2 = GISFeature(handle="h2", feature_type="箱体", standard_code="4103011",
+                        layer="BOITE", geometry=Point(2, 2))
+        shp_dir = str(tmp_path / "shapefile")
+        write_shapefile_by_layer([f1, f2], shp_dir)
+        assert os.path.exists(os.path.join(shp_dir, "BOITE.shp"))
+        assert not os.path.exists(os.path.join(shp_dir, "BOITE_point.shp"))
 
 
 class TestWriteGpkgByLayerMap:
