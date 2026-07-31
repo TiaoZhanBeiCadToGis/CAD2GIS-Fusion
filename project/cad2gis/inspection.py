@@ -10,7 +10,7 @@ sample_for_inspection.py 生成待标注 CSV,本模块消费已标注的 CSV:
   - heuristic_label_row       代理标签器(仅演示,产物须明确标 heuristic)
 
 口径:
-  - 无配对真值下,抽检正确率是唯一能落地的"正确率数字"(见 docs/progress/project_status.md §4.1)。
+  - 无配对真值下,抽检正确率是唯一能落地的"正确率数字"(见 docs/progress/ISSUES.md §已厘清)。
   - 自动率≠正确率(见 docs/progress/HANDOFF.md §"已解决的核心难点 1"):自动率高的那批可能分错没人拦,
     本模块回答"分错多少"。
   - IS_CORRECT=='2'/无标签行排除出分母(防污染,与抽样排除 IGNORED_LAYOUT 同理)。

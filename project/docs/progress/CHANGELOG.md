@@ -4,19 +4,35 @@
 
 ---
 
-## 2026-07-27
+## 2026-07-31
 
 ### 已完成
 
 | # | 模块 | 文件 | 说明 | 验证 |
 |---|------|------|------|------|
-| 59 | 抽检闭环第二轮:标注→回写→规则修正 | `scripts/sample_for_inspection.py`+`config/layer_mapping.csv`+`config/active_learning_feedback.jsonl`+`data/output/inspection_sample_v2.csv` | **修复 _m 派生图元字段丢失**:`sample_for_inspection.py` 新增 PARENT_HANDLE 列 + `cleaned_primitives` 双层查找(fallback)—_m 图元 LAYER/GEOMETRY_TYPE/TEXT_CONTENT 不再为空。**99条标注完成**:46正确/7错误/46不确定,可评估正确率 86.8%(CI 75.2%-93.5%)。**7条错误全为 BOM Polygon 误判机房**:GPKG 复核确认——BOM=Boîte(箱体层)+PBO 编号+分纤端口号("1-12"/"13-36")→确认为箱体。**规则回写**:`layer_mapping.csv` BOM,Polygon 从 4303013(机房)→4103011(箱体);`active_learning_feedback.jsonl` 去重后 12 条(含 7 条 BOM 修正)。**GC EXISTING/TRADITIONNELLE 暂留不确定**:GC 有 Génie Civil(管道)和 Cable(光缆)歧义,需回原图确认 | ✅ 387 passed 零回归 |
+| 61 | 抽检扩样 v3 + AI 预标 + 文档更新 | `data/output/inspection/v3/sample_heuristic.csv`+`docs/抽检标注指南.md`+`docs/progress/*` | **(1) 扩样**:v2(99条)→v3(**130条**),review 批过采样 29→**45**(review 全量覆盖),auto 85。合并去重后 31 条新增(v2 已有 99 条已标注)。**(2) AI 预标**:`heuristic-label` 跑 130 条——61 条 IS_CORRECT=1(语义命中)、23 条 IS_CORRECT=0(几何兜底)、46 条 IS_CORRECT=2(不确定)。46 条按根因:0 层 27 条(无语义)、BOM Polygon 无编号 12 条(箱体/机房歧义)、GC 歧义 2 条、非 FTTH 制图层 5 条(BOEDER/COMPASS/Blockage/facade/New Duct)。**(3) 抽检标注指南更新**:v2→v3 口径全量同步(§0/§0-1/§1/§5/§8/§9/§10),修正 0 层 20→27 条、BOM 12→12 条不变、补充非 FTTH 图层明细。**(4) HANDOFF/CHANGELOG 同步**:HANDOFF 抽检行新增"130 条总样本"备注、最近进展加 #61、P1 加"人工复核 46 条"步骤。 | ✅ 130 条样本合并去重正确;AI 预标 84 条(65%)可确定;46 条待人工复核 |
 
 ### 关键决策记录
 
-29. **BOM Polygon = 箱体,非机房**:法语 BOM=Boîte(箱体层),Polygon 代表箱体轮廓。7 条抽检 BOM Polygon 实测全带 PBO 编号+分纤端口号(如 1-12/13-36),确认为室外分纤箱。原规则 `BOM,Polygon→4303013(机房)` 是错的——规则引擎只看图层名和几何,没检查 INSTANCE_CODE。已修正为 `BOM,Polygon→4103011(箱体)`,机房自动率从 12.5%→预计大幅提升。**教训**:exact_layer 命中的规则也可能大面积错——CODE 前缀(PBO/PM/BPE)应参与分流,层名+几何不足以区分机房/箱体。
-30. **_m 派生图元的标注盲区已解决**:线合并(`preprocessor._merge_linestrings`)生成的 _m handle 在 `ctx.cleaned_primitives` 而非 `ctx.primitives`,旧 `sample_for_inspection.py` 只查后者导致 LAYER/GEOMETRY 全空。修后 _m 图元补上 PARENT_HANDLE+L AYER+GEOMETRY_TYPE,标注人不再"盲判"。新增 PARENT_HANDLE 列对 `close_inspection_loop.py` 无侵入(动态导入 COLUMNS)。
-31. **AI 辅助标注可行,但不能完全替代人工**:99 条标注中 AI 利用 GPKG 交叉数据(TEXT_LABELS/CODE/BLOCK_ATTRS)判定了 53 条可评估+46 条不确定。AI 擅长:图层名→类型映射、CODE 前缀→类型识别、端口号模式识别。AI 盲区:46 条 IS_CORRECT=2——0层无图层名(20条)、BOM Polygon 无编号(12条)、GC 歧义(2条)等,需回原 CAD 图确认。**结论**:AI 预标 + 人工复核不确定行 = 最优分工。人类时间花在 46 条而非 99 条。组员流程:跑 `sample_for_inspection.py` → 跑 AI 预标脚本 → 打开 CSV 只复核 IS_CORRECT=2 行 → 交回跑闭环。
+34. **review 批过采样策略**:v2 每层抽 review 2 条(共 14),v3 改为 `--review-per-layer 0`(不限,全量覆盖)。原因:(a) review 批是规则引擎的盲区(几何兜底/未命中),正确率修正主要靠这批;(b) 全量覆盖让每类错误都有样本,规则回写能覆盖更多 case;(c) v2 29 条 review 不足以代表 45 条全量分布。
+35. **AI 预标做完不再重标的 84 条**:61 条 IS_CORRECT=1(语义命中)和 23 条 IS_CORRECT=0(几何兜底)由 heuristic-label 判定,人工只需抽查不必逐条重标。只对 IS_CORRECT=2 的 46 条做人工复核——这是 AI+人工分工的实践:AI 判确定性高的,人判模糊地带。
+
+---
+
+## 2026-07-30
+
+### 已完成
+
+| # | 模块 | 文件 | 说明 | 验证 |
+|---|------|------|------|------|
+| 60 | H1 curve 验证 + H4 文档同步 + A5/H8 shp 几何拆分 | `cad2gis/output_writer.py`+`tests/test_layer5_output_writer.py`+`docs/*` | **(1) H1 BOM 修正效果量化**:`close_inspection_loop.py curve` 复跑——before 86.8%(46/53) → after 100%(53/53),+13.2pp。7 个 BOM Polygon 箱体全修正,0 新规则(当前 config 已含 #59 修正)。**(2) H4 文档数字全量同步**:README + 全景导览 261→387 tests、89.8%→91.53% 自动率、#1-#51→#1-#59;CLAUDE.md 移除死链 DEVELOP_PLAN.md、~305→387;删除重复 `docs/技术路线_方案 .md`(保留 `_draft/` 那份);fusion_*.md 加"历史文档,截至 #47"标记。**(3) A5 shp 几何混合拆分**:`write_shapefile_by_layer` 同层混合几何类型按 `_point/_line/_polygon` 自动拆分为独立 .shp;`except: continue` 静默吞异常改为 `raise OutputError`;新增 `_group_by_geom_type`+`_write_one_shapefile` 辅助函数;AGA 实测 BOITE 层拆为 3 文件。**(4) 新建 `docs/协作开发指南.md`**:队友上手+AI 协作规则。**(5) H5/H10 README 已补警告+能力诊断段。 | ✅ 389 passed 零回归;H1 curve delta +13.2pp;AGA BOITE 3文件验证 |
+
+### 关键决策记录
+
+32. **Shp 同层几何拆分优于前置过滤**:Shapefile 限制每文件单一几何类型,旧代码 GPS 同层混合 LineString+Polygon 时抛异常→静默跳过→缺层不报错。方案选"按几何类型后缀拆分"(`BOITE_point/_line/_polygon.shp`)而非"前置强制过滤",原因:(a) 保留全部数据不丢要素;(b) 拆分后每文件几何类型一致,后续 GIS 工具可正常打开;(c) `warnings.warn` 显式告知拆分,不比静默跳过。
+33. **协作开发指南 AI 不绑定工具**:`docs/协作开发指南.md` 覆盖 Claude Code/Cursor/Copilot/通义灵码/通用 6 种 AI,给统一启动提示。核心规则——每个事实只有一个权威来源(数字→HANDOFF,问题→ISSUES,历史→CHANGELOG),所有 AI 按同一套文档干活。
+
+
 
 | # | 模块 | 文件 | 说明 | 验证 |
 |---|------|------|------|------|

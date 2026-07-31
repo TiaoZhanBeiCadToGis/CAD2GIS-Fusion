@@ -50,7 +50,7 @@ project/
 │   ├── value_domains/        #   13 个值域码表(枚举校验)
 │   └── llm_prompts.yaml      #   LLM 提示词模板
 │
-├── tests/                    # 测试(14 文件,261 passed)
+├── tests/                    # 测试(15 文件,387 passed)
 │   ├── conftest.py           #   工厂 fixture(动态生成 DXF,不依赖外部数据)
 │   └── test_layer*.py        #   每层 golden 样例
 │
@@ -63,7 +63,7 @@ project/
 │   ├── ground_truth/         #   人工标注验证集(后续评估用,预留)
 │   └── logs/                 #   运行日志(预留)
 │
-├── qgis_plugin/              # QGIS 插件(产品化预留,竞赛展示阶段填充)
+├── qgis_plugin/              # QGIS 插件(待创建,预留目录)
 ├── scripts/                  # 命令行工具(批量转换等,预留)
 ├── services/                 # 服务层(FastAPI/LLM 服务封装,预留)
 ├── models/                   # 模型权重(预留,.gitignore 忽略)
@@ -72,13 +72,14 @@ project/
 │   ├── development-standards.md  # 26 条开发标准 [STD-XX]
 │   ├── architecture.md / pipeline-dataflow.md
 │   ├── reference_output_analysis.md  # 赛方成品解读(评估基准来源)
-│   └── progress/             #   CHANGELOG.md / project_status.md / NEXT-STEPS.md
+│   └── progress/             #   CHANGELOG.md / HANDOFF.md / ISSUES.md
+│       └── archive/          #   已归档的旧文档(只读)
 │
 ├── requirements.txt
 └── README.md                 # 本文件
 ```
 
-> `qgis_plugin/`、`scripts/`、`services/`、`models/` 为产品化与模型权重预留目录(当前含 `.gitkeep` 占位),竞赛展示与服务化阶段填充,详见第 11 节。
+> `qgis_plugin/`、`scripts/`、`services/`、`models/` 为产品化与模型权重预留目录。`qgis_plugin/` 待创建(见 ISSUES #A7)，`services/` 已落地(见 §11)。
 
 ---
 
@@ -200,7 +201,7 @@ Shapefile + GeoPackage 双格式并存(后期团队内部再取舍)。手写 `.c
 >
 > `.qml`/`.qgz` 样式文件需在 QGIS 里手动配后导出,非代码生成。
 
-> ⚠️ **要素级真精度不可得(官方口径已厘清)**:4 份摩洛哥成品是**相似 GIS 参考非配对真值**,官方不会给配对数据。要素级 precision/recall/kappa 永久做不了——这是赛题约束非能力缺陷。转以 schema 一致性 + 分布对照 + 设计检查覆盖率间接佐证(均不依赖配对)。详见 `docs/progress/project_status.md` §4.1。
+> ⚠️ **要素级真精度不可得(官方口径已厘清)**:4 份摩洛哥成品是**相似 GIS 参考非配对真值**,官方不会给配对数据。要素级 precision/recall/kappa 永久做不了——这是赛题约束非能力缺陷。转以 schema 一致性 + 分布对照 + 设计检查覆盖率间接佐证(均不依赖配对)。详见 `docs/progress/ISSUES.md` §已厘清。
 
 ---
 
@@ -220,7 +221,7 @@ Shapefile + GeoPackage 双格式并存(后期团队内部再取舍)。手写 `.c
 ## 7. 测试
 
 ```bash
-pytest tests/ -v          # 261 passed,14 文件,每层 golden 样例
+pytest tests/ -v          # 387 passed,15 文件,每层 golden 样例
 ```
 
 测试用 `conftest.py` 的工厂 fixture(`make_point/line/polygon/text`)+ `small_dxf`(ezdxf 动态生成 DXF)**不依赖外部数据**,可复现。LLM 用 `_FakeLLM` mock 不联网。
@@ -235,8 +236,15 @@ pytest tests/ -v          # 261 passed,14 文件,每层 golden 样例
 
 | 数据 | 自动率 | 复核 | 健康评分 |
 |---|---|---|---|
-| 摩洛哥 AGA | 89.8%(477/531) | 54(43 个"0"层 + 11 零碎制图) | 0.75 |
+| 摩洛哥 AGA | 91.53%(486/531) | 45(43 个"0"层 + 11 零碎制图) | 0.75 |
 | 印尼 Gorontalo | 58.6%(4064/6938) | 2874(Line/Core 泛名层无语义线索) | 0.93 |
+
+> ⚠️ **健康评分不等于分类质量**：印尼 0.93 > 摩洛哥 0.75 是评分偏倚——印尼泛名层(N≫1000)沉默不报错拉高均分,摩洛哥严格检查(N=531)分数诚实。跨数据集不可直接比健康分,PPT/答辩需加粗说明。(见 ISSUES #H5)
+
+**能力诊断**(跨数据集差异,见 ISSUES #H10):
+- 摩洛哥有 xlsx 规则→自动率 91.53%,展示规则引擎上限
+- 印尼无规则→自动率 58.6%,暴露对 CAD 标注密度的依赖
+- 33pp 差异是数据质量差,非算法不稳定;两层机制(规则覆盖+LLM 兜底)均工作但无法弥补输入信号缺失
 
 口径:语义命中(exact_layer/code_prefix/layer_keyword/xdata/text)且无冲突=自动;几何兜底/未命中/冲突=复核。confidence 降级为排序用(旧公式 N₂≈0 数学封顶,<0.6 全 review 致自动率曾为 0)。
 
@@ -249,7 +257,7 @@ pytest tests/ -v          # 261 passed,14 文件,每层 golden 样例
 | 印尼泛名层 | Line(2211)/Core(421)无 CODE 无 text 无语义线索,留复核(数据缺失非能力缺陷);Base Map 制图底图已 ignored |
 | 真精度评估 | 要素级做不了(官方只给相似参考非配对真值,见上);转 schema/分布/设计检查间接佐证 |
 
-详见 `docs/progress/project_status.md`(已完成 #1-#51 + 待办 + 卡点)和 `docs/progress/CHANGELOG.md`(逐项变更记录)。
+详见 `docs/progress/ISSUES.md`(卡点 + 待办 + 方案)和 `docs/progress/CHANGELOG.md`(逐项变更记录)。
 
 ---
 
@@ -347,12 +355,12 @@ uvicorn services.conversion_api:app --reload --port 8000
 | ✅ | layer_fields.json 字段类型校准 | 4 份成品 | 已完成 #48:对齐 140 字段 dtype(1硬错+4改名+aliases补漏) |
 | ✅ | 融合 stage2(审计/报告/复核/Evidence/版面/子类型/IMB) | 队友代码 | 已完成 #48+#49:CAD审计+HTML报告+review_queue+Evidence+版面过滤+子类型taxonomy+IMB前缀 |
 | ✅ | 产品化 services(FastAPI 薄壳) | 无 | 已完成 #50:POST /convert+GET /files 下载,锁接口契约(只吐 summary 聚合不暴露原始对象);241 passed |
-| ✅ | 自动转换率口径(语义命中即自动) | 无 | 已完成 #51:置信度公式数学封顶致自动率曾为 0,改口径语义命中即自动;BOM 按长度分流+PBO 无连字符+字段检查评分封顶;摩洛哥 89.8%/印尼 58.6%(印尼 Line/Core 泛名层无解留复核);261 passed |
+| ✅ | 自动转换率口径(语义命中即自动) | 无 | 已完成 #51:置信度公式数学封顶致自动率曾为 0,改口径语义命中即自动;BOM 按长度分流+PBO 无连字符+字段检查评分封顶;摩洛哥 91.53%/印尼 58.6%(印尼 Line/Core 泛名层无解留复核);387 passed |
 | 1 | 产品化(qgis_plugin) | 无 | 竞赛展示硬通货,QGIS 插件 GUI(留 1-2 周调环境) |
 
-> ~~向赛方索要配对 DWG+成品~~ 不再列:官方口径只给相似参考非配对真值,不会有配对数据(见 `docs/progress/project_status.md` §4.1)。
+> ~~向赛方索要配对 DWG+成品~~ 不再列:官方口径只给相似参考非配对真值,不会有配对数据(见 `docs/progress/ISSUES.md` §已厘清)。
 
-完整待办分解见 `docs/progress/NEXT-STEPS.md`,进度总览见 `docs/progress/project_status.md`。
+完整待办见 `docs/progress/ISSUES.md`,进度总览见 `docs/progress/HANDOFF.md`。
 
 ---
 

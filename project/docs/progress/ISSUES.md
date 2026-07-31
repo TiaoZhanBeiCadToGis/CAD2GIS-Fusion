@@ -1,157 +1,89 @@
-# 项目卡点 / 难点 / 待办 / 解法清单(ISSUES)
+# 卡点 / 难点 / 待办 / 解法（ISSUES）
 
-> 截至 2026-07-25。本文件是"当前所有卡壳、难点、该做什么、怎么解"的集中清单,供组会/答辩/排期参考。
-> 数字口径以本文件为准(已实跑核实)。详情关联:`project_status.md`(全量进度)、`HANDOFF.md`(速览)、`CHANGELOG.md`(#1-#57)。
-> 2026-07-24 #54:修 output_writer/report_writer 分组与统计的 standard_code 同源(BOM 1:n 不再塌缩)+ 报告口径双轨(新增 feature_type_counts 中文对账)。gpkg 分表 BOITE/CABLE/机房 从"全挤 BOITE 288"修正为 186/145/152。**#55 实跑验证(2026-07-24 重跑 AGA 真实 DWG):自动率 89.8%→91.53%(复核 54→45),BOITE/CABLE/机房=186/145/152 三方对账一致(counters/feature_type_counts/gpkg 实测)。**
-> 分类色:🔴 技术可解该修 | 🟡 需外部输入卡人 | ⚫ 赛题约束不可解(别投入,报告诚实说明)。
+> 所有卡壳和待办只在这一个文件。数字看 HANDOFF.md，历史看 CHANGELOG.md。
+> 截至 2026-07-30。分类：🔴 技术可解 | 🟡 需外部输入 | ⚫ 不可解 | 🆕 新识别
 
----
+## 🔴 技术可解（该修）
 
-## A. 卡点 / 难点(7 项,按"能否解"分三类)
+### A5. shp 几何混合 bug（0.5 天）✅
+- **现象**：`output_writer.py` 写 shapefile 时同层 LineString+Polygon 混入 → `to_file(driver="ESRI Shapefile")` 抛异常 → `except: continue` 静默跳过该层，**缺层不报错**。
+- **解法**：写 shp 前按 `geom_type` 拆分 `<layer>_point/_line/_polygon.shp`；用 `warnings.warn` 替代静默吞异常。
+- **验证**：AGA 实测 BOITE 层拆为 3 文件 + 389 tests 全绿（#60, 2026-07-30）。
 
-### 🔴 A5. output_writer shp 几何混合 bug(non-polygon to POLYGON)[gpkg 分组 bug 已 #54 修,shp 几何混合仍待修]
+### A7. qgis_plugin 未开发（1-2 + 2-3 天）
+- **现象**：`qgis_plugin/` 目录不存在。竞赛缺 GUI 交互界面。本机未装 QGIS/PyQt5。
+- **解法**：拆两段——① 先做 adapter（包装 `run()` 成可测函数，纯 Python + pytest）；② 等 QGIS 环境接 PyQt 胶水。
+- **验收**：adapter pytest 覆盖。
 
-- **位置**:`cad2gis/output_writer.py:308-343`(`write_shapefile_by_layer`)
-- **现象**:按图层分组写 shp,ESRI Shapefile 要求单文件单几何类型。同层混了 LineString+Polygon(如 layer_map=None 的原始 BOM 层)时 `gdf.to_file(driver="ESRI Shapefile")` 抛异常,代码 `except Exception... continue`(L341-343)静默跳过该层 → **shp 缺层不报错**。
-- **影响**:不影响抽检(读 ctx 不读 shp),但批量入库/演示产物会缺层,评委查会发现。layer_map 正确配置时(BOM 已 #51 分流到 BOITE/CABLE/机房三路)不触发,但未配置层名场景会触发。
-- **已尝试**:**#54 修复了相邻的 gpkg/shp 共用分组 bug**(详见下条),但 A5 本身(shp 几何混合 except-continue 静默跳过)未修,仍待修。HANDOFF 标"待修"。
-- **解法**:写 shp 前按 `feat.geometry.geom_type` 二次拆分,同层拆成 `<layer>_line.shp` / `<layer>_polygon.shp` / `<layer>_point.shp`。改 L335-343 循环体。
-- **工作量**:0.5 天 + 1-2 个测试用例。
-- **验收**:构造混合几何层写入不报错不跳过,每个几何类型独立 .shp。
-- **本次 #54 相邻修复(已落地,gpkg 路径)**:`pipeline.py` 的 `_layer_to_gis` 用 `setdefault` 把 BOM 1:n 三路分流(行22-24)塌缩成 BOM→BOITE 单路,CABLE/机房被丢 → 连累 `counters.layer_BOITE=288`(含本该 CABLE/机房的)、gpkg 分表全写 BOITE 表、design_checker 全按 BOITE 校验。规则引擎本身分流是对的(gpkg FEATURE_TYPE 正确),只有侧链错。**解法**:废弃 `_layer_to_gis`,改 `_code_to_gis_layer`(从 `feat.standard_code` 反查标准层),统计/分表/校验三处同源;`report_writer` 新增 `feature_type_counts`(中文,与 gpkg FEATURE_TYPE 同源)解决英文层名 vs 中文要素名口径分裂。**实测**:gpkg 分表 BOITE 288→186 / CABLE 0→145 / 机房 0→152,三方对账一致,324 passed 无回归。
+### A2. CODE 关联策略（1 天）
+- **现象**：PBO/PM/BPE 等箱体 CODE 按空间最近邻关联到 LINE（入户缆）而非 INSERT/Point（箱体）→ 拓扑端点引用 0/271。
+- **当前**：#53 白名单 + #56 两阶段提取后 INSTANCE_ID 22%、CODE 14.3%。关联策略（改进 3）是最后一步。
+- **解法**：改 `link_codes_to_primitives`，按 CODE 前缀选目标几何类型——PBO/PM/BPE→INSERT/Point，CDI→LINE，BAT→Polygon。
+- **验收**：端点引用从 0→正数 + 5 单测。
 
-### 🔴 A7. qgis_plugin 未开发(目录都不存在)
+## 🟡 需外部输入（卡人）
 
-- **位置**:`qgis_plugin/`(README §11 列了但实际没建,已核实)
-- **性质**:竞赛展示硬通货。本机未装 QGIS/PyQt5。
-- **影响**:竞赛演示少一个 GUI 交互界面(services API 有浏览器上传表单 #50,但 QGIS 插件是更专业的展示)。
-- **解法**:拆两段——
-  1. 现在能测的 `qgis_plugin/adapter.py`(包装 `pipeline.run()` 成可测函数,纯 Python 可 pytest,不依赖 QGIS)+ `__init__.py` + `tests/test_qgis_adapter.py`;
-  2. 等 QGIS 环境再接 PyQt 胶水(`plugin.py` / `ui_converter.py`)。
-  UI 只调 `cad2gis/*` 核心逻辑不实现算法(README §12 职责边界)。
-- **工作量**:adapter 1-2 天,PyQt 胶水 2-3 天(装环境另算)。
-- **验收**:adapter 包装 run() 成可测函数,pytest 覆盖。
+### A6. 抽检缺人工标签（v3 扩样已完成，46 条待复核）
+- **已完成**：v3 扩样 130 条（auto 85 + review 45 全量覆盖），AI 预标 84 条（61 对/23 错），46 条 IS_CORRECT=2 已分类（0 层 27、BOM 无编号 12、GC 歧义 2、非 FTTH 制图 5）。
+- **待做**：人工复核 46 条 IS_CORRECT=2 的行 → 填 CSV → 规则组跑 `accuracy`/`apply`/`curve`。数据组是瓶颈。
+- **三组分工**：数据组（填 CSV）→ 规则组（跑闭环回写）→ 校验组（xlsx→design_checker 逐条核对）。
+- **后续**：印尼单独抽 50 条（见 H2）；摩洛哥再扩到 150-200 收窄 CI。
 
-### 🟡 A6. 抽检闭环缺人工真标签(启发式不给正确类型)
+## ⚫ 不可解（别投入）
 
-- **位置**:`cad2gis/inspection.py`(`heuristic_label_row` L364-388、`errors_to_corrections` L242)
-- **现象**:#52 工具链全通(inspection.py + `scripts/close_inspection_loop.py` + 44 测试),AGA 端到端验证:sample 739 要素抽 58 条 → heuristic-label 35 对/23 错 → baseline 60.3%。**但启发式标签器只判对错、`CORRECT_TYPE` 恒留空** → `errors_to_corrections` 从 IS_CORRECT=0 行生成规则时因 CORRECT_TYPE/CORRECT_CODE 空 → 生成 0 条规则 → **curve delta=0**。
-- **性质**:工具就绪,缺人填真标签。当前所有"正确率"都是代理/模拟(模拟人工修正后 72.4%→75.9% +3.5pp 只验证了链路物理闭合,非真实)。
-- **影响**:真正确率数字(竞赛硬通货)出不来。
-- **解法**:数据组用 `scripts/sample_for_inspection.py` 抽 150 条(重点 review 批 45 条几何兜底行 + auto 批抽查),人工填 IS_CORRECT+CORRECT_TYPE+CORRECT_CODE → `close_inspection_loop.py accuracy` 出带 Wilson 95%CI 真基线 → `curve --write` 持久化到真 config。
-- **工作量**:标注 1-2 天(数据组),跑闭环 0.5 天(规则组)。
-- **验收**:CSV 三列非空 150 条 → accuracy 出 Wilson CI → curve --write 输出 before→after 并持久化。
-
-### ⚫ A1. 印尼泛名层 Line(2211)/Core(421)无语义线索
-
-- **现象**:印尼 Gorontalo DWG 的 Line 层 2211 条 + Core 层 421 条,无 CODE、无 text、无 xdata、无块属性,纯几何线条。自动率 58.6% 的剩余 2874 条复核里这是大头。Base Map 3237 条已 ignored 过滤(#51),但这俩层是真实通信要素不能 ignored。
-- **性质**:赛题约束/数据缺失,规则无解。不是能力缺陷,是输入数据本身不带语义。
-- **影响**:印尼自动率封顶 ~58.6%,无法再升。
-- **已尝试**:#43 TEXT 预关联(印尼 TEXT CODE 极少无效)、#42 layer_keyword(泛名层无词可命中)、几何兜底(只分点线面分不出 BOITE/CABLE/PTECH)。
-- **解法**:报告诚实区分摩洛哥(91.53% 有 CODE 可救)vs 印尼(泛名层无解留 review)。可选冲数字:改 LLM 触发策略为"未命中也触发"(当前仅 conf<0.6 触发,印尼这些是 conf=0 完全未命中)——改 `cad2gis/semantic_mapper.py` + `config/llm_prompts.yaml`,但属 LLM 猜测风险高。
-
-### 🔴 A2. CODE/INSTANCE_ID 提取(摩洛哥)—— 白名单正则 #53 + 两阶段提取 #56 已落地,关联策略改进2 待定
-
-- **现象**:摩洛哥 AGA 实测图元构成:TEXT 505 / LWPOLYLINE 254 / LINE 140 / INSERT 108 / POLYLINE 37。CODE 提取只发生在 `input_parser._extract_insert_entity`(只扫 INSERT 块属性),加上 `annotation_processor.link_codes_to_primitives`(#43 TEXT 预关联)。旧 whitelist 正则 `build_code_regex` 要求前缀+连字符,PB242/PB241/ODF01/BJ01 等短码全不匹配 → INSTANCE_ID 填表率仅 7%(BOITE 21%)。
-- **性质**:技术**部分可解**,#53+#56 两轮后 CODE 提取率 14.3% + INSTANCE_ID 填表率 22%。
-- **当前状态**:改进 1 **已落地**(#53 白名单正则,2026-07-24)——CODE 提取率 9.9%→14.3%,18 个 Distribution 假码全清除。改进 2 **已落地**(#56 两阶段提取,2026-07-25)——`extract_instance_code` 白名单前缀→CODE值模式兜底,三处统一调。INSTANCE_ID 填表率 7%→**22%**(BOITE 21%→40%、机房 0→26%)。改进 3(关联策略:按前缀选目标类型,让 PBO CODE 挂箱体而非 LINE)待定。
-- **解法(剩余)**:关联策略优化(按 CODE 前缀选目标类型——PBO/PM/BPE 找 INSERT/Point,CDI 找 LINE),让 topology 引用能真正用上。改 `link_codes_to_primitives`。工作量 1 天,风险中。
-
-### ⚫ A3. 摩洛哥 AGA 43 个"0"层
-
-- **现象**:摩洛哥 AGA 有 43 个要素在 CAD 默认"0"层,无图层名语义。占 review 45 条里的主力,拖低自动率约 8pp。
-- **性质**:赛题约束/CAD 默认层,规则无解。"0"层可能含真实要素也可能含制图辅助,无法凭图层名判断。
-- **已尝试**:#49 版面过滤不收"0"层(因可能含真实数据保留不 ignored);几何兜底能分点线面分不出标准 8 层。
-- **解法**:留 review 是正确决策(保留数据不误分类);抽检时重点标这 43 条人工定类型后回写规则(#52 已支持)。不建议改代码走猜测,风险高于收益。
-
-### ⚫ A4. 要素级真精度不可得(无配对数据)
-
-- **现象**:官方口径明确——4 份摩洛哥成品是"相似 GIS 参考"非配对真值(工程代号不一致、坐标差 80km),印尼无任何参考。precision/recall/F1/kappa 需要素级配对,永久做不了。`metrics.py` 的 `align_by_instance_code`/`align_by_geometry` 框架就绪但无配对数据可喂。
-- **性质**:赛题约束不可解。已厘清(#46),不再列为待解锁卡点。
-- **影响**:竞赛"90% 准确率"无法严格验证,不能宣称要素级精度数字。
-- **解法**:已是最优路径。转三个间接佐证(规则符合率 + 抽检正确率 + 分布吻合度,均不依赖配对),报告主动讲出"无配对数据是赛题约束非能力缺陷"。不改代码改叙事。
-
----
-
-## B. 立即要做的(优先级排序)
-
-| # | 任务 | 优先级理由 | 依赖 | 验收标准 | 工作量 | 动哪 |
-|---|---|---|---|---|---|---|
-| **B1** | 数据组填人工真标签 → 出真正确率 | 竞赛硬通货,当前所有正确率都是代理 | 无(工具就绪) | CSV 三列非空 150 条 → accuracy 出 Wilson CI → curve --write 持久化 | 标注 1-2 天 + 跑 0.5 天 | 不改代码,产 `data/inspection/AGA_labeled.csv` |
-| **B2** | 修 shp 几何混合 bug(A5) | 技术债 + 演示前置 | 无 | 混合层拆 `_line`/`_polygon` 各写,不跳过 + 测试 | 0.5 天 | `output_writer.py:335-343` + `tests/test_layer5_output_writer.py`。注:相邻的 gpkg 分组 bug 已 #54 修,B2 仅剩 shp 几何混合 |
-| **B3** | qgis_plugin adapter + 骨架(A7) | 竞赛硬通货,先做不依赖环境的部分 | 无 | adapter 包装 run() 成可测函数,pytest 覆盖 | 1-2 天 | 新建 `qgis_plugin/adapter.py` + `__init__.py` + `tests/test_qgis_adapter.py` |
-| **B4** | 文档数字同步(见 §D) | 口径一致,答辩前必做 | 无 | 全统一实测 passed / #1-#55 | 0.5 天 | README / project_status / HANDOFF / 全景导览 |
-| **B5** | `scripts/batch_convert.py` | 演示加分,报告全量数据用 | B2(shp 修完批量才不缺层) | 跑通两份 DWG 产双格式 + 报告 | 0.5 天 | 新建 `scripts/batch_convert.py` |
-
----
-
-## C. 竞赛关键数字与口径(诚实区分,答辩用)
-
-### C1. 摩洛哥 AGA(主战场,有 xlsx 规则 + 有坐标系)
-
-| 指标 | 最新值 | 来源 |
+| 项 | 根因 | 处置 |
 |---|---|---|
-| 总要素 | 531(原 739,过滤 208 版面后) | #51 |
-| 自动率 | **91.53%(486/531)** | #54(#51 时 89.8%,补 8 条 layer_keyword 后升) |
-| 复核数 | 45(43 个"0"层 + 2 零碎制图层) | #54 |
-| 健康评分 | **0.75**(字段检查评分封顶 0.2 后) | #51 |
-| 抽检 baseline | 60.3%(启发式代理,非真值) | #52 |
-| 模拟人工修正后 | 72.4%→75.9%(+3.5pp,模拟非真实) | #52 |
-| instance_id 提取率 | 14.3%(改进1 白名单正则后,原9.9%) | #53 |
-| instance_id 提取率 | 22%(#56 两阶段提取后;BOITE 21%→40%,机房 0→26%) | #56 |
-| topology ORIGINE/EXTREMITE | 覆盖率随 INSTANCE_ID 提升(#56 后 22%,原 1.1%) | #44 |
-| 空字段文档化 | ✅ #57 HTML 报告三分类已完成 | #57 |
-| gpkg 分表(BOITE/CABLE/机房) | 186/145/152(BOM 1:n 正确分流,#54 修;修前全挤 BOITE 288) | #54 |
-| 未分类线/点 | 36/2(#54 补 8 条 layer_keyword 后;36 为"0"层数据缺失留 review) | #54 |
+| A1. 印尼 Line/Core 泛名层（2211/421） | 无 CODE/text/xdata，纯几何 | 留 review，报告诚实区分两国 |
+| A3. 摩洛哥 43 个"0"层 | CAD 默认层无语义 | 留 review（不 ignored，保留数据） |
+| A4. 要素级真精度 | 官方只给相似参考，无配对真值 | 转 schema+分布+设计检查三间接佐证 |
+| H9. CODE 提取率天花板 ~15% | INSERT(108)+TEXT(506)+XData(0) 三源穷尽 | 文档化诚实说明 |
+| 行政字段 ~40 个 | CAD 无数据源（块属性仅 7 key，XData 0，golden 证实项目级常量） | HTML 报告已三分类文档化（#57），需业务库 JOIN |
 
-### C2. 印尼 Gorontalo(无规则文件)
+## 🆕 2026-07-29 新识别（10 项）
 
-| 指标 | 最新值 | 来源 |
-|---|---|---|
-| 总要素 | 6938(原 10175,Base Map ignored 3237 后) | #51 |
-| 自动率 | **58.6%(4064/6938)** | #51 |
-| 复核数 | 2874(Line 2211 + Core 421 泛名层为主) | #51 |
-| 健康评分 | **0.93** | #51 |
-
-### C3. 三个"漂亮但需诚实说明"的坑
-
-1. **91.53% 是"自动接受率"不是"正确率"**——自动率高≠分对了,可能分错没人拦。正因如此才需要 B1 抽检填真标签。
-2. **印尼 0.93 健康 > 摩洛哥 0.75**——看似印尼更健康,实因印尼要素要么自动接受要么 ignored,复核泛名层不产生字段 ERROR;摩洛哥 45 条 review + BOM 分类后字段空(ERROR 被封顶 0.2 才没刷穿)。**健康评分=结构性完整度,不等于分类质量**。
-3. **印尼 58.6% 的泛名层无解**——Line/Core 无 CODE 无 text,留 review 是数据缺失非能力缺陷。报告必须诚实区分两国。
-
-### C4. 为什么启发式下 curve delta=0
-
-启发式标签器 `heuristic_label_row` 只判对错(evidence 驱动:语义命中→IS_CORRECT=1,几何兜底→IS_CORRECT=0)、**CORRECT_TYPE 恒留空**(不敢替人猜类型)→ `errors_to_corrections` 生成规则时需 CORRECT_CODE 或 CORRECT_TYPE 决定回写什么规则,空则生成 0 条 → 重跑无变化 → delta=0。**启发式只能验证链路闭合(工具能跑通),不能产生提升,必须人工给正确类型**。这是 #52 的关键诚实发现。
-
----
-
-## D. 三组分工现状
-
-| 组 | 当前正事 | 卡在哪 | 需谁配合 |
+| # | 问题 | 严重 | 解法 |
 |---|---|---|---|
-| **数据组** | sample 150 条人工标注,填 IS_CORRECT+CORRECT_TYPE+CORRECT_CODE | 工具就绪没人填——整个抽检闭环瓶颈 | 规则组给 CSV 模板说明(CORRECT_TYPE 取 `config/standard_categories` 的 name,如"机房/箱体/技术点") |
-| **规则组** | 等数据组 CSV → accuracy 出真基线 → 补 `layer_mapping.csv`/`default_rules.json` → curve --write | 等数据组标签,当前只能用启发式验链路(已验证 delta=0 符合预期) | 数据组的标注 CSV |
-| **校验组** | 摩洛哥 xlsx 校验规则全量转 `design_checker`(7 类+13 值域已有,xlsx 4.x 必填/跨字段逻辑可能还有未覆盖),输出"规则符合率" | xlsx↔design_checker 逐条核对(量大无技术难点) | 无,可独立做 |
+| H1 | BOM 修正 curve 验证——#59 改规则影响 7 要素（BOM Polygon→箱体），before→after 86.8%→100% | ✅ | curve 验证完成（2026-07-30），+13.2pp |
+| H2 | 印尼零抽检——86.8% 只代表摩洛哥，答辩穿帮 | 🔴 | 印尼单独抽 50 条（1 天） |
+| H3 | 关联策略阻塞 topology——端点 0/271，同 A2 | 🟡 | 见 A2（1 天） |
+| H4 | 文档数字大面积过时——README 261（实 387）、#1-#51（实 #1-#59）、89.8%（实 91.53%） | ✅ | 全量同步完成（2026-07-30） |
+| H5 | 健康评分叙事——印尼 0.93 > 摩洛哥 0.75 评委必误解 | 🟡 | README 已加粗警告，PPT 单页未做 |
+| H6 | services 真实 DWG 全链路未测 | 🟡 | curl 上传 AGA.dwg 验证（0.5 天） |
+| H7 | IS_CORRECT=2 硬骨头——46 条(130 总样本中 35%),已 AI 预标等人工复核 | 🟡 | v3 扩样完成,等数据组填 46 条 |
+| H8 | shp 缺层静默失败——except-continue 吞异常 | ✅ | 含在 A5 修复（2026-07-30） |
+| H10 | 跨数据集能力陈述缺失——两国自动率差 33pp | 🟡 | README 已加"能力诊断"段 |
 
----
+## 优先级排期
 
-## E. 文档不一致 / 过时(待修清单)
-
-| # | 位置 | 问题 | 应改为 |
+| 优先级 | 任务 | 工作量 | 理由 |
 |---|---|---|---|
-| E1 | `README.md` §2(L53)/§7(L223)、`项目全景导览.md` §0/§7 | 测试数过时 | HANDOFF/project_status 已更新 367;README + 全景导览仍写 261,统一到 367 passed |
-| E2 | `README.md` §13 标题(L333) "#1-#44"、§8 末尾 "#1-#51"、`项目全景导览.md` §7 "#1-#51" | 里程碑编号过时 | 统一 #1-#57(HANDOFF/project_status/CHANGELOG 已更新,README+全景导览 待同步) |
-| E3 | `README.md` §11 | 列了 `qgis_plugin/` 含 `.gitkeep`,实际目录不存在 | 改"待创建",或建目录 + .gitkeep |
-| E4 | `docs/fusion_stage1_compare.md`、`docs/fusion_analysis.md` §0 | 记的是 #48/#49/#51 前状态("我们无 HTML 报告/review_queue/CAD 审计/HTTP API"——已移植) | 加注"数据截至 #47,后续能力已提升" |
-| E5 | `docs/progress/NEXT-STEPS.md` | 描述任务 1-10 初始分解(全已完成 #20-#35),没追 #36-#52 | 加头部重定向到 HANDOFF,或归档 |
-| E6 | `CHANGELOG.md` #47 验证列 | "IMC" 笔误 | "IMB" |
-| E7 | `project_status.md` §3 vs §4.3 | 261 vs 241 矛盾,且都过时 | 统一实测值 |
+| P0 | H5: 健康叙事 PPT 单页 | 0.25 天 | 评委必误解；README 已做 |
+| P1 | 人工复核 46 条 IS_CORRECT=2 + 跑 accuracy | 0.5 天(人等数据组) | 出 v3 正确率基线 |
+| P1 | H2: 印尼抽检 50 条 | 1 天 | 正确率只代表摩洛哥 |
+| P1 | A2/H3: CODE 关联策略 | 1 天 | 拓扑引用 0→正数 |
+| P2 | A7: qgis_plugin adapter | 1-2 天 | 加分项 |
+| P2 | H6: services 真 DWG 验证 | 0.5 天 | 演示稳定性 |
+| P3 | H7+扩样本到 200 | 1-2 天 | CI 收窄，加分 |
 
----
+## 已厘清（别再当问题）
 
-## F. 已厘清的非卡点(别再当问题)
+- **要素级真精度**：无配对数据，赛题约束非能力缺陷。转间接佐证。
+- **印尼泛名层**：数据缺失，留 review 正确。
+- **CODE 天花板**：三数据源穷尽，14.3% 接近 CAD 标注密度上限。
+- **行政字段**：CAD 无数据源，HTML 报告已三分类文档化（#57）。
+- **启发式 delta=0**：启发式标签不给 CORRECT_TYPE → 0 规则可生成。这是设计行为非 bug，规则回写必须靠人工。
+- **91.53% 是"自动接受率"非"正确率"**：自动率高≠分对了，可能分错没人拦——所以需要抽检。
+- **印尼 0.93 > 摩洛哥 0.75**：评分偏倚——印尼泛名层沉默不报错，摩洛哥严格检查。健康 ≠ 分类质量。
 
-- **要素级精度不可得**:赛题约束(无配对真值),非能力缺陷。已转 schema 一致性 + 分布对照 + 设计检查三间接佐证。不要再列"向赛方索要配对数据"。
-- **印尼泛名层无解**:数据缺失,留 review 正确。报告诚实区分两国即可。
-- **CODE/INSTANCE_ID 提取(旧"天花板"判断已推翻)**:实测非 CAD 标注密度上限。改进1(白名单正则 #53)CODE 提取率 9.9%→14.3% + 杀 18 个 Distribution 假码;改进2(两阶段提取 #56)INSTANCE_ID 7%→22%(BOITE 21%→40%,机房 0→26%);改进3(关联策略:按前缀选目标类型)待定,见 §A2。
-- **行政字段不可修复(方案5 结论,非卡点)**:全量数据扫描确认 REGION/PROVINCE/COMMUNE 等 ~40 字段在 CAD 输入中无任何数据源(XData 0,块属性仅 7 key,golden 51 IMB 行政字段全同→项目级常量)。HTML 报告已文档化(§D 2e),诚实说明需运营商 GIS 业务库 JOIN。不要列为待修 bug。
+## 文档不一致（待修）
+
+| # | 位置 | 问题 | 应改 | 状态 |
+|---|---|---|---|---|
+| E1 | README + 全景导览 | 测试数过时（261） | **387** | ✅ |
+| E2 | README + 全景导览 | 里程碑过时（#1-#51） | **#1-#59** | ✅ |
+| E3 | README §11 | qgis_plugin/ 列了但不存在 | "待创建" | ✅ |
+| E4 | fusion_* 两个文件 | 记的是 #47 前状态 | 加注"截至 #47" | ✅ |
+| E7 | project_status.md §3 | 数字矛盾且过时 | 已归档 | ✅ |
+| E5 | README | 摩洛哥自动率 89.8%→91.53%(#54/#55 增益未同步) | **91.53%** | ✅ |
+| E6 | CHANGELOG #47 | "IMC"笔误 | "IMB" | 🟡 |
+| E8 | 旧 ISSUES §C1 | instance_id 两行（14.3%/22%）并存 | 保留 22%，删除线 14.3% | 🟡 |

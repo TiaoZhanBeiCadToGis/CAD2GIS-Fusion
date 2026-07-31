@@ -20,6 +20,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import warnings
 from typing import Any, Dict, List, Optional
 
 from .exceptions import OutputError
@@ -316,6 +317,9 @@ def write_shapefile_by_layer(
     与赛方 golden 的 Shape/ 组织一致：每个图层一组 .shp/.shx/.dbf/.prj，
     额外手写 .cpg（UTF-8 编码声明，避免中/法文字段值乱码）。
 
+    同层混合几何类型（如 BOITE 同时含 Point+Polygon）时自动拆成独立文件：
+    BOITE_point.shp / BOITE_polygon.shp，避免 Shapefile 驱动报错丢层。
+
     Args:
         out_dir: 输出目录（shapefile/ 子夹）
         layer_map: 原始 CAD 图层 → 标准 GIS 图层映射；None 时按 feat.layer 分组
@@ -332,26 +336,80 @@ def write_shapefile_by_layer(
         by_layer.setdefault(layer, []).append(feat)
 
     from .utils import sanitize_layer_name
-    for layer, feats in by_layer.items():
-        name = sanitize_layer_name(layer) or "layer"
-        shp_path = os.path.join(out_dir, f"{name}.shp")
-        gdf = _to_geodataframe(feats, crs=crs)
-        try:
-            gdf.to_file(shp_path, driver="ESRI Shapefile", encoding="utf-8")
-        except Exception as ex:
-            logger.warning("Shapefile 图层 %s 写入失败: %s", name, ex)
-            continue
-        # 手写 .cpg：OGR 写 shp 不一定生成 cpg，中文/法文值会乱码
-        cpg_path = os.path.join(out_dir, f"{name}.cpg")
-        try:
-            with open(cpg_path, "w", encoding="ascii") as f:
-                f.write("UTF-8")
-        except OSError:
-            pass
 
-    logger.info("Shapefile 按层输出: %d 图层, %d 要素 → %s",
-                len(by_layer), len(features), out_dir)
+    total_files = 0
+    split_layers: List[str] = []
+
+    for layer, feats in by_layer.items():
+        base = sanitize_layer_name(layer) or "layer"
+        # 按几何类型分组，Shapefile 每文件只支持一种几何类型
+        by_geom = _group_by_geom_type(feats)
+        if len(by_geom) == 1:
+            # 单一类型，直接写 <layer>.shp
+            _write_one_shapefile(feats, os.path.join(out_dir, f"{base}.shp"), crs)
+            total_files += 1
+        else:
+            # 混合类型，拆成 <layer>_point / <layer>_line / <layer>_polygon
+            warnings.warn(
+                f"图层 {layer} 含混合几何类型 {sorted(by_geom.keys())}，"
+                f"拆分为独立文件以免丢层"
+            )
+            split_layers.append(layer)
+            for suffix, gdf_feats in by_geom.items():
+                shp_path = os.path.join(out_dir, f"{base}_{suffix}.shp")
+                _write_one_shapefile(gdf_feats, shp_path, crs)
+                total_files += 1
+
+    logger.info("Shapefile 按层输出: %d shp 组, %d 要素 → %s%s",
+                total_files, len(features), out_dir,
+                f" (混合几何拆分: {', '.join(split_layers)})" if split_layers else "")
     return out_dir
+
+
+def _group_by_geom_type(features: List[GISFeature]) -> Dict[str, List[GISFeature]]:
+    """按几何类型分组，映射到 Shapefile 兼容的 3 类后缀。
+
+    Shapefile 约束：一个文件只能存一种几何类型。
+    Point/MultiPoint → _point, LineString/MultiLineString → _line,
+    Polygon/MultiPolygon → _polygon。
+    """
+    groups: Dict[str, List[GISFeature]] = {}
+    for feat in features:
+        g = feat.geometry
+        if g is None:
+            continue
+        gt = g.geom_type
+        if gt in ("Point", "MultiPoint"):
+            key = "point"
+        elif gt in ("LineString", "MultiLineString", "LinearRing"):
+            key = "line"
+        elif gt in ("Polygon", "MultiPolygon"):
+            key = "polygon"
+        else:
+            # 未知几何类型跳过，不写 shp
+            logger.warning("图层 %s 含未知几何类型 %s，跳过", feat.layer, gt)
+            continue
+        groups.setdefault(key, []).append(feat)
+    return groups
+
+
+def _write_one_shapefile(
+    features: List[GISFeature], shp_path: str, crs: Optional[int] = None,
+) -> None:
+    """写单个 Shapefile + .cpg（UTF-8 编码声明）"""
+    gdf = _to_geodataframe(features, crs=crs)
+    try:
+        gdf.to_file(shp_path, driver="ESRI Shapefile", encoding="utf-8")
+    except Exception as ex:
+        # 不再静默吞异常——写 shp 失败是严重问题，抛 OutputError 终止
+        raise OutputError(f"Shapefile 写入失败: {shp_path} → {ex}")
+    # 手写 .cpg：OGR 写 shp 不一定生成 cpg，中文/法文值会乱码
+    cpg_path = shp_path.replace(".shp", ".cpg")
+    try:
+        with open(cpg_path, "w", encoding="ascii") as f:
+            f.write("UTF-8")
+    except OSError:
+        pass
 
 
 def write_output_by_layer(

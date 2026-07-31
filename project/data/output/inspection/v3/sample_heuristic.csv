@@ -1,0 +1,131 @@
+﻿BATCH,HANDLE,PARENT_HANDLE,FEATURE_TYPE,STANDARD_CODE,CONFIDENCE,SOURCE,LAYER,GEOMETRY_TYPE,TEXT_CONTENT,INSTANCE_CODE,CONFLICT_HINT,LLM_HINT,EVIDENCE,IS_CORRECT,CORRECT_TYPE,CORRECT_CODE,NOTE
+auto,10071618,,光缆,4203011,0.496,RULE,MICRO CABLE 48FO,LineString,,,,,layer_keyword:layer_keyword | capacity_inference:capacity_rule,1,,,MICRO CABLE 48FO层精确匹配光缆，layer_keyword命中
+auto,1007155D,,光缆,4203011,0.496,RULE,MICRO CABLE 48FO,LineString,,,,,layer_keyword:layer_keyword | capacity_inference:capacity_rule,1,,,MICRO CABLE 48FO层精确匹配光缆，layer_keyword命中
+auto,100708EE,,光缆,4203011,0.496,RULE,MICRO CABLE 144FO,LineString,,,,,layer_keyword:layer_keyword | capacity_inference:capacity_rule,1,,,MICRO CABLE 144FO层精确匹配光缆，layer_keyword命中
+auto,100710FD,,光缆,4203011,0.496,RULE,MICRO CABLE 48FO,LineString,,,,,layer_keyword:layer_keyword | capacity_inference:capacity_rule,1,,,MICRO CABLE 48FO层精确匹配光缆，layer_keyword命中
+auto,1007070D,,光缆,4203011,0.589,RULE,BOM,LineString,,,,,exact_layer:BOM | subtype_inference:subtype_rule,1,,,BOM线exact_layer命中，按#51分流入户缆=CABLE，正确
+auto,100706D0,,光缆,4203011,0.589,RULE,BOM,LineString,,,,,exact_layer:BOM | subtype_inference:subtype_rule,1,,,BOM线exact_layer命中，按#51分流入户缆=CABLE，正确
+auto,10070747_m57,10070747,光缆,4203011,0.3,RULE,MICRO CABLE 48FO,LineString,,,,,layer_keyword:layer_keyword | capacity_inference:capacity_rule,1,,,MICRO CABLE 48FO层精确匹配光缆，layer_keyword命中
+auto,100706B1,,光缆,4203011,0.589,RULE,BOM,LineString,,,,,exact_layer:BOM | subtype_inference:subtype_rule,1,,,BOM线exact_layer命中，按#51分流入户缆=CABLE，正确
+auto,100707A0,,光缆,4203011,0.496,RULE,ADSS Cable 24FO,LineString,,,,,layer_keyword:layer_keyword | capacity_inference:capacity_rule,1,,,ADSS Cable 24FO层精确匹配光缆，layer_keyword命中
+auto,1007069F_m110,1007069F,光缆,4203011,0.3562,RULE,BOM,LineString,,,,,exact_layer:BOM | subtype_inference:subtype_rule,1,,,BOM线exact_layer命中，按#51分流入户缆=CABLE，正确
+auto,100715B0,,光缆,4203011,0.496,RULE,MICRO CABLE 144FO,LineString,,,,,layer_keyword:layer_keyword | capacity_inference:capacity_rule,1,,,MICRO CABLE 144FO层精确匹配光缆，layer_keyword命中
+auto,10070DCA,,光缆,4203011,0.496,RULE,MICRO CABLE 48FO,LineString,,,,,layer_keyword:layer_keyword | capacity_inference:capacity_rule,1,,,MICRO CABLE 48FO层精确匹配光缆，layer_keyword命中
+auto,1007113B,,光缆,4203011,0.496,RULE,MICRO CABLE 48FO,LineString,,,,,layer_keyword:layer_keyword | capacity_inference:capacity_rule,1,,,MICRO CABLE 48FO层精确匹配光缆，layer_keyword命中
+auto,1007069F,,光缆,4203011,0.589,RULE,BOM,LineString,,,,,exact_layer:BOM | subtype_inference:subtype_rule,1,光缆,4203011,"BOM线 exact_layer,#51入户缆分流,对"
+auto,100715A4,,光缆,4203011,0.496,RULE,MICRO CABLE 48FO,LineString,,,,,layer_keyword:layer_keyword | capacity_inference:capacity_rule,1,,,MICRO CABLE 48FO层精确匹配光缆，layer_keyword命中
+auto,1007170C,,光缆,4203011,0.496,RULE,MICRO CABLE 48FO,LineString,,,,,layer_keyword:layer_keyword | capacity_inference:capacity_rule,1,,,MICRO CABLE 48FO层精确匹配光缆，layer_keyword命中
+auto,1007165A,,光缆,4203011,0.496,RULE,MICRO CABLE 48FO,LineString,,,,,layer_keyword:layer_keyword | capacity_inference:capacity_rule,1,,,MICRO CABLE 48FO层精确匹配光缆，layer_keyword命中
+auto,1007069F_m134,1007069F,光缆,4203011,0.3562,RULE,BOM,LineString,,,,,exact_layer:BOM | subtype_inference:subtype_rule,1,,,BOM线exact_layer命中，按#51分流入户缆=CABLE，正确
+auto,10071036,,光缆,4203011,0.496,RULE,MICRO CABLE 48FO,LineString,,,,,layer_keyword:layer_keyword | capacity_inference:capacity_rule,1,,,MICRO CABLE 48FO层精确匹配光缆，layer_keyword命中
+auto,1007069F_m119,1007069F,光缆,4203011,0.3562,RULE,BOM,LineString,,,,,exact_layer:BOM | subtype_inference:subtype_rule,1,,,BOM线exact_layer命中，按#51分流入户缆=CABLE，正确
+auto,1007079B,,技术点,4104011,0.544,RULE,CH INWI,Point,,,,,layer_keyword:layer_keyword,1,,,CH INWI层精确匹配技术点，layer_keyword命中
+auto,1007079A,,技术点,4104011,0.544,RULE,CH IAM,Point,,,,,layer_keyword:layer_keyword,1,,,CH IAM层精确匹配技术点，layer_keyword命中
+auto,10070DAF,,技术点,4104011,0.544,RULE,New Duct,Point,,,,,layer_keyword:layer_keyword,2,,,"New Duct 点无 CODE 几何兜底,无法判类型"
+auto,10070DEC,,机房,4303013,0.589,RULE,BOM,Polygon,,,,,exact_layer:BOM,0,箱体,4103011,"BOM Polygon+PBO231,PBO编号+分纤端口号确认为箱体非机房(BOM=Boite箱体层)"
+auto,10071132,,机房,4303013,0.589,RULE,BOM,Polygon,,,,,exact_layer:BOM,2,,,BOM Polygon无INSTANCE_CODE/TEXT_LABELS，无法确认是箱体还是机房轮廓
+auto,10070DE7,,机房,4303013,0.589,RULE,BOM,Polygon,,,,,exact_layer:BOM,0,箱体,4103011,"BOM Polygon+PBO241,PBO编号+分纤端口号确认为箱体非机房(BOM=Boite箱体层)"
+auto,10070DEE,,机房,4303013,0.589,RULE,BOM,Polygon,,,,,exact_layer:BOM,2,,,BOM Polygon无INSTANCE_CODE/TEXT_LABELS，无法确认是箱体还是机房轮廓
+auto,10070E04,,机房,4303013,0.589,RULE,BOM,Polygon,,,,,exact_layer:BOM,2,,,BOM Polygon无INSTANCE_CODE/TEXT_LABELS，无法确认是箱体还是机房轮廓
+auto,10071116,,机房,4303013,0.589,RULE,BOM,Polygon,,,,,exact_layer:BOM,0,箱体,4103011,"BOM Polygon+PBO222,PBO编号+分纤端口号确认为箱体非机房(BOM=Boite箱体层)"
+auto,10071590,,机房,4303013,0.589,RULE,BOM,Polygon,,,,,exact_layer:BOM,0,箱体,4103011,BOM Polygon，TEXT_LABELS显示分纤端口区间，确认为箱体非机房
+auto,10071576,,机房,4303013,0.589,RULE,BOM,Polygon,,PBO252,,,exact_layer:BOM | code_inference:code_rule,0,箱体,4103011,BOM Polygon+PBO252，箱体层+光纤端口号，确认为箱体非机房
+auto,10071124,,机房,4303013,0.589,RULE,BOM,Polygon,,,,,exact_layer:BOM,2,,,BOM Polygon无INSTANCE_CODE/TEXT_LABELS，无法确认是箱体还是机房轮廓
+auto,10071071,,机房,4303013,0.589,RULE,BOM,Polygon,,,,,exact_layer:BOM,2,,,BOM Polygon无INSTANCE_CODE/TEXT_LABELS，无法确认是箱体还是机房轮廓
+auto,10071123,,机房,4303013,0.589,RULE,BOM,Polygon,,,,,exact_layer:BOM,2,,,BOM Polygon无INSTANCE_CODE/TEXT_LABELS，无法确认是箱体还是机房轮廓
+auto,10070E02,,机房,4303013,0.589,RULE,BOM,Polygon,,,,,exact_layer:BOM,2,,,BOM Polygon无INSTANCE_CODE/TEXT_LABELS，无法确认是箱体还是机房轮廓
+auto,10071583,,机房,4303013,0.589,RULE,BOM,Polygon,,,,,exact_layer:BOM,2,,,BOM Polygon无INSTANCE_CODE/TEXT_LABELS，无法确认是箱体还是机房轮廓
+auto,10071586,,机房,4303013,0.589,RULE,BOM,Polygon,,,,,exact_layer:BOM,2,,,BOM Polygon无INSTANCE_CODE/TEXT_LABELS，无法确认是箱体还是机房轮廓
+auto,10071581,,机房,4303013,0.589,RULE,BOM,Polygon,,,,,exact_layer:BOM,2,,,BOM Polygon无INSTANCE_CODE/TEXT_LABELS，无法确认是箱体还是机房轮廓
+auto,100715DA,,机房,4303013,0.589,RULE,BOM,Polygon,,PBO331,,,exact_layer:BOM | code_inference:code_rule,0,箱体,4103011,BOM Polygon+PBO331，箱体层+光纤端口号，确认为箱体非机房
+auto,10071065,,机房,4303013,0.589,RULE,BOM,Polygon,,,,,exact_layer:BOM,0,箱体,4103011,"BOM Polygon+PBO141,PBO编号+分纤端口号确认为箱体非机房(BOM=Boite箱体层)"
+auto,10070DF0,,机房,4303013,0.589,RULE,BOM,Polygon,,,,,exact_layer:BOM,2,,,BOM Polygon无INSTANCE_CODE/TEXT_LABELS，无法确认是箱体还是机房轮廓
+auto,100716E2,,机房,4303013,0.589,RULE,BOM,Polygon,,,,,exact_layer:BOM,1,,,exact_layer命中，系统分类可信
+auto,100716E7,,机房,4303013,0.589,RULE,BOM,Polygon,,,,,exact_layer:BOM,2,,,BOM Polygon无INSTANCE_CODE/TEXT_LABELS，无法确认是箱体还是机房轮廓
+auto,1007074E,,站点,4102011,0.544,RULE,OLT,Point,,,,,layer_keyword:layer_keyword,1,,,OLT层精确匹配站点，layer_keyword命中
+auto,10070755,,站点,4102011,0.544,RULE,FTTS site,Point,,,,,layer_keyword:layer_keyword,1,,,FTTS site层精确匹配站点，layer_keyword命中
+auto,10070767,,管道,4204011,0.496,RULE,GC EXISTING,LineString,,,,,layer_keyword:layer_keyword,2,,,GC=Genie Civil歧义:管道或光缆无法仅凭CSV确认，需回原图
+auto,10070769,,管道,4204011,0.496,RULE,Blockage,LineString,,,,,layer_keyword:layer_keyword,2,,,Blockage层为非FTTH制图层(BOEDER/COMPASS等)，无法判定FTTH类型
+auto,10070744,,管道,4204011,0.496,RULE,Steel Pipe,LineString,,,,,layer_keyword:layer_keyword,1,,,Steel Pipe层精确匹配管道，layer_keyword命中
+auto,10070768,,管道,4204011,0.496,RULE,GC TRADITIONNELLE,LineString,,,,,layer_keyword:layer_keyword,2,,,GC=Genie Civil歧义:管道或光缆无法仅凭CSV确认，需回原图
+auto,1007076D,,管道,4204011,0.496,RULE,facade,LineString,,,,,layer_keyword:layer_keyword,2,,,facade层为非FTTH制图层(BOEDER/COMPASS等)，无法判定FTTH类型
+auto,10071361,,箱体,4103011,0.544,RULE,Slimbox 24fo,Point,,PB361,,,layer_keyword:layer_keyword | subtype_inference:subtype_rule | capacity_inference:capacity_rule | code_inference:code_rule,1,,,Slimbox 24fo层精确匹配箱体，layer_keyword命中
+auto,10071620,,箱体,4103011,0.578,RULE,Slimbox,Point,,PBO382,,,code_prefix:code_prefix | subtype_inference:subtype_rule | code_inference:code_rule,1,,,Slimbox层精确匹配箱体，code_prefix命中
+auto,1007069F_m123,1007069F,箱体,4103011,0.3562,RULE,BOM,LineString,,,,,exact_layer:BOM,1,,,BOM线exact_layer命中，按#51分流入户缆=CABLE，正确
+auto,100706CF,,箱体,4103011,0.589,RULE,BOM,LineString,,,,,exact_layer:BOM,1,,,BOM线exact_layer命中，按#51分流入户缆=CABLE，正确
+auto,1007069F_m117,1007069F,箱体,4103011,0.3562,RULE,BOM,LineString,,,,,exact_layer:BOM,1,,,BOM线exact_layer命中，按#51分流入户缆=CABLE，正确
+auto,10071397,,箱体,4103011,0.544,RULE,Slimbox 12fo,Point,,PB382,,,layer_keyword:layer_keyword | subtype_inference:subtype_rule | capacity_inference:capacity_rule | code_inference:code_rule,1,,,Slimbox 12fo层精确匹配箱体，layer_keyword命中
+auto,1007069F_m99,1007069F,箱体,4103011,0.3562,RULE,BOM,LineString,,,,,exact_layer:BOM,1,,,BOM线exact_layer命中，按#51分流入户缆=CABLE，正确
+auto,1007069F_m130,1007069F,箱体,4103011,0.3562,RULE,BOM,LineString,,,,,exact_layer:BOM,1,,,BOM线exact_layer命中，按#51分流入户缆=CABLE，正确
+auto,100716B8,,箱体,4103011,0.578,RULE,Slimbox,Point,,PBO361,,,code_prefix:code_prefix | subtype_inference:subtype_rule | code_inference:code_rule,1,,,Slimbox层精确匹配箱体，code_prefix命中
+auto,100713EC,,箱体,4103011,0.544,RULE,144C New Closure,Point,,,,,layer_keyword:layer_keyword | subtype_inference:subtype_rule,1,,,144C New Closure层精确匹配箱体，layer_keyword命中
+auto,1007160D,,箱体,4103011,0.544,RULE,144C New Closure,Point,,,,,layer_keyword:layer_keyword | subtype_inference:subtype_rule,1,,,144C New Closure层精确匹配箱体，layer_keyword命中
+auto,10070788,,箱体,4103011,0.544,RULE,Slimbox 12fo,Point,,PB01-1,,,layer_keyword:layer_keyword | subtype_inference:subtype_rule | capacity_inference:capacity_rule | code_inference:code_rule,1,,,Slimbox 12fo层精确匹配箱体，layer_keyword命中
+auto,1007072D,,箱体,4103011,0.589,RULE,BOM,LineString,,,,,exact_layer:BOM,1,,,BOM线exact_layer命中，按#51分流入户缆=CABLE，正确
+auto,10070736,,箱体,4103011,0.589,RULE,BOM,LineString,,,,,exact_layer:BOM,1,,,BOM线exact_layer命中，按#51分流入户缆=CABLE，正确
+auto,10070841,,箱体,4103011,0.544,RULE,Slimbox 12fo,Point,,PB142,,,layer_keyword:layer_keyword | subtype_inference:subtype_rule | capacity_inference:capacity_rule | code_inference:code_rule,1,,,Slimbox 12fo层精确匹配箱体，layer_keyword命中
+auto,1007078D,,箱体,4103011,0.544,RULE,Slimbox 24fo,Point,,PB01-1,,,layer_keyword:layer_keyword | subtype_inference:subtype_rule | capacity_inference:capacity_rule | code_inference:code_rule,1,,,Slimbox 24fo层精确匹配箱体，layer_keyword命中
+auto,10071382,,箱体,4103011,0.544,RULE,Slimbox 24fo,Point,,PB371,,,layer_keyword:layer_keyword | subtype_inference:subtype_rule | capacity_inference:capacity_rule | code_inference:code_rule,1,,,Slimbox 24fo层精确匹配箱体，layer_keyword命中
+auto,1007108B,,箱体,4103011,0.578,RULE,Slimbox,Point,,PBO141,,,code_prefix:code_prefix | subtype_inference:subtype_rule | code_inference:code_rule,1,,,Slimbox层精确匹配箱体，code_prefix命中
+auto,100710B5,,箱体,4103011,0.578,RULE,Slimbox,Point,,PBO112,,,code_prefix:code_prefix | subtype_inference:subtype_rule | code_inference:code_rule,1,,,Slimbox层精确匹配箱体，code_prefix命中
+auto,100712BB,,箱体,4103011,0.544,RULE,Slimbox 24fo,Point,,PB251,,,layer_keyword:layer_keyword | subtype_inference:subtype_rule | capacity_inference:capacity_rule | code_inference:code_rule,1,,,Slimbox 24fo层精确匹配箱体，layer_keyword命中
+review,100711FD,,未分类点,4101000,0.476,RULE,COMPASS,Point,,,,,geometry_pattern:geometry_pattern,2,,,COMPASS层为非FTTH制图层(BOEDER/COMPASS等)，无法判定FTTH类型
+review,10070692,,未分类点,4101000,0.476,RULE,BOEDER,Point,,,,,geometry_pattern:geometry_pattern,2,,,"BOEDER=边界制图层,非FTTH要素,无法判"
+review,10071570,,未分类线,4202012,0.329,RULE,0,LineString,,,,,geometry_pattern:geometry_pattern,2,,,geometry_pattern兜底/sys=未分类线/0层无图层名/无CODE/无法判定细类型
+review,1007105B,,未分类线,4202012,0.329,RULE,0,LineString,,,,,geometry_pattern:geometry_pattern,2,,,geometry_pattern兜底/sys=未分类线/0层无图层名/无CODE/无法判定细类型
+review,10070DDF,,未分类线,4202012,0.329,RULE,0,LineString,,,,,geometry_pattern:geometry_pattern,2,,,geometry_pattern兜底/sys=未分类线/0层无图层名/无CODE/无法判定细类型
+review,1007110D,,未分类线,4202012,0.329,RULE,0,LineString,,,,,geometry_pattern:geometry_pattern,2,,,geometry_pattern兜底/sys=未分类线/0层无图层名/无CODE/无法判定细类型
+review,10070DDA,,未分类线,4202012,0.329,RULE,0,LineString,,,,,geometry_pattern:geometry_pattern,2,,,geometry_pattern兜底/sys=未分类线/0层无图层名/无CODE/无法判定细类型
+review,1007167C,,未分类线,4202012,0.329,RULE,0,LineString,,,,,geometry_pattern:geometry_pattern,2,,,geometry_pattern兜底/sys=未分类线/0层无图层名/无CODE/无法判定细类型
+review,100716E4,,未分类线,4202012,0.329,RULE,0,LineString,,,,,geometry_pattern:geometry_pattern,2,,,geometry_pattern兜底/sys=未分类线/0层无图层名/无CODE/无法判定细类型
+review,1007156D,,未分类线,4202012,0.329,RULE,0,LineString,,,,,geometry_pattern:geometry_pattern,2,,,geometry_pattern兜底/sys=未分类线/0层无图层名/无CODE/无法判定细类型
+review,1007105D,,未分类线,4202012,0.329,RULE,0,LineString,,,,,geometry_pattern:geometry_pattern,2,,,geometry_pattern兜底/sys=未分类线/0层无图层名/无CODE/无法判定细类型
+review,10070DBE_m35,10070DBE,未分类线,4202012,0.1575,RULE,0,LineString,,,,,geometry_pattern:geometry_pattern,2,,,geometry_pattern兜底/sys=未分类线/0层无图层名/无CODE/无法判定细类型
+review,10071112,,未分类线,4202012,0.329,RULE,0,LineString,,,,,geometry_pattern:geometry_pattern,2,,,geometry_pattern兜底/sys=未分类线/0层无图层名/无CODE/无法判定细类型
+review,10071628,,未分类线,4202012,0.329,RULE,0,LineString,,,,,geometry_pattern:geometry_pattern,2,,,geometry_pattern兜底/sys=未分类线/0层无图层名/无CODE/无法判定细类型
+review,10071110,,未分类线,4202012,0.329,RULE,0,LineString,,,,,geometry_pattern:geometry_pattern,2,,,geometry_pattern兜底/sys=未分类线/0层无图层名/无CODE/无法判定细类型
+review,100716E6,,未分类线,4202012,0.329,RULE,0,LineString,,,,,geometry_pattern:geometry_pattern,2,,,geometry_pattern兜底/sys=未分类线/0层无图层名/无CODE/无法判定细类型
+review,1007167F,,未分类线,4202012,0.329,RULE,0,LineString,,,,,geometry_pattern:geometry_pattern,2,,,geometry_pattern兜底/sys=未分类线/0层无图层名/无CODE/无法判定细类型
+review,100716E1,,未分类线,4202012,0.329,RULE,0,LineString,,,,,geometry_pattern:geometry_pattern,2,,,geometry_pattern兜底/sys=未分类线/0层无图层名/无CODE/无法判定细类型
+review,100715CB,,未分类线,4202012,0.329,RULE,0,LineString,,,,,geometry_pattern:geometry_pattern,2,,,geometry_pattern兜底/sys=未分类线/0层无图层名/无CODE/无法判定细类型
+review,10070DC2,,未分类线,4202012,0.329,RULE,0,LineString,,,,,geometry_pattern:geometry_pattern,2,,,geometry_pattern兜底/sys=未分类线/0层无图层名/无CODE/无法判定细类型
+review,100715AC,,未分类线,4202012,0.329,RULE,0,LineString,,,,,geometry_pattern:geometry_pattern,2,,,geometry_pattern兜底/sys=未分类线/0层无图层名/无CODE/无法判定细类型
+review,10070DC1,,未分类线,4202012,0.329,RULE,0,LineString,,,,,geometry_pattern:geometry_pattern,2,,,geometry_pattern兜底/sys=未分类线/0层无图层名/无CODE/无法判定细类型
+review,10071553,,机房,4303013,0.294,RULE,0,Polygon,,ODF05,,,geometry_pattern:geometry_pattern | code_inference:code_rule,2,,,"0层 Polygon 无线索,需看原图确认是否机房"
+review,10071609,,机房,4303013,0.294,RULE,0,Polygon,,ODF07,,,geometry_pattern:geometry_pattern | code_inference:code_rule,2,,,geometry_pattern/sys=机房/0层无图层/无CODE/无法验证
+review,10070DBC,,机房,4303013,0.294,RULE,0,Polygon,,ODF04,,,geometry_pattern:geometry_pattern | code_inference:code_rule,2,,,geometry_pattern/sys=机房/0层无图层/无CODE/无法验证
+review,100715AE,,机房,4303013,0.294,RULE,0,Polygon,,ODF06,,,geometry_pattern:geometry_pattern | code_inference:code_rule,2,,,geometry_pattern/sys=机房/0层无图层/无CODE/无法验证
+review,10070DB6,,机房,4303013,0.294,RULE,0,Polygon,,,,,geometry_pattern:geometry_pattern,2,,,geometry_pattern/sys=机房/0层无图层/无CODE/无法验证
+review,10070DB2,,机房,4303013,0.294,RULE,0,Polygon,,,,,geometry_pattern:geometry_pattern,2,,,geometry_pattern/sys=机房/0层无图层/无CODE/无法验证
+review,10070DB9,,机房,4303013,0.294,RULE,0,Polygon,,,,,geometry_pattern:geometry_pattern,2,,,geometry_pattern/sys=机房/0层无图层/无CODE/无法验证
+auto,10070750,,光缆,4203011,0.496,RULE,MICRO CABLE 144FO,LineString,,,,,layer_keyword:layer_keyword | capacity_inference:capacity_rule,1,,,heuristic:语义命中
+auto,100715B5,,光缆,4203011,0.589,RULE,BOM,LineString,,,,,exact_layer:BOM | subtype_inference:subtype_rule,1,,,heuristic:语义命中
+auto,10071144,,光缆,4203011,0.496,RULE,MICRO CABLE 48FO,LineString,,,,,layer_keyword:layer_keyword | capacity_inference:capacity_rule,1,,,heuristic:语义命中
+auto,1007077D,,光缆,4203011,0.496,RULE,MICRO CABLE 12FO Facade,LineString,,,,,layer_keyword:layer_keyword | capacity_inference:capacity_rule,1,,,heuristic:语义命中
+auto,10070737,,光缆,4203011,0.589,RULE,BOM,LineString,,,,,exact_layer:BOM | subtype_inference:subtype_rule,1,,,heuristic:语义命中
+auto,10071671,,光缆,4203011,0.496,RULE,MICRO CABLE 48FO,LineString,,,,,layer_keyword:layer_keyword | capacity_inference:capacity_rule,1,,,heuristic:语义命中
+auto,100708F5,,光缆,4203011,0.496,RULE,MICRO CABLE 48FO,LineString,,,,,layer_keyword:layer_keyword | capacity_inference:capacity_rule,1,,,heuristic:语义命中
+auto,1007161D,,箱体,4103011,0.578,RULE,Slimbox,Point,,PBO372,,,code_prefix:code_prefix | subtype_inference:subtype_rule | code_inference:code_rule,1,,,heuristic:语义命中
+auto,10071690,,箱体,4103011,0.589,RULE,BOM,Polygon,,,,,exact_layer:BOM,1,,,heuristic:语义命中
+auto,10070DC3,,箱体,4103011,0.544,RULE,144C New Closure,Point,,,,,layer_keyword:layer_keyword | subtype_inference:subtype_rule,1,,,heuristic:语义命中
+auto,1007109E,,箱体,4103011,0.578,RULE,Slimbox,Point,,PBO142,,,code_prefix:code_prefix | subtype_inference:subtype_rule | code_inference:code_rule,1,,,heuristic:语义命中
+auto,1007069F_m115,1007069F,箱体,4103011,0.3562,RULE,BOM,LineString,,,,,exact_layer:BOM,1,,,heuristic:语义命中
+auto,100715EF,,箱体,4103011,0.589,RULE,BOM,Polygon,,,,,exact_layer:BOM,1,,,heuristic:语义命中
+auto,10071113,,箱体,4103011,0.589,RULE,BOM,Polygon,,,,,exact_layer:BOM,1,,,heuristic:语义命中
+auto,100715CE,,箱体,4103011,0.589,RULE,BOM,Polygon,,,,,exact_layer:BOM,1,,,heuristic:语义命中
+review,10070DC0,,未分类线,4202012,0.329,RULE,0,LineString,,,,,geometry_pattern:geometry_pattern,0,,,heuristic:几何兜底待人工定类型
+review,100710BB,,未分类线,4202012,0.329,RULE,0,LineString,,,,,geometry_pattern:geometry_pattern,0,,,heuristic:几何兜底待人工定类型
+review,100710C0,,未分类线,4202012,0.329,RULE,0,LineString,,,,,geometry_pattern:geometry_pattern,0,,,heuristic:几何兜底待人工定类型
+review,10070DBE,,未分类线,4202012,0.329,RULE,0,LineString,,,,,geometry_pattern:geometry_pattern,0,,,heuristic:几何兜底待人工定类型
+review,10071572,,未分类线,4202012,0.329,RULE,0,LineString,,,,,geometry_pattern:geometry_pattern,0,,,heuristic:几何兜底待人工定类型
+review,100715CD,,未分类线,4202012,0.329,RULE,0,LineString,,,,,geometry_pattern:geometry_pattern,0,,,heuristic:几何兜底待人工定类型
+review,10071626,,未分类线,4202012,0.329,RULE,0,LineString,,,,,geometry_pattern:geometry_pattern,0,,,heuristic:几何兜底待人工定类型
+review,10071058,,未分类线,4202012,0.329,RULE,0,LineString,,,,,geometry_pattern:geometry_pattern,0,,,heuristic:几何兜底待人工定类型
+review,10071681,,未分类线,4202012,0.329,RULE,0,LineString,,,,,geometry_pattern:geometry_pattern,0,,,heuristic:几何兜底待人工定类型
+review,10070DBF,,未分类线,4202012,0.329,RULE,0,LineString,,,,,geometry_pattern:geometry_pattern,0,,,heuristic:几何兜底待人工定类型
+review,10071607,,未分类线,4202012,0.329,RULE,0,LineString,,,,,geometry_pattern:geometry_pattern,0,,,heuristic:几何兜底待人工定类型
+review,10070DDD,,未分类线,4202012,0.329,RULE,0,LineString,,,,,geometry_pattern:geometry_pattern,0,,,heuristic:几何兜底待人工定类型
+review,100710BE,,未分类线,4202012,0.329,RULE,0,LineString,,,,,geometry_pattern:geometry_pattern,0,,,heuristic:几何兜底待人工定类型
+review,100715C8,,未分类线,4202012,0.329,RULE,0,LineString,,,,,geometry_pattern:geometry_pattern,0,,,heuristic:几何兜底待人工定类型
+review,10071623,,未分类线,4202012,0.329,RULE,0,LineString,,,,,geometry_pattern:geometry_pattern,0,,,heuristic:几何兜底待人工定类型
+review,10071662,,未分类线,4202012,0.329,RULE,0,LineString,,,,,geometry_pattern:geometry_pattern,0,,,heuristic:几何兜底待人工定类型

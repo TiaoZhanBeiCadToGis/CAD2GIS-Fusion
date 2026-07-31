@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-> 本文件是开发速查。完整说明见 `README.md`(使用者总览)、`DEVELOP_PLAN.md`(开发者方案)、`docs/development-standards.md`(26 条 [STD-XX] 权威标准)、`docs/progress/HANDOFF.md`(当前进度/卡点,新对话开场先看这个)。
+> 本文件是开发速查。完整说明见 `README.md`(使用者总览)、`docs/development-standards.md`(26 条 [STD-XX] 权威标准)、`docs/progress/HANDOFF.md`(当前状态)、`docs/progress/ISSUES.md`(卡点/待办/方案)。
 
 ## 是什么
 
@@ -40,7 +40,7 @@ uvicorn services.conversion_api:app --reload --port 8000   # 或 python -m servi
 ## 测试
 
 ```bash
-"$PY" -m pytest tests/ -v                                   # 全量(当前 ~305 passed,计数会变,以 HANDOFF 为准)
+"$PY" -m pytest tests/ -v                                   # 全量(389 passed,计数会变,以 HANDOFF 为准)
 "$PY" -m pytest tests/test_layer3_rule_engine.py -v         # 单文件
 "$PY" -m pytest tests/test_layer3_rule_engine.py::test_xxx -v   # 单用例
 ```
@@ -129,8 +129,9 @@ input_parser(1) → preprocessor(2) → link_codes(2b) → semantic_mapper(3)
 
 ## 去哪看
 
-- 当前进度/卡点/下一步:`docs/progress/HANDOFF.md`(开场先读)→ `project_status.md` → `CHANGELOG.md`(#1-#52)
+- 当前进度/卡点/下一步:`docs/progress/HANDOFF.md`(开场先读)→ `docs/progress/ISSUES.md`(卡点+方案)→ `CHANGELOG.md`(#1-#59)
 - 架构与数据流:`docs/architecture.md`、`docs/pipeline-dataflow.md`
 - 26 条开发标准:`docs/development-standards.md`
 - 赛方成品解读(评估基准来源):`docs/reference_output_analysis.md`
 - 项目全景导览:`docs/_draft/项目全景导览.md`
+- 协作开发指南:`docs/协作开发指南.md`(队友上手+AI协作规则)
