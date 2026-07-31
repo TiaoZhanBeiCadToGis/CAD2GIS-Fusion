@@ -22,6 +22,7 @@ semantic_mapper.py — 双引擎融合 + 置信度计算（层3c）
 from __future__ import annotations
 
 import logging
+import re
 from typing import Any, Dict, List, Optional, Tuple
 
 from .models import (
@@ -35,6 +36,7 @@ from .models import (
 )
 from .rule_engine import RuleEngine, extract_subtype
 from .llm_engine import LLMEngine
+from .utils import _CODE_VALUE_RE
 
 logger = logging.getLogger(__name__)
 
@@ -63,6 +65,91 @@ def _should_review(rule_match: RuleMatch, has_conflict: bool = False) -> bool:
     if has_conflict or not rule_match.matched:
         return True
     return rule_match.match_type not in SEMANTIC_HIT_MATCH_TYPES
+
+
+# ── 技术字段提取(方案1+2:层名/块名芯数 + 块属性→标准字段) ──
+
+# 从图层名/块名提取芯数: "MICRO CABLE 48FO" → 48, "Slimbox 12fo" → 12
+_FIBER_COUNT_RE = re.compile(r'(\d+)\s*(?:FO|fo)\b')
+
+# 从块属性 tag/value 提取容量: att_12C / "12C"
+_CAPACITY_TAG_RE = re.compile(r'^(\d+)C$')
+
+
+def _fill_technical_fields(
+    result: SemanticResult,
+    prim: CADPrimitive,
+    rule_match: RuleMatch,
+) -> None:
+    """从图层名/块名/块属性提取技术字段(CODE/CAPACITE),不覆盖已有值。
+
+    优先级:块属性(att_12C/att_S002-1) > 图层名 > 块名 > instance_code。
+    覆盖 CAD 制图图纸实际自带的业务数据:箱体编码(PB242)、芯数(12C/48FO)。
+    """
+    block_attrs: Dict[str, Any] = getattr(prim, "block_attrs", {}) or {}
+    layer_name: str = prim.layer or ""
+    block_name: str = getattr(prim, "block_name", "") or ""
+
+    # ── CAPACITE: 芯数/容量 ──
+    capacity: Optional[int] = None
+
+    # 1) 块属性: att_12C → 12, att_24C → 24
+    for key, val in block_attrs.items():
+        if not isinstance(key, str) or not key.startswith("att_"):
+            continue
+        tag_suffix = key[4:]
+        m = _CAPACITY_TAG_RE.match(tag_suffix)
+        if m:
+            capacity = int(m.group(1))
+            break
+        if isinstance(val, str):
+            m = _CAPACITY_TAG_RE.match(val.strip())
+            if m:
+                capacity = int(m.group(1))
+                break
+
+    # 2) 图层名: "MICRO CABLE 48FO" → 48
+    if capacity is None:
+        m = _FIBER_COUNT_RE.search(layer_name)
+        if m:
+            capacity = int(m.group(1))
+
+    # 3) 块名: "Slimbox 24fo" → 24
+    if capacity is None and block_name:
+        m = _FIBER_COUNT_RE.search(block_name)
+        if m:
+            capacity = int(m.group(1))
+
+    if capacity is not None and "CAPACITE" not in result.attributes:
+        result.attributes["CAPACITE"] = capacity
+        result.evidence.append(
+            Evidence("capacity_inference", str(capacity), "capacity_rule", (prim.handle,))
+        )
+
+    # ── CODE: 编码 ──
+    code: Optional[str] = None
+
+    # 1) 块属性 value: att_S002-1="PB242" → "PB242"
+    for key, val in block_attrs.items():
+        if not isinstance(key, str) or not key.startswith("att_"):
+            continue
+        if isinstance(val, str) and val.strip():
+            v = val.strip()
+            if _CODE_VALUE_RE.match(v):
+                code = v
+                break
+
+    # 2) instance_code(已由 input_parser/_stage2b_link_codes 填好)
+    if code is None:
+        ic = getattr(prim, "instance_code", None)
+        if ic:
+            code = ic
+
+    if code is not None and "CODE" not in result.attributes:
+        result.attributes["CODE"] = code
+        result.evidence.append(
+            Evidence("code_inference", code, "code_rule", (prim.handle,))
+        )
 
 
 # ──────────────────────────────────────────────────────────────
@@ -155,6 +242,8 @@ def fuse_results(
     _append_rule_evidence(rule_result, prim, rule_match)
     # 子类型提取:填 TYPE/TYPE_CABLE 属性(不覆盖已有值)
     _fill_subtype(rule_result, prim, rule_match, subtype_rules)
+    # 技术字段提取:填 CODE/CAPACITE(不覆盖已有值,方案1+2)
+    _fill_technical_fields(rule_result, prim, rule_match)
 
     # LLM 融合
     if llm_result is not None:
@@ -182,6 +271,8 @@ def fuse_results(
             # LLM 胜出:把规则侧 evidence 作为补充证据 append
             for ev in rule_result.evidence:
                 llm_result.evidence.append(ev)
+            # LLM 胜出:也填技术字段(不覆盖 LLM 已有值)
+            _fill_technical_fields(llm_result, prim, rule_match)
             return llm_result
         else:
             # 规则胜出，LLM 结果作为 hint 保留

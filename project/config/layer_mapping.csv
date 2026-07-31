@@ -21,4 +21,4 @@ Layer1,Point,4103011,1:n,2,area<=50,BOITE,YSDM,thing
 Layer1,Polygon,4304011,1:n,2,area>50,ZPM,YSDM,stuff
 BOM,LineString,4103011,1:n,1,length<2,BOITE,YSDM,thing
 BOM,LineString,4203011,1:n,2,length>=2,CABLE,YSDM,stuff
-BOM,Polygon,4303013,1:1,1,,机房,YSDM,thing
+BOM,Polygon,4103011,1:1,1,,BOITE,YSDM,thing

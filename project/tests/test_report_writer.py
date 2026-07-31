@@ -228,3 +228,86 @@ class TestAutoConversionRate:
         html_text = html_path.read_text(encoding="utf-8")
         assert "auto_accepted" in html_text
         assert "auto_conversion_rate" in html_text
+
+
+class TestCrsInReport:
+    """crs 块的 detected 字段 + status 三态(declared/passthrough/unresolved)"""
+
+    def test_declared_when_epsg_set(self, tmp_path):
+        """显式声明 source_epsg → status=declared"""
+        ctx = _make_ctx(tmp_path)
+        ctx.source_epsg = 4326
+        ctx.target_epsg = None
+        ctx.stats["review_queue"] = []
+        json_path, _ = ReportWriter().write(ctx=ctx, output_path=str(tmp_path))
+        report = json.loads(json_path.read_text(encoding="utf-8"))
+        assert report["crs"]["status"] == "declared"
+        assert report["crs"]["source_epsg"] == 4326
+        # 无检测时 detected 是空 dict,不崩
+        assert report["crs"]["detected"] == {}
+
+    def test_passthrough_when_projected_meters_detected(self, tmp_path):
+        """未声明 epsg 但检测到投影米 → status=passthrough"""
+        ctx = _make_ctx(tmp_path)
+        ctx.source_epsg = None
+        ctx.target_epsg = None
+        ctx.stats["review_queue"] = []
+        ctx.stats["crs_detection"] = {
+            "coord_type": "projected_meters",
+            "candidate_epsg": [32629],
+            "note": "检测到投影米坐标(疑似 UTM)",
+        }
+        json_path, html_path = ReportWriter().write(ctx=ctx, output_path=str(tmp_path))
+        report = json.loads(json_path.read_text(encoding="utf-8"))
+        assert report["crs"]["status"] == "passthrough"
+        assert report["crs"]["detected"]["coord_type"] == "projected_meters"
+        # HTML 渲染检测说明
+        html_text = html_path.read_text(encoding="utf-8")
+        assert "projected_meters" in html_text
+        assert "EPSG:32629" in html_text
+
+    def test_unresolved_when_no_epsg_no_detection(self, tmp_path):
+        """未声明且无检测(或 unknown)→ status=unresolved"""
+        ctx = _make_ctx(tmp_path)
+        ctx.source_epsg = None
+        ctx.target_epsg = None
+        ctx.stats["review_queue"] = []
+        # 不设 crs_detection → detected={}
+        json_path, _ = ReportWriter().write(ctx=ctx, output_path=str(tmp_path))
+        report = json.loads(json_path.read_text(encoding="utf-8"))
+        assert report["crs"]["status"] == "unresolved"
+
+    def test_web_mercator_also_passthrough(self, tmp_path):
+        """检测到 Web Mercator(3857 量级)→ status=passthrough"""
+        ctx = _make_ctx(tmp_path)
+        ctx.source_epsg = None
+        ctx.target_epsg = None
+        ctx.stats["review_queue"] = []
+        ctx.stats["crs_detection"] = {
+            "coord_type": "web_mercator_likely",
+            "candidate_epsg": [],
+            "note": "疑似 EPSG:3857",
+        }
+        json_path, html_path = ReportWriter().write(ctx=ctx, output_path=str(tmp_path))
+        report = json.loads(json_path.read_text(encoding="utf-8"))
+        assert report["crs"]["status"] == "passthrough"
+        html_text = html_path.read_text(encoding="utf-8")
+        assert "web_mercator_likely" in html_text
+
+    def test_unknown_detection_still_unresolved(self, tmp_path):
+        """检测到 unknown(无法判定)→ status 仍 unresolved,HTML 不显示检测行"""
+        ctx = _make_ctx(tmp_path)
+        ctx.source_epsg = None
+        ctx.target_epsg = None
+        ctx.stats["review_queue"] = []
+        ctx.stats["crs_detection"] = {
+            "coord_type": "unknown",
+            "candidate_epsg": [],
+            "note": "无法判定",
+        }
+        json_path, html_path = ReportWriter().write(ctx=ctx, output_path=str(tmp_path))
+        report = json.loads(json_path.read_text(encoding="utf-8"))
+        assert report["crs"]["status"] == "unresolved"
+        # unknown 不渲染检测 HTML 片段(无 crs_det_html)
+        html_text = html_path.read_text(encoding="utf-8")
+        assert "无法判定" not in html_text

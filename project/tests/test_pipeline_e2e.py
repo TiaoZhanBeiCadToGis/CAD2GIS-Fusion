@@ -66,6 +66,11 @@ class TestPipelineE2E:
         assert any(f.geometry.x > 400000 for f in pts)
         # SOURCE_CRS 元字段为 None(透传未声明)
         assert all(f.source_crs is None for f in ctx.gis_features)
+        # 坐标系检测入 ctx.stats(small_dxf 50万/300万量级 → 投影米)
+        assert "crs_detection" in ctx.stats
+        assert ctx.stats["crs_detection"]["coord_type"] == "projected_meters"
+        # 透传下 SOURCE_CRS 仍不写推断 EPSG(检测只入报告,不写要素字段)
+        assert all(f.source_crs is None for f in ctx.gis_features)
 
     def test_source_crs_propagated_when_declared(self, small_dxf, tmp_path):
         """显式声明 source_epsg 时,SOURCE_CRS 元字段写入要素(透传不转换坐标)"""

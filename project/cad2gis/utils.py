@@ -42,6 +42,50 @@ def build_code_regex(prefixes: Optional[List[str]] = None) -> re.Pattern:
     return re.compile(rf"(?:[A-Za-z]+(?:-[A-Za-z]+)*-)?(?:{pfx_sorted})-?\d+(?:-\d+)*")
 
 
+# CODE 值模式:2-6位大写字母 + 至少2位数字 + 可选连字符数字段
+# 与 semantic_mapper._fill_technical_fields 的 CODE 提取同源,
+# 兜底匹配不在白名单内但结构合法的短码(如 PB242、PB01-1)。
+# \d{2,} 天然防 Distribution-1 等英文假码(单数字不满足)。
+_CODE_VALUE_RE = re.compile(r'^[A-Z]{2,6}\d{2,}(?:-\d+)*$')
+
+
+def extract_instance_code(text: str, prefixes: Optional[List[str]] = None) -> Optional[str]:
+    """从文本提取 FTTH 实例编号(两阶段:白名单前缀 → CODE值模式兜底)。
+
+    与 _fill_technical_fields 的 CODE 提取逻辑同源,但保留白名单优先
+    (处理 JAD-MAR-BAT-0001 等带前导段的完整码),白名单未命中时用
+    _CODE_VALUE_RE 兜底(PB242 等不在白名单但结构合法的短码)。
+
+    Args:
+        text: 待提取文本(块属性值或 TEXT 标注内容)
+        prefixes: CODE 前缀白名单,默认 DEFAULT_CODE_PREFIXES
+
+    Returns:
+        匹配的实例编号,无匹配返回 None
+    """
+    if not text or not text.strip():
+        return None
+    text = text.strip()
+
+    # 阶段1:白名单前缀(已知 FTTH 前缀,处理完整码 JAD-MAR-BAT-0001)
+    code_re = build_code_regex(prefixes)
+    m = code_re.search(text)
+    if m:
+        matched = m.group(0)
+        if len(matched) >= 6:  # 白名单路径保守,避免短串误匹配
+            return matched
+
+    # 阶段2:CODE值模式兜底(2-6大写字母 + 2+数字 + 可选-数字段)
+    # 长度下限4(=2字母+2数字),由正则本身保证,此处只拦空串
+    if len(text) < 4:
+        return None
+    m = _CODE_VALUE_RE.match(text)
+    if m:
+        return m.group(0)
+
+    return None
+
+
 def cad_angle_to_gis_orientation(cad_angle_deg: float) -> float:
     """
     CAD角度 → GIS方向角 [STD-08]
@@ -181,3 +225,190 @@ def dump_json(obj: Any, *, indent: int = 2, ensure_ascii: bool = False) -> str:
     """序列化为 JSON 字符串,用 json_default 处理 dataclass/Enum/Path。"""
     return json.dumps(obj, default=json_default, indent=indent,
                       ensure_ascii=ensure_ascii)
+
+
+# ──────────────────────────────────────────────────────────────
+# 坐标系类型检测(CAD 输入,只读 header + 坐标量级,不写 EPSG)
+# ──────────────────────────────────────────────────────────────
+# 用户口径:不重投影,沿用图纸现有坐标系,甲方自主适配。
+# 所以这里只"检测+标注",不把推断 EPSG 写进要素级 SOURCE_CRS
+# (带号未确证,写了会误导甲方拿错值重投影偏几百公里)。
+# 检测结果仅入报告 crs 块的 detected 字段,供甲方/评委了解"输出沿用
+# 图纸原坐标、带真实地理投影但 EPSG 未标、需自行配准"。
+#
+# $INSUNITS 取值:1=英寸/2=英尺/4=mm/5=cm/6=米/13=度/14=度分秒
+_INSUNIT_NAME: Dict[int, str] = {
+    1: "inches", 2: "feet", 4: "mm", 5: "cm",
+    6: "meters", 13: "degrees", 14: "degrees",
+}
+
+# 坐标量级阈值(经验值,区分地理/投影米/Web Mercator/本地)
+_GEO_X_LIMIT = 180.0     # 经度 ±180
+_GEO_Y_LIMIT = 90.0      # 纬度 ±90
+_GEO_SPAN_LIMIT = 5.0    # 地理坐标单图跨度一般 <5°
+_UTM_EAST_MAX = 834000.0  # UTM 单带 easting 上限(中央经线 ±500km + 缓冲)
+_WEBMERC_ABS_LIMIT = 1.0e7  # Web Mercator easting/northing 可达 ±2.1e7,>1e7 判疑似
+_LOCAL_SPAN_LIMIT = 5000.0  # 跨度 <5km 且量级小 → 疑似本地工程相对坐标
+
+
+def _is_sentinel_extent(extmin: Any, extmax: Any) -> bool:
+    """EXTMIN/EXTMAX 是 ezdxf 未更新的哨兵值则 True。
+
+    ezdxf new() 不更新这俩,默认 EXTMIN=(1e20,...) / EXTMAX=(-1e20,...),
+    即 extmin.x >= extmax.x 是哨兵特征(正常范围 extmin < extmax)。
+    """
+    try:
+        return float(extmin[0]) >= float(extmax[0])
+    except Exception:
+        return True
+
+
+def _find_utm_candidates(center_x: float, center_y: float) -> List[int]:
+    """反查 UTM 候选带 EPSG 列表(不写死单值)。
+
+    用 pyproj 把投影中心反查到 (lon, lat),保留反查结果合理的带。
+    带号无法从 easting/northing 单值确证(实测摩洛哥 UTM 28/29/30 反查
+    lat 都≈33),所以返回候选列表,留给甲方确认。
+
+    半球消歧:northing 3.7M 在北半球 UTM 反查得 lat≈+33(合理),在南
+    半球 UTM 反查得 lat≈-56(也"合理"但是错配——同一坐标不会同时属
+    南北半球)。通信工程图北半球居多,且北半球 UTM northing∈[0, 1e7]、
+    南半球为避免负数加了 1e7 偏移(northing 常近 1e7)。故策略:北半球
+    带(326xx)反查得 lat>0 即收;若任一北半球带给出合理 lat,则不再
+    收南半球带(避免假阳性);仅当北半球带全部反查失败才退回南半球带。
+    """
+    try:
+        from pyproj import Transformer
+    except ImportError:
+        return []
+
+    north: List[int] = []
+    south: List[int] = []
+    for epsg in (32628, 32629, 32630, 32631, 32728, 32729, 32730, 32731):
+        try:
+            t = Transformer.from_crs(f"EPSG:{epsg}", "EPSG:4326", always_xy=True)
+            lon, lat = t.transform(center_x, center_y)
+        except Exception:
+            continue
+        if not (-180.0 <= lon <= 180.0 and -90.0 <= lat <= 90.0):
+            continue
+        if epsg // 100 == 326:  # 北半球带
+            if lat > 0.0:
+                north.append(epsg)
+        else:  # 南半球带
+            if lat < 0.0:
+                south.append(epsg)
+    # 北半球带给出合理 lat → 只信北半球(避免南半球假阳性)
+    return sorted(north) if north else sorted(south)
+
+
+def detect_crs(doc) -> Dict[str, Any]:
+    """检测 DXF 文档的坐标系类型(只读 header + 坐标量级,不写 EPSG)。
+
+    Args:
+        doc: ezdxf 文档对象(input_parser.parse_dxf 持有)
+
+    Returns:
+        dict:
+          insunits: int|None        # $INSUNITS 原值
+          unit: str                 # meters/degrees/unknown
+          coord_type: str           # geographic/projected_meters/
+                                    #   web_mercator_likely/local_unknown/unknown
+          center: [x, y]|None       # 图幅中心
+          extent: {xmin,xmax,ymin,ymax}|None
+          candidate_epsg: list[int] # UTM 候选带(投影米时,不写死单值)
+          note: str                 # 中文人类可读说明,报告 HTML 直接展示
+
+    全程 try/except:任一步异常返回 coord_type="unknown",不抛(检测挂了
+    不能影响 pipeline 主流程)。
+    """
+    try:
+        header = doc.header
+        insunits = header.get("$INSUNITS", None)
+        unit = _INSUNIT_NAME.get(insunits, "unknown") if insunits is not None else "unknown"
+
+        extmin = header.get("$EXTMIN")
+        extmax = header.get("$EXTMAX")
+        # 哨兵值兜底:ezdxf new()/saveas() 不更新 EXTMIN/EXTMAX,回退 bbox 回算
+        if _is_sentinel_extent(extmin, extmax):
+            try:
+                from ezdxf import bbox as _bbox
+                ext = _bbox.extents(doc.modelspace())
+                extmin = ext.extmin
+                extmax = ext.extmax
+            except Exception:
+                extmin, extmax = None, None
+
+        if not extmin or not extmax:
+            return _unknown_result(insunits, unit, "无坐标范围(空文档或 header 缺失)")
+
+        xmin, ymin = float(extmin[0]), float(extmin[1])
+        xmax, ymax = float(extmax[0]), float(extmax[1])
+        # 再次校验回退后是否仍为哨兵(空 modelspace 时 bbox 也是哨兵)
+        if xmin >= xmax or ymin >= ymax:
+            return _unknown_result(insunits, unit, "无有效坐标范围(空 modelspace)")
+
+        cx = (xmin + xmax) / 2.0
+        cy = (ymin + ymax) / 2.0
+        xspan = xmax - xmin
+        yspan = ymax - ymin
+        extent = {"xmin": xmin, "xmax": xmax, "ymin": ymin, "ymax": ymax}
+
+        # 量级判定(按 easting 优先级:Web Mercator > 地理 > 投影米 > 本地)
+        abs_max = max(abs(xmin), abs(xmax), abs(ymin), abs(ymax))
+        coord_type = "unknown"
+        candidate_epsg: List[int] = []
+
+        if (abs(cx) <= _GEO_X_LIMIT and abs(cy) <= _GEO_Y_LIMIT
+                and xspan < _GEO_SPAN_LIMIT and yspan < _GEO_SPAN_LIMIT):
+            # 经纬度地理坐标(如 EPSG:4326)
+            coord_type = "geographic"
+            note = "检测到地理坐标(经纬度,疑似 EPSG:4326)"
+        elif abs_max > _WEBMERC_ABS_LIMIT:
+            # easting/northing 绝对值超 1e7 → 疑似 Web Mercator(3857)
+            # (印尼 GORONTALO 实测 easting≈1368万 走这条;UTM 正常 <83.4万)
+            coord_type = "web_mercator_likely"
+            note = "检测到 Web Mercator 量级坐标(疑似 EPSG:3857·全球墨卡托米·需人工确认)"
+        elif (abs(cx) <= _UTM_EAST_MAX and 1.0e5 <= abs_max <= _WEBMERC_ABS_LIMIT
+              and abs(cx) > _GEO_X_LIMIT):
+            # 投影米(UTM 量级:easting ~1e5-8e5,northing ~1e6-1e7)
+            coord_type = "projected_meters"
+            candidate_epsg = _find_utm_candidates(cx, cy)
+            if candidate_epsg:
+                cands = "/".join(str(e) for e in candidate_epsg)
+                note = f"检测到投影米坐标(疑似 UTM,候选 EPSG:{cands}·带号未确证需配准)"
+            else:
+                note = "检测到投影米坐标(疑似 UTM,带号未确证需配准)"
+        elif xspan < _LOCAL_SPAN_LIMIT and yspan < _LOCAL_SPAN_LIMIT and abs_max < 1.0e5:
+            # 跨度小且量级小 → 疑似本地工程相对坐标
+            coord_type = "local_unknown"
+            note = "检测到本地小范围坐标(疑似工程相对坐标·需人工确认坐标系)"
+        else:
+            coord_type = "unknown"
+            note = "坐标量级无法判定坐标系类型(需人工确认)"
+
+        return {
+            "insunits": insunits,
+            "unit": unit,
+            "coord_type": coord_type,
+            "center": [cx, cy],
+            "extent": extent,
+            "candidate_epsg": candidate_epsg,
+            "note": note,
+        }
+    except Exception as ex:
+        logger.debug("detect_crs 失败: %s", ex)
+        return _unknown_result(None, "unknown", f"检测失败: {ex}")
+
+
+def _unknown_result(insunits: Optional[int], unit: str, note: str) -> Dict[str, Any]:
+    """构造 coord_type=unknown 的兜底结果。"""
+    return {
+        "insunits": insunits,
+        "unit": unit,
+        "coord_type": "unknown",
+        "center": None,
+        "extent": None,
+        "candidate_epsg": [],
+        "note": note,
+    }

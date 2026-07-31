@@ -240,21 +240,22 @@ class TestFieldTypeAlignment:
         f = next(x for x in self._fields("PTECH") if x["name"] == "TYPE_APPUI")
         assert f["type"] == "Text"
 
-    def test_imb_fields_renamed_to_golden_original(self):
-        """4 处字段名对齐成品原样(经 aliases 还原后的全名)"""
+    def test_imb_fields_renamed_to_xlsx_standard(self):
+        """2026-07-27: 字段名对齐xlsx标准(COL_MONTANTE/SOUS_SOL_COMMUN/NUM_GESTIONNAIRE)"""
         names = {f["name"] for f in self._fields("IMB")}
-        assert "COLONNE_MONTANTE" in names  # 原 COL_MONTANTE
-        assert "NUM_GESTION" in names          # 原 NUM_GESTIONNAIRE
-        assert "SOUS_SOL_COUNT" in names       # 原 SOUS_SOL_COMMUN
+        assert "COL_MONTANTE" in names
+        assert "NUM_GESTIONNAIRE" in names
+        assert "SOUS_SOL_COMMUN" in names
         # 旧名不再存在
-        assert "COL_MONTANTE" not in names
-        assert "NUM_GESTIONNAIRE" not in names
-        assert "SOUS_SOL_COMMUN" not in names
+        assert "COLONNE_MONTANTE" not in names
+        assert "NUM_GESTION" not in names
+        assert "SOUS_SOL_COUNT" not in names
 
-    def test_boite_nb_cassettes_renamed(self):
+    def test_boite_nb_cassettes_max_renamed(self):
+        """2026-07-27: 字段名对齐xlsx标准 NB_CASSETTES_MAX"""
         names = {f["name"] for f in self._fields("BOITE")}
-        assert "NB_CASSETTES" in names  # 原 NB_CASSETTES_MAX
-        assert "NB_CASSETTES_MAX" not in names
+        assert "NB_CASSETTES_MAX" in names
+        assert "NB_CASSETTES" not in names
 
     def test_fabriquant_adressse_kept_as_golden_typo(self):
         """成品原样 typo(FABRIQUANT/ADRESSSE)保留,不"纠正"为标准拼写"""

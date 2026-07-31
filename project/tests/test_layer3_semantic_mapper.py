@@ -285,3 +285,132 @@ class TestAutoAcceptPolicy:
         res = mapper.map_one(make_point("h1", "IMB", 1, 2))
         # LLM 胜出(0.9>0.356),无冲突,rule exact_layer 是语义命中 → 自动接受
         assert res.review_required is False
+
+
+# ── 技术字段提取(方案1+2:层名/块名芯数 + 块属性→标准字段) ──
+
+class TestTechnicalFieldFill:
+    """方案1(图层名/块名芯数→CAPACITE) + 方案2(块属性→CODE/CAPACITE)"""
+
+    # ── CAPACITE 提取 ──
+
+    def test_capacity_from_layer_name_cable(self, app_config, make_line):
+        """图层名 'MICRO CABLE 48FO' → attributes['CAPACITE']=48"""
+        mapper = SemanticMapper(app_config, enable_llm=False)
+        prim = make_line("h1", "MICRO CABLE 48FO", [(0, 0), (10, 0)])
+        res = mapper.map_one(prim)
+        assert res.standard_code == "4203011"
+        assert res.attributes.get("CAPACITE") == 48
+        assert any(e.kind == "capacity_inference" and e.value == "48"
+                   for e in res.evidence)
+
+    def test_capacity_from_layer_name_boite(self, app_config, make_point):
+        """图层名 'Slimbox 12fo' → attributes['CAPACITE']=12"""
+        mapper = SemanticMapper(app_config, enable_llm=False)
+        prim = make_point("h1", "Slimbox 12fo", 1, 2)
+        res = mapper.map_one(prim)
+        assert res.standard_code == "4103011"
+        assert res.attributes.get("CAPACITE") == 12
+
+    def test_capacity_from_layer_name_144fo(self, app_config, make_line):
+        """'LOOSE CABLE 144FO' → CAPACITE=144"""
+        mapper = SemanticMapper(app_config, enable_llm=False)
+        prim = make_line("h1", "LOOSE CABLE 144FO", [(0, 0), (10, 0)])
+        res = mapper.map_one(prim)
+        assert res.attributes.get("CAPACITE") == 144
+
+    def test_capacity_from_block_name(self, app_config, make_point):
+        """块名 'Slimbox 24fo'→CAPACITE=24(图层名无FO时走块名)"""
+        mapper = SemanticMapper(app_config, enable_llm=False)
+        prim = make_point("h1", "Slimbox", 1, 2)
+        prim.block_name = "Slimbox 24fo"
+        res = mapper.map_one(prim)
+        assert res.attributes.get("CAPACITE") == 24
+
+    def test_capacity_from_block_attrs_tag(self, app_config, make_point):
+        """块属性 att_12C → CAPACITE=12(优先级高于层名)"""
+        mapper = SemanticMapper(app_config, enable_llm=False)
+        prim = make_point("h1", "Slimbox 24fo", 1, 2)
+        prim.block_attrs = {"att_12C": "12C"}
+        res = mapper.map_one(prim)
+        assert res.attributes.get("CAPACITE") == 12
+
+    def test_capacity_from_block_attrs_value(self, app_config, make_point):
+        """块属性值 '24C'(tag=att_XXX) → CAPACITE=24"""
+        mapper = SemanticMapper(app_config, enable_llm=False)
+        prim = make_point("h1", "BOITE", 1, 2)
+        prim.block_attrs = {"att_SLOT": "24C"}
+        res = mapper.map_one(prim)
+        assert res.attributes.get("CAPACITE") == 24
+
+    def test_no_capacity_when_no_pattern(self, app_config, make_point):
+        """无芯数模式的层名不填 CAPACITE"""
+        mapper = SemanticMapper(app_config, enable_llm=False)
+        prim = make_point("h1", "IMB", 1, 2)
+        res = mapper.map_one(prim)
+        assert "CAPACITE" not in res.attributes
+
+    # ── CODE 提取 ──
+
+    def test_code_from_block_attrs(self, app_config, make_point):
+        """块属性 att_S002-1='PB242' → attributes['CODE']='PB242'"""
+        mapper = SemanticMapper(app_config, enable_llm=False)
+        prim = make_point("h1", "BOITE", 1, 2)
+        prim.block_attrs = {"att_S002-1": "PB242", "att_12C": "12C"}
+        res = mapper.map_one(prim)
+        assert res.attributes.get("CODE") == "PB242"
+        assert any(e.kind == "code_inference" and e.value == "PB242"
+                   for e in res.evidence)
+
+    def test_code_from_instance_code_fallback(self, app_config, make_point):
+        """无块属性时 instance_code 作为 CODE 兜底"""
+        mapper = SemanticMapper(app_config, enable_llm=False)
+        prim = make_point("h1", "BOM", 1, 2)
+        prim.instance_code = "PBO242"
+        res = mapper.map_one(prim)
+        assert res.standard_code == "4103011"
+        assert res.attributes.get("CODE") == "PBO242"
+
+    def test_block_attrs_code_priority_over_instance_code(self, app_config, make_point):
+        """块属性 CODE 优先于 instance_code"""
+        mapper = SemanticMapper(app_config, enable_llm=False)
+        prim = make_point("h1", "BOITE", 1, 2)
+        prim.block_attrs = {"att_S002-1": "PB242"}
+        prim.instance_code = "PBO999"
+        res = mapper.map_one(prim)
+        assert res.attributes.get("CODE") == "PB242"
+
+    def test_code_not_set_for_non_code_values(self, app_config, make_point):
+        """块属性值 'IN F0'/'OUT' 不匹配 CODE 模式→不填"""
+        mapper = SemanticMapper(app_config, enable_llm=False)
+        prim = make_point("h1", "BOITE", 1, 2)
+        prim.block_attrs = {"att_OUT": "IN F0", "att_DIR": "LEFT"}
+        res = mapper.map_one(prim)
+        assert "CODE" not in res.attributes
+
+    # ── 不覆盖已有值 ──
+
+    def test_does_not_overwrite_existing_attributes(self):
+        """已有 CODE/CAPACITE 时不被覆盖(setdefault 语义)"""
+        from cad2gis.semantic_mapper import _fill_technical_fields
+        from cad2gis.models import RuleMatch, CADPrimitive
+        from shapely.geometry import Point
+        prim = CADPrimitive(handle="h1", entity_type="POINT", layer="MICRO CABLE 48FO",
+                            geometry=Point(1, 2), source_file="test.dxf")
+        prim.block_attrs = {"att_12C": "12C", "att_S002-1": "PB242"}
+        rm = RuleMatch(matched=True, match_type="layer_keyword", target_code="4203011")
+        res = SemanticResult(handle="h1", feature_type="光缆", standard_code="4203011",
+                             attributes={"CODE": "MYCODE", "CAPACITE": 99}, source="RULE")
+        _fill_technical_fields(res, prim, rm)
+        assert res.attributes["CODE"] == "MYCODE"
+        assert res.attributes["CAPACITE"] == 99
+
+    # ── 非 INSERT 原语 ──
+
+    def test_capacity_on_non_insert_primitive(self, app_config, make_line):
+        """非INSERT(LINE)图元无block_attrs,仍可从层名提取CAPACITE"""
+        mapper = SemanticMapper(app_config, enable_llm=False)
+        prim = make_line("h1", "ADSS Cable 48FO", [(0, 0), (10, 0)])
+        prim.block_attrs = {}
+        res = mapper.map_one(prim)
+        assert res.attributes.get("CAPACITE") == 48

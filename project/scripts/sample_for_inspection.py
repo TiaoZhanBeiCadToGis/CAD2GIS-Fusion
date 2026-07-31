@@ -49,6 +49,7 @@ DEFAULT_SEED = 20260723
 COLUMNS = [
     "BATCH",            # auto / review
     "HANDLE",
+    "PARENT_HANDLE",    # _m 派生图元的父图元 handle，非派生为空
     "FEATURE_TYPE",     # 系统给的类型(8 标准层之一或未分类)
     "STANDARD_CODE",    # 系统给的编码
     "CONFIDENCE",
@@ -85,9 +86,17 @@ def build_primitives_by_handle(primitives: List[Any]) -> Dict[str, Any]:
     return {p.handle: p for p in primitives if getattr(p, "handle", None)}
 
 
+def _parent_handle(handle: str) -> Optional[str]:
+    """提取 _m 派生图元的父 handle。如 10070747_m57 → 10070747；非派生返回 None。"""
+    import re
+    m = re.match(r"^(.+)_m\d+$", handle)
+    return m.group(1) if m else None
+
+
 def sample_by_feature_type(
     results: List[Any],
     primitives_by_handle: Dict[str, Any],
+    cleaned_by_handle: Dict[str, Any],
     per_layer: int,
     want_review: bool,
     rng: random.Random,
@@ -97,6 +106,8 @@ def sample_by_feature_type(
     Args:
         want_review: True=只取复核批(review_required=True),
                      False=只取自动接受批(review_required=False)
+        cleaned_by_handle: ctx.cleaned_primitives 的 handle→prim 映射,
+                          _m 派生图元在这里而非 ctx.primitives。
 
     排除 IGNORED_LAYOUT:版面噪音(outline/BOEDER/COMPASS 等),本就该忽略,
     非"分错",计入正确率分母会污染估计。
@@ -115,18 +126,30 @@ def sample_by_feature_type(
         rng.shuffle(items)
         picked = items[:per_layer] if per_layer > 0 else items  # 0=全取
         for r in picked:
-            prim = primitives_by_handle.get(r.handle)
+            parent = _parent_handle(r.handle)
+            # 双层查找：先原始 primitives，再 cleaned（_m 派生图元只在 cleaned 里）
+            prim = primitives_by_handle.get(r.handle) or cleaned_by_handle.get(r.handle)
+            # _m 派生图元：用父图元补 texture/instance_code
+            parent_prim = primitives_by_handle.get(parent) if parent else None
+
             out.append({
                 "BATCH": "review" if want_review else "auto",
                 "HANDLE": r.handle,
+                "PARENT_HANDLE": parent or "",
                 "FEATURE_TYPE": r.feature_type,
                 "STANDARD_CODE": r.standard_code,
                 "CONFIDENCE": round(r.confidence, 4),
                 "SOURCE": r.source,
                 "LAYER": getattr(prim, "layer", "") or "" if prim else "",
                 "GEOMETRY_TYPE": _geom_type(prim) if prim else "",
-                "TEXT_CONTENT": (getattr(prim, "text_content", "") or "") if prim else "",
-                "INSTANCE_CODE": (getattr(prim, "instance_code", "") or "") if prim else "",
+                "TEXT_CONTENT": (
+                    (getattr(prim, "text_content", "") or "")
+                    or (getattr(parent_prim, "text_content", "") or "")
+                ) if prim or parent_prim else "",
+                "INSTANCE_CODE": (
+                    (getattr(prim, "instance_code", "") or "")
+                    or (getattr(parent_prim, "instance_code", "") or "")
+                ) if prim or parent_prim else "",
                 "CONFLICT_HINT": r.conflict_hint or "",
                 "LLM_HINT": r.llm_hint or "",
                 "EVIDENCE": _evidence_str(r),
@@ -149,6 +172,11 @@ def write_csv(rows: List[Dict[str, Any]], path: Path) -> None:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
+    # Windows console utf-8 fix
+    import io
+    if hasattr(sys.stdout, "buffer"):
+        sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
+
     ap = argparse.ArgumentParser(description="抽检集生成器")
     ap.add_argument("--input", required=True, help="CAD 输入(DXF/DWG)")
     ap.add_argument("--output", default="data/output/inspection_sample.csv",
@@ -176,12 +204,13 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     results = ctx.semantic_results
     pbh = build_primitives_by_handle(ctx.primitives)
+    cbh = build_primitives_by_handle(ctx.cleaned_primitives)
     n_total = len(results)
     n_review = sum(1 for r in results if r.review_required)
     n_auto = n_total - n_review
 
-    auto_rows = sample_by_feature_type(results, pbh, args.per_layer, False, rng)
-    review_rows = sample_by_feature_type(results, pbh, args.review_per_layer, True, rng)
+    auto_rows = sample_by_feature_type(results, pbh, cbh, args.per_layer, False, rng)
+    review_rows = sample_by_feature_type(results, pbh, cbh, args.review_per_layer, True, rng)
     rows = auto_rows + review_rows
 
     out_path = Path(args.output).resolve()
