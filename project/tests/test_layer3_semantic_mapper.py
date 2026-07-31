@@ -110,19 +110,19 @@ class TestLLMFusion:
         assert results[0].standard_code == "4101011"
         assert fake.calls == 0
 
-    def test_conflict_hint_when_rule_and_llm_disagree(self, app_config, make_point):
-        """规则低置信命中(IMB 4101011) + LLM 高置信不同码(4102011) → 采用 LLM + conflict_hint [STD-30]"""
+    def test_llm_cannot_override_semantic_rule(self, app_config, make_point):
+        """确定性 IMB 规则命中后不调用 LLM，自报置信度不能覆盖规则。"""
         fake = _FakeLLM(SemanticResult(
             handle="h1", feature_type="基站", standard_code="4102011",
             confidence=0.9, source="LLM"))
         mapper = SemanticMapper(app_config, llm_engine=fake, enable_llm=True)
         # IMB 纯几何 conf=0.356<0.6 → 触发 LLM；LLM 0.9>0.356 → 采用 LLM
         results = mapper.map_all([make_point("h1", "IMB", 1, 2)])
-        assert results[0].source == "LLM"
-        assert results[0].standard_code == "4102011"
-        assert results[0].conflict_hint is not None
-        # 口径改动 #51:规则与 LLM 冲突 → review(即便两者都命中)
-        assert results[0].review_required is True
+        assert results[0].source == "RULE"
+        assert results[0].standard_code == "4101011"
+        assert results[0].conflict_hint is None
+        assert results[0].review_required is False
+        assert fake.calls == 0
 
 
 # ── fuse_results 单元 ────────────────────────────────
@@ -262,18 +262,18 @@ class TestAutoAcceptPolicy:
         assert res.source == "LLM"
         assert res.review_required is True  # LLM-only → review
 
-    def test_conflict_forces_review(self, app_config, make_point):
-        """规则语义命中 + LLM 不同码 → 冲突 → review(即便两者都高置信)"""
+    def test_semantic_rule_skips_potential_conflict(self, app_config, make_point):
+        """语义规则命中即跳过 LLM，不产生可避免的规则—LLM冲突。"""
         fake = _FakeLLM(SemanticResult(
             handle="h1", feature_type="基站", standard_code="4102011",
             confidence=0.95, source="LLM"))
         mapper = SemanticMapper(app_config, llm_engine=fake, enable_llm=True)
-        # IMB exact_layer(4101011) conf=0.356<0.6 → 触发 LLM
-        # LLM 0.95>0.356 → LLM 胜出;4101011 != 4102011 → 冲突 → review
         res = mapper.map_one(make_point("h1", "IMB", 1, 2))
-        assert res.source == "LLM"
-        assert res.review_required is True  # 冲突 → review
-        assert res.conflict_hint is not None
+        assert res.source == "RULE"
+        assert res.standard_code == "4101011"
+        assert res.review_required is False
+        assert res.conflict_hint is None
+        assert fake.calls == 0
 
     def test_llm_agrees_with_semantic_hit_auto(self, app_config, make_point):
         """规则语义命中 + LLM 同码 → 无冲突 → 自动接受"""

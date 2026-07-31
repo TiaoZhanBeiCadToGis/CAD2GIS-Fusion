@@ -167,18 +167,17 @@ class TestLinkEndpoints:
 
     # ── 线 buffer 搜索(#62) ──
 
-    def test_device_along_line_not_at_endpoint(self):
-        """设备在线中间(非端点) → 按投影分配给近端"""
-        # 线 0→100，设备在 20m 和 80m 处（距端点 20m，旧算法会漏）
+    def test_midline_devices_outside_endpoint_radius_are_rejected(self):
+        """整线相交不等于端点关系；超出端点召回半径的中部设备拒判。"""
         dev_a = _dev_feat("da", 20, 0, instance_id="PBO-START")
         dev_b = _dev_feat("db", 80, 0, instance_id="PBO-END")
         cable = _line_feat("c1", [(0, 0), (100, 0)])
         n = link_endpoints_to_devices(
             [dev_a, dev_b, cable], tolerance=0.5, device_search_radius=5.0,
         )
-        assert n == 2
-        assert cable.fixed_props["ORIGINE"] == "PBO-START"
-        assert cable.fixed_props["EXTREMITE"] == "PBO-END"
+        assert n == 0
+        assert "ORIGINE" not in cable.fixed_props
+        assert "EXTREMITE" not in cable.fixed_props
 
     def test_device_beyond_endpoint_still_linked(self):
         """设备在线延长线方向(距端点 15m) → 仍关联到该端点"""
@@ -192,15 +191,15 @@ class TestLinkEndpoints:
         # 投影到线末端 → EXTREMITE
         assert cable.fixed_props["EXTREMITE"] == "PBO-FAR"
 
-    def test_single_device_mid_line_to_nearest_endpoint(self):
-        """仅一个设备在中间偏前 → 分配给投影更近的端点(ORIGINE)"""
+    def test_single_midline_device_is_not_endpoint(self):
+        """位于线中部但远离真实端点的设备不能写入 ORIGINE。"""
         dev = _dev_feat("dx", 30, 0, instance_id="PBO-MID")
         cable = _line_feat("c1", [(0, 0), (100, 0)])
         n = link_endpoints_to_devices(
             [dev, cable], tolerance=0.5, device_search_radius=5.0,
         )
-        assert n == 1
-        assert cable.fixed_props["ORIGINE"] == "PBO-MID"
+        assert n == 0
+        assert "ORIGINE" not in cable.fixed_props
         assert "EXTREMITE" not in cable.fixed_props
 
     def test_device_search_radius_controls_buffer(self):

@@ -1,0 +1,59 @@
+# -*- coding: utf-8 -*-
+"""Auditable automatic-conversion metrics."""
+
+from __future__ import annotations
+
+from typing import Any, Dict, Iterable, Set
+
+from .models import GISFeature, SemanticResult
+
+
+def unclassified_codes(config) -> Set[str]:
+    result = {""}
+    for category in config.get("standard_categories") or []:
+        if not isinstance(category, dict):
+            continue
+        name = str(category.get("name", ""))
+        if name.startswith("未分类"):
+            result.add(str(category.get("code", "")))
+    return result
+
+
+def compute_auto_rate_metrics(
+    features: Iterable[GISFeature],
+    semantic_results: Iterable[SemanticResult],
+    config,
+) -> Dict[str, Any]:
+    features = list(features)
+    semantics = {result.handle: result for result in semantic_results}
+    placeholders = unclassified_codes(config)
+    total = len(features)
+    auto_accepted = 0
+    effective_auto = 0
+    unclassified = 0
+    candidate_review = 0
+    for feature in features:
+        result = semantics.get(feature.handle)
+        is_review = bool(result.review_required) if result else True
+        if not is_review:
+            auto_accepted += 1
+        if feature.standard_code in placeholders:
+            unclassified += 1
+        elif not is_review:
+            effective_auto += 1
+        if (
+            is_review
+            and result is not None
+            and result.attributes.get("auto_rate_candidates")
+        ):
+            candidate_review += 1
+    return {
+        "auto_accepted": auto_accepted,
+        "auto_conversion_rate": round(auto_accepted / max(total, 1), 4),
+        "effective_auto_accepted": effective_auto,
+        "effective_auto_rate": round(effective_auto / max(total, 1), 4),
+        "unclassified_features": unclassified,
+        "candidate_review_objects": candidate_review,
+        "candidate_coverage_rate": round(candidate_review / max(total, 1), 4),
+    }
+

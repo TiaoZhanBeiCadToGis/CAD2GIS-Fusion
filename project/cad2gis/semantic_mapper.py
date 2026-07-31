@@ -14,8 +14,8 @@ semantic_mapper.py — 双引擎融合 + 置信度计算（层3c）
 融合策略（规则优先 + LLM 补充）：
   1. 对每个图元调 RuleEngine.match → RuleMatch
   2. 用 ConfidenceFramework.compute(prim, rule_match) 算 (n1, n2, conf)
-  3. 若 conf < confidence_threshold 且 enable_llm → 调 LLMEngine.enhance
-  4. fuse_results：规则优先，LLM 仅在规则未命中或低置信度时补充
+  3. 仅 none/geometry_pattern 且 enable_llm → 调 LLMEngine.enhance
+  4. fuse_results：确定性语义规则不可被 LLM 覆盖，LLM 只补充未识别候选
   5. review_required = (final_conf < threshold)
 """
 
@@ -178,21 +178,20 @@ def apply_llm_if_needed(
     threshold: float,
     enable_llm: bool,
 ) -> Optional[SemanticResult]:
-    """置信度 < threshold 时触发 LLM [STD-15]
+    """仅对规则未识别或几何兜底结果触发 LLM [STD-15]
 
-    触发条件：enable_llm 且 rule_confidence < threshold
-    （规则已高置信时不调 LLM，控制成本）
+    自报置信度不能作为覆盖确定性规则的依据。exact_layer、code_prefix、
+    layer_keyword、xdata_pattern、text_pattern 命中后均不调用 LLM。
 
     Returns:
         LLM 的 SemanticResult 或 None（未触发 / LLM 不可用降级为低置信度）
     """
     if not enable_llm or llm_engine is None:
         return None
-    if rule_confidence >= threshold:
+    if rule_match.match_type in SEMANTIC_HIT_MATCH_TYPES:
         return None
-    if rule_match.matched and rule_confidence > 0:
-        # 规则命中但置信度中等，LLM 仍可补充（不强制）
-        pass
+    if rule_match.match_type not in ("", "none", "geometry_pattern"):
+        return None
     try:
         return llm_engine.enhance(prim, rule_match=rule_match)
     except Exception as ex:
@@ -214,9 +213,9 @@ def fuse_results(
     """规则优先 + LLM 补充的融合策略 [STD-14][STD-30]
 
     融合规则：
-      - 规则命中且 conf >= threshold：采用规则结果
-      - 规则未命中 / 低置信度 且 LLM 可用且 LLM 置信度更高：采用 LLM 结果
-      - 否则：采用规则结果（含低置信度），标 review_required
+      - 确定性语义规则命中：始终采用规则结果，LLM 只能作为审计提示
+      - none/geometry_pattern 且 LLM 给出业务类别：采用 LLM 候选但强制复核
+      - LLM 返回未知/未分类：视为 abstain，保留规则兜底
     """
     # 构建 rule 侧 SemanticResult
     ext_code = rule_match.ext_code
@@ -248,26 +247,18 @@ def fuse_results(
     # LLM 融合
     if llm_result is not None:
         llm_conf = llm_result.confidence
-        # 规则未命中 或 LLM 置信度更高 → 采用 LLM
-        if (not rule_match.matched) or (llm_conf > rule_conf and llm_conf > 0):
+        llm_abstained = (
+            not llm_result.standard_code
+            or llm_result.standard_code in {"4101000", "4202012"}
+            or llm_result.feature_type in {"未知", "未分类点", "未分类线"}
+        )
+        llm_may_supplement = rule_match.match_type not in SEMANTIC_HIT_MATCH_TYPES
+        if llm_may_supplement and not llm_abstained and llm_conf > 0:
             llm_result.confidence_geo = n1
             llm_result.confidence_sem = max(n2, llm_conf)
             llm_result.confidence = max(llm_conf, rule_conf)
-            # 冲突判定 [STD-30]:规则与 LLM target_code 都非空且不一致
-            has_conflict = bool(
-                rule_match.matched and rule_match.target_code
-                and llm_result.standard_code
-                and rule_match.target_code != llm_result.standard_code
-            )
-            if has_conflict:
-                llm_result.conflict_hint = (
-                    f"规则={rule_match.target_code}/{rule_match.target_name or ''}"
-                    f" vs LLM={llm_result.standard_code}/{llm_result.feature_type}，"
-                    f"取置信度高者"
-                )
-            # 口径改动 #51:按 match_type + 冲突 判定 review,不再用 confidence < threshold。
-            # LLM 胜出时:rule 未命中→review;rule 语义命中+LLM 同码→auto;冲突→review。
-            llm_result.review_required = _should_review(rule_match, has_conflict=has_conflict)
+            # LLM 在线输出永不直接晋级自动集。
+            llm_result.review_required = True
             # LLM 胜出:把规则侧 evidence 作为补充证据 append
             for ev in rule_result.evidence:
                 llm_result.evidence.append(ev)
@@ -275,8 +266,10 @@ def fuse_results(
             _fill_technical_fields(llm_result, prim, rule_match)
             return llm_result
         else:
-            # 规则胜出，LLM 结果作为 hint 保留
-            rule_result.llm_hint = llm_result.llm_hint
+            # 规则胜出或 LLM abstain：只保留解释性提示和证据。
+            rule_result.llm_hint = llm_result.llm_hint or (
+                "LLM abstain：未提供可用业务类别" if llm_abstained else None
+            )
             if llm_result.conflict_hint:
                 rule_result.conflict_hint = llm_result.conflict_hint
             # LLM evidence 作为补充证据 append

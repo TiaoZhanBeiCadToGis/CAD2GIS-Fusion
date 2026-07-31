@@ -22,22 +22,27 @@ pipeline.py — CAD2GIS 总调度器（Pipeline Orchestrator）
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 from typing import Dict, List, Optional, Tuple
 
+from .active_learning import select_active_samples
+from .annotation_processor import AnnotationProcessor, link_codes_to_primitives
+from .auto_rate_metrics import compute_auto_rate_metrics
 from .config import AppConfig
+from .context_inference import ContextInferenceEngine, UNCLASSIFIED_CODES
 from .context import PipelineContext
+from .design_checker import DesignChecker
 from .exceptions import CAD2GISError
 from .input_parser import parse_cad
+from .llm_engine import LLMEngine
+from .models import CADPrimitive, Evidence, GISFeature, SemanticResult
+from .object_assembler import assemble_objects
+from .output_writer import build_gis_feature, write_output, write_output_by_layer
 from .preprocessor import preprocess, reproject, reproject_geometries
 from .semantic_mapper import SemanticMapper
-from .annotation_processor import AnnotationProcessor, link_codes_to_primitives
 from .topology_builder import TopologyBuilder
-from .output_writer import build_gis_feature, write_output, write_output_by_layer
-from .design_checker import DesignChecker
-from .active_learning import select_active_samples
-from .models import CADPrimitive, GISFeature, SemanticResult
 
 logger = logging.getLogger(__name__)
 
@@ -89,11 +94,14 @@ class Pipeline:
         try:
             self._stage1_parse(ctx)
             self._stage2_preprocess(ctx)
+            self._stage2c_assemble_objects(ctx)
             self._stage2b_link_codes(ctx)
             self._stage3_semantic_map(ctx)
             self._stage5_build_features(ctx)
             self._stage3b_annotation(ctx)
             self._stage5c_topology(ctx)
+            self._stage3c_context_refine(ctx)
+            self._stage3d_llm_candidates(ctx)
             self._stage4_reproject(ctx)
             self._stage5b_write(ctx, output_path)
             self._stage6_design_check(ctx)
@@ -184,11 +192,43 @@ class Pipeline:
         )
         ctx.report_progress(f"[层2b] TEXT CODE 预关联: {n} 个")
 
+    def _stage2c_assemble_objects(self, ctx: PipelineContext) -> None:
+        """Annotate symbol components before any contextual inference.
+
+        The current release is deliberately non-destructive: components stay in
+        the output, but A/B/C routes cannot treat them as independent evidence.
+        """
+        settings = self.config.get("auto_rate") or {}
+        if isinstance(settings, dict) and not settings.get(
+            "object_assembly_enabled", True
+        ):
+            return
+        patterns = None
+        if isinstance(settings, dict):
+            patterns = settings.get("component_layer_patterns")
+        kwargs = {
+            "tolerance": float(
+                settings.get("object_assembly_tolerance", 0.05)
+                if isinstance(settings, dict)
+                else 0.05
+            )
+        }
+        if patterns:
+            kwargs["component_layer_patterns"] = patterns
+        stats = assemble_objects(ctx.cleaned_primitives, **kwargs)
+        ctx.stats["object_assembly"] = stats
+        ctx.report_progress(
+            "[层2c] 对象组装: "
+            f"{stats['objects_total']} 对象, "
+            f"{stats['component_members']} 个符号组件（仅标记，不删除）"
+        )
+
     # ── 层3：语义映射 ──
 
     def _stage3_semantic_map(self, ctx: PipelineContext) -> None:
         ctx.report_progress("[层3] 语义映射")
-        mapper = SemanticMapper(self.config, enable_llm=self.enable_llm)
+        # LLM is deliberately delayed until object/spatial/topology context exists.
+        mapper = SemanticMapper(self.config, enable_llm=False)
         results = mapper.map_all(
             ctx.cleaned_primitives,
             annotations=ctx.annotations,
@@ -198,6 +238,142 @@ class Pipeline:
         n_review = sum(1 for r in results if r.review_required)
         ctx.report_progress(
             f"[层3] 语义映射完成: {len(results)} 结果, {n_review} 待复核"
+        )
+
+    def _stage3c_context_refine(self, ctx: PipelineContext) -> None:
+        """Run candidate-only geometry/spatial/topology inference."""
+        settings = self.config.get("auto_rate") or {}
+        if isinstance(settings, dict) and not settings.get("enabled", True):
+            return
+        ctx.report_progress("[层3c] 对象级上下文候选推断")
+        stats = ContextInferenceEngine(self.config).run(
+            ctx.cleaned_primitives,
+            ctx.semantic_results,
+            ctx.gis_features,
+        )
+        ctx.stats["context_inference"] = stats
+        ctx.report_progress(
+            "[层3c] 候选推断完成: "
+            f"{stats['candidate_objects']} 个对象, "
+            f"routes={stats['route_candidate_counts']}"
+        )
+
+    def _stage3d_llm_candidates(self, ctx: PipelineContext) -> None:
+        """Run LLM once per unresolved object signature after A/B/C.
+
+        LLM output is attached as a review candidate and never mutates the
+        deterministic standard code.
+        """
+        if not self.enable_llm:
+            return
+        settings = self.config.get("auto_rate") or {}
+        if isinstance(settings, dict) and not settings.get(
+            "llm_context_enabled", True
+        ):
+            return
+        try:
+            engine = LLMEngine(self.config)
+        except Exception as ex:
+            logger.warning("LLM候选阶段初始化失败: %s", ex)
+            return
+
+        ctx.report_progress("[层3d] LLM对象签名候选（不覆盖规则）")
+        prim_by_handle = {p.handle: p for p in ctx.cleaned_primitives}
+        signature_cache: Dict[str, SemanticResult] = {}
+        calls = abstained = candidate_count = duplicate_count = 0
+        for result in ctx.semantic_results:
+            if (
+                not result.review_required
+                or result.standard_code not in UNCLASSIFIED_CODES
+            ):
+                continue
+            prim = prim_by_handle.get(result.handle)
+            if prim is None or prim.attributes.get("object_role") == "component":
+                continue
+            context = {
+                "profile": (ctx.stats.get("context_inference") or {}).get("profile"),
+                "inference_version": "auto-rate-v1",
+                "object_id": prim.attributes.get("object_id"),
+                "object_role": prim.attributes.get("object_role"),
+                "source_handles": prim.attributes.get("source_handles", [prim.handle]),
+                "abc_candidates": result.attributes.get("auto_rate_candidates", []),
+                "geometry_summary": {
+                    "type": prim.geometry_type_name,
+                    "length": round(float(getattr(prim.geometry, "length", 0.0)), 4),
+                    "area": round(float(getattr(prim.geometry, "area", 0.0)), 4),
+                    "bounds": tuple(
+                        round(float(value), 4)
+                        for value in getattr(prim.geometry, "bounds", ())
+                    ),
+                },
+            }
+            signature_payload = {
+                "version": "auto-rate-v1",
+                "layer": prim.layer,
+                "geometry": prim.geometry_type_name,
+                "block_name": prim.block_name,
+                "object_role": prim.attributes.get("object_role"),
+                "abc_codes": [
+                    item.get("code")
+                    for item in context["abc_candidates"]
+                    if isinstance(item, dict)
+                ],
+            }
+            signature = json.dumps(
+                signature_payload, ensure_ascii=False, sort_keys=True
+            )
+            llm_result = signature_cache.get(signature)
+            if llm_result is None:
+                llm_result = engine.enhance(prim, spatial_context=context)
+                signature_cache[signature] = llm_result
+                calls += 1
+            llm_abstained = (
+                llm_result.standard_code in UNCLASSIFIED_CODES
+                or llm_result.feature_type in {"未知", "未分类点", "未分类线"}
+            )
+            if llm_abstained:
+                abstained += 1
+                continue
+            existing_codes = {
+                str(item.get("code", ""))
+                for item in result.attributes.get("auto_rate_candidates", [])
+                if isinstance(item, dict)
+            }
+            if llm_result.standard_code in existing_codes:
+                duplicate_count += 1
+                continue
+            candidate = {
+                "route": "llm",
+                "code": llm_result.standard_code,
+                "feature_type": llm_result.feature_type,
+                "score": round(float(llm_result.confidence), 4),
+                "reason": llm_result.llm_hint or "",
+                "signature": signature_payload,
+                "promotion": "blocked_pending_human_validation",
+            }
+            result.attributes.setdefault("auto_rate_candidates", []).append(candidate)
+            result.llm_hint = llm_result.llm_hint
+            result.evidence.append(
+                Evidence(
+                    "llm_candidate",
+                    candidate,
+                    "llm_context_v1",
+                    tuple(prim.attributes.get("source_handles", [prim.handle])),
+                )
+            )
+            candidate_count += 1
+        ctx.stats["llm_context"] = {
+            "signature_requests": calls,
+            "unique_signatures": len(signature_cache),
+            "candidate_objects": candidate_count,
+            "abstained_objects": abstained,
+            "duplicate_candidate_objects": duplicate_count,
+            "promotion_enabled": False,
+        }
+        ctx.report_progress(
+            f"[层3d] LLM候选完成: {calls} 个签名, "
+            f"{candidate_count} 个净新增, {duplicate_count} 个重复, "
+            f"{abstained} 个拒答"
         )
 
     # ── 层4：坐标转换 ──
@@ -297,6 +473,7 @@ class Pipeline:
         # 语义引用：线端点 → 近邻设备 CODE，写 fixed_props.ORIGINE/EXTREMITE
         # （依赖 instance_id 提取 #39/#43，在 reproject 前按源投影米）
         n_ep = builder.link_endpoints(ctx.gis_features, on_progress=ctx.on_progress)
+        ctx.stats["endpoint_linking"] = dict(builder.last_link_stats)
         ctx.report_progress(
             f"[层5c] 拓扑完成: {len(nodes)} 节点, {len(edges)} 边, "
             f"端点引用 {n_ep}"
@@ -396,12 +573,11 @@ class Pipeline:
             primitives_by_handle=prim_by_handle,
         )
         ctx.stats["review_queue"] = review_queue
-        # 自动转换率(口径改动 #51):供 API summary + 报告
-        _mapped = len(ctx.gis_features)
-        _review_n = len(review_queue)
-        ctx.stats["auto_accepted"] = _mapped - _review_n
-        ctx.stats["auto_conversion_rate"] = round(
-            (_mapped - _review_n) / max(_mapped, 1), 4
+        # 同时报告旧自动率和排除“未分类占位码”的有效自动率。
+        ctx.stats.update(
+            compute_auto_rate_metrics(
+                ctx.gis_features, ctx.semantic_results, self.config
+            )
         )
 
         # HTML/JSON 报告(lazy import,避免循环/顺序依赖)

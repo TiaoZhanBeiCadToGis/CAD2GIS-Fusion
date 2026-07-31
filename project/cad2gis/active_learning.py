@@ -93,6 +93,11 @@ def select_active_samples(
             "llm_hint": r.llm_hint,
             "conflict_hint": r.conflict_hint,
             "evidence": _evidence_to_str(getattr(r, "evidence", [])),
+            "auto_rate_candidates": list(
+                (getattr(r, "attributes", {}) or {}).get(
+                    "auto_rate_candidates", []
+                )
+            ),
         })
     samples.sort(key=lambda s: s["confidence"])
     if limit > 0:

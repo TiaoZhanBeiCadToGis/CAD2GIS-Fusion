@@ -111,11 +111,31 @@ class ReportWriter:
                 "unsupported_entities": sum(unsup_counts.values()),
                 "mapped_features": len(ctx.gis_features),
                 "review_required": len(review_queue),
-                # 自动转换率(口径改动 #51):语义命中且无冲突→自动接受,几何兜底/未命中/冲突→复核
-                "auto_accepted": len(ctx.gis_features) - len(review_queue),
-                "auto_conversion_rate": round(
-                    (len(ctx.gis_features) - len(review_queue))
-                    / max(len(ctx.gis_features), 1), 4
+                # pipeline 已按 SemanticResult handle 计算，避免 review_queue 与输出要素
+                # 数量口径错位；effective_* 额外排除未分类占位码。
+                "auto_accepted": ctx.stats.get(
+                    "auto_accepted", len(ctx.gis_features) - len(review_queue)
+                ),
+                "auto_conversion_rate": ctx.stats.get(
+                    "auto_conversion_rate",
+                    round(
+                        (len(ctx.gis_features) - len(review_queue))
+                        / max(len(ctx.gis_features), 1),
+                        4,
+                    ),
+                ),
+                "effective_auto_accepted": ctx.stats.get(
+                    "effective_auto_accepted", 0
+                ),
+                "effective_auto_rate": ctx.stats.get("effective_auto_rate", 0.0),
+                "unclassified_features": ctx.stats.get(
+                    "unclassified_features", 0
+                ),
+                "candidate_review_objects": ctx.stats.get(
+                    "candidate_review_objects", 0
+                ),
+                "candidate_coverage_rate": ctx.stats.get(
+                    "candidate_coverage_rate", 0.0
                 ),
                 "validation_errors": n_err,
                 "validation_warnings": n_warn,
@@ -132,6 +152,10 @@ class ReportWriter:
                                                  key=lambda kv: -kv[1])),
             "feature_type_counts": dict(sorted(feature_type_counts.items(),
                                                key=lambda kv: -kv[1])),
+            "object_assembly": ctx.stats.get("object_assembly", {}),
+            "endpoint_linking": ctx.stats.get("endpoint_linking", {}),
+            "context_inference": ctx.stats.get("context_inference", {}),
+            "llm_context": ctx.stats.get("llm_context", {}),
             "empty_fields_explanation": self._build_empty_fields_doc(ctx),
         }
         return report
@@ -264,6 +288,10 @@ class ReportWriter:
         rq = report["review_queue"]
         crs = report["crs"]
         eem = report.get("empty_fields_explanation", {})
+        object_assembly = report.get("object_assembly", {}) or {}
+        endpoint_linking = report.get("endpoint_linking", {}) or {}
+        context_inference = report.get("context_inference", {}) or {}
+        llm_context = report.get("llm_context", {}) or {}
 
         # 坐标系检测结果 HTML(检测到投影米/地理/Web Mercator 时展示,unknown 不显示)
         det = crs.get("detected") or {}
@@ -336,9 +364,10 @@ class ReportWriter:
             f"<td>{html.escape(str(s.get('feature_type','')))}</td>"
             f"<td>{html.escape(str(s.get('standard_code','')))}</td>"
             f"<td>{html.escape(str(s.get('source','')))}</td>"
+            f"<td><small>{html.escape(str(s.get('auto_rate_candidates', [])))}</small></td>"
             f"<td><small>{html.escape(str(s.get('evidence','')))}</small></td></tr>"
             for s in rq
-        ) or "<tr><td colspan='7'>无</td></tr>"
+        ) or "<tr><td colspan='8'>无</td></tr>"
 
 
         # 2e. 空字段说明(方案5:行政字段文档化)
@@ -374,6 +403,14 @@ code {{ background: #f4f4f4; padding: 1px 4px; border-radius: 3px; }}
 
 <h2>1. 统计</h2>
 <table><tr><th>指标</th><th>数值</th></tr>{metric_rows}</table>
+<details><summary>对象组装 / A-B-C 候选 / LLM 审计</summary>
+<pre>{html.escape(str({
+    'object_assembly': object_assembly,
+    'endpoint_linking': endpoint_linking,
+    'context_inference': context_inference,
+    'llm_context': llm_context,
+}))}</pre>
+</details>
 
 <h2>2. CAD 图元清单</h2>
 <table><tr><th>类型</th><th>数量</th></tr>{all_rows}</table>
@@ -399,7 +436,7 @@ code {{ background: #f4f4f4; padding: 1px 4px; border-radius: 3px; }}
 <h2>4. 待人工复核 (review_queue)</h2>
 <p>共 {len(rq)} 项待复核 (review_required=True;confidence 仅用于排序)</p>
 <details open><summary>展开复核队列</summary>
-<table><tr><th>handle</th><th>layer</th><th>conf</th><th>feature_type</th><th>standard_code</th><th>source</th><th>evidence</th></tr>
+<table><tr><th>handle</th><th>layer</th><th>conf</th><th>feature_type</th><th>standard_code</th><th>source</th><th>A/B/C/D candidates</th><th>evidence</th></tr>
 {rq_rows}</table></details>
 
 <h2>5. 误差分析(三维度八分类)</h2>

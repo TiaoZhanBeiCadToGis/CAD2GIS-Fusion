@@ -20,6 +20,26 @@ endpoint_link_tolerance: 1.0
 # 独立于 endpoint_link_tolerance,不牵连 design_checker 6.6 容差。
 device_search_radius: 25.0
 
+# ── 有效自动率提升（对象级候选优先）──
+# profile=auto 只负责选择候选规则集，不会自动改 CRS 或直接晋级规则。
+auto_rate_profile: "auto"
+auto_rate:
+  enabled: true
+  object_assembly_enabled: true
+  object_assembly_tolerance: 0.05
+  geometry_enabled: true
+  spatial_enabled: true
+  topology_enabled: true
+  llm_context_enabled: true
+  # A/B/C 默认只输出复核候选。人工冻结集达标前不得打开自动晋级。
+  promote_verified_candidates: false
+  context_endpoint_radius: 25.0
+  component_layer_patterns:
+    - "\\bFDT\\s+STRUCTURE\\b"
+    - "\\bFAT\\s+SP\\b"
+    - "\\bFDT\\s+SP\\b"
+    - "\\bFAT\\s+AREA(?:\\s+FDT\\s+\\d+)?\\b"
+
 # ── 语义映射 ──
 confidence_threshold: 0.6   # 低置信度阈值，低于此值触发LLM [STD-15]
 annotation_max_distance: 5.0  # 标注空间关联的最大搜索距离（图层单位）

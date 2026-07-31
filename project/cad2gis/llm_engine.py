@@ -54,6 +54,7 @@ def build_llm_prompt(
     prim: CADPrimitive,
     standard_schema: str,
     prompt_template: Dict[str, Any],
+    spatial_context: Optional[Dict[str, Any]] = None,
 ) -> str:
     """填充 prompt 模板 [STD-15]
 
@@ -82,7 +83,7 @@ def build_llm_prompt(
     xdata_str = json.dumps(prim.xdata or {}, ensure_ascii=False, default=str)
     block_attrs_str = json.dumps(prim.block_attrs or {}, ensure_ascii=False, default=str)
 
-    return tmpl.format(
+    rendered = tmpl.format(
         geometry_type=geom_type,
         area=round(area, 2),
         layer=prim.layer,
@@ -92,6 +93,12 @@ def build_llm_prompt(
         orientation=orientation,
         standard_schema=standard_schema,
     )
+    if spatial_context:
+        rendered += (
+            "\n\n【对象级空间上下文（只作为证据，不得忽略几何类型）】：\n"
+            + json.dumps(spatial_context, ensure_ascii=False, default=str, sort_keys=True)
+        )
+    return rendered
 
 
 # ──────────────────────────────────────────────────────────────
@@ -296,21 +303,34 @@ class LLMEngine:
             cats.append("  - （标准分类体系未配置，仅作参考）")
         return "\n".join(cats)
 
-    def build_prompt(self, prim: CADPrimitive) -> str:
+    def build_prompt(
+        self,
+        prim: CADPrimitive,
+        spatial_context: Optional[Dict[str, Any]] = None,
+    ) -> str:
         """构建 LLM 输入 prompt"""
-        return build_llm_prompt(prim, self.standard_schema, self.prompt_template)
+        return build_llm_prompt(
+            prim,
+            self.standard_schema,
+            self.prompt_template,
+            spatial_context=spatial_context,
+        )
 
     @property
     def system_prompt(self) -> str:
         return self.prompt_template.get("system", "")
 
-    def call(self, prim: CADPrimitive) -> Dict[str, Any]:
+    def call(
+        self,
+        prim: CADPrimitive,
+        spatial_context: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
         """构建prompt→调用→解析,返回结构化结果(带签名缓存)[移植队友签名缓存]
 
         缓存命中(同 model+prompt)直接复用解析结果,不调 API;
         未命中则调用并缓存。LLMError 路径不写缓存(降级结果不污染)。
         """
-        prompt = self.build_prompt(prim)
+        prompt = self.build_prompt(prim, spatial_context=spatial_context)
         sig: Optional[str] = None
         if self.cache_enabled:
             model = getattr(self.config, "llm_model", "") if self.config else ""
@@ -329,13 +349,14 @@ class LLMEngine:
         self,
         prim: CADPrimitive,
         rule_match: Optional[RuleMatch] = None,
+        spatial_context: Optional[Dict[str, Any]] = None,
     ) -> SemanticResult:
         """主入口：对低置信度图元调用 LLM 增强 [STD-15]
 
         API 不可用时降级返回 source='LLM' 的低置信度结果（不抛错，由 mapper 决定是否 review）。
         """
         try:
-            obj = self.call(prim)
+            obj = self.call(prim, spatial_context=spatial_context)
             res = SemanticResult(
                 handle=prim.handle,
                 feature_type=obj.get("type", "未知") or "未知",
