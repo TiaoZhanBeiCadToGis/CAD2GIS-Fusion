@@ -9,10 +9,8 @@
 """
 
 import json
-import os
 from pathlib import Path
 
-import pytest
 
 from cad2gis.context import PipelineContext
 from cad2gis.models import (

@@ -30,7 +30,6 @@ from .models import (
     ConfidenceFramework,
     Evidence,
     ExtCode,
-    FinalSemanticResult,
     RuleMatch,
     SemanticResult,
 )

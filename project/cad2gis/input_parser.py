@@ -20,15 +20,13 @@ from __future__ import annotations
 import logging
 import math
 import os
-import re
-import tempfile
 import shutil
 from collections import Counter
 from typing import Any, Dict, List, Optional, Tuple
 
-from shapely.geometry import LineString, MultiLineString, Point, Polygon
+from shapely.geometry import LineString, Point, Polygon
 
-from .exceptions import DXFReadError, DWGConvertError, ParseError
+from .exceptions import DXFReadError
 from .dwg_converter import dwg_to_dxf
 from .models import CADPrimitive
 from .utils import (

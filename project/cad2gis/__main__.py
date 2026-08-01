@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 """
-cad2gis.pipeline.__main__ — 命令行入口
+cad2gis.__main__ — 命令行入口
 
 用法：
-  python -m cad2gis.pipeline --input xx.dxf --output xx.geojson
-  python -m cad2gis.pipeline -i ./data/cad_input/ -o ./data/output/ --batch
-  python -m cad2gis.pipeline -i xx.dwg -o xx.gpkg -f gpkg --enable-llm
+  python -m cad2gis --input xx.dxf --output xx.geojson
+  python -m cad2gis -i ./data/cad_input/ -o ./data/output/ --batch
+  python -m cad2gis -i xx.dwg -o xx.gpkg -f gpkg --enable-llm
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 from .config import AppConfig
-from .pipeline import Pipeline, run, run_batch
+from .pipeline import run, run_batch
 
 
 def _setup_logging(verbose: bool) -> None:
@@ -133,7 +133,7 @@ def main(argv=None) -> int:
                 enable_llm=args.enable_llm,
                 on_progress=_progress,
             )
-            print(f"\n=== 转换摘要 ===")
+            print("\n=== 转换摘要 ===")
             s = ctx.summary()
             for k, v in s.items():
                 if k == "stats":

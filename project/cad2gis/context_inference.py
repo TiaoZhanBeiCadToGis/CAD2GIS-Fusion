@@ -1,20 +1,20 @@
 # -*- coding: utf-8 -*-
-"""Object-level geometry, spatial-relation and topology candidate inference.
+"""
+context_inference.py — 对象级上下文候选推断（层3c）
 
-The engine is deliberately candidate-first.  It never changes a standard code
-unless a future, versioned profile marks a rule as verified and promotion is
-explicitly enabled.  This prevents an unlabelled decrease in UNCLASSIFIED from
-being reported as an accuracy improvement.
+基于几何/空间/拓扑关系为未分类对象生成候选 standard_code。引擎刻意"候选优先"：
+不直接改写确定性 standard_code，仅当显式启用且 versioned profile 标记某规则为
+verified 时才提升，防止 UNCLASSIFIED 的非标注下降被误报为准确率提升。
 
-Spatial indexing follows the Shapely 2.1 STRtree API:
-https://shapely.readthedocs.io/en/latest/strtree.html
+参照标准：[STD-11] 语义映射层不处理拓扑和坐标（本层只产候选，不改几何）
+依赖：Shapely 2.1 STRtree（https://shapely.readthedocs.io/en/latest/strtree.html）
 """
 
 from __future__ import annotations
 
 import math
 import re
-from collections import Counter, defaultdict
+from collections import Counter
 from dataclasses import asdict, dataclass
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 

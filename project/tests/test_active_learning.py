@@ -11,7 +11,6 @@
 import json
 import shutil
 
-import pytest
 
 from cad2gis.config import CONFIG_DIR
 from cad2gis.active_learning import ActiveLearner

@@ -1,16 +1,14 @@
 # -*- coding: utf-8 -*-
-"""Lightweight CAD object assembly for contextual inference.
+"""
+object_assembler.py — CAD 对象组装（层2c）
 
-This module does not delete source primitives.  It annotates them with a
-stable ``object_id``, ``object_role`` and ``source_handles`` so downstream
-inference can avoid treating the internal strokes of one CAD symbol as
-independent business objects.
+为 INSERT 符号组件标注稳定的 object_id / object_role / source_handles，
+不删除源图元，仅标记——使下游推断不会把一个 CAD 符号的内部笔画当作独立业务对象。
 
-Implementation basis:
-* ezdxf 1.4.4 documents INSERT as a reusable block reference with per-instance
-  attributes: https://ezdxf.readthedocs.io/en/stable/concepts/blocks.html
-* Shapely 2.1 STRtree returns source indices and supports ``dwithin`` queries:
-  https://shapely.readthedocs.io/en/latest/strtree.html
+参照标准：[STD-06] INSERT 位置重采集策略（不展开内部图元）
+依赖：
+  * ezdxf 1.4.4 INSERT 块参照（https://ezdxf.readthedocs.io/en/stable/concepts/blocks.html）
+  * Shapely 2.1 STRtree（https://shapely.readthedocs.io/en/latest/strtree.html）
 """
 
 from __future__ import annotations

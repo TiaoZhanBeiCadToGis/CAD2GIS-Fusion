@@ -798,7 +798,7 @@ class DesignChecker:
             ),
             unmapped_entities=[
                 {"handle": f.handle, "layer": f.layer,
-                 "message": f"未识别类型: standard_code 为空"}
+                 "message": "未识别类型: standard_code 为空"}
                 for fs in fbl.values() for f in fs if not f.standard_code
             ],
             missing_types=[],

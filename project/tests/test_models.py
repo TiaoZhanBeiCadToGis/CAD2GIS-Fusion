@@ -5,7 +5,7 @@
 这些是模块间通信的"数据契约"，任何 models.py 重构后此文件必先红，再修下游。
 """
 
-from shapely.geometry import LineString, Point, Polygon
+from shapely.geometry import Point
 
 from cad2gis.models import (
     CADPrimitive,

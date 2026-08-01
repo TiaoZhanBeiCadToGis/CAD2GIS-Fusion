@@ -16,12 +16,11 @@ models.py — CAD2GIS 全局数据模型
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass, field
 from enum import IntEnum
 from typing import Any, Dict, List, Optional, Tuple
 
-from shapely.geometry import LineString, Point, Polygon
+from shapely.geometry import LineString, Point
 
 
 # ──────────────────────────────────────────────────────────────

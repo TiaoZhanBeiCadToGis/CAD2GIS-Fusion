@@ -25,7 +25,7 @@ from __future__ import annotations
 import json
 import logging
 import os
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional
 
 from .active_learning import select_active_samples
 from .annotation_processor import AnnotationProcessor, link_codes_to_primitives
@@ -40,7 +40,7 @@ from .llm_engine import LLMEngine
 from .models import CADPrimitive, Evidence, GISFeature, SemanticResult
 from .object_assembler import assemble_objects
 from .output_writer import build_gis_feature, write_output, write_output_by_layer
-from .preprocessor import preprocess, reproject, reproject_geometries
+from .preprocessor import preprocess, reproject_geometries
 from .semantic_mapper import SemanticMapper
 from .topology_builder import TopologyBuilder
 

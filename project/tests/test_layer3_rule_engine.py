@@ -10,7 +10,6 @@
 """
 
 import pytest
-from shapely.geometry import LineString, Point, Polygon
 
 from cad2gis.models import CADPrimitive
 from cad2gis.rule_engine import RuleEngine, evaluate_filter, load_mapping_tables

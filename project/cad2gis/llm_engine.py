@@ -28,7 +28,6 @@ import yaml
 
 from .exceptions import LLMError, LLMResponseParseError
 from .models import CADPrimitive, Evidence, RuleMatch, SemanticResult
-from .utils import cad_angle_to_gis_orientation
 
 logger = logging.getLogger(__name__)
 

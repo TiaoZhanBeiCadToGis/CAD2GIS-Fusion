@@ -9,7 +9,6 @@
   - BFR 冲突：规则与 LLM 编码不同 → conflict_hint [STD-30]
 """
 
-import pytest
 
 from cad2gis.models import SemanticResult
 from cad2gis.semantic_mapper import SemanticMapper, fuse_results
@@ -129,7 +128,7 @@ class TestLLMFusion:
 
 class TestFuseResults:
     def test_no_llm_returns_rule_result(self, app_config, make_point):
-        from cad2gis.models import CADPrimitive, RuleMatch
+        from cad2gis.models import RuleMatch
         from cad2gis.models import ConfidenceFramework
         prim = make_point("h1", "IMB", 1, 2)
         rm = RuleMatch(matched=True, match_type="exact_layer", target_code="4101011")
@@ -196,7 +195,6 @@ class TestSubtypeFill:
         prim = make_point("h1", "Slimbox", 1, 2)
         rm = eng.match(prim)
         # 手动预设 TYPE,验证不被覆盖
-        from cad2gis.models import RuleMatch
         res = fuse_results(prim, rm, 0.5, 0.5, 0.5, None, 0.6,
                            subtype_rules=eng.tables.get("subtype_rules", {}))
         # fuse_results 内部 _fill_subtype 用 setdefault,预设需在 attributes 传入

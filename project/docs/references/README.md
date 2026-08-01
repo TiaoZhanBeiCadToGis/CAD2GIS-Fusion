@@ -148,7 +148,7 @@ TEXT/MTEXT和INSERT属性的额外提取：
 ### 3.1 总体定位
 
 ```
-本项目 (cad2gis/)                    开源插件 (docs/references/cad_to_gis_convert/)
+本项目 (cad2gis/)                    开源插件 (lib/cad_to_gis_convert/)
 ─────────────────────                ──────────────────────────────────────────────
 
 六层流水线：                          QGIS格式转换插件：
@@ -229,7 +229,7 @@ TEXT/MTEXT和INSERT属性的额外提取：
 
 ```python
 # 参考：断线合并算法
-# 文件：docs/references/cad_to_gis_convert/services/conversion_service.py
+# 文件：lib/cad_to_gis_convert/services/conversion_service.py
 # 函数：_merge_lines_robust()、_merge_lines_graph()
 
 # 在 cad2gis/preprocessor.py 中实现 merge_broken_lines() 时，
@@ -246,7 +246,7 @@ TEXT/MTEXT和INSERT属性的额外提取：
 
 开源插件本身仍可独立安装到QGIS中使用：
 
-1. 将 `docs/references/cad_to_gis_convert/` 目录复制到 QGIS 插件目录
+1. 将 `lib/cad_to_gis_convert/` 目录复制到 QGIS 插件目录
 2. QGIS → Plugins → Manage and Install Plugins → 启用 "CAD To GIS Convert"
 3. 使用其 GUI 界面做基础的 CAD→GIS 格式转换
 

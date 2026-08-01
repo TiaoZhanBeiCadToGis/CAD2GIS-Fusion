@@ -17,6 +17,8 @@ exceptions.py — CAD2GIS 自定义异常层次
   └── ConfigError         — 配置加载失败
 """
 
+from __future__ import annotations
+
 
 class CAD2GISError(Exception):
     """CAD2GIS 项目所有异常的基类"""

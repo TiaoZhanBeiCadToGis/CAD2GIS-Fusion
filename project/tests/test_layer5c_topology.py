@@ -9,7 +9,6 @@
   - 空输入 → ([], [])
 """
 
-import pytest
 from shapely.geometry import LineString, Point
 
 from cad2gis.models import GISFeature

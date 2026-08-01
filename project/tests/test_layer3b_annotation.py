@@ -11,7 +11,6 @@
 
 import json
 
-import pytest
 from shapely.geometry import Point, LineString, Polygon
 
 from cad2gis.annotation_processor import (
@@ -19,7 +18,6 @@ from cad2gis.annotation_processor import (
     classify_annotation,
     link_codes_to_primitives,
     _match_code_prefix,
-    _CODE_PREFIX_GEOM_TARGET,
 )
 from cad2gis.models import CADPrimitive, GISFeature
 

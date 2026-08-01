@@ -1,5 +1,12 @@
 # -*- coding: utf-8 -*-
-"""Auditable automatic-conversion metrics."""
+"""
+auto_rate_metrics.py — 可审计自动转换率指标计算
+
+计算语义映射的自动接受率与候选路由统计，供 pipeline 上下文推断与抽检报告使用。
+指标设计遵循"可审计"原则：每个自动接受的样本都可追溯到具体匹配路由。
+
+参照标准：[STD-14] 置信度框架（自动接受口径的指标侧）
+"""
 
 from __future__ import annotations
 

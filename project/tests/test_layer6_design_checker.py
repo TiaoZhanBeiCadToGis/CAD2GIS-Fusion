@@ -9,7 +9,6 @@
   - score = max(0, 1 - err*0.05 - warn*0.01)
 """
 
-import pytest
 from shapely.geometry import LineString, Point
 
 from cad2gis.design_checker import DesignChecker, ValidationItem

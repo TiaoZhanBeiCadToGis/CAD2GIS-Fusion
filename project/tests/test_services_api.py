@@ -14,7 +14,6 @@ OUTPUT_ROOT monkeypatch 到 tmp_path,不污染 data/output/。
 
 from __future__ import annotations
 
-from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient

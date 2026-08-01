@@ -12,7 +12,6 @@
   - recompute_against_labels: 重跑后 handle 锚定复算,改对的翻 0→1
 """
 
-import json
 import shutil
 
 import pytest

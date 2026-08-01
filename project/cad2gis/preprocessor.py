@@ -30,12 +30,9 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from shapely.geometry import (
     LineString,
-    MultiLineString,
-    Point,
     Polygon,
-    box as _box,
 )
-from shapely.ops import unary_union, polygonize
+from shapely.ops import unary_union
 
 from .exceptions import PreprocessError
 from .models import CADPrimitive, PrecheckItem, PrecheckReport
@@ -391,7 +388,6 @@ def _merge_linestrings(
 
     返回合并后的 LineString 列表（可能少于输入）。
     """
-    from shapely.ops import snap
 
     if not geoms:
         return []

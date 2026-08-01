@@ -10,8 +10,7 @@
   - reproject：EPSG:4547→4326 坐标转换；do_reproject=False 保留源坐标（决策#11）
 """
 
-import pytest
-from shapely.geometry import LineString, Point, Polygon
+from shapely.geometry import LineString, Point
 
 from cad2gis.models import CADPrimitive, GISFeature, PrecheckReport
 from cad2gis.preprocessor import (

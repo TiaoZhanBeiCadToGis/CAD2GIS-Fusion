@@ -10,7 +10,7 @@
 
 import pytest
 
-from cad2gis.input_parser import parse_dxf, parse_cad, route_by_geometry
+from cad2gis.input_parser import parse_dxf, parse_cad
 
 
 class TestParseDxf:
@@ -153,7 +153,6 @@ class TestEntityInventory:
         doc.modelspace().add_point((100, 200), dxfattribs={"layer": "IMB"})
         doc.saveas(str(path))
 
-        import cad2gis.input_parser as ip
         def _boom(doc):
             raise RuntimeError("boom")
         monkeypatch.setattr("cad2gis.utils.detect_crs", _boom)

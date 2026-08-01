@@ -11,8 +11,6 @@
 
 import os
 
-import pytest
-from shapely.geometry import Point
 
 from cad2gis.config import AppConfig
 from cad2gis.pipeline import Pipeline
