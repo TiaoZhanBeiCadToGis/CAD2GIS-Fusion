@@ -4,6 +4,21 @@
 
 ---
 
+## 2026-08-02
+
+### 已完成
+
+| # | 模块 | 文件 | 说明 | 验证 |
+|---|------|------|------|------|
+| 63 | 抽检新批次 + 人工预标 + 文档整理 | `data/output/inspection_aga_20260802.csv`+`docs/archive/inspection/抽检标注指南.md`(v2)+`docs/archive/plans/*`+`CLAUDE.md` | **(1) 新批次生成**:`sample_for_inspection.py` 跑 AGA → 85 条（auto 40 + review 45），6 场景覆盖（A 图层名明确/B 模糊/C 0层线/D 0层面/E 制图元素/F _m派生）。**(2) 人工预标 42 条**:场景 A 32 条 IS_CORRECT=1（MICRO CABLE/CH IAM/FTTS site/BOM Polygon 等）、3 条 IS_CORRECT=0（全是 BOM LineString 缺 subtype_inference 误判箱体→应为光缆）、7 条 IS_CORRECT=2（5 条场景 B 模糊图层 GC/Blockage/facade + 2 条制图元素 COMPASS/BOEDER）。**(3) 待 GIS 组 43 条**:36 条 0 层线 + 7 条 0 层面——必须 QGIS 看图。**(4) 抽检标注指南 v2**:6 场景速查表 + QGIS 查找步骤 + 交付规范。**(5) 路线图 + V2 方案**:全部 plans 统一移至 `docs/archive/plans/`（`CAD2GIS_路线图.md` + `auto_rate_improvement_plan_v2.md`）。**(6) CLAUDE.md**:项目级 AI 协作配置（gitignored）。 | ✅ 42/85 已标注;3 条 IS_CORRECT=0 根因一致（BOM LineString subtype_inference 缺失） |
+
+### 关键决策记录
+
+36. **GIS 组标注降级方案**:如果 GIS 组标注质量或速度不达预期，四种替代：A) 我能标的直接从 CSV 判（本次已做 42 条）；B) LLM 预标 + 人只确认（降低认知负荷）；C) heuristic-label 零人工机械基线；D) 0 层全标 2 先出明确层正确率。每一步都有产出，不空等。
+37. **通用引擎重构不现在做**:路线图明确「纵深打通一条线」优先——摩洛哥 ≥95% → 印尼 ≥70% → 再抽象通用引擎。当前阶段 1 未完，重构打断主线且无消融基线兜底。
+
+---
+
 ## 2026-07-31
 
 ### 已完成

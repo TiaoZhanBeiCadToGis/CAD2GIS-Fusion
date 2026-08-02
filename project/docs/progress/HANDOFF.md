@@ -1,7 +1,7 @@
 # 会话恢复速览（HANDOFF）
 
 > 新对话开场先看这个。数字在这，问题在 ISSUES.md，历史在 CHANGELOG.md。协作规则见 `docs/协作开发指南.md`。口径细节看 memory/。
-> 最近更新：2026-07-31
+> 最近更新：2026-08-02
 
 ## 一句话
 
@@ -14,13 +14,15 @@
 | 测试 | **405 passed**（15 文件） |
 | 摩洛哥 AGA 自动率 | **91.53%**（486/531），健康 0.75 |
 | 印尼 Gorontalo 自动率 | **58.6%**（4064/6938），健康 0.93 ⚠️ |
-| 抽检正确率 | **100%**（53/53 可评估子集，CI 93.2%-100%，H1 curve 验证）；**130 条总样本**（v3 扩样），AI 预标 84 条，46 条待人工复核 |
+| 抽检正确率 | **85 条新批次**（2026-08-02），**42 条已预标**（32✓ + 3✗ + 7?），**43 条待 GIS 组 QGIS 标注**（36 条 0 层线 + 7 条 0 层面）；v3 旧批次参考值 100%（53/53 可评估子集，130 条总样本） |
 | 拓扑端点引用 | **169/542**（271 线 ×2 端点，31.2%，线buffer 25m 搜索） |
 | services | FastAPI #50（真实 DWG 全链路未测） |
 | qgis_plugin | 未开发 |
 | ⚠️ 健康 0.93 > 0.75 | 印尼泛名层沉默不报错，摩洛哥严格检查——健康 ≠ 分类质量 |
 
 ## 最近进展
+
+**#63 抽检新批次 + 人工预标（08-02）**：跑 `sample_for_inspection.py` 生成 AGA 85 条新批次（auto 40 + review 45），人工预标 42 条——32 条 IS_CORRECT=1（场景 A 图层名明确）、3 条 IS_CORRECT=0（BOM LineString 缺 subtype_inference 误判箱体→光缆）、7 条 IS_CORRECT=2（5 条模糊图层 + 2 条制图元素）。43 条 0 层要素交 GIS 组 QGIS 看图标注。抽检标注指南更新至 v2（6 场景速查表）。路线图 + V2 方案统一移至 `docs/archive/plans/`。CLAUDE.md 项目级 AI 配置完成。
 
 **#62 拓扑线buffer搜索（07-31）**：`link_endpoints_to_devices` 改线 buffer 搜索替代端点搜索——buffer 全线 25m→设备点投影→按投影位置分配 ORIGINE/EXTREMITE。解决 CAD 制图误差（端点距设备中位 22m）致旧端点搜索填表率 0。AGA 实测 0→**169 端点**（271 线，62.4% 至少一个端点有引用）。+4 新测试，405 passed 零回归。
 
@@ -55,8 +57,8 @@
 **P1（显著改善答辩数字）**
 4. 印尼抽检 50 条 → AI 预标 + 人工复核，出印尼独立正确率（1 天）
 5. ✅ shp 几何混合 bug → 已修复，自动拆 `_point/_line/_polygon.shp`（#60）
-6. CODE 关联策略 → PBO→INSERT/Point，解锁拓扑引用从 0→正数（1 天）
-7. 人工复核 46 条 IS_CORRECT=2 → 填 CSV 后跑 accuracy，出 v3 正确率基线（0.5 天，等数据组）
+6. ✅ CODE 关联策略 → PBO→INSERT/Point，端点引用 0→169（#62，07-31）
+7. GIS 组标注 43 条 0 层要素 → QGIS 看图填 IS_CORRECT/CORRECT_TYPE → 跑 accuracy 出正确率基线（等 GIS 组）
 
 **P2（加分项）**
 7. qgis_plugin adapter + 骨架 → 不依赖 QGIS 的 adapter + pytest（1-2 天）
