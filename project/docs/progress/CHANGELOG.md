@@ -1,0 +1,264 @@
+# 开发进度追踪
+
+> 每次开发会话结束后更新本文档。最新状态在最上方。
+
+---
+
+## 2026-08-02
+
+### 已完成
+
+| # | 模块 | 文件 | 说明 | 验证 |
+|---|------|------|------|------|
+| 63 | 抽检新批次 + 人工预标 + 文档整理 | `data/output/inspection_aga_20260802.csv`+`docs/archive/inspection/抽检标注指南.md`(v2)+`docs/archive/plans/*`+`CLAUDE.md` | **(1) 新批次生成**:`sample_for_inspection.py` 跑 AGA → 85 条（auto 40 + review 45），6 场景覆盖（A 图层名明确/B 模糊/C 0层线/D 0层面/E 制图元素/F _m派生）。**(2) 人工预标 42 条**:场景 A 32 条 IS_CORRECT=1（MICRO CABLE/CH IAM/FTTS site/BOM Polygon 等）、3 条 IS_CORRECT=0（全是 BOM LineString 缺 subtype_inference 误判箱体→应为光缆）、7 条 IS_CORRECT=2（5 条场景 B 模糊图层 GC/Blockage/facade + 2 条制图元素 COMPASS/BOEDER）。**(3) 待 GIS 组 43 条**:36 条 0 层线 + 7 条 0 层面——必须 QGIS 看图。**(4) 抽检标注指南 v2**:6 场景速查表 + QGIS 查找步骤 + 交付规范。**(5) 路线图 + V2 方案**:全部 plans 统一移至 `docs/archive/plans/`（`CAD2GIS_路线图.md` + `auto_rate_improvement_plan_v2.md`）。**(6) CLAUDE.md**:项目级 AI 协作配置（gitignored）。 | ✅ 42/85 已标注;3 条 IS_CORRECT=0 根因一致（BOM LineString subtype_inference 缺失） |
+
+### 关键决策记录
+
+36. **GIS 组标注降级方案**:如果 GIS 组标注质量或速度不达预期，四种替代：A) 我能标的直接从 CSV 判（本次已做 42 条）；B) LLM 预标 + 人只确认（降低认知负荷）；C) heuristic-label 零人工机械基线；D) 0 层全标 2 先出明确层正确率。每一步都有产出，不空等。
+37. **通用引擎重构不现在做**:路线图明确「纵深打通一条线」优先——摩洛哥 ≥95% → 印尼 ≥70% → 再抽象通用引擎。当前阶段 1 未完，重构打断主线且无消融基线兜底。
+
+---
+
+## 2026-07-31
+
+### 已完成
+
+| # | 模块 | 文件 | 说明 | 验证 |
+|---|------|------|------|------|
+| 61 | 抽检扩样 v3 + AI 预标 + 文档更新 | `data/output/inspection/v3/sample_heuristic.csv`+`docs/抽检标注指南.md`+`docs/progress/*` | **(1) 扩样**:v2(99条)→v3(**130条**),review 批过采样 29→**45**(review 全量覆盖),auto 85。合并去重后 31 条新增(v2 已有 99 条已标注)。**(2) AI 预标**:`heuristic-label` 跑 130 条——61 条 IS_CORRECT=1(语义命中)、23 条 IS_CORRECT=0(几何兜底)、46 条 IS_CORRECT=2(不确定)。46 条按根因:0 层 27 条(无语义)、BOM Polygon 无编号 12 条(箱体/机房歧义)、GC 歧义 2 条、非 FTTH 制图层 5 条(BOEDER/COMPASS/Blockage/facade/New Duct)。**(3) 抽检标注指南更新**:v2→v3 口径全量同步(§0/§0-1/§1/§5/§8/§9/§10),修正 0 层 20→27 条、BOM 12→12 条不变、补充非 FTTH 图层明细。**(4) HANDOFF/CHANGELOG 同步**:HANDOFF 抽检行新增"130 条总样本"备注、最近进展加 #61、P1 加"人工复核 46 条"步骤。 | ✅ 130 条样本合并去重正确;AI 预标 84 条(65%)可确定;46 条待人工复核 |
+
+### 关键决策记录
+
+34. **review 批过采样策略**:v2 每层抽 review 2 条(共 14),v3 改为 `--review-per-layer 0`(不限,全量覆盖)。原因:(a) review 批是规则引擎的盲区(几何兜底/未命中),正确率修正主要靠这批;(b) 全量覆盖让每类错误都有样本,规则回写能覆盖更多 case;(c) v2 29 条 review 不足以代表 45 条全量分布。
+35. **AI 预标做完不再重标的 84 条**:61 条 IS_CORRECT=1(语义命中)和 23 条 IS_CORRECT=0(几何兜底)由 heuristic-label 判定,人工只需抽查不必逐条重标。只对 IS_CORRECT=2 的 46 条做人工复核——这是 AI+人工分工的实践:AI 判确定性高的,人判模糊地带。
+
+---
+
+## 2026-07-30
+
+### 已完成
+
+| # | 模块 | 文件 | 说明 | 验证 |
+|---|------|------|------|------|
+| 60 | H1 curve 验证 + H4 文档同步 + A5/H8 shp 几何拆分 | `cad2gis/output_writer.py`+`tests/test_layer5_output_writer.py`+`docs/*` | **(1) H1 BOM 修正效果量化**:`close_inspection_loop.py curve` 复跑——before 86.8%(46/53) → after 100%(53/53),+13.2pp。7 个 BOM Polygon 箱体全修正,0 新规则(当前 config 已含 #59 修正)。**(2) H4 文档数字全量同步**:README + 全景导览 261→387 tests、89.8%→91.53% 自动率、#1-#51→#1-#59;CLAUDE.md 移除死链 DEVELOP_PLAN.md、~305→387;删除重复 `docs/技术路线_方案 .md`(保留 `_draft/` 那份);fusion_*.md 加"历史文档,截至 #47"标记。**(3) A5 shp 几何混合拆分**:`write_shapefile_by_layer` 同层混合几何类型按 `_point/_line/_polygon` 自动拆分为独立 .shp;`except: continue` 静默吞异常改为 `raise OutputError`;新增 `_group_by_geom_type`+`_write_one_shapefile` 辅助函数;AGA 实测 BOITE 层拆为 3 文件。**(4) 新建 `docs/协作开发指南.md`**:队友上手+AI 协作规则。**(5) H5/H10 README 已补警告+能力诊断段。 | ✅ 389 passed 零回归;H1 curve delta +13.2pp;AGA BOITE 3文件验证 |
+
+### 关键决策记录
+
+32. **Shp 同层几何拆分优于前置过滤**:Shapefile 限制每文件单一几何类型,旧代码 GPS 同层混合 LineString+Polygon 时抛异常→静默跳过→缺层不报错。方案选"按几何类型后缀拆分"(`BOITE_point/_line/_polygon.shp`)而非"前置强制过滤",原因:(a) 保留全部数据不丢要素;(b) 拆分后每文件几何类型一致,后续 GIS 工具可正常打开;(c) `warnings.warn` 显式告知拆分,不比静默跳过。
+33. **协作开发指南 AI 不绑定工具**:`docs/协作开发指南.md` 覆盖 Claude Code/Cursor/Copilot/通义灵码/通用 6 种 AI,给统一启动提示。核心规则——每个事实只有一个权威来源(数字→HANDOFF,问题→ISSUES,历史→CHANGELOG),所有 AI 按同一套文档干活。
+
+
+
+| # | 模块 | 文件 | 说明 | 验证 |
+|---|------|------|------|------|
+| 58 | 配置校准:4套成品字段对照 → required/别名/值域/码表 | `config/layer_fields.json`+`config/field_truncation_aliases.json`+`config/value_domains/l_boite_type_structure.csv`(新)+`config/value_domains_observed.json`(新)+`cad2gis/design_checker.py`+`scripts/sync_field_config_from_xlsx.py`(新)+`tests/test_layer6_design_checker.py` | 基于 `data/reference/field_specs/有问题字段校对.xlsx` 两个 Sheet(图表 Sheet 4套成品字段值横向对比 + EJA02—MRJ02 Sheet 单套逐层问题清单)做三件事。**(1)必填性校正(24字段)**:方法论=4套全部有数据→O,部分有→C,全0/NULL/NA占位→N。主要变更:NB_LOC_PRO O→C(3套=0)、GESTION C→N(全NA/NR)、TYPE_BATIMENT 留空→O(4套全有值IMMEUBLE COLLECTIF)、REF_NRO N→O(总表标N但4套全有数据)、HAUTEUR_APPUI C→N(4套全=0)、EFFORT_APPUI O→N(4套全=0)、TYPE_FIBRE N→O(4套全有值)、TYPE_PROP N→O(4套全CONSTRUCTION)、DIAMETRE O→C(2套=0)、MODULO O→C(1套=0)、REF_PRODUIT O→C(EJA02=NA)、COMMENT 7层统一→N(全NULL)。**(2)字段名对齐xlsx标准**:`COLONNE_MONTANTE`→`COL_MONTANTE`、`SOUS_SOL_COUNT`→`SOUS_SOL_COMMUN`、`NUM_GESTION`→`NUM_GESTIONNAIRE`、`NB_CASSETTES`→`NB_CASSETTES_MAX`;补漏字段 `CODE_VOIE`(xlsx标准有,4套成品中字段名不统一)。**(3)别名映射补全**:`field_truncation_aliases.json` 从 22 条扩到 37 条,新增 ADRESSE→ADRESSSE、CODE_POSE→CODE_POSTAL、COMPL_VOIE→COMPLEMENT_VOIE、COMPL_NUM→COMPLEMENT_NUM、NB_CASSETTI→NB_CASSETTES_MAX;修正 COMPLEME_1→COMPLEMENT_VOIE(旧映射到 COMPLEMENT_2 是错的)。**(4)值域码表**:新建 `l_boite_type_structure.csv`(TRANSPORT/DISTRIBUTION,4套全为DISTRIBUTION),挂到 `design_checker.VALUE_DOMAIN_MAP`,激活 TYPE_STRUCTURE 值域校验;`value_domains_observed.json` 文档化 4 套成品观测值域。**(5)第一轮抽检复盘**:记录 `docs/progress/inspection_round1_retrospective.md`——129条全部标IS_CORRECT=1,CORRECT_TYPE全空→0规则生成→对规则完善零贡献;原因是标注标准太松(几何大类对的就算对)且未填CORRECT_TYPE,下一轮改进:重点看review批次+必填CORRECT_TYPE | ✅ 367 passed 零回归;现有码表(imb_bat/fibre_type/type_prop/cable_type/statut等)5个观测值全覆盖;2个测试用例更新断言方向(旧名→新名) |
+
+### 关键决策记录
+
+27. **4套成品一致性方法论定required口径**:不再沿用 xlsx Obligatoire 列(O/C/N 混合总表与附表两套标准),改为纯数据驱动——4套全部有实际值→O,部分有/部分0→C,全0/NULL/NA/NON占位→N。好处:(a)与赛方成品实测一致,不因 xlsx 笔误/留白歪曲口径;(b)design_checker 规则4非空校验基于校正后的 rule_required,减少误报(原 EFFORT_APPUI=O 但 4 套全=0 会刷 ERROR)。已跑通 367 全绿验证无回归。
+28. **SHP 10字符截断→标准名 37条全覆盖**:`field_truncation_aliases.json` 覆盖 8 层全部截断实例,跨层通用(PROPRIETAI→PROPRIETAIRE等3条)+ 层特定(34条)。注意 ADRESSE→ADRESSSE 不是拼写纠正——xlsx 标准字段名本身就含双 S(ADRESSSE),SHP 截断去掉了末尾 S;成品原样 typo 不在此映射中(码表/layer_fields 直接对齐成品原样)。
+
+| # | 模块 | 文件 | 说明 | 验证 |
+|---|------|------|------|------|
+| 56 | instance_code 两阶段提取(方案3):白名单前缀→CODE值模式兜底,INSTANCE_ID 填表率大幅提升 | `cad2gis/utils.py`+`cad2gis/input_parser.py`+`cad2gis/annotation_processor.py`+`cad2gis/semantic_mapper.py`+`tests/test_layer1_input_parser.py` | **根因诊断**:同一块属性值 "PB242" 入了 CODE(经 `_fill_technical_fields` 的 block_attrs→CODE 路径)却不入 INSTANCE_ID(旧 whitelist 正则 `build_code_regex` 要求前缀+连字符,PB242/PB241/ODF01/BJ01 等短码全不匹配)。`input_parser._extract_insert_entity` 和 `annotation_processor.link_codes_to_primitives` 两处各自维护正则,不一致。**解法**:`utils.py` 新增 `extract_instance_code(text, prefixes)` 两阶段提取——阶段1 白名单前缀 `build_code_regex`(处理 JAD-MAR-BAT-0001 完整码,长度≥6);阶段2 `_CODE_VALUE_RE`(`^[A-Z]{2,6}\d{2,}(?:-\d+)*$`) 兜底(PB242/PB241/ODF01/BJ01 等短码,长度≥4)——`input_parser`/`annotation_processor`/`semantic_mapper` 三处统一调,删掉三处各自维护的正则副本。**实测**:BOITE INSTANCE_ID 21%→**40%**(+95%),机房 INSTANCE_ID 0%→**26%**(新增),总 INSTANCE_ID 填表率 7%→**22%**(+200%)。PB242/PB241/BJ01/ODF01 等短码全收,Distribution-1/OUTPUT/12C 假码拒绝。**Why**:INSTANCE_ID 是 topology 引用字段 ORIGINE/EXTREMITE 的数据源(引用设备 CODE),填表率提升直接解锁孤立性检查覆盖率;两阶段提取白名单优先保证假码不污染,兜底模式收短码不丢真数据 | ✅ 367 passed(原354+13新 extract_instance_code 单测);PB242 两端对账一致(CODE=PB242,INSTANCE_ID=PB242);Distribution/OUTPUT/12C 假码零误收 |
+| 57 | 空字段说明文档化(方案5):行政字段确认不可修复,HTML报告三分类文档 | `cad2gis/report_writer.py` | **数据扫描结论**(摩洛哥 AGA 全量):(1)块属性只有 CODE/CAPACITE/OUT 7 个 key;(2)XData **完全为空**(0 实体);(3)TEXT 506 条含 62 CODE-like + 82 芯数 + 10 标题栏名称("URBAN COMMUNITY OF Agadir"/"FiberHome")——标题栏是**全局制图文本**,非逐要素结构化数据;(4)golden 参考成品**所有 IMB 要素共享同值 REGION/PROVINCE/COMMUNE**(51 条 IMB 全同)——证明行政字段是项目级常量,来自运营商 GIS 业务库 JOIN,非 CAD 数据源。**解法**(用户决策"5 是确定不可修复么"):报告加"空字段说明"节(HTML section 2e),三分类文档化——✅ CAD 数据可填(CODE/CAPACITE/TYPE/TYPE_CABLE,带实时填表率);🟡 CAD 可填但覆盖率受限(INSTANCE_ID/ORIGINE/EXTREMITE/LONGUEUR);⚫ 需运营商业务库 JOIN(CAD 无此数据:行政区域7字段/产权管理3字段/厂商产品3字段/地址门牌/容量端口/技术参数/网元引用/安装施工,共~40 字段)。每类带中文说明+当前实填率(动态计算)。JSON 报告同步输出 `empty_fields_explanation`。**Why**:竞赛评委看到大量空字段会质疑工具质量;文档化区分"我们能填但数据缺"vs"CAD 本无此数据需业务库 JOIN",诚实说明非能力缺陷 | ✅ 367 passed 零回归;HTML 报告 section 2e 三分类可折叠;摩洛哥 AGA 实跑 JSON 报告含完整 empty_fields_explanation |
+
+### 关键决策记录
+
+25. **instance_code 两阶段提取:白名单优先,CODE值模式兜底**:白名单(DEFAULT_CODE_PREFIXES: PBO/PB0/PM/BPE/BPI/PTO/CDI/BAT)先匹配完整码如 JAD-MAR-BAT-0001(长度≥6);白名单不命中再用 `_CODE_VALUE_RE`(`[A-Z]{2,6}\d{2,}`)兜底短码如 PB242(长度≥4)。白名单路径防 Distribution 等英文假码(短码路径不收单词),兜底路径收不在白名单但结构合法的短码(如 BJ01/ODF01,换不同运营商数据时白名单可能没覆盖)。`input_parser`/`annotation_processor`/`semantic_mapper` 三处统一调 `extract_instance_code`,不再各自维护正则。
+26. **行政字段确认为 CAD 无数据源(非工具缺陷)**:全量摩洛哥 CAD 数据扫描结论——块属性仅 7 个 key(CODE/CAPACITE/OUT/EQPT_TYPE/HAUTEUR/NB_ETAGE/Annee),XData 0 实体,TEXT 中"URBAN COMMUNITY OF Agadir"是全局标题栏不是逐要素属性,golden 成品 51 条 IMB 行政字段全同印证是项目级常量。REGION/PROVINCE/COMMUNE 等 ~40 个字段**在 CAD 输入中不存在任何数据源,无法通过代码修复**。文档化到报告 HTML/JSON,诚实说明:这些字段需运营商 GIS 业务库 JOIN 填充,是赛题数据约束非能力缺陷。
+
+---
+
+## 2026-07-24
+
+### 已完成
+
+| # | 模块 | 文件 | 说明 | 验证 |
+|---|------|------|------|------|
+| 53 | CODE 正则白名单:杀 Distribution 假码,CODE 提取率 9.9%→14.3% | `cad2gis/utils.py`+`cad2gis/input_parser.py`+`cad2gis/annotation_processor.py`+`cad2gis/config.py`+`cad2gis/pipeline.py`+`config/default_config.yaml` | **根因诊断**(推翻旧"9.9% 是 CAD 标注密度天花板"判断):摩洛哥 AGA 实测两问题——(1)**正则太宽吃噪声**:55 个 TEXT 命中 CODE 里 18 个是 `Distribution-1/2` 英文单词假码(旧泛正则 `[A-Za-z]{2,4}\d{2,}` + 连字符分支误收);(2)**关联对了空间错了对象**:55 个 CODE 全关联到 LINE(PBO 箱体 CODE 标在入户缆旁,空间最近的是 LINE 不是箱体 INSERT),非关联保守(命中率 100%,5米容差够,距离 0.76-1.41m)。**改进1(白名单正则,已落地)**:`utils.py` 加 `DEFAULT_CODE_PREFIXES`(`PBO/PB0/PM/BPE/BPI/PTO/CDI/BAT`)+ `build_code_regex(prefixes)` 共享函数(按长度降序避免 PB0 被 PB 吞;尾段必须白名单前缀+数字防英文单词;前导可带多段连字符如 `JAD-MAR-BAT-0001`);`input_parser`/`annotation_processor` 两处正则统一调它;`default_config.yaml` 加 `code_prefixes` 可配(换数据改配置不改代码)+ `config.py` `code_prefixes` 属性 + `pipeline._stage2b_link_codes` 传参。**实测**:CODE 提取率 9.9%→**14.3%**(+4.4pp),18 个 Distribution 假码**全清除**,真 PBO/PB0 共 76 个**全保留**;质量提升大于数字提升(假码不再污染分类/拓扑)。**改进2(关联策略)待定**:按 CODE 前缀选目标类型(PBO/PM/BPE 找 INSERT/Point,CDI 找 LINE),让 topology 引用字段能真正用上,见 ISSUES §A2。**Why**:假码误导分类与拓扑,白名单先清噪声再谈关联优化;换数据前缀不同改 config 不改代码 | ✅ 323 passed 全绿无回归(含旧有 test_links_code_to_prim 的 JAD-MAR-BAT-0001 多段连字符用例验证前导段不被吞;test_layer3b_annotation+test_layer1_input_parser 45 用例直接覆盖正则);AGA 端到端 instance_id 9.9%→14.3%,Distribution 假码 0,真 PBO/PB0 76 全保留 |
+| 54 | output_writer 分组 standard_code 同源 + 报告口径双轨(BOM 1:n 不再塌缩) | `cad2gis/pipeline.py`+`cad2gis/output_writer.py`+`cad2gis/report_writer.py`+`config/default_rules.json`+`config/layer_mapping.csv`+`tests/test_layer5_output_writer.py`+`tests/test_report_writer.py` | **根因诊断**(用户报"morocco_report.html 只有 BOITE 有数据"):两层根因——(1)**假象层**:用户看的是 07-21 旧 gpkg(463 未分类线/108 未分类点),config 规则 07-23 已更新(BOM exact_layer 三路分流+CABLE/BOX keyword+BOEDER/outline 过滤),实测当前 config 重跑未分类线 463→41、光缆 0→142、箱体 0→185,问题图层全已自愈。(2)**真 bug 层**:**Bug1** `pipeline.py:52-57` `_layer_to_gis` 用 `setdefault(row.source_layer, row.gis_layer_type)` 把 BOM 1:n 三路分流(layer_mapping.csv 行22-24:短线→BOITE/长线→CABLE/面→机房)塌缩成 BOM→BOITE 单路,CABLE/机房被丢 → 连累 `counters.layer_BOITE=288`(含本该 CABLE/机房的)、`write_gpkg_by_layer` 分表全写 BOITE 表、`_stage6_design_check` 全按 BOITE 字段校验。规则引擎本身分流是对的(gpkg FEATURE_TYPE 正确),只有统计/分表/校验三条侧链错。**Bug2** 统计 `counters.layer_*` 用英文 gis_layer_type(BOITE),写入 `FEATURE_TYPE` 用中文 standard_categories.name(箱体),结构性口径分裂,用户拿 BOITE 搜 FEATURE_TYPE 必得 0。**解法**:(1)废弃 `_layer_to_gis`,改 `_code_to_gis_layer`(从 `feat.standard_code` 反查标准层,构建 `{4103011:BOITE,4203011:CABLE,4303013:机房,...}`),三处调用点(pipeline :337/:353/:411)+下游 output_writer 3 函数+report_writer `_count_by_standard_layer` 查找 key 统一从 `feat.layer` 改 `feat.standard_code`(空则回退 feat.layer);(2)report_writer `STANDARD_LAYERS` 加"机房"(否则 4303013 被 layer_other 吞),新增 `_count_by_feature_type` + `feature_type_counts` 中文字段(与 gpkg FEATURE_TYPE 同源),HTML 加 2d 节直接中文对账——双轨:保留英文 `layer_*`(向后兼容 services 契约)+ 新增中文 feature_type_counts;(3)补 8 条 layer_keyword(FLAT TYPE/AIGUILLAGE→光缆,BLOCKAGE/FACADE→管道,FSC→箱体,CH IAM/CH INWI/NEW DUCT→技术点)把残留未分类 47→38(剩 36 条"0"层数据缺失留 review);(4)layer_mapping.csv 行11 机房行 gis_layer_type 补"机房"消除单点依赖。**实测**:gpkg 分表 BOITE 288→**186**/CABLE 0→**145**/机房 0→**152** 三方对账一致(counters.layer_*=gpkg分表=feature_type_counts);未分类线 41→36、未分类点 6→2。**Why**:侧链用错映射致统计数字假、分表错、校验误,用户对账困惑;同源 standard_code 一次修三处 | ✅ 324 passed(原323+1新增 BOM 分表回归测试 test_bom_split_by_code_to_gis_layer;改2个旧 layer_map 测试 key 从 layer→standard_code);AGA 端到端 gpkg 分表 186/145/152 + feature_type_counts 中文对账一致 |
+| 55 | 实跑验证(无代码变更):重跑 AGA 真实 DWG + 同步文档数字 | `docs/progress/HANDOFF.md`+`docs/progress/project_status.md`+`docs/progress/ISSUES.md` | **2026-07-24 重跑** `data/cad_input/AGA-Al Baraka TR2-含坐标系.dwg`(ODA→DXF→6 层流水线→分表 gpkg+报告)。自动率 89.8%→**91.53%**(auto_accepted 486/531,复核 54→45:43 个"0"层 + 2 零碎制图层),健康评分 0.75。**三方对账一致**:counters.layer_BOITE/CABLE/机房=186/145/152 = feature_type_counts 箱体/机房/光缆=186/152/145 = gpkg 实测表 BOITE/CABLE/机房=186/145/152(#54 修复在真实 DWG 上验证生效,不再有"全挤 BOITE 288"塌缩)。残留确认(均 ISSUES 已记):① shp BOITE 写入失败 `non-point to point shapefile`(A5/B2 几何混合待修,gpkg 9 表 531 要素完整不受影响);② 7633 错误全 `missing_attribute`(golden 字段 CAPACITE/NB_FIBRE 等 CAD 无数据源,CODE 提取率仅 14.3%;accuracy/consistency 错误=0 即分类拓扑无误,数据约束非能力缺陷);③ 拓扑端点引用 0/271(改进2 按前缀选目标类型待定);④ 36 条"0"层未分类线(A3 赛题约束留 review)。**Why**:用户打开旧 morocco_report.html 见"只有 BOITE 有数据",#54 已修代码侧,本条用真实 DWG 重跑实证修复生效 + 把文档里 89.8%/477/531/复核54/261/305 等过时数字统一刷到 91.53%/486/531/45/324 | ✅ AGA 端到端实跑无报错;gpkg 三方对账一致;3 文档数字同步 |
+
+---
+
+## 2026-07-23
+
+### 已完成
+
+| # | 模块 | 文件 | 说明 | 验证 |
+|---|------|------|------|------|
+| 51 | 自动转换率口径:语义命中即自动 + BOM 分流映射 + 字段检查评分封顶 | `cad2gis/semantic_mapper.py`+`cad2gis/active_learning.py`+`cad2gis/report_writer.py`+`cad2gis/pipeline.py`+`cad2gis/llm_engine.py`+`cad2gis/design_checker.py`+`config/layer_mapping.csv`+`config/default_rules.json`+`tests/` | **根因诊断**:实测摩洛哥 AGA 531 要素 review_required=531(100%)、自动接受=0。不是规则没补全,是**置信度公式数学封顶**:`Confidence=(N₁×0.5+N₂×0.3)×R`,N₂ 四来源(xdata/text/block_attrs/neighbors)对真实 CAD 线要素几乎全空→N₂≈0→最高 exact_layer(R0.95)才 0.475<阈值 0.6。**补规则在当前公式下白干**——即使 exact_layer 全命中也全 review。**(1)口径改动(用户决策)**:语义命中(exact_layer/code_prefix/layer_keyword/xdata_pattern/text_pattern)且无规则/LLM 冲突=自动接受(review_required=False);geometry_pattern/未命中/冲突=review。confidence 降级为复核队列排序用。semantic_mapper 加 SEMANTIC_HIT_MATCH_TYPES 常量+_should_review 函数,fuse_results RULE/LLM 两路 review_required 改用 match_type 判定。**关键陷阱**:active_learning.select_active_samples 原筛选 `review_required or conf<threshold`,必须改只信 review_required,否则 conf<0.6 仍进 review_queue、counters.review_required 仍=531、自动率仍 0。**(2)BOM 分流映射(用户决策,实测驱动)**:AGA BOM 288 条(54%)是冲 90% 命门。实测 BOM.shp 三态:85 条恒长 1.13m 箱体符号(无 CODE、最近邻 1.05 极聚集)→BOITE(length<2);144 条 124m 带 PBO CODE 入户缆段→CABLE(length>=2,TYPE_CABLE=RACCORDEMENT);118 条 Polygon 建筑轮廓(面积 883)→机房(4303013)。layer_mapping.csv 加 3 行 BOM 1:n 按 length/geometry 分流(exact_layer R0.95→auto)。BOM CODE 全是 PBO 系列(PBO111~PBO312),PBO 无连字符(PBO242)与 code_prefix 规则 PBO-(带连字符)substring 不匹配→#42 漏匹配没修干净,加 PBO/BPE/BPI/PTO 无连字符 4 条。零碎层 keyword 补 OLT/FTTS→SITE、CHAMBER→PTECH、GC EXISTING/TRADITIONNELLE→INFRASTRUCTURE。**(3)报告显示自动转换率**:counters 加 auto_accepted/auto_conversion_rate(mapped - review_queue),HTML/JSON 自动渲染;pipeline _stage7_report 填 ctx.stats 供 services API summary(契约不破坏,新 key 纯新增)。**(4)字段检查评分封顶(用户决策,连带修复)**:BOM 分类正确后 design_checker 检查必填字段全空,6875 ERROR 致健康评分 0.000(原 0.95)。评分公式改:结构性错误(孤立性/拓扑/几何/文件完整性)按原公式扣分;"字段检查"(必填字段空,属数据补全范畴 CAD 输入本无 GIS 成品属性)单独封顶扣 0.2(max(field_errs×0.001, 0.2)),不刷穿评分。**(5)印尼 Base Map ignored**:印尼 Line(2211)+Core(421)泛名层无 CODE 无 text 无语义线索(用户决策留 review,数据缺失非能力缺陷),但 Base Map/BASIC MAP/BOUNDARY CLUSTER 制图底图 3237 条 ignored 过滤(本不该进 FTTH GIS)。**实测**:摩洛哥 AGA auto_rate 0→**0.8983**(auto 477/531,review 54:43 个"0"层留 review 设计+11 零碎制图层),健康评分 0→**0.75**;印尼 auto_rate 0→**0.5858**(auto 4064/6938,Base Map 过滤后 mapped 10175→6938,Line/Core 泛名层留 review),健康评分 0.93。两份数据特性不同:摩洛哥有 PBO CODE 可救,印尼泛名层无解。**Why**:竞赛要求"自动转换率>90%",旧口径数学封顶致 0%,口径不改补多少规则都白干 | ✅ 261 passed(原241+20新:7 auto_accept policy+5 BOM/prefix/keyword+1 auto_rate report+1 base_map+1 field_cap+改2 active_learning);AGA 端到端 auto_rate 89.83%、health 0.75;印尼 auto_rate 58.58%、health 0.93 |
+| 52 | 抽检闭环消费侧:正确率计算+规则回写+重跑曲线 | `cad2gis/inspection.py`(新)+`scripts/close_inspection_loop.py`(新)+`tests/test_inspection.py`(新) | sample_for_inspection.py(生成待标注CSV)+active_learning.py(select→feedback→update引擎)已就位,中间缺一层胶水:无脚本读"已填好CSV"算正确率→回写规则→重跑出before→after曲线。补上:**inspection.py**(纯逻辑可测)— load_inspection_csv/is_labeled/row_correctness(handle锚定判对错,优先CORRECT_CODE/CORRECT_TYPE经name→code归一比_前6位容忍扩展码,回退IS_CORRECT,'2'不确定排除分母)/build_name_to_code(多源合并:default_rules各target_name+standard_categories,容忍同义如站点↔基站)/compute_accuracy(总体/auto/review三批+按FEATURE_TYPE分层+Wilson95%CI小样本+NOTE根因聚类)/errors_to_corrections(IS_CORRECT=0行→layer/text/geometry规则决策+ExtCode.from_geometry_type推ext_code+缺code跳过)/apply_corrections(薄封装ActiveLearner)/recompute_against_labels(重跑后按handle对齐复算after)/heuristic_label_row(evidence驱动代理标签:语义命中kind→1,geometry_pattern/none→0,IGNORED_LAYOUT跳过)。**close_inspection_loop.py**(薄CLI)— accuracy/apply(--write持久化)/curve(临时config副本重跑不污染真config,--write额外持久化)/heuristic-label(产物强制带_heuristic)。**关键集成点**(Explore核实):Pipeline.run参数是output_path非output_dir(gpkg当目录);config重定向走构造器AppConfig(config_dir=)非load()参数,临时副本需含default_config.yaml+layer_mapping.csv+default_rules.json;DesignChecker不认config_dir但只读不影响;active_learning去重按(source_layer,geometry_type)**既有行跳过不覆盖**(append-only-new-keys,已知限制);name→code反表全库无现成需自建,standard_categories名(站点)≠规则表名(基站)。**口径红线**:启发式标签产物明确标heuristic/代理,控制台声明"非人工真值",不污染组会叙事。**AGA端到端演示**(ODA临时注入):sample 739要素auto685/review54抽58条→heuristic-label(35语义命中对/23几何兜底错)→accuracy baseline 60.3%(auto100%/review0%)→curve启发式delta=0(23错误行CORRECT_TYPE留空致0规则可生成,**诚实发现:启发式只判对错不给正确类型,规则回写必须靠人工填CORRECT_TYPE**)。**模拟规则组人工修正演示**:对CH IAM/CH INWI(Chamber人井,摩洛哥运营商)填CORRECT_TYPE=技术点+机房0层认同系统→curve before 72.4%→after 75.9%(+2,+3.5pp,补2条layer规则重跑命中exact_layer→4104011从错翻对),14条无语义线索(0层线/BOEDER/COMPASS)skipped呼应泛名层无解留review。真config未污染(临时副本机制验证) | ✅ 305 passed(原261+44新);AGA闭环before→after 72.4%→75.9%验证物理闭合;真config零修改 |
+| 50 | 产品化 stage1:services/ FastAPI 薄壳(锁接口契约) | `services/conversion_api.py`(新)+`services/__init__.py`+`requirements.txt`+`tests/test_services_api.py`(新) | README §11 三预留目录之一落地。薄壳包 `cad2gis.pipeline.run()`,**不实现算法**(§12 职责边界),保证 CLI 与 HTTP 行为一致。接口:`GET /` 极简上传表单(评委浏览器可点)、`GET /health`、`POST /convert`(multipart 上传 .dxf/.dwg 或 form 传 `input_path` 本地路径,二选一;`output_format`+`enable_llm` 可选)、`GET /files/{job_id}/{filename:path}` 下载产物。**核心契约**:响应只吐 `ctx.summary()`+`health_report`+`stats` 聚合字段(job_id/output_files/report_html/download_base 等),**不暴露 `ctx.gis_features` 等原始对象**——后续核心代码改数据模型不牵连 API(新字段往 summary() 加 key 即可,HTTP 天然向后兼容)。序列化用 `dump_json→json.loads` 双保险兜底 dataclass/Path(health_report 是 dataclass)。output_path 契约对齐 pipeline._stage5b_write:geojson 传文件路径、gpkg/shapefile 传目录。路径穿越防护(`..`/绝对路径/`.relative_to` 校验)。DWG 需服务器装 ODA(设 ODA_CONVERTER),DXF 无外部依赖。requirements 加 fastapi/uvicorn[standard]/python-multipart/httpx。**Why now**:6 层流水线已定型(#1-#49 两轮融合全在层内,run() 签名零变化),壳做晚做不比早做多花事;薄壳对外暴露 run() 反倒倒逼后续不破坏签名,自动落地"新东西往 summary() 加 key"纪律 | ✅ 241 passed(原230+11新:health/index/upload/local_path/download×3/bad_format/bad_suffix/no_input/missing_path/traversal);uvicorn 真实启动 /health=ok + /convert 本地路径模式跑通产 gpkg+shapefile 双格式+报告 html/json,服务正常停止 |
+
+---
+
+## 2026-07-22
+
+### 已完成
+
+| # | 模块 | 文件 | 说明 | 验证 |
+|---|------|------|------|------|
+| 46 | 官方口径厘清:相似参考非配对真值(文档修正) | `docs/progress/project_status.md`+`README.md`+`docs/fusion_analysis.md`+`docs/fusion_stage1_compare.md`+`memory/no-paired-data-official.md`+`memory/MEMORY.md` | 赛方官方原话:"目前摩洛哥地区的CAD有相似的GIS工程文件对应,但印尼地区的CAD没有参考gis工程文件。"——4 份摩洛哥成品是**相似GIS参考非配对真值**,不会有配对数据。此前文档反复纠结 AGA↔EJA02 坐标差80km/工程代号不一致"不配对",误为缺陷。修正:(1)project_status 4.1 从"需外部(赛方配对数据)最大卡点"改"真精度评估——官方不可得(已厘清)",卡点3 改"要素级真精度不可得(官方口径已厘清)",下一步4 从"索要配对数据"改"schema/分布对照评估",并加删除线说明不再列为卡点;(2)README golden 目录角色改"相似GIS参考(非配对真值)",最大卡点改"要素级真精度不可得(官方口径已厘清)",下一步表第1项改 schema/分布对照;(3)fusion_analysis 阶段1/不在范围/section6 对照维度从"配对数据来之前先比"改"官方只给相似参考非配对真值,永久无配对数据";(4)fusion_stage1_compare 结论5 改"永久约束非待解卡点"。memory 新增 no-paired-data-official.md(type:project)记官方原话+Why+How to apply。**影响**:要素级 precision/recall/F1/kappa 永久做不了(赛题约束非能力缺陷);metrics 的 align_by_instance_code/align_by_geometry 用不上,evaluate_schema/evaluate_distribution + design_checker 间接佐证路径成为唯一能量化方向。竞赛"90%准确率"在无配对数据下无法严格验证 | ✅ 文档口径一致;不再出现"索要配对数据"作为待解卡点 |
+| 47 | schema/分布对照评估(对着4份相似成品) | `scripts/compare_schema_distribution.py`+`docs/schema_distribution_compare.md` | 真精度不可得下唯一能量化的佐证路径:对着 4 份摩洛哥相似成品(EJA02-MRJ02/HCA02/HCA03/Plan_de_récolement,共2422要素)做图层组织+schema字段+分布对照(不配对,不做要素级对齐)。脚本复用 metrics.evaluate_schema/_load_truncation_aliases,输出:golden 8标准层每层要素数+字段并集,我们 AGA_guess(5层+UNCLASSIFIED)对照。**发现**:golden 分布 INFRASTRUCTURE 32.9%>PTECH 20.4%>CABLE 18.7%>BOITE 14.9%>IMB 12.5%;我们 BOITE 13.7%/CABLE 11.8% 与 golden 量级接近(猜测映射对这两类较准),但 PTECH 0.4%/INFRASTRUCTURE 0.7%/IMB 0% 严重偏低+UNCLASSIFIED 73.2%偏高(图层名失配,BOM/BOEDER/outline 全落UNCLASSIFIED,印证卡点1)。schema 字段名级公共=0 但语义对齐:golden.CODE↔我们.INSTANCE_ID(#39双字段决策,值同命名异);我们额外带 STANDARD_CODE(YSDM分类,golden无此概念)+溯源元字段;golden业务属性(CAPACITE/NB_FIBRE/LONGUEUR/ORIGINE等)layer_fields.json已定义但运行时未填满(卡点2 CODE提取率9.9%)。**能宣称**:输出schema与4份相似成品字段语义对齐、图层组织收敛到标准8层中5层、BOITE/CABLE分布量级合理;不可宣称要素级准确率 | ✅ 脚本跑通输出报告;BOITE/CABLE 量级接近 golden 印证猜测映射方向对,PTECH/INFRASTRUCTURE/IMC 严重偏低定位图层失配待解 |
+| 48 | 融合 stage2:CAD审计+HTML报告+review_queue+dtype校准 | `cad2gis/input_parser.py`+`cad2gis/pipeline.py`+`cad2gis/utils.py`+`cad2gis/__main__.py`+`cad2gis/report_writer.py`(新)+`cad2gis/metrics.py`+`config/layer_fields.json`+`config/field_truncation_aliases.json`+`tests/` | 移植队友三大审计能力(阶段1对照确认我们全缺)+layer_fields dtype校准,均走最小侵入/复用现有等价物路线,不引入队友 SemanticCandidate/Evidence/SourceRef 一整套 dataclass。**(1)CAD输入审计**:parse_dxf/parse_cad 加可选 stats out-param,Counter 在主循环按 route==UNKNOWN 分流计 entity_counts/unsupported(route_by_geometry 即现成白名单,比队友 if/elif 简洁);_stage1_parse 写 ctx.stats["entity_inventory"]={all,unsupported},形状对齐队友。**(2)review_queue**:复用 active_learning.select_active_samples(筛选条件几乎一样,零侵入,不改 GISFeature/SemanticResult 字段);_stage7_report 建 review_queue 存 ctx.stats,注释标明审计复核队列不回写规则(区别于 active_learning 闭环)。**(3)HTML/JSON报告**:新建 report_writer.py(丰富版6 section:统计/CAD图元清单/输出图层分布/校验结果按category折叠/review_queue折叠/ErrorAnalysis三维度八分类+topology/unmapped);utils 加 dump_json/json_default(处理 dataclass/Enum/Path);_stage7_report lazy import ReportWriter 调用,报告输出到 GIS 同目录;__main__ 摘要打印报告路径+图元审计+复核队列数。**(4)dtype校准**:layer_fields.json 1硬错(PTECH.TYPE_APPUI Double→Text)+4字段名对齐成品原样(COL_MONTante→COLONNE_MONTANTE/NUM_GESTIONNAIRE→NUM_GESTION/SOUS_SOL_COMMUN→SOUS_SOL_COUNT/NB_CASSETTES_MAX→NB_CASSETTES,FABRIQUANT/ADRESSSE 含typo保留对齐成品原样)+10数据漂移冲突保留json原值;field_truncation_aliases.json 删2条不该改拼法的(FABRIQUANT→FABRICANT/ADRESSSE→ADRESSE)+补4条遗漏(TYPE_CLIEN/COMPL_VOIE/NB_FIBRE_D/COMPOSITIO);metrics.evaluate_schema 剔除 fid/id 系统列;删2个临时审计脚本。**实测**:摩洛哥 AGA entity_inventory.all={INSERT:108/LINE:140/LWPOLYLINE:254/POLYLINE:37/TEXT:505/MTEXT:1/OLE2FRAME:1} 与队友 entity_inventory **完全一致**(印证移植正确);review_queue 739 项(全低置信/几何兜底,图层失配);layer_other=739(标准8层全0,精确定位图层失配,分布 BOM288/BOEDER152/...)。**未做**(超出范围):Evidence 结构化(先用 llm_hint/conflict_hint 顶替)、SemanticCandidate/SourceRef dataclass、rules.yaml DSL、Profile 驱动、HTTP API | ✅ 207 passed(原192+15新:5 entity_inventory+5 report_writer+5 dtype);AGA 端到端 report.html+report.json 生成,entity_inventory 与队友一致 |
+| 49 | 融合 stage2 剩余:Evidence结构化+版面过滤+子类型taxonomy+IMB前缀 | `cad2gis/models.py`+`cad2gis/rule_engine.py`+`cad2gis/semantic_mapper.py`+`cad2gis/llm_engine.py`+`cad2gis/active_learning.py`+`cad2gis/pipeline.py`+`cad2gis/report_writer.py`+`config/default_rules.json`+`config/value_domains/Type boite.csv`+`tests/` | stage2 三大移植后剩四项低优先补全,3 agent 通读两边代码+真实数据定落点。用户决策:① subtype 填 fixed_props["TYPE"](不改 GISFeature 模型);② Evidence 仅报告不进 GIS 输出列(GISFeature 不带 evidence,留 SemanticResult 内存供 report_writer)。实施顺序 B→A→C(IMB 独立)。**(B)版面过滤**:default_rules.json 加 ignored_name_patterns(BORDER/FRAME/TITLE/LEGEND/OUTLINE/COMPASS/BOEDER,"0"层不进因可能含真实数据);rule_engine.match() 最前置 _is_ignored(layer+block_name 拼接正则);semantic_mapper.map_one 返回 IGNORED_LAYOUT;pipeline._stage5 跳过不建 GISFeature 但计数 ctx.stats["ignored_layout_features"];report_writer counters 显示。**(A)Evidence 结构化**:models.py 新增 Evidence dataclass(kind/value/rule_id/source_handles)+ SemanticResult.evidence 字段 + from_semantic 拷贝(防漏拷 bug);semantic_mapper.fuse_results 新增 _append_rule_evidence(从 match_type+命中行构造,不必改6个match函数)+ _fill_subtype;LLM 胜出时把规则 evidence append 作补充;llm_engine.enhance 填 llm_inference evidence;active_learning.select_active_samples 序列化 evidence 进 review_queue dict;report_writer review_queue 表加 evidence 列。**(C)子类型taxonomy**:两步——先补 layer_keyword_rules(BOX/BOITE/CLOSURE/FDT/FAT/SPLITTER,BOX 子串命中 Slimbox/Blackbox 解决 BOITE 19缺口);再加 subtype_rules(4103011 BOITE 9子型/4203011 CABLE 3子型);rule_engine 新增 extract_subtype(corpus=layer+block+text 正则);semantic_mapper._fill_subtype 写 TYPE(BOITE/PTECH/SITE)或 TYPE_CABLE(CABLE,setdefault 不覆盖)+ subtype_inference evidence;Type boite.csv 扩值域加 FDT/FAT/CLOSURE/SPLITTER/OTB/ONT/SLIMBOX/BLACKBOX/ACCESS_BOX。**(IMB)前缀**:agent 实测确认是 PTECH 层 CODE 子类型前缀(HCA 工程 TYPE=IMMEUBLE,166条),非图层名前缀;但当前 AGA/印尼两份 CAD 输入都不用此 CODE 体系,属完备性补全;code_prefix_rules 加 IMB-→4104011(substring match 已验证无碰撞:golden其他7层CODE 0命中IMB-)。**附带改进**:report_writer 加 classification_by_code(按 standard_code 统计,反映分类结果不受图层名失配影响,比 layer 计数更准)。**实测**:摩洛哥 AGA ignored_layout=208(OUTLINE/COMPASS/BOEDER过滤),mapped 739→531;classification_by_code 显示 4103011 BOITE=100(原0,Slimbox/Closure/FDT 经keyword+subtype落此)+4203011 CABLE=84+4202012未分类线186+4303013建筑物152;review_queue 各项含 evidence(如 layer_keyword:layer_keyword \| subtype_inference:subtype_rule)。BOITE 100 接近队友 120(差20是版面过滤口径) | ✅ 230 passed(原207+23新:6 ignored+5 subtype+1 imb+6 evidence/subtype+2 value domain+3 report);AGA BOITE 从0→100 印证子类型移植生效,版面过滤消除208噪音 |
+
+---
+
+## 2026-07-21
+
+### 已完成
+
+| # | 模块 | 文件 | 说明 | 验证 |
+|---|------|------|------|------|
+| 38 | 坐标透传改造 + SOURCE_CRS 元字段 | `config/default_config.yaml`+`cad2gis/config.py`+`context.py`+`models.py`+`output_writer.py`+`pipeline.py`+`__main__.py`+`tests/` | 赛方 4 份 GIS 成品实测**全部 EPSG:4326**(非用户初始说的摩洛哥 26191/26192)。用户决策:不做精准重投影,沿用官方图纸现有坐标系,甲方自主重投影。探查发现数据层透传早已成立(`_stage4_reproject` 在 target_epsg=None 时短路)。真正改:(1)`source_epsg` 默认 4547→null(不再对中国外数据错误声明),改 Optional;(2)output_writer 不再硬编码 4326(write_geojson/gpkg/gpkg_by_layer/_write_shapefile 的 crs 透传 source_crs),移除"应使用WGS84"误报;(3)新增 SOURCE_CRS 双层元字段:文件级 GDF crs + 要素级 GISFeature.source_crs(to_geojson_properties 输出);(4)reproject 作显式可选能力保留(`--source-epsg X --target-epsg 4326`),reproject 后更新要素 source_crs=target 使两级一致。reproject 函数/design_checker 坐标检查已兼容 None(falsy 短路)无需改逻辑。test_pipeline_e2e reproject 测试补 source_epsg + 改名 test_reproject_when_explicitly_enabled,新增 test_passthrough_no_crs_declared/test_source_crs_propagated_when_declared | ✅ 143 passed;默认透传 GPKG CRS=None+SOURCE_CRS=None+坐标不变;声明 4326 透传 CRS=4326;reproject 4547→4326 坐标转经纬度且两级 CRS 一致 |
+| 39 | CODE 双字段:INSTANCE_CODE 提取 + 前缀匹配 | `cad2gis/models.py`+`rule_engine.py`+`input_parser.py`+`output_writer.py`+`annotation_processor.py`+`config/default_rules.json`+`tests/` | 赛方成品 CODE 用法国 FTTH 编号(JAD-MAR-BAT-0001/BPE-/CDI-/IAM-),项目用中国 YSDM 7位码——两套不同维度(实例编号 vs 分类),双字段并存:STANDARD_CODE(YSDM 分类)+ INSTANCE_CODE(法国实例,做评估主键+拓扑引用)。改:(1)CADPrimitive 加 `instance_code` 字段;(2)rule_engine 新增 `match_by_code_prefix`(R=0.85,插 exact_layer 后、xdata 前),检查 instance_code/text_content/block_attrs 三源,子串匹配(prefix in cand,因 CODE 格式不一前缀可能在中间如 IMB 的 JAD-MAR-BAT-0001);(3)default_rules.json 加 code_prefix_rules(BAT→4101011, BPE/PBO/BPI/PTO→4103011, CDI→4203011, IAM/NI→4104011, UNF-INF→4204011);(4)input_parser `_extract_insert_entity` 从 block_attrs 提 CODE 存 prim.instance_code;(5)build_gis_feature `instance_id=prim.instance_code`(替换陈旧 TODO 的 None);(6)annotation_processor stage3b 兜底把 TEXT CODE 写 feat.instance_id(不覆盖)。**附带修复既有 bug**:input_parser `entity.attribs()` 在 ezdxf 新版是 list 属性非方法,被 try/except 静默吞,INSERT 块属性从没被提取过(block_attrs 的 att_* 一直空);改兼容写法(属性优先+callable 兜底)。test_layer3_rule_engine 加 TestMatchByCodePrefix(8 用例),load_mapping_tables 改 5 key | ✅ 152 passed;INSERT CODE→instance_code→instance_id 全链路打通;前缀匹配子串命中(layer/xdata/geometry 优先级不破坏);端到端 INSERT→4103011/IMB→4101011 |
+| 40 | DWG 转换器接入 + 真实数据验证 | `cad2gis/dwg_converter.py` | 用户装 ODA File Converter 到 D:\Tools(非默认路径,需设 ODA_CONVERTER 环境变量让 find_oda 找到)。**修复 dwg_converter cmd 参数错位**:原 cmd `[exe, in, out, "*", version, "DXF", "0", dwg_path]` 把 filespec 放在 version 位置致参数全错位,ODA 静默退出(rc=0 无输出不转换);改正确 ODA CLI 顺序 `[exe, in, out, version, "DXF", "0", "1", "*.dwg"]`(input/output/version/type/recurse/audit/filter,filter 在最后可选)。parse_cad 早已集成(检测 .dwg→dwg_to_dxf→parse_dxf),零改动。印尼+摩洛哥 2 份 DWG 端到端跑通。**真实数据暴露 3 问题**(见 reference_output_analysis 第10节):(1)图层名失配——两国 DWG 图层名(印尼 FDT/FAT/POLE,摩洛哥 BOM/Slimbox)都不是项目预设 IMB/SITE 8 层,layer_mapping 失配 95%+ 走几何兜底,"映射率98%/99%"是假象;(2)赛方 DWG→GIS 有图层重映射(BOM→BOITE?),项目需 replicate 但两国图层名不同难统一;(3)CODE 提取正则泛化不足——当前要求连字符,漏 PBO112/P001 无连字符编号 | ✅ 印尼 10175 要素/98.1%、摩洛哥 739 要素/99.9% 端到端跑通;但 95% 是几何兜底(未分类线 4202012),真实分类正确率待 metrics 评估 |
+| 41 | metrics 评估模块(不配对,框架+schema/分布+单测) | `cad2gis/metrics.py`+`tests/test_metrics.py` | 赛方 2 份 DWG 和 4 份成品**不配对**(工程代号不一致,分别输入/输出样例),无法端到端精度评估。但模块对竞赛仍有价值:(1)指标计算纯函数 precision_recall_f1/confusion_matrix/cohen_kappa(宏平均,测绘 kappa 标准),配对数据来即算;(2)两种对齐策略 align_by_instance_code(INSTANCE_ID↔CODE 主键)/align_by_geometry(STRtree 近邻,对齐前 reproject 统一坐标系);(3)不配对可做的评估:evaluate_schema(字段一致性,项目输出 vs 成品字段差异)+evaluate_distribution(STANDARD_CODE 分布对比);(4)EvalReport dataclass(precision/recall/f1/kappa/混淆矩阵/对齐数)。不侵入 pipeline(离线工具)。test_metrics 14 用例:指标计算已知值+完美/随机 kappa+混淆矩阵+对齐+自评估 | ✅ 166 passed;geometry 自评估真实成品 51 对齐 precision/kappa=1.0 验证计算逻辑;schema 评估印尼输出 vs 成品IMB 仅1公共字段(印证字段差异);分布评估印尼 9685 几何兜底(4202012)vs 成品每要素唯一CODE |
+| 42 | 剩余待办批量(4 done + 2 延后) | `design_checker.py`+`metrics.py`+`input_parser.py`+`rule_engine.py`+`models.py`+`config/default_rules.json`+`config/field_truncation_aliases.json`+`config/value_domains/`+`tests/` | (1)**design_checker 扩别名+值域校验**:FIELD_ALIASES_BY_LAYER 加 ADRESSSE↔ADRESSE(BOITE/PTECH/SITE)/COMPLEMEN↔COMPL_NUM(IMB),双向互指;新增 _check_value_domain + VALUE_DOMAIN_MAP(8 字段→码表),复制赛方 13 个 l_*.csv 到 config/value_domains/ 做值域校验(项目输出无字段时跳过)。(2)**截断名别名表**:config/field_truncation_aliases.json(22 条 shp 截断名→全名),metrics evaluate_schema 用它识别 NB_LOGEMEN=NB_LOGEMENT。(3)**CODE 正则泛化**:input_parser 正则加无连字符分支 `[A-Za-z]{2,4}\d{2,}`(PBO112),摩洛哥 instance_id 提取率 4%→9.1%;不收 P001(1字母太宽)。(4)**layer_keyword 关键词匹配**:rule_engine 新增 match_by_layer_keyword(R=0.80,插 code_prefix 后 xdata 前),default_rules.json 加 CABLE→光缆/POLE→电杆/PIPE→管道(保守高置信,模糊 BOM/Slimbox 不收);摩洛哥 DWG 几何兜底 4202012 从 463→379 降 18%,光缆 84+管道 1 正确分类。**延后**:(a)layer_fields.json 字段类型逐字段校准(工作量大);(b)topology 引用字段 ORIGINE/EXTREMITE(依赖 TEXT 预关联+instance_id 提升率 9%,硬做大部分空) | ✅ 167 passed;摩洛哥 DWG 几何兜底降 18%(463→379),关键词匹配生效;instance_id 提取率 4%→9.1% |
+| 43 | TEXT 标注 CODE 预关联(stage2b) | `cad2gis/annotation_processor.py`+`cad2gis/pipeline.py`+`tests/test_layer3b_annotation.py` | INSTANCE_CODE 原 INSERT 块属性路径提取率仅 9.1%(大部分 CODE 在 TEXT 标注不在块属性),且 TEXT 在 parse 分流到 annotations 不进 prim,match(stage3)用不到。新增模块级 `link_codes_to_primitives(annotations, primitives, max_distance)`:STRtree 建 prim 几何索引(复用 spatial_join 模式),对每个 TEXT 用 _CODE_RE(与 input_parser 一致,#34 泛化)提取 CODE,找最近 prim(max_distance 内)填 prim.instance_code(**不覆盖 INSERT 路径**)。pipeline 加 _stage2b_link_codes(stage2 后 stage3 前),让 match_by_code_prefix 能用 TEXT CODE + instance_id 输出。直接填 prim 不通过 handle 中转(避免 cleaned_primitives 经 preprocess handle 变化)。与 stage3b 协同(预关联填 instance_code,stage3b 写其他 fixed_props+兜底 instance_id 不覆盖)。test_layer3b 加 TestLinkCodes(5 用例:关联/不覆盖/无CODE/超距/PBO112)。**真实提升有限**:摩洛哥 9.1%→9.9%(TEXT CODE 少,主要在块属性);印尼 P001 不收预期无效 | ✅ 172 passed;摩洛哥 instance_id 9.1%→9.9%;解锁 topology 引用字段(依赖 instance_id) |
+| 44 | topology 引用字段 ORIGINE/EXTREMITE + 孤立性检查激活 | `cad2gis/topology_builder.py`+`design_checker.py`+`pipeline.py`+`config.py`+`config/default_config.yaml`+`tests/` | 赛方成品靠 CODE 字段引用建要素关系(CABLE.ORIGINE/EXTREMITE 引端点设备 CODE,见 reference_output_analysis 第6节),项目 topology_builder 现仅做几何端点聚类(NODE_NNNNNN)。改:(1)topology_builder 新增 `link_endpoints_to_devices`:线端点→近邻设备点(Point 且有 CODE)的 CODE 写 fixed_props.ORIGINE(起点)/EXTREMITE(终点),不覆盖;设备 CODE 取 fixed_props["CODE"] 优先否则 instance_id;不限定设备图层(真实图层名失配,近邻过滤自然排除远处);新增 `_nearest_geom_index` 复用 STRtree 模式;TopologyBuilder 加 `link_endpoints` 方法 + `endpoint_tolerance`(与 topology_tolerance 分离,端点→设备是语义近邻需更宽容差)。(2)**design_checker `_device_code` 兜底**:CODE 空时读 INSTANCE_ID,让既有孤立性检查(5.4/6.6 建设备映射读 CODE)对 #39/#43 提取的 instance_id 设备生效(此前 instance_id 在 INSTANCE_ID 字段未同步到 fixed_props.CODE,孤立性检查读不到);_get_code_map + 6.6 boite/site 坐标映射用它。(3)**check_all 加 `endpoint_tolerance` 参数**,6.6 端点重合检查从硬编码 0.001 改用之;pipeline 传 cfg.endpoint_link_tolerance,与 link_endpoints **共用同一容差**(默认 1.0)——保证填的 ORIGINE 不触发 6.6 误报。config 加 `endpoint_link_tolerance`(默认 1.0 米 CAD 误差容差,赛方理想 0.001 可配回)。test_layer5c 加 TestLinkEndpoints(7),test_layer6 加 TestDeviceCode(4)+TestEndpointTolerance(2)。**真实提升有限**:摩洛哥 ORIGINE 3+EXTREMITE 2(5/464 线 1.1%),因 instance_id 覆盖 9.9%(仅 39 设备点)+ 端点-设备中位距离 22 米(CAD 绘制不精确);健康评分 0.950 不降(6.6 共用容差不误报)。机制完整(13 单测),待 instance_id 提升或配对数据 | ✅ 185 passed;摩洛哥 ORIGINE/EXTREMITE 各填数个,6.6 不误报,孤立性检查对 instance_id 设备生效 |
+| 45 | 输出按标准8层分文件(Shapefile+GPKG 双格式) | `cad2gis/output_writer.py`+`cad2gis/pipeline.py`+`cad2gis/__main__.py`+`tests/test_layer5_output_writer.py`+`README.md` | 赛方 golden 成品是 **Shapefile 按标准8层分文件**组织(`Shape/IMB.shp`+`.shx/.dbf/.prj/.cpg` 共8组),项目原输出单 `.gpkg`(全要素混一图层),组织方式不一致。用户决策:双格式并存+分文件夹+按标准8层分组。改:(1)output_writer 新增 `write_shapefile_by_layer`:按 layer_map 分组,每层写一组 .shp(geopandas 自动 .shp/.shx/.dbf/.prj),**手写 .cpg**(UTF-8,避免中/法文字段值乱码,赛方 golden 有 .cpg;OGR 不一定生成);(2)`write_gpkg_by_layer` 增 `layer_map` 参数(默认 None=按 feat.layer 原行为,向后兼容),按标准层而非原始层分组;(3)新增 `write_output_by_layer` 主入口:建 `out_dir/shapefile/`+`out_dir/gpkg/<base>.gpkg` 双格式;(4)pipeline `_stage5b_write` 改:geojson 走单文件,gpkg/shapefile 默认走按层分文件双格式(`data/output/<工程名>/`);(5)`__main__` -o 目录时 gpkg/shapefile 不拼文件名(传目录让 pipeline 建工程名子目录),仅 geojson 拼。test_layer5 加 TestWriteShapefileByLayer(3)+TestWriteGpkgByLayerMap(2)+TestWriteOutputByLayer(1)。**真实数据暴露限制**:摩洛哥 AGA 输出 shapefile/ 下是 BOM/Slimbox/FDT 等几十个原始 CAD 层名 shp,非标准8层——因 `_layer_to_gis`(layer_mapping.csv)无 BOM→BOITE 等映射规则(图层名失配根问题),fallback 到原始层名。这是已记录的图层名失配卡点非输出 bug,待赛方配对数据补全映射后输出即对齐8层。.qml/.qgz 样式需 QGIS 手动配(非代码生成,超出范围) | ✅ 192 passed;摩洛哥 AGA 输出 AGA/shapefile/+AGA/gpkg/ 双格式结构正确,每层一组 .shp/.shx/.dbf/.cpg;但层名是原始 CAD 名非标准8层(图层失配) |
+
+### 关键决策记录
+
+21. **坐标透传而非重投影(赛方实测修正)**:赛方 4 份摩洛哥 GIS 成品 .prj 实测全为 EPSG:4326 经纬度(坐标值 -8.5,33.2 印证),无 26191/26192。用户原以为摩洛哥标准是 26191/26192,实测不符——成品统一用 WGS84 存。决策:不做精准重投影,沿用输入原坐标系,甲方自主适配。`source_epsg` 从硬编码 4547 改 null(对中国外数据不再错误声明),语义从"源坐标系(用于转换)"变为"声明的源坐标系(用于 SOURCE_CRS 元字段 + 可选转换)"。reproject 保留为显式可选能力。关键认知:**GeoJSON 格式规范(RFC 7946)天然默认 WGS84**,geopandas 写 GeoJSON 时 crs=None 也会标记 4326——这是格式行为非代码硬编码,真实 CRS 看 SOURCE_CRS 字段+坐标值;GPKG/Shapefile 不受此约束能如实声明 CRS(None=未声明)。见 `docs/reference_output_analysis.md`。
+22. **SOURCE_CRS 双层记录 + reproject 后两级一致**:SOURCE_CRS 同时文件级(geopandas GDF crs)和要素级(GISFeature.source_crs 字段输出到 properties)。但 build_gis_feature 在 reproject 前执行(传 ctx.source_epsg),reproject 后要素坐标已转 target,若 source_crs 仍标 source 会误导。修复:`_stage4_reproject` 末尾遍历 gis_features 设 `feat.source_crs=ctx.target_epsg`(透传时短路保持 None 或声明的源)。SOURCE_CRS 语义=要素当前坐标的声明 CRS:透传时为源/None,reproject 后为目标。
+23. **endpoint_link_tolerance 与 6.6 重合检查共用(自洽不误报)**:link_endpoints 填 ORIGINE/EXTREMITE 的匹配容差,与 design_checker 6.6 端点重合检查容差必须同一值——否则填的 ORIGINE(按 1.0 匹配)会被 6.6(赛方 0.001)判"端点不重合"误报,净增 ERROR。故 config 加 `endpoint_link_tolerance`(默认 1.0),link_endpoints 与 check_all(`endpoint_tolerance` 参数)共用。赛方成品理想 0.001(端点精确重合),但 CAD 输入绘制误差大(摩洛哥实测端点-设备中位 22 米、min 0.42 米),默认 1.0 为合理工程容差;精确输入/配对数据可调回 0.001。源投影坐标系米(与 topology_tolerance/annotation_max_distance 同)。
+24. **_device_code 兜底 INSTANCE_ID(激活既有孤立性检查)**:design_checker 孤立性检查(5.4 端点↔BOITE/SITE、6.6 端点坐标重合)按 `CODE` 字段建设备映射,但 INSTANCE_CODE 提取(#39 INSERT 块属性 / #43 TEXT 预关联)后存在 `INSTANCE_ID` 字段、semantic_mapper 不写 CODE 到 fixed_props——故 instance_id 提取了孤立性检查却读不到(失效)。加 `_device_code(feat)`:fixed_props["CODE"] 优先否则 INSTANCE_ID 兜底;_get_code_map + 6.6 坐标映射用它。仅用于建设备映射(被引用方),要素自身 CODE(报错消息)仍用 _get_prop("CODE")。两者语义同(FTTH 实例编号),兜底安全。
+
+---
+
+### 关键决策记录
+
+17. **测试驱动发现并修复 merge_broken_lines bug**：写 `test_merges_connected_segments` 时发现端点相接两段经 `unary_union` 返回 MultiLineString，而 `_merge_linestrings` MultiLineString 分支未调 linemerge（仅 GeometryCollection 分支调），断线连接对端点相接段不生效。修复该分支（#37）。这是测试套件首个副产物——护栏先于功能扩展。
+18. **断言以 target_code 数值为准**：`default_rules.json` 的 `target_name`（建筑物/接头盒/光交箱）与 `standard_categories` 的 `name`（机房/箱体）对同码命名不一致，测试断言统一用 `target_code` 数值（4101011/4303013 等），不硬断言 name 字符串，避免命名漂移误红。
+19. **小 DXF 动态生成而非入库**：`.gitignore` 忽略 `*.dxf`，静态 DXF 不入库。`conftest.small_dxf` 用 ezdxf 在 tmp_path 动态生成（2 POINT+2 LWPOLYLINE+1 TEXT），可复现且不依赖 git；工厂 fixture 造内存 CADPrimitive 供层2/3/5/6 精确控制输入。端到端断言坐标转 WGS84（决策#15 回归点）、TEXT 不进 gis_features、映射率>0。
+20. **置信度样例反映 STD-14 设计**：层3 测试中 IMB 纯几何 prim 的 conf=(0.75×0.5+0×0.3)×0.95=0.356<0.6 → review_required=True；需带 xdata+text+block_attrs（n2=0.9）才 conf>0.6。测试如实反映"纯几何图层不足以高置信，需语义佐证"的 n1∧n2 设计，而非造一个虚假高置信样例。
+
+---
+
+## 2026-07-20
+
+### 已完成
+
+| # | 模块 | 文件 | 说明 | 验证 |
+|---|------|------|------|------|
+| 29 | 标准分类体系补全 | `config/default_config.yaml` | `standard_categories` 由 3 条扩展到 14 条，覆盖 layer_mapping.csv / encoding_mapping.csv / default_rules.json 出现的全部 target_code；区分 YSDM(41/42/43 前缀) 与 GB/T(末位=ext) 两套编码体系并加注释 | ✅ 14 个 target_code 100% 覆盖，脚本校验无遗漏 |
+| 30 | 面积阈值坐标系修复 | `cad2gis/preprocessor.py` + `cad2gis/pipeline.py` | `preprocess` 增 `do_reproject` 参数(pipeline 传 False 保留源投影坐标系)；新增 `pipeline._stage4_reproject` 在 semantic_map 之后、output 之前转换坐标，保证 `area_min=50` / `area>50` 按源投影坐标系米²比较 | ✅ 端到端映射率 90%→100%；Layer1 1:n 面积过滤(Point≤50→BOITE / Polygon>50→ZPM)验证通过；无 reproject 路径(target_epsg=null)正常 |
+| 31 | 编码体系复核修正 | `config/layer_mapping.csv`+`default_rules.json`+`default_config.yaml`+`docs/development-standards.md`+`docs/pipeline-dataflow.md` | 四类问题修正：(1)跨表冲突统一(光交箱/基站/机房/管孔重指,删配电站)；(2)图层名与FTTH域语义对齐(xlsx OBJET 证据:IMB=楼宇非基站、ZNRO=NRO片区非机房、BOITE=箱体、ZPM=SRO片区)；(3)STD-02措辞修正(ext_code字段为几何权威,第7位历史子类标识)；(4)未分类点回退独立码4101000(ext=0)。新增4101000/4305011两码。pipeline-dataflow 8位编码示例→7位 | ✅ 16码全有名/单规范名/ext↔几何一致;端到端映射率100% |
+| 32 | 设计文档历史值对齐 | `docs/技术路线_方案 .md` | Table1(要素重分类对照表)后插入修订标注：原设计表保留为历史记录，附「历史值→现值对照表」(9行:道路/光缆段/Layer1/基站/光交箱/管道/机房/配电站)与结构性变更说明(PT/LN/PL→8层名)，指向 config/layer_mapping.csv 为准与 #31 | ✅ 历史编码(4401001/4102021/4202012)仅存于Table1,正文举例未动 |
+| 33 | 标注空间关联模块 | `cad2gis/annotation_processor.py`+`cad2gis/pipeline.py` | 新增 AnnotationProcessor 四步法(classify_annotation 6类正则→CAPACITE/NB_ETAGES/MATERIAL/CODE/SPECIFICATION/ANNO_NAME；spatial_join STRtree近邻+距离过滤+空列表防护；apply_to_features 写 fixed_props 不覆盖语义已有值+TEXT_LABELS)。pipeline stage5 拆为 5a build / 5b write，插入 _stage3b_annotation 在 build 后 reproject 前(按源投影坐标系米)。原 semantic_mapper 的 annotations 参数从未消费问题修复 | ✅ 7类分类+spatial_join+apply+process 单测全绿；端到端标注 1个→1要素，TEXT_LABELS 由空→['基站设备']，映射率100%不回归 |
+| 34 | 网络拓扑构建模块 | `cad2gis/topology_builder.py`+`pipeline.py`+`preprocessor.py` | 新增 TopologyBuilder 四步法(extract_endpoints 线端点提取→_cluster_points 并查集+STRtree 聚类去重→NODE编号→上下游关联+connected_edges回填)。输入 List[GISFeature] 线要素,用 shapely STRtree 不引入 scipy。pipeline 加 _stage5c_topology(reproject 前构建,tolerance 按源投影米)。**修复 stage4 reproject 漏转 gis_features bug**:原仅转 cleaned_primitives,而 gis_features.geometry 引用源坐标不可变对象未跟随,致输出声明WGS84实为源坐标(4547大数);preprocessor 抽出通用 reproject_geometries(任意带.geometry对象),stage4 改转 gis_features+network_nodes/edges | ✅ 5类单测全绿(端点/聚类/相连线段节点合并/空防护/串联);端到端坐标 500000,3000000→114.0,27.11(WGS84);2线→4节点2边;映射率100%不回归 |
+| 35 | 主动学习闭环模块 | `cad2gis/active_learning.py` | 新增 ActiveLearner 三步法(select_active_samples 低置信/review_required 筛选+置信度升序;apply_human_feedback 人工确认→layer/text/geometry 规则建议+JSONL反馈日志;update_rules 增量回写 layer_mapping.csv/default_rules.json 去重)。默认 apply=False(dry_run)不破坏既有规则。离线工具不接入 pipeline.run()(pipeline 已统计 n_review) | ✅ 5节单测全绿(筛选升序/primitives补全/layer+text建议/dry_run/apply去重+写入/闭环);CSV source_layer+geometry_type 去重、JSON pattern 去重验证通过 |
+
+### 关键决策记录
+
+11. **面积阈值坐标系：reproject 推迟到语义映射之后**：rule_engine 的 `area_min=50` / `area>50` 与闭合线→面阈值均按"平方米"设计。原 pipeline 在 preprocess 末尾 reproject 到 WGS84 后再做语义映射，Polygon 面积变度²导致大面积地物 `geometry_pattern` 失配(映射率仅 90%)。修正：`preprocess` 增 `do_reproject` 开关(pipeline 传 False 保留源投影坐标系米)，新增 `pipeline._stage4_reproject` 在 semantic_map 之后、output 之前转换坐标。design_checker 仅用拓扑谓词(`contains`/`intersects`/`touches`，CRS 不变)与一处 `equals_exact(0.001)`(坐标重合判定，reproject 为双射不影响重合性)，在任一坐标系下均成立，故运行于目标坐标系(WGS84)不影响校验。
+12. **standard_categories 两套编码体系并存**：YSDM 通信要素代码(41/42/43 前缀 → Point/Line/Polygon，ext=1/3/7) 与 encoding_mapping 的 GB/T 基础地理代码(ext=编码末位) 混用。`3101013 一般房屋` ext=3(GB/T 末位) 与 geometry=Polygon 在 YSDM 体系下看似矛盾，实为两套体系并存，忠实保留不强行改写。`standard_categories` 仅 `code`+`name` 被 `semantic_mapper._resolve_feature_name` 使用(避免 feature_type 退化为"未分类")，`ext_code`+`geometry` 供 `llm_engine` prompt schema 展示。
+13. **编码体系复核（layer_mapping 语义映射）**：xlsx 无 YSDM/编码列（仅字段定义+校验规则），故"实际编码体系"= 项目设计的 YSDM 方案（`技术路线_方案.md`+STD-02），无外部发布标准可对照。复核发现四类问题并修正（见#31）：①跨表语义冲突（同一概念在三表编码不一）；②图层名与 FTTH 域语义失配（以 xlsx `OBJET:` 表头为权威证据，如 IMB=IMMEUBLE 楼宇却名为基站）；③STD-02"第7位=ExtCode"未被实际编码遵循（线码末位1/2、面码末位3/1，ext_code 实为独立字段）；④未分类点回退错占 4101011。三项用户决策：结构→修规范措辞（保留所有编码）；IMB/基站→4101011 改名"楼宇"+基站重指 4102011(SITE)；ZNRO/机房→拆分（4303013=机房/建筑物，ZNRO 新增 4305011 NRO片区）。新增 4101000(未分类点,ext=0 NO_DETAIL)、4305011(NRO片区)；删配电站（电力设施非通信域）。`技术路线_方案.md` 原设计（如机房→4303013、管道→4401001）为历史记录不改。
+14. **标注关联独立阶段 + reproject 前执行**：annotation_processor 作为 _stage3b 独立阶段，在 GISFeature 构建(5a)后、坐标转换(层4)前执行——`annotation_max_distance=5.0` 按源投影坐标系米，与面积阈值同理需在 reproject 前比较。关联对象为 GISFeature（语义映射后），结构化值写 fixed_props 且**不覆盖语义已有值**（语义映射优先于标注推断）；CODE 仅当要素无值时写。原 semantic_mapper.map_all 接收 annotations 参数但从未消费（信息全丢），现修复。pipeline stage5 拆为 5a(build)/5b(write) 以让标注插在中间。
+15. **拓扑构建 reproject 前执行 + 修复 gis_features 坐标 bug**：topology_tolerance=0.01 按源投影坐标系米设计(与 merge_tolerance 一致),故 _stage5c_topology 在 _stage4_reproject 前执行(决策#11/#14 同理)。节点/边几何随后由 stage4 转至目标坐标系。实现中发现并修复 stage4 原有 bug：build_gis_feature 用 `geometry=prim.geometry` 引用源坐标不可变几何对象,而 reproject 给 prim.geometry 赋新对象后 gis_features.geometry 仍指旧(源坐标)对象——输出声明 CRS84 实为 EPSG:4547 坐标(端到端核对:输出 500000,3000000 而非经纬度)。修正:preprocessor 抽出 reproject_geometries(泛型,接受 CADPrimitive/GISFeature/NetworkNode/NetworkEdge 任意带 .geometry 对象),reproject 委托它;stage4 改为转 gis_features+network_nodes/edges(cleaned_primitives 下游无人用不再转)。reproject 为双射,共点性不变,故拓扑聚类在源坐标系结果与目标坐标系一致。设计原型用 scipy KDTree 且 _cluster_points 未实现,改用 shapely STRtree(与 annotation_processor/design_checker 一致,不引入 scipy 依赖),并查集做距离聚类,每簇取质心为代表节点。
+16. **主动学习闭环 + 安全回写**：active_learning 三步(select→feedback→update)实现"映射→低置信筛选→人工确认→回写规则"闭环(参照STD-15/30)。安全设计:update_rules 默认 apply=False(dry_run)仅返回统计,apply=True 才写文件;回写 layer_mapping.csv 用追加模式(source_layer+geometry_type 去重,已存在则跳过,不重写既有行),default_rules.json 读后追加 pattern 去重再写回;空 source_layer 的 layer 规则被跳过(无法做映射)。category_type 由几何推断(Point=thing/线面=stuff)。本模块为离线产品化工具,不接入 pipeline.run() 主路径(pipeline 已在 stage3 统计 n_review 待复核数);前端按需调 select 拉样本、feedback 提交、update 合并规则。
+
+---
+
+## 2026-07-19
+
+### 已完成
+
+| # | 模块 | 文件 | 说明 | 验证 |
+|---|------|------|------|------|
+| 20 | xlsx↔json 对比修正 | `config/layer_fields.json` | 区分两套必填口径：`required`(字段表Obligatoire列) vs `rule_required`(校验规则sheet4.x)；8层124字段加 rule_required；BOITE 4错位行+ZNRO COMMENT 标 source=xlsx_inferred；ZPM 加 _rule_note(REF_PM→REF_SRO 笔误)；_meta 补口径说明与法英类型映射 | ✅ 124字段与xlsx规则4.x 100%对齐 |
+| 21 | 规则4字段检查修正 | `cad2gis/design_checker.py` | `_check_fields` 必填判定由 `required==O` 改为 `rule_required==O`(严格对齐xlsx规则4.x,不回退required)；新增 `FIELD_ALIASES_BY_LAYER` 实现ZPM REF_PM↔REF_SRO 双向兜底；空值判定改用 strip()；新增 `_has_value` 方法 | ✅ 5用例冒烟测试+CODE唯一性回归全绿 |
+| 22 | 预处理层 | `cad2gis/preprocessor.py` | 8函数：precheck_quality(5类问题)/fix_geometries/fix_closed_polyline/create_hole_polygon/merge_broken_lines/remove_duplicates/reproject/preprocess。参照 STD-16/07/17 | ✅ 冒烟测试全绿(预检/闭合转面/带洞/去重/坐标转换/端到端) |
+| 23 | 规则引擎 | `cad2gis/rule_engine.py` | 4路匹配(layer/xdata/text/geometry)+filter_condition解析+1:n过滤+n:1聚合。短路优先级:几何兜底放最后避免压过精确匹配。参照 STD-12/13/09 | ✅ 13用例全绿(精确/n:1/1:n过滤/几何fallback/文字优先/XData/优先级/filter) |
+| 24 | GIS输出层 | `cad2gis/output_writer.py` | build_gis_feature(双层结构)+write_geojson/write_gpkg/write_gpkg_by_layer/write_output。固定字段+JSON兜底字段(CAD_XDATA/BLOCK_ATTRS/TEXT_LABELS)。参照 STD-18/10 | ✅ 三格式全绿(单/多图层GPKG、Shapefile) |
+| 25 | LLM引擎 | `cad2gis/llm_engine.py` | build_prompt/call_llm(OpenAI兼容API)/parse_response/enhance。API不可用时优雅降级。参照 STD-15/10/02 | ✅ prompt构建+响应解析验证(mock LLM路径) |
+| 26 | 双引擎融合 | `cad2gis/semantic_mapper.py` | apply_rule_engine/apply_llm_if_needed/fuse_results/map_all。规则优先+LLM补充+置信度综合(N₁∧N₂∧R)+BFR冲突消解。参照 STD-14/15/13/30 | ✅ 纯规则+mock LLM路径全绿(置信度阈值/触发/不触发/encoding优先级) |
+| 27 | 总调度器+CLI | `cad2gis/pipeline.py`+`__main__.py` | 串联1→6层+命令行入口。修复原始layer→标准GIS图层分组映射。`python -m cad2gis.pipeline -i x.dxf -o x.geojson` 可运行 | ✅ 端到端跑通(10图元→10要素,映射率90%,85校验项) |
+| 28 | design_checker 映射率修复 | `cad2gis/design_checker.py` | _build_report 映射率由 `total-字段检查项数` 改为 `standard_code非空图元数`(解耦字段缺失,修复负值bug) | ✅ 映射率0%~100%区间正常 |
+
+### 关键决策记录
+
+6. **`required` 与 `rule_required` 双口径分离**：xlsx 字段表的 Obligatoire 列(O/C/N)反映"字段定义层面必填性"，而校验规则 sheet 4.x 的"必填非空字段清单"口径更宽(含部分 required=C/N 的字段，如 BOITE.REF_NRO、PTECH.NB_BOITIERS、IMB.VILLE 等 20 个字段)。两者混用会导致 design_checker 既漏检(漏掉 required=C/N 但规则必填的字段)又误伤(required=O 但规则4未列的字段如 IMB.NOM_BATIMENT/QUARTIER)。修正：layer_fields.json 分别记录，design_checker 规则4严格用 rule_required。
+7. **xlsx 错位行标注来源**：BOITE 的 TYPE_STRUCTURE/NB_LOGEMENT/NB_SPLICES/NB_FIBRE_UTIL 及 ZNRO.COMMENT 在 xlsx 原表列对齐错乱，json 已人工校正取值并标 `source: xlsx_inferred`，design_checker 对此类字段只做软告警。
+8. **ZPM REF_PM/REF_SRO 笔误兼容**：xlsx 校验规则4.11原文把 REF_SRO 误写为 REF_PM(ZPM 别名 ZASRO，字段表无 REF_PM)。design_checker 加图层感知别名表，ZPM 层 REF_PM↔REF_SRO 双向兜底，任一非空即视为有值，避免对真实数据误报缺失。
+9. **规则引擎短路优先级（几何兜底）**：RuleEngine.match 不取"R值最高"，而按 layer→xdata→text→geometry 短路返回首个命中。R值留给 semantic_mapper 的置信度综合阶段 (N₁×0.5+N₂×0.3)×R 使用。避免几何 fallback("未分类点" R=0.70)压过精确文字匹配(R=0.65)。R值降序仅在同层比较时成立。
+10. **原始layer→标准GIS图层分组**：design_checker 按8标准层(IMB/SITE...)分组，但 GISFeature.layer 是原始CAD图层名。pipeline 用 layer_mapping.csv 的 gis_layer_type 列做原始层→标准层映射后分组，解决设计检查与原始图层名失配。
+
+### 发现的 xlsx 原表缺陷（已全部兼容处理）
+
+- **BOITE 列错位**：NB_LOGEMENT/NB_SPLICES/TYPE_STRUCTURE 整行残缺，NB_FIBRE_UTIL 行值左移(3/Saisie libre/O)
+- **ZNRO 多1列**：COMMENT 行整体右移错位，type/length 落到错误列
+- **ZPM 笔误**：规则4.11 必填字段写 REF_PM，实为 REF_SRO
+- **IMB 规则4笔误**：原文 CODE_VOIE 在字段表不存在(应为 NOM_VOIE)，备注已说明"图层中不存在的字段名"
+
+### 已知待优化项（不阻塞，记录备改）
+
+- ✅ **[已修复 2026-07-20] 面积阈值坐标系失配**：见 #30。geometry_patterns 的 area_min=50 原在 reproject 到 WGS84 后比较致度²失效，现 reproject 推迟到 semantic_map 之后。
+- ✅ **[已修复 2026-07-20] 闭合线→面 + reproject 顺序**：见 #30。转面阈值与下游面积比较均在源投影坐标系(米)下执行。
+- ✅ **[已修复 2026-07-20] standard_categories 未补全**：见 #29。已扩展到 14 条全覆盖。
+- ✅ **[已修复 2026-07-20] layer_mapping 语义映射与编码体系复核**：见 #31。IMB→4101011 改名"楼宇"、ZNRO→4305011 NRO片区、跨表冲突统一、STD-02 措辞修正。
+- **IMB 层映射仅覆盖 Point（已知特性）**：layer_mapping 的 IMB 行 geometry_type=Point → 4101011 楼宇；IMB 作为建筑轮廓 Polygon 时不匹配该行，走 geometry_pattern 回退 → 4303013 机房/建筑物（per 决策#13，4303013 为建筑面码）。若实际 IMB 数据以 Polygon 为主且需在 IMB 层级高置信识别（R=0.95 而非回退 R=0.70），可补 `IMB,Polygon,4303013` 行；当前不补以避免 IMB Point/Polygon 同名分裂（Point→楼宇、Polygon→机房）。
+
+---
+
+## 2026-07-16
+
+### 已完成
+
+| # | 模块 | 文件 | 说明 | 验证 |
+|---|------|------|------|------|
+| 17 | 开源插件归档 | `docs/references/` | cad_to_gis_convert/ 和 lib/cad_to_gis_convert/ 两份副本合并为一份，移至 docs/references/ | 目录结构验证 |
+| 18 | 开源插件文档 | `docs/references/README.md` | 完整说明：架构、与本项目关系、冲突分析、可参考算法、使用方式 | 已评审 |
+| 19 | 项目引用更新 | README.md, architecture.md, development-roadmap.md | 所有 lib/ 引用更新为 docs/references/ | 已验证 |
+
+### 关键决策记录
+
+5. **开源插件代码归档至 docs/references/**：两份副本完全相同，保留一份作为参考实现。lib/ 目录已清空。项目完全解耦，不依赖开源插件任何代码。
+
+---
+
+## 2026-07-15
+
+### 已完成
+
+| # | 模块 | 文件 | 说明 | 验证 |
+|---|------|------|------|------|
+| 1 | 开发参照标准 | `docs/development-standards.md` | 26条[STD-XX]标准，每条含学术来源+[WHY-XX]理由 | 已评审 |
+| 2 | 数据模型 | `cad2gis/models.py` | ExtCode、CADPrimitive、SemanticResult、GISFeature、ConfidenceFramework、ErrorAnalysis等全部数据类 | ✅ 单元验证通过 |
+| 3 | 自定义异常 | `cad2gis/exceptions.py` | 4层继承10个异常类 | ✅ import验证 |
+| 4 | 工具函数 | `cad2gis/utils.py` | 方向角转换、XData解析、图层名清洗 | ✅ 方向角转换验证通过 |
+| 5 | 配置加载 | `cad2gis/config.py` | YAML/CSV/JSON加载、AppConfig类 | ✅ 映射表加载验证通过 |
+| 6 | 流水线上下文 | `cad2gis/context.py` | PipelineContext跨模块状态传递 | ✅ summary验证通过 |
+| 7 | 输入解析 | `cad2gis/input_parser.py` | DXF解析主入口、4路几何路由、INSERT位置重采集、闭合保守处理、方向角提取、XData解析 | ⚠️ 需真实DXF验证 |
+| 8 | 配置骨架 | `config/default_config.yaml` | 全局参数 | 已创建 |
+| 9 | 映射表初版 | `config/layer_mapping.csv` | 10条示例规则 | 已创建，需补全 |
+| 10 | 编码映射初版 | `config/encoding_mapping.csv` | 4条示例规则 | 已创建，需补全 |
+| 11 | 规则集初版 | `config/default_rules.json` | 文字模式+几何模式规则 | 已创建 |
+| 12 | LLM Prompt | `config/llm_prompts.yaml` | 分类prompt模板 | 已创建 |
+| 13 | 架构文档 | `docs/architecture.md` | 技术架构完整记录 | 已更新 |
+| 14 | 开发路线图v2 | `docs/development-roadmap.md` | 核心变化：不复用开源插件解析逻辑 | 已更新 |
+| 15 | 虚拟环境 | `.venv/` | Python 3.12.6 + 核心依赖安装 | ✅ 验证通过 |
+| 16 | IDE配置 | `.idea/` | PyCharm解释器指向.venv | 已配置 |
+
+### 关键决策记录
+
+1. **不复用开源插件的`precise_convert()`**：它不暴露Handle/XData/方向角，INSERT展开逻辑与本方案冲突
+2. **input_parser.py用ezdxf从头实现**：开源插件仅提供DWG→DXF转换
+3. **output_writer计划用GeoPandas直写**：保证双层结构不被开源插件的字段清洗逻辑破坏
+4. **DWG→DXF转换完全解耦**：`cad2gis/dwg_converter.py`独立实现，不再调用lib/的dwg_support.py
+
+---
+
+## 2026-07-15 /
+
+### 已完成
+
+- 项目目录结构梳理
+- README.md理解（6层流水线架构设计）
+- 开源插件代码阅读（cad_to_gis_convert v1.4.0）
+- 项目现状评估：核心代码全部为空，开源插件已完成

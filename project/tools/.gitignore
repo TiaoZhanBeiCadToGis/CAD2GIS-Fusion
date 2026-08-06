@@ -1,0 +1,5 @@
+# 忽略所有文件（可执行文件不进仓库）
+*
+# 但保留 .gitignore 和 README.md
+!.gitignore
+!README.md

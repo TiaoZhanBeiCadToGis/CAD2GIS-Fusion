@@ -1,7 +1,46 @@
-# 主链路最小依赖：不包含本地大模型和 Web 服务
-ezdxf>=1.3,<2
-shapely>=2.0,<3
-geopandas>=1.0,<2
-pyproj>=3.6,<4
-pyyaml>=6,<7
-pydantic>=2,<3
+# ============================================================
+# CAD2GIS - Python 依赖清单
+# 虚拟环境: .venv (Python 3.12.4);本项目 project/.venv(2026-07-24 起,不再借用同级 cadTogis/.venv)
+# 安装: pip install -r requirements.txt
+# ============================================================
+
+# ── CAD 解析 ───────────────────────────────────────
+ezdxf>=1.4.0
+
+# ── GIS 处理 ───────────────────────────────────────
+shapely>=2.0
+geopandas>=1.0
+pyproj>=3.6
+rtree>=1.2
+
+# ── 数据处理 ───────────────────────────────────────
+numpy>=1.26
+pandas>=2.0
+
+# ── LLM 推理 ───────────────────────────────────────
+openai>=1.0
+python-dotenv>=1.0
+
+# ── 拓扑构建 ───────────────────────────────────────
+scipy>=1.12
+
+# ── 数据模型与配置 ──────────────────────────────────
+pydantic>=2.0
+PyYAML>=6.0
+
+# ── Web 服务(services/conversion_api.py)──────────
+fastapi>=0.110
+uvicorn[standard]>=0.27
+python-multipart>=0.0.9
+
+# ── 测试 ───────────────────────────────────────────
+pytest>=7.0
+httpx>=0.27        # FastAPI TestClient 依赖
+
+# ── ODA File Converter ────────────────────────────
+# 需单独下载安装: https://www.opendesign.com/guestfiles
+# LibreDWG: 可选 (brew install libredwg / apt-get install libredwg-utils)
+
+# ── QGIS 插件运行时（QGIS 自带，开发时不需安装）──────
+# PyQt5
+# qgis.PyQt

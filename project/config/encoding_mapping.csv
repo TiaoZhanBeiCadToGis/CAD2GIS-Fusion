@@ -1,0 +1,5 @@
+source_code,source_name,target_code,target_name,ext_code,xdata_index,xdata_appid
+131100,三角点,1101021,三角点,1,1,south
+141101,一般房屋,3101013,一般房屋,3,1,south
+133000,高程点,2020011,高程点,1,ZCPT,south
+155210,路灯,3805011,路灯,1,,
