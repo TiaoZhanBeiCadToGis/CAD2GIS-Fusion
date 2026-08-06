@@ -1,0 +1,222 @@
+# -*- coding: utf-8 -*-
+"""test_layer2_preprocessor.py — 预处理层
+
+样例输入：工厂造的 CADPrimitive（精确控制 5 类问题 + 闭合转面 + 断线）
+期望输出：preprocess → (cleaned, PrecheckReport)；子函数各自验证
+  - fix_closed_polyline：关键词命中 OR 面积>阈值 → 转 Polygon [STD-07]
+  - precheck_quality：5 类问题（empty/not_closed/self_intersecting/duplicate/dangling）
+  - remove_duplicates：Handle 去重
+  - merge_broken_lines：首尾相接同图层 → 合并
+  - reproject：EPSG:4547→4326 坐标转换；do_reproject=False 保留源坐标（决策#11）
+"""
+
+from shapely.geometry import LineString, Point
+
+from cad2gis.models import CADPrimitive, GISFeature, PrecheckReport
+from cad2gis.preprocessor import (
+    create_hole_polygon,
+    fix_closed_polyline,
+    merge_broken_lines,
+    precheck_quality,
+    preprocess,
+    remove_duplicates,
+    reproject,
+    reproject_geometries,
+)
+
+
+# ── preprocess 主入口 ───────────────────────────────
+
+class TestPreprocess:
+    def test_returns_cleaned_and_report(self, small_dxf, app_config):
+        from cad2gis.input_parser import parse_dxf
+        prims, _ = parse_dxf(small_dxf)
+        cleaned, report = preprocess(prims, source_file=small_dxf,
+                                     do_reproject=False)
+        assert isinstance(report, PrecheckReport)
+        assert len(cleaned) >= 1
+        assert report.total_entities == len(prims)
+
+    def test_do_reproject_false_keeps_source_coords(self, small_dxf):
+        """do_reproject=False → 坐标保持源投影（50万,300万量级），不转 WGS84"""
+        from cad2gis.input_parser import parse_dxf
+        prims, _ = parse_dxf(small_dxf)
+        cleaned, _ = preprocess(prims, do_reproject=False)
+        # IMB POINT 原坐标 (500100, 3000100)，未转换应保留
+        pts = [p for p in cleaned if p.geometry.geom_type == "Point"]
+        xs = [p.geometry.x for p in pts]
+        assert any(x > 400000 for x in xs)  # 仍是投影坐标
+
+    def test_do_reproject_true_converts_to_wgs84(self, small_dxf):
+        from cad2gis.input_parser import parse_dxf
+        prims, _ = parse_dxf(small_dxf)
+        cleaned, _ = preprocess(prims, source_epsg=4547, target_epsg=4326,
+                                do_reproject=True)
+        pts = [p for p in cleaned if p.geometry.geom_type == "Point"]
+        xs = [p.geometry.x for p in pts]
+        # WGS84 经度量级 ~114，不再是 50万
+        assert any(113 < x < 115 for x in xs)
+
+
+# ── fix_closed_polyline [STD-07] ────────────────────
+
+class TestFixClosedPolyline:
+    def _closed_rect(self, make_line, layer, x0, y0, w, h):
+        return make_line("h1", layer, [(x0, y0), (x0 + w, y0),
+                                        (x0 + w, y0 + h), (x0, y0 + h)],
+                         closed=True)
+
+    def test_keyword_hit_converts_to_polygon(self, make_line):
+        """图层名含'建筑'关键词 → 转 Polygon"""
+        prim = self._closed_rect(make_line, "建筑物", 0, 0, 10, 10)
+        out = fix_closed_polyline(prim, layer_keywords=["建筑"])
+        assert out.geometry.geom_type == "Polygon"
+
+    def test_area_over_threshold_converts_without_keyword(self, make_line):
+        """无关键词命中但面积>阈值 → 转 Polygon"""
+        prim = self._closed_rect(make_line, "CABLE", 0, 0, 10, 10)  # area=100>50
+        out = fix_closed_polyline(prim, layer_keywords=["建筑"], area_threshold=50.0)
+        assert out.geometry.geom_type == "Polygon"
+
+    def test_small_area_no_keyword_keeps_linestring(self, make_line):
+        """无关键词且面积<阈值 → 保持 LineString（保守策略）"""
+        prim = self._closed_rect(make_line, "CABLE", 0, 0, 3, 3)  # area=9<50
+        out = fix_closed_polyline(prim, layer_keywords=["建筑"], area_threshold=50.0)
+        assert out.geometry.geom_type == "LineString"
+
+    def test_not_closed_unchanged(self, make_line):
+        prim = make_line("h1", "建筑", [(0, 0), (10, 10)], closed=False)
+        out = fix_closed_polyline(prim, layer_keywords=["建筑"])
+        assert out.geometry.geom_type == "LineString"
+
+
+# ── precheck_quality 5 类问题 ───────────────────────
+
+class TestPrecheckQuality:
+    def test_detects_empty(self):
+        prim = CADPrimitive(handle="h1", entity_type="POINT", layer="0",
+                            geometry=None)
+        report = precheck_quality([prim])
+        types = report.by_type()
+        assert "empty" in types
+
+    def test_detects_not_closed(self, make_line):
+        """is_closed=True 但首尾不重合 → not_closed"""
+        prim = make_line("h1", "X", [(0, 0), (10, 10)], closed=True)
+        report = precheck_quality([prim])
+        assert "not_closed" in report.by_type()
+
+    def test_detects_self_intersecting(self):
+        """8 字形自交线 → self_intersecting"""
+        prim = CADPrimitive(handle="h1", entity_type="LWPOLYLINE", layer="X",
+                            geometry=LineString([(0, 0), (10, 10), (10, 0), (0, 10)]))
+        report = precheck_quality([prim])
+        assert "self_intersecting" in report.by_type()
+
+    def test_detects_duplicate(self, make_point):
+        a = make_point("dup", "X", 1, 1)
+        b = make_point("dup", "X", 2, 2)
+        report = precheck_quality([a, b])
+        assert "duplicate" in report.by_type()
+
+    def test_detects_dangling(self, make_line):
+        """单条孤立线两端点无邻接 → dangling"""
+        prim = make_line("h1", "X", [(0, 0), (10, 0)])
+        report = precheck_quality([prim])
+        assert "dangling" in report.by_type()
+
+    def test_no_dangling_in_closed_loop(self, make_line):
+        """三段成环（每个端点出现2次）→ 无 dangling
+
+        dangling 检测端点出现次数==1；闭合环端点各2次，不报。
+        """
+        a = make_line("h1", "X", [(0, 0), (5, 0)])
+        b = make_line("h2", "X", [(5, 0), (5, 5)])
+        c = make_line("h3", "X", [(5, 5), (0, 0)])
+        report = precheck_quality([a, b, c])
+        assert "dangling" not in report.by_type()
+
+
+# ── remove_duplicates ───────────────────────────────
+
+class TestRemoveDuplicates:
+    def test_dedup_by_handle(self, make_point):
+        a = make_point("h1", "X", 1, 1)
+        b = make_point("h1", "X", 2, 2)  # 同 handle
+        c = make_point("h2", "X", 3, 3)
+        out = remove_duplicates([a, b, c])
+        assert len(out) == 2
+        assert {p.handle for p in out} == {"h1", "h2"}
+
+    def test_keeps_empty_handle(self, make_point):
+        a = CADPrimitive(handle="", entity_type="POINT", layer="X",
+                         geometry=Point(1, 1))
+        b = CADPrimitive(handle="", entity_type="POINT", layer="X",
+                         geometry=Point(2, 2))
+        out = remove_duplicates([a, b])
+        assert len(out) == 2  # 空 handle 全保留
+
+
+# ── merge_broken_lines ───────────────────────────────
+
+class TestMergeBrokenLines:
+    def test_merges_connected_segments(self, make_line):
+        """两段首尾精确相接同图层 → 合并成 1 条"""
+        a = make_line("h1", "CABLE", [(0, 0), (5, 0)])
+        b = make_line("h2", "CABLE", [(5, 0), (10, 0)])
+        out = merge_broken_lines([a, b], tolerance=0.01)
+        assert len(out) == 1
+        assert out[0].geometry.geom_type == "LineString"
+
+    def test_tolerance_zero_is_noop(self, make_line):
+        a = make_line("h1", "CABLE", [(0, 0), (5, 0)])
+        b = make_line("h2", "CABLE", [(5, 0), (10, 0)])
+        out = merge_broken_lines([a, b], tolerance=0)
+        assert len(out) == 2  # 不合并
+
+
+# ── create_hole_polygon [STD-17] ────────────────────
+
+class TestCreateHolePolygon:
+    def test_polygon_with_hole(self):
+        shell = [(0, 0), (10, 0), (10, 10), (0, 10)]
+        hole = [(3, 3), (7, 3), (7, 7), (3, 7)]
+        poly = create_hole_polygon(shell, [hole])
+        assert poly.geom_type == "Polygon"
+        assert len(poly.interiors) == 1
+        assert poly.area < 100  # 100 - 16 = 84
+
+    def test_no_holes_returns_shell(self):
+        shell = [(0, 0), (10, 0), (10, 10), (0, 10)]
+        poly = create_hole_polygon(shell, [])
+        assert poly.geom_type == "Polygon"
+        assert len(poly.interiors) == 0
+        assert poly.area == 100
+
+
+# ── reproject [STD-16] ───────────────────────────────
+
+class TestReproject:
+    def test_4547_to_4326(self, make_point):
+        prim = make_point("h1", "X", 500000, 3000000)
+        out = reproject([prim], 4547, 4326)
+        # CGCS2000 3度带中央经线114° → 经度~114，纬度~27
+        assert 113 < out[0].geometry.x < 115
+        assert 26 < out[0].geometry.y < 28
+
+    def test_same_epsg_noop(self, make_point):
+        prim = make_point("h1", "X", 500000, 3000000)
+        out = reproject([prim], 4547, 4547)
+        assert out[0].geometry.x == 500000
+
+    def test_target_none_noop(self, make_point):
+        prim = make_point("h1", "X", 500000, 3000000)
+        out = reproject([prim], 4547, None)
+        assert out[0].geometry.x == 500000
+
+    def test_geometries_works_on_gisfeature(self):
+        """通用版 reproject_geometries 对 GISFeature 也改 geometry（决策#15 修复点）"""
+        feat = GISFeature(handle="h1", feature_type="x", standard_code="1",
+                          geometry=Point(500000, 3000000))
+        reproject_geometries([feat], 4547, 4326)
+        assert 113 < feat.geometry.x < 115  # 原地转换生效

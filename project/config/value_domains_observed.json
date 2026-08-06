@@ -1,0 +1,209 @@
+{
+  "_meta": {
+    "说明": "4套摩洛哥成品GIS(EJA02-MRJ02/HCA02/HCA03/Plan_de_récolement)中各字段实际观测到的值。用于校验规则参考和值域码表补全。",
+    "来源": "data/reference/field_specs/有问题字段校对.xlsx 图表 Sheet",
+    "version": "2026-07-27",
+    "口径": "仅收录有明确值文本的字段；标注'有数据'但未给具体值的字段不在此列"
+  },
+  "IMB": {
+    "TYPE_BATIMENT": {
+      "values": [
+        "IMMEUBLE",
+        "IMMEUBLE COLLECTIF"
+      ],
+      "note": "总表无此字段，但4套成品全部填充"
+    },
+    "SOUS_SOL": {
+      "values": [
+        "NON"
+      ],
+      "note": "4套统一为NON"
+    },
+    "SOUS_SOL_COMMUN": {
+      "values": [
+        "NON",
+        "0"
+      ],
+      "note": "3套NON + 1套0，无实际数据"
+    },
+    "GESTION": {
+      "values": [
+        "NA",
+        "NR"
+      ],
+      "note": "全占位值，无实际管理人信息"
+    },
+    "NUMERO_VOIE": {
+      "values": [
+        "0"
+      ],
+      "note": "EJA02/Plan为0"
+    },
+    "NB_LOC_PRO": {
+      "values": [
+        "0"
+      ],
+      "note": "EJA02/HCA02/HCA03为0"
+    },
+    "COMMENT": {
+      "values": [
+        "NULL"
+      ],
+      "note": "4套全部NULL"
+    }
+  },
+  "BOITE": {
+    "TYPE_STRUCTURE": {
+      "values": [
+        "DISTRIBUTION"
+      ],
+      "note": "4套全部DISTRIBUTION"
+    },
+    "NB_LOGEMENT": {
+      "values": [
+        "0"
+      ],
+      "note": "HCA03/Plan为0"
+    },
+    "NB_SPLICES": {
+      "values": [
+        "0"
+      ],
+      "note": "EJA02/HCA02/Plan为0"
+    },
+    "NB_FIBRE_UTIL": {
+      "values": [
+        "0"
+      ],
+      "note": "HCA03为0"
+    },
+    "ADRESSSE": {
+      "values": [
+        "NA"
+      ],
+      "note": "EJA02/Plan为NA"
+    },
+    "COMMENT": {
+      "values": [
+        "NULL"
+      ],
+      "note": "4套全部NULL"
+    }
+  },
+  "CABLE": {
+    "TYPE_FIBRE": {
+      "values": [
+        "G657A1",
+        "G652"
+      ],
+      "note": "EJA02=G657A1, 其余G652"
+    },
+    "TYPE_PROP": {
+      "values": [
+        "CONSTRUCTION"
+      ],
+      "note": "4套全部CONSTRUCTION"
+    },
+    "DIAMETRE": {
+      "values": [
+        "0"
+      ],
+      "note": "EJA02/Plan为0"
+    },
+    "MODULO": {
+      "values": [
+        "0"
+      ],
+      "note": "EJA02为0"
+    },
+    "COMMENT": {
+      "values": [
+        "NULL"
+      ],
+      "note": "4套全部NULL"
+    }
+  },
+  "PTECH": {
+    "HAUTEUR_APPUI": {
+      "values": [
+        "0"
+      ],
+      "note": "4套全部0"
+    },
+    "TYPE_APPUI": {
+      "values": [
+        "NA"
+      ],
+      "note": "EJA02/Plan为NA"
+    },
+    "EFFORT_APPUI": {
+      "values": [
+        "0"
+      ],
+      "note": "4套全部0"
+    },
+    "NB_BOITIERS": {
+      "values": [
+        "0"
+      ],
+      "note": "EJA02为0"
+    },
+    "ADRESSSE": {
+      "values": [
+        "NA"
+      ],
+      "note": "EJA02/Plan为NA"
+    },
+    "COMMENT": {
+      "values": [
+        "NULL"
+      ],
+      "note": "4套全部NULL"
+    }
+  },
+  "SITE": {
+    "REF_PRODUIT": {
+      "values": [
+        "NA"
+      ],
+      "note": "EJA02为NA"
+    },
+    "ADRESSSE": {
+      "values": [
+        "NA"
+      ],
+      "note": "EJA02/Plan为NA"
+    },
+    "COMMENT": {
+      "values": [
+        "NULL"
+      ],
+      "note": "4套全部NULL"
+    }
+  },
+  "INFRASTRUCTURE": {
+    "COMMENT": {
+      "values": [
+        "PAR RACCORDEMENT",
+        "NULL"
+      ],
+      "note": "仅EJA02有值PAR RACCORDEMENT，其余NULL"
+    }
+  },
+  "ZNRO": {
+    "COMMENT": {
+      "values": [
+        "NULL"
+      ],
+      "note": "4套全部NULL"
+    }
+  },
+  "ZPM": {
+    "COMMENT": {
+      "values": [
+        "NULL"
+      ],
+      "note": "4套全部NULL"
+    }
+  }
+}
