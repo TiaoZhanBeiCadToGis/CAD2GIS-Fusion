@@ -4,6 +4,22 @@
 
 ---
 
+## 2026-08-07
+
+### 已完成
+
+| # | 模块 | 文件 | 说明 | 验证 |
+|---|------|------|------|------|
+| 64 | 图例符号过滤 + BOEDER 正则修复 + 抽检标注指南 v3 | `cad2gis/preprocessor.py`(+`_filter_legend_elements`)+`cad2gis/rule_engine.py`(`_is_ignored` 修复)+`cad2gis/pipeline.py`(+`keep_legend`)+`cad2gis/__main__.py`(`--keep-legend`)+`cad2gis/models.py`(`PrecheckReport.legend_filtered`)+`cad2gis/report_writer.py`+`tests/test_layer2_preprocessor.py`(`TestFilterLegend` 9 测试)+`docs/archive/plans/图框图例过滤与视觉指纹方案.md`+`docs/archive/inspection/抽检标注指南.md`(v3) | **(1) 问题发现**:队友反馈图框内图例符号被误判为光缆/管道。子 agent 交叉验证确认 AGA 图例区 160 个符号（21 条 1.41m 短线 + 11 个点符号 + BOM 42 条短竖线）画在业务图层上，`layer_keyword` 命中后自动接受。INFRASTRUCTURE 5/5(100%)、SITE 2/2(100%)、CABLE 16/145(11%) 是图例污染。**(2) 修复-图例过滤**:`preprocessor.py` 新增 `_filter_legend_elements()`——硬编码 AGA bbox `(617888,3706850,617906,3706910)` + 2m 长度阈值，在 preprocess 步骤4(去重)和步骤5(重投影)之间执行。`keep_legend=False` 默认过滤，CLI `--keep-legend` 可选保留。**(3) 修复-BOEDER正则**:`_is_ignored()` 两步检测——先单独匹配图层名（防 `^...$` 锚点被 block_name 破坏），再拼接块名（防 TITLE_BLOCK 嵌入式关键词）。修复后 BOEDER *U103 和 COMPASS zhibeizhen 正确过滤。**(4) 效果**:INFRASTRUCTURE 5→0、SITE 2→0、CABLE 145→129(-16)、PTECH 3→1(-2)、总要素 531→428(-103)、legend_filtered 160。**(5) 干净抽检 CSV 63 条**:`sample_for_inspection.py` 重跑生成（auto 光缆20+箱体20+技术点1，review 0层线15+机房7），零图例/BOEDER/COMPASS 污染。**(6) 抽检标注指南 v3**:新增 §0「这次有什么不同」新旧版本对比+文件对应关系表、场景 E 补充 BOEDER bug 说明、§6 FAQ 6 条常见疑问（管道为啥没了/旧标注还有用吗/为什么一张图/看不懂怎么办等）。**(7) 文档整理**:`CLAUDE.md` 合并 SKILL.md 第四节→删 SKILL.md、「图框图例过滤与视觉指纹方案」写入 `docs/archive/plans/`。 | ✅ 417 passed(+9 新测试)零回归；AGA 重跑验证 160 过滤；抽检 CSV 污染清零 |
+
+### 关键决策记录
+
+38. **图例过滤放 preprocessor 非 rule_engine**:依据是空间位置+几何长度，不是图层名正则。preprocessor 在语义映射前执行，图例元素不进规则引擎。与 IGNORED_LAYOUT（层名正则→rule_engine）是两条独立防线。不过 `IGNORED_LEGEND` 独立 feature_type——直接移除，避免枚举值膨胀。
+39. **图例不能做独立验证基准**:图例和 pipeline 的 `layer_keyword` 规则读同一信号源（图层名），对已分类要素是循环论证。正确用法：空间排除区 + 长度过滤器 + 视觉指纹词典（用于 0 层线分类）。
+40. **CLAUDE.md > Skill**:项目规则需要自动加载（CLAUDE.md），不是手动触发（skill）。Skill 适合一次性工作流模板，不适合「每次对话都要遵守的项目宪法」。
+
+---
+
 ## 2026-08-02
 
 ### 已完成

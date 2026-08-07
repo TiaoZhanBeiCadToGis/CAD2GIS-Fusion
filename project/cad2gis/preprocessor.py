@@ -30,6 +30,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from shapely.geometry import (
     LineString,
+    Point,
     Polygon,
 )
 from shapely.ops import unary_union
@@ -501,6 +502,79 @@ def reproject(
 
 
 # ──────────────────────────────────────────────────────────────
+# 图例符号过滤（硬编码 AGA bbox，后续升级为自动识别）
+# ──────────────────────────────────────────────────────────────
+
+# AGA-Al Baraka TR2-含坐标系.dwg 图例区 bbox（制图框内线型样本+点符号+材料表）
+# 所有图例线长度恰好 1.41m（CAD 1×1 方格斜边），真实缆段中位数 18.7m
+_AGA_LEGEND_BBOX = (617888, 3706850, 617906, 3706910)
+_LEGEND_MAX_LINE_LENGTH = 2.0  # 米
+
+
+def _filter_legend_elements(
+    prims: List[CADPrimitive],
+    bbox: Tuple[float, float, float, float],
+    keep_legend: bool = False,
+) -> Tuple[List[CADPrimitive], int]:
+    """过滤图例区内的非业务图元。
+
+    图例符号是设计师手绘的线型样本和点符号，不是真实 FTTH 网络要素。
+    它们画在业务图层上（如 MICRO CABLE 48FO、GC EXISTING），所以靠
+    ignored_name_patterns 按图层名过滤无效，必须靠空间位置+几何特征。
+
+    过滤规则：
+    - bbox 内的 Point → 过滤
+    - bbox 内长度 < _LEGEND_MAX_LINE_LENGTH 的 LineString → 过滤
+    - 其他（bbox 外 / 长线 / Polygon）→ 保留
+
+    Args:
+        prims: 图元列表
+        bbox: 图例区边界框 (xmin, ymin, xmax, ymax)
+        keep_legend: True 时透传所有图元，不做过滤
+
+    Returns:
+        (filtered_prims, filtered_count)
+    """
+    if keep_legend:
+        return prims, 0
+
+    xmin, ymin, xmax, ymax = bbox
+    kept: List[CADPrimitive] = []
+    filtered = 0
+
+    for prim in prims:
+        if prim.geometry is None or prim.geometry.is_empty:
+            kept.append(prim)
+            continue
+
+        geom = prim.geometry
+        geom_type = geom.geom_type
+
+        # 点：只要在 bbox 内就过滤
+        if geom_type == "Point":
+            if xmin <= geom.x <= xmax and ymin <= geom.y <= ymax:
+                filtered += 1
+                continue
+            kept.append(prim)
+            continue
+
+        # 线：在 bbox 内且长度不足才过滤（长线即使穿过 bbox 也保留）
+        if geom_type == "LineString":
+            if (xmin <= geom.centroid.x <= xmax
+                    and ymin <= geom.centroid.y <= ymax
+                    and geom.length < _LEGEND_MAX_LINE_LENGTH):
+                filtered += 1
+                continue
+            kept.append(prim)
+            continue
+
+        # 面和其他类型：保留
+        kept.append(prim)
+
+    return kept, filtered
+
+
+# ──────────────────────────────────────────────────────────────
 # 主入口
 # ──────────────────────────────────────────────────────────────
 
@@ -513,15 +587,17 @@ def preprocess(
     closed_to_polygon_layer_keywords: Optional[List[str]] = None,
     closed_to_polygon_area_threshold: float = 50.0,
     do_reproject: bool = True,
+    keep_legend: bool = False,
     on_progress=None,
 ) -> Tuple[List[CADPrimitive], PrecheckReport]:
     """
-    预处理主入口：串联步骤0-4 + 可选步骤5 [STD-16]
+    预处理主入口：串联步骤0-4 + 图例过滤 + 可选步骤5 [STD-16]
 
     Args:
         do_reproject: 是否在末尾执行坐标转换。pipeline 传 False 以把 reproject
             推迟到 semantic_map 之后（保证面积阈值按源投影坐标系米²比较）。
             直接调用默认 True，保持旧行为。
+        keep_legend: True 时不过滤图例区符号（默认 False，过滤图框内线型样本和点符号）。
 
     Returns:
         (cleaned_primitives, precheck_report)
@@ -568,6 +644,15 @@ def preprocess(
     # 步骤4：去重
     cleaned = remove_duplicates(cleaned)
     _progress(f"[preprocess] 去重后: {len(cleaned)} 图元")
+
+    # 图例符号过滤：移除制图框内线型样本和点符号（非 FTTH 网络要素）
+    # bbox 基于 AGA-Al Baraka TR2-含坐标系.dwg 实测，后续升级为自动识别
+    cleaned, n_legend = _filter_legend_elements(
+        cleaned, bbox=_AGA_LEGEND_BBOX, keep_legend=keep_legend,
+    )
+    report.legend_filtered = n_legend
+    if n_legend:
+        _progress(f"[preprocess] 图例过滤: {n_legend} 个")
 
     # 步骤5：坐标转换（可由 do_reproject 关关；pipeline 推迟到 semantic_map 后执行，
     # 保证步骤2 面积阈值与 rule_engine 的 area_min/area>50 按源投影坐标系米²比较）

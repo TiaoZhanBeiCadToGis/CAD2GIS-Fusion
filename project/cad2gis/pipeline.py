@@ -51,9 +51,11 @@ class Pipeline:
     """六层流水线调度器"""
 
     def __init__(self, config: Optional[AppConfig] = None,
-                 enable_llm: bool = False):
+                 enable_llm: bool = False,
+                 keep_legend: bool = False):
         self.config = config or AppConfig().load()
         self.enable_llm = enable_llm
+        self.keep_legend = keep_legend
         # standard_code → 标准GIS图层名(供 design_checker/output_writer/report_writer 分组)
         # 与规则引擎同源:feat.standard_code 经此映射得 gpkg 分表层名。
         # 用 code 反查而非 layer 正查,避免 1:n 分流(如 BOM 短线→BOITE/长线→CABLE/面→机房)
@@ -165,10 +167,13 @@ class Pipeline:
             closed_to_polygon_layer_keywords=closed_rules.get("layer_keywords"),
             closed_to_polygon_area_threshold=closed_rules.get("area_threshold", 50.0),
             do_reproject=False,
+            keep_legend=self.keep_legend,
             on_progress=ctx.on_progress,
         )
         ctx.cleaned_primitives = cleaned
         ctx.precheck_report = precheck
+        if precheck.legend_filtered:
+            ctx.stats["legend_filtered"] = precheck.legend_filtered
         ctx.report_progress(
             f"[层2] 预处理完成: {len(cleaned)} 图元, 预检 {precheck.issue_count} 问题"
         )
@@ -612,10 +617,12 @@ def run(
     config: Optional[AppConfig] = None,
     output_format: Optional[str] = None,
     enable_llm: bool = False,
+    keep_legend: bool = False,
     on_progress=None,
 ) -> PipelineContext:
     """单文件转换便捷入口"""
-    pipe = Pipeline(config or AppConfig().load(), enable_llm=enable_llm)
+    pipe = Pipeline(config or AppConfig().load(), enable_llm=enable_llm,
+                    keep_legend=keep_legend)
     return pipe.run(input_path, output_path, output_format, on_progress)
 
 
@@ -625,10 +632,12 @@ def run_batch(
     config: Optional[AppConfig] = None,
     output_format: Optional[str] = None,
     enable_llm: bool = False,
+    keep_legend: bool = False,
     on_progress=None,
 ) -> List[PipelineContext]:
     """批量转换：每个输入文件 → 一个输出文件"""
-    pipe = Pipeline(config or AppConfig().load(), enable_llm=enable_llm)
+    pipe = Pipeline(config or AppConfig().load(), enable_llm=enable_llm,
+                    keep_legend=keep_legend)
     os.makedirs(output_dir, exist_ok=True)
     results: List[PipelineContext] = []
     for i, ip in enumerate(input_paths):
