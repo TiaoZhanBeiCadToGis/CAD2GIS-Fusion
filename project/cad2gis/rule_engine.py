@@ -480,17 +480,30 @@ class RuleEngine:
 
         图框/图例/指北针/轮廓等版面对象非网络要素,过滤后不进 GISFeature。
         在 match() 最前置,优先于所有匹配路。"0" 层不进 pattern(CAD 默认层可能含真实数据)。
+
+        检测策略:先单独匹配图层名(防 BlockReference 的 block_name 破坏精确匹配),
+        再拼接图层名+块名做联合匹配(防嵌入式关键词如 TITLE_BLOCK 漏网)。
         """
         patterns = self.tables.get("ignored_name_patterns", []) or []
         if not patterns:
             return False
-        # 图层名 + 块名 拼接做版面判定
-        block_name = getattr(prim, "block_name", "") or ""
-        parts = [p for p in (prim.layer or "", block_name) if p]
-        if not parts:
+        layer = prim.layer or ""
+        if not layer:
             return False
-        name = " ".join(parts)
-        return any(re.search(pat, name) for pat in patterns)
+
+        # 先单独检测图层名（修复 ^...$ 锚点被 block_name 破坏的 bug：
+        #   BOEDER 图层 + block_name="*U103" → "BOEDER *U103" 无法匹配 ^BOEDER$）
+        if any(re.search(pat, layer) for pat in patterns):
+            return True
+
+        # 再拼接块名做联合检测（防 TITLE_BLOCK 等嵌入式关键词）
+        block_name = getattr(prim, "block_name", "") or ""
+        if block_name:
+            name = f"{layer} {block_name}"
+            if any(re.search(pat, name) for pat in patterns):
+                return True
+
+        return False
 
     def match(self, prim: CADPrimitive) -> RuleMatch:
         """按工程优先级依次匹配，首个命中即返回 [STD-05][STD-14]

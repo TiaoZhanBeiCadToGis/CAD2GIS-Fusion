@@ -81,6 +81,8 @@ def main(argv=None) -> int:
                         help="目标坐标系EPSG（默认读配置，4326=WGS84）")
     parser.add_argument("--enable-llm", action="store_true",
                         help="启用LLM语义增强（低置信度样本触发）")
+    parser.add_argument("--keep-legend", action="store_true",
+                        help="保留图例区符号（默认过滤图框内线型样本和点符号）")
     parser.add_argument("--config-dir", default=None,
                         help="配置目录（默认项目 config/）")
     parser.add_argument("--batch", action="store_true",
@@ -113,6 +115,7 @@ def main(argv=None) -> int:
                 inputs, out_dir, config,
                 output_format=args.output_format,
                 enable_llm=args.enable_llm,
+                keep_legend=args.keep_legend,
                 on_progress=_progress,
             )
             print(f"\n批量完成: {len(ctxs)} 个文件")
@@ -131,6 +134,7 @@ def main(argv=None) -> int:
                 args.input, out, config,
                 output_format=args.output_format,
                 enable_llm=args.enable_llm,
+                keep_legend=args.keep_legend,
                 on_progress=_progress,
             )
             print("\n=== 转换摘要 ===")

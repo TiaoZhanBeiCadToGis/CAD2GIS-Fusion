@@ -140,6 +140,7 @@ class ReportWriter:
                 "validation_errors": n_err,
                 "validation_warnings": n_warn,
                 "ignored_layout_features": ctx.stats.get("ignored_layout_features", 0),
+                "legend_filtered": ctx.stats.get("legend_filtered", 0),
                 **{f"layer_{l}": layer_counts.get(l, 0) for l in STANDARD_LAYERS},
                 "layer_other": layer_other,
             },

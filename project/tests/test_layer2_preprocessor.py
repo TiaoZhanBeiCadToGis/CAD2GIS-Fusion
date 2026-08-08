@@ -14,6 +14,7 @@ from shapely.geometry import LineString, Point
 
 from cad2gis.models import CADPrimitive, GISFeature, PrecheckReport
 from cad2gis.preprocessor import (
+    _filter_legend_elements,
     create_hole_polygon,
     fix_closed_polyline,
     merge_broken_lines,
@@ -220,3 +221,111 @@ class TestReproject:
                           geometry=Point(500000, 3000000))
         reproject_geometries([feat], 4547, 4326)
         assert 113 < feat.geometry.x < 115  # 原地转换生效
+
+
+# ── 图例符号过滤 ───────────────────────────────
+
+# AGA 图例区 bbox（与 preprocessor._AGA_LEGEND_BBOX 一致）
+_TEST_LEGEND_BBOX = (617888, 3706850, 617906, 3706910)
+
+
+class TestFilterLegend:
+    """图例区符号过滤：空间位置 + 长度阈值"""
+
+    def test_point_in_legend_bbox_filtered(self, make_point):
+        """bbox 内的点 → 被过滤"""
+        prim = make_point("h1", "MICRO CABLE 48FO",
+                          617890, 3706880)  # 图例区中心
+        kept, n = _filter_legend_elements([prim], _TEST_LEGEND_BBOX)
+        assert len(kept) == 0
+        assert n == 1
+
+    def test_point_outside_legend_bbox_kept(self, make_point):
+        """bbox 外的点 → 保留"""
+        prim = make_point("h1", "MICRO CABLE 48FO",
+                          620000, 3700000)  # 远离图例区
+        kept, n = _filter_legend_elements([prim], _TEST_LEGEND_BBOX)
+        assert len(kept) == 1
+        assert n == 0
+        assert kept[0].handle == "h1"
+
+    def test_short_line_in_legend_bbox_filtered(self, make_line):
+        """bbox 内长度 < 2m 的线 → 被过滤（图例线 1.41m）"""
+        # 1.41m 短线在 bbox 内
+        prim = make_line("h1", "MICRO CABLE 48FO",
+                         [(617890, 3706880), (617891, 3706881)])
+        kept, n = _filter_legend_elements([prim], _TEST_LEGEND_BBOX)
+        assert len(kept) == 0
+        assert n == 1
+
+    def test_long_line_in_legend_bbox_kept(self, make_line):
+        """bbox 内长度 >= 2m 的线 → 保留（真实缆段可能穿过图例区）"""
+        # 100m 长线穿过 bbox
+        prim = make_line("h1", "CABLE",
+                         [(617890, 3706880), (617990, 3706880)])
+        kept, n = _filter_legend_elements([prim], _TEST_LEGEND_BBOX)
+        assert len(kept) == 1
+        assert n == 0
+        assert kept[0].handle == "h1"
+
+    def test_keep_legend_preserves_all(self, make_point, make_line):
+        """keep_legend=True → 全部保留"""
+        p1 = make_point("p1", "FDT", 617890, 3706880)  # 图例区内
+        p2 = make_point("p2", "FDT", 620000, 3700000)  # 图例区外
+        l1 = make_line("l1", "CABLE",
+                       [(617890, 3706880), (617891, 3706881)])  # 图例短线
+        l2 = make_line("l2", "CABLE",
+                       [(617890, 3706880), (617990, 3706880)])  # 长线
+        kept, n = _filter_legend_elements(
+            [p1, p2, l1, l2], _TEST_LEGEND_BBOX, keep_legend=True,
+        )
+        assert len(kept) == 4
+        assert n == 0
+
+    def test_polygon_in_bbox_kept(self, make_point):
+        """Polygon 即使 centroid 在 bbox 内也保留（可能是建筑轮廓）"""
+        from cad2gis.models import CADPrimitive as CP
+        from shapely.geometry import Polygon
+        prim = CP(handle="h1", layer="0",
+                  geometry=Polygon([
+                      (617890, 3706880), (617895, 3706880),
+                      (617895, 3706885), (617890, 3706885),
+                  ]),
+                  entity_type="HATCH", source_file="test.dxf")
+        kept, n = _filter_legend_elements([prim], _TEST_LEGEND_BBOX)
+        assert len(kept) == 1
+        assert n == 0
+
+    def test_mixed_batch_stats(self, make_point, make_line):
+        """混合输入 → legend_filtered 计数正确"""
+        prims = [
+            make_point("p1", "FDT", 617890, 3706880),   # 图例 → 过滤
+            make_point("p2", "FDT", 620000, 3700000),   # 正常 → 保留
+            make_line("l1", "CABLE",
+                      [(617890, 3706880), (617891, 3706881)]),  # 图例 → 过滤
+            make_line("l2", "CABLE",
+                      [(617890, 3706880), (617990, 3706880)]),  # 长线 → 保留
+            make_point("p3", "OLT", 617899, 3706890),    # 图例 → 过滤
+        ]
+        kept, n = _filter_legend_elements(prims, _TEST_LEGEND_BBOX)
+        assert len(kept) == 2
+        assert n == 3
+        handles = {p.handle for p in kept}
+        assert handles == {"p2", "l2"}
+
+    def test_preprocess_integration(self, small_dxf):
+        """preprocess() 默认过滤图例（集成测试：small_dxf 无图例区，不应误杀）"""
+        from cad2gis.input_parser import parse_dxf
+        prims, _ = parse_dxf(small_dxf)
+        cleaned, report = preprocess(prims, do_reproject=False)
+        assert len(cleaned) >= 1
+        assert report.legend_filtered == 0  # small_dxf 不在 AGA bbox 内
+
+    def test_preprocess_keep_legend_flag(self, small_dxf):
+        """preprocess(keep_legend=True) 不触发过滤"""
+        from cad2gis.input_parser import parse_dxf
+        prims, _ = parse_dxf(small_dxf)
+        cleaned, report = preprocess(prims, do_reproject=False,
+                                     keep_legend=True)
+        assert len(cleaned) >= 1
+        assert report.legend_filtered == 0

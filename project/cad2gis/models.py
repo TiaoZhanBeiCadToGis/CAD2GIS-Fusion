@@ -134,6 +134,7 @@ class PrecheckReport:
     source_file: str
     total_entities: int = 0
     issues: List[PrecheckItem] = field(default_factory=list)
+    legend_filtered: int = 0  # 被图例过滤器移除的图元数
 
     @property
     def issue_count(self) -> int:
