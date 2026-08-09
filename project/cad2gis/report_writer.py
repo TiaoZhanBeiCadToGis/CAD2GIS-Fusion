@@ -17,6 +17,7 @@ from __future__ import annotations
 import html
 import logging
 import os
+from collections import Counter
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 
@@ -64,6 +65,12 @@ class ReportWriter:
         findings = ctx.stats.get("validation_items", []) or []
         review_queue = ctx.stats.get("review_queue", []) or []
         health = ctx.health_report
+        business_features = self._business_features(ctx)
+        relation_features = [
+            f for f in ctx.gis_features
+            if (f.fixed_props or {}).get("DATA_ROLE") == "RELATION"
+        ]
+        evidence_features = list(ctx.auxiliary_features)
 
         n_err = sum(1 for it in findings if it.get("severity") == "ERROR")
         n_warn = sum(1 for it in findings if it.get("severity") == "WARNING")
@@ -72,12 +79,25 @@ class ReportWriter:
         layer_counts = self._count_by_standard_layer(ctx, layer_map)
         # 标准层之外的(图层失配,未映射到8层)汇总为 layer_other
         std_total = sum(layer_counts.get(l, 0) for l in STANDARD_LAYERS)
-        layer_other = len(ctx.gis_features) - std_total
+        layer_other = len(business_features) - std_total
         # 按 standard_code 统计(反映分类结果,不受图层名失配影响)
         code_counts = self._count_by_standard_code(ctx)
         # 按 feature_type(中文)统计——与 gpkg FEATURE_TYPE 字段同源同字符串,
         # 供直接对账(英文 layer_* 与中文 FEATURE_TYPE 是两套命名,易混淆)
         feature_type_counts = self._count_by_feature_type(ctx)
+        annotation_counts = Counter(
+            getattr(annotation, "entity_type", "UNKNOWN")
+            for annotation in ctx.annotations
+        )
+        nonempty_annotations = sum(
+            1 for annotation in ctx.annotations
+            if (getattr(annotation, "text_content", "") or "").strip()
+        )
+        layout_role_counts = dict(Counter(
+            (getattr(p, "block_attrs", {}) or {}).get("layout_role", "")
+            for p in ctx.cleaned_primitives
+            if (getattr(p, "block_attrs", {}) or {}).get("layout_role")
+        ))
 
         # 坐标系状态:declared(显式声明) / passthrough(未声明但检测到投影米或地理) /
         #            unresolved(无法判定)。是否重投影由 source!=target 体现,不在此维度
@@ -103,24 +123,42 @@ class ReportWriter:
                 "all": all_counts,
                 "unsupported": unsup_counts,
             },
+            "text_inventory": {
+                "cad_entities": {
+                    "TEXT": annotation_counts.get("TEXT", 0),
+                    "MTEXT": annotation_counts.get("MTEXT", 0),
+                },
+                "parsed_annotations": len(ctx.annotations),
+                "nonempty_annotations": nonempty_annotations,
+                "preserved_as_cad_text_evidence": nonempty_annotations,
+                "geometry_representation": "POINT_anchor_with_TEXT_CONTENT",
+                "qgis_rendering_note": (
+                    "CAD_TEXT preserves the CAD text content and anchor point. "
+                    "Enable QGIS labels from TEXT_CONTENT for visual rendering."
+                ),
+            },
             "counters": {
                 "cad_entities_total": sum(all_counts.values()),
                 "input_primitives": len(ctx.primitives),
                 "annotations": len(ctx.annotations),
                 "cleaned_primitives": len(ctx.cleaned_primitives),
                 "unsupported_entities": sum(unsup_counts.values()),
-                "mapped_features": len(ctx.gis_features),
+                "mapped_features": len(business_features),
+                "output_features": len(ctx.gis_features) + len(evidence_features),
+                "business_features": len(business_features),
+                "relation_features": len(relation_features),
+                "evidence_features": len(evidence_features),
                 "review_required": len(review_queue),
                 # pipeline 已按 SemanticResult handle 计算，避免 review_queue 与输出要素
                 # 数量口径错位；effective_* 额外排除未分类占位码。
                 "auto_accepted": ctx.stats.get(
-                    "auto_accepted", len(ctx.gis_features) - len(review_queue)
+                    "auto_accepted", len(business_features) - len(review_queue)
                 ),
                 "auto_conversion_rate": ctx.stats.get(
                     "auto_conversion_rate",
                     round(
-                        (len(ctx.gis_features) - len(review_queue))
-                        / max(len(ctx.gis_features), 1),
+                        (len(business_features) - len(review_queue))
+                        / max(len(business_features), 1),
                         4,
                     ),
                 ),
@@ -141,6 +179,10 @@ class ReportWriter:
                 "validation_warnings": n_warn,
                 "ignored_layout_features": ctx.stats.get("ignored_layout_features", 0),
                 "legend_filtered": ctx.stats.get("legend_filtered", 0),
+                "table_filtered": ctx.stats.get("table_filtered", 0),
+                "profile_layout_marked": ctx.stats.get("profile_layout_marked", 0),
+                "drawing_profile": ctx.stats.get("drawing_profile", ""),
+                "layout_role_counts": layout_role_counts,
                 **{f"layer_{l}": layer_counts.get(l, 0) for l in STANDARD_LAYERS},
                 "layer_other": layer_other,
             },
@@ -161,6 +203,13 @@ class ReportWriter:
         }
         return report
 
+    @staticmethod
+    def _business_features(ctx) -> list:
+        return [
+            feat for feat in ctx.gis_features
+            if (feat.fixed_props or {}).get("DATA_ROLE") != "RELATION"
+        ]
+
     def _count_by_standard_layer(self, ctx, layer_map: Optional[Dict[str, str]]) -> Dict[str, int]:
         """按标准层统计要素数(用 layer_map 把 standard_code 映射到标准层)。
 
@@ -169,7 +218,7 @@ class ReportWriter:
         """
         lm = layer_map or {}
         counts: Dict[str, int] = {}
-        for feat in ctx.gis_features:
+        for feat in self._business_features(ctx):
             layer = lm.get(feat.standard_code) or feat.layer
             counts[layer] = counts.get(layer, 0) + 1
         return counts
@@ -181,7 +230,7 @@ class ReportWriter:
         (箱体/机房/光缆/未分类线/...),不像 layer_*(英文层名)需经 code 转换。
         """
         counts: Dict[str, int] = {}
-        for feat in ctx.gis_features:
+        for feat in self._business_features(ctx):
             name = feat.feature_type or "未分类"
             counts[name] = counts.get(name, 0) + 1
         return counts
@@ -193,7 +242,7 @@ class ReportWriter:
         只要 standard_code 命中(如 4103011=BOITE),就计入对应分类。
         """
         counts: Dict[str, int] = {}
-        for feat in ctx.gis_features:
+        for feat in self._business_features(ctx):
             code = feat.standard_code or "未分类"
             counts[code] = counts.get(code, 0) + 1
         return counts
@@ -207,10 +256,11 @@ class ReportWriter:
           - external_business: CAD 无此数据，需运营商业务库 JOIN
         """
         # 统计当前填充情况
-        code_filled = sum(1 for f in ctx.gis_features if f.fixed_props.get("CODE"))
-        capa_filled = sum(1 for f in ctx.gis_features if f.fixed_props.get("CAPACITE"))
-        iid_filled = sum(1 for f in ctx.gis_features if f.instance_id)
-        total = max(len(ctx.gis_features), 1)
+        business_features = self._business_features(ctx)
+        code_filled = sum(1 for f in business_features if f.fixed_props.get("CODE"))
+        capa_filled = sum(1 for f in business_features if f.fixed_props.get("CAPACITE"))
+        iid_filled = sum(1 for f in business_features if f.instance_id)
+        total = max(len(business_features), 1)
 
         cad_mapped = {
             "CODE": f"从 CAD 块属性/实例编号提取（覆盖率 {code_filled}/{total}≈{code_filled*100//total}%），方案1-3 持续提升中",
@@ -252,14 +302,34 @@ class ReportWriter:
         if health is None:
             return {"available": False}
         ea = health.error_analysis
+        error_analysis = ea.to_dict() if ea else {}
+        integrity = error_analysis.get("integrity", {}) or {}
+        accuracy = error_analysis.get("accuracy", {}) or {}
+        consistency = error_analysis.get("consistency", {}) or {}
+        structural_errors = (
+            int(integrity.get("missing_layer", 0) or 0)
+            + int(integrity.get("missing_feature", 0) or 0)
+            + sum(accuracy.values())
+            + sum(consistency.values())
+        )
+        missing_attribute = int(integrity.get("missing_attribute", 0) or 0)
+        # Composite score keeps the established project scoring contract. These
+        # two decomposed scores make clear whether a low score comes from CAD
+        # business attributes or from actual geometry/semantic/topology defects.
+        structural_score = max(0.0, 1.0 - structural_errors * 0.05)
+        attribute_completeness_score = max(
+            0.0, 1.0 - min(missing_attribute * 0.001, 0.2)
+        )
         return {
             "available": True,
             "score": round(health.score, 4),
+            "structural_score": round(structural_score, 4),
+            "attribute_completeness_score": round(attribute_completeness_score, 4),
             "mapping_rate": round(health.mapping_rate, 4),
             "total_entities": health.total_entities,
             "mapped_entities": health.mapped_entities,
             "hole_polygons_handled": health.hole_polygons_handled,
-            "error_analysis": ea.to_dict() if ea else {},
+            "error_analysis": error_analysis,
             "topology_issues": health.topology_issues,
             "unmapped_entities": health.unmapped_entities,
             "geometry_relation_issues": health.geometry_relation_issues,

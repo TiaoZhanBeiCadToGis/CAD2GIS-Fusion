@@ -40,6 +40,57 @@ auto_rate:
     - "\\bFDT\\s+SP\\b"
     - "\\bFAT\\s+AREA(?:\\s+FDT\\s+\\d+)?\\b"
 
+# Drawing-profile layout rules. These are intentionally separate from the
+# global semantic rules: Indonesian FDT/FAT detail layers reuse business words
+# for splicing sheets and information frames, while Morocco uses those words
+# for real network objects.
+drawing_profiles:
+  indonesia:
+    detail_layout_layers:
+      - "FDT STRUCTURE"
+      - "FAT SP"
+      - "FDT SP"
+      - "FAT AREA FDT 1"
+      - "FAT INFO"
+      - "BOUNDARY FAT"
+      - "FAT AREA"
+      - "FAT CODE"
+      - "FAT ARAR"
+      - "FDT INFO"
+      - "Service Core"
+      - "Expansion Core"
+      - "Expansion Cores"
+      - "moniter core"
+    polygon_layout_layers:
+      - "Line"
+      - "COVER"
+      - "lcp1_f1"
+    # These are paper-space sheets, not additional network geometry.  Their
+    # model-space viewport objects remain auditable but must not be promoted
+    # to BOITE/CABLE merely because the sheet contains words such as FAT/FDT.
+    detail_paper_layouts:
+      - "SPLICING FDT"
+      - "FDT LAYOUT"
+    business_paper_layouts:
+      - "FDT-ALL"
+      - "FDT-01"
+      - "FDT-01 TOPOLOGY"
+      - "FDT-02"
+      - "FDT-02 TOPOLOGY"
+    # Exact layer semantics are profile-local.  They are intentionally not
+    # added to the global layer_mapping.csv, because another operator may use
+    # the same layer name for a different object family.
+    confirmed_layer_rules:
+      - layer: "FO 24 CORE"
+        target_code: "4203011"
+        target_name: "CABLE"
+      - layer: "FO 48 CORE"
+        target_code: "4203011"
+        target_name: "CABLE"
+      - layer: "SLING WIRE"
+        target_code: "4204011"
+        target_name: "INFRASTRUCTURE"
+
 # ── 语义映射 ──
 confidence_threshold: 0.6   # 低置信度阈值，低于此值触发LLM [STD-15]
 annotation_max_distance: 5.0  # 标注空间关联的最大搜索距离（图层单位）

@@ -76,8 +76,10 @@ def load_mapping_tables(config) -> Dict[str, Any]:
 
     rules = getattr(config, "rules", {}) or {}
     text_patterns = rules.get("text_patterns", []) or []
+    semantic_annotation_patterns = rules.get("semantic_annotation_patterns", []) or []
     geometry_patterns = rules.get("geometry_patterns", []) or []
     code_prefix_rules = rules.get("code_prefix_rules", []) or []
+    block_keyword_rules = rules.get("block_keyword_rules", []) or []
     layer_keyword_rules = rules.get("layer_keyword_rules", []) or []
     ignored_name_patterns = rules.get("ignored_name_patterns", []) or []
     subtype_rules = rules.get("subtype_rules", {}) or {}
@@ -86,8 +88,10 @@ def load_mapping_tables(config) -> Dict[str, Any]:
         "layer_index": layer_index,
         "encoding_index": encoding_index,
         "text_patterns": text_patterns,
+        "semantic_annotation_patterns": semantic_annotation_patterns,
         "geometry_patterns": geometry_patterns,
         "code_prefix_rules": code_prefix_rules,
+        "block_keyword_rules": block_keyword_rules,
         "layer_keyword_rules": layer_keyword_rules,
         "ignored_name_patterns": ignored_name_patterns,
         "subtype_rules": subtype_rules,
@@ -209,6 +213,53 @@ def match_by_layer(
     )
 
 
+def match_by_profile_layer(
+    prim: CADPrimitive,
+    profile_layer_rules: Dict[str, Any],
+) -> RuleMatch:
+    """Match an exact layer only after profile detection has succeeded.
+
+    Some CAD vendors reuse names such as ``SLING WIRE`` or ``FO 24 CORE``
+    inside detail sheets. Keeping these mappings in a drawing profile avoids
+    turning a local convention into a global rule.
+    """
+    attrs = getattr(prim, "block_attrs", {}) or {}
+    profile = str(attrs.get("drawing_profile") or "").strip().lower()
+    if not profile:
+        return RuleMatch(matched=False, match_type="none")
+    profile_cfg = (
+        profile_layer_rules.get(profile, {})
+        if isinstance(profile_layer_rules, dict) else {}
+    )
+    rules = (
+        profile_cfg.get("confirmed_layer_rules", [])
+        if isinstance(profile_cfg, dict) else []
+    )
+    layer = (prim.layer or "").strip().upper()
+    for rule in rules or []:
+        if not isinstance(rule, dict):
+            continue
+        if str(rule.get("layer") or "").strip().upper() != layer:
+            continue
+        geometry = str(rule.get("geometry_type") or "").strip()
+        if geometry and geometry.upper() != "ANY" and prim.geometry_type_name.upper() != geometry.upper():
+            continue
+        target_code = str(rule.get("target_code") or "").strip()
+        if not target_code:
+            continue
+        # Keep the established exact_layer match type so confidence, review
+        # policy, evidence, and active-learning metrics remain unchanged.
+        return RuleMatch(
+            matched=True,
+            match_type="exact_layer",
+            target_code=target_code,
+            target_name=str(rule.get("target_name") or ""),
+            ext_code=int(rule.get("ext_code", 0) or 0),
+            mapping_type="1:1",
+        )
+    return RuleMatch(matched=False, match_type="none")
+
+
 def match_by_xdata(
     prim: CADPrimitive,
     encoding_index: Dict[str, EncodingMappingRow],
@@ -277,7 +328,13 @@ def match_by_text(
     text_patterns: List[Dict[str, Any]],
 ) -> RuleMatch:
     """文字模式正则匹配 [STD-13]"""
-    text = prim.text_content or ""
+    linked = (getattr(prim, "attributes", {}) or {}).get("_semantic_text", [])
+    if not isinstance(linked, list):
+        linked = [str(linked)] if linked else []
+    text = " ".join(
+        [str(value) for value in [prim.text_content, *linked] if value]
+    )
+
     if not text:
         return RuleMatch(matched=False, match_type="none")
     for rule in text_patterns:
@@ -340,6 +397,33 @@ def match_by_code_prefix(
                     ext_code=int(rule.get("ext_code", 0) or 0),
                     mapping_type="1:1",
                 )
+    return RuleMatch(matched=False, match_type="none")
+
+
+def match_by_block_keyword(
+    prim: CADPrimitive,
+    block_keyword_rules: List[Dict[str, Any]],
+) -> RuleMatch:
+    """按 INSERT 块名匹配业务类型。
+
+    块名通常比承载它的图层更接近设计者的真实意图。例如同一个
+    ``New Duct`` 图层可能同时承载真正的管道和名为 ``FDT1111`` 的
+    FDT 符号；此时块名证据应优先于图层关键词。
+    """
+    block_name = (getattr(prim, "block_name", "") or "").upper()
+    if not block_name:
+        return RuleMatch(matched=False, match_type="none")
+    for rule in block_keyword_rules:
+        keyword = (rule.get("keyword") or "").upper()
+        if keyword and keyword in block_name:
+            return RuleMatch(
+                matched=True,
+                match_type="block_keyword",
+                target_code=rule.get("target_code", ""),
+                target_name=rule.get("target_name", ""),
+                ext_code=int(rule.get("ext_code", 0) or 0),
+                mapping_type="1:1",
+            )
     return RuleMatch(matched=False, match_type="none")
 
 
@@ -468,10 +552,16 @@ class RuleEngine:
     """规则引擎：持有映射表索引，对单个图元做4路匹配取最佳"""
 
     def __init__(self, config=None):
+        self.profile_layer_rules = (
+            (config.get("drawing_profiles", {}) or {})
+            if config is not None else {}
+        )
         self.tables = load_mapping_tables(config) if config is not None else {
             "layer_index": {}, "encoding_index": {},
-            "text_patterns": [], "geometry_patterns": [],
+            "text_patterns": [], "semantic_annotation_patterns": [],
+            "geometry_patterns": [],
             "code_prefix_rules": [], "layer_keyword_rules": [],
+            "block_keyword_rules": [],
             "ignored_name_patterns": [], "subtype_rules": {},
         }
 
@@ -485,6 +575,14 @@ class RuleEngine:
         再拼接图层名+块名做联合匹配(防嵌入式关键词如 TITLE_BLOCK 漏网)。
         """
         patterns = self.tables.get("ignored_name_patterns", []) or []
+        # 预处理器会把“看起来像业务线、实际属于制图辅助元素”的对象
+        # 明确标为版面角色。这里必须与预处理器共享完整角色集合，否则
+        # 标记虽然写入了 prim，仍会落入 geometry fallback 并进入 GPKG。
+        if (getattr(prim, "block_attrs", {}) or {}).get("layout_role") in {
+            "TABLE", "LEGEND", "FRAME", "REFERENCE_LEADER",
+            "INTERNAL_SCHEMATIC", "DETAIL_LAYOUT",
+        }:
+            return True
         if not patterns:
             return False
         layer = prim.layer or ""
@@ -519,7 +617,15 @@ class RuleEngine:
         # 版面要素预过滤(图框/图例/指北针等),优先于所有匹配
         if self._is_ignored(prim):
             return RuleMatch(matched=False, match_type="ignored_layout")
+        m = match_by_profile_layer(
+            prim, self.profile_layer_rules
+        )
+        if m.matched:
+            return m
         m = match_by_layer(prim, self.tables["layer_index"])
+        if m.matched:
+            return m
+        m = match_by_block_keyword(prim, self.tables.get("block_keyword_rules", []))
         if m.matched:
             return m
         m = match_by_code_prefix(prim, self.tables.get("code_prefix_rules", []))

@@ -69,7 +69,9 @@ def build_gis_feature(
         standard_code=sem_result.standard_code,
         ext_code=sem_result.ext_code,
         geometry=prim.geometry,
-        layer=prim.layer,
+        layer=(sem_result.attributes.get("OUTPUT_LAYER")
+               if sem_result and sem_result.attributes.get("OUTPUT_LAYER")
+               else prim.layer),
         source_file=prim.source_file,
         confidence=sem_result.confidence,
         orientation=prim.orientation,
@@ -236,6 +238,12 @@ def write_gpkg_by_layer(
         layer = lmap.get(feat.standard_code) or feat.layer or "unknown"
         by_layer.setdefault(layer, []).append(feat)
 
+    # 即使本张图没有某类对象，也建立标准空图层，避免 QGIS 用户把“本图无该类”
+    # 误读成“转换器丢失了该图层”。传入的 layer_map 与规则配置同源。
+    for layer in set(lmap.values()):
+        if layer:
+            by_layer.setdefault(layer, [])
+
     for layer, feats in by_layer.items():
         gdf = _to_geodataframe(feats, crs=crs)
         ogr_layer = sanitize_layer_name(layer) or "layer"
@@ -335,12 +343,20 @@ def write_shapefile_by_layer(
         layer = lmap.get(feat.standard_code) or feat.layer or "unknown"
         by_layer.setdefault(layer, []).append(feat)
 
+    for layer in set(lmap.values()):
+        if layer:
+            by_layer.setdefault(layer, [])
+
     from .utils import sanitize_layer_name
 
     total_files = 0
     split_layers: List[str] = []
 
     for layer, feats in by_layer.items():
+        # GPKG 保留空标准层供 QGIS 展示；Shapefile 空层没有可读业务记录，
+        # 不额外生成空的 _point/_line/_polygon 三件套。
+        if not feats:
+            continue
         base = sanitize_layer_name(layer) or "layer"
         # 按几何类型分组，Shapefile 每文件只支持一种几何类型
         by_geom = _group_by_geom_type(feats)

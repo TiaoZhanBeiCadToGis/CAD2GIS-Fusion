@@ -25,13 +25,18 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 from typing import Dict, List, Optional
 
 from .active_learning import select_active_samples
-from .annotation_processor import AnnotationProcessor, link_codes_to_primitives
+from .annotation_processor import (
+    AnnotationProcessor,
+    link_codes_to_primitives,
+    link_semantic_annotations_to_primitives,
+)
 from .auto_rate_metrics import compute_auto_rate_metrics
 from .config import AppConfig
-from .context_inference import ContextInferenceEngine, UNCLASSIFIED_CODES
+from .context_inference import ContextInferenceEngine, UNCLASSIFIED_CODES, detect_profile
 from .context import PipelineContext
 from .design_checker import DesignChecker
 from .exceptions import CAD2GISError
@@ -156,6 +161,11 @@ class Pipeline:
         cfg = self.config
         # 闭合线→面 规则
         closed_rules = cfg.get("closed_to_polygon_rules") or {}
+        configured_profile = str(cfg.get("auto_rate_profile", "auto"))
+        profile = detect_profile(ctx.primitives, configured_profile)
+        profile_rules = (cfg.get("drawing_profiles") or {}).get(profile, {})
+        if not isinstance(profile_rules, dict):
+            profile_rules = {}
         # do_reproject=False：坐标转换推迟到层4（semantic_map 之后），
         # 保证层2 闭合线→面阈值与层3 rule_engine 的 area_min/area>50 按源投影坐标系米²比较 [STD-16]
         cleaned, precheck = preprocess(
@@ -168,12 +178,22 @@ class Pipeline:
             closed_to_polygon_area_threshold=closed_rules.get("area_threshold", 50.0),
             do_reproject=False,
             keep_legend=self.keep_legend,
+            profile=profile,
+            detail_layout_layers=profile_rules.get("detail_layout_layers"),
+            polygon_layout_layers=profile_rules.get("polygon_layout_layers"),
+            detail_paper_layouts=profile_rules.get("detail_paper_layouts"),
+            business_paper_layouts=profile_rules.get("business_paper_layouts"),
             on_progress=ctx.on_progress,
         )
         ctx.cleaned_primitives = cleaned
         ctx.precheck_report = precheck
         if precheck.legend_filtered:
             ctx.stats["legend_filtered"] = precheck.legend_filtered
+        if precheck.table_filtered:
+            ctx.stats["table_filtered"] = precheck.table_filtered
+        if precheck.profile_layout_marked:
+            ctx.stats["profile_layout_marked"] = precheck.profile_layout_marked
+        ctx.stats["drawing_profile"] = profile
         ctx.report_progress(
             f"[层2] 预处理完成: {len(cleaned)} 图元, 预检 {precheck.issue_count} 问题"
         )
@@ -196,6 +216,17 @@ class Pipeline:
             code_prefixes=cfg.code_prefixes,
         )
         ctx.report_progress(f"[层2b] TEXT CODE 预关联: {n} 个")
+        semantic_patterns = self.config.rules.get(
+            "semantic_annotation_patterns", []
+        ) if isinstance(self.config.rules, dict) else []
+        n_semantic = link_semantic_annotations_to_primitives(
+            ctx.annotations,
+            ctx.cleaned_primitives,
+            semantic_patterns,
+            max_distance=cfg.annotation_max_distance,
+        )
+        ctx.stats["semantic_text_linked"] = n_semantic
+        ctx.report_progress(f"[层2b] 语义 TEXT 预关联: {n_semantic} 个")
 
     def _stage2c_assemble_objects(self, ctx: PipelineContext) -> None:
         """Annotate symbol components before any contextual inference.
@@ -400,6 +431,7 @@ class Pipeline:
             f"[层4] 坐标转换 EPSG:{ctx.source_epsg}→{ctx.target_epsg}"
         )
         reproject_geometries(ctx.gis_features, ctx.source_epsg, ctx.target_epsg)
+        reproject_geometries(ctx.auxiliary_features, ctx.source_epsg, ctx.target_epsg)
         if ctx.network_nodes:
             reproject_geometries(ctx.network_nodes, ctx.source_epsg, ctx.target_epsg)
         if ctx.network_edges:
@@ -407,6 +439,8 @@ class Pipeline:
         # reproject 后要素坐标已是目标 CRS，更新 SOURCE_CRS 元字段使其与文件级 CRS 一致
         # （SOURCE_CRS 语义=要素当前坐标的声明 CRS：透传时为源/None，reproject 后为目标）
         for feat in ctx.gis_features:
+            feat.source_crs = ctx.target_epsg
+        for feat in ctx.auxiliary_features:
             feat.source_crs = ctx.target_epsg
         ctx.report_progress("[层4] 坐标转换完成")
 
@@ -437,10 +471,75 @@ class Pipeline:
                 continue
             gis_features.append(build_gis_feature(prim, sem, source_crs=ctx.source_epsg))
         ctx.gis_features = gis_features
+        ctx.auxiliary_features = self._build_auxiliary_features(ctx)
+        ctx.stats["auxiliary_features"] = len(ctx.auxiliary_features)
         if n_ignored:
             ctx.stats["ignored_layout_features"] = n_ignored
         ctx.report_progress(f"[层5a] 构建完成: {len(gis_features)} 要素"
                             f"{f' (过滤 {n_ignored} 版面要素)' if n_ignored else ''}")
+
+    @staticmethod
+    def _build_auxiliary_features(ctx) -> List[GISFeature]:
+        """保留 DXF 文字与版面几何作为可查询的语义证据层。
+
+        这些对象不参与八大业务层、自动率或设计校验，但也不再从输出中
+        消失。QGIS 可直接打开 CAD_TEXT 查看原文字，打开 CAD_LAYOUT 查看
+        表格线/引线与版面证据。
+        """
+        aux: List[GISFeature] = []
+        layout_roles = {
+            "TABLE", "REFERENCE_LEADER", "LEGEND", "FRAME", "DETAIL_LAYOUT"
+        }
+        for prim in ctx.cleaned_primitives:
+            role = (getattr(prim, "block_attrs", {}) or {}).get("layout_role")
+            if role not in layout_roles or prim.geometry is None or prim.geometry.is_empty:
+                continue
+            sem = SemanticResult(
+                handle=prim.handle,
+                feature_type=f"CAD_{role}",
+                standard_code="AUX_LAYOUT",
+                ext_code=3 if prim.geometry_type_name == "LineString" else 7,
+                confidence=1.0,
+                source="RULE",
+                review_required=False,
+                attributes={
+                    "DATA_ROLE": "EVIDENCE",
+                    "OUTPUT_LAYER": "CAD_LAYOUT",
+                    "LAYOUT_ROLE": role,
+                    "LAYOUT_DETECTOR": (getattr(prim, "block_attrs", {}) or {}).get(
+                        "layout_detector", ""
+                    ),
+                },
+            )
+            aux.append(build_gis_feature(prim, sem, source_crs=ctx.source_epsg))
+
+        for anno in ctx.annotations:
+            if not getattr(anno, "text_content", None):
+                continue
+            if getattr(anno, "geometry", None) is None or anno.geometry.is_empty:
+                continue
+            text = anno.text_content.strip()
+            sem = SemanticResult(
+                handle=anno.handle,
+                feature_type="CAD_TEXT",
+                standard_code="AUX_TEXT",
+                ext_code=1,
+                confidence=1.0,
+                source="RULE",
+                review_required=False,
+                attributes={
+                    "DATA_ROLE": "EVIDENCE",
+                    "OUTPUT_LAYER": "CAD_TEXT",
+                    "TEXT_CONTENT": text,
+                    "TEXT_ROLE": "ODF_LABEL" if re.search(
+                        r"(?i)\bODF\s*0*[1-9]\b|144\s*FO", text
+                    ) else "RAW_CAD_TEXT",
+                },
+            )
+            aux.append(build_gis_feature(
+                anno, sem, text_labels=[text], source_crs=ctx.source_epsg
+            ))
+        return aux
 
     # ── 层3b：标注空间关联 ──
 
@@ -450,6 +549,7 @@ class Pipeline:
         在 reproject 前执行：annotation_max_distance 按源投影坐标系米（与面积阈值同理）。
         关联对象为已构建的 GISFeature，结构化值写入且不覆盖语义映射已有值。
         """
+        self._enrich_relation_features(ctx)
         if not ctx.gis_features or not ctx.annotations:
             return
         ctx.report_progress("[层3b] 标注空间关联")
@@ -458,6 +558,49 @@ class Pipeline:
                                 on_progress=ctx.on_progress)
         n_linked = sum(len(v) for v in anno_map.values())
         ctx.report_progress(f"[层3b] 标注关联: {n_linked} 个 → {len(anno_map)} 要素")
+
+    @staticmethod
+    def _enrich_relation_features(ctx) -> None:
+        """把内部 FDT→ODF 关系线补成可查询的上下游属性。"""
+        by_handle = {feature.handle: feature for feature in ctx.gis_features}
+        odfs = [
+            feature for feature in ctx.gis_features
+            if (feature.fixed_props or {}).get("ODF_ID")
+        ]
+        fdt_features = [
+            feature for feature in ctx.gis_features
+            if (feature.fixed_props or {}).get("TYPE") == "FDT"
+        ]
+        fdt_id = ""
+        if fdt_features:
+            fdt = fdt_features[0]
+            fdt_id = (
+                fdt.fixed_props.get("CODE")
+                or fdt.instance_id
+                or "FDT"
+            )
+        odf_ids = [str(f.fixed_props["ODF_ID"]) for f in odfs]
+        for feature in ctx.gis_features:
+            props = feature.fixed_props or {}
+            if props.get("DATA_ROLE") != "RELATION":
+                continue
+            target = by_handle.get(str(props.get("TARGET_HANDLE", "")))
+            to_id = ""
+            if target is not None:
+                to_id = str(
+                    target.fixed_props.get("ODF_ID")
+                    or target.instance_id
+                    or ""
+                )
+            props.update({
+                "FROM_ID": fdt_id or "FDT",
+                "TO_ID": to_id or "|".join(odf_ids),
+                "RELATED_ODFS": "|".join(odf_ids),
+                "RELATION_DIRECTION": "FDT_TO_ODF",
+                "CABLE_DIRECTION": "UPSTREAM",
+                "CAPACITE": 144,
+            })
+            feature.fixed_props = props
 
     # ── 层5c：网络拓扑构建 ──
 
@@ -471,13 +614,17 @@ class Pipeline:
         if not ctx.gis_features:
             return
         ctx.report_progress("[层5c] 网络拓扑构建")
+        business_features = [
+            f for f in ctx.gis_features
+            if (f.fixed_props or {}).get("DATA_ROLE") != "RELATION"
+        ]
         builder = TopologyBuilder(self.config)
-        nodes, edges = builder.build(ctx.gis_features, on_progress=ctx.on_progress)
+        nodes, edges = builder.build(business_features, on_progress=ctx.on_progress)
         ctx.network_nodes = nodes
         ctx.network_edges = edges
         # 语义引用：线端点 → 近邻设备 CODE，写 fixed_props.ORIGINE/EXTREMITE
         # （依赖 instance_id 提取 #39/#43，在 reproject 前按源投影米）
-        n_ep = builder.link_endpoints(ctx.gis_features, on_progress=ctx.on_progress)
+        n_ep = builder.link_endpoints(business_features, on_progress=ctx.on_progress)
         ctx.stats["endpoint_linking"] = dict(builder.last_link_stats)
         ctx.report_progress(
             f"[层5c] 拓扑完成: {len(nodes)} 节点, {len(edges)} 边, "
@@ -499,14 +646,15 @@ class Pipeline:
                 output_path = os.path.join("data", "output", f"{base}_out.geojson")
             os.makedirs(os.path.dirname(os.path.abspath(output_path)) or ".",
                         exist_ok=True)
+            output_features = ctx.gis_features + ctx.auxiliary_features
             written = write_output(
-                ctx.gis_features, output_path, "geojson",
+                output_features, output_path, "geojson",
                 source_crs=ctx.target_epsg or ctx.source_epsg,
                 layer_name=base,
             )
             ctx.output_path = written
             ctx.report_progress(
-                f"[层5b] 输出完成: {len(ctx.gis_features)} 要素 → {written}"
+                f"[层5b] 输出完成: {len(output_features)} 要素 → {written}"
             )
             return
 
@@ -519,15 +667,16 @@ class Pipeline:
             out_dir = os.path.dirname(os.path.abspath(out_dir))
         os.makedirs(out_dir, exist_ok=True)
 
+        output_features = ctx.gis_features + ctx.auxiliary_features
         write_output_by_layer(
-            ctx.gis_features, out_dir,
+            output_features, out_dir,
             source_crs=ctx.target_epsg or ctx.source_epsg,
             layer_map=self._code_to_gis_layer,
             base_name=base,
         )
         ctx.output_path = out_dir
         ctx.report_progress(
-            f"[层5b] 输出完成: {len(ctx.gis_features)} 要素 → {out_dir} "
+            f"[层5b] 输出完成: {len(output_features)} 要素 → {out_dir} "
             f"(shapefile/ + gpkg/ 按标准8层)"
         )
 
@@ -538,6 +687,8 @@ class Pipeline:
         # 按标准GIS图层分组（原始 layer → 标准 layer）
         features_by_layer: Dict[str, List[GISFeature]] = {}
         for feat in ctx.gis_features:
+            if (feat.fixed_props or {}).get("DATA_ROLE") == "RELATION":
+                continue
             gis_layer = self._code_to_gis_layer.get(feat.standard_code) or feat.layer or "unknown"
             features_by_layer.setdefault(gis_layer, []).append(feat)
 

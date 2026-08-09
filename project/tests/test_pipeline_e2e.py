@@ -102,7 +102,8 @@ class TestPipelineE2E:
         ctx = pipe.run(small_dxf, str(tmp_path / "out.geojson"))
         data = json.loads(open(ctx.output_path, encoding="utf-8").read())
         assert data["type"] == "FeatureCollection"
-        assert len(data["features"]) == len(ctx.gis_features)
+        # GeoJSON 同样保留 CAD_TEXT/CAD_LAYOUT 证据；业务要素仍在 ctx.gis_features。
+        assert len(data["features"]) == len(ctx.gis_features) + len(ctx.auxiliary_features)
         # 每个要素有 STANDARD_CODE 字段
         for feat in data["features"]:
             assert "STANDARD_CODE" in feat["properties"]

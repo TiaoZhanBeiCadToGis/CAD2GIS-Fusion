@@ -31,7 +31,14 @@ def compute_auto_rate_metrics(
     semantic_results: Iterable[SemanticResult],
     config,
 ) -> Dict[str, Any]:
-    features = list(features)
+    # 辅助关系线不是八大业务要素，不应稀释业务自动率；它们有独立的
+    # DATA_ROLE=RELATION 审计口径。
+    features = [
+        feature for feature in features
+        if (feature.fixed_props or {}).get("DATA_ROLE") not in {
+            "RELATION", "EVIDENCE"
+        }
+    ]
     semantics = {result.handle: result for result in semantic_results}
     placeholders = unclassified_codes(config)
     total = len(features)

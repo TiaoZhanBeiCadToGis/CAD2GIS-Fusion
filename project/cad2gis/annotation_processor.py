@@ -32,6 +32,91 @@ from .utils import extract_instance_code
 logger = logging.getLogger(__name__)
 
 
+def link_semantic_annotations_to_primitives(
+    annotations: List[Any],
+    primitives: List[Any],
+    patterns: List[str],
+    max_distance: float = 5.0,
+) -> int:
+    """将能提供语义的 CAD 文字预关联到图元，但不覆盖原始文字。
+
+    DXF 的 TEXT/MTEXT 常常是独立实体，不能等到业务要素生成后才使用；
+    否则默认层上的 ODF 面只能落入 Polygon 几何兜底。这里把命中的文字
+    写入 ``prim.attributes['_semantic_text']``，原始内容仍由 CAD_TEXT 证据层
+    完整输出。该机制可由配置正则扩展，不依赖 AGA 坐标。
+    """
+    if not annotations or not primitives or not patterns:
+        return 0
+    try:
+        compiled = [re.compile(p) for p in patterns if p]
+    except re.error as ex:
+        logger.warning("语义标注正则无效，跳过预关联: %s", ex)
+        return 0
+    valid_idx: List[int] = []
+    geoms: List[Any] = []
+    for i, prim in enumerate(primitives):
+        geom = getattr(prim, "geometry", None)
+        if geom is not None and not geom.is_empty:
+            valid_idx.append(i)
+            geoms.append(geom)
+    if not geoms:
+        return 0
+    tree = STRtree(geoms)
+    linked = 0
+    for anno in annotations:
+        text = (getattr(anno, "text_content", None) or "").strip()
+        geom = getattr(anno, "geometry", None)
+        if not text or geom is None or geom.is_empty:
+            continue
+        if not any(p.search(text) for p in compiled):
+            continue
+        pt = geom.centroid if geom.geom_type != "Point" else geom
+        try:
+            candidates = tree.query(pt.buffer(max_distance))
+        except Exception:
+            candidates = tree.query(pt)
+        candidate_ids = [valid_idx[int(c)] for c in candidates]
+        # ODF 标签必须优先关联到面，避免被附近的端口线抢走。
+        is_odf_label = bool(
+            re.search(r"(?i)\bODF\s*0*[1-9]\b|OPTICAL\s+DISTRIBUTION", text)
+        )
+        if is_odf_label:
+            polygon_ids = [
+                i for i in candidate_ids
+                if getattr(primitives[i], "geometry_type_name", "") == "Polygon"
+            ]
+            if polygon_ids:
+                candidate_ids = polygon_ids
+        if not candidate_ids:
+            continue
+        # 文字可能落在图框/大面内，多个 Polygon 与标注的距离同为 0；
+        # ODF 标签应优先选择最小的设备框，避免被外层版面面抢走。
+        if is_odf_label:
+            best = min(
+                candidate_ids,
+                key=lambda i: (
+                    pt.distance(primitives[i].geometry),
+                    getattr(primitives[i].geometry, "area", float("inf")),
+                ),
+            )
+        else:
+            best = min(candidate_ids, key=lambda i: pt.distance(primitives[i].geometry))
+        prim = primitives[best]
+        attrs = prim.attributes if isinstance(prim.attributes, dict) else {}
+        labels = attrs.setdefault("_semantic_text", [])
+        if text not in labels:
+            labels.append(text)
+            linked += 1
+        handles = attrs.setdefault("_semantic_annotation_handles", [])
+        if getattr(anno, "handle", None) not in handles:
+            handles.append(getattr(anno, "handle", ""))
+        code = extract_instance_code(text)
+        if code and not getattr(prim, "instance_code", None):
+            prim.instance_code = code
+    logger.info("语义 TEXT 预关联: %d 条", linked)
+    return linked
+
+
 # ──────────────────────────────────────────────────────────────
 # CODE 前缀 → 目标几何类型（关联策略，#62）
 #

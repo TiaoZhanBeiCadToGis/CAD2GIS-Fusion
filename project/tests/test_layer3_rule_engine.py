@@ -23,11 +23,13 @@ def engine(app_config):
 # ── load_mapping_tables 结构 ─────────────────────────
 
 class TestLoadMappingTables:
-    def test_returns_eight_keys(self, app_config):
+    def test_returns_mapping_table_keys(self, app_config):
         tables = load_mapping_tables(app_config)
         assert set(tables.keys()) == {"layer_index", "encoding_index",
-                                      "text_patterns", "geometry_patterns",
+                                      "text_patterns", "semantic_annotation_patterns",
+                                      "geometry_patterns",
                                       "code_prefix_rules", "layer_keyword_rules",
+                                      "block_keyword_rules",
                                       "ignored_name_patterns", "subtype_rules"}
 
     def test_code_prefix_rules_loaded(self, app_config):
@@ -107,6 +109,20 @@ class TestMatchByText:
         rm = engine.match(prim)
         assert rm.matched and rm.match_type == "text_pattern"
         assert rm.target_code == "4102011"
+
+
+class TestLayoutFiltering:
+    @pytest.mark.parametrize("role", [
+        "TABLE", "LEGEND", "FRAME", "REFERENCE_LEADER", "INTERNAL_SCHEMATIC",
+        "DETAIL_LAYOUT",
+    ])
+    def test_preprocessed_layout_roles_are_ignored(self, engine, make_line, role):
+        """制图辅助线不能因几何兜底再次进入业务图层。"""
+        prim = make_line("layout-1", "0", [(0, 0), (10, 0)])
+        prim.block_attrs["layout_role"] = role
+        rm = engine.match(prim)
+        assert rm.matched is False
+        assert rm.match_type == "ignored_layout"
 
 
 class TestMatchByXdata:
@@ -428,6 +444,18 @@ class TestLayerKeywordMisc:
         assert rm.matched is True
         assert rm.match_type == "layer_keyword"
         assert rm.target_code == "4102011"
+
+    def test_new_duct_without_fdt_block_to_infrastructure(self, engine, make_point):
+        rm = engine.match(make_point("h1", "New Duct", 1, 2))
+        assert rm.match_type == "layer_keyword"
+        assert rm.target_code == "4204011"
+
+    def test_fdt_block_overrides_new_duct_layer(self, engine, make_point):
+        prim = make_point("h1", "New Duct", 1, 2)
+        prim.block_name = "FDT1111"
+        rm = engine.match(prim)
+        assert rm.match_type == "block_keyword"
+        assert rm.target_code == "4103011"
 
     def test_ftts_to_site(self, engine, make_point):
         rm = engine.match(make_point("h1", "FTTS site", 1, 2))

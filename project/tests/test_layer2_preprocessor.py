@@ -10,11 +10,13 @@
   - reproject：EPSG:4547→4326 坐标转换；do_reproject=False 保留源坐标（决策#11）
 """
 
-from shapely.geometry import LineString, Point
+from shapely.geometry import LineString, Point, Polygon
 
 from cad2gis.models import CADPrimitive, GISFeature, PrecheckReport
 from cad2gis.preprocessor import (
     _filter_legend_elements,
+    _mark_profile_layout_elements,
+    _mark_table_like_elements,
     create_hole_polygon,
     fix_closed_polyline,
     merge_broken_lines,
@@ -329,3 +331,78 @@ class TestFilterLegend:
                                      keep_legend=True)
         assert len(cleaned) >= 1
         assert report.legend_filtered == 0
+
+
+class TestTableLayoutDetection:
+    def test_dense_bom_grid_is_marked_as_layout(self):
+        prims = []
+        handle = 0
+        # 3×3 正交网格：短线单独看像 BOM 箱体边，但整体是表格。
+        for y in range(4):
+            handle += 1
+            prims.append(CADPrimitive(
+                handle=f"h{handle}", entity_type="LINE", layer="BOM",
+                geometry=LineString([(0, y), (3, y)]),
+            ))
+        for x in range(4):
+            handle += 1
+            prims.append(CADPrimitive(
+                handle=f"h{handle}", entity_type="LINE", layer="BOM",
+                geometry=LineString([(x, 0), (x, 3)]),
+            ))
+        assert _mark_table_like_elements(prims) == len(prims)
+        assert all(p.block_attrs.get("layout_role") == "TABLE" for p in prims)
+
+    def test_isolated_bom_short_line_is_not_marked(self):
+        prim = CADPrimitive(
+            handle="h1", entity_type="LINE", layer="BOM",
+            geometry=LineString([(0, 0), (1, 0)]),
+        )
+        assert _mark_table_like_elements([prim]) == 0
+        assert "layout_role" not in prim.block_attrs
+
+
+class TestProfileLayoutDetection:
+    def test_indonesia_detail_layers_are_evidence_not_business(self):
+        prims = [
+            CADPrimitive(
+                handle="structure", entity_type="LINE", layer="FDT STRUCTURE",
+                geometry=LineString([(0, 0), (1, 0)]),
+            ),
+            CADPrimitive(
+                handle="line_polygon", entity_type="LWPOLYLINE", layer="Line",
+                geometry=Polygon(
+                    [(0, 0), (10, 0), (10, 10), (0, 10), (0, 0)]
+                ),
+            ),
+        ]
+        assert _mark_profile_layout_elements(
+            prims,
+            profile="indonesia",
+            detail_layout_layers=["FDT STRUCTURE"],
+            polygon_layout_layers=["Line"],
+        ) == 2
+        assert all(
+            prim.block_attrs.get("layout_role") == "DETAIL_LAYOUT"
+            for prim in prims
+        )
+
+    def test_morocco_does_not_use_indonesia_detail_layers(self):
+        prim = CADPrimitive(
+            handle="structure", entity_type="LINE", layer="FDT STRUCTURE",
+            geometry=LineString([(0, 0), (1, 0)]),
+        )
+        assert _mark_profile_layout_elements(
+            [prim], profile="morocco", detail_layout_layers=["FDT STRUCTURE"]
+        ) == 0
+        assert "layout_role" not in prim.block_attrs
+
+    def test_indonesia_boundary_fat_is_layout_evidence(self):
+        prim = CADPrimitive(
+            handle="boundary-fat", entity_type="LINE", layer="BOUNDARY FAT",
+            geometry=LineString([(0, 0), (1, 0)]),
+        )
+        assert _mark_profile_layout_elements(
+            [prim], profile="indonesia", detail_layout_layers=["BOUNDARY FAT"]
+        ) == 1
+        assert prim.block_attrs.get("layout_role") == "DETAIL_LAYOUT"

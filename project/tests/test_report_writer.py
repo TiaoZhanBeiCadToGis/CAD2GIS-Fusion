@@ -36,7 +36,11 @@ def _make_ctx(tmp_path) -> PipelineContext:
         CADPrimitive(handle="h2", entity_type="LWPOLYLINE", layer="CABLE",
                      geometry=LineString([(0, 0), (1, 1)]), source_file="demo.dxf"),
     ]
-    ctx.annotations = []
+    ctx.annotations = [
+        CADPrimitive(handle="t1", entity_type="TEXT", layer="NOTES",
+                     geometry=Point(2, 3), text_content="ODF01 144FO",
+                     source_file="demo.dxf"),
+    ]
     ctx.cleaned_primitives = list(ctx.primitives)
 
     # semantic_results(供 review_queue 筛选)
@@ -109,6 +113,9 @@ class TestReportWriter:
         json_path, _ = ReportWriter().write(ctx=ctx, output_path=str(tmp_path))
         report = json.loads(json_path.read_text(encoding="utf-8"))
         assert "entity_inventory" in report
+        assert report["text_inventory"]["cad_entities"]["TEXT"] == 1
+        assert report["text_inventory"]["nonempty_annotations"] == 1
+        assert report["text_inventory"]["geometry_representation"] == "POINT_anchor_with_TEXT_CONTENT"
         assert report["entity_inventory"]["all"]["POINT"] == 1
         assert report["entity_inventory"]["unsupported"]["RAY"] == 1
         assert "counters" in report

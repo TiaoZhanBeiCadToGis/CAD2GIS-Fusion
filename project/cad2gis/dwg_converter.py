@@ -301,6 +301,36 @@ def detect_dwg_converter() -> str:
 
 # ── 转换实现 ──
 
+def _write_accoreconsole_script(script_path: str, dxf_path: str):
+    """写 AutoCAD 脚本；Unicode 目标路径失败时降级到 ASCII 临时路径。
+
+    AutoCAD 的 ``.scr`` 文件在部分 Windows 安装中按系统代码页读取，
+    直接把中文路径写入 ASCII 脚本会触发 UnicodeEncodeError。仅在这一
+    个兼容点做降级，正常的 ASCII 路径仍沿用原有行为。
+    """
+    target = os.path.abspath(dxf_path).replace("\\", "/")
+    fallback_dir = None
+
+    try:
+        with open(script_path, "w", encoding="ascii") as f:
+            f.write(f'DXFOUT\n"{target}"\n16\n')
+    except UnicodeEncodeError:
+        try:
+            fallback_dir = tempfile.mkdtemp(prefix="cad2gis_dwg_ascii_")
+            fallback_path = os.path.join(fallback_dir, "output.dxf")
+            fallback_target = fallback_path.replace("\\", "/")
+            with open(script_path, "w", encoding="ascii") as f:
+                f.write(f'DXFOUT\n"{fallback_target}"\n16\n')
+        except Exception as ex:
+            if fallback_dir:
+                shutil.rmtree(fallback_dir, ignore_errors=True)
+            raise DWGConvertError(
+                f"AutoCAD Unicode路径兼容处理失败: {ex}",
+                source_file=dxf_path,
+            )
+
+    return fallback_dir
+
 def convert_with_oda(dwg_path: str, out_dir: str,
                      dxf_version: str = "ACAD2013") -> str:
     """通过ODA File Converter将DWG转为DXF"""
@@ -418,9 +448,7 @@ def convert_with_accoreconsole(dwg_path: str, out_dir: str) -> str:
     script_path = os.path.join(out_dir, base + "_dxfout.scr")
 
     # AutoCAD 脚本：DXFOUT 命令，输出路径用正斜杠，16 位精度
-    dxf_path_str = os.path.abspath(dxf_path).replace("\\", "/")
-    with open(script_path, "w", encoding="ascii") as f:
-        f.write(f'DXFOUT\n"{dxf_path_str}"\n16\n')
+    fallback_dir = _write_accoreconsole_script(script_path, dxf_path)
 
     try:
         cmd = [
@@ -437,6 +465,16 @@ def convert_with_accoreconsole(dwg_path: str, out_dir: str) -> str:
             errors="replace",
             timeout=300,
         )
+        if fallback_dir:
+            fallback_dxf = os.path.join(fallback_dir, "output.dxf")
+            if os.path.isfile(fallback_dxf):
+                try:
+                    shutil.move(fallback_dxf, dxf_path)
+                except Exception as ex:
+                    raise DWGConvertError(
+                        f"Unicode路径输出回写失败: {ex}",
+                        source_file=dwg_path,
+                    )
     except subprocess.TimeoutExpired:
         raise DWGConvertError(
             "accoreconsole 转换超时（300秒）", source_file=dwg_path,
@@ -450,6 +488,8 @@ def convert_with_accoreconsole(dwg_path: str, out_dir: str) -> str:
             os.unlink(script_path)
         except OSError:
             pass
+        if fallback_dir:
+            shutil.rmtree(fallback_dir, ignore_errors=True)
 
     if not os.path.isfile(dxf_path):
         tail = (result.stdout or "")[-2000:]

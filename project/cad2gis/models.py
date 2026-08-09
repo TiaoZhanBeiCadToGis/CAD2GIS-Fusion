@@ -135,6 +135,8 @@ class PrecheckReport:
     total_entities: int = 0
     issues: List[PrecheckItem] = field(default_factory=list)
     legend_filtered: int = 0  # 被图例过滤器移除的图元数
+    table_filtered: int = 0   # 被通用表格网格识别器标记为版面元素的图元数
+    profile_layout_marked: int = 0  # profile-specific detail/layout evidence
 
     @property
     def issue_count(self) -> int:
@@ -207,7 +209,7 @@ class Evidence:
 class RuleMatch:
     """规则匹配结果（传递给置信度框架的输入）"""
     matched: bool = False
-    match_type: str = ""        # exact_layer / geometry_pattern / text_pattern / xdata_pattern / none
+    match_type: str = ""        # exact_layer / block_keyword / geometry_pattern / text_pattern / xdata_pattern / none
     target_code: str = ""
     target_name: str = ""
     ext_code: int = 0
@@ -471,6 +473,8 @@ class ConfidenceFramework:
             return 0.70
         elif mt == "text_pattern":
             return 0.65
+        elif mt == "block_keyword":
+            return 0.85
         elif mt == "xdata_pattern":
             return 0.80
         return 0.40

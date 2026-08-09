@@ -6,6 +6,12 @@
   ],
   "text_patterns": [
     {
+      "pattern": "(?i)(?:\\bODF\\s*0*[1-9]\\b|OPTICAL\\s+DISTRIBUTION\\s+FRAME)",
+      "target_code": "4303013",
+      "target_name": "ODF/配线架",
+      "ext_code": 7
+    },
+    {
       "pattern": "基站|基站设备",
       "target_code": "4102011",
       "target_name": "基站",
@@ -53,6 +59,11 @@
       "target_name": "基站",
       "ext_code": 1
     }
+  ],
+  "semantic_annotation_patterns": [
+    "(?i)\\bODF\\s*0*[1-9]\\b",
+    "(?i)\\b144\\s*FO\\b",
+    "(?i)OPTICAL\\s+DISTRIBUTION\\s+FRAME"
   ],
   "geometry_patterns": [
     {
@@ -164,6 +175,38 @@
     },
     {
       "prefix": "PTO",
+      "target_code": "4103011",
+      "target_name": "BOITE箱体",
+      "ext_code": 1
+    }
+  ],
+  "block_keyword_rules": [
+    {
+      "keyword": "FDT",
+      "target_code": "4103011",
+      "target_name": "BOITE箱体",
+      "ext_code": 1
+    },
+    {
+      "keyword": "FAT",
+      "target_code": "4103011",
+      "target_name": "BOITE箱体",
+      "ext_code": 1
+    },
+    {
+      "keyword": "CLOSURE",
+      "target_code": "4103011",
+      "target_name": "BOITE箱体",
+      "ext_code": 1
+    },
+    {
+      "keyword": "SLIMBOX",
+      "target_code": "4103011",
+      "target_name": "BOITE箱体",
+      "ext_code": 1
+    },
+    {
+      "keyword": "BLACKBOX",
       "target_code": "4103011",
       "target_name": "BOITE箱体",
       "ext_code": 1
@@ -286,9 +329,9 @@
     },
     {
       "keyword": "NEW DUCT",
-      "target_code": "4104011",
-      "target_name": "PTECH技术点",
-      "ext_code": 1
+      "target_code": "4204011",
+      "target_name": "INFRASTRUCTURE管道",
+      "ext_code": 3
     },
     {
       "keyword": "GC EXISTING",
