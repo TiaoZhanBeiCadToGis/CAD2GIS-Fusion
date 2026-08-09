@@ -4,6 +4,34 @@
 
 ---
 
+## 2026-08-09
+
+### 已完成
+
+| 72 | 印尼独立 profile 语义确认与版面隔离 v6 | `config/default_config.yaml` + `cad2gis/preprocessor.py` + `cad2gis/rule_engine.py` + `cad2gis/semantic_mapper.py` + `docs/progress/INDONESIA_RULE_KNOWLEDGE.md` + `docs/progress/INDONESIA_MIGRATION_REPORT.md` | 从 `TEXT/MTEXT`、块名/属性、图层名和布局上下文确认真实设备；`SPLICING FDT/FDT LAYOUT` 作为详图证据；默认层 `0` 的表格/无语义线不进入八大层；`FO 24/48 CORE` 明确进入 CABLE，`SLING WIRE` 进入 INFRASTRUCTURE；无法确认对象保留 `CAD_LAYOUT`。规则只在 Indonesia profile 生效。 | v6：253 个确认业务对象，253/253 自动接受，复核 0；BOITE/CABLE/PTECH/INFRASTRUCTURE=47/9/172/25；CAD_TEXT=1364，证据=8015，健康 0.730。摩洛哥回归 173/173、健康 0.750；131 个核心测试通过。 |
+
+| 71 | 印尼 profile 版面/详图隔离 | `config/default_config.yaml` + `cad2gis/preprocessor.py` + `cad2gis/pipeline.py` + `cad2gis/rule_engine.py` + `cad2gis/report_writer.py` + tests | 将 `FDT STRUCTURE/FAT SP/FAT INFO/BOUNDARY FAT/Line/COVER/lcp1_f1` 等印尼详图图层标为 `DETAIL_LAYOUT`，保留在 `CAD_LAYOUT`，不再按 FDT/FAT 关键词污染 BOITE/CABLE/机房；真实 `FDT DWG/FAT DWG` 保留为设备。 | Indonesia v4：BOITE 47（FAT DWG 44 + FDT DWG 3），业务 430/430 映射，6474 CAD_LAYOUT + 1364 CAD_TEXT；Morocco 回归 173/173 自动、7/7 ODF、健康 0.750；434 passed, 1 skipped。 |
+
+| # | 模块 | 文件 | 说明 | 验证 |
+|---|------|------|------|------|
+| 70 | Morocco ODF/Cable direction/semantic evidence | `cad2gis/annotation_processor.py` + `cad2gis/semantic_mapper.py` + `cad2gis/preprocessor.py` + `cad2gis/pipeline.py` + `cad2gis/output_writer.py` + `cad2gis/design_checker.py` + `config/default_rules.json` + `tests/test_morocco_semantic.py` | Link semantic TEXT before mapping; write ODF01-ODF07 and 144FO capacity; distinguish 144FO upstream and 48FO downstream; retain FDT-to-ODF gray lines as `SCHEMATIC_LINK`; retain table/layout/text evidence in `CAD_LAYOUT`/`CAD_TEXT` without diluting business metrics. | AGA: 173 business features; **100% (173/173)** auto; 7/7 ODF; 14 upstream + 57 downstream cables; 9 relations; 750 evidence features; 12 GPKG layers/932 features; health 0.750; 431 passed. |
+| 69 | 摩洛哥 Cable FO 表/ODF 内部示意线过滤与报告分项 | `cad2gis/preprocessor.py` + `cad2gis/rule_engine.py` + `cad2gis/report_writer.py` + `tests/test_layer3_rule_engine.py` + `docs/progress/AGA_MOROCCO_RULE_KNOWLEDGE.md` | 跨 `BOM`/`0` 层识别密集表格；过滤 27 条 Cable FO 表竖线、9 条表格引线、9 条 Rack/ODF 内部示意线；保留 7 个 ODF 面和 `ODF01`–`ODF07` 标注。 | AGA：173 业务要素；自动接受 `166/173=95.95%`；BOITE/CABLE/机房/未分类线=`95/71/7/0`；拓扑 121 节点/71 边；局部规则回归 99 passed。 |
+
+---
+
+## 2026-08-08
+
+### 已完成
+
+| # | 模块 | 文件 | 说明 | 验证 |
+|---|------|------|------|------|
+| 68 | 摩洛哥版面/块名规则修复 + 标准空层输出 | `cad2gis/preprocessor.py` + `cad2gis/rule_engine.py` + `cad2gis/output_writer.py` + `config/default_rules.json` + `docs/progress/AGA_MOROCCO_RULE_KNOWLEDGE.md` | `New Duct + FDT1111` 按块名优先映射为 BOITE；普通 `New Duct` 映射为 INFRASTRUCTURE；BOM 密集正交网格标记为 `TABLE/IGNORED_LAYOUT`，不再把 Cable FO/Version/Date/图例网格写成 BOITE/CABLE；GPKG 显式建立空标准层。 | AGA：539 图元/506 标注→579 清洗→218 业务要素；TABLE 208 个且 0 个进入业务映射；BOITE/CABLE/机房/未分类线=95/80/7/36；421 passed，1 skipped。 |
+| 67 | AutoCAD 优先路径复核 | `docs/progress/实验操作手册.md` + `docs/progress/HANDOFF.md` | 修正转换器结论：此前 `validation_20260808/` 为显式 ODA 复验；最新 `prefer="auto"` AGA 检查由 AutoCAD 成功产出持久 DXF，失败时继续由 `try-except` 降级 ODA。 | `project/data/output/manual_dxf/AGA-Al Baraka TR2-含坐标系.dxf`，2,885,285 bytes。 |
+| 65 | Unicode 路径兼容 + 两国 DWG 复验 + PowerShell 指令清单 | `cad2gis/dwg_converter.py` + `tests/test_dwg_converter.py` + `docs/progress/HANDOFF.md` + `docs/progress/POWERSHELL_COMMANDS.md` + `README.md` | AutoCAD `.scr` 目标路径含中文时，局部 `try-except` 切换到 ASCII 临时 DXF 路径，转换成功后回写到原 Unicode 路径；ASCII 路径保持原行为。同步修正测试数、抽检批次和两国真实 DWG 结果。 | `418 passed`；Unicode 回归 `21 passed`；AGA `383/426=89.91%`、健康 `0.750`；Gorontalo `4064/6938=58.58%`、健康 `0.730` |
+| 66 | 实验手册重构与正确率口径澄清 | `docs/progress/实验操作手册.md` + `README.md` + `docs/progress/HANDOFF.md` + `docs/progress/ISSUES.md` | 退役旧 PowerShell 指令清单，新增转换器实际路径判断、持久化 DXF 查看、两国真实 DWG 操作、输入输出说明和人工正确率基线协议；明确本机本次成功转换器为 ODA，而非 AutoCAD。 | 已同步当前真实结果：AGA 自动接受率 `383/426=89.91%`；Gorontalo 自动接受率 `4064/6938=58.58%`；人工抽检批次 `128/128` 仅作为样本结果。 |
+
+---
+
 ## 2026-08-07
 
 ### 已完成
@@ -278,3 +306,15 @@
 - README.md理解（6层流水线架构设计）
 - 开源插件代码阅读（cad_to_gis_convert v1.4.0）
 - 项目现状评估：核心代码全部为空，开源插件已完成
+# 71 | 老分支结构吸收、文字证据审计与印尼迁移验证
+
+## #72 | 输出目录收敛与指标口径统一（2026-08-09）
+
+- 将最新 AGA semantic v3 和 Indonesia profile v6 提升到 `data/output/final/AGA/`、`data/output/final/Gorontalo/`。
+- 将旧 `validation_*`、重复报告和旧最终输出移至 `data/archive/output_cleanup_20260809/`，保留可恢复历史；增加 `.gitignore` 规则，避免验证产物再次污染输出顶层。
+- 文档统一声明：100% 是已确认业务对象的自动接受率，不是整个 CAD 的真实正确率；下一步必须用人工 ground truth 建立对象级正确率、召回率和混淆矩阵。
+- 新增 `docs/progress/OUTPUT_CLEANUP_20260809.md`，记录目录清单、当前权威结果、重大意义和后续 P0/P1/P2 计划。
+
+审阅 `D:\Avid\CAD2GIS\CAD2GIS-Fusion-legend-recognition`：吸收其“独立文字/块属性证据 + 空间关联”的组织思想，确认当前分支已有 `CAD_TEXT`/`CAD_LAYOUT`，没有整套引入旧分支规则。`report_writer.py` 增加 `text_inventory`，明确记录 TEXT/MTEXT、非空文字、CAD_TEXT 保留数和 POINT 锚点语义；13 个报告测试通过。
+
+真实迁移验证：印尼 DWG 由 AutoCAD `accoreconsole.exe` 转换，解析 5354 个图元和 1364 个文字标注，输出 8268 条记录；映射率 6762/6904=97.94%，严格自动接受率 4060/6904=58.81%，健康 0.730；1364 个文字全部写入 `CAD_TEXT.TEXT_CONTENT`。摩洛哥 AGA 同步重跑后保持 173/173 严格自动接受，506/506 文字保留。

@@ -3,7 +3,7 @@
 > **作品全称**：智绘融通——面向通信基建的 CAD 到 GIS 智能语义转换与轻量审查系统
 >
 > 通信工程 CAD 图纸（DWG/DXF）→ 标准 GIS 要素的智能转换，面向 FTTH 光纤到户网络。
-> 挑战杯竞赛项目。六层流水线 + 规则引擎/LLM 双引擎融合 + 置信度框架 + 人机协同主动学习。
+> 挑战杯竞赛项目。六层流水线 + 规则主链/可插拔 LLM 增强 + 置信度框架 + 人机协同主动学习。当前两份示例结果主要由确定性规则、版面过滤和证据保留链产生，不能表述为 LLM 已经完成全量分类。
 
 ---
 
@@ -13,7 +13,7 @@
 
 | 赛题 | 指标要求 | 当前状态 |
 |------|---------|---------|
-| 赛题 2（核心） | 自动转换准确率 ≥90% | 自动率 91.53%（摩洛哥）/ 58.6%（印尼）；抽检正确率 100%（53/53，CI 93.2%-100%） |
+| 赛题 2（核心） | 自动转换准确率 ≥90% | 当前仅确认业务候选自动接受率：AGA 173/173、Gorontalo 253/253；全量真实正确率仍待 ground truth 验证 |
 | 赛题 3（融入） | 审查覆盖率 ≥80%；关键风险准确率 ≥95% | `design_checker` 7 类校验已实现，指标待量化 |
 | 赛题 1（融入） | 效率 +30% 或手动绘图 -50% | `services/` FastAPI 薄壳已落地；`qgis_plugin/` 待开发 |
 
@@ -33,7 +33,7 @@ CAD2GIS/
     ├── scripts/                 # 可复用 CLI 工具（抽检采样/闭环）
     ├── lib/                     # 开源参考实现（只读，不 import）
     ├── config/                  # 配置文件（映射表/规则/值域/提示词）
-    ├── tests/                   # 单元测试（20 个文件，405 passed）
+    ├── tests/                   # 单元测试（当前 435 passed，31 warnings）
     ├── data/                    # 数据（.gitignore 忽略，不入库）
     ├── tools/                   # 团队共享转换器可执行文件（.gitignore 忽略 exe）
     ├── docs/                    # 文档
@@ -181,7 +181,7 @@ pipeline.py（总调度器，串联下列各层）
 ## 六、函数功能列表与单元测试对照
 
 > 按六层流水线组织。每个模块标注对应的单元测试文件。
-> 测试共 20 个文件、405 passed，使用 `conftest.py` 工厂 fixture 动态生成 DXF，不依赖外部数据。
+> 全量测试当前为 **435 passed，31 warnings**；使用 `conftest.py` 工厂 fixture 动态生成 DXF，不依赖外部数据。测试通过不等于两份真实图纸已经达到 100% 正确率。
 
 ### 层 0：基础设施
 
@@ -335,7 +335,7 @@ pipeline.py（总调度器，串联下列各层）
 
 ```bash
 cd project
-pytest tests/ -v                # 全量：405 passed，20 个文件
+pytest tests/ -v                # 全量：当前 435 passed，31 warnings
 pytest tests/test_layer1_input_parser.py -v   # 单层测试
 pytest tests/ -k "topology" -v  # 按关键词筛选
 ```
@@ -433,13 +433,15 @@ python scripts/close_inspection_loop.py      # 计算正确率 + 回写纠错
 
 | 指标 | 值 |
 |------|---|
-| 测试 | 405 passed（20 文件） |
-| 摩洛哥 AGA 自动率 | 91.53%（486/531），健康 0.75 |
-| 印尼 Gorontalo 自动率 | 58.6%（4064/6938），健康 0.93 ⚠️ |
-| 抽检正确率 | 100%（53/53 可评估子集，CI 93.2%-100%） |
-| 拓扑端点引用 | 169/542（31.2%，线 buffer 25m 搜索） |
+| 测试 | 435 passed，31 warnings |
+| 摩洛哥 AGA | 1046 CAD entities；173 个已确认业务对象；173/173 自动接受；健康 0.750 |
+| 印尼 Gorontalo | 6940 CAD entities；253 个已确认业务对象；253/253 自动接受；健康 0.730 |
+| 证据保留 | AGA `CAD_TEXT=506`、总输出 932；印尼 `CAD_TEXT=1364`、总输出 8268 |
+| 验证错误 | AGA 3078；印尼 3835，主要是源 CAD 缺少 GIS 业务属性或仍有未支持实体 |
 
-> ⚠️ 健康 0.93 > 0.75 是评分偏倚——印尼泛名层沉默不报错拉高均分，摩洛哥严格检查分数诚实。跨数据集不可直接比健康分。
+> ⚠️ `173/173` 和 `253/253` 是“已确认业务对象的自动接受率”，不是整张 CAD 的正确率、召回率或人工准确率。真实正确率必须通过冻结样本和人工 ground truth 建立。
+
+当前权威输出位于 `project/data/output/final/AGA/` 和 `project/data/output/final/Gorontalo/`；历史验证运行位于本机 `project/data/archive/output_cleanup_20260809/`，不作为指标来源。目录、口径和下一步计划见 `project/docs/progress/OUTPUT_CLEANUP_20260809.md` 与 `project/docs/progress/DEVELOPER_NEXT_STEPS_20260809.md`。
 
 ### 协作约定
 

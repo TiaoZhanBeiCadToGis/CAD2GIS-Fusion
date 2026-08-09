@@ -1,29 +1,47 @@
 # 会话恢复速览（HANDOFF）
 
+> **最新权威结果（2026-08-09 v6）**：印尼独立 profile 已完成一轮最小修复。当前业务对象为 253 个，253/253 自动接受，复核 0；这只表示“确认后的业务对象”通过自动门禁，不表示所有 CAD entity 都被强行分类。证据/版面对象仍保留，健康评分 0.730。
+
+> **最新产物**：印尼 GPKG `data/output/final/Gorontalo/gpkg/APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.gpkg`；审计 JSON `data/output/final/Gorontalo/APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO_report.json`；规则复跑使用的 DXF 位于本机归档 `data/archive/output_cleanup_20260809/validation_20260809_indonesia_profile_v4/APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dxf`。
+
+> **转换器事实**：本轮 v6 是已保存 DXF 的规则复跑；当前环境未发现可执行的 AutoCAD/ODA/LibreDWG，不能误报为新一轮 DWG→DXF。Unicode 路径修复仍保留在 `dwg_converter.py`。
+
+> **摩洛哥回归**：canonical 输出 `data/output/final/AGA/` 保持 173/173 确认业务对象自动接受、复核 0、健康 0.750，说明印尼规则没有串入摩洛哥 profile。
+
 > 新对话开场先看这个。数字在这，问题在 ISSUES.md，历史在 CHANGELOG.md。协作规则见 `docs/协作开发指南.md`。口径细节看 memory/。
-> 最近更新：2026-08-07
+> 最近更新：2026-08-09
+
+> 转换器口径补充：`validation_20260808/` 与 `manual_dxf/` 是历史转换器复验产物；本次印尼 v6 使用已保存 DXF 做规则复跑，当前环境未发现可执行的 AutoCAD/ODA/LibreDWG。`dwg_converter.py` 的 AutoCAD Unicode 路径 `try-except` 修复仍保留。
 
 ## 一句话
 
-电信 CAD（DWG/DXF）→ GIS 转换，FTTH 光纤到户，挑战杯竞赛。11 阶段流水线 + 规则/LLM 双引擎，**417 tests** 全绿。
+电信 CAD（DWG/DXF）→ GIS 转换，FTTH 光纤到户，挑战杯竞赛。11 阶段流水线 + 规则主链/可插拔 LLM 增强；完整数字以 canonical 审计报告为准。
 
 ## 当前数字（只在这改）
 
 | 指标 | 值 |
 |---|---|
-| 测试 | **417 passed**（15 文件，+9 图例过滤测试） |
-| 摩洛哥 AGA 自动率 | **91.53%**（486/531），健康 0.75 |
-| 摩洛哥 AGA 纯净要素 | **428**（过滤 160 图例符号 + 过滤版面要素），health 0.75 |
-| 印尼 Gorontalo 自动率 | **58.6%**（4064/6938），健康 0.93 ⚠️ |
-| 抽检正确率 | **63 条干净批次**（2026-08-07），auto 41 + review 22，**全部待 GIS 组标注**；无图例/制图元素污染 |
-| 拓扑端点引用 | **169/542**（271 线 ×2 端点，31.2%，线buffer 25m 搜索） |
+| 测试 | **435 passed**（31 warnings） |
+| 摩洛哥 AGA | 1046 CAD entities；173 个确认业务对象；**173/173 自动接受**；健康 0.750；验证错误 3078 |
+| 摩洛哥 AGA GPKG | `data/output/final/AGA/gpkg/AGA-Al Baraka TR2-含坐标系.gpkg`；ODF01–ODF07、`CAD_TEXT`、`CAD_LAYOUT`、`SCHEMATIC_LINK` 均保留 |
+| 印尼 Gorontalo v6 | 6940 CAD entities；253 个确认业务对象；**253/253 自动接受**；证据 8015 + `CAD_TEXT=1364`；健康 0.730；验证错误 3835 |
+| 人工正确率 | **尚未建立全量基线**；历史 128/128 仅是固定样本结果，不外推整份图纸 |
+| 拓扑端点引用 | AGA **84/358**（179 线，23.5%）；Gorontalo **0/13282**（6641 线） |
 | services | FastAPI #50（真实 DWG 全链路未测） |
 | qgis_plugin | 未开发 |
-| ⚠️ 健康 0.93 > 0.75 | 印尼泛名层沉默不报错，摩洛哥严格检查——健康 ≠ 分类质量 |
+| ⚠️ 健康评分口径 | 本次 Gorontalo 0.730、AGA 0.750；字段缺失/数据集差异会影响评分，健康 ≠ 分类质量 |
 
 ## 最近进展
 
-**#64 图例符号过滤 + BOEDER 正则修复 + 干净抽检 CSV（08-07）**：队友反馈图框内线型样本/点符号被误判为光缆/管道/站点。调查确认 AGA 图例区 160 个符号（21 条 1.41m 短线 + 11 个点符号 + BOM 表 42 条短竖线）画在业务图层上，`layer_keyword` 命中后自动接受。修复方案：(1) `preprocessor.py` 新增 `_filter_legend_elements()`，硬编码 AGA bbox + 2m 长度阈值，`keep_legend=False` 默认过滤；(2) `rule_engine.py` `_is_ignored()` 修复 BOEDER/COMPASS 正则 bug（`^...$` 锚点被 block_name 破坏）。CLI 新增 `--keep-legend` 开关。效果：INFRASTRUCTURE 5→0、SITE 2→0、CABLE 145→129（-16 图例线）、总要素 531→428。抽检标注指南更新至 v3（新增 FAQ）。+417 passed 零回归。
+> 下方 #64–#69 是历史开发记录，保留用于追溯；其中的 95.95%、427 passed 等数字不再是当前指标。当前只采用本文件上方“当前数字”和 `OUTPUT_CLEANUP_20260809.md` 的口径。
+
+**#64 图例符号过滤 + BOEDER 正则修复 + 干净抽检 CSV（08-07）**：固定 AGA 图例过滤仍保留；本轮另增加不依赖坐标的 BOM 正交网格检测，详见 `AGA_MOROCCO_RULE_KNOWLEDGE.md`。
+
+**#66 摩洛哥版面/块名规则修复 + 标准空层输出（08-08）**：`New Duct + FDT1111` 由 PTECH 修正为 BOITE；普通 `New Duct` 改为 INFRASTRUCTURE。BOM 密集表格网格标记为 `TABLE`，208 个图元不再误进 BOITE/CABLE。AGA 重新运行得到 218 个业务要素、43 个待复核；GPKG 显式建立 IMB/SITE/BOITE/CABLE/PTECH/INFRASTRUCTURE/ZNRO/ZPM（另保留机房与未分类线）。
+
+**#69 摩洛哥 Cable FO 表与 ODF 内部示意线修复（08-09）**：预处理器跨 `BOM` 与 `0` 图层识别密集表格，精确过滤 27 条 Cable FO 表竖线；新增表格引线与重复 ODF 框内部示意线角色，并在规则引擎中统一过滤 `REFERENCE_LEADER/INTERNAL_SCHEMATIC`。AGA 重跑：539/506 → 579 清洗 → 173 业务要素，自动接受 166/173=95.95%，复核 7 个 ODF 面；BOITE/CABLE/机房/未分类线=95/71/7/0，拓扑 121 节点/71 边。7 个 ODF 面保留并带 `ODF01`–`ODF07` 标注，灰色 Rack→ODF 示意线和 Cable FO 表竖线不进入 CABLE。新增报告分项 `structural_score` 与 `attribute_completeness_score`，不篡改原综合健康评分口径。
+
+**#65 Unicode 路径兼容 + 两国 DWG 复验（08-08）**：`dwg_converter.py` 写 AutoCAD `.scr` 时，目标路径含中文会触发 `UnicodeEncodeError`；现用局部 `try-except` 将脚本目标切换到 ASCII 临时路径，转换后回写原路径，正常 ASCII 路径行为不变。新增中文文件名/输出目录回归测试。该阶段曾通过 **418 passed**；本轮增加规则、版面和空层回归后为 **421 passed, 1 skipped**。真实 DWG 通过显式 ODA 路径复验，结果已写入 `data/output/validation_20260808/`；本轮另以 AutoCAD accoreconsole 成功生成 AGA DXF 并完成规则重跑。
 
 **#63 抽检新批次 + 人工预标（08-02）**：跑 `sample_for_inspection.py` 生成 AGA 85 条新批次（auto 40 + review 45），人工预标 42 条——32 条 IS_CORRECT=1（场景 A 图层名明确）、3 条 IS_CORRECT=0（BOM LineString 缺 subtype_inference 误判箱体→光缆）、7 条 IS_CORRECT=2（5 条模糊图层 + 2 条制图元素）。43 条 0 层要素交 GIS 组 QGIS 看图标注。抽检标注指南更新至 v2（6 场景速查表）。路线图 + V2 方案统一移至 `docs/archive/plans/`。CLAUDE.md 项目级 AI 配置完成。
 
@@ -45,7 +63,7 @@
 |---|---|---|
 | 印尼 Line/Core 泛名层（2211/421） | 无 CODE/text/xdata，纯几何 | 规则无解，留 review |
 | CODE 关联策略阻塞 topology | 0/271 端点引用：PBO CODE 关联到 LINE 而非 INSERT/Point | 技术可解，1 天 |
-| 摩洛哥 36 个"0"层线 + 7 个"0"层面 | CAD 默认层无语义 | 留 review（抽检 CSV 已覆盖） |
+| 摩洛哥 7 个 ODF 面 | 默认层 + 仅靠重复矩形几何 | 保留在额外 `机房` 层并进入 review，不能仅凭形状强行晋级八大层 |
 | 要素级真精度 | 官方无配对数据 | 不可得，转间接佐证 |
 | 印尼零抽检样本 | 印尼无抽检 | 印尼抽 50 条（P1） |
 | 图例区自动识别 | 当前硬编码 AGA bbox | 后续升级为 DBSCAN 聚类自动识别 |
@@ -76,7 +94,53 @@
 
 ## 去哪看
 
+- **可复现实验、DXF 查看与正确率基线手册**：`docs/progress/实验操作手册.md`
 - **所有卡壳 + 待办 + 方案**：`docs/progress/ISSUES.md`
 - **逐项变更历史**：`docs/progress/CHANGELOG.md`（#1-#61）
 - **开发速查**：`CLAUDE.md`（命令/架构/测试/约束）
 - **抽检标注流程**：`docs/inspection/抽检标注指南.md`
+# CURRENT INDONESIA + MOROCCO RUN (2026-08-09)
+
+## Indonesia v6
+
+Current verified output: `data/output/final/Gorontalo/`.
+
+- Business features: 253; confirmed-business auto rate: **100% (253/253)**; review queue: 0.
+- Evidence preserved: 8015 evidence features + 1364 `CAD_TEXT`; total GPKG output 8268.
+- Business BOITE: 47, all from `FAT DWG` (44) and `FDT DWG` (3); no `FAT INFO`, `FDT STRUCTURE`, `FAT SP`, `Line`, `COVER`, or `BOUNDARY FAT` false BOITE remains.
+- Business layers: `BOITE=47`, `CABLE=9`, `PTECH=172`, `INFRASTRUCTURE=25`; `IMB/SITE/ZNRO/ZPM/机房` are empty because the source did not provide confirmed assets.
+- Health: 0.730; unchanged. The remaining errors mainly represent absent business attributes in the source CAD.
+- Latest DXF used by the v6 rule rerun: local archive `data/archive/output_cleanup_20260809/validation_20260809_indonesia_profile_v4/APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dxf`.
+
+See the detailed rule boundary and interpretation in `docs/progress/INDONESIA_RULE_KNOWLEDGE.md`.
+
+Current verified output: `data/output/final/AGA/`.
+
+- Regression tests: **431 passed, 31 warnings**.
+- Business auto-conversion: **100% (173/173)**; review queue: 0.
+- ODF: **7/7**, ODF01-ODF07, CAPACITE=144.
+- Cable direction: 14 upstream 144FO/TRANSPORT/FEEDER; 57 downstream 48FO/DISTRIBUTION.
+- FDT-to-ODF functional relations: **9** in `SCHEMATIC_LINK`; gray lines are not physical CABLE.
+- Semantic evidence: `CAD_TEXT` 506; `CAD_LAYOUT` 244; total GPKG output 932.
+- Health 0.750 and structural score 0.950 did not decrease; remaining field errors reflect absent GIS attributes in the CAD source.
+# CURRENT 2026-08-09: legacy-branch review and Indonesia migration
+
+## Output cleanup override (2026-08-09)
+
+The authoritative outputs are now `data/output/final/AGA/` and `data/output/final/Gorontalo/`; `data/output/inspection/` keeps the fixed inspection materials. Historical `validation_*` runs and duplicate reports were moved to `data/archive/output_cleanup_20260809/`. The remaining `data/output/validation_20260809_indonesia_profile_v6/` directory contains a locked legacy GPKG and must be moved after the process holding it is closed.
+
+The current report rate is confirmed-business auto acceptance, not whole-CAD accuracy: AGA is 173/173 and Indonesia is 253/253. The authoritative audit JSON files are the copies under the two `final/` dataset folders. See `docs/progress/OUTPUT_CLEANUP_20260809.md` for the cleanup manifest, metric definitions, and next priorities.
+
+- 老分支最值得吸收的是“TEXT/MTEXT、INSERT 块属性和块变换作为独立证据，再做空间关联”的组织方式；当前分支已经保留并扩展为 `CAD_TEXT`/`CAD_LAYOUT` 证据层，没有整套合并老分支较弱的业务分类规则。
+- 当前 `CAD_TEXT` 的 POINT 是文字插入锚点，真实内容在 `TEXT_CONTENT`；本轮审计 JSON 会记录 `TEXT/MTEXT` 数量、非空数量和保留数量。QGIS 需对 `CAD_TEXT.TEXT_CONTENT` 开启标签才会按文字显示。
+- AGA 最新 GPKG：`data/output/final/AGA/gpkg/AGA-Al Baraka TR2-含坐标系.gpkg`；173 业务要素，173/173 严格自动接受，932 总输出要素，506/506 文字保留在 `CAD_TEXT`。
+- 印尼 v6 GPKG：`data/output/final/Gorontalo/gpkg/APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.gpkg`；5354 初始图元，1364 文字标注，8268 总输出要素；确认业务对象自动接受率 100%（253/253），复核 0，健康 0.730；1364/1364 文字保留在 `CAD_TEXT`。
+- 本次印尼 v6 没有重新执行 DWG→DXF；转换器可用性需按实验手册单独检查。
+# Current metric override (2026-08-09; supersedes older rows above)
+
+| Dataset | Mapping rate | Strict auto rate | Health | Text evidence |
+|---|---:|---:|---:|---:|
+| Morocco AGA semantic v3 | 100% (173/173) | 100% (173/173) | 0.750 | 506/506 in `CAD_TEXT` |
+| Indonesia Gorontalo profile v6 | 100% (253/253 confirmed business objects) | 100% (253/253) | 0.730 | 1364/1364 in `CAD_TEXT` |
+
+Current artifacts and counts are authoritative in the two audit JSON files named in the section above. The older 95.95%/166 and 427-test values remain historical records only; the current full test run is 435 passed with 31 warnings.
