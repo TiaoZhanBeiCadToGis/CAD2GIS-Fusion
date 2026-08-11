@@ -56,6 +56,7 @@ COLUMNS = [
     "SOURCE",           # RULE / LLM / CROSS_LAYER / REVIEW
     "LAYER",            # 原始 CAD 图层名
     "GEOMETRY_TYPE",
+    "GEOMETRY_WKT",     # 几何 WKT 字符串(handle 失效时按坐标定位)
     "TEXT_CONTENT",     # 标注文字(可能有 CODE 线索)
     "INSTANCE_CODE",
     "CONFLICT_HINT",
@@ -72,6 +73,12 @@ COLUMNS = [
 def _geom_type(prim) -> str:
     g = getattr(prim, "geometry", None)
     return g.geom_type if g is not None and not g.is_empty else ""
+
+
+def _geom_wkt(prim) -> str:
+    """返回几何的 WKT 字符串,供 GIS 组按坐标定位要素(handle 失效时兜底)。"""
+    g = getattr(prim, "geometry", None)
+    return g.wkt if g is not None and not g.is_empty else ""
 
 
 def _evidence_str(result) -> str:
@@ -142,6 +149,7 @@ def sample_by_feature_type(
                 "SOURCE": r.source,
                 "LAYER": getattr(prim, "layer", "") or "" if prim else "",
                 "GEOMETRY_TYPE": _geom_type(prim) if prim else "",
+                "GEOMETRY_WKT": _geom_wkt(prim) if prim else "",
                 "TEXT_CONTENT": (
                     (getattr(prim, "text_content", "") or "")
                     or (getattr(parent_prim, "text_content", "") or "")

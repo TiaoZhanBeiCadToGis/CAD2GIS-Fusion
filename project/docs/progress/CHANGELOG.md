@@ -306,15 +306,55 @@
 - README.md理解（6层流水线架构设计）
 - 开源插件代码阅读（cad_to_gis_convert v1.4.0）
 - 项目现状评估：核心代码全部为空，开源插件已完成
-# 71 | 老分支结构吸收、文字证据审计与印尼迁移验证
+---
 
-## #72 | 输出目录收敛与指标口径统一（2026-08-09）
+## #65 修复 merge_broken_lines 几何张冠李戴（2026-08-09）
+
+**Bug**：`merge_broken_lines` 使用 `unary_union` + `linemerge` 合并同层线段后，按数组索引将合并结果回写原 handle（`merged[i] → lines[i]`）。但 `linemerge` 不保证输出顺序与输入一致，导致 handle A 拿到 handle B 合并后的几何，handle B 拿到 handle C 的几何……大规模错位。实测 AGA MICRO CABLE 48FO 层 56 条线中 29 条（52%）错位，最远离谱 1458m。
+
+**修复**：将回写逻辑从索引匹配改为空间匹配。对每条原始线计算其顶点到每个合并结果的最大距离，选距离最小的作为正确归属（`original → merged` 方向，避免贪心级联错位）。距离 < 1m 判定为匹配，超阈值的原始线视为被合并进更大的线（丢弃），未匹配的合并结果新建 `_m` 溯源 handle。
+
+**效果**：AGA 实测 37 个 DXF↔GPKG 公共 handle 全部匹配（距离 <5m），修复前无一匹配。检测 + 修复到验证共 ~2h。
+
+**影响**：输出要素数 426→400（-26，旧代码重复计算错位实体）。417 passed 零回归。
+
+Co-Authored-By: Claude <noreply@anthropic.com>
+
+---
+
+## #71 老分支结构吸收、文字证据审计与印尼迁移验证（2026-08-09）
+
+## #72 输出目录收敛与指标口径统一（2026-08-09）
 
 - 将最新 AGA semantic v3 和 Indonesia profile v6 提升到 `data/output/final/AGA/`、`data/output/final/Gorontalo/`。
 - 将旧 `validation_*`、重复报告和旧最终输出移至 `data/archive/output_cleanup_20260809/`，保留可恢复历史；增加 `.gitignore` 规则，避免验证产物再次污染输出顶层。
 - 文档统一声明：100% 是已确认业务对象的自动接受率，不是整个 CAD 的真实正确率；下一步必须用人工 ground truth 建立对象级正确率、召回率和混淆矩阵。
 - 新增 `docs/progress/OUTPUT_CLEANUP_20260809.md`，记录目录清单、当前权威结果、重大意义和后续 P0/P1/P2 计划。
 
-审阅 `D:\Avid\CAD2GIS\CAD2GIS-Fusion-legend-recognition`：吸收其“独立文字/块属性证据 + 空间关联”的组织思想，确认当前分支已有 `CAD_TEXT`/`CAD_LAYOUT`，没有整套引入旧分支规则。`report_writer.py` 增加 `text_inventory`，明确记录 TEXT/MTEXT、非空文字、CAD_TEXT 保留数和 POINT 锚点语义；13 个报告测试通过。
+审阅 `D:\Avid\CAD2GIS\CAD2GIS-Fusion-legend-recognition`：吸收其”独立文字/块属性证据 + 空间关联”的组织思想，确认当前分支已有 `CAD_TEXT`/`CAD_LAYOUT`，没有整套引入旧分支规则。`report_writer.py` 增加 `text_inventory`，明确记录 TEXT/MTEXT、非空文字、CAD_TEXT 保留数和 POINT 锚点语义；13 个报告测试通过。
 
 真实迁移验证：印尼 DWG 由 AutoCAD `accoreconsole.exe` 转换，解析 5354 个图元和 1364 个文字标注，输出 8268 条记录；映射率 6762/6904=97.94%，严格自动接受率 4060/6904=58.81%，健康 0.730；1364 个文字全部写入 `CAD_TEXT.TEXT_CONTENT`。摩洛哥 AGA 同步重跑后保持 173/173 严格自动接受，506/506 文字保留。
+
+---
+
+## #73 重大发现：CAD 图纸分物理平面图与原理图两个区域（2026-08-11）
+
+**发现**：AGA 一张 CAD 图纸内同时包含**上半截物理平面图**（实物光缆/电杆/箱体，有真实坐标，269 图元）和**下半截原理图**（ODF 端子接线图 + 图例 + 说明文字，270 图元）。Y 坐标中位数自动分界检测实测 Y=3706434。
+
+**影响**：原理图区 0 层 LINE/POLYGON 无图层语义 → `geometry_pattern` 兜底 → 误判为 CABLE/机房。校对 3.0 CSV 中 IS_CORRECT=2 的全部 0 层图元（36 线 + 7 面）均来自原理图区。
+
+**关键认识**：原理图区的点线面**具体尺寸和坐标不重要**，只有**拓扑连接关系**有价值——哪个 ODF 端口连到哪个 FDT/FAT，分光器级联关系是什么。SCHEMATIC_LINK 图层应优先记录 `RELATION_TYPE`、`FROM_DEVICE`、`TO_DEVICE` 等连接属性，而非精确几何。
+
+**当前覆盖**：队友 `preprocessor.py` 只处理"连着 ODF 框的 BOM 层线"→ INTERNAL_SCHEMATIC → SCHEMATIC_LINK（仅 9 条），未做通用空间分区。
+
+**已做**：
+- ISSUES.md 新增 🆕 记录 + 详细方案 `docs/archive/plans/空间分区_物理图原理图分离方案.md`
+- `sample_for_inspection.py` 加入 Y 坐标自动分界 + `--physical-ratio` 参数，抽检采样偏向物理区
+
+**待做**（方案 3.25 天）：
+1. preprocessor 加通用 Y 分界检测 + `SCHEMATIC_ZONE`/`LEGEND_SYMBOL` 标记
+2. semantic_mapper 新增 SCHEMATIC_ZONE → SCHEMATIC_LINK/CAD_LAYOUT 路由
+3. rule_engine 白名单同步扩展
+4. 单测 + AGA 端到端验证 + diff 对比
+
+Co-Authored-By: Claude <noreply@anthropic.com>

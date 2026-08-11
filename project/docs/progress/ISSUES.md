@@ -74,6 +74,15 @@
 | P2 | H6: services 真 DWG 验证 | 0.5 天 | 演示稳定性 |
 | P3 | H7+扩样本到 200 | 1-2 天 | CI 收窄，加分 |
 
+## 🆕 2026-08-11 重大发现：CAD 图纸分物理平面图与原理图两个区域
+
+- **发现**：AGA 一张 CAD 图纸内同时包含**上半截物理平面图**（实物光缆/电杆/箱体，有真实坐标）和**下半截原理图**（ODF 端子接线图 + 图例 + 说明文字）。Y 坐标中位数自动分界检测实测：**Y=3706434**，上半截 269 图元、下半截 270 图元。
+- **影响**：下半截原理图区的 0 层 LINE/POLYGON 无图层语义，走 `geometry_pattern` 兜底 → 被误判为 CABLE/机房。这是 AGA 输出中 CABLE 含原理线、ODF 逻辑框被标为"机房"的根因。
+- **当前覆盖**：队友的 `preprocessor.py` 只处理了"连着 ODF 框的 BOM 层线"→ 标记 `INTERNAL_SCHEMATIC` → `SCHEMATIC_LINK`（仅 9 条），未做通用空间分区。
+- **已做**：`sample_for_inspection.py` 已加入 Y 坐标自动分界 + `--physical-ratio` 参数，确保抽检样本集中在物理区。
+- **待做**：pipeline 层面接入空间分区——preprocessor 阶段自动检测 Y 分界线，下半区 0 层图元统一标 `layout_role` 或直接路由到 SCHEMATIC_LINK/CAD_LAYOUT。
+- **详细方案**：`docs/archive/plans/空间分区_物理图原理图分离方案.md`
+
 ## 已厘清（别再当问题）
 
 - **要素级真精度**：无配对数据，赛题约束非能力缺陷。转间接佐证。
