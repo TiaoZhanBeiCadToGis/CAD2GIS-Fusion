@@ -102,6 +102,12 @@
       "ext_code": 1
     },
     {
+      "prefix": "ODF",
+      "target_code": "4103011",
+      "target_name": "BOITE箱体",
+      "ext_code": 7
+    },
+    {
       "prefix": "BPE-",
       "target_code": "4103011",
       "target_name": "BOITE箱体",

@@ -168,3 +168,4 @@ docker-compose.override.yml
 .pdm.toml
 pyrightconfig.json
 docs/_draft/
+docs/captain/
