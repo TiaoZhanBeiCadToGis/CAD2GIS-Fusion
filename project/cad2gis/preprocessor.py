@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import logging
 import math
+import statistics
 from typing import Any, Dict, List, Optional, Tuple
 
 from shapely.geometry import (
@@ -574,6 +575,499 @@ def _filter_legend_elements(
     return kept, filtered
 
 
+def _bbox_distance(a: Tuple[float, float, float, float],
+                   b: Tuple[float, float, float, float]) -> float:
+    """两个包络框之间的最短距离；相交/接触时为 0。"""
+    dx = max(a[0] - b[2], b[0] - a[2], 0.0)
+    dy = max(a[1] - b[3], b[1] - a[3], 0.0)
+    return math.hypot(dx, dy)
+
+
+def _axis_flags(prim: CADPrimitive) -> Tuple[bool, bool]:
+    """判断图元是否呈水平/垂直制图线；返回 (horizontal, vertical)。"""
+    g = prim.geometry
+    if g is None or g.is_empty:
+        return False, False
+    if g.geom_type == "LineString":
+        coords = list(g.coords)
+        if len(coords) < 2:
+            return False, False
+        # 表格线在合并后仍可能是多段折线；只要每段近似正交即可。
+        h = v = True
+        for p1, p2 in zip(coords, coords[1:]):
+            dx, dy = abs(p2[0] - p1[0]), abs(p2[1] - p1[1])
+            if max(dx, dy) <= _DEGEN_TOL:
+                continue
+            tol = max(dx, dy) * 1e-6
+            h = h and dy <= tol
+            v = v and dx <= tol
+        return h, v
+    if g.geom_type == "Polygon":
+        # 闭合矩形同时提供水平边和垂直边，但不把任意面当作表格。
+        minx, miny, maxx, maxy = g.bounds
+        box_area = max(0.0, maxx - minx) * max(0.0, maxy - miny)
+        if box_area <= _DEGEN_TOL or abs(g.area - box_area) > box_area * 0.02:
+            return False, False
+        return True, True
+    return False, False
+
+
+def _mark_table_like_elements(
+    prims: List[CADPrimitive],
+    keep_legend: bool = False,
+) -> int:
+    """识别 BOM/材料表等密集正交网格，并标记为版面元素。
+
+    该检测器只使用局部几何关系，不使用 AGA 的坐标框。BOM 图层本身
+    允许短线既表示箱体符号又表示表格边框，所以单个短线不能直接映射
+    为 BOITE；只有当多个正交线/矩形形成密集网格时才整体标记为 TABLE。
+    原始图元不删除，便于审计；规则引擎会根据 layout_role 跳过业务映射。
+    """
+    if keep_legend:
+        return 0
+
+    # AGA 的 Cable FO 表横线/面在 BOM，竖线却落在 CAD 默认层 0。
+    # 只扫描 BOM 会漏掉这类竖线，因此这里允许 BOM + 0 共同组成一个局部网格；
+    # 后续仍要求密集、正交、同时含横/竖方向，避免把普通 0 层业务线整体过滤。
+    table_layers = {"BOM", "0"}
+    candidates: List[Tuple[CADPrimitive, Tuple[float, float, float, float], bool, bool]] = []
+    for prim in prims:
+        layer_upper = (prim.layer or "").upper()
+        if layer_upper not in table_layers:
+            continue
+        g = prim.geometry
+        if g is None or g.is_empty or g.geom_type not in {"LineString", "Polygon"}:
+            continue
+        # 0 层的 ODF 矩形是业务候选，不作为表格候选；0 层只贡献表格竖线。
+        if layer_upper == "0" and g.geom_type != "LineString":
+            continue
+        h, v = _axis_flags(prim)
+        if h or v:
+            candidates.append((prim, tuple(float(x) for x in g.bounds), h, v))
+    if len(candidates) < 4:
+        return 0
+
+    # 自适应连接容差：取候选图元短边的中位数，避免把米制/英制图纸写死。
+    short_dims = [min(b[2] - b[0], b[3] - b[1])
+                  for _, b, _, _ in candidates
+                  if min(b[2] - b[0], b[3] - b[1]) > _DEGEN_TOL]
+    gap = max(statistics.median(short_dims) * 0.10 if short_dims else 0.0, 1e-6)
+
+    parent = list(range(len(candidates)))
+
+    def find(i: int) -> int:
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    def union(i: int, j: int) -> None:
+        ri, rj = find(i), find(j)
+        if ri != rj:
+            parent[rj] = ri
+
+    for i in range(len(candidates)):
+        for j in range(i + 1, len(candidates)):
+            if _bbox_distance(candidates[i][1], candidates[j][1]) <= gap:
+                union(i, j)
+
+    groups: Dict[int, List[int]] = {}
+    for i in range(len(candidates)):
+        groups.setdefault(find(i), []).append(i)
+
+    marked = 0
+    for indexes in groups.values():
+        if len(indexes) < 4:
+            continue
+        hs = sum(1 for i in indexes if candidates[i][2])
+        vs = sum(1 for i in indexes if candidates[i][3])
+        bom_count = sum(
+            1 for i in indexes
+            if (candidates[i][0].layer or "").upper() == "BOM"
+        )
+        # 0 层的普通正交骨架（例如 FDT—ODF 干线）不能单独触发表格规则；
+        # 必须与 BOM 网格共同形成局部组，才把 0 层竖线视为表格线。
+        if bom_count < 2:
+            continue
+        if hs < 2 or vs < 2:
+            continue
+        xs = [candidates[i][1][0] for i in indexes] + [candidates[i][1][2] for i in indexes]
+        ys = [candidates[i][1][1] for i in indexes] + [candidates[i][1][3] for i in indexes]
+        width, height = max(xs) - min(xs), max(ys) - min(ys)
+        if width <= _DEGEN_TOL or height <= _DEGEN_TOL:
+            continue
+        for i in indexes:
+            prim = candidates[i][0]
+            attrs = prim.block_attrs if isinstance(prim.block_attrs, dict) else {}
+            if attrs.get("layout_role") != "TABLE":
+                attrs["layout_role"] = "TABLE"
+                attrs["layout_detector"] = "orthogonal_grid"
+                prim.block_attrs = attrs
+                marked += 1
+    return marked
+
+
+def _set_layout_role(prim: CADPrimitive, role: str, detector: str) -> bool:
+    """写入可审计的版面角色，返回是否发生了新标记。"""
+    attrs = prim.block_attrs if isinstance(prim.block_attrs, dict) else {}
+    if attrs.get("layout_role") == role:
+        return False
+    # 不覆盖已经确认的 TABLE；一个图元只保留最高优先级的版面角色。
+    if attrs.get("layout_role"):
+        return False
+    attrs["layout_role"] = role
+    attrs["layout_detector"] = detector
+    prim.block_attrs = attrs
+    return True
+
+
+def _mark_profile_layout_elements(
+    prims: List[CADPrimitive],
+    profile: str = "generic",
+    detail_layout_layers: Optional[List[str]] = None,
+    polygon_layout_layers: Optional[List[str]] = None,
+    detail_paper_layouts: Optional[List[str]] = None,
+    business_paper_layouts: Optional[List[str]] = None,
+    keep_legend: bool = False,
+) -> int:
+    """Mark profile-specific drawing/detail geometry as layout evidence.
+
+    The Indonesian DWG stores FDT/FAT splicing sheets in modelspace. Their
+    exploded primitives use names such as ``FDT STRUCTURE`` and ``Service
+    Core``; treating those names as equipment creates thousands of false
+    BOITE/CABLE features. They are not deleted: ``DETAIL_LAYOUT`` is consumed
+    by the rule engine and written to CAD_LAYOUT for audit/QGIS inspection.
+
+    This function is deliberately opt-in by profile. Morocco keeps the
+    existing table/ODF detectors and global semantic rules unchanged.
+    """
+    if keep_legend or str(profile or "").lower() != "indonesia":
+        return 0
+    # Carry the detected profile into the primitive so the rule engine can
+    # apply profile-local exact layer rules without changing Morocco/global
+    # semantics.  This is metadata only and does not alter source geometry.
+    for prim in prims:
+        attrs = prim.block_attrs if isinstance(prim.block_attrs, dict) else {}
+        attrs.setdefault("drawing_profile", "indonesia")
+        prim.block_attrs = attrs
+    layer_names = {
+        str(value).strip().upper()
+        for value in (detail_layout_layers or [])
+        if str(value).strip()
+    }
+    # Kept as a separate config key for backwards-compatible naming; these
+    # are whole-layer overrides, not polygon-only filters.
+    polygon_layers = {
+        str(value).strip().upper()
+        for value in (polygon_layout_layers or [])
+        if str(value).strip()
+    }
+    detail_papers = {
+        str(value).strip().upper()
+        for value in (detail_paper_layouts or [])
+        if str(value).strip()
+    }
+    business_papers = {
+        str(value).strip().upper()
+        for value in (business_paper_layouts or [])
+        if str(value).strip()
+    }
+    if not layer_names and not polygon_layers and not detail_papers:
+        return 0
+
+    marked = 0
+    for prim in prims:
+        layer = (prim.layer or "").strip().upper()
+        attrs = prim.block_attrs if isinstance(prim.block_attrs, dict) else {}
+        paper_layouts = {
+            str(value).strip().upper()
+            for value in (attrs.get("paper_layouts") or [])
+            if str(value).strip()
+        }
+        # A primitive that is visible only through a known detail-sheet
+        # viewport is evidence, not a business object.  Require that it is not
+        # also visible in a network/layout viewport so a large frame or a
+        # genuine device cannot be hidden by its paper-space context alone.
+        if (
+            detail_papers
+            and paper_layouts.intersection(detail_papers)
+            and not paper_layouts.intersection(business_papers)
+        ):
+            if _set_layout_role(prim, "DETAIL_LAYOUT", "paper_layout_viewport"):
+                marked += 1
+                continue
+        # The Indonesian ``Line`` layer is a complete exploded detail sheet;
+        # it contains both open linework and closed polygons. Treat the whole
+        # configured layer as evidence, otherwise half of the same sheet still
+        # leaks into the business output.
+        if layer in layer_names or layer in polygon_layers:
+            if _set_layout_role(prim, "DETAIL_LAYOUT", "profile_layout_layer"):
+                marked += 1
+    return marked
+
+
+def _mark_indonesia_layout_tables(
+    prims: List[CADPrimitive],
+    keep_legend: bool = False,
+) -> int:
+    """Mark Indonesian model-space ``0``-layer orthogonal tables as evidence.
+
+    The FDT splicing sheets contain an exploded grid whose lines are on the
+    generic CAD layer ``0`` and have no block/layer semantics.  Requiring a
+    dense horizontal+vertical cluster prevents a normal network line from
+    being promoted to a table.  The detector is explicitly Indonesian-only
+    and therefore cannot change Morocco's 0-layer ODF handling.
+    """
+    if keep_legend:
+        return 0
+    candidates: List[Tuple[CADPrimitive, Tuple[float, float, float, float], bool, bool]] = []
+    for prim in prims:
+        if (prim.layer or "").strip().upper() != "0":
+            continue
+        attrs = prim.block_attrs if isinstance(prim.block_attrs, dict) else {}
+        if attrs.get("layout_role"):
+            continue
+        g = prim.geometry
+        if g is None or g.is_empty or g.geom_type != "LineString":
+            continue
+        h, v = _axis_flags(prim)
+        if h or v:
+            candidates.append((prim, tuple(float(x) for x in g.bounds), h, v))
+    if len(candidates) < 8:
+        return 0
+
+    short_dims = [
+        min(b[2] - b[0], b[3] - b[1])
+        for _, b, _, _ in candidates
+        if min(b[2] - b[0], b[3] - b[1]) > _DEGEN_TOL
+    ]
+    gap = max(statistics.median(short_dims) * 0.15 if short_dims else 0.0, 1e-6)
+    parent = list(range(len(candidates)))
+
+    def find(i: int) -> int:
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    def union(i: int, j: int) -> None:
+        ri, rj = find(i), find(j)
+        if ri != rj:
+            parent[rj] = ri
+
+    for i in range(len(candidates)):
+        for j in range(i + 1, len(candidates)):
+            if _bbox_distance(candidates[i][1], candidates[j][1]) <= gap:
+                union(i, j)
+
+    groups: Dict[int, List[int]] = {}
+    for i in range(len(candidates)):
+        groups.setdefault(find(i), []).append(i)
+
+    marked = 0
+    for indexes in groups.values():
+        if len(indexes) < 8:
+            continue
+        hs = sum(1 for i in indexes if candidates[i][2])
+        vs = sum(1 for i in indexes if candidates[i][3])
+        xs = [candidates[i][1][0] for i in indexes] + [candidates[i][1][2] for i in indexes]
+        ys = [candidates[i][1][1] for i in indexes] + [candidates[i][1][3] for i in indexes]
+        width, height = max(xs) - min(xs), max(ys) - min(ys)
+        if hs < 4 or vs < 2 or width <= _DEGEN_TOL or height <= _DEGEN_TOL:
+            continue
+        for i in indexes:
+            if _set_layout_role(candidates[i][0], "TABLE", "indonesia_orthogonal_grid"):
+                marked += 1
+
+    # Any remaining Indonesian layer-0 line has no reliable device/cable
+    # identity.  It is safer to retain it as CAD_LAYOUT evidence than to let
+    # the geometry fallback manufacture a business object.  This is the
+    # profile's explicit abstention policy, not a global rule for Morocco.
+    for prim in prims:
+        if (prim.layer or "").strip().upper() != "0":
+            continue
+        if prim.geometry is None or prim.geometry.is_empty:
+            continue
+        if _set_layout_role(prim, "TABLE", "indonesia_default_layer_evidence"):
+            marked += 1
+    return marked
+
+
+def _line_endpoints(prim: CADPrimitive) -> List[Point]:
+    """返回 LineString 首尾点；非线或退化线返回空列表。"""
+    geom = prim.geometry
+    if geom is None or geom.is_empty or geom.geom_type != "LineString":
+        return []
+    coords = list(geom.coords)
+    if len(coords) < 2:
+        return []
+    return [Point(coords[0]), Point(coords[-1])]
+
+
+def _mark_table_leaders(
+    prims: List[CADPrimitive],
+    tolerance: float = 0.25,
+    keep_legend: bool = False,
+) -> int:
+    """过滤 Cable FO 表连接到闭合/箱体符号的引线。
+
+    AGA 中 9 条 BOM 斜线长度约 33.7m，原规则把 ``BOM + length>=2``
+    直接判为 CABLE。它们一端贴着 TABLE，另一端贴着闭合盒 INSERT，
+    是表格引线而非光缆。这里使用局部拓扑关系，不使用固定坐标。
+    """
+    if keep_legend:
+        return 0
+    table_geoms = [
+        p.geometry for p in prims
+        if isinstance(p.block_attrs, dict)
+        and p.block_attrs.get("layout_role") == "TABLE"
+        and p.geometry is not None
+        and not p.geometry.is_empty
+    ]
+    if not table_geoms:
+        return 0
+    point_geoms = [
+        p.geometry for p in prims
+        if p.geometry is not None
+        and not p.geometry.is_empty
+        and p.geometry.geom_type == "Point"
+        and (p.layer or "").upper() not in {"BOM", "0"}
+    ]
+    if not point_geoms:
+        return 0
+
+    marked = 0
+    for prim in prims:
+        if (prim.layer or "").upper() != "BOM":
+            continue
+        ends = _line_endpoints(prim)
+        if len(ends) != 2:
+            continue
+        horizontal, vertical = _axis_flags(prim)
+        if horizontal or vertical:
+            continue
+        table_dist = [min(end.distance(g) for end in ends) for g in table_geoms]
+        table_idx = min(range(len(table_dist)), key=table_dist.__getitem__)
+        if table_dist[table_idx] > tolerance:
+            continue
+        table_end_idx = min(
+            range(len(ends)), key=lambda i: ends[i].distance(table_geoms[table_idx])
+        )
+        other_end = ends[1 - table_end_idx]
+        if min(other_end.distance(g) for g in point_geoms) > tolerance:
+            continue
+        if _set_layout_role(prim, "REFERENCE_LEADER", "table_leader"):
+            marked += 1
+    return marked
+
+
+def _mark_odf_schematic_lines(
+    prims: List[CADPrimitive],
+    tolerance: float = 0.25,
+    keep_legend: bool = False,
+) -> int:
+    """识别 ODF 主干/分支示意线，避免落入 0 或 CABLE。
+
+    摩洛哥 Rack01 图中，7 个同尺寸的 0 层矩形是 ODF01-ODF07；
+    7 条水平分支线连接到这些矩形，另有 2 条公共竖向干线连接 Rack/FDT。
+    只有在发现至少 5 个同尺寸矩形且至少 5 条线端点接触这些矩形时，
+    才沿端点拓扑扩展标记，避免把普通 0 层数据全部当成版面。
+    ODF 矩形本身保留，供后续 ODF/机房语义与审计使用。
+    """
+    if keep_legend:
+        return 0
+    polygons = [
+        p for p in prims
+        if (p.layer or "") == "0"
+        and p.geometry is not None
+        and not p.geometry.is_empty
+        and p.geometry.geom_type == "Polygon"
+    ]
+    lines = [
+        p for p in prims
+        if (p.layer or "") == "0"
+        and p.geometry is not None
+        and not p.geometry.is_empty
+        and p.geometry.geom_type == "LineString"
+        and not (isinstance(p.block_attrs, dict) and p.block_attrs.get("layout_role"))
+    ]
+    if len(polygons) < 5 or len(lines) < 5:
+        return 0
+
+    # 同尺寸重复矩形是 ODF 阵列的稳定特征；用中位数容忍 CAD 四舍五入误差。
+    widths = [p.geometry.bounds[2] - p.geometry.bounds[0] for p in polygons]
+    heights = [p.geometry.bounds[3] - p.geometry.bounds[1] for p in polygons]
+    med_w, med_h = statistics.median(widths), statistics.median(heights)
+    shape_tol = max(min(med_w, med_h) * 0.02, tolerance)
+    odf_polygons = [
+        p for p in polygons
+        if abs((p.geometry.bounds[2] - p.geometry.bounds[0]) - med_w) <= shape_tol
+        and abs((p.geometry.bounds[3] - p.geometry.bounds[1]) - med_h) <= shape_tol
+    ]
+    if len(odf_polygons) < 5:
+        return 0
+
+    def touches_polygon(line: CADPrimitive, polygon: CADPrimitive) -> bool:
+        ends = _line_endpoints(line)
+        return bool(ends) and min(end.distance(polygon.geometry) for end in ends) <= tolerance
+
+    branch_targets: Dict[str, str] = {}
+    branch_lines = []
+    for line in lines:
+        touching = [
+            polygon for polygon in odf_polygons if touches_polygon(line, polygon)
+        ]
+        if touching:
+            branch_lines.append(line)
+            branch_targets[line.handle] = min(
+                touching,
+                key=lambda polygon: min(
+                    end.distance(polygon.geometry) for end in _line_endpoints(line)
+                ),
+            ).handle
+    if len(branch_lines) < 5:
+        return 0
+
+    marked_prims = list(branch_lines)
+    marked = 0
+    for line in marked_prims:
+        if _set_layout_role(line, "INTERNAL_SCHEMATIC", "odf_branch"):
+            attrs = line.block_attrs if isinstance(line.block_attrs, dict) else {}
+            attrs["relation_target_handle"] = branch_targets.get(line.handle, "")
+            attrs["relation_type"] = "FDT_ODF"
+            line.block_attrs = attrs
+            marked += 1
+
+    # 沿端点邻接扩展到公共干线；当前 AGA 正好得到 2 条竖向干线。
+    changed = True
+    while changed:
+        changed = False
+        current = [
+            p for p in lines
+            if isinstance(p.block_attrs, dict)
+            and p.block_attrs.get("layout_role") == "INTERNAL_SCHEMATIC"
+        ]
+        for line in lines:
+            if isinstance(line.block_attrs, dict) and line.block_attrs.get("layout_role"):
+                continue
+            ends = _line_endpoints(line)
+            if not ends:
+                continue
+            if any(
+                min(end.distance(other_end) for end in ends for other_end in _line_endpoints(other))
+                <= tolerance
+                for other in current
+            ):
+                if _set_layout_role(line, "INTERNAL_SCHEMATIC", "odf_trunk"):
+                    attrs = line.block_attrs if isinstance(line.block_attrs, dict) else {}
+                    attrs["relation_type"] = "FDT_ODF"
+                    attrs["relation_target_handle"] = ""
+                    line.block_attrs = attrs
+                    marked += 1
+                    changed = True
+    return marked
+
+
 # ──────────────────────────────────────────────────────────────
 # 主入口
 # ──────────────────────────────────────────────────────────────
@@ -588,6 +1082,11 @@ def preprocess(
     closed_to_polygon_area_threshold: float = 50.0,
     do_reproject: bool = True,
     keep_legend: bool = False,
+    profile: str = "generic",
+    detail_layout_layers: Optional[List[str]] = None,
+    polygon_layout_layers: Optional[List[str]] = None,
+    detail_paper_layouts: Optional[List[str]] = None,
+    business_paper_layouts: Optional[List[str]] = None,
     on_progress=None,
 ) -> Tuple[List[CADPrimitive], PrecheckReport]:
     """
@@ -653,6 +1152,46 @@ def preprocess(
     report.legend_filtered = n_legend
     if n_legend:
         _progress(f"[preprocess] 图例过滤: {n_legend} 个")
+
+    # 通用表格/图例网格识别：在业务规则前阻断 BOM 短线/小面被当作 BOITE。
+    n_table = _mark_table_like_elements(cleaned, keep_legend=keep_legend)
+    report.table_filtered = n_table
+    if n_table:
+        _progress(f"[preprocess] 表格网格标记: {n_table} 个")
+
+    # 摩洛哥 Rack01/ODF 结构：Cable FO 表斜引线与 ODF 主干线均属于
+    # 制图示意，不进入 CABLE 或 0 噪声业务层；保留原图元和角色供审计。
+    n_leader = _mark_table_leaders(cleaned, keep_legend=keep_legend)
+    n_odf = _mark_odf_schematic_lines(cleaned, keep_legend=keep_legend)
+    if n_leader:
+        _progress(f"[preprocess] Cable FO 表引线标记: {n_leader} 个")
+    if n_odf:
+        _progress(f"[preprocess] ODF 内部示意线标记: {n_odf} 个")
+
+    # Profile-specific modelspace detail sheets. Keep them as evidence, but
+    # stop generic FDT/FAT keyword rules from creating business assets.
+    n_profile_layout = _mark_profile_layout_elements(
+        cleaned,
+        profile=profile,
+        detail_layout_layers=detail_layout_layers,
+        polygon_layout_layers=polygon_layout_layers,
+        detail_paper_layouts=detail_paper_layouts,
+        business_paper_layouts=business_paper_layouts,
+        keep_legend=keep_legend,
+    )
+    report.profile_layout_marked = n_profile_layout
+    if n_profile_layout:
+        _progress(f"[preprocess] {profile} 详图/版面标记: {n_profile_layout} 个")
+
+    # Indonesian FDT-ALL also contains an exploded, semantic-free grid on
+    # layer 0.  Keep it as CAD_LAYOUT evidence before rule matching.
+    if str(profile or "").lower() == "indonesia":
+        n_indonesia_table = _mark_indonesia_layout_tables(
+            cleaned, keep_legend=keep_legend,
+        )
+        report.table_filtered += n_indonesia_table
+        if n_indonesia_table:
+            _progress(f"[preprocess] 印尼 0 层表格证据标记: {n_indonesia_table} 个")
 
     # 步骤5：坐标转换（可由 do_reproject 关关；pipeline 推迟到 semantic_map 后执行，
     # 保证步骤2 面积阈值与 rule_engine 的 area_min/area>50 按源投影坐标系米²比较）

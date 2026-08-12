@@ -59,6 +59,8 @@ class PipelineContext:
 
     # ── 层5 输出：output_writer ──
     gis_features: List[GISFeature] = field(default_factory=list)
+    # 非业务但必须保留的语义证据：原始 TEXT/MTEXT 与表格/版面几何。
+    auxiliary_features: List[GISFeature] = field(default_factory=list)
 
     # ── 层6 输出 ──
     network_nodes: List[NetworkNode] = field(default_factory=list)

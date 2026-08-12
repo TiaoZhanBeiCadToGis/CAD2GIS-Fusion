@@ -35,7 +35,7 @@ from .models import (
 )
 from .rule_engine import RuleEngine, extract_subtype
 from .llm_engine import LLMEngine
-from .utils import _CODE_VALUE_RE
+from .utils import _CODE_VALUE_RE, extract_instance_code
 
 logger = logging.getLogger(__name__)
 
@@ -47,6 +47,7 @@ logger = logging.getLogger(__name__)
 SEMANTIC_HIT_MATCH_TYPES = frozenset({
     "exact_layer",      # R=0.95 图层名精确匹配
     "code_prefix",      # R=0.85 INSTANCE_CODE 前缀
+    "block_keyword",    # R=0.85 INSERT 块名关键词
     "layer_keyword",    # R=0.80 图层名关键词
     "xdata_pattern",    # R=0.80 XData 应用名
     "text_pattern",     # R=0.65 文字模式
@@ -88,6 +89,16 @@ def _fill_technical_fields(
     block_attrs: Dict[str, Any] = getattr(prim, "block_attrs", {}) or {}
     layer_name: str = prim.layer or ""
     block_name: str = getattr(prim, "block_name", "") or ""
+    linked_text = (getattr(prim, "attributes", {}) or {}).get(
+        "_semantic_text", []
+    )
+    if not isinstance(linked_text, list):
+        linked_text = [str(linked_text)] if linked_text else []
+    semantic_text = " ".join(str(value) for value in linked_text if value)
+    text_corpus = " ".join(
+        value for value in (layer_name, block_name, prim.text_content or "", semantic_text)
+        if value
+    )
 
     # ── CAPACITE: 芯数/容量 ──
     capacity: Optional[int] = None
@@ -119,6 +130,11 @@ def _fill_technical_fields(
         if m:
             capacity = int(m.group(1))
 
+    if capacity is None and semantic_text:
+        m = _FIBER_COUNT_RE.search(semantic_text)
+        if m:
+            capacity = int(m.group(1))
+
     if capacity is not None and "CAPACITE" not in result.attributes:
         result.attributes["CAPACITE"] = capacity
         result.evidence.append(
@@ -144,11 +160,47 @@ def _fill_technical_fields(
         if ic:
             code = ic
 
+    # 3) 独立 TEXT 语义证据（例如 ODF01）
+    if code is None and semantic_text:
+        code = extract_instance_code(semantic_text)
+    if code is None and block_name:
+        code = extract_instance_code(block_name)
+
     if code is not None and "CODE" not in result.attributes:
         result.attributes["CODE"] = code
         result.evidence.append(
             Evidence("code_inference", code, "code_rule", (prim.handle,))
         )
+
+    odf = re.search(r"(?i)\bODF\s*0*(\d+)\b", text_corpus)
+    if odf:
+        result.attributes.setdefault("ODF_ID", f"ODF{int(odf.group(1)):02d}")
+        result.attributes.setdefault("EQUIPMENT_TYPE", "ODF")
+        result.attributes.setdefault("CAPACITE", 144)
+        result.evidence.append(
+            Evidence("odf_annotation", result.attributes["ODF_ID"],
+                     "odf_text_context", (prim.handle,))
+        )
+
+    # 摩洛哥图纸业务语义：144FO 绿色干线连接 FDT→Closure，
+    # 48FO/其余入户缆连接 Closure→PBO。保留标准 TYPE_CABLE，
+    # 另加方向字段，避免只靠颜色判断且不破坏原有值域。
+    cable_corpus = text_corpus.upper()
+    if result.standard_code == "4203011":
+        if re.search(r"(?:MICRO|LOOSE|ADSS)\s+CABLE\s+144FO|\b144FO\b", cable_corpus):
+            result.attributes.setdefault("TYPE_CABLE", "TRANSPORT")
+            result.attributes.setdefault("CABLE_DIRECTION", "UPSTREAM")
+            result.attributes.setdefault("NETWORK_ROLE", "FEEDER")
+        elif re.search(r"(?:MICRO|LOOSE|ADSS)\s+CABLE\s+(?:12|24|48|72)FO", cable_corpus):
+            result.attributes.setdefault("TYPE_CABLE", "DISTRIBUTION")
+            result.attributes.setdefault("CABLE_DIRECTION", "DOWNSTREAM")
+            result.attributes.setdefault("NETWORK_ROLE", "DISTRIBUTION")
+        elif re.search(r"\bFO\s+(?:24|48)\s+CORE\b", cable_corpus):
+            # Indonesian FDT detail layers use explicit FO-core names rather
+            # than the Morocco MICRO/ADSS convention.
+            result.attributes.setdefault("TYPE_CABLE", "DISTRIBUTION")
+            result.attributes.setdefault("CABLE_DIRECTION", "DOWNSTREAM")
+            result.attributes.setdefault("NETWORK_ROLE", "DISTRIBUTION")
 
 
 # ──────────────────────────────────────────────────────────────
@@ -292,6 +344,9 @@ def _append_rule_evidence(
     elif mt == "code_prefix":
         value = prim.instance_code or prim.text_content
         rule_id = "code_prefix"
+    elif mt == "block_keyword":
+        value = getattr(prim, "block_name", "") or ""
+        rule_id = "block_keyword"
     elif mt == "layer_keyword":
         value = prim.layer
         rule_id = "layer_keyword"
@@ -428,6 +483,40 @@ class SemanticMapper:
 
     def map_one(self, prim: CADPrimitive) -> SemanticResult:
         """单图元映射：规则→置信度→(LLM)→融合"""
+        role = (getattr(prim, "block_attrs", {}) or {}).get("layout_role")
+        if role == "INTERNAL_SCHEMATIC":
+            # 这类线不是物理 CABLE，但明确表达 FDT→ODF 的功能连接；
+            # 保留为辅助关系层，不能再作为普通版面元素丢弃。
+            attrs = {
+                "DATA_ROLE": "RELATION",
+                "OUTPUT_LAYER": "SCHEMATIC_LINK",
+                "RELATION_TYPE": "FDT_ODF",
+                "NETWORK_ROLE": "FEEDER",
+                "CABLE_DIRECTION": "UPSTREAM",
+                "CAPACITE": 144,
+                "FROM_TYPE": "FDT",
+                "TO_TYPE": "ODF",
+            }
+            prim_attrs = getattr(prim, "block_attrs", {}) or {}
+            if prim_attrs.get("relation_target_handle"):
+                attrs["TARGET_HANDLE"] = prim_attrs["relation_target_handle"]
+            res = SemanticResult(
+                handle=prim.handle,
+                feature_type="功能连接",
+                standard_code="AUX_FDT_ODF",
+                ext_code=3,
+                confidence_geo=1.0,
+                confidence_sem=1.0,
+                confidence=1.0,
+                attributes=attrs,
+                source="RULE",
+                review_required=False,
+            )
+            res.evidence.append(Evidence(
+                "relation_inference", "FDT→ODF", "odf_schematic_topology",
+                (prim.handle,),
+            ))
+            return res
         rm, n1, n2, conf = apply_rule_engine(prim, self.rule_engine)
         # 版面要素(ignored_layout):不建业务要素,返回占位结果供 pipeline 跳过+计数
         if rm.match_type == "ignored_layout":

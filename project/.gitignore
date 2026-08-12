@@ -65,6 +65,17 @@ Thumbs.db
 # data/output ä¸´æ—¶æ–‡ä»¶
 data/output/_tmp/
 
+# Generated validation runs and loose report copies are not canonical outputs.
+data/output/validation_*/
+data/output/*.geojson
+data/output/*_report.html
+data/output/*_report.json
+data/output/*_accuracy_recheck.json
+
+# Recoverable local archives and converted DXF intermediates.
+data/archive/output_cleanup_*/
+data/temp/*.dxf
+
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # 5. æ¨¡åž‹æƒé‡æ–‡ä»¶ï¼ˆå¤§æ–‡ä»¶ï¼Œå„äººè‡ªè¡Œä¸‹è½½/è®­ç»ƒï¼‰
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -157,3 +168,4 @@ docker-compose.override.yml
 .pdm.toml
 pyrightconfig.json
 docs/_draft/
+docs/captain/

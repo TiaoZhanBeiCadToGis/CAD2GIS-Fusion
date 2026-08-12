@@ -124,6 +124,36 @@ def test_convert_success(tmp_path):
         assert os.path.isfile(result)
 
 
+def test_convert_unicode_path_falls_back_to_ascii_script_target(tmp_path):
+    """Unicode DWG/输出路径不应因 AutoCAD ASCII 脚本而失败"""
+    dwg = tmp_path / "输入图纸.dwg"
+    dwg.write_bytes(b"fake")
+    out_dir = tmp_path / "输出目录"
+    out_dir.mkdir()
+
+    fake_exe = tmp_path / "accoreconsole.exe"
+    fake_exe.write_bytes(b"fake")
+
+    def fake_run(cmd, **kwargs):
+        script_path = cmd[cmd.index("/s") + 1]
+        script_lines = open(script_path, encoding="ascii").read().splitlines()
+        target = script_lines[1].strip('"').replace("/", os.sep)
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        with open(target, "w", encoding="ascii") as f:
+            f.write("fake dxf content")
+        result = MagicMock()
+        result.returncode = 0
+        result.stdout = "success"
+        return result
+
+    with patch("cad2gis.dwg_converter.find_accoreconsole", return_value=str(fake_exe)), \
+         patch("cad2gis.dwg_converter.subprocess.run", side_effect=fake_run):
+        result = convert_with_accoreconsole(str(dwg), str(out_dir))
+
+    assert result == str(out_dir / "输入图纸.dxf")
+    assert os.path.isfile(result)
+
+
 def test_convert_no_output_raises(tmp_path):
     """转换未生成 DXF 时抛出 DWGConvertError"""
     dwg = tmp_path / "test.dwg"

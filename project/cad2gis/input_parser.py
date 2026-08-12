@@ -394,6 +394,76 @@ def _extract_text_entity(entity, source_path: str) -> CADPrimitive:
     )
 
 
+def _paper_layout_regions(doc: Any) -> List[Tuple[str, Tuple[float, float, float, float]]]:
+    """Return approximate Modelspace rectangles referenced by paper layouts.
+
+    AutoCAD paper layouts store their drawing content in Modelspace and expose
+    it through VIEWPORT entities.  The parser historically ignored that
+    relationship, so exploded FDT/FAT detail sheets looked identical to
+    network geometry.  We intentionally keep this index conservative: only a
+    viewport whose ``view_center_point`` is clearly in the drawing coordinate
+    system is considered, and the view is treated as an axis-aligned rectangle
+    (twist/clipping are not needed for the layout-vs-network distinction).
+    """
+    regions: List[Tuple[str, Tuple[float, float, float, float]]] = []
+    try:
+        for layout in doc.layouts:
+            if str(getattr(layout, "name", "")).lower() == "model":
+                continue
+            candidates = []
+            for entity in layout:
+                if entity.dxftype() != "VIEWPORT":
+                    continue
+                center = getattr(entity.dxf, "view_center_point", None)
+                if center is None or len(center) < 2:
+                    continue
+                # Paper-space viewport centers are usually small paper units;
+                # model-space centers are in the drawing CRS.  This guard also
+                # makes the feature a no-op for ordinary local-coordinate DXF.
+                if abs(float(center[0])) < 1.0e4 and abs(float(center[1])) < 1.0e4:
+                    continue
+                view_height = float(getattr(entity.dxf, "view_height", 0.0) or 0.0)
+                paper_width = float(getattr(entity.dxf, "width", 0.0) or 0.0)
+                paper_height = float(getattr(entity.dxf, "height", 0.0) or 0.0)
+                if view_height <= 0.0 or paper_width <= 0.0 or paper_height <= 0.0:
+                    continue
+                model_width = view_height * paper_width / paper_height
+                candidates.append((
+                    float(center[0]) - model_width / 2.0,
+                    float(center[0]) + model_width / 2.0,
+                    float(center[1]) - view_height / 2.0,
+                    float(center[1]) + view_height / 2.0,
+                ))
+            # A layout can have a small paper viewport and a model viewport;
+            # retain the largest drawing viewport as the useful context.
+            if candidates:
+                region = max(candidates, key=lambda r: (r[1] - r[0]) * (r[3] - r[2]))
+                regions.append((str(layout.name), region))
+    except Exception as ex:
+        logger.debug("paper layout viewport index skipped: %s", ex)
+    return regions
+
+
+def _attach_paper_layouts(prim: CADPrimitive,
+                          regions: List[Tuple[str, Tuple[float, float, float, float]]]) -> None:
+    """Attach intersecting paper-layout names as audit-only CAD attributes."""
+    if not regions or prim.geometry is None or prim.geometry.is_empty:
+        return
+    try:
+        xmin, ymin, xmax, ymax = prim.geometry.bounds
+    except Exception:
+        return
+    matched: List[str] = []
+    for name, (rx0, rx1, ry0, ry1) in regions:
+        if xmax >= rx0 and xmin <= rx1 and ymax >= ry0 and ymin <= ry1:
+            matched.append(name)
+    if not matched:
+        return
+    attrs = prim.block_attrs if isinstance(prim.block_attrs, dict) else {}
+    attrs["paper_layouts"] = sorted(set(matched))
+    prim.block_attrs = attrs
+
+
 # ──────────────────────────────────────────────────────────────
 # 几何转换辅助
 # ──────────────────────────────────────────────────────────────
@@ -540,6 +610,7 @@ def parse_dxf(dxf_path: str,
         raise DXFReadError(f"DXF读取失败: {dxf_path} → {ex}", source_file=dxf_path)
 
     msp = doc.modelspace()
+    paper_regions = _paper_layout_regions(doc)
 
     # 坐标系类型检测(只读 header + 坐标量级,失败不影响主流程)
     # 结果仅入报告 crs.detected 标注,不写推断 EPSG 到要素级 SOURCE_CRS
@@ -599,6 +670,7 @@ def parse_dxf(dxf_path: str,
 
             elif route == "ANNOTATION":
                 prim = _extract_text_entity(entity, dxf_path)
+                _attach_paper_layouts(prim, paper_regions)
                 annotations.append(prim)
                 continue  # 标注不加入primitives
 
@@ -610,6 +682,7 @@ def parse_dxf(dxf_path: str,
 
             # 写入XData [STD-09]
             prim.xdata = xdata
+            _attach_paper_layouts(prim, paper_regions)
             primitives.append(prim)
 
         except Exception as ex:
@@ -626,6 +699,7 @@ def parse_dxf(dxf_path: str,
     if stats is not None:
         stats["entity_counts"] = dict(sorted(entity_counts.items()))
         stats["unsupported_entity_counts"] = dict(sorted(unsupported_counts.items()))
+        stats["paper_layouts"] = [name for name, _ in paper_regions]
 
     return primitives, annotations
 

@@ -540,6 +540,17 @@ class DesignChecker:
 
         # ── 6.5: CABLE(DISTRIBUTION) 全部折点必须在归属ZPM范围内 ──
         cable_features = fbl.get("CABLE", [])
+        # 摩洛哥这类“模型图”只有 FDT/ODF/Closure/PBO 拓扑，没有 SITE/ZPM
+        # 面或 REF_PM 空间基准。其 DOWNSTREAM 判定来自 CAD 图层语义，不能
+        # 把“缺少 ZPM 参照”误报为光缆越界/端点错误；待实际区域图层存在时，
+        # 下面两项几何校验仍按原规则执行。
+        if (
+            not zpm_features
+            and any(self._get_prop(f, "CABLE_DIRECTION") == "DOWNSTREAM"
+                    for f in cable_features)
+        ):
+            logger.info("跳过 6.5/6.6：DOWNSTREAM 光缆缺少 SITE/ZPM 空间参照")
+            return
         for feat in cable_features:
             cable_type = self._get_prop(feat, "TYPE_CABLE")
             if cable_type != "DISTRIBUTION":
