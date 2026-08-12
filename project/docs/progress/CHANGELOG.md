@@ -4,6 +4,22 @@
 
 ---
 
+## 2026-08-08
+
+### 已完成
+
+| # | 模块 | 文件 | 说明 | 验证 |
+|---|------|------|------|------|
+| 65 | 图例感知层（层2.5）+ 图例字典 + legend_local 兜底 + LLM 少样本 | `cad2gis/legend_recognizer.py`(新建：`detect_legend_regions`/`build_legend_dictionary`/`legend_contains`/`_symbol_point`)+`cad2gis/models.py`(+`LegendRegion`/`LegendEntry`/`LegendDictionary`)+`cad2gis/pipeline.py`(+`_stage2d_legend`)+`cad2gis/rule_engine.py`(+`match_by_legend`+`legend_layer_hints`)+`cad2gis/semantic_mapper.py`(+`legend_layer_hints`+`legend_local`证据)+`cad2gis/llm_engine.py`(+`color/linetype`+`legend_context`入 prompt)+`cad2gis/context.py`(+`legend_dictionary`)+`config/default_rules.json`(+`legend`配置段)+`config/llm_prompts.yaml`(+视觉特征字段)+`tests/test_legend_recognizer.py`(新建 18 测试)+`data/temp/p0_legend_forensics*.py`(5 取证脚本) | **(1) 取证(Phase 0)**：5 轮取证确认——图例符号多为每业务图层各 1 个 LWPOLYLINE 闭合小符号/INSERT 点符号聚簇；图例区天然"高图层多样性+LEGENDS 标题"；32 符号仅 15 种唯一指纹(color+linetype 跨类型重叠)→视觉指纹不独立分类，仅作 LLM 补充证据。**(2) 图例区自动识别**：`detect_legend_regions` 网格聚类(cell=15)+图层多样性校验(min_layers=5)+LEGENDS 锚点，替代硬编码 bbox，适配未知图纸。morocco 实测识别出 1 真图例区(33 符号/32 图层/LEGENDS 锚点)。**(3) 图例字典**：`build_legend_dictionary` 将区内符号↔最近 TEXT 配对，产出 `layer_hints`(图层→设计师标注, 33 条)+`designer_labels`(供 LLM 少样本)。**(4) legend_local 兜底**：`rule_engine.match_by_legend` 对全局规则未命中图层用图例标注兜底(R=0.5, 必须 review)。**(5) LLM 少样本**：`build_llm_prompt` 注入 color/linetype 视觉特征 + `legend_context` 图例设计师标注作先验。**(6) pipeline 集成**：新增层2.5，串联预处理与语义映射。**关键修复**：层2 硬编码图例过滤(_AGA_LEGEND_BBOX)会删掉大部分符号致 `cleaned_primitives` 残缺，层2.5 改为基于层1 parse 原始完整图元(layer_hints 按图层名索引, preprocess 不改名, 安全)。修复后 layer_hint 4→33。 | ✅ 435 passed(+18 图例测试)零回归；morocco 实测识别 1 真图例区 33 符号/32 图层 + 33 条 layer_hints；legend_local 在 morocco 无净收益(图层已被规则覆盖, 符合预期——边际价值在未知图纸) |
+
+### 关键决策记录
+
+41. **图例感知基于原始 parse 图元而非 cleaned**:层2 的硬编码图例过滤会先删掉大部分图例符号,导致 `cleaned_primitives` 里图例区残缺。图例字典的 layer_hints/designer_labels 仅按图层名索引,preprocess 不改图层名,故层2.5 改用层1 parse 原始完整图元,识别质量从 4→33 条 hint。
+42. **视觉指纹只作 LLM 补充证据,不作独立分类**:取证发现 32 图例符号仅 15 种唯一 color+linetype 指纹,跨类型重叠严重,独立分类会大量误判。降级为 LLM 提示中的补充字段。
+43. **legend_local 是未知图纸兜底,非 morocco 增益**:morocco 的图例图层已被 layer_keyword 等全局规则命中,legend_local 净收益 0(合理)。其价值在规则未覆盖的未知图纸图层上,是本方案对未知图纸泛化能力的核心,需印尼等未知数据验证。
+
+---
+
 ## 2026-08-07
 
 ### 已完成

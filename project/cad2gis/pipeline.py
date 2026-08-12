@@ -36,6 +36,7 @@ from .context import PipelineContext
 from .design_checker import DesignChecker
 from .exceptions import CAD2GISError
 from .input_parser import parse_cad
+from .legend_recognizer import build_legend_dictionary, detect_legend_regions
 from .llm_engine import LLMEngine
 from .models import CADPrimitive, Evidence, GISFeature, SemanticResult
 from .object_assembler import assemble_objects
@@ -98,6 +99,7 @@ class Pipeline:
             self._stage2_preprocess(ctx)
             self._stage2c_assemble_objects(ctx)
             self._stage2b_link_codes(ctx)
+            self._stage2d_legend(ctx)
             self._stage3_semantic_map(ctx)
             self._stage5_build_features(ctx)
             self._stage3b_annotation(ctx)
@@ -228,12 +230,55 @@ class Pipeline:
             f"{stats['component_members']} 个符号组件（仅标记，不删除）"
         )
 
+    # ── 层2.5：图例感知（自动识别图例区 + 图层↔设计师TEXT 字典）[STD-31] ──
+
+    def _stage2d_legend(self, ctx: PipelineContext) -> None:
+        """自动识别图例区并构建图例字典，供层3 规则回退 + LLM 少样本。
+
+        图例符号是设计师手绘样本（非法网络要素），识别后：
+          - 图例字典的 layer_hints 注入 RuleEngine 作 legend_local 兜底
+          - 图例字典的 designer_labels 注入 LLM 作少样本先验
+        """
+        ctx.report_progress("[层2.5] 图例感知")
+        legend_cfg = (self.config.rules or {}).get("legend", {}) or {}
+        # 图例符号是设计师手绘样本，层2 的硬编码图例过滤(_AGA_LEGEND_BBOX)会删掉
+        # 大部分符号，导致 cleaned_primitives 里图例区残缺。因此图例感知基于
+        # 层1 parse 的原始完整图元，保证识别质量；layer_hints/designer_labels
+        # 仅按图层名索引，preprocess 不改图层名，可安全引用原始数据。
+        regions = detect_legend_regions(
+            ctx.primitives,
+            ctx.annotations,
+            cell=float(legend_cfg.get("cell", 15.0)),
+            min_layers=int(legend_cfg.get("min_layers", 5)),
+            min_symbols=int(legend_cfg.get("min_symbols", 5)),
+        )
+        legend = build_legend_dictionary(
+            ctx.primitives,
+            ctx.annotations,
+            regions,
+            text_radius=float(legend_cfg.get("text_radius", 3.0)),
+        )
+        ctx.legend_dictionary = legend
+        ctx.stats["legend"] = {
+            "region_count": len(legend.regions),
+            "entry_count": len(legend.entries),
+            "layer_hint_count": len(legend.layer_hints),
+        }
+        ctx.report_progress(
+            f"[层2.5] 图例感知: {len(legend.regions)} 图例区, "
+            f"{len(legend.entries)} 字典条目"
+        )
+
     # ── 层3：语义映射 ──
 
     def _stage3_semantic_map(self, ctx: PipelineContext) -> None:
         ctx.report_progress("[层3] 语义映射")
         # LLM is deliberately delayed until object/spatial/topology context exists.
-        mapper = SemanticMapper(self.config, enable_llm=False)
+        legend_hints = None
+        if ctx.legend_dictionary is not None:
+            legend_hints = ctx.legend_dictionary.layer_hints
+        mapper = SemanticMapper(self.config, enable_llm=False,
+                                legend_layer_hints=legend_hints)
         results = mapper.map_all(
             ctx.cleaned_primitives,
             annotations=ctx.annotations,
@@ -284,6 +329,9 @@ class Pipeline:
 
         ctx.report_progress("[层3d] LLM对象签名候选（不覆盖规则）")
         prim_by_handle = {p.handle: p for p in ctx.cleaned_primitives}
+        legend_labels = None
+        if ctx.legend_dictionary is not None:
+            legend_labels = ctx.legend_dictionary.designer_labels
         signature_cache: Dict[str, SemanticResult] = {}
         calls = abstained = candidate_count = duplicate_count = 0
         for result in ctx.semantic_results:
@@ -329,7 +377,8 @@ class Pipeline:
             )
             llm_result = signature_cache.get(signature)
             if llm_result is None:
-                llm_result = engine.enhance(prim, spatial_context=context)
+                llm_result = engine.enhance(prim, spatial_context=context,
+                                            legend_context=legend_labels)
                 signature_cache[signature] = llm_result
                 calls += 1
             llm_abstained = (

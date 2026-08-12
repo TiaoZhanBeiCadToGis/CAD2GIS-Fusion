@@ -308,6 +308,9 @@ def _append_rule_evidence(
     elif mt == "ignored_layout":
         value = prim.layer
         rule_id = "ignored_name_pattern"
+    elif mt == "legend_local":
+        value = prim.layer
+        rule_id = "legend_dict"
     result.evidence.append(Evidence(mt, value, rule_id, (prim.handle,)))
 
 
@@ -403,9 +406,10 @@ class SemanticMapper:
         rule_engine: Optional[RuleEngine] = None,
         llm_engine: Optional[LLMEngine] = None,
         enable_llm: bool = False,
+        legend_layer_hints: Optional[Dict[str, str]] = None,
     ):
         self.config = config
-        self.rule_engine = rule_engine or RuleEngine(config)
+        self.rule_engine = rule_engine or RuleEngine(config, legend_layer_hints=legend_layer_hints)
         self.threshold = float(getattr(config, "confidence_threshold", 0.6))
         # 标准分类体系 code → name（供规则结果填 feature_type）
         self._code_to_name: Dict[str, str] = {}

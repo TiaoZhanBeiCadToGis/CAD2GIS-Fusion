@@ -1,21 +1,22 @@
 # 会话恢复速览（HANDOFF）
 
 > 新对话开场先看这个。数字在这，问题在 ISSUES.md，历史在 CHANGELOG.md。协作规则见 `docs/协作开发指南.md`。口径细节看 memory/。
-> 最近更新：2026-08-07
+> 最近更新：2026-08-08
 
 ## 一句话
 
-电信 CAD（DWG/DXF）→ GIS 转换，FTTH 光纤到户，挑战杯竞赛。11 阶段流水线 + 规则/LLM 双引擎，**417 tests** 全绿。
+电信 CAD（DWG/DXF）→ GIS 转换，FTTH 光纤到户，挑战杯竞赛。11 阶段流水线 + 规则/LLM 双引擎，**435 tests** 全绿。
 
 ## 当前数字（只在这改）
 
 | 指标 | 值 |
 |---|---|
-| 测试 | **417 passed**（15 文件，+9 图例过滤测试） |
+| 测试 | **435 passed**（16 文件，+18 图例感知测试） |
 | 摩洛哥 AGA 自动率 | **91.53%**（486/531），健康 0.75 |
 | 摩洛哥 AGA 纯净要素 | **428**（过滤 160 图例符号 + 过滤版面要素），health 0.75 |
 | 印尼 Gorontalo 自动率 | **58.6%**（4064/6938），健康 0.93 ⚠️ |
 | 抽检正确率 | **63 条干净批次**（2026-08-07），auto 41 + review 22，**全部待 GIS 组标注**；无图例/制图元素污染 |
+| 图例感知（层2.5） | 自动识别 morocco 1 真图例区（33 符号/32 图层/LEGENDS），33 条 layer_hints；legend_local 兜底 + LLM 少样本 |
 | 拓扑端点引用 | **169/542**（271 线 ×2 端点，31.2%，线buffer 25m 搜索） |
 | services | FastAPI #50（真实 DWG 全链路未测） |
 | qgis_plugin | 未开发 |
@@ -23,7 +24,7 @@
 
 ## 最近进展
 
-**#64 图例符号过滤 + BOEDER 正则修复 + 干净抽检 CSV（08-07）**：队友反馈图框内线型样本/点符号被误判为光缆/管道/站点。调查确认 AGA 图例区 160 个符号（21 条 1.41m 短线 + 11 个点符号 + BOM 表 42 条短竖线）画在业务图层上，`layer_keyword` 命中后自动接受。修复方案：(1) `preprocessor.py` 新增 `_filter_legend_elements()`，硬编码 AGA bbox + 2m 长度阈值，`keep_legend=False` 默认过滤；(2) `rule_engine.py` `_is_ignored()` 修复 BOEDER/COMPASS 正则 bug（`^...$` 锚点被 block_name 破坏）。CLI 新增 `--keep-legend` 开关。效果：INFRASTRUCTURE 5→0、SITE 2→0、CABLE 145→129（-16 图例线）、总要素 531→428。抽检标注指南更新至 v3（新增 FAQ）。+417 passed 零回归。
+**#65 图例感知层（层2.5）+ 图例字典 + legend_local 兜底 + LLM 少样本（08-08）**：基于 5 轮取证开发。自动识别图例区（网格聚类+图层多样性校验+LEGENDS 锚点，替代硬编码 bbox），构建「图层↔设计师TEXT」字典，未知图层经 legend_local 兜底分类，LLM 提示注入 color/linetype 视觉特征 + 图例少样本先验。关键修复：层2.5 改为基于层1 原始 parse 图元（层2 硬编码图例过滤会删掉大部分符号），layer_hint 4→33。+18 测试，435 passed 零回归。
 
 **#63 抽检新批次 + 人工预标（08-02）**：跑 `sample_for_inspection.py` 生成 AGA 85 条新批次（auto 40 + review 45），人工预标 42 条——32 条 IS_CORRECT=1（场景 A 图层名明确）、3 条 IS_CORRECT=0（BOM LineString 缺 subtype_inference 误判箱体→光缆）、7 条 IS_CORRECT=2（5 条模糊图层 + 2 条制图元素）。43 条 0 层要素交 GIS 组 QGIS 看图标注。抽检标注指南更新至 v2（6 场景速查表）。路线图 + V2 方案统一移至 `docs/archive/plans/`。CLAUDE.md 项目级 AI 配置完成。
 
@@ -48,7 +49,7 @@
 | 摩洛哥 36 个"0"层线 + 7 个"0"层面 | CAD 默认层无语义 | 留 review（抽检 CSV 已覆盖） |
 | 要素级真精度 | 官方无配对数据 | 不可得，转间接佐证 |
 | 印尼零抽检样本 | 印尼无抽检 | 印尼抽 50 条（P1） |
-| 图例区自动识别 | 当前硬编码 AGA bbox | 后续升级为 DBSCAN 聚类自动识别 |
+| 图例区自动识别 | ✅ 已由 #65 层2.5 网格聚类替代硬编码 bbox | morocco 识别 33 符号/32 图层 |
 
 ## 下一步（P1 → P2）
 

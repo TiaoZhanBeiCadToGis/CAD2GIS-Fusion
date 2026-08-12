@@ -371,6 +371,57 @@ def match_by_layer_keyword(
     return RuleMatch(matched=False, match_type="none")
 
 
+def match_by_legend(
+    prim: CADPrimitive,
+    legend_layer_hints: Dict[str, str],
+    layer_keyword_rules: List[Dict[str, Any]],
+    text_patterns: List[Dict[str, Any]],
+) -> RuleMatch:
+    """图例字典回退匹配(legend_local, 低置信兜底)[STD-31]
+
+    对全局映射表/关键词均未命中的图层,若它出现在图例字典里,则用其
+    设计师 TEXT 标注作为分类证据——对"未知图纸"是零标注可获得的先验。
+
+    策略:用设计师 TEXT 跑 layer_keyword_rules + text_patterns,命中则返回
+    legend_local 匹配。R 值低(必须 review),绝不进自动集。
+    """
+    hint = legend_layer_hints.get(prim.layer, "")
+    if not hint:
+        return RuleMatch(matched=False, match_type="none")
+
+    # 用设计师 TEXT 作为伪 prim.text_content 走文本/关键词匹配
+    for rule in text_patterns:
+        pat = rule.get("pattern", "")
+        if not pat:
+            continue
+        try:
+            if re.search(pat, hint):
+                return RuleMatch(
+                    matched=True,
+                    match_type="legend_local",
+                    target_code=rule.get("target_code", ""),
+                    target_name=rule.get("target_name", ""),
+                    ext_code=int(rule.get("ext_code", 0) or 0),
+                    mapping_type="1:1",
+                )
+        except re.error:
+            continue
+
+    up = hint.upper()
+    for rule in layer_keyword_rules:
+        kw = (rule.get("keyword") or "").upper()
+        if kw and kw in up:
+            return RuleMatch(
+                matched=True,
+                match_type="legend_local",
+                target_code=rule.get("target_code", ""),
+                target_name=rule.get("target_name", ""),
+                ext_code=int(rule.get("ext_code", 0) or 0),
+                mapping_type="1:1",
+            )
+    return RuleMatch(matched=False, match_type="none")
+
+
 def extract_subtype(
     target_code: str,
     layer: str,
@@ -467,13 +518,15 @@ _R_BY_TYPE = {
 class RuleEngine:
     """规则引擎：持有映射表索引，对单个图元做4路匹配取最佳"""
 
-    def __init__(self, config=None):
+    def __init__(self, config=None, legend_layer_hints: Optional[Dict[str, str]] = None):
         self.tables = load_mapping_tables(config) if config is not None else {
             "layer_index": {}, "encoding_index": {},
             "text_patterns": [], "geometry_patterns": [],
             "code_prefix_rules": [], "layer_keyword_rules": [],
             "ignored_name_patterns": [], "subtype_rules": {},
         }
+        # 图例字典提示：图层名 → 设计师 TEXT 标注 [STD-31]
+        self.legend_layer_hints = dict(legend_layer_hints or {})
 
     def _is_ignored(self, prim: CADPrimitive) -> bool:
         """版面要素过滤:图层名/块名匹配 ignored_name_patterns 则丢弃。
@@ -534,6 +587,16 @@ class RuleEngine:
         m = match_by_text(prim, self.tables["text_patterns"])
         if m.matched:
             return m
+        # 图例字典回退：全局映射表/关键词/文本均未命中时，用图例设计师标注兜底 [STD-31]
+        if self.legend_layer_hints:
+            m = match_by_legend(
+                prim,
+                self.legend_layer_hints,
+                self.tables.get("layer_keyword_rules", []),
+                self.tables.get("text_patterns", []),
+            )
+            if m.matched:
+                return m
         # 几何作为最后兜底（命中或 none）
         return match_by_geometry(prim, self.tables["geometry_patterns"])
 
