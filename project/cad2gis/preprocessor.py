@@ -38,6 +38,7 @@ from shapely.ops import unary_union
 
 from .exceptions import PreprocessError
 from .models import CADPrimitive, PrecheckItem, PrecheckReport
+from .spatial_zone import detect_spatial_zones
 from .utils import group_by_layer
 
 logger = logging.getLogger(__name__)
@@ -1087,6 +1088,11 @@ def preprocess(
     polygon_layout_layers: Optional[List[str]] = None,
     detail_paper_layouts: Optional[List[str]] = None,
     business_paper_layouts: Optional[List[str]] = None,
+    enable_zone_detection: bool = True,
+    zone_eps: Optional[float] = None,
+    zone_eps_factor: float = 0.05,
+    zone_eps_mode: str = "max",
+    zone_min_samples: int = 3,
     on_progress=None,
 ) -> Tuple[List[CADPrimitive], PrecheckReport]:
     """
@@ -1097,6 +1103,10 @@ def preprocess(
             推迟到 semantic_map 之后（保证面积阈值按源投影坐标系米²比较）。
             直接调用默认 True，保持旧行为。
         keep_legend: True 时不过滤图例区符号（默认 False，过滤图框内线型样本和点符号）。
+        enable_zone_detection: 是否启用空间区域自动检测 [STD-32]。该步骤在现有
+            特化检测器之前执行（不删除旧检测器），对非物理簇写 layout_role。
+        zone_eps / zone_eps_factor / zone_eps_mode / zone_min_samples:
+            空间聚类参数（见 spatial_zone.detect_spatial_zones）。
 
     Returns:
         (cleaned_primitives, precheck_report)
@@ -1143,6 +1153,21 @@ def preprocess(
     # 步骤4：去重
     cleaned = remove_duplicates(cleaned)
     _progress(f"[preprocess] 去重后: {len(cleaned)} 图元")
+
+    # 空间区域自动检测 [STD-32]：在现有特化检测器之前插入，不删除旧检测器。
+    # 对非物理簇（图例/材料表/原理图/制图/详图）写 layout_role，物理簇不写，
+    # 由规则引擎正常处理。待新逻辑在真实图纸跑通后再考虑替换旧检测器。
+    if enable_zone_detection:
+        zone_report, n_zone = detect_spatial_zones(
+            cleaned,
+            eps=zone_eps,
+            min_samples=zone_min_samples,
+            eps_factor=zone_eps_factor,
+            eps_mode=zone_eps_mode,
+        )
+        report.spatial_zone = zone_report
+        if n_zone:
+            _progress(f"[preprocess] 空间区域检测: {n_zone} 个非物理标记")
 
     # 图例符号过滤：移除制图框内线型样本和点符号（非 FTTH 网络要素）
     # bbox 基于 AGA-Al Baraka TR2-含坐标系.dwg 实测，后续升级为自动识别

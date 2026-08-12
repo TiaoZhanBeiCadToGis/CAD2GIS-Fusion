@@ -137,6 +137,7 @@ class PrecheckReport:
     legend_filtered: int = 0  # 被图例过滤器移除的图元数
     table_filtered: int = 0   # 被通用表格网格识别器标记为版面元素的图元数
     profile_layout_marked: int = 0  # profile-specific detail/layout evidence
+    spatial_zone: Dict[str, Any] = field(default_factory=dict)  # [STD-32] 区域自动检测报告
 
     @property
     def issue_count(self) -> int:
