@@ -134,11 +134,18 @@ class Pipeline:
     def _stage1_parse(self, ctx: PipelineContext) -> None:
         ctx.report_progress(f"[层1] 解析 CAD: {ctx.input_path}")
         parse_stats: Dict = {}
+
+        # 计算中间 DXF 保存路径(data/output/<工程名>/<工程名>.dxf)
+        # 供 GIS 组抽检标注时对照 handle 使用——DXF 与 GPKG 同源,handle 严格一致
+        base = os.path.splitext(os.path.basename(ctx.input_path))[0]
+        keep_dxf_to = os.path.join("data", "output", base, f"{base}.dxf")
+
         primitives, annotations = parse_cad(
             ctx.input_path,
             source_epsg=ctx.source_epsg,
             on_progress=ctx.on_progress,
             stats=parse_stats,
+            keep_dxf_to=keep_dxf_to,
         )
         ctx.primitives = primitives
         ctx.annotations = annotations

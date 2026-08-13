@@ -354,23 +354,53 @@ def merge_broken_lines(
             merged_map[layer] = prims
             continue
 
-        # 回写：合并结果可能少于原条数；handle 取首条
+        # 回写：unary_union+linemerge 不保序，用原始线顶点→合并结果
+        # 的最大距离做空间匹配。匹配方向：原始→合并（避免贪心级联错位）
         new_prims: List[CADPrimitive] = list(others)
-        for i, mg in enumerate(merged):
-            if i < len(lines):
+        merged_used: set = set()  # 已被占用的合并结果索引
+
+        for i, line in enumerate(lines):
+            pts: List[Tuple[float, float]] = []
+            try:
+                pts = [(p[0], p[1]) for p in line.geometry.coords]
+            except Exception:
+                pass
+            if not pts:
+                continue
+
+            # 找最大顶点距离最小的合并结果（正确匹配 → max_dist ≈ 0）
+            best_j: Optional[int] = None
+            best_max = float("inf")
+            for j, mg in enumerate(merged):
+                if j in merged_used:
+                    continue
+                max_d = max(mg.distance(Point(px, py)) for px, py in pts)
+                if max_d < best_max:
+                    best_max = max_d
+                    best_j = j
+
+            # 正确匹配的 max_dist 应小于重合并容差（端点衔接不会让整条线位移）
+            MATCH_THRESHOLD = max(tolerance * 100, 1.0)  # 至少 1m，tolerance 很小则放大
+            if best_j is not None and best_max < MATCH_THRESHOLD:
                 base = lines[i]
-                base.geometry = mg
+                base.geometry = merged[best_j]
                 new_prims.append(base)
-            else:
-                # 合并多出来的线，新建溯源
+                merged_used.add(best_j)
+            # else: 原始线被合并进更大的线里，丢弃（不产出独立实体）
+
+        # 未被匹配的合并结果 → 新建溯源
+        for j, mg in enumerate(merged):
+            if j not in merged_used:
                 first = lines[0]
+                suffix_id = len([x for x in merged_used]) + (j - len(merged_used))
                 new_prims.append(CADPrimitive(
-                    handle=f"{first.handle}_m{i}",
+                    handle=f"{first.handle}_m{j}",
                     entity_type=first.entity_type,
                     layer=layer,
                     geometry=mg,
                     source_file=first.source_file,
                 ))
+
         merged_map[layer] = new_prims
 
     # 还原顺序：按原 primitives 顺序输出（同 handle 保留位置）
