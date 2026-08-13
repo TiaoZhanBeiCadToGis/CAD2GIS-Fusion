@@ -358,3 +358,18 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 4. 单测 + AGA 端到端验证 + diff 对比
 
 Co-Authored-By: Claude <noreply@anthropic.com>
+
+---
+
+## #74 抽检4.0 + 评估框架 + 知识文档建设（2026-08-12）
+
+**抽检4.0**：空间分区采样（`--physical-ratio 0.8`）生成 59 条，物理区 40 + 原理图区 19。预标 49 条 IS_CORRECT=1 + 10 条 IS_CORRECT=2。10 条不确定项集中在原理图区（5 MICRO CABLE 线 + 4 PBO 箱体 + 1 merge 残留）。产物：`data/output/inspection/v4/校对4.0.csv` + 待确认子集。
+
+**知识文档**（`docs/captain/features/`）：
+- `通信基建拓扑关系说明.md` 新增 §零「CAD 图纸功能区划分」——物理平面图/原理图/图例区/说明文字四大区域的判断标准与 GIS 处理策略
+- `图例信息价值与再利用方案.md` ——图例不是垃圾，是设计师亲手写的分类答案。三层价值：空间排除→语义验证→属性补全（材料表→GIS 字段）。符号指纹工作流
+- `转换质量评估框架.md` ——回答队友"正确率机制咋建立"。为什么做不了 F1（赛题约束非能力缺陷）+ 三项替代方案（抽检正确率/图层分布对照/设计检查通过率）+ 答辩标准表述
+
+**队友 main 分支**：声称"严格按八大类区分，最可观的一版"。尚未拉取验证。
+
+Co-Authored-By: Claude <noreply@anthropic.com>

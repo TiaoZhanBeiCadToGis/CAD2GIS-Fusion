@@ -30,12 +30,19 @@
 - **解法**：改 `link_codes_to_primitives`，按 CODE 前缀选目标几何类型——PBO/PM/BPE→INSERT/Point，CDI→LINE，BAT→Polygon。
 - **验收**：端点引用从 0→正数 + 5 单测。
 
+### A8. 摩洛哥规则验证 + 属性字典 + 颜色线型指纹（用 4 份翻译资产）（1-2 天）
+- **现象**：组员已手工整理 4 份摩洛哥翻译对照资产（`data/reference/field_specs/` 下：图层翻译对照表(3)、属性词条(4)、图例中英对照.docx、块属性记录.xlsx），价值未转化为规则验证与属性提取增量。
+- **价值**：① 图例对照表 = 设计师手写"符号→含义"的局部真值，补"无配对真值"缺口；② 属性词条表 → 补 TEXT→枚举 字典，减 3078 验证错误中的字段缺失；③ 块属性记录 → 揭示芯数/编号/端口属性 key，提 CODE 提取率（现 ~15% 天花板，见 H9）；④ 颜色/线型指纹 → 两个用途：(a) **填字段**——图例里不同颜色/线型=不同敷设方式（`CABLE.MODE_POSE` 的 SOUTERRAIN/AERIEN/FACADE、`INFRASTRUCTURE.TYPE` 的 AERIEN/SOUTERRAIN），这俩字段现在全空就是只按图层名归成一类、没读颜色/线型（注意 `TYPE_CABLE` 已由芯数文本填过，见 semantic_mapper.py:185，别重复）；(b) **分类兜底**——救 0 层线和歧义图层（GC EXISTING 管道/光缆之争）。前者是主力价值，后者是副产品。
+- **解法**：① 用图例+图层翻译表逐条对照 `default_rules.json` 的 layer_keyword_rules/block_keyword_rules，标"对/错/缺"，缺的补规则；② 属性词条对齐 `config/value_domains/` 补码表；③ 块属性记录核对 input_parser 是否已提取这些 key；④ 读 `layer.color` 解决 ByLayer=256 问题，**按图纸（per-drawing）**建"颜色/线型→含义"指纹表，回填 `CABLE.MODE_POSE` 和 `INFRASTRUCTURE.TYPE` 字段 + 救 0 层/歧义层的分类。
+- **验收**：输出"规则对照报告"（每条映射对/错/缺）+ 颜色/线型指纹表；`CABLE.MODE_POSE`、`INFRASTRUCTURE.TYPE` 填表率 before/after 对比有提升；CODE/TYPE_CABLE 提取率不下降；0 层线/歧义图层的误判有改善。
+- **注意**：翻译表 37 条大部分已进代码，别当新规则重复加；`MICRO CABLE 48FO` 图层混 24FO 块是源数据错，记 ISSUES 不修代码。
+- **红线**：颜色/线型指纹**必须按图纸归纳，禁止全局定死**——不同部门/画图员配色规则不同，全局"红=光缆"必错。AI 只做归纳建议（聚类+关联），语义锚必须来自该图纸自己的图例/块属性表，人确认后只作用于该图纸的 0 层/歧义层，不覆盖已有图层名规则。
+
 ## 🟡 历史外部输入记录（仍需人工数据时参考）
 
-### A6. 抽检缺人工标签（新批次 85 条，42 条已预标，43 条待 GIS 组）
-- **已完成**：2026-08-02 新批次——`sample_for_inspection.py` 跑 AGA 生成 85 条（auto 40 + review 45）。人工预标 42 条：32 条 IS_CORRECT=1（场景 A）、3 条 IS_CORRECT=0（BOM LineString 缺 subtype_inference→箱体，应为光缆）、7 条 IS_CORRECT=2（5 条模糊图层 + 2 条制图元素）。
-- **待做**：GIS 组 QGIS 看图标注 43 条 0 层要素（36 线 + 7 面）→ 填 CSV → 跑 `accuracy`/`apply`/`curve`。
-- **降级方案**：GIS 组卡壳时——LLM 预标 + 人确认（方案 B）/ heuristic-label 机械基线（方案 C）/ 0 层全标 2 先出明确层正确率（方案 D）。
+### A6. 抽检缺人工标签（校对4.0 59 条，10 条待 GIS 组）
+- **已完成**：2026-08-12 校对4.0——`sample_for_inspection.py` 空间分区采样（`--physical-ratio 0.8`）生成 59 条，预标 49 条 IS_CORRECT=1 + 10 条 IS_CORRECT=2。10 条全部在原理图区（5 MICRO CABLE 线 + 4 PBO 箱体 + 1 merge 残留）。产物：`data/output/inspection/v4/校对4.0.csv` + 待确认10条子集。校对3.0 的 43 条 0 层仍阻塞。
+- **待做**：GIS 组 QGIS 看图确认 10 条 → 填 CSV → 跑 `accuracy` 出 v4 正确率基线。
 - **后续**：印尼单独抽 50 条（见 H2）；摩洛哥再扩到 150-200 收窄 CI。
 
 ## ⚫ 当前边界与不应强行修复项
@@ -72,15 +79,17 @@
 | P1 | A2/H3: CODE 关联策略 | 1 天 | 拓扑引用 0→正数 |
 | P2 | A7: qgis_plugin adapter | 1-2 天 | 加分项 |
 | P2 | H6: services 真 DWG 验证 | 0.5 天 | 演示稳定性 |
+| P2 | A8: 摩洛哥规则验证+属性字典+颜色指纹 | 1-2 天 | 图例=局部真值，补字段，提 CODE，颜色救 0 层 |
 | P3 | H7+扩样本到 200 | 1-2 天 | CI 收窄，加分 |
 
 ## 🆕 2026-08-11 重大发现：CAD 图纸分物理平面图与原理图两个区域
 
 - **发现**：AGA 一张 CAD 图纸内同时包含**上半截物理平面图**（实物光缆/电杆/箱体，有真实坐标）和**下半截原理图**（ODF 端子接线图 + 图例 + 说明文字）。Y 坐标中位数自动分界检测实测：**Y=3706434**，上半截 269 图元、下半截 270 图元。
 - **影响**：下半截原理图区的 0 层 LINE/POLYGON 无图层语义，走 `geometry_pattern` 兜底 → 被误判为 CABLE/机房。这是 AGA 输出中 CABLE 含原理线、ODF 逻辑框被标为"机房"的根因。
+- **定位升级（2026-08-13）**：原理区和图例都不是"要转成 GIS 实体的东西"，而是**给物理区实体填字段的信息源**——原理区标注物理区光缆种类（→TYPE_CABLE/TYPE_FIBRE）和拓扑关系（→ORIGINE/EXTREMITE），图例颜色/线型→敷设方式（→MODE_POSE）。分区检测的目的从"隔离/丢弃原理区"改为"认出原理区注解，拿它们填物理区空字段"。详见 `docs/captain/features/摩洛哥空字段解决_图例与原理区信息源.md`。
 - **当前覆盖**：队友的 `preprocessor.py` 只处理了"连着 ODF 框的 BOM 层线"→ 标记 `INTERNAL_SCHEMATIC` → `SCHEMATIC_LINK`（仅 9 条），未做通用空间分区。
 - **已做**：`sample_for_inspection.py` 已加入 Y 坐标自动分界 + `--physical-ratio` 参数，确保抽检样本集中在物理区。
-- **待做**：pipeline 层面接入空间分区——preprocessor 阶段自动检测 Y 分界线，下半区 0 层图元统一标 `layout_role` 或直接路由到 SCHEMATIC_LINK/CAD_LAYOUT。
+- **待做**：① pipeline 接入自动分区检测（preprocessor 检测 Y 分界，有原理区才触发，没有则全走物理）；② 原理区标注关联回物理区实体填字段——**关键是找共享键**（编号/块名/端口号），有键自动 JOIN、没键只能人工；③ 0 层图元不再走 geometry 兜底误判。
 - **详细方案**：`docs/archive/plans/空间分区_物理图原理图分离方案.md`
 
 ## 已厘清（别再当问题）
