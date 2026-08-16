@@ -37,6 +37,7 @@ CAD2GIS/
     ├── data/                    # 数据（.gitignore 忽略，不入库）
     ├── tools/                   # 团队共享转换器可执行文件（.gitignore 忽略 exe）
     ├── docs/                    # 文档
+    │   ├── 团队配置与协作分工.md #   ★ 9 人现行团队结构与协作责任链
     │   ├── architecture/        #   development-standards.md（编码规范权威依据）
     │   ├── progress/            #   HANDOFF.md / ISSUES.md / CHANGELOG.md（活的状态）
     │   ├── references/          #   只读参考分析
@@ -443,6 +444,20 @@ python scripts/close_inspection_loop.py      # 计算正确率 + 回写纠错
 
 当前权威输出位于 `project/data/output/final/AGA/` 和 `project/data/output/final/Gorontalo/`；历史验证运行位于本机 `project/data/archive/output_cleanup_20260809/`，不作为指标来源。目录、口径和下一步计划见 `project/docs/progress/OUTPUT_CLEANUP_20260809.md` 与 `project/docs/progress/DEVELOPER_NEXT_STEPS_20260809.md`。
 
+### 团队配置（2026-08-15）
+
+当前团队共 **9 人**，采用 **1 + 1 + 2 + 3 + 2** 配置：
+
+| 角色 | 人数 | 主要职责 |
+|---|---:|---|
+| 队长 | 1 | 统筹、优先级、资源协调、最终验收与答辩口径 |
+| 技术负责人 | 1 | 架构、任务拆解、代码审核、集成与质量门禁 |
+| 算法与开发组 | 2 | 算法、规则引擎、流水线、服务和自动化测试 |
+| GIS 与数据组 | 3 | 数据治理、业务语义、QGIS 核验、标注和质量评估 |
+| 移动人员 | 2 | 根据阶段瓶颈支援开发、数据、测试、文档或演示 |
+
+详细职责边界、决策链、标准协作流程和移动人员调度规则见 `project/docs/团队配置与协作分工.md`。归档文档中的早期“6人3组”方案已失效，不作为当前任务分配依据。
+
 ### 协作约定
 
 - **数据契约**：`cad2gis/models.py` 是全项目共享数据模型，修改前确认下游兼容
@@ -450,6 +465,7 @@ python scripts/close_inspection_loop.py      # 计算正确率 + 回写纠错
 - **进度上报**：长耗时操作提供 progress callback [STD-25]
 - **分支**：`develop/0-basic-environment` 为开发主线，`main` 为稳定发布
 - **活的状态文档**：`docs/progress/HANDOFF.md`（数字）/ `ISSUES.md`（卡点）/ `CHANGELOG.md`（历史）
+- **团队分工**：`docs/团队配置与协作分工.md` 是团队结构、职责边界和责任链的权威来源
 
 ---
 

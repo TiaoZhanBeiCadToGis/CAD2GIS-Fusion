@@ -320,8 +320,6 @@
 
 Co-Authored-By: Claude <noreply@anthropic.com>
 
----
-
 ## #71 老分支结构吸收、文字证据审计与印尼迁移验证（2026-08-09）
 
 ## #72 输出目录收敛与指标口径统一（2026-08-09）
@@ -373,3 +371,36 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 **队友 main 分支**：声称"严格按八大类区分，最可观的一版"。尚未拉取验证。
 
 Co-Authored-By: Claude <noreply@anthropic.com>
+
+---
+
+## #75 校对4.0.1 人工复核 + v4 正确率基线（2026-08-14）
+
+**抽检闭环**：`校对4.0.1.xlsx` 人工复核完成（黄=二次修改、灰=一次校对标1确认）。59 条全标注：46 定论全对 + 13 不确定 + 0 错 → 正确率 **46/46 = 100%**（95% CI 92.3%~100%）。分层：光缆 18/18、功能连接 9/9、箱体 19/19。
+
+**关键发现**：13 条不确定（22%）全在原理区/图例——物理实体复用 6 + 纯逻辑示意 4 + 图例残留 2 + 文字几何误识别 1，物理区零错零不确定。印证并修正「空间分区一刀切」：原理区混着物理实体复用，纯按 Y 分界分不干净，须按「图元带不带物理属性」分（见 ISSUES 08-11 重大发现条目 + 校对4.0.1 复核修正）。
+
+产物：`data/output/inspection/v4/校对4.0.1.csv` + `校对4.0.1_accuracy.json`。
+
+Co-Authored-By: Claude <noreply@anthropic.com>
+
+---
+
+## #76 fix: ODF code_prefix 规则目标码 4103011→4303013（2026-08-14）
+
+**问题**：develop 分支重跑 AGA 时，7 个 ODF 面（ODF01–ODF07）被错分为「箱体」（4103011），机房层空、`validation_errors` 从 3078 涨到 3218。根因是 `config/default_rules.json` 里 `code_prefix "ODF"` 规则目标码写错——ODF=光配线架，应进机房（4303013），不是箱体。该规则 `ext_code=7`（Polygon）挂在箱体（Point，ext_code=1）上，暴露复制粘贴漏改。
+
+**修复**：`"ODF"` 前缀 `target_code` 4103011→4303013、`target_name`→"ODF/配线架"。6 路匹配短路优先级 code_prefix(0.85) > text(0.65)，此前 ODF 面拿 `instance_code="ODF01"` 撞上错规则，正确的 `text_pattern "ODF→4303013"` 被短路。
+
+**验证**：重跑 AGA，机房 7/7 恢复、箱体 102→95、`validation_errors` 3218→3078，与 08-11 canonical 对齐；`pytest tests/ -q` 435 passed 零回归。
+
+Co-Authored-By: Claude <noreply@anthropic.com>
+
+---
+
+## #77 更新 9 人团队配置与协作分工（2026-08-15）
+
+- 明确现行团队为 **1 名队长 + 1 名技术负责人 + 2 名算法与开发 + 3 名 GIS 与数据 + 2 名移动人员**，合计 9 人。
+- 新增 `docs/团队配置与协作分工.md`，统一记录职责边界、决策责任链、标准任务流程、移动人员调度规则以及代码/数据/文档协作门禁。
+- README 与 HANDOFF 增加团队配置入口，明确归档的早期“6人3组”方案已经失效。
+- 只更新组织与协作文档，不改变代码、规则、指标或正式数据产物。
