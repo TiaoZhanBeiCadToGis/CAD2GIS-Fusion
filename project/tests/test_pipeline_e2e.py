@@ -84,14 +84,17 @@ class TestPipelineE2E:
         assert all(f.source_crs == 4326 for f in ctx.gis_features)
 
     def test_annotations_not_in_gis_features(self, small_dxf, tmp_path):
-        """TEXT 标注不进入 gis_features（4 几何图元 → 4 要素）"""
+        """TEXT 标注不进入业务要素；承载设施可由光缆确定性派生。"""
         config = AppConfig().load()
         config._raw["source_epsg"] = 4547
         config._raw["target_epsg"] = 4326
         pipe = Pipeline(config, enable_llm=False)
         ctx = pipe.run(small_dxf, str(tmp_path / "out.geojson"))
-        # small_dxf 有 4 几何图元（2 POINT + 2 LWPOLYLINE），1 TEXT 不计
-        assert len(ctx.gis_features) == 4
+        annotation_handles = {annotation.handle for annotation in ctx.annotations}
+        assert not annotation_handles.intersection(
+            feature.handle for feature in ctx.gis_features
+        )
+        assert sum(f.standard_code == "4204011" for f in ctx.gis_features) == 1
 
     def test_output_geojson_readback(self, small_dxf, tmp_path):
         import json
@@ -102,8 +105,9 @@ class TestPipelineE2E:
         ctx = pipe.run(small_dxf, str(tmp_path / "out.geojson"))
         data = json.loads(open(ctx.output_path, encoding="utf-8").read())
         assert data["type"] == "FeatureCollection"
-        # GeoJSON 同样保留 CAD_TEXT/CAD_LAYOUT 证据；业务要素仍在 ctx.gis_features。
-        assert len(data["features"]) == len(ctx.gis_features) + len(ctx.auxiliary_features)
+        # Clean delivery contains only the eight business layers.
+        assert len(data["features"]) == len(ctx.gis_features)
+        assert not ctx.auxiliary_features
         # 每个要素有 STANDARD_CODE 字段
         for feat in data["features"]:
             assert "STANDARD_CODE" in feat["properties"]

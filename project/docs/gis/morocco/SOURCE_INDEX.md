@@ -20,7 +20,7 @@
 | 外部文件 | 事实 | 权威/后续位置 | 状态 |
 |---|---|---|---|
 | `校对试验.xlsx` | 130 条；62 个 `1`、40 个 `2`、28 个空白；与 v3 heuristic 有 29 条标签差异 | 暂留外部；差异解决前不进入 ground truth | `IN_REVIEW` |
-| `对抽检.csv进行人工标注/inspection_sample_aga.csv` | 145 个 HANDLE 与项目旧批次相同，但人工标签全部为空 | [`data/output/inspection_sample_aga.csv`](../../../data/output/inspection_sample_aga.csv) 为已有标注版本 | `SUPERSEDED` |
+| `对抽检.csv进行人工标注/inspection_sample_aga.csv` | 145 个 HANDLE 与项目旧批次相同，但外部版本人工标签全部为空 | [`legacy_aga_145/inspection_sample_aga.csv`](../../../data/output/inspection/morocco/legacy_aga_145/inspection_sample_aga.csv) 为项目内历史标注版本（129条正确、16条不确定） | 外部空表 `SUPERSEDED`；项目批次 `ARCHIVED/IN_REVIEW` |
 | `抽检人工标注判断规则.md` | 与 `docs/archive/inspection/` 历史副本正文一致 | 现行规则见 [`docs/gis/annotation/`](../annotation/README.md) | `ARCHIVED` |
 | `inspection_sample_aga.csv字段质量分析.md` | 与 `docs/archive/inspection/` 历史副本正文一致 | 历史分析保留在 `docs/archive/inspection/` | `ARCHIVED` |
 | `AGA-AI...TR2(color).qgz` | 引用缺失的相对 GPKG，并引用不存在的 `D:/jiebangguashuai/v3_待核查_原始标注.csv` | 修复后进入 `data/output/inspection/morocco/qgis/<run_id>/` | `BROKEN_WORKSPACE` |

@@ -10,6 +10,7 @@ classification_prompt:
 
     【几何信息】：{geometry_type}，面积约{area}平方米
     【图层名】：{layer}
+    【视觉特征】：颜色索引={color}，线型={linetype}
     【关联文字标注】：{text_content}
     【扩展属性（XData）】：{xdata}
     【图块属性】：{block_attrs}

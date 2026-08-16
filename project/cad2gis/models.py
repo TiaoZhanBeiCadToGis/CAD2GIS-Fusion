@@ -137,6 +137,7 @@ class PrecheckReport:
     legend_filtered: int = 0  # 被图例过滤器移除的图元数
     table_filtered: int = 0   # 被通用表格网格识别器标记为版面元素的图元数
     profile_layout_marked: int = 0  # profile-specific detail/layout evidence
+    spatial_zone: Dict[str, Any] = field(default_factory=dict)  # [STD-32] 区域自动检测报告
 
     @property
     def issue_count(self) -> int:
@@ -267,6 +268,72 @@ class FinalSemanticResult(SemanticResult):
             conflict_hint=result.conflict_hint,
             evidence=list(result.evidence),
         )
+
+
+# ──────────────────────────────────────────────────────────────
+# 层2.5 图例感知输出 [STD-31]
+# 来源：图框图例过滤与视觉指纹方案 + AICV 线基表示思想
+# ──────────────────────────────────────────────────────────────
+
+@dataclass
+class LegendRegion:
+    """一个自动识别出的图例区（替代硬编码 bbox）"""
+    xmin: float
+    ymin: float
+    xmax: float
+    ymax: float
+    symbol_count: int = 0          # 区内符号数
+    layer_diversity: int = 0       # 区内不同业务图层数
+    anchor_text: str = ""          # 触发锚点（如 "LEGENDS"），无则空
+
+
+@dataclass
+class LegendEntry:
+    """图例字典单条：某图层符号 ↔ 设计师 TEXT 标注"""
+    layer: str
+    entity_type: str
+    near_text: str                 # 相邻 TEXT 标注（设计师意图）
+    color: Optional[int] = None    # 有效颜色（含 ByLayer 回退）
+    linetype: Optional[str] = None # 有效线型（含 ByLayer 回退）
+    geometry_type: str = ""        # Point / LineString / Polygon
+    handle: str = ""
+
+
+@dataclass
+class LegendDictionary:
+    """图例感知产出：图例区 + 图层↔TEXT 映射 + 视觉特征
+
+    供：
+      - 层3a 规则引擎 legend_local 回退（未知图层兜底）
+      - 层3b LLM 少样本（designer_labels 作为设计师意图证据）
+      - 层2 图例过滤（非硬编码 bbox）
+    """
+    regions: List["LegendRegion"] = field(default_factory=list)
+    entries: List["LegendEntry"] = field(default_factory=list)
+
+    @property
+    def layer_hints(self) -> Dict[str, str]:
+        """图层名 → 设计师 TEXT 标注（去重，供 LLM 少样本）"""
+        hints: Dict[str, str] = {}
+        for e in self.entries:
+            if e.near_text and e.layer:
+                hints.setdefault(e.layer, e.near_text)
+        return hints
+
+    @property
+    def designer_labels(self) -> List[Dict[str, Any]]:
+        """设计师标签列表（entry 级，供 LLM 少样本渲染）"""
+        return [
+            {
+                "layer": e.layer,
+                "text": e.near_text,
+                "color": e.color,
+                "linetype": e.linetype,
+                "geometry": e.geometry_type,
+            }
+            for e in self.entries
+            if e.near_text
+        ]
 
 
 # ──────────────────────────────────────────────────────────────
@@ -477,6 +544,8 @@ class ConfidenceFramework:
             return 0.85
         elif mt == "xdata_pattern":
             return 0.80
+        elif mt == "legend_local":
+            return 0.50  # 图例字典回退 [STD-31]：设计师标注作先验，低置信须 review
         return 0.40
 
     @classmethod

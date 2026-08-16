@@ -20,6 +20,14 @@ endpoint_link_tolerance: 1.0
 # 独立于 endpoint_link_tolerance,不牵连 design_checker 6.6 容差。
 device_search_radius: 25.0
 
+# ── 内部审计阈值（不会写入最终八层 GPKG/QGIS）──
+# Morocco clean-delivery 会对可唯一解析的符号边界偏差直接修复；这些参数
+# 仅保留给非交付模式的候选诊断，绝不产生最终 TOPOLOGY_GAP 图层。
+semantic_enrichment:
+  topology_gap_max_distance: 25.0
+  topology_gap_exact_tolerance: 0.01
+  topology_gap_ambiguity_margin: 1.0
+
 # ── 有效自动率提升（对象级候选优先）──
 # profile=auto 只负责选择候选规则集，不会自动改 CRS 或直接晋级规则。
 auto_rate_profile: "auto"
@@ -118,6 +126,22 @@ llm_cache_path: "config/llm_cache.json"
 
 # ── 输出 ──
 output_format: "geojson"    # geojson / gpkg / shapefile
+
+# Morocco FTTH clean-delivery profile.  The lower rack/fibre schematic is
+# mined for evidence and excluded from GIS; final output is exactly 8 layers.
+morocco_delivery:
+  schematic_detection: true
+  schematic_title_padding_ratio: 0.03
+  clean_eight_layer_output: true
+  region_code: "AGA-ALB"
+  topology_snap_distance: 8.0
+  pbo_to_cable_distance: 8.0
+  ptech_to_infrastructure_distance: 1.5
+  zone_frame_minimum_area: 1000.0
+  identifier_annotation_distance: 8.0
+  auto_use_embedded_crs: true
+  auto_reproject_embedded_crs: true
+  basemap_target_epsg: 4326
 
 # ── 文字模式规则 ──
 # 这些规则在 default_rules.json 中详细定义

@@ -1,0 +1,64 @@
+{
+  "SITE": {
+    "CODE": ["string", 30, 0], "REF_PLAQUE": ["string", 50, 0], "REF_NRO": ["string", 50, 0],
+    "TYPE": ["string", 50, 0], "FABRIQUANT": ["string", 50, 0], "REF_PRODUIT": ["string", 50, 0],
+    "MODE_POSE": ["string", 50, 0], "STATUT": ["string", 30, 0], "PROPRIETAIRE": ["string", 50, 0],
+    "GESTIONNAIRE": ["string", 50, 0], "ADRESSE": ["string", 100, 0], "COMMUNE": ["string", 50, 0],
+    "CODE_POSTAL": ["string", 10, 0], "X": ["real", 24, 15], "Y": ["real", 24, 15], "COMMENT": ["string", 254, 0]
+  },
+  "BOITE": {
+    "CODE": ["string", 50, 0], "CODE_PTC": ["string", 30, 0], "REF_PLAQUE": ["string", 50, 0],
+    "REF_NRO": ["string", 50, 0], "REF_PM": ["string", 50, 0], "TYPE": ["string", 50, 0],
+    "TYPE_STRUC": ["string", 30, 0], "MODE_POSE": ["string", 30, 0], "CAPACITE": ["integer", 10, 0],
+    "NB_LOGEMENTS": ["integer", 10, 0], "NB_SPLICES": ["integer", 10, 0], "NB_FIBRES_UTILISEES": ["integer", 10, 0],
+    "FABRIQUANT": ["string", 50, 0], "REF_BPE": ["string", 50, 0], "NB_CASSETTES": ["integer", 10, 0],
+    "CABLE_AMONT": ["string", 50, 0], "STATUT": ["string", 30, 0], "PROPRIETAIRE": ["string", 50, 0],
+    "GESTIONNAIRE": ["string", 50, 0], "ADRESSE": ["string", 100, 0], "VILLE": ["string", 50, 0],
+    "CODE_POSTAL": ["string", 10, 0], "X": ["real", 24, 15], "Y": ["real", 24, 15], "COMMENT": ["string", 254, 0]
+  },
+  "PTECH": {
+    "CODE": ["string", 30, 0], "NOM": ["string", 50, 0], "REF_PLAQUE": ["string", 50, 0],
+    "TYPE": ["string", 30, 0], "NATURE": ["string", 30, 0], "HAUTEUR_APPUI": ["real", 11, 3],
+    "TYPE_APPUI": ["string", 50, 0], "EFFORT_APPUI": ["real", 11, 3], "NB_BOITIERS": ["integer", 10, 0],
+    "STATUT": ["string", 30, 0], "PROPRIETAIRE": ["string", 50, 0], "GESTIONNAIRE": ["string", 50, 0],
+    "ADRESSE": ["string", 100, 0], "VILLE": ["string", 50, 0], "CODE_POSTAL": ["string", 10, 0],
+    "X": ["real", 24, 15], "Y": ["real", 24, 15], "COMMENT": ["string", 254, 0]
+  },
+  "IMB": {
+    "CODE": ["string", 30, 0], "REF_PLAQUE": ["string", 50, 0], "REGION": ["string", 100, 0],
+    "PROVINCE": ["string", 100, 0], "VILLE": ["string", 100, 0], "COMMUNE": ["string", 100, 0],
+    "QUARTIER": ["string", 100, 0], "CODE_POSTAL": ["string", 10, 0], "NUMERO_VOIE": ["string", 10, 0],
+    "COMPLEMENT_NUMERO": ["string", 20, 0], "TYPE_VOIE": ["string", 20, 0], "NOM_VOIE": ["string", 100, 0],
+    "COMPLEMENT_VOIE": ["string", 100, 0], "NOM_BATIMENT": ["string", 100, 0], "TYPE_BATIMENT": ["string", 50, 0],
+    "TYPE_CLIENT": ["string", 50, 0], "NB_LOC_RES": ["integer", 10, 0], "NB_LOC_PRO": ["integer", 10, 0],
+    "NB_LOC_TOTAL": ["integer", 10, 0], "RACCORDEMENT": ["string", 50, 0], "STATUT": ["string", 50, 0],
+    "GESTION": ["string", 50, 0], "NUM_GESTION": ["string", 23, 0], "NB_ETAGES": ["integer", 10, 0],
+    "COLONNE_MONTANTE": ["string", 10, 0], "SOUS_SOL": ["string", 10, 0], "SOUS_SOL_CABLE": ["string", 50, 0],
+    "BPE_CODE": ["string", 30, 0], "X": ["real", 24, 15], "Y": ["real", 24, 15], "COMMENT": ["string", 254, 0]
+  },
+  "CABLE": {
+    "CODE": ["string", 50, 0], "NOM": ["string", 50, 0], "REF_PLAQUE": ["string", 50, 0],
+    "REF_NRO": ["string", 50, 0], "REF_PM": ["string", 50, 0], "CODE_INFRA": ["string", 50, 0],
+    "ORIGINE": ["string", 50, 0], "EXTREMITE": ["string", 50, 0], "TYPE_CABLE": ["string", 30, 0],
+    "DIAMETRE": ["real", 10, 3], "MODE_POSE": ["string", 30, 0], "CAPACITE": ["integer", 10, 0],
+    "MODULO": ["integer", 10, 0], "FABRIQUANT": ["string", 50, 0], "REF_PRODUIT": ["string", 50, 0],
+    "TYPE_FIBRE": ["string", 20, 0], "NB_FIBRES_UTILISEES": ["integer", 10, 0], "NB_FIBRES_DISPONIBLES": ["integer", 10, 0],
+    "STATUT": ["string", 50, 0], "PROPRIETAIRE": ["string", 50, 0], "GESTIONNAIRE": ["string", 50, 0],
+    "TYPE_PROPRIETE": ["string", 30, 0], "LONGUEUR": ["real", 24, 3], "COMMENT": ["string", 254, 0]
+  },
+  "INFRASTRUCTURE": {
+    "CODE": ["string", 50, 0], "NOM": ["string", 50, 0], "REF_PLAQUE": ["string", 50, 0],
+    "ORIGINE": ["string", 50, 0], "EXTREMITE": ["string", 50, 0], "COMPOSITION": ["string", 50, 0],
+    "TYPE": ["string", 50, 0], "TYPE_LOG": ["string", 50, 0], "STATUT": ["string", 50, 0],
+    "PROPRIETAIRE": ["string", 50, 0], "GESTIONNAIRE": ["string", 50, 0], "LONGUEUR": ["real", 24, 3],
+    "COMMENT": ["string", 254, 0]
+  },
+  "ZPM": {
+    "CODE": ["string", 30, 0], "REF_PLAQUE": ["string", 50, 0], "REF_NRO": ["string", 30, 0],
+    "REF_PM": ["string", 30, 0], "STATUT": ["string", 50, 0], "NB_PRISES": ["integer", 10, 0], "COMMENT": ["string", 254, 0]
+  },
+  "ZNRO": {
+    "CODE": ["string", 80, 0], "REF_PLAQUE": ["string", 80, 0], "REF_NRO": ["string", 80, 0],
+    "STATUT": ["string", 80, 0], "NB_PRISES": ["integer", 10, 0], "COMMENT": ["string", 254, 0]
+  }
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "CAD2GIS Telecom Enrichment"
+  short_description: "Build evidence-based eight-layer telecom GIS from CAD"
+  default_prompt: "Use $cad2gis-semantic-enrichment to audit this telecom CAD drawing, preserve schematic/legend evidence, repair deterministic topology offsets, and build the eight-layer QGIS delivery."

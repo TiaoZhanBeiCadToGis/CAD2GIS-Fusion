@@ -17,7 +17,7 @@
 ## 数据流
 
 ```text
-sample_for_inspection.py
+新流水线固定样本导出入口（待补齐）/经审核的手工样本清单
         ↓ GENERATED
 data/output/inspection/<country>/<run_id>/
         ↓ GIS 人工判断
@@ -29,6 +29,8 @@ data/ground_truth/<country>/<dataset_version>/
         ↓
 开发回归、accuracy、错误分析和规则改进
 ```
+
+> 2026-08-16 工具迁移说明：旧 `scripts/sample_for_inspection.py` 已从主线删除，目前还没有等价的新抽样命令。删除旧工具不代表取消人工正确率闭环；在印尼首批50条抽检前，算法与开发组必须补充可复现的固定样本导出与指标计算入口。
 
 ## 责任边界
 

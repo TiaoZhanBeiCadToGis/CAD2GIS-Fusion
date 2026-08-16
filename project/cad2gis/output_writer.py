@@ -20,7 +20,8 @@ from __future__ import annotations
 import json
 import logging
 import os
-import warnings
+import re
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from .exceptions import OutputError
@@ -115,6 +116,204 @@ _FIXED_FIELD_ORDER = [
     "SOURCE_CRS",
 ]
 
+# Empty standard layers still need a useful business schema.  Otherwise QGIS
+# opens a completely blank attribute table and users cannot distinguish
+# "this drawing has zero objects of this class" from "the converter lost the
+# fields".  String widths remain driver-managed in GeoPackage by design.
+_EMPTY_LAYER_SCHEMA = {
+    "FEATURE_TYPE": "object",
+    "STANDARD_CODE": "object",
+    "EXT_CODE": "Int64",
+    "LAYER": "object",
+    "HANDLE": "object",
+    "SOURCE_FILE": "object",
+    "CONFIDENCE": "float64",
+    "ORIENTATION": "float64",
+    "CATEGORY_TYPE": "object",
+    "INSTANCE_ID": "object",
+    "SOURCE_CRS": "Int64",
+    "CODE": "object",
+    "DISPLAY_LABEL": "object",
+    "LABEL_SOURCE": "object",
+    "LABEL_CONFIDENCE": "float64",
+    "SEMANTIC_STATUS": "object",
+    "TYPE": "object",
+    "ORIGINAL_ID": "object",
+    "CAPACITE": "float64",
+    "ORIGINE": "object",
+    "EXTREMITE": "object",
+    "SOURCE_CABLE": "object",
+    "CAD_XDATA": "object",
+    "BLOCK_ATTRS": "object",
+    "TEXT_LABELS": "object",
+}
+
+
+def _load_morocco_template_schema() -> Dict[str, Dict[str, List[Any]]]:
+    """Load the field model shared by the four supplied Morocco projects."""
+    path = Path(__file__).resolve().parents[1] / "config" / "morocco_template_schema.json"
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as ex:
+        logger.warning("Morocco template schema unavailable: %s", ex)
+        return {}
+
+
+_MOROCCO_TEMPLATE_SCHEMA = _load_morocco_template_schema()
+
+# The four supplied Morocco deliveries agree on this physical contract.  It is
+# deliberately kept separate from the richer GeoPackage model: Shapefile is the
+# portable/client-facing package, while GPKG retains CAD evidence and provenance.
+_TEMPLATE_LAYER_GEOMETRY = {
+    "SITE": "Point",
+    "BOITE": "Point",
+    "PTECH": "Point",
+    "IMB": "Point",
+    "CABLE": "LineString",
+    "INFRASTRUCTURE": "LineString",
+    "ZPM": "Polygon",
+    "ZNRO": "Polygon",
+}
+_TEMPLATE_LAYER_ORDER = tuple(_TEMPLATE_LAYER_GEOMETRY)
+
+
+def _apply_morocco_template_schema(gdf, layer_name: Optional[str]):
+    """Add and populate the operational fields used by the references.
+
+    Evidence/provenance columns are retained after the template columns.  We
+    intentionally leave genuinely unavailable commercial/address values NULL,
+    instead of manufacturing convincing-looking data.
+    """
+    import pandas as pd
+
+    layer = (layer_name or "").upper()
+    schema = _MOROCCO_TEMPLATE_SCHEMA.get(layer)
+    if not schema:
+        return gdf
+
+    for name, (kind, _width, _precision) in schema.items():
+        if name in gdf.columns:
+            continue
+        if kind == "integer":
+            gdf[name] = pd.Series([pd.NA] * len(gdf), dtype="Int64")
+        elif kind == "real":
+            gdf[name] = pd.Series([float("nan")] * len(gdf), dtype="float64")
+        else:
+            gdf[name] = pd.Series([None] * len(gdf), dtype="object")
+
+    if len(gdf):
+        def fill_from(target: str, *sources: str) -> None:
+            if target not in gdf.columns:
+                return
+            missing = gdf[target].isna() | (gdf[target].astype(str).str.strip() == "")
+            for source in sources:
+                if source not in gdf.columns:
+                    continue
+                values = gdf[source]
+                usable = values.notna() & (values.astype(str).str.strip() != "")
+                take = missing & usable
+                gdf.loc[take, target] = values.loc[take]
+                missing = gdf[target].isna() | (gdf[target].astype(str).str.strip() == "")
+
+        fill_from("NOM", "DISPLAY_LABEL", "CODE")
+        fill_from("STATUT", "SEMANTIC_STATUS")
+        fill_from("CABLE_AMONT", "CONNECTED_CABLE", "SOURCE_CABLE")
+
+        # Every template cable has an operational identifier.  The source AGA
+        # plan only labels capacity/role, so create a transparent deterministic
+        # CAB identifier while retaining the original CAD handle and evidence.
+        if layer == "CABLE" and "CODE" in gdf.columns:
+            region = "AGA-ALB"
+            if "SOURCE_FILE" in gdf.columns and gdf["SOURCE_FILE"].astype(str).str.contains(
+                r"GORONTALO|HUTABOHU|DUSUN MENARA", case=False, regex=True
+            ).any():
+                region = "IDN-GOR"
+            for source in ("ORIGINE", "EXTREMITE"):
+                if source not in gdf.columns:
+                    continue
+                for value in gdf[source].dropna().astype(str):
+                    match = re.search(r"(?:PBO|FAT|BPE|FDT)-(.+)-\d+$", value, re.I)
+                    if match:
+                        region = match.group(1).upper()
+                        break
+                if region != "AGA-ALB":
+                    break
+            missing = gdf["CODE"].isna() | (gdf["CODE"].astype(str).str.strip() == "")
+            generated = [f"CAB-{region}-{index:04d}" for index in range(1, len(gdf) + 1)]
+            gdf.loc[missing, "CODE"] = pd.Series(generated, index=gdf.index).loc[missing]
+
+        # Template X/Y values are object coordinates.  Polygonal FDTs use their
+        # representative point so the pair always lies inside the asset.
+        if "X" in gdf.columns and "Y" in gdf.columns:
+            points = gdf.geometry.apply(
+                lambda geometry: (
+                    geometry if geometry is not None and geometry.geom_type == "Point"
+                    else geometry.representative_point() if geometry is not None else None
+                )
+            )
+            gdf["X"] = points.apply(lambda point: point.x if point is not None else None)
+            gdf["Y"] = points.apply(lambda point: point.y if point is not None else None)
+
+        if "LONGUEUR" in gdf.columns:
+            try:
+                metric = gdf.to_crs(26192) if gdf.crs and gdf.crs.to_epsg() == 4326 else gdf
+                gdf["LONGUEUR"] = metric.geometry.length.round(3).values
+            except Exception:
+                pass
+
+        if "COMMENT" in gdf.columns:
+            # BOITE is a point Shapefile in the reference contract, whereas an
+            # FDT/rack is an oriented area with several distinct cable ports.
+            # Preserve its exact delivery-CRS footprint in COMMENT so QGIS can
+            # render the CAD-sized rack while retaining a template-valid point
+            # business geometry. Three decimals keep this below DBF's 254 chars.
+            from shapely import wkt
+
+            fdt_polygons = gdf.geometry.geom_type.isin([])
+            if "TYPE" in gdf.columns:
+                fdt_polygons = (
+                    gdf["TYPE"].astype(str).str.upper().eq("FDT")
+                    & gdf.geometry.geom_type.isin(["Polygon", "MultiPolygon"])
+                )
+            if fdt_polygons.any():
+                # Geographic delivery coordinates require nanodegree precision
+                # (millimetre/centimetre scale); projected metric CRSs only need
+                # millimetres. Using 3 decimals for EPSG:4326 would collapse the
+                # entire rack polygon to a single coordinate.
+                rounding_precision = (
+                    9 if gdf.crs is not None and gdf.crs.is_geographic else 3
+                )
+                gdf.loc[fdt_polygons, "COMMENT"] = gdf.loc[
+                    fdt_polygons, "geometry"
+                ].apply(
+                    lambda geometry: "FDT_WKT=" + wkt.dumps(
+                        geometry,
+                        rounding_precision=rounding_precision,
+                        trim=True,
+                    )
+                )
+
+            def evidence_comment(row) -> str:
+                parts = []
+                for field, label in (
+                    ("LABEL_SOURCE", "LABEL_SOURCE"),
+                    ("LABEL_CONFIDENCE", "LABEL_CONFIDENCE"),
+                    ("SEMANTIC_STATUS", "SEMANTIC_STATUS"),
+                ):
+                    value = row.get(field)
+                    if value is not None and str(value).strip() not in ("", "nan", "<NA>"):
+                        parts.append(f"{label}={value}")
+                return "; ".join(parts)
+            comments = gdf.apply(evidence_comment, axis=1)
+            missing = gdf["COMMENT"].isna() | (gdf["COMMENT"].astype(str).str.strip() == "")
+            gdf.loc[missing, "COMMENT"] = comments.loc[missing]
+
+    # The attribute table now opens in the same business-first order as the
+    # references, with CAD evidence following rather than obscuring it.
+    ordered = [name for name in schema if name in gdf.columns]
+    ordered += [name for name in gdf.columns if name not in ordered and name != "geometry"]
+    return gdf[ordered + ["geometry"]]
+
 
 def _features_to_records(features: List[GISFeature]) -> List[Dict[str, Any]]:
     """GISFeature → dict 列表（固定字段在前 + 语义属性 + JSON兜底）"""
@@ -139,7 +338,11 @@ def _features_to_records(features: List[GISFeature]) -> List[Dict[str, Any]]:
     return records
 
 
-def _to_geodataframe(features: List[GISFeature], crs: Optional[int] = None):
+def _to_geodataframe(
+    features: List[GISFeature],
+    crs: Optional[int] = None,
+    layer_name: Optional[str] = None,
+):
     """GISFeature 列表 → GeoDataFrame（供 GeoPandas 写出）"""
     try:
         import geopandas as gpd
@@ -148,11 +351,23 @@ def _to_geodataframe(features: List[GISFeature], crs: Optional[int] = None):
 
     records = _features_to_records(features)
     if not records:
-        # 空数据，仍构造一个空 GDF 保证文件可写
-        return gpd.GeoDataFrame(geometry=[], crs=crs)
+        # Preserve a consistent schema even when the source contains no
+        # evidence for this business class.  GeoPackage string length 0 means
+        # variable/unbounded text, not an empty value.
+        import pandas as pd
+        columns = {
+            name: pd.Series(dtype=dtype)
+            for name, dtype in _EMPTY_LAYER_SCHEMA.items()
+        }
+        gdf = gpd.GeoDataFrame(
+            columns,
+            geometry=gpd.GeoSeries([], dtype="geometry", crs=crs),
+            crs=crs,
+        )
+        return _apply_morocco_template_schema(gdf, layer_name)
 
     gdf = gpd.GeoDataFrame(records, geometry="geometry", crs=crs)
-    return gdf
+    return _apply_morocco_template_schema(gdf, layer_name)
 
 
 # ──────────────────────────────────────────────────────────────
@@ -245,7 +460,7 @@ def write_gpkg_by_layer(
             by_layer.setdefault(layer, [])
 
     for layer, feats in by_layer.items():
-        gdf = _to_geodataframe(feats, crs=crs)
+        gdf = _to_geodataframe(feats, crs=crs, layer_name=layer)
         ogr_layer = sanitize_layer_name(layer) or "layer"
         try:
             gdf.to_file(output_path, driver="GPKG", layer=ogr_layer, encoding="utf-8")
@@ -320,16 +535,19 @@ def write_shapefile_by_layer(
     layer_map: Optional[Dict[str, str]] = None,
     crs: Optional[int] = None,
 ) -> str:
-    """按标准 8 层分组写 Shapefile（每层一组 .shp 文件）
+    """按标准 8 层写 Morocco-template ``Shape`` 交付目录。
 
-    与赛方 golden 的 Shape/ 组织一致：每个图层一组 .shp/.shx/.dbf/.prj，
-    额外手写 .cpg（UTF-8 编码声明，避免中/法文字段值乱码）。
+    与四套参考交付一致，每次都生成 SITE/BOITE/PTECH/IMB/CABLE/
+    INFRASTRUCTURE/ZPM/ZNRO 八组 ``.shp/.shx/.dbf/.prj/.cpg``。空层也会
+    带完整业务字段和正确几何类型，因此 QGIS 中“0 条记录”不会被误解为
+    丢层。Shapefile 只保留模板业务字段；完整 CAD 证据保留在 GeoPackage。
 
-    同层混合几何类型（如 BOITE 同时含 Point+Polygon）时自动拆成独立文件：
-    BOITE_point.shp / BOITE_polygon.shp，避免 Shapefile 驱动报错丢层。
+    参考模板的 BOITE 是点层。源图中的面状 FDT 在 Shape 交付中以面内代表
+    点表示，原面几何仍原样保存在 GPKG，避免生成模板之外的
+    ``BOITE_point``/``BOITE_polygon`` 文件。
 
     Args:
-        out_dir: 输出目录（shapefile/ 子夹）
+        out_dir: 输出目录（固定命名为 Shape/）
         layer_map: 原始 CAD 图层 → 标准 GIS 图层映射；None 时按 feat.layer 分组
         crs: 坐标系 EPSG（透传时 None）
 
@@ -338,47 +556,34 @@ def write_shapefile_by_layer(
     """
     os.makedirs(out_dir, exist_ok=True)
     lmap = layer_map or {}
-    by_layer: Dict[str, List[GISFeature]] = {}
+    by_layer: Dict[str, List[GISFeature]] = {
+        name: [] for name in _TEMPLATE_LAYER_ORDER
+    }
     for feat in features:
-        layer = lmap.get(feat.standard_code) or feat.layer or "unknown"
-        by_layer.setdefault(layer, []).append(feat)
+        layer = (lmap.get(feat.standard_code) or feat.layer or "").upper()
+        if layer in by_layer:
+            by_layer[layer].append(feat)
 
-    for layer in set(lmap.values()):
-        if layer:
-            by_layer.setdefault(layer, [])
+    # Shapefile cannot store the reference model's mixed BOITE Point/Polygon
+    # geometry. An FDT uses its source footprint centre as the point; its exact
+    # polygon remains in COMMENT for invariant QGIS rendering.
 
-    from .utils import sanitize_layer_name
+    root = Path(out_dir)
+    # Remove only converter-owned stale split files from earlier releases.
+    for layer in _TEMPLATE_LAYER_ORDER:
+        for stale in root.glob(f"{layer}_*.*"):
+            if stale.is_file():
+                stale.unlink()
 
-    total_files = 0
-    split_layers: List[str] = []
+    for layer in _TEMPLATE_LAYER_ORDER:
+        _write_template_shapefile(
+            by_layer[layer], root / f"{layer}.shp", layer, crs,
+        )
 
-    for layer, feats in by_layer.items():
-        # GPKG 保留空标准层供 QGIS 展示；Shapefile 空层没有可读业务记录，
-        # 不额外生成空的 _point/_line/_polygon 三件套。
-        if not feats:
-            continue
-        base = sanitize_layer_name(layer) or "layer"
-        # 按几何类型分组，Shapefile 每文件只支持一种几何类型
-        by_geom = _group_by_geom_type(feats)
-        if len(by_geom) == 1:
-            # 单一类型，直接写 <layer>.shp
-            _write_one_shapefile(feats, os.path.join(out_dir, f"{base}.shp"), crs)
-            total_files += 1
-        else:
-            # 混合类型，拆成 <layer>_point / <layer>_line / <layer>_polygon
-            warnings.warn(
-                f"图层 {layer} 含混合几何类型 {sorted(by_geom.keys())}，"
-                f"拆分为独立文件以免丢层"
-            )
-            split_layers.append(layer)
-            for suffix, gdf_feats in by_geom.items():
-                shp_path = os.path.join(out_dir, f"{base}_{suffix}.shp")
-                _write_one_shapefile(gdf_feats, shp_path, crs)
-                total_files += 1
-
-    logger.info("Shapefile 按层输出: %d shp 组, %d 要素 → %s%s",
-                total_files, len(features), out_dir,
-                f" (混合几何拆分: {', '.join(split_layers)})" if split_layers else "")
+    logger.info(
+        "模板式 Shapefile 输出: 8 shp 组, %d 要素 → %s",
+        len(features), out_dir,
+    )
     return out_dir
 
 
@@ -428,6 +633,78 @@ def _write_one_shapefile(
         pass
 
 
+def _write_template_shapefile(
+    features: List[GISFeature],
+    shp_path: Path,
+    layer_name: str,
+    crs: Optional[int],
+) -> None:
+    """Write one strict template layer, including a typed empty layer."""
+    import geopandas as gpd
+    import pyogrio
+    from shapely.geometry import Point, Polygon
+
+    geometry_type = _TEMPLATE_LAYER_GEOMETRY[layer_name]
+    gdf = _to_geodataframe(features, crs=crs, layer_name=layer_name)
+
+    def normalise(row):
+        geometry = row.geometry
+        if geometry is None or geometry.is_empty:
+            return None
+        if geometry_type == "Point":
+            if geometry.geom_type == "Point":
+                return geometry
+            # The point represents the source rack centre. QGIS reconstructs
+            # its exact polygon from COMMENT, avoiding single-port displacement.
+            if str(row.get("TYPE") or "").upper() == "FDT":
+                return geometry.centroid
+            # Non-FDT template point layers use an interior representative.
+            return geometry.representative_point()
+        if geometry_type == "LineString":
+            if geometry.geom_type == "LineString":
+                return geometry
+            if geometry.geom_type == "MultiLineString":
+                return max(geometry.geoms, key=lambda part: part.length)
+            return None
+        if geometry.geom_type == "Polygon":
+            return geometry
+        if geometry.geom_type == "MultiPolygon":
+            return max(geometry.geoms, key=lambda part: part.area)
+        if geometry.geom_type in ("LineString", "LinearRing") and geometry.is_ring:
+            return Polygon(geometry)
+        return None
+
+    if len(gdf):
+        gdf = gdf.copy()
+        gdf.geometry = gdf.apply(normalise, axis=1)
+        gdf = gdf[gdf.geometry.notna()].copy()
+
+    # The supplied Shape DBFs contain operational fields only.  Long source
+    # names are intentionally laundered to the standard <=10 character DBF
+    # names by OGR, just like the references (e.g. REF_PRODUIT -> REF_PRODUI).
+    business_fields = [
+        field for field in _MOROCCO_TEMPLATE_SCHEMA[layer_name]
+        if field in gdf.columns
+    ]
+    gdf = gpd.GeoDataFrame(
+        gdf[business_fields].copy(),
+        geometry=gdf.geometry,
+        crs=gdf.crs,
+    )
+    shp_path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        pyogrio.write_dataframe(
+            gdf,
+            shp_path,
+            driver="ESRI Shapefile",
+            encoding="UTF-8",
+            geometry_type=geometry_type,
+        )
+    except Exception as ex:
+        raise OutputError(f"模板 Shapefile 写入失败: {shp_path} → {ex}")
+    shp_path.with_suffix(".cpg").write_text("UTF-8", encoding="ascii")
+
+
 def write_output_by_layer(
     features: List[GISFeature],
     out_dir: str,
@@ -435,10 +712,11 @@ def write_output_by_layer(
     layer_map: Optional[Dict[str, str]] = None,
     base_name: Optional[str] = None,
 ) -> str:
-    """按标准 8 层分文件，Shapefile + GPKG 双格式并存
+    """按标准 8 层分文件，模板 Shape + GPKG 双格式并存。
 
-    生成 out_dir/shapefile/（8 层 .shp 组）+ out_dir/gpkg/<base>.gpkg（多图层），
-    两种格式都产出，贴近赛方 golden 组织，后期团队内部再取舍。
+    生成 ``out_dir/Shape``（固定 8 层 Shapefile）和
+    ``out_dir/gpkg/<base>.gpkg``（完整证据多图层）。QMD/QML/QGZ 由
+    ``scripts/build_qgis_project.py`` 写入同一 Shape 目录。
 
     Args:
         out_dir: 工程输出目录（data/output/<工程名>/）
@@ -452,13 +730,13 @@ def write_output_by_layer(
     os.makedirs(out_dir, exist_ok=True)
     base = base_name or os.path.basename(os.path.normpath(out_dir)) or "cad2gis"
 
-    shp_dir = os.path.join(out_dir, "shapefile")
+    shp_dir = os.path.join(out_dir, "Shape")
     gpkg_dir = os.path.join(out_dir, "gpkg")
     write_shapefile_by_layer(features, shp_dir, layer_map=layer_map, crs=source_crs)
     write_gpkg_by_layer(
         features, os.path.join(gpkg_dir, f"{base}.gpkg"),
         crs=source_crs, layer_map=layer_map,
     )
-    logger.info("按层双格式输出: %d 要素 → %s (shapefile/ + gpkg/)",
+    logger.info("按层双格式输出: %d 要素 → %s (Shape/ + gpkg/)",
                 len(features), out_dir)
     return out_dir

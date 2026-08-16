@@ -352,6 +352,12 @@
       "ext_code": 3
     }
   ],
+  "legend": {
+    "cell": 15.0,
+    "min_layers": 5,
+    "min_symbols": 5,
+    "text_radius": 3.0
+  },
   "subtype_rules": {
     "4103011": [
       {

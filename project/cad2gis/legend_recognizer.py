@@ -1,0 +1,295 @@
+# -*- coding: utf-8 -*-
+"""
+legend_recognizer.py — 图例感知层（层2.5）[STD-31]
+
+参照标准：
+  [STD-31] 图例感知：自动识别图例区 + 图层↔设计师TEXT 映射 + 视觉特征
+  来源：图框图例过滤与视觉指纹方案 + AICV 论文分析（线基表示、不依赖先验）
+
+功能：
+  - detect_legend_regions()  自动识别图例区（替代硬编码 bbox，适配未知图纸）
+  - build_legend_dictionary() 在区内把「符号 → 最近TEXT标注」建成字典（设计师意图）
+  - legend_contains()        判断某图元是否落在任一图例区（供过滤/规则用）
+
+设计要点（取证结论）：
+  - 图例符号多为每个业务图层各 1 个 LWPOLYLINE（闭合小符号）/INSERT（点符号），聚簇在一起。
+  - 图例区天然拥有「图层多样性高」+ 常伴 "LEGENDS" 标题 TEXT —— 这是自动识别的指纹。
+  - 视觉指纹（color/linetype）跨类型重叠严重，不作独立分类，仅作为 LLM 补充证据。
+"""
+
+from __future__ import annotations
+
+import logging
+import re
+from collections import defaultdict
+from typing import Any, Dict, List, Optional, Tuple
+
+from .models import CADPrimitive, LegendDictionary, LegendEntry, LegendRegion
+
+logger = logging.getLogger(__name__)
+
+# 图例符号判定阈值
+_DEFAULT_CELL = 15.0          # 网格单元大小（米），用于聚类图例符号
+_DEFAULT_MIN_LAYERS = 5       # 图例区最少业务图层数（图层多样性下界）
+_DEFAULT_MIN_SYMBOLS = 5      # 图例区最少符号数
+_DEFAULT_TEXT_RADIUS = 3.0    # 符号关联最近 TEXT 的搜索半径（米）
+_LEGEND_TITLE_RE = ("LEGEND", "LEGENDE", "图例", "SYMBOL", "LEGENDES")
+_FIBER_COUNT_RE = re.compile(r"(?i)\b(12|24|48|64|72|96|144)\s*FO\b")
+
+
+def _symbol_point(prim: CADPrimitive) -> Optional[Tuple[float, float]]:
+    """提取图例候选符号的代表点。
+
+    图例符号 = 小足迹封闭图元(LWPOLYLINE) 或 点符号(INSERT/POINT)。
+    返回 (x, y) 或 None（非符号候选）。
+    """
+    g = prim.geometry
+    if g is None or g.is_empty:
+        return None
+    if g.geom_type == "Point":
+        return (float(g.x), float(g.y))
+    if g.geom_type == "Polygon":
+        # 小足迹多边形（闭合符号）；跳过超大面（真实地物）
+        try:
+            if g.area <= 400.0:  # 阈值：图例符号面积小，真实面更大
+                return (float(g.centroid.x), float(g.centroid.y))
+        except Exception:
+            return None
+    if g.geom_type == "LineString":
+        # 短线均可作符号（图例线样本多为直线段，含 GC/管道/CABLE 图例线）
+        try:
+            if g.length <= 5.0:
+                return (float(g.centroid.x), float(g.centroid.y))
+        except Exception:
+            return None
+    return None
+
+
+def _is_layout_layer(layer: str) -> bool:
+    """版面/制图骨架图层（BOM/BOEDER 等），不参与业务图层多样性统计"""
+    up = (layer or "").upper()
+    if up in ("BOM", "BOEDER", "COMPASS", "OUTLINE", "NORTH", "0"):
+        return True
+    return any(k in up for k in ("TITLE", "FRAME", "BORDER", "REVISION", "SIGNATURE"))
+
+
+def detect_legend_regions(
+    primitives: List[CADPrimitive],
+    annotations: List[CADPrimitive],
+    cell: float = _DEFAULT_CELL,
+    min_layers: int = _DEFAULT_MIN_LAYERS,
+    min_symbols: int = _DEFAULT_MIN_SYMBOLS,
+) -> List[LegendRegion]:
+    """自动识别图例区（网格聚类 + 图层多样性校验）[STD-31]
+
+    方法：
+      1) 收集所有图例候选符号的代表点。
+      2) 按 cell 网格聚类；对相邻稠密网格合并成候选区。
+      3) 校验：区内心业务图层数 >= min_layers 且符号数 >= min_symbols。
+      4) 用 "LEGENDS" 标题 TEXT 锚点增强可靠性（可选）。
+
+    Returns:
+        识别出的图例区列表（每个为 LegendRegion bbox）
+    """
+    # 1) 候选符号→网格
+    cells: Dict[Tuple[int, int], List[CADPrimitive]] = defaultdict(list)
+    for prim in primitives:
+        if _is_layout_layer(prim.layer):
+            continue
+        pt = _symbol_point(prim)
+        if pt is None:
+            continue
+        cells[(int(pt[0] // cell), int(pt[1] // cell))].append(prim)
+
+    if not cells:
+        return []
+
+    # 2) 合并相邻稠密网格（4-邻接）成候选区
+    dense = {k: v for k, v in cells.items() if len(v) >= 1}
+    visited = set()
+    regions: List[List[CADPrimitive]] = []
+    for key in dense:
+        if key in visited:
+            continue
+        stack = [key]
+        visited.add(key)
+        cluster: List[CADPrimitive] = []
+        while stack:
+            cur = stack.pop()
+            cluster.extend(dense[cur])
+            cx, cy = cur
+            for nb in ((cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)):
+                if nb in dense and nb not in visited:
+                    visited.add(nb)
+                    stack.append(nb)
+        regions.append(cluster)
+
+    # 3) 校验图层多样性 + 符号数
+    out: List[LegendRegion] = []
+    for cluster in regions:
+        business = [p for p in cluster if not _is_layout_layer(p.layer)]
+        layers = {p.layer for p in business}
+        if len(layers) < min_layers or len(business) < min_symbols:
+            continue
+        xs = [float(p.geometry.centroid.x) for p in business]
+        ys = [float(p.geometry.centroid.y) for p in business]
+        out.append(LegendRegion(
+            xmin=min(xs), ymin=min(ys), xmax=max(xs), ymax=max(ys),
+            symbol_count=len(business),
+            layer_diversity=len(layers),
+            anchor_text=_find_anchor(annotations, xs, ys),
+        ))
+        logger.info("识别图例区: %d 符号 / %d 图层, 锚点=%r",
+                    out[-1].symbol_count, out[-1].layer_diversity, out[-1].anchor_text)
+
+    return out
+
+
+def _find_anchor(annotations: List[CADPrimitive],
+                 xs: List[float], ys: List[float]) -> str:
+    """在图例区 bbox 附近找 "LEGENDS" 等标题 TEXT 作为锚点"""
+    if not annotations or not xs:
+        return ""
+    cx = sum(xs) / len(xs)
+    cy = sum(ys) / len(ys)
+    best = ("", 1e18)
+    for ann in annotations:
+        t = (ann.text_content or "").strip()
+        if not t:
+            continue
+        if not any(k in t.upper() for k in _LEGEND_TITLE_RE):
+            continue
+        g = ann.geometry
+        if g is None:
+            continue
+        d = ((g.x - cx) ** 2 + (g.y - cy) ** 2) ** 0.5
+        if d < best[1]:
+            best = (t, d)
+    if best[0] and best[1] <= 50.0:
+        return best[0]
+    return ""
+
+
+def build_legend_dictionary(
+    primitives: List[CADPrimitive],
+    annotations: List[CADPrimitive],
+    regions: List[LegendRegion],
+    text_radius: float = _DEFAULT_TEXT_RADIUS,
+) -> LegendDictionary:
+    """在识别出的图例区内构建「图层 ↔ 设计师TEXT」字典 [STD-31]
+
+    对每个落在图例区的业务符号，找其最近 TEXT 标注（距离 < text_radius），
+    形成 LegendEntry（含有效视觉特征，颜色/线型 ByLayer 已回退）。
+
+    Returns:
+        LegendDictionary（regions + entries + layer_hints / designer_labels）
+    """
+    legend = LegendDictionary(regions=list(regions))
+    if not regions:
+        return legend
+
+    # 为每个图例区建立候选符号与标注
+    for region in regions:
+        # 区内业务符号（代表点落在图例 bbox 内）
+        symbol_prims = []
+        for prim in primitives:
+            if _is_layout_layer(prim.layer):
+                continue
+            pt = _symbol_point(prim)
+            if pt is None:
+                continue
+            if (region.xmin <= pt[0] <= region.xmax
+                    and region.ymin <= pt[1] <= region.ymax):
+                symbol_prims.append(prim)
+        _merge_entries(legend, symbol_prims, annotations, text_radius)
+
+    logger.info("图例字典构建完成: %d 条目 / %d 图例区",
+                len(legend.entries), len(regions))
+    return legend
+
+
+def _merge_entries(legend: LegendDictionary,
+                   symbol_prims: List[CADPrimitive],
+                   annotations: List[CADPrimitive],
+                   text_radius: float) -> None:
+    """为每个符号找最近 TEXT 标注，生成 LegendEntry"""
+    for prim in symbol_prims:
+        g = prim.geometry
+        if g is None:
+            continue
+        sx, sy = float(g.centroid.x), float(g.centroid.y)
+        # 最近 TEXT
+        best_text, best_dist = "", 1e18
+        for ann in annotations:
+            ag = ann.geometry
+            if ag is None:
+                continue
+            d = ((ag.x - sx) ** 2 + (ag.y - sy) ** 2) ** 0.5
+            if d < best_dist:
+                best_dist = d
+                best_text = (ann.text_content or "").strip()
+        if not best_text or best_dist > text_radius:
+            best_text = ""  # 无相邻标注则留空
+        legend.entries.append(LegendEntry(
+            layer=prim.layer,
+            entity_type=prim.entity_type,
+            near_text=best_text,
+            color=prim.color,
+            linetype=prim.linetype,
+            geometry_type=prim.geometry_type_name,
+            handle=prim.handle,
+        ))
+
+
+def legend_contains(prim: CADPrimitive, regions: List[LegendRegion]) -> bool:
+    """判断图元是否落在任一图例区内 [STD-31]（供过滤/规则用）"""
+    g = prim.geometry
+    if not regions or g is None or g.is_empty:
+        return False
+    for region in regions:
+        if (region.xmin <= g.centroid.x <= region.xmax
+                and region.ymin <= g.centroid.y <= region.ymax):
+            return True
+    return False
+
+
+def apply_legend_technical_hints(
+    primitives: List[CADPrimitive],
+    legend: LegendDictionary,
+) -> int:
+    """Attach a fibre count only when one legend symbol uniquely matches.
+
+    Matching requires the physical primitive and legend sample to share CAD
+    layer, colour, line type and geometry type.  A non-unique visual mapping is
+    deliberately ignored; the material/legend text remains evidence but does
+    not become a feature attribute.
+    """
+    candidates: Dict[Tuple[str, Optional[int], Optional[str], str], List[Tuple[int, str]]] = defaultdict(list)
+    for entry in legend.entries:
+        match = _FIBER_COUNT_RE.search(entry.near_text or "")
+        if not match:
+            continue
+        key = (
+            str(entry.layer or "").upper(), entry.color,
+            str(entry.linetype or "").upper(), entry.geometry_type,
+        )
+        candidates[key].append((int(match.group(1)), entry.handle))
+
+    applied = 0
+    for primitive in primitives:
+        if primitive.geometry is None or primitive.geometry.is_empty:
+            continue
+        key = (
+            str(primitive.layer or "").upper(), primitive.color,
+            str(primitive.linetype or "").upper(), primitive.geometry_type_name,
+        )
+        values = candidates.get(key, [])
+        unique = {capacity for capacity, _ in values}
+        if len(unique) != 1:
+            continue
+        attrs = primitive.attributes if isinstance(primitive.attributes, dict) else {}
+        attrs["_legend_capacity"] = unique.pop()
+        attrs["_legend_capacity_source_handles"] = sorted({handle for _, handle in values})
+        primitive.attributes = attrs
+        applied += 1
+    return applied

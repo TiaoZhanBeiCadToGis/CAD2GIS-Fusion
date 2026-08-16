@@ -1,5 +1,7 @@
 # 会话恢复速览（HANDOFF）
 
+> **2026-08-16 更新（优先于下方历史 v6 口径）**：当前固定成品已迁移为 `data/output/final/Morocco` 与 `data/output/final/Indonesia`；完整测试为 **452 passed**。五区空间分区、图例/原理图证据回填、BOITE/PBO/PTECH 后处理以及 FDT 多端口轮廓保真均已接入。团队开发必须阅读仓库根 `skills/cad2gis-semantic-enrichment/SKILL.md`。完整现状和下一步以本文件与 `RELEASE_NOTES_20260816.md` 为准；下方内容保留为 2026-08-09 历史基线，不要再把旧 `AGA/Gorontalo v6` 当最终目录。
+
 > **最新权威结果（2026-08-09 v6）**：印尼独立 profile 已完成一轮最小修复。当前业务对象为 253 个，253/253 自动接受，复核 0；这只表示“确认后的业务对象”通过自动门禁，不表示所有 CAD entity 都被强行分类。证据/版面对象仍保留，健康评分 0.730。
 
 > **最新产物**：印尼 GPKG `data/output/final/Gorontalo/gpkg/APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.gpkg`；审计 JSON `data/output/final/Gorontalo/APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO_report.json`；规则复跑使用的 DXF 位于本机归档 `data/archive/output_cleanup_20260809/validation_20260809_indonesia_profile_v4/APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dxf`。
@@ -9,7 +11,7 @@
 > **摩洛哥回归**：canonical 输出 `data/output/final/AGA/` 保持 173/173 确认业务对象自动接受、复核 0、健康 0.750，说明印尼规则没有串入摩洛哥 profile。
 
 > 新对话开场先看这个。数字在这，问题在 ISSUES.md，历史在 CHANGELOG.md。协作规则见 `docs/协作开发指南.md`。口径细节看 memory/。
-> 最近更新：2026-08-14
+> 最近更新：2026-08-16
 
 > 转换器口径补充：`validation_20260808/` 与 `manual_dxf/` 是历史转换器复验产物；本次印尼 v6 使用已保存 DXF 做规则复跑，当前环境未发现可执行的 AutoCAD/ODA/LibreDWG。`dwg_converter.py` 的 AutoCAD Unicode 路径 `try-except` 修复仍保留。
 
@@ -21,12 +23,13 @@
 
 | 指标 | 值 |
 |---|---|
-| 测试 | **435 passed**（31 warnings） |
-| 摩洛哥 AGA | 1046 CAD entities；173 个确认业务对象；**173/173 自动接受**；健康 0.750；验证错误 3078 |
-| 摩洛哥 AGA GPKG | `data/output/final/AGA/gpkg/AGA-Al Baraka TR2-含坐标系.gpkg`；ODF01–ODF07、`CAD_TEXT`、`CAD_LAYOUT`、`SCHEMATIC_LINK` 均保留 |
-| 印尼 Gorontalo v6 | 6940 CAD entities；253 个确认业务对象；**253/253 自动接受**；证据 8015 + `CAD_TEXT=1364`；健康 0.730；验证错误 3835 |
-| 人工正确率 | **校对4.0.1 复核完成：46/46 = 100%**（59 条 = 46 定论全对 + 13 不确定排除 + 0 错；95% CI 92.3%~100%）；13 条不确定全在原理区/图例；校对3.0 43 条 0 层仍阻塞 |
-| 拓扑端点引用 | AGA **84/358**（179 线，23.5%）；Gorontalo **0/13282**（6641 线） |
+| 测试 | **452 passed**（63 warnings） |
+| 摩洛哥 AGA 历史基线 | 1046 CAD entities；173 个确认业务对象；**173/173 自动接受**；健康 0.750；验证错误 3078；这些数字不等于新模板成品的人工正确率 |
+| 摩洛哥 AGA GPKG/QGZ | `data/output/final/Morocco/gpkg/AGA-Al Baraka TR2-含坐标系.gpkg`；`data/output/final/Morocco/Shape/AGA_Morocco.qgz` |
+| 印尼 Gorontalo 模板成品 | `data/output/final/Indonesia/Shape/Gorontalo_Indonesia.qgz`；PTECH 167/167 位于 INFRASTRUCTURE；CRS 仍待权威确认 |
+| 人工抽检基线 | **校对4.0.1 已复核：46/46 = 100%**（59 条中46条有确定结论、13条不确定不计入分母、0条确定错误；95% CI 92.3%~100%）。这是摩洛哥固定抽检基线，**不是 FROZEN ground truth，也不能替代新模板成品复核** |
+| FROZEN ground truth | 尚未建立；仓库内已建立 `data/ground_truth/` 冻结规范，当前抽检批次仍位于 `data/output/inspection/` |
+| 历史拓扑端点引用（v6） | AGA **84/358**（179 线，23.5%）；Gorontalo **0/13282**（6641 线）；新模板以发布说明中的确定性拓扑验收项为准 |
 | services | FastAPI #50（真实 DWG 全链路未测） |
 | qgis_plugin | 未开发 |
 | ⚠️ 健康评分口径 | 本次 Gorontalo 0.730、AGA 0.750；字段缺失/数据集差异会影响评分，健康 ≠ 分类质量 |
@@ -35,7 +38,7 @@
 
 > 下方 #64–#73 是历史开发记录，保留用于追溯。
 
-**#73 CAD 图纸物理/原理图分区发现（08-11）**：AGA 实测 Y=3706434 分界线，上半物理 269 图元 + 下半原理图 270 图元。原理图区几何尺寸不重要，仅拓扑连接关系有价值。方案文档 `docs/archive/plans/空间分区_物理图原理图分离方案.md`（3.25 天）。`sample_for_inspection.py` 已加入 Y 分界检测 + `--physical-ratio` 空间分区采样。
+**#73 CAD 图纸物理/原理图分区发现（08-11）**：AGA 实测 Y=3706434 分界线，上半物理 269 图元 + 下半原理图 270 图元。原理图区几何尺寸不重要，仅拓扑连接关系有价值。方案文档 `docs/archive/plans/空间分区_物理图原理图分离方案.md`（3.25 天）。当前五区检测已正式进入主流水线。
 
 **#74 抽检4.0 + 评估框架 + 知识文档（08-12）**：
 - 校对4.0：空间分区采样 59 条（物理区 40 + 原理图区 19），49 条预标正确，10 条待 GIS 组确认。产物：`data/output/inspection/v4/校对4.0.csv` + 待确认10条子集。
@@ -52,7 +55,7 @@
 
 **#65 Unicode 路径兼容 + 两国 DWG 复验（08-08）**：`dwg_converter.py` 写 AutoCAD `.scr` 时，目标路径含中文会触发 `UnicodeEncodeError`；现用局部 `try-except` 将脚本目标切换到 ASCII 临时路径，转换后回写原路径，正常 ASCII 路径行为不变。新增中文文件名/输出目录回归测试。该阶段曾通过 **418 passed**；本轮增加规则、版面和空层回归后为 **421 passed, 1 skipped**。真实 DWG 通过显式 ODA 路径复验，结果已写入 `data/output/validation_20260808/`；本轮另以 AutoCAD accoreconsole 成功生成 AGA DXF 并完成规则重跑。
 
-**#63 抽检新批次 + 人工预标（08-02）**：跑 `sample_for_inspection.py` 生成 AGA 85 条新批次（auto 40 + review 45），人工预标 42 条——32 条 IS_CORRECT=1（场景 A 图层名明确）、3 条 IS_CORRECT=0（BOM LineString 缺 subtype_inference 误判箱体→光缆）、7 条 IS_CORRECT=2（5 条模糊图层 + 2 条制图元素）。43 条 0 层要素交 GIS 组 QGIS 看图标注。抽检标注指南更新至 v2（6 场景速查表）。路线图 + V2 方案统一移至 `docs/archive/plans/`。CLAUDE.md 项目级 AI 配置完成。
+**#63 早期人工复核（08-02）**：人工复核暴露 BOM LineString 类型误判、模糊图层和制图元素污染。这些结论后续进入规则、空间分区和图例过滤；当前 GT 与签字材料由 GIS 组在仓库外管理。
 
 **#62 拓扑线buffer搜索（07-31）**：`link_endpoints_to_devices` 改线 buffer 搜索替代端点搜索——buffer 全线 25m→设备点投影→按投影位置分配 ORIGINE/EXTREMITE。解决 CAD 制图误差（端点距设备中位 22m）致旧端点搜索填表率 0。AGA 实测 0→**169 端点**（271 线，62.4% 至少一个端点有引用）。+4 新测试，405 passed 零回归。
 

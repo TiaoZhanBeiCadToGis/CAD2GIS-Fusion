@@ -2,6 +2,8 @@
 
 > 本文件是**一次性自包含接手上下文**。读完这一份就能动手。要查细节再按「权威文档地图」去读对应文件。生成日期 2026-08-16，当前 git 分支 `develop/0-basic-environment`。
 
+> **合并后状态说明（2026-08-16）：** 本文记录的是远程提交 `ad353c6` 之前的接手基线，现已降为历史接手快照，不再单独作为当前开发依据。最新方法论先读仓库根 `AGENTS.md` 与 `skills/cad2gis-semantic-enrichment/SKILL.md`；最新数字看 `HANDOFF.md`，发布结果看 `RELEASE_NOTES_20260816.md`。本文中的435测试、旧 `final/AGA`/`final/Gorontalo` 路径以及旧抽检脚本命令均已被新版本替代。
+
 ---
 
 ## 1. 这是什么项目
@@ -18,7 +20,7 @@
 ```powershell
 $PY = ".venv\Scripts\python.exe"   # 项目自有 venv，Python 3.12.4；PATH 上的 python 缺 ezdxf/shapely
 
-# 测试（提交前必须全绿，基线 435 passed，只能多不能少）
+# 测试（提交前必须全绿，远程发布基线 452 passed）
 & $PY -m pytest tests/ -q
 & $PY -m pytest tests/test_layer3_rule_engine.py -v
 
@@ -30,9 +32,12 @@ $PY = ".venv\Scripts\python.exe"   # 项目自有 venv，Python 3.12.4；PATH �
 & $PY -m cad2gis -i <dir> -o data/output --batch               # 批量
 & $PY -m cad2gis -i x.dwg -o x.gpkg -f gpkg --enable-llm       # 启用 LLM
 
+# 交付验证
+& $PY scripts/validate_current_deliveries.py
+
 # 抽检闭环
-& $PY scripts/sample_for_inspection.py --input <dwg> --output <csv>
-& $PY scripts/close_inspection_loop.py {accuracy|apply|curve|heuristic-label}
+# 旧 sample_for_inspection.py / close_inspection_loop.py 已删除；
+# 新的固定样本导出与指标计算入口仍待补齐，见 docs/progress/ISSUES.md。
 ```
 
 **关键依赖与外部工具：**

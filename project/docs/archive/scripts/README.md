@@ -1,6 +1,6 @@
 # archive/scripts/ — 已归档的一次性分析脚本
 
-> 2026-08-01 净室整理：以下脚本为一次性分析/演示用途，非可复用 CLI 工具，从 `project/scripts/` 归档至此。可复用 CLI（`close_inspection_loop.py`、`sample_for_inspection.py`）仍保留在 `project/scripts/`。
+> 2026-08-01 净室整理：以下脚本为一次性分析/演示用途，非可复用 CLI 工具，从 `project/scripts/` 归档至此。当前可复用 CLI 以主流水线构建、校验和 Skill 安装脚本为准。
 
 | 脚本 | 用途 | 归档原因 |
 |------|------|---------|

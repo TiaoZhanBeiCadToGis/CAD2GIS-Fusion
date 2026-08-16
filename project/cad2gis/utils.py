@@ -327,6 +327,50 @@ def detect_crs(doc) -> Dict[str, Any]:
         insunits = header.get("$INSUNITS", None)
         unit = _INSUNIT_NAME.get(insunits, "unknown") if insunits is not None else "unknown"
 
+        # Prefer an embedded AcDbGeoData definition over coordinate-magnitude
+        # guesses.  A Local Grid drawing needs an affine design→projected-grid
+        # transform before the declared EPSG CRS can be assigned.
+        geodata = next(
+            (entity for entity in getattr(doc, "objects", [])
+             if entity.dxftype() == "GEODATA"),
+            None,
+        )
+        embedded = None
+        if geodata is not None:
+            definition = str(getattr(geodata, "coordinate_system_definition", "") or "")
+            epsg_matches = re.findall(
+                r"(?:EPSG[^0-9]{0,30}|Alias\s+id=\")([1-9][0-9]{3,6})",
+                definition,
+                flags=re.I,
+            )
+            epsg = int(epsg_matches[0]) if epsg_matches else None
+            design = getattr(geodata.dxf, "design_point", None)
+            reference = getattr(geodata.dxf, "reference_point", None)
+            north = getattr(geodata.dxf, "north_direction", None)
+            coordinate_type = int(getattr(geodata.dxf, "coordinate_type", 0) or 0)
+            embedded = {
+                "present": True,
+                "epsg": epsg,
+                "coordinate_type": coordinate_type,
+                "coordinate_type_name": {
+                    0: "unknown", 1: "local_grid", 2: "projected_grid", 3: "geographic"
+                }.get(coordinate_type, "unknown"),
+                "design_point": [float(design[0]), float(design[1])] if design else None,
+                "reference_point": [float(reference[0]), float(reference[1])] if reference else None,
+                "north_direction": [float(north[0]), float(north[1])] if north else None,
+                "horizontal_unit_scale": float(
+                    getattr(geodata.dxf, "horizontal_unit_scale", 1.0) or 1.0
+                ),
+                "geo_rss": str(getattr(geodata.dxf, "geo_rss_tag", "") or ""),
+                "crs_name": "",
+                "requires_local_grid_transform": coordinate_type == 1,
+            }
+            name_match = re.search(
+                r"<ProjectedCoordinateSystem\s+id=\"([^\"]+)\"", definition, re.I
+            )
+            if name_match:
+                embedded["crs_name"] = name_match.group(1)
+
         extmin = header.get("$EXTMIN")
         extmax = header.get("$EXTMAX")
         # 哨兵值兜底:ezdxf new()/saveas() 不更新 EXTMIN/EXTMAX,回退 bbox 回算
@@ -387,7 +431,7 @@ def detect_crs(doc) -> Dict[str, Any]:
             coord_type = "unknown"
             note = "坐标量级无法判定坐标系类型(需人工确认)"
 
-        return {
+        result = {
             "insunits": insunits,
             "unit": unit,
             "coord_type": coord_type,
@@ -396,6 +440,18 @@ def detect_crs(doc) -> Dict[str, Any]:
             "candidate_epsg": candidate_epsg,
             "note": note,
         }
+        if embedded:
+            result["embedded_geodata"] = embedded
+            if embedded.get("epsg"):
+                result["detected_epsg"] = embedded["epsg"]
+                result["confidence"] = "source_confirmed"
+                result["note"] = (
+                    f"DXF GEODATA 明确声明 EPSG:{embedded['epsg']} "
+                    f"({embedded.get('crs_name') or 'embedded CRS'}); "
+                    + ("需先执行本地网格参考点/北向变换" if embedded["requires_local_grid_transform"]
+                       else "坐标已是声明投影网格")
+                )
+        return result
     except Exception as ex:
         logger.debug("detect_crs 失败: %s", ex)
         return _unknown_result(None, "unknown", f"检测失败: {ex}")

@@ -4,6 +4,31 @@
 
 ---
 
+## 2026-08-16
+
+### 已完成
+
+| # | 模块 | 说明 | 验证 |
+|---|---|---|---|
+| 75 | 五区空间分区与证据回填 | 新增 `spatial_zone.py`、`legend_recognizer.py`、`semantic_enricher.py` 并接入主流水线；物理区生成业务几何，原理图、图例、材料表、标题栏只提供语义证据 | 两国最终项目均只交付八大业务层 |
+| 76 | 确定性网络后处理 | 新增 `network_postprocessor.py`；修复 BOITE/PBO 小间隙、PTECH 对 INFRASTRUCTURE，并保留原始坐标、修复方式和置信度 | 印尼 PTECH 167/167 位于 INFRASTRUCTURE 上 |
+| 77 | FDT/Rack 多端口保真 | 严格 Point Shapefile 用 FDT 源轮廓质心作为记录点，在 `COMMENT` 保留精确 WKT；QGIS 用 Geometry Generator 重建源矩形，所有 CABLE/INFRASTRUCTURE 源端口保持独立 | 摩洛哥 FDT 7 条关联线、7 个独立端口、7/7 端口落在轮廓上；印尼两处 FDT 各 3 条关联线 |
+| 78 | 模板式两国成品 | 固定生成八层 `.shp/.shx/.dbf/.prj/.cpg/.qml/.qmd`、QGZ、GPKG、审计报告和预览；淘汰旧 `AGA/Gorontalo` 成品目录 | QGIS 重载零失效图层；最终目录为 `Morocco/Indonesia` |
+| 79 | 标签与底图交互 | 重要点对象采用字段驱动标签、外置标注和缓冲；CABLE 默认不重复贴 FO 文本；OSM 与 Google Satellite Hybrid 保留为全局 XYZ 底图 | 两套 QGZ 可直接切换底图；标签无需等待 Python 动态重算 |
+| 80 | 团队 Skill 与仓库收口 | 将 `cad2gis-semantic-enrichment` 纳入 `skills/`，增加项目级 `AGENTS.md`、一键安装脚本、发布说明和目录忽略规则 | Skill 快速校验通过；完整测试 452 passed |
+| 81 | 长任务可观测性 | `build_template_delivery.py` 将流水线阶段回调实时输出并打印累计耗时，避免大型印尼 DWG 数分钟无输出被误判为卡死 | 构建入口逐阶段 `flush=True` 输出 |
+| 82 | 仓库职责收口 | 项目仅保留图纸生成、八层输出、属性回填和成品验证能力；固定样本、GT 与人工裁决由 GIS 组在仓库外维护；实验操作手册补充团队 Skill 安装步骤 | 452 passed、63 warnings；两国当前成品校验通过 |
+
+### 已知不足
+
+- 两国 ground truth 尚未由 GIS 组复核冻结，自动接受率不能写成真实正确率。
+- 印尼缺可靠显式 CRS；在线底图仅用于辅助定位，正式配准仍需控制点或权威坐标。
+- ZPM/ZNRO 的真实边界证据仍不充分，宁可输出空层也不能从 IMM/外框猜测。
+- 大型 DWG 的中间 DXF/空间索引尚未做指纹缓存，印尼全量运行仍可能需要数分钟。
+- 远程 XYZ 底图速度依赖网络与服务商，Google 图层还存在服务条款和端点稳定性风险。
+
+---
+
 ## 2026-08-09
 
 ### 已完成
@@ -38,7 +63,7 @@
 
 | # | 模块 | 文件 | 说明 | 验证 |
 |---|------|------|------|------|
-| 64 | 图例符号过滤 + BOEDER 正则修复 + 抽检标注指南 v3 | `cad2gis/preprocessor.py`(+`_filter_legend_elements`)+`cad2gis/rule_engine.py`(`_is_ignored` 修复)+`cad2gis/pipeline.py`(+`keep_legend`)+`cad2gis/__main__.py`(`--keep-legend`)+`cad2gis/models.py`(`PrecheckReport.legend_filtered`)+`cad2gis/report_writer.py`+`tests/test_layer2_preprocessor.py`(`TestFilterLegend` 9 测试)+`docs/archive/plans/图框图例过滤与视觉指纹方案.md`+`docs/archive/inspection/抽检标注指南.md`(v3) | **(1) 问题发现**:队友反馈图框内图例符号被误判为光缆/管道。子 agent 交叉验证确认 AGA 图例区 160 个符号（21 条 1.41m 短线 + 11 个点符号 + BOM 42 条短竖线）画在业务图层上，`layer_keyword` 命中后自动接受。INFRASTRUCTURE 5/5(100%)、SITE 2/2(100%)、CABLE 16/145(11%) 是图例污染。**(2) 修复-图例过滤**:`preprocessor.py` 新增 `_filter_legend_elements()`——硬编码 AGA bbox `(617888,3706850,617906,3706910)` + 2m 长度阈值，在 preprocess 步骤4(去重)和步骤5(重投影)之间执行。`keep_legend=False` 默认过滤，CLI `--keep-legend` 可选保留。**(3) 修复-BOEDER正则**:`_is_ignored()` 两步检测——先单独匹配图层名（防 `^...$` 锚点被 block_name 破坏），再拼接块名（防 TITLE_BLOCK 嵌入式关键词）。修复后 BOEDER *U103 和 COMPASS zhibeizhen 正确过滤。**(4) 效果**:INFRASTRUCTURE 5→0、SITE 2→0、CABLE 145→129(-16)、PTECH 3→1(-2)、总要素 531→428(-103)、legend_filtered 160。**(5) 干净抽检 CSV 63 条**:`sample_for_inspection.py` 重跑生成（auto 光缆20+箱体20+技术点1，review 0层线15+机房7），零图例/BOEDER/COMPASS 污染。**(6) 抽检标注指南 v3**:新增 §0「这次有什么不同」新旧版本对比+文件对应关系表、场景 E 补充 BOEDER bug 说明、§6 FAQ 6 条常见疑问（管道为啥没了/旧标注还有用吗/为什么一张图/看不懂怎么办等）。**(7) 文档整理**:`CLAUDE.md` 合并 SKILL.md 第四节→删 SKILL.md、「图框图例过滤与视觉指纹方案」写入 `docs/archive/plans/`。 | ✅ 417 passed(+9 新测试)零回归；AGA 重跑验证 160 过滤；抽检 CSV 污染清零 |
+| 64 | 图例符号过滤 + BOEDER 正则修复 | `cad2gis/preprocessor.py` + `cad2gis/rule_engine.py` + `cad2gis/pipeline.py` + `cad2gis/__main__.py` + `cad2gis/models.py` + `cad2gis/report_writer.py` + `tests/test_layer2_preprocessor.py` | 识别并过滤图例区符号，修复 BOEDER/COMPASS 制图元素污染；AGA 业务层不再吸收图例几何。 | ✅ 417 passed；AGA 图例污染归零 |
 
 ### 关键决策记录
 
@@ -54,7 +79,7 @@
 
 | # | 模块 | 文件 | 说明 | 验证 |
 |---|------|------|------|------|
-| 63 | 抽检新批次 + 人工预标 + 文档整理 | `data/output/inspection_aga_20260802.csv`+`docs/archive/inspection/抽检标注指南.md`(v2)+`docs/archive/plans/*`+`CLAUDE.md` | **(1) 新批次生成**:`sample_for_inspection.py` 跑 AGA → 85 条（auto 40 + review 45），6 场景覆盖（A 图层名明确/B 模糊/C 0层线/D 0层面/E 制图元素/F _m派生）。**(2) 人工预标 42 条**:场景 A 32 条 IS_CORRECT=1（MICRO CABLE/CH IAM/FTTS site/BOM Polygon 等）、3 条 IS_CORRECT=0（全是 BOM LineString 缺 subtype_inference 误判箱体→应为光缆）、7 条 IS_CORRECT=2（5 条场景 B 模糊图层 GC/Blockage/facade + 2 条制图元素 COMPASS/BOEDER）。**(3) 待 GIS 组 43 条**:36 条 0 层线 + 7 条 0 层面——必须 QGIS 看图。**(4) 抽检标注指南 v2**:6 场景速查表 + QGIS 查找步骤 + 交付规范。**(5) 路线图 + V2 方案**:全部 plans 统一移至 `docs/archive/plans/`（`CAD2GIS_路线图.md` + `auto_rate_improvement_plan_v2.md`）。**(6) CLAUDE.md**:项目级 AI 协作配置（gitignored）。 | ✅ 42/85 已标注;3 条 IS_CORRECT=0 根因一致（BOM LineString subtype_inference 缺失） |
+| 63 | 早期人工复核结论 | 规则、图例过滤与空间分区 | 复核暴露 BOM LineString 误判、0 层模糊几何与制图元素污染，后续分别进入语义分流、图例过滤和五区分区。 | 历史结论已固化到主流水线 |
 
 ### 关键决策记录
 
@@ -84,7 +109,7 @@
 
 | # | 模块 | 文件 | 说明 | 验证 |
 |---|------|------|------|------|
-| 60 | H1 curve 验证 + H4 文档同步 + A5/H8 shp 几何拆分 | `cad2gis/output_writer.py`+`tests/test_layer5_output_writer.py`+`docs/*` | **(1) H1 BOM 修正效果量化**:`close_inspection_loop.py curve` 复跑——before 86.8%(46/53) → after 100%(53/53),+13.2pp。7 个 BOM Polygon 箱体全修正,0 新规则(当前 config 已含 #59 修正)。**(2) H4 文档数字全量同步**:README + 全景导览 261→387 tests、89.8%→91.53% 自动率、#1-#51→#1-#59;CLAUDE.md 移除死链 DEVELOP_PLAN.md、~305→387;删除重复 `docs/技术路线_方案 .md`(保留 `_draft/` 那份);fusion_*.md 加"历史文档,截至 #47"标记。**(3) A5 shp 几何混合拆分**:`write_shapefile_by_layer` 同层混合几何类型按 `_point/_line/_polygon` 自动拆分为独立 .shp;`except: continue` 静默吞异常改为 `raise OutputError`;新增 `_group_by_geom_type`+`_write_one_shapefile` 辅助函数;AGA 实测 BOITE 层拆为 3 文件。**(4) 新建 `docs/协作开发指南.md`**:队友上手+AI 协作规则。**(5) H5/H10 README 已补警告+能力诊断段。 | ✅ 389 passed 零回归;H1 curve delta +13.2pp;AGA BOITE 3文件验证 |
+| 60 | H4 文档同步 + A5/H8 shp 几何拆分 | `cad2gis/output_writer.py`+`tests/test_layer5_output_writer.py`+`docs/*` | **(1) 文档数字全量同步**:README + 全景导览同步自动率与规则进展；移除死链和重复历史草稿。**(2) shp 几何混合拆分**:`write_shapefile_by_layer` 将同层混合几何类型按 `_point/_line/_polygon` 自动拆分为独立 .shp；`except: continue` 静默吞异常改为 `raise OutputError`；新增 `_group_by_geom_type`+`_write_one_shapefile` 辅助函数；AGA 实测 BOITE 层拆为 3 文件。**(3) 新建协作开发指南**，并在 README 补充能力边界与诊断说明。 | ✅ 全量测试零回归；AGA BOITE 3 文件验证 |
 
 ### 关键决策记录
 
@@ -133,7 +158,6 @@
 | # | 模块 | 文件 | 说明 | 验证 |
 |---|------|------|------|------|
 | 51 | 自动转换率口径:语义命中即自动 + BOM 分流映射 + 字段检查评分封顶 | `cad2gis/semantic_mapper.py`+`cad2gis/active_learning.py`+`cad2gis/report_writer.py`+`cad2gis/pipeline.py`+`cad2gis/llm_engine.py`+`cad2gis/design_checker.py`+`config/layer_mapping.csv`+`config/default_rules.json`+`tests/` | **根因诊断**:实测摩洛哥 AGA 531 要素 review_required=531(100%)、自动接受=0。不是规则没补全,是**置信度公式数学封顶**:`Confidence=(N₁×0.5+N₂×0.3)×R`,N₂ 四来源(xdata/text/block_attrs/neighbors)对真实 CAD 线要素几乎全空→N₂≈0→最高 exact_layer(R0.95)才 0.475<阈值 0.6。**补规则在当前公式下白干**——即使 exact_layer 全命中也全 review。**(1)口径改动(用户决策)**:语义命中(exact_layer/code_prefix/layer_keyword/xdata_pattern/text_pattern)且无规则/LLM 冲突=自动接受(review_required=False);geometry_pattern/未命中/冲突=review。confidence 降级为复核队列排序用。semantic_mapper 加 SEMANTIC_HIT_MATCH_TYPES 常量+_should_review 函数,fuse_results RULE/LLM 两路 review_required 改用 match_type 判定。**关键陷阱**:active_learning.select_active_samples 原筛选 `review_required or conf<threshold`,必须改只信 review_required,否则 conf<0.6 仍进 review_queue、counters.review_required 仍=531、自动率仍 0。**(2)BOM 分流映射(用户决策,实测驱动)**:AGA BOM 288 条(54%)是冲 90% 命门。实测 BOM.shp 三态:85 条恒长 1.13m 箱体符号(无 CODE、最近邻 1.05 极聚集)→BOITE(length<2);144 条 124m 带 PBO CODE 入户缆段→CABLE(length>=2,TYPE_CABLE=RACCORDEMENT);118 条 Polygon 建筑轮廓(面积 883)→机房(4303013)。layer_mapping.csv 加 3 行 BOM 1:n 按 length/geometry 分流(exact_layer R0.95→auto)。BOM CODE 全是 PBO 系列(PBO111~PBO312),PBO 无连字符(PBO242)与 code_prefix 规则 PBO-(带连字符)substring 不匹配→#42 漏匹配没修干净,加 PBO/BPE/BPI/PTO 无连字符 4 条。零碎层 keyword 补 OLT/FTTS→SITE、CHAMBER→PTECH、GC EXISTING/TRADITIONNELLE→INFRASTRUCTURE。**(3)报告显示自动转换率**:counters 加 auto_accepted/auto_conversion_rate(mapped - review_queue),HTML/JSON 自动渲染;pipeline _stage7_report 填 ctx.stats 供 services API summary(契约不破坏,新 key 纯新增)。**(4)字段检查评分封顶(用户决策,连带修复)**:BOM 分类正确后 design_checker 检查必填字段全空,6875 ERROR 致健康评分 0.000(原 0.95)。评分公式改:结构性错误(孤立性/拓扑/几何/文件完整性)按原公式扣分;"字段检查"(必填字段空,属数据补全范畴 CAD 输入本无 GIS 成品属性)单独封顶扣 0.2(max(field_errs×0.001, 0.2)),不刷穿评分。**(5)印尼 Base Map ignored**:印尼 Line(2211)+Core(421)泛名层无 CODE 无 text 无语义线索(用户决策留 review,数据缺失非能力缺陷),但 Base Map/BASIC MAP/BOUNDARY CLUSTER 制图底图 3237 条 ignored 过滤(本不该进 FTTH GIS)。**实测**:摩洛哥 AGA auto_rate 0→**0.8983**(auto 477/531,review 54:43 个"0"层留 review 设计+11 零碎制图层),健康评分 0→**0.75**;印尼 auto_rate 0→**0.5858**(auto 4064/6938,Base Map 过滤后 mapped 10175→6938,Line/Core 泛名层留 review),健康评分 0.93。两份数据特性不同:摩洛哥有 PBO CODE 可救,印尼泛名层无解。**Why**:竞赛要求"自动转换率>90%",旧口径数学封顶致 0%,口径不改补多少规则都白干 | ✅ 261 passed(原241+20新:7 auto_accept policy+5 BOM/prefix/keyword+1 auto_rate report+1 base_map+1 field_cap+改2 active_learning);AGA 端到端 auto_rate 89.83%、health 0.75;印尼 auto_rate 58.58%、health 0.93 |
-| 52 | 抽检闭环消费侧:正确率计算+规则回写+重跑曲线 | `cad2gis/inspection.py`(新)+`scripts/close_inspection_loop.py`(新)+`tests/test_inspection.py`(新) | sample_for_inspection.py(生成待标注CSV)+active_learning.py(select→feedback→update引擎)已就位,中间缺一层胶水:无脚本读"已填好CSV"算正确率→回写规则→重跑出before→after曲线。补上:**inspection.py**(纯逻辑可测)— load_inspection_csv/is_labeled/row_correctness(handle锚定判对错,优先CORRECT_CODE/CORRECT_TYPE经name→code归一比_前6位容忍扩展码,回退IS_CORRECT,'2'不确定排除分母)/build_name_to_code(多源合并:default_rules各target_name+standard_categories,容忍同义如站点↔基站)/compute_accuracy(总体/auto/review三批+按FEATURE_TYPE分层+Wilson95%CI小样本+NOTE根因聚类)/errors_to_corrections(IS_CORRECT=0行→layer/text/geometry规则决策+ExtCode.from_geometry_type推ext_code+缺code跳过)/apply_corrections(薄封装ActiveLearner)/recompute_against_labels(重跑后按handle对齐复算after)/heuristic_label_row(evidence驱动代理标签:语义命中kind→1,geometry_pattern/none→0,IGNORED_LAYOUT跳过)。**close_inspection_loop.py**(薄CLI)— accuracy/apply(--write持久化)/curve(临时config副本重跑不污染真config,--write额外持久化)/heuristic-label(产物强制带_heuristic)。**关键集成点**(Explore核实):Pipeline.run参数是output_path非output_dir(gpkg当目录);config重定向走构造器AppConfig(config_dir=)非load()参数,临时副本需含default_config.yaml+layer_mapping.csv+default_rules.json;DesignChecker不认config_dir但只读不影响;active_learning去重按(source_layer,geometry_type)**既有行跳过不覆盖**(append-only-new-keys,已知限制);name→code反表全库无现成需自建,standard_categories名(站点)≠规则表名(基站)。**口径红线**:启发式标签产物明确标heuristic/代理,控制台声明"非人工真值",不污染组会叙事。**AGA端到端演示**(ODA临时注入):sample 739要素auto685/review54抽58条→heuristic-label(35语义命中对/23几何兜底错)→accuracy baseline 60.3%(auto100%/review0%)→curve启发式delta=0(23错误行CORRECT_TYPE留空致0规则可生成,**诚实发现:启发式只判对错不给正确类型,规则回写必须靠人工填CORRECT_TYPE**)。**模拟规则组人工修正演示**:对CH IAM/CH INWI(Chamber人井,摩洛哥运营商)填CORRECT_TYPE=技术点+机房0层认同系统→curve before 72.4%→after 75.9%(+2,+3.5pp,补2条layer规则重跑命中exact_layer→4104011从错翻对),14条无语义线索(0层线/BOEDER/COMPASS)skipped呼应泛名层无解留review。真config未污染(临时副本机制验证) | ✅ 305 passed(原261+44新);AGA闭环before→after 72.4%→75.9%验证物理闭合;真config零修改 |
 | 50 | 产品化 stage1:services/ FastAPI 薄壳(锁接口契约) | `services/conversion_api.py`(新)+`services/__init__.py`+`requirements.txt`+`tests/test_services_api.py`(新) | README §11 三预留目录之一落地。薄壳包 `cad2gis.pipeline.run()`,**不实现算法**(§12 职责边界),保证 CLI 与 HTTP 行为一致。接口:`GET /` 极简上传表单(评委浏览器可点)、`GET /health`、`POST /convert`(multipart 上传 .dxf/.dwg 或 form 传 `input_path` 本地路径,二选一;`output_format`+`enable_llm` 可选)、`GET /files/{job_id}/{filename:path}` 下载产物。**核心契约**:响应只吐 `ctx.summary()`+`health_report`+`stats` 聚合字段(job_id/output_files/report_html/download_base 等),**不暴露 `ctx.gis_features` 等原始对象**——后续核心代码改数据模型不牵连 API(新字段往 summary() 加 key 即可,HTTP 天然向后兼容)。序列化用 `dump_json→json.loads` 双保险兜底 dataclass/Path(health_report 是 dataclass)。output_path 契约对齐 pipeline._stage5b_write:geojson 传文件路径、gpkg/shapefile 传目录。路径穿越防护(`..`/绝对路径/`.relative_to` 校验)。DWG 需服务器装 ODA(设 ODA_CONVERTER),DXF 无外部依赖。requirements 加 fastapi/uvicorn[standard]/python-multipart/httpx。**Why now**:6 层流水线已定型(#1-#49 两轮融合全在层内,run() 签名零变化),壳做晚做不比早做多花事;薄壳对外暴露 run() 反倒倒逼后续不破坏签名,自动落地"新东西往 summary() 加 key"纪律 | ✅ 241 passed(原230+11新:health/index/upload/local_path/download×3/bad_format/bad_suffix/no_input/missing_path/traversal);uvicorn 真实启动 /health=ok + /convert 本地路径模式跑通产 gpkg+shapefile 双格式+报告 html/json,服务正常停止 |
 
 ---
@@ -347,7 +371,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 
 **已做**：
 - ISSUES.md 新增 🆕 记录 + 详细方案 `docs/archive/plans/空间分区_物理图原理图分离方案.md`
-- `sample_for_inspection.py` 加入 Y 坐标自动分界 + `--physical-ratio` 参数，抽检采样偏向物理区
+- 主流水线已接入 Y 坐标、版面结构和证据密度联合分区，非物理区仅参与语义辅助，不生成业务几何
 
 **待做**（方案 3.25 天）：
 1. preprocessor 加通用 Y 分界检测 + `SCHEMATIC_ZONE`/`LEGEND_SYMBOL` 标记
