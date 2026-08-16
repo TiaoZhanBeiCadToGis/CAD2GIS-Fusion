@@ -39,7 +39,7 @@
 
 | 指标 | 值 |
 |---|---|
-| 工具链 | `sample_for_inspection.py` → 人工标注 CSV → `close_inspection_loop.py accuracy/apply/curve` |
+| 复核方式 | GIS 组在仓库外维护固定样本、GT 与裁决记录 |
 | 样本量 | 99 条(auto=70, review=29) |
 | 可评估正确率 | **86.8%**(46/53, CI 75.2%-93.5%) |
 | 不确定 | 46 条(0层无线索 20/BOM无编号 12/非FTTH图层 6/其他 8) |

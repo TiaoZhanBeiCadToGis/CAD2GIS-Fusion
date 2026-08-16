@@ -1,0 +1,665 @@
+{
+  "regions": [
+    {
+      "zone_id": "PHYSICAL-01",
+      "role": "PHYSICAL",
+      "bbox": [
+        13687849.85511808,
+        69214.5623164823,
+        13687954.85511808,
+        69324.5623164823
+      ],
+      "confidence": 0.84,
+      "primitive_count": 4,
+      "annotation_count": 27,
+      "evidence": []
+    },
+    {
+      "zone_id": "PHYSICAL-02",
+      "role": "PHYSICAL",
+      "bbox": [
+        13680733.04506991,
+        68363.78362649059,
+        13683743.87417748,
+        70479.54252337299
+      ],
+      "confidence": 0.84,
+      "primitive_count": 3479,
+      "annotation_count": 892,
+      "evidence": []
+    },
+    {
+      "zone_id": "PHYSICAL-03",
+      "role": "PHYSICAL",
+      "bbox": [
+        13680933.99973849,
+        70181.23050934677,
+        13681500.82389377,
+        70276.27755863196
+      ],
+      "confidence": 0.84,
+      "primitive_count": 2,
+      "annotation_count": 0,
+      "evidence": []
+    },
+    {
+      "zone_id": "PHYSICAL-04",
+      "role": "PHYSICAL",
+      "bbox": [
+        13684557.21325723,
+        70453.48289016979,
+        13685076.46195914,
+        70649.86607024496
+      ],
+      "confidence": 0.84,
+      "primitive_count": 0,
+      "annotation_count": 180,
+      "evidence": []
+    },
+    {
+      "zone_id": "PHYSICAL-05",
+      "role": "PHYSICAL",
+      "bbox": [
+        13684557.20724364,
+        69844.62432808209,
+        13685039.5331946,
+        70126.59377769353
+      ],
+      "confidence": 0.84,
+      "primitive_count": 0,
+      "annotation_count": 241,
+      "evidence": []
+    },
+    {
+      "zone_id": "SCHEMATIC-01",
+      "role": "SCHEMATIC",
+      "bbox": [
+        13687802.35511808,
+        69199.5623164823,
+        13688052.35511808,
+        69339.5623164823
+      ],
+      "confidence": 0.72,
+      "primitive_count": 5,
+      "annotation_count": 0,
+      "evidence": [
+        "profile_layout_layer"
+      ]
+    },
+    {
+      "zone_id": "SCHEMATIC-02",
+      "role": "SCHEMATIC",
+      "bbox": [
+        13680860.83543188,
+        70054.52442895743,
+        13681033.8735212,
+        70295.88508527161
+      ],
+      "confidence": 0.72,
+      "primitive_count": 1,
+      "annotation_count": 0,
+      "evidence": [
+        "profile_layout_layer"
+      ]
+    },
+    {
+      "zone_id": "SCHEMATIC-03",
+      "role": "SCHEMATIC",
+      "bbox": [
+        13680807.08490937,
+        69812.8752789668,
+        13681003.16623136,
+        69896.76665751397
+      ],
+      "confidence": 0.72,
+      "primitive_count": 1,
+      "annotation_count": 0,
+      "evidence": [
+        "profile_layout_layer"
+      ]
+    },
+    {
+      "zone_id": "SCHEMATIC-04",
+      "role": "SCHEMATIC",
+      "bbox": [
+        13681117.86464418,
+        69698.11129627471,
+        13681244.34641724,
+        70024.9297041678
+      ],
+      "confidence": 0.72,
+      "primitive_count": 1,
+      "annotation_count": 0,
+      "evidence": [
+        "profile_layout_layer"
+      ]
+    },
+    {
+      "zone_id": "SCHEMATIC-05",
+      "role": "SCHEMATIC",
+      "bbox": [
+        13681217.28762822,
+        69676.42824230343,
+        13681337.04642455,
+        69965.70078638596
+      ],
+      "confidence": 0.72,
+      "primitive_count": 1,
+      "annotation_count": 0,
+      "evidence": [
+        "profile_layout_layer"
+      ]
+    },
+    {
+      "zone_id": "SCHEMATIC-06",
+      "role": "SCHEMATIC",
+      "bbox": [
+        13681586.90526828,
+        69301.62821208074,
+        13681804.90386762,
+        69447.0694729315
+      ],
+      "confidence": 0.72,
+      "primitive_count": 1,
+      "annotation_count": 0,
+      "evidence": [
+        "profile_layout_layer"
+      ]
+    },
+    {
+      "zone_id": "SCHEMATIC-07",
+      "role": "SCHEMATIC",
+      "bbox": [
+        13679653.72654963,
+        67972.0121659093,
+        13685167.18631966,
+        70802.62367796585
+      ],
+      "confidence": 0.72,
+      "primitive_count": 2,
+      "annotation_count": 0,
+      "evidence": [
+        "profile_layout_layer"
+      ]
+    },
+    {
+      "zone_id": "SCHEMATIC-08",
+      "role": "SCHEMATIC",
+      "bbox": [
+        13682762.54297997,
+        69291.81983333097,
+        13682907.9800587,
+        69435.71871397342
+      ],
+      "confidence": 0.72,
+      "primitive_count": 1,
+      "annotation_count": 0,
+      "evidence": [
+        "profile_layout_layer"
+      ]
+    },
+    {
+      "zone_id": "SCHEMATIC-09",
+      "role": "SCHEMATIC",
+      "bbox": [
+        13682796.22867778,
+        69158.60650725309,
+        13682945.60758469,
+        69313.08204260281
+      ],
+      "confidence": 0.72,
+      "primitive_count": 1,
+      "annotation_count": 0,
+      "evidence": [
+        "profile_layout_layer"
+      ]
+    },
+    {
+      "zone_id": "SCHEMATIC-10",
+      "role": "SCHEMATIC",
+      "bbox": [
+        13682691.75005991,
+        68644.07176902927,
+        13683415.16005625,
+        69269.76187735141
+      ],
+      "confidence": 0.72,
+      "primitive_count": 45,
+      "annotation_count": 0,
+      "evidence": [
+        "profile_layout_layer"
+      ]
+    },
+    {
+      "zone_id": "SCHEMATIC-11",
+      "role": "SCHEMATIC",
+      "bbox": [
+        13683332.50781919,
+        69089.78808434392,
+        13683572.58575228,
+        69239.20378498877
+      ],
+      "confidence": 0.72,
+      "primitive_count": 1,
+      "annotation_count": 0,
+      "evidence": [
+        "profile_layout_layer"
+      ]
+    },
+    {
+      "zone_id": "SCHEMATIC-12",
+      "role": "SCHEMATIC",
+      "bbox": [
+        13682966.98534419,
+        68491.92933340503,
+        13683081.52720051,
+        68598.41146282
+      ],
+      "confidence": 0.72,
+      "primitive_count": 1,
+      "annotation_count": 0,
+      "evidence": [
+        "profile_layout_layer"
+      ]
+    },
+    {
+      "zone_id": "SCHEMATIC-13",
+      "role": "SCHEMATIC",
+      "bbox": [
+        13683319.62430112,
+        68863.16025038282,
+        13683497.33981809,
+        68987.61390394525
+      ],
+      "confidence": 0.72,
+      "primitive_count": 1,
+      "annotation_count": 0,
+      "evidence": [
+        "profile_layout_layer"
+      ]
+    },
+    {
+      "zone_id": "SCHEMATIC-14",
+      "role": "SCHEMATIC",
+      "bbox": [
+        13683433.38817892,
+        68678.32785725019,
+        13683622.7651675,
+        68885.96527055227
+      ],
+      "confidence": 0.72,
+      "primitive_count": 4,
+      "annotation_count": 0,
+      "evidence": [
+        "profile_layout_layer"
+      ]
+    },
+    {
+      "zone_id": "SCHEMATIC-15",
+      "role": "SCHEMATIC",
+      "bbox": [
+        13683033.43525266,
+        68389.46704344917,
+        13683201.8203616,
+        68584.43324334452
+      ],
+      "confidence": 0.72,
+      "primitive_count": 1,
+      "annotation_count": 0,
+      "evidence": [
+        "profile_layout_layer"
+      ]
+    },
+    {
+      "zone_id": "SCHEMATIC-16",
+      "role": "SCHEMATIC",
+      "bbox": [
+        13682607.84080747,
+        69388.56378423778,
+        13682803.50535045,
+        69527.13762605551
+      ],
+      "confidence": 0.72,
+      "primitive_count": 1,
+      "annotation_count": 0,
+      "evidence": [
+        "profile_layout_layer"
+      ]
+    },
+    {
+      "zone_id": "SCHEMATIC-17",
+      "role": "SCHEMATIC",
+      "bbox": [
+        13682509.94935761,
+        69352.99582505431,
+        13682629.80965779,
+        69574.21851724036
+      ],
+      "confidence": 0.72,
+      "primitive_count": 1,
+      "annotation_count": 0,
+      "evidence": [
+        "profile_layout_layer"
+      ]
+    },
+    {
+      "zone_id": "SCHEMATIC-18",
+      "role": "SCHEMATIC",
+      "bbox": [
+        13682190.26367666,
+        69456.2180984089,
+        13682351.22484756,
+        69608.0337309559
+      ],
+      "confidence": 0.72,
+      "primitive_count": 1,
+      "annotation_count": 0,
+      "evidence": [
+        "profile_layout_layer"
+      ]
+    },
+    {
+      "zone_id": "SCHEMATIC-19",
+      "role": "SCHEMATIC",
+      "bbox": [
+        13681790.15664764,
+        69697.35990967913,
+        13682004.09045821,
+        69921.75727099793
+      ],
+      "confidence": 0.72,
+      "primitive_count": 1,
+      "annotation_count": 0,
+      "evidence": [
+        "profile_layout_layer"
+      ]
+    },
+    {
+      "zone_id": "SCHEMATIC-20",
+      "role": "SCHEMATIC",
+      "bbox": [
+        13681715.63064793,
+        69359.92397640379,
+        13681875.6422693,
+        69647.83140991833
+      ],
+      "confidence": 0.72,
+      "primitive_count": 10,
+      "annotation_count": 0,
+      "evidence": [
+        "profile_layout_layer"
+      ]
+    },
+    {
+      "zone_id": "SCHEMATIC-21",
+      "role": "SCHEMATIC",
+      "bbox": [
+        13680959.74454508,
+        69749.72217118452,
+        13681138.69799108,
+        69939.86975874608
+      ],
+      "confidence": 0.72,
+      "primitive_count": 1,
+      "annotation_count": 0,
+      "evidence": [
+        "profile_layout_layer"
+      ]
+    },
+    {
+      "zone_id": "SCHEMATIC-22",
+      "role": "SCHEMATIC",
+      "bbox": [
+        13684560.63361842,
+        70452.03912167487,
+        13685084.48152866,
+        70648.40609748338
+      ],
+      "confidence": 0.72,
+      "primitive_count": 5537,
+      "annotation_count": 0,
+      "evidence": [
+        "paper_layout_viewport",
+        "profile_layout_layer"
+      ]
+    },
+    {
+      "zone_id": "SCHEMATIC-23",
+      "role": "SCHEMATIC",
+      "bbox": [
+        13684556.21558393,
+        69802.14978743732,
+        13685042.60275178,
+        70124.66693235017
+      ],
+      "confidence": 0.72,
+      "primitive_count": 886,
+      "annotation_count": 0,
+      "evidence": [
+        "paper_layout_viewport",
+        "profile_layout_layer"
+      ]
+    },
+    {
+      "zone_id": "SCHEMATIC-24",
+      "role": "SCHEMATIC",
+      "bbox": [
+        13681276.08724299,
+        69654.5982755767,
+        13681429.59129355,
+        69865.53277768365
+      ],
+      "confidence": 0.72,
+      "primitive_count": 1,
+      "annotation_count": 0,
+      "evidence": [
+        "profile_layout_layer"
+      ]
+    },
+    {
+      "zone_id": "SCHEMATIC-25",
+      "role": "SCHEMATIC",
+      "bbox": [
+        13681276.08724299,
+        69594.68988204138,
+        13681548.55565439,
+        69797.74266953485
+      ],
+      "confidence": 0.72,
+      "primitive_count": 9,
+      "annotation_count": 0,
+      "evidence": [
+        "profile_layout_layer"
+      ]
+    },
+    {
+      "zone_id": "SCHEMATIC-26",
+      "role": "SCHEMATIC",
+      "bbox": [
+        13681548.55565439,
+        69647.83140991833,
+        13681787.882608552,
+        69782.87104052272
+      ],
+      "confidence": 0.72,
+      "primitive_count": 1,
+      "annotation_count": 0,
+      "evidence": [
+        "profile_layout_layer"
+      ]
+    },
+    {
+      "zone_id": "SCHEMATIC-27",
+      "role": "SCHEMATIC",
+      "bbox": [
+        13681492.52498497,
+        69580.35754042341,
+        13681784.575454282,
+        69716.7674416605
+      ],
+      "confidence": 0.72,
+      "primitive_count": 1,
+      "annotation_count": 0,
+      "evidence": [
+        "profile_layout_layer"
+      ]
+    },
+    {
+      "zone_id": "SCHEMATIC-28",
+      "role": "SCHEMATIC",
+      "bbox": [
+        13681786.17775519,
+        69474.3092781537,
+        13682198.93144416,
+        69687.17889313555
+      ],
+      "confidence": 0.72,
+      "primitive_count": 9,
+      "annotation_count": 0,
+      "evidence": [
+        "profile_layout_layer"
+      ]
+    },
+    {
+      "zone_id": "SCHEMATIC-29",
+      "role": "SCHEMATIC",
+      "bbox": [
+        13683043.4319098,
+        68558.23840158223,
+        13683231.18692597,
+        68860.71305332024
+      ],
+      "confidence": 0.72,
+      "primitive_count": 7,
+      "annotation_count": 0,
+      "evidence": [
+        "profile_layout_layer"
+      ]
+    },
+    {
+      "zone_id": "SCHEMATIC-30",
+      "role": "SCHEMATIC",
+      "bbox": [
+        13683195.78129338,
+        68832.64743660971,
+        13683329.96591225,
+        68942.3042213616
+      ],
+      "confidence": 0.72,
+      "primitive_count": 4,
+      "annotation_count": 0,
+      "evidence": [
+        "profile_layout_layer"
+      ]
+    },
+    {
+      "zone_id": "LEGEND-01",
+      "role": "LEGEND",
+      "bbox": [
+        13687819.35511808,
+        69264.5623164823,
+        13687822.35511808,
+        69324.5623164823
+      ],
+      "confidence": 0.97,
+      "primitive_count": 7,
+      "annotation_count": 0,
+      "evidence": [
+        "legend_region"
+      ]
+    },
+    {
+      "zone_id": "LEGEND-02",
+      "role": "LEGEND",
+      "bbox": [
+        13684657.35815382,
+        70011.47525876587,
+        13684751.07215992,
+        70018.95607801912
+      ],
+      "confidence": 0.97,
+      "primitive_count": 0,
+      "annotation_count": 24,
+      "evidence": [
+        "legend_region"
+      ]
+    },
+    {
+      "zone_id": "MATERIAL_TABLE-01",
+      "role": "MATERIAL_TABLE",
+      "bbox": [
+        13687812.35511808,
+        69209.5623164823,
+        13688042.35511808,
+        69329.5623164823
+      ],
+      "confidence": 0.9,
+      "primitive_count": 114,
+      "annotation_count": 0,
+      "evidence": [
+        "indonesia_orthogonal_grid"
+      ]
+    }
+  ],
+  "coverage": {
+    "PHYSICAL": {
+      "status": "detected",
+      "count": 5
+    },
+    "SCHEMATIC": {
+      "status": "detected",
+      "count": 30
+    },
+    "LEGEND": {
+      "status": "detected",
+      "count": 2
+    },
+    "MATERIAL_TABLE": {
+      "status": "detected",
+      "count": 1
+    },
+    "TITLE_BLOCK": {
+      "status": "not_detected",
+      "count": 0
+    }
+  },
+  "role_counts": {
+    "PHYSICAL": 4825,
+    "SCHEMATIC": 6537,
+    "LEGEND": 31,
+    "MATERIAL_TABLE": 114,
+    "TITLE_BLOCK": 0
+  },
+  "canvas": {
+    "xmin": 13681010.906545049,
+    "ymin": 68591.81759635905,
+    "xmax": 13685052.75238086,
+    "ymax": 70645.99007808653,
+    "w": 4041.845835810527,
+    "h": 2054.1724817274808,
+    "diag": 4533.888214892967
+  },
+  "cluster_eps": 71.89603686046183,
+  "source_crs_note": "source CAD coordinates",
+  "preliminary_cluster_detection": {
+    "total": 10143,
+    "canvas": {
+      "xmin": 13681476.281931737,
+      "ymin": 68789.17355861541,
+      "xmax": 13685036.255088642,
+      "ymax": 70643.72776678276,
+      "w": 3559.9731569048017,
+      "h": 1854.5542081673484,
+      "diag": 4014.0727682634206
+    },
+    "eps": 177.9986578452401,
+    "eps_mode": "max",
+    "cluster_count": 4,
+    "noise_count": 2,
+    "roles": {
+      "PHYSICAL": 10141
+    },
+    "skip_zone_classification": false
+  },
+  "source_epsg": 3857
+}

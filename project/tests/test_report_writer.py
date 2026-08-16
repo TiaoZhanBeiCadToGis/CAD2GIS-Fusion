@@ -115,7 +115,9 @@ class TestReportWriter:
         assert "entity_inventory" in report
         assert report["text_inventory"]["cad_entities"]["TEXT"] == 1
         assert report["text_inventory"]["nonempty_annotations"] == 1
-        assert report["text_inventory"]["geometry_representation"] == "POINT_anchor_with_TEXT_CONTENT"
+        assert report["text_inventory"]["geometry_representation"] == "INTERNAL_CAD_PRIMITIVE_ANCHORS"
+        assert "coordinate_transform" in report
+        assert "morocco_delivery" in report
         assert report["entity_inventory"]["all"]["POINT"] == 1
         assert report["entity_inventory"]["unsupported"]["RAY"] == 1
         assert "counters" in report

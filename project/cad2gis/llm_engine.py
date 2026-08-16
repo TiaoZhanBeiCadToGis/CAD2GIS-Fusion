@@ -54,6 +54,7 @@ def build_llm_prompt(
     standard_schema: str,
     prompt_template: Dict[str, Any],
     spatial_context: Optional[Dict[str, Any]] = None,
+    legend_context: Optional[List[Dict[str, Any]]] = None,
 ) -> str:
     """填充 prompt 模板 [STD-15]
 
@@ -61,6 +62,8 @@ def build_llm_prompt(
         prim: 待识别图元
         standard_schema: 标准分类体系文本（供 LLM 选型参考）
         prompt_template: 从 llm_prompts.yaml 加载的 classification_prompt
+        spatial_context: 可选的对象级空间上下文
+        legend_context: 可选的图例设计师标注少样本（LegendDictionary.designer_labels）
 
     Returns:
         渲染后的 user 消息文本
@@ -81,6 +84,8 @@ def build_llm_prompt(
 
     xdata_str = json.dumps(prim.xdata or {}, ensure_ascii=False, default=str)
     block_attrs_str = json.dumps(prim.block_attrs or {}, ensure_ascii=False, default=str)
+    color_str = f"{prim.color}" if prim.color is not None else "ByLayer"
+    linetype_str = prim.linetype or "ByLayer"
 
     rendered = tmpl.format(
         geometry_type=geom_type,
@@ -90,12 +95,19 @@ def build_llm_prompt(
         xdata=xdata_str,
         block_attrs=block_attrs_str,
         orientation=orientation,
+        color=color_str,
+        linetype=linetype_str,
         standard_schema=standard_schema,
     )
     if spatial_context:
         rendered += (
             "\n\n【对象级空间上下文（只作为证据，不得忽略几何类型）】：\n"
             + json.dumps(spatial_context, ensure_ascii=False, default=str, sort_keys=True)
+        )
+    if legend_context:
+        rendered += (
+            "\n\n【本图图纸图例（设计师标注，作为分类先验，仅当该图元所在图层出现时参考）】：\n"
+            + json.dumps(legend_context, ensure_ascii=False, default=str, sort_keys=True)
         )
     return rendered
 
@@ -306,6 +318,7 @@ class LLMEngine:
         self,
         prim: CADPrimitive,
         spatial_context: Optional[Dict[str, Any]] = None,
+        legend_context: Optional[List[Dict[str, Any]]] = None,
     ) -> str:
         """构建 LLM 输入 prompt"""
         return build_llm_prompt(
@@ -313,6 +326,7 @@ class LLMEngine:
             self.standard_schema,
             self.prompt_template,
             spatial_context=spatial_context,
+            legend_context=legend_context,
         )
 
     @property
@@ -323,13 +337,15 @@ class LLMEngine:
         self,
         prim: CADPrimitive,
         spatial_context: Optional[Dict[str, Any]] = None,
+        legend_context: Optional[List[Dict[str, Any]]] = None,
     ) -> Dict[str, Any]:
         """构建prompt→调用→解析,返回结构化结果(带签名缓存)[移植队友签名缓存]
 
         缓存命中(同 model+prompt)直接复用解析结果,不调 API;
         未命中则调用并缓存。LLMError 路径不写缓存(降级结果不污染)。
         """
-        prompt = self.build_prompt(prim, spatial_context=spatial_context)
+        prompt = self.build_prompt(prim, spatial_context=spatial_context,
+                                   legend_context=legend_context)
         sig: Optional[str] = None
         if self.cache_enabled:
             model = getattr(self.config, "llm_model", "") if self.config else ""
@@ -349,13 +365,15 @@ class LLMEngine:
         prim: CADPrimitive,
         rule_match: Optional[RuleMatch] = None,
         spatial_context: Optional[Dict[str, Any]] = None,
+        legend_context: Optional[List[Dict[str, Any]]] = None,
     ) -> SemanticResult:
         """主入口：对低置信度图元调用 LLM 增强 [STD-15]
 
         API 不可用时降级返回 source='LLM' 的低置信度结果（不抛错，由 mapper 决定是否 review）。
         """
         try:
-            obj = self.call(prim, spatial_context=spatial_context)
+            obj = self.call(prim, spatial_context=spatial_context,
+                            legend_context=legend_context)
             res = SemanticResult(
                 handle=prim.handle,
                 feature_type=obj.get("type", "未知") or "未知",

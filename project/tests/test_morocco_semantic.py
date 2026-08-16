@@ -30,7 +30,7 @@ def test_odf_label_prefers_small_device_polygon(app_config):
     assert "_semantic_text" not in outer.attributes
 
 
-def test_morocco_cable_direction_is_derived_from_layer_semantics(app_config):
+def test_fibre_count_does_not_invent_network_role(app_config):
     mapper = SemanticMapper(app_config)
     upstream = CADPrimitive(
         handle="u", entity_type="LINE", layer="MICRO CABLE 144FO",
@@ -44,10 +44,14 @@ def test_morocco_cable_direction_is_derived_from_layer_semantics(app_config):
     up = mapper.map_one(upstream)
     down = mapper.map_one(downstream)
 
-    assert up.attributes["CABLE_DIRECTION"] == "UPSTREAM"
-    assert up.attributes["TYPE_CABLE"] == "TRANSPORT"
-    assert down.attributes["CABLE_DIRECTION"] == "DOWNSTREAM"
-    assert down.attributes["TYPE_CABLE"] == "DISTRIBUTION"
+    assert up.attributes["CAPACITE"] == 144
+    assert up.attributes["CAPACITY_SOURCE"] == "CAD_LAYER"
+    assert down.attributes["CAPACITE"] == 48
+    assert down.attributes["CAPACITY_SOURCE"] == "CAD_LAYER"
+    assert "CABLE_DIRECTION" not in up.attributes
+    assert "TYPE_CABLE" not in up.attributes
+    assert "CABLE_DIRECTION" not in down.attributes
+    assert "TYPE_CABLE" not in down.attributes
 
 
 def test_odf_annotation_adds_id_and_capacity(app_config):
@@ -82,5 +86,6 @@ def test_internal_odf_line_is_a_relation_not_a_cable(app_config):
     assert result.standard_code == "AUX_FDT_ODF"
     assert result.attributes["DATA_ROLE"] == "RELATION"
     assert result.attributes["RELATION_TYPE"] == "FDT_ODF"
-    assert result.attributes["CABLE_DIRECTION"] == "UPSTREAM"
+    assert "CABLE_DIRECTION" not in result.attributes
+    assert "CAPACITE" not in result.attributes
 

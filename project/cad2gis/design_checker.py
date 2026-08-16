@@ -175,8 +175,11 @@ class DesignChecker:
                 rule_id="1.10",
                 category="文件完整性",
                 layer="ALL",
-                severity="ERROR",
-                message=f"缺少图层: {', '.join(missing)}",
+                severity="WARNING",
+                message=(
+                    "源图无可证实要素，交付中保留空图层: "
+                    f"{', '.join(missing)}"
+                ),
                 detail={"missing_layers": missing},
             ))
 
@@ -206,8 +209,8 @@ class DesignChecker:
                     rule_id="3.00",
                     category="空图层",
                     layer=layer,
-                    severity="ERROR",
-                    message=f"图层 {layer} 无数据",
+                    severity="WARNING",
+                    message=f"图层 {layer} 无源证据，按规范保留为空",
                 ))
 
     # ── 4. 图层字段检查 ──
@@ -242,8 +245,13 @@ class DesignChecker:
                             rule_id="4.10",
                             category="字段检查",
                             layer=layer_name,
-                            severity="ERROR",
-                            message=f"必填字段 {fname} 为空",
+                            # These are target GIS business-schema fields, not
+                            # necessarily present in CAD.  The converter must
+                            # leave unknown values blank instead of fabricating
+                            # them, so absence is an audit warning rather than
+                            # a blocking conversion error.
+                            severity="WARNING",
+                            message=f"目标业务字段 {fname} 在 CAD 证据中为空",
                             handle=feat.handle,
                         ))
 
@@ -311,21 +319,42 @@ class DesignChecker:
             if self._get_prop(feat, "TYPE") == "PM"
         }
 
-        # 收集所有DISTRIBUTION光缆的端点编码
+        # Physical connectivity uses all source-confirmed cables.  Role-based
+        # PM checks below still use only explicit DISTRIBUTION cables.  This
+        # distinction is essential when the drawing does not state roles.
         all_endpoint_codes: Set[str] = set()
         # 收集每个PM对应的光缆
         pm_to_cables: Dict[str, List[str]] = {}
         for code, feat in cable_codes.items():
             cable_type = self._get_prop(feat, "TYPE_CABLE")
-            if cable_type != "DISTRIBUTION":
-                continue
             orig = self._get_prop(feat, "ORIGINE")
             extre = self._get_prop(feat, "EXTREMITE")
-            all_endpoint_codes.add(orig)
-            all_endpoint_codes.add(extre)
+            if orig:
+                all_endpoint_codes.add(orig)
+            if extre:
+                all_endpoint_codes.add(extre)
+            if cable_type != "DISTRIBUTION":
+                continue
             ref_pm = self._get_prop(feat, "REF_PM")
             if ref_pm:
                 pm_to_cables.setdefault(ref_pm, []).append(code)
+
+        # A PBO may legitimately sit on the interior of a cable segment, not
+        # only at ORIGINE/EXTREMITE.  The finalizer snaps every confirmed
+        # device onto its carrier geometry, so include exact geometric
+        # incidence in the connectivity audit.  A tiny tolerance only absorbs
+        # floating-point reprojection noise; it does not hide real gaps.
+        connected_asset_codes: Set[str] = set(all_endpoint_codes)
+        cable_geometries = [
+            feat.geometry for feat in fbl.get("CABLE", [])
+            if feat.geometry is not None and not feat.geometry.is_empty
+        ]
+        for code, feat in {**boite_codes, **site_pm_codes}.items():
+            geometry = feat.geometry
+            if geometry is None or geometry.is_empty:
+                continue
+            if any(geometry.distance(line) <= 1e-8 for line in cable_geometries):
+                connected_asset_codes.add(code)
 
         # 收集每个PM对应的PBO
         pm_to_pbos: Dict[str, List[str]] = {}
@@ -355,8 +384,11 @@ class DesignChecker:
                     rule_id="5.10",
                     category="孤立性检查",
                     layer="SITE/ZPM",
-                    severity="ERROR",
-                    message=f"ZPM {code} 在SITE图层中无对应PM(有片区无光交)",
+                    severity="WARNING" if not site_pm_codes else "ERROR",
+                    message=(
+                        f"ZPM {code} 在SITE图层中无对应PM；源图未检出可证实PM，"
+                        "不自动虚构设备"
+                    ),
                     handle=feat.handle,
                 ))
 
@@ -433,7 +465,7 @@ class DesignChecker:
 
         # 逆向1：每个PM的CODE必须在CABLE端点中出现
         for code, feat in site_pm_codes.items():
-            if code not in all_endpoint_codes:
+            if code not in connected_asset_codes:
                 self.items.append(ValidationItem(
                     rule_id="5.40",
                     category="孤立性检查",
@@ -446,7 +478,7 @@ class DesignChecker:
         # 逆向2：所有BPE/PBO的CODE必须在CABLE端点中出现
         for code, feat in boite_codes.items():
             btype = self._get_prop(feat, "TYPE")
-            if btype in ("BPE", "PBO") and code not in all_endpoint_codes:
+            if btype in ("BPE", "PBO") and code not in connected_asset_codes:
                 self.items.append(ValidationItem(
                     rule_id="5.40",
                     category="孤立性检查",
@@ -793,9 +825,10 @@ class DesignChecker:
         # 评分 #51:结构性错误(孤立性/拓扑/几何/文件完整性等)按原公式扣分;
         # "字段检查"(必填字段空)属数据缺失——CAD 输入本无 GIS 成品属性,分类阶段无法
         # 填补,属性补全是后续工作。单独封顶扣 0.2,避免大量空字段刷穿健康评分。
-        field_check_items = [e for e in errors if e.category == "字段检查"]
+        field_check_items = [item for item in self.items if item.category == "字段检查"]
         structural_errors = [e for e in errors if e.category != "字段检查"]
-        structural_penalty = len(structural_errors) * 0.05 + len(warnings) * 0.01
+        structural_warnings = [w for w in warnings if w.category != "字段检查"]
+        structural_penalty = len(structural_errors) * 0.05 + len(structural_warnings) * 0.01
         field_penalty = min(len(field_check_items) * 0.001, 0.2)
         score = max(0.0, 1.0 - structural_penalty - field_penalty)
 

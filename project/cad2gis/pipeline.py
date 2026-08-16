@@ -41,13 +41,36 @@ from .context import PipelineContext
 from .design_checker import DesignChecker
 from .exceptions import CAD2GISError
 from .input_parser import parse_cad
+from .legend_recognizer import (
+    apply_legend_technical_hints,
+    build_legend_dictionary,
+    detect_legend_regions,
+    legend_contains,
+)
 from .llm_engine import LLMEngine
 from .models import CADPrimitive, Evidence, GISFeature, SemanticResult
 from .object_assembler import assemble_objects
 from .output_writer import build_gis_feature, write_output, write_output_by_layer
 from .preprocessor import preprocess, reproject_geometries
+from .semantic_enricher import backfill_semantic_fields, enrich_semantic_labels
 from .semantic_mapper import SemanticMapper
+from .network_postprocessor import (
+    BUSINESS_LAYER_BY_CODE,
+    NON_PHYSICAL_ROLES,
+    align_pbos_to_cables,
+    align_ptech_to_infrastructure,
+    clean_business_features,
+    derive_service_zones,
+    ensure_infrastructure_coverage,
+    extract_schematic_hints,
+    normalize_morocco_identifiers,
+    physical_annotations,
+    remove_degenerate_network_edges,
+    snap_network_topology,
+)
+from .spatial_zone import detect_stacked_schematic_zone, finalize_spatial_partition
 from .topology_builder import TopologyBuilder
+from shapely.affinity import affine_transform
 
 logger = logging.getLogger(__name__)
 
@@ -101,11 +124,16 @@ class Pipeline:
         try:
             self._stage1_parse(ctx)
             self._stage2_preprocess(ctx)
+            self._stage2a_stacked_schematic(ctx)
             self._stage2c_assemble_objects(ctx)
             self._stage2b_link_codes(ctx)
+            self._stage2d_legend(ctx)
+            self._stage2e_spatial_partition(ctx)
             self._stage3_semantic_map(ctx)
             self._stage5_build_features(ctx)
             self._stage3b_annotation(ctx)
+            self._stage3e_semantic_enrich(ctx)
+            self._stage3f_network_finalize(ctx)
             self._stage5c_topology(ctx)
             self._stage3c_context_refine(ctx)
             self._stage3d_llm_candidates(ctx)
@@ -135,10 +163,14 @@ class Pipeline:
         ctx.report_progress(f"[层1] 解析 CAD: {ctx.input_path}")
         parse_stats: Dict = {}
 
-        # 计算中间 DXF 保存路径(data/output/<工程名>/<工程名>.dxf)
-        # 供 GIS 组抽检标注时对照 handle 使用——DXF 与 GPKG 同源,handle 严格一致
+        # 中间 DXF 是可追溯证据，但不是模板交付物。固定放入 temp，避免
+        # data/output 出现 Shape/gpkg/report 之外的伪“历史版本”目录。
+        # DXF 与 GPKG 同源，handle 仍严格一致，可供 GIS 组抽检。
         base = os.path.splitext(os.path.basename(ctx.input_path))[0]
-        keep_dxf_to = os.path.join("data", "output", base, f"{base}.dxf")
+        intermediate_root = self.config.get(
+            "intermediate_dir", os.path.join("data", "temp", "cad2gis_intermediate")
+        )
+        keep_dxf_to = os.path.join(str(intermediate_root), f"{base}.dxf")
 
         primitives, annotations = parse_cad(
             ctx.input_path,
@@ -157,6 +189,13 @@ class Pipeline:
         # 坐标系类型检测(层1 detect_crs 产出,仅报告标注用)
         if parse_stats.get("crs_detection") is not None:
             ctx.stats["crs_detection"] = parse_stats["crs_detection"]
+            detected = parse_stats["crs_detection"]
+            embedded = detected.get("embedded_geodata") or {}
+            settings = self.config.get("morocco_delivery", {}) or {}
+            if embedded.get("epsg") and settings.get("auto_use_embedded_crs", True):
+                ctx.source_epsg = int(embedded["epsg"])
+                if settings.get("auto_reproject_embedded_crs", True):
+                    ctx.target_epsg = int(settings.get("basemap_target_epsg", 4326))
         ctx.report_progress(
             f"[层1] 解析完成: {len(primitives)} 图元, {len(annotations)} 标注"
         )
@@ -204,6 +243,23 @@ class Pipeline:
         ctx.report_progress(
             f"[层2] 预处理完成: {len(cleaned)} 图元, 预检 {precheck.issue_count} 问题"
         )
+
+    def _stage2a_stacked_schematic(self, ctx: PipelineContext) -> None:
+        """Mine and quarantine the lower rack/fibre schematic."""
+        settings = self.config.get("morocco_delivery", {}) or {}
+        if not settings.get("schematic_detection", True):
+            return
+        report = detect_stacked_schematic_zone(
+            ctx.cleaned_primitives, ctx.annotations,
+            title_padding_ratio=float(settings.get("schematic_title_padding_ratio", 0.03)),
+        )
+        ctx.stats["stacked_schematic"] = report
+        ctx.stats["schematic_hints"] = extract_schematic_hints(ctx.annotations)
+        if report.get("detected"):
+            ctx.report_progress(
+                f"[层2a] 原理图区已隔离: y≤{report['cut_y']:.3f}, "
+                f"{report['marked_primitives']} 图元仅作内部证据"
+            )
 
     # ── 层2b：TEXT CODE 预关联(match 前,让 code_prefix 能用 TEXT CODE) ──
 
@@ -266,12 +322,94 @@ class Pipeline:
             f"{stats['component_members']} 个符号组件（仅标记，不删除）"
         )
 
+    # ── 层2.5：图例感知（自动识别图例区 + 图层↔设计师TEXT 字典）[STD-31] ──
+
+    def _stage2d_legend(self, ctx: PipelineContext) -> None:
+        """自动识别图例区并构建图例字典，供层3 规则回退 + LLM 少样本。
+
+        图例符号是设计师手绘样本（非法网络要素），识别后：
+          - 图例字典的 layer_hints 注入 RuleEngine 作 legend_local 兜底
+          - 图例字典的 designer_labels 注入 LLM 作少样本先验
+        """
+        ctx.report_progress("[层2.5] 图例感知")
+        legend_cfg = (self.config.rules or {}).get("legend", {}) or {}
+        # 图例符号是设计师手绘样本，层2 的硬编码图例过滤(_AGA_LEGEND_BBOX)会删掉
+        # 大部分符号，导致 cleaned_primitives 里图例区残缺。因此图例感知基于
+        # 层1 parse 的原始完整图元，保证识别质量；layer_hints/designer_labels
+        # 仅按图层名索引，preprocess 不改图层名，可安全引用原始数据。
+        regions = detect_legend_regions(
+            ctx.primitives,
+            ctx.annotations,
+            cell=float(legend_cfg.get("cell", 15.0)),
+            min_layers=int(legend_cfg.get("min_layers", 5)),
+            min_symbols=int(legend_cfg.get("min_symbols", 5)),
+        )
+        legend = build_legend_dictionary(
+            ctx.primitives,
+            ctx.annotations,
+            regions,
+            text_radius=float(legend_cfg.get("text_radius", 3.0)),
+        )
+        ctx.legend_dictionary = legend
+        technical_hints = apply_legend_technical_hints(ctx.cleaned_primitives, legend)
+        # The dictionary must also quarantine every surviving object/text in
+        # its region.  Otherwise a legend sample (for example FAT) is promoted
+        # as a real network device.
+        marked = 0
+        for item in [*ctx.cleaned_primitives, *ctx.annotations]:
+            if not legend_contains(item, legend.regions):
+                continue
+            attrs = item.block_attrs if isinstance(item.block_attrs, dict) else {}
+            if not attrs.get("layout_role"):
+                attrs["layout_role"] = "LEGEND"
+                attrs["layout_detector"] = "legend_region"
+                item.block_attrs = attrs
+                marked += 1
+        ctx.stats["legend"] = {
+            "region_count": len(legend.regions),
+            "entry_count": len(legend.entries),
+            "layer_hint_count": len(legend.layer_hints),
+            "marked_items": marked,
+            "technical_hints": technical_hints,
+        }
+        ctx.report_progress(
+            f"[层2.5] 图例感知: {len(legend.regions)} 图例区, "
+            f"{len(legend.entries)} 字典条目"
+        )
+
+    def _stage2e_spatial_partition(self, ctx: PipelineContext) -> None:
+        """Publish the five-region partition and enforce its GIS boundary."""
+        ctx.report_progress("[层2.6] 五区空间分区汇总")
+        preliminary = (
+            dict(ctx.precheck_report.spatial_zone)
+            if ctx.precheck_report and ctx.precheck_report.spatial_zone
+            else {}
+        )
+        report = finalize_spatial_partition(ctx.cleaned_primitives, ctx.annotations)
+        report["preliminary_cluster_detection"] = preliminary
+        report["source_epsg"] = ctx.source_epsg
+        ctx.stats["spatial_partition"] = report
+        if ctx.precheck_report is not None:
+            ctx.precheck_report.spatial_zone = report
+        detected = [
+            role for role, state in report.get("coverage", {}).items()
+            if state.get("status") == "detected"
+        ]
+        ctx.report_progress(
+            f"[层2.6] 分区完成: {len(report.get('regions', []))} 个边界, "
+            f"已检出 {','.join(detected) or '无'}"
+        )
+
     # ── 层3：语义映射 ──
 
     def _stage3_semantic_map(self, ctx: PipelineContext) -> None:
         ctx.report_progress("[层3] 语义映射")
         # LLM is deliberately delayed until object/spatial/topology context exists.
-        mapper = SemanticMapper(self.config, enable_llm=False)
+        legend_hints = None
+        if ctx.legend_dictionary is not None:
+            legend_hints = ctx.legend_dictionary.layer_hints
+        mapper = SemanticMapper(self.config, enable_llm=False,
+                                legend_layer_hints=legend_hints)
         results = mapper.map_all(
             ctx.cleaned_primitives,
             annotations=ctx.annotations,
@@ -322,6 +460,9 @@ class Pipeline:
 
         ctx.report_progress("[层3d] LLM对象签名候选（不覆盖规则）")
         prim_by_handle = {p.handle: p for p in ctx.cleaned_primitives}
+        legend_labels = None
+        if ctx.legend_dictionary is not None:
+            legend_labels = ctx.legend_dictionary.designer_labels
         signature_cache: Dict[str, SemanticResult] = {}
         calls = abstained = candidate_count = duplicate_count = 0
         for result in ctx.semantic_results:
@@ -367,7 +508,8 @@ class Pipeline:
             )
             llm_result = signature_cache.get(signature)
             if llm_result is None:
-                llm_result = engine.enhance(prim, spatial_context=context)
+                llm_result = engine.enhance(prim, spatial_context=context,
+                                            legend_context=legend_labels)
                 signature_cache[signature] = llm_result
                 calls += 1
             llm_abstained = (
@@ -432,6 +574,41 @@ class Pipeline:
         修复：原实现仅转 cleaned_primitives，而 gis_features.geometry 在 stage5a
         引用了源坐标的不可变几何对象、未跟随转换，导致输出声明 WGS84 实为源坐标。
         """
+        embedded = (ctx.stats.get("crs_detection") or {}).get("embedded_geodata") or {}
+        if embedded.get("requires_local_grid_transform"):
+            design = embedded.get("design_point")
+            reference = embedded.get("reference_point")
+            north = embedded.get("north_direction")
+            if design and reference and north:
+                nx, ny = float(north[0]), float(north[1])
+                magnitude = (nx * nx + ny * ny) ** 0.5 or 1.0
+                nx, ny = nx / magnitude, ny / magnitude
+                scale = float(embedded.get("horizontal_unit_scale") or 1.0)
+                # WCS north vector n=(nx,ny); projected east is its clockwise
+                # perpendicular e=(ny,-nx).
+                a, b = scale * ny, scale * -nx
+                d, e = scale * nx, scale * ny
+                xoff = float(reference[0]) - a * float(design[0]) - b * float(design[1])
+                yoff = float(reference[1]) - d * float(design[0]) - e * float(design[1])
+                matrix = [a, b, d, e, xoff, yoff]
+                for item in [
+                    *ctx.gis_features, *ctx.auxiliary_features,
+                    *ctx.network_nodes, *ctx.network_edges,
+                ]:
+                    if getattr(item, "geometry", None) is not None:
+                        item.geometry = affine_transform(item.geometry, matrix)
+                ctx.stats["geodata_transform"] = {
+                    "applied": True,
+                    "source_epsg": ctx.source_epsg,
+                    "matrix": matrix,
+                    "method": "DXF_GEODATA_LOCAL_GRID",
+                }
+                for feat in [*ctx.gis_features, *ctx.auxiliary_features]:
+                    feat.source_crs = ctx.source_epsg
+                ctx.report_progress(
+                    f"[层4] 已应用 DXF GEODATA 本地网格→EPSG:{ctx.source_epsg} 变换"
+                )
+
         if ctx.target_epsg is None or ctx.target_epsg == ctx.source_epsg:
             return
         ctx.report_progress(
@@ -478,7 +655,10 @@ class Pipeline:
                 continue
             gis_features.append(build_gis_feature(prim, sem, source_crs=ctx.source_epsg))
         ctx.gis_features = gis_features
-        ctx.auxiliary_features = self._build_auxiliary_features(ctx)
+        clean_delivery = bool((self.config.get("morocco_delivery", {}) or {}).get(
+            "clean_eight_layer_output", True
+        ))
+        ctx.auxiliary_features = [] if clean_delivery else self._build_auxiliary_features(ctx)
         ctx.stats["auxiliary_features"] = len(ctx.auxiliary_features)
         if n_ignored:
             ctx.stats["ignored_layout_features"] = n_ignored
@@ -495,7 +675,8 @@ class Pipeline:
         """
         aux: List[GISFeature] = []
         layout_roles = {
-            "TABLE", "REFERENCE_LEADER", "LEGEND", "FRAME", "DETAIL_LAYOUT"
+            "TABLE", "MATERIAL_TABLE", "REFERENCE_LEADER", "LEGEND",
+            "FRAME", "TITLE_BLOCK", "DETAIL_LAYOUT", "SCHEMATIC_ZONE",
         }
         for prim in ctx.cleaned_primitives:
             role = (getattr(prim, "block_attrs", {}) or {}).get("layout_role")
@@ -561,7 +742,8 @@ class Pipeline:
             return
         ctx.report_progress("[层3b] 标注空间关联")
         proc = AnnotationProcessor(self.config)
-        anno_map = proc.process(ctx.annotations, ctx.gis_features,
+        annotations = physical_annotations(ctx.annotations)
+        anno_map = proc.process(annotations, ctx.gis_features,
                                 on_progress=ctx.on_progress)
         n_linked = sum(len(v) for v in anno_map.values())
         ctx.report_progress(f"[层3b] 标注关联: {n_linked} 个 → {len(anno_map)} 要素")
@@ -604,9 +786,11 @@ class Pipeline:
                 "TO_ID": to_id or "|".join(odf_ids),
                 "RELATED_ODFS": "|".join(odf_ids),
                 "RELATION_DIRECTION": "FDT_TO_ODF",
-                "CABLE_DIRECTION": "UPSTREAM",
-                "CAPACITE": 144,
             })
+            capacities = (ctx.stats.get("schematic_hints") or {}).get("capacities", [])
+            if len(capacities) == 1:
+                props["CAPACITE"] = int(capacities[0])
+                props["CAPACITY_SOURCE"] = "SCHEMATIC_TEXT"
             feature.fixed_props = props
 
     # ── 层5c：网络拓扑构建 ──
@@ -638,6 +822,91 @@ class Pipeline:
             f"端点引用 {n_ep}"
         )
 
+    # ── 层3e：语义显示标签 ──
+
+    def _stage3e_semantic_enrich(self, ctx: PipelineContext) -> None:
+        """Generate clean labels; topology is repaired, not exported as gaps."""
+        ctx.report_progress("[层3e] 业务语义标签")
+        backfill_stats = backfill_semantic_fields(ctx.gis_features, ctx.annotations)
+        label_stats = enrich_semantic_labels(ctx.gis_features)
+        ctx.stats["semantic_enrichment"] = {
+            "labels": label_stats,
+            "field_backfill": backfill_stats,
+        }
+        ctx.report_progress(f"[层3e] 标签 {label_stats['features']} 个")
+
+    def _stage3f_network_finalize(self, ctx: PipelineContext) -> None:
+        """Normalise IDs, repair topology, and enforce the clean eight layers."""
+        settings = self.config.get("morocco_delivery", {}) or {}
+        profile = str(ctx.stats.get("drawing_profile") or "").lower()
+        configured_region = str(settings.get("region_code") or "").upper()
+        # The shared eight-layer model must not stamp Morocco project codes on
+        # Indonesia assets.  Keep the configured Morocco default for AGA and a
+        # deterministic country/locality code for the Gorontalo profile.
+        region = (
+            "IDN-GOR"
+            if profile == "indonesia" and configured_region in {"", "AGA-ALB"}
+            else configured_region or "AGA-ALB"
+        )
+        id_stats = normalize_morocco_identifiers(
+            ctx.gis_features,
+            ctx.annotations,
+            region,
+            schematic_hints=ctx.stats.get("schematic_hints"),
+            annotation_distance=float(settings.get("identifier_annotation_distance", 8.0)),
+            drawing_profile=profile,
+        )
+        # ``Imm NN`` text labels describe drawing cells/areas, not IMB assets.
+        # IMB remains empty unless an actual physical business object was
+        # classified upstream.  Service zones come from large nested plan
+        # frames, never from each individual Imm partition.
+        zone_stats = derive_service_zones(
+            ctx.gis_features,
+            ctx.cleaned_primitives,
+            region,
+            ctx.input_path,
+            ctx.source_epsg,
+            schematic_cut_y=(ctx.stats.get("stacked_schematic") or {}).get("cut_y"),
+            minimum_area=float(settings.get("zone_frame_minimum_area", 1000.0)),
+        )
+        ctx.gis_features = clean_business_features(ctx.gis_features)
+        pbo_stats = align_pbos_to_cables(
+            ctx.gis_features,
+            max_distance=float(settings.get("pbo_to_cable_distance", 8.0)),
+        )
+        snap_stats = snap_network_topology(
+            ctx.gis_features,
+            max_distance=float(settings.get("topology_snap_distance", 8.0)),
+        )
+        removed_degenerate = remove_degenerate_network_edges(ctx.gis_features)
+        added_infra = ensure_infrastructure_coverage(ctx.gis_features)
+        # PTECH alignment must run after every cable has a carrier.  Running it
+        # earlier falsely reports poles on derived infrastructure as detached.
+        ptech_stats = align_ptech_to_infrastructure(
+            ctx.gis_features,
+            max_distance=float(settings.get("ptech_to_infrastructure_distance", 1.5)),
+        )
+        ctx.auxiliary_features = []
+        ctx.stats["morocco_delivery"] = {
+            "region_code": region,
+            "added_immeubles": 0,
+            "identifiers": id_stats,
+            "service_zones": zone_stats,
+            "pbo_alignment": pbo_stats,
+            "ptech_alignment": ptech_stats,
+            "topology": snap_stats,
+            "removed_degenerate_edges": removed_degenerate,
+            "derived_infrastructure": added_infra,
+            "business_features": len(ctx.gis_features),
+        }
+        ctx.report_progress(
+            f"[层3f] 八层净化完成: {len(ctx.gis_features)} 要素, "
+            f"PBO落缆 {pbo_stats['pbos'] - len(pbo_stats['unresolved'])}/{pbo_stats['pbos']}, "
+            f"PTECH落设施 {ptech_stats['ptech'] - len(ptech_stats['unresolved'])}/{ptech_stats['ptech']}, "
+            f"吸附 {snap_stats['snapped_endpoints']} 端点, 过滤 {removed_degenerate} 条退化边, "
+            f"新建 {added_infra} 条承载设施"
+        )
+
     # ── 层5b：写 GIS 文件 ──
 
     def _stage5b_write(self, ctx: PipelineContext, output_path: Optional[str]) -> None:
@@ -647,13 +916,13 @@ class Pipeline:
         base = os.path.splitext(os.path.basename(ctx.input_path))[0]
 
         # GeoJSON 走单文件(无图层概念);gpkg/shapefile 默认按标准 8 层分文件双格式,
-        # 贴近赛方 golden 组织(data/output/<工程名>/shapefile/ + gpkg/)
+        # 严格贴近模板组织(data/output/<工程名>/Shape/ + gpkg/)
         if fmt == "geojson":
             if output_path is None:
                 output_path = os.path.join("data", "output", f"{base}_out.geojson")
             os.makedirs(os.path.dirname(os.path.abspath(output_path)) or ".",
                         exist_ok=True)
-            output_features = ctx.gis_features + ctx.auxiliary_features
+            output_features = clean_business_features(ctx.gis_features)
             written = write_output(
                 output_features, output_path, "geojson",
                 source_crs=ctx.target_epsg or ctx.source_epsg,
@@ -674,17 +943,18 @@ class Pipeline:
             out_dir = os.path.dirname(os.path.abspath(out_dir))
         os.makedirs(out_dir, exist_ok=True)
 
-        output_features = ctx.gis_features + ctx.auxiliary_features
+        output_features = clean_business_features(ctx.gis_features)
+        clean_layer_map = dict(BUSINESS_LAYER_BY_CODE)
         write_output_by_layer(
             output_features, out_dir,
             source_crs=ctx.target_epsg or ctx.source_epsg,
-            layer_map=self._code_to_gis_layer,
+            layer_map=clean_layer_map,
             base_name=base,
         )
         ctx.output_path = out_dir
         ctx.report_progress(
             f"[层5b] 输出完成: {len(output_features)} 要素 → {out_dir} "
-            f"(shapefile/ + gpkg/ 按标准8层)"
+            f"(Shape/ + gpkg/ 按标准8层)"
         )
 
     # ── 层6：设计合理性检查 ──

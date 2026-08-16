@@ -7,6 +7,46 @@
 
 ---
 
+## 2026-08-16 当前交付状态
+
+本轮已把“几何转换”升级为可重复的通信 CAD 语义流水线，并形成两套固定成品：
+
+- 摩洛哥：`project/data/output/final/Morocco/Shape/AGA_Morocco.qgz`
+- 印尼：`project/data/output/final/Indonesia/Shape/Gorontalo_Indonesia.qgz`
+
+每套成品严格包含 `SITE / BOITE / PTECH / IMB / CABLE / INFRASTRUCTURE / ZPM / ZNRO` 八个业务图层的 Shapefile 文件族、QML、QMD、GeoPackage、审计报告和 QGIS 工程。图例、材料表、标题栏和原理图区仅作为语义/拓扑证据，不进入最终业务图层。
+
+本轮关键改进：
+
+- 五区空间分区已接入主流水线，非物理区不再生成业务几何。
+- 图层名、块属性、邻近文字、图例、材料表和原理图证据可联合回填编号、类型和芯数。
+- BOITE/PBO/PTECH 的确定性小间隙拓扑修复已接入；摩洛哥 FDT/Rack 保留原始矩形轮廓与全部源端口，避免把平行出缆错误收束到单点。
+- QGIS 标签改为字段驱动、地图单位无关的样式；远程底图与标签计算解耦。
+- 输出目录固定为 `Morocco` 和 `Indonesia`，不再产生 `v3/v4/V7` 等历史目录。
+- 完整测试为 **452 passed**。
+
+当前不足必须如实保留：
+
+- 两国结果尚未由 GIS 组冻结为 ground truth；“自动接受”不等于“真实正确率”。
+- 印尼源图没有可靠显式 CRS，当前底图定位不能冒充已验证配准。
+- ZPM/ZNRO 只能在源边界或可靠业务证据存在时生成，不能按 IMM 格子或外框臆造。
+- 远程 OSM/Google 瓦片仍受网络、服务端限流和 QGIS 缓存影响。
+- 大型印尼 DWG 的转换、解析和空间分区可能持续数分钟；现在会实时打印阶段和耗时，但中间结果缓存与增量重跑尚未实现。
+
+详细发布说明见 `project/docs/progress/RELEASE_NOTES_20260816.md`，当前问题见 `project/docs/progress/ISSUES.md`，会话交接见 `handoff.md`。
+
+### 团队共享 Skill
+
+项目内置 `skills/cad2gis-semantic-enrichment/`。CAD 语义、空间分区、拓扑修复、模板输出或 QGIS 交付相关任务必须先阅读该 Skill；`AGENTS.md` 已把这一要求接入项目级开发约束。新成员在仓库根执行：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\project\scripts\install_codex_skill.ps1
+```
+
+安装后重新打开 Codex 任务，即可用 `$cad2gis-semantic-enrichment` 明确调用。Skill 的仓库版本是团队真源，不要只修改某一位成员的 `%USERPROFILE%\.codex\skills` 副本。
+
+---
+
 ## 一、项目定位与赛题对照
 
 **主攻子赛题 2**（CAD→GIS 数据贯通），轻量融入赛题 1（智能设计对接能力）与赛题 3（设计智能审查）。
@@ -28,12 +68,12 @@ CAD2GIS/
 ├── README.md                    # 本文件（唯一项目入口文档）
 ├── .gitignore
 └── project/                     # 工程根目录
-    ├── cad2gis/                 # ★ 核心代码（25 个模块，按流水线分层）
+    ├── cad2gis/                 # ★ 核心代码（28 个模块，按流水线分层）
     ├── services/                # 服务层（FastAPI 薄壳，封装 cad2gis 核心）
-    ├── scripts/                 # 可复用 CLI 工具（抽检采样/闭环）
+    ├── scripts/                 # 可复用 CLI 工具（构建、校验、Skill 安装）
     ├── lib/                     # 开源参考实现（只读，不 import）
     ├── config/                  # 配置文件（映射表/规则/值域/提示词）
-    ├── tests/                   # 单元测试（当前 435 passed，31 warnings）
+    ├── tests/                   # 单元/回归测试（当前 452 passed）
     ├── data/                    # 数据（.gitignore 忽略，不入库）
     ├── tools/                   # 团队共享转换器可执行文件（.gitignore 忽略 exe）
     ├── docs/                    # 文档
@@ -146,7 +186,7 @@ DWG/DXF
 ```
 models.py（数据契约，被几乎所有模块依赖）
 exceptions.py（异常层次，被多模块依赖）
-config.py（配置加载，被 rule_engine / active_learning / inspection 依赖）
+config.py（配置加载，被 rule_engine / active_learning 依赖）
 utils.py（工具函数，被 input_parser / semantic_mapper 等依赖）
     │
 pipeline.py（总调度器，串联下列各层）
@@ -170,7 +210,6 @@ pipeline.py（总调度器，串联下列各层）
 离线工具（不进 pipeline.run() 主路径）：
   active_learning.py ──→ models, config
   metrics.py         ──→ models
-  inspection.py      ──→ models, config
 
 服务层：
   services/conversion_api.py ──→ pipeline          （FastAPI 薄壳）
@@ -181,7 +220,7 @@ pipeline.py（总调度器，串联下列各层）
 ## 六、函数功能列表与单元测试对照
 
 > 按六层流水线组织。每个模块标注对应的单元测试文件。
-> 全量测试当前为 **435 passed，31 warnings**；使用 `conftest.py` 工厂 fixture 动态生成 DXF，不依赖外部数据。测试通过不等于两份真实图纸已经达到 100% 正确率。
+> 全量测试当前为 **452 passed、63 warnings**；使用 `conftest.py` 工厂 fixture 动态生成 DXF，不依赖外部数据。测试通过不等于两份真实图纸已经达到 100% 正确率。
 
 ### 层 0：基础设施
 
@@ -189,7 +228,7 @@ pipeline.py（总调度器，串联下列各层）
 |------|---------|------|---------|
 | `models.py` | `CADPrimitive` / `SemanticResult` / `GISFeature` / `NetworkNode` / `NetworkEdge` / `ConfidenceFramework` / `ExtCode` | 全项目共享数据模型（数据契约），定义所有数据类与枚举 | `test_models.py` |
 | `exceptions.py` | `CAD2GISError` / `ParseError` / `DWGConvertError` / `MappingError` / `LLMError` / `OutputError` / `ConfigError` | 自定义异常层次 [STD-24]，pipeline 按类型捕获 | （被 `test_dwg_converter` / `test_layer5_output_writer` 间接覆盖） |
-| `config.py` | `AppConfig` / `load_yaml` / `load_json` / `load_layer_mapping` / `load_encoding_mapping` | 配置加载（YAML/JSON/CSV），定位 config 目录 | （被 `test_inspection` / `test_active_learning` 间接覆盖） |
+| `config.py` | `AppConfig` / `load_yaml` / `load_json` / `load_layer_mapping` / `load_encoding_mapping` | 配置加载（YAML/JSON/CSV），定位 config 目录 | （被 `test_active_learning` 间接覆盖） |
 | `utils.py` | `extract_instance_code` / `cad_angle_to_gis_orientation` / `parse_xdata` / `detect_crs` / `sanitize_layer_name` / `group_by_layer` / `dump_json` | 通用工具：CODE 提取、角度转换 [STD-08]、XData 解析 [STD-09]、CRS 检测、图层名清洗 | `test_crs_detection.py` |
 | `context.py` | `PipelineContext` | 流水线上下文容器，贯穿各层传递中间产物 | （被 `test_pipeline_e2e` 间接覆盖） |
 
@@ -317,7 +356,6 @@ pipeline.py（总调度器，串联下列各层）
 |------|---------|------|---------|
 | `active_learning.py` | `select_active_samples` / `apply_human_feedback` / `update_rules` / `ActiveLearner` | 低置信样本筛选→人工确认→规则回写（闭环学习） | `test_active_learning.py` |
 | `metrics.py` | `precision_recall_f1` / `cohen_kappa` / `evaluate_schema` / `evaluate_distribution` / `evaluate_accuracy` | 评估指标 [STD-21] [STD-22]（schema/分布/精度） | `test_metrics.py` |
-| `inspection.py` | `wilson_interval` / `compute_accuracy` / `errors_to_corrections` / `apply_corrections` | 抽检闭环：标注→正确率计算→纠错→回写 | `test_inspection.py` |
 
 ### 服务层（`services/conversion_api.py`）
 
@@ -335,7 +373,7 @@ pipeline.py（总调度器，串联下列各层）
 
 ```bash
 cd project
-pytest tests/ -v                # 全量：当前 435 passed，31 warnings
+pytest tests/ -v                # 全量：当前 452 passed
 pytest tests/test_layer1_input_parser.py -v   # 单层测试
 pytest tests/ -k "topology" -v  # 按关键词筛选
 ```
@@ -361,14 +399,9 @@ uvicorn services.conversion_api:app --reload --port 8000
 # 或 curl: curl -F "file=@xx.dxf" http://127.0.0.1:8000/convert
 ```
 
-### 抽检闭环测试
+### GIS 组外部复核
 
-```bash
-cd project
-python scripts/sample_for_inspection.py     # 采样低置信样本
-# 人工标注后：
-python scripts/close_inspection_loop.py      # 计算正确率 + 回写纠错
-```
+本仓库只生成图纸、八层数据、属性与审计报告，不内置抽检文件生成器。GIS 组使用固定样本进行外部复核，其 GT 、签字和裁决文件由 GIS 组独立保管，不随项目发布。
 
 ---
 
@@ -433,7 +466,7 @@ python scripts/close_inspection_loop.py      # 计算正确率 + 回写纠错
 
 | 指标 | 值 |
 |------|---|
-| 测试 | 435 passed，31 warnings |
+| 测试 | 452 passed、63 warnings |
 | 摩洛哥 AGA | 1046 CAD entities；173 个已确认业务对象；173/173 自动接受；健康 0.750 |
 | 印尼 Gorontalo | 6940 CAD entities；253 个已确认业务对象；253/253 自动接受；健康 0.730 |
 | 证据保留 | AGA `CAD_TEXT=506`、总输出 932；印尼 `CAD_TEXT=1364`、总输出 8268 |
@@ -441,7 +474,7 @@ python scripts/close_inspection_loop.py      # 计算正确率 + 回写纠错
 
 > ⚠️ `173/173` 和 `253/253` 是“已确认业务对象的自动接受率”，不是整张 CAD 的正确率、召回率或人工准确率。真实正确率必须通过冻结样本和人工 ground truth 建立。
 
-当前权威输出位于 `project/data/output/final/AGA/` 和 `project/data/output/final/Gorontalo/`；历史验证运行位于本机 `project/data/archive/output_cleanup_20260809/`，不作为指标来源。目录、口径和下一步计划见 `project/docs/progress/OUTPUT_CLEANUP_20260809.md` 与 `project/docs/progress/DEVELOPER_NEXT_STEPS_20260809.md`。
+当前权威输出位于 `project/data/output/final/Morocco/` 和 `project/data/output/final/Indonesia/`；旧 `AGA/Gorontalo` 目录与历史验证运行不作为指标来源。目录、口径和下一步计划见 `project/docs/progress/RELEASE_NOTES_20260816.md` 与 `project/docs/progress/ISSUES.md`。
 
 ### 协作约定
 

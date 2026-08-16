@@ -1,0 +1,237 @@
+# -*- coding: utf-8 -*-
+"""test_legend_recognizer.py — 层2.5 图例感知核心函数单测 [STD-31]
+
+被测对象：
+  - detect_legend_regions()     网格聚类 + 图层多样性校验 → LegendRegion[]
+  - build_legend_dictionary()   区内符号 ↔ 最近TEXT 配对 → LegendDictionary
+  - legend_contains()           图元是否落在任一图例区
+  - legend_local 回退           RuleEngine 用图例字典对未知图层兜底分类
+  - LLM 少样本                  提示注入图例 designer_labels 作为先验
+
+关键设计验证点（取证结论）：
+  - 图例区 = 高图层多样性 + 符号聚簇，网格聚类替代硬编码 bbox
+  - 视觉指纹(color/linetype)不作独立分类，仅作为 LLM 补充证据
+  - legend_local 回退：全局规则未命中但图例字典命中 → 兜底分类(必须 review)
+"""
+
+import pytest
+from shapely.geometry import Point, Polygon
+
+from cad2gis.legend_recognizer import (
+    LegendDictionary,
+    LegendRegion,
+    build_legend_dictionary,
+    detect_legend_regions,
+    legend_contains,
+)
+from cad2gis.models import CADPrimitive
+from cad2gis.rule_engine import RuleEngine
+
+
+def _symbols(n, layer_prefix="MICRO", color=1, linetype="Continuous"):
+    """造 n 个图例符号（原点附近聚簇，每个一个图层）"""
+    prims = []
+    for i in range(n):
+        x, y = (i % 4) * 2.0, (i // 4) * 2.0
+        prims.append(CADPrimitive(
+            handle=f"s{i}", entity_type="LWPOLYLINE", layer=f"{layer_prefix}{i}",
+            geometry=Polygon([(x, y), (x + 0.5, y), (x + 0.5, y + 0.5), (x, y + 0.5)]),
+            color=color, linetype=linetype,
+        ))
+    return prims
+
+
+def _layouts():
+    """版面骨架图元（BOM/BOEDER/TITLE），不应污染业务图层多样性统计"""
+    return [
+        CADPrimitive(handle="b1", entity_type="LWPOLYLINE", layer="BOM",
+                     geometry=Polygon([(0, 0), (0.5, 0), (0.5, 0.5), (0, 0.5)])),
+        CADPrimitive(handle="b2", entity_type="LWPOLYLINE", layer="BOEDER",
+                     geometry=Polygon([(1, 0), (1.5, 0), (1.5, 0.5), (1, 0.5)])),
+    ]
+
+
+def _annotations():
+    """图例标注：'LEGENDS' 标题 + 若干 DESIGNER 标签"""
+    return [
+        CADPrimitive(handle="tLEG", entity_type="TEXT", layer="BOM",
+                     geometry=Point(3.0, 3.0), text_content="LEGENDS"),
+        CADPrimitive(handle="t0", entity_type="TEXT", layer="BOM",
+                     geometry=Point(0.0, 0.5), text_content="MICRO CABLE 72FO"),
+        CADPrimitive(handle="t1", entity_type="TEXT", layer="BOM",
+                     geometry=Point(2.0, 0.5), text_content="FDT 144C"),
+    ]
+
+
+# ── detect_legend_regions ─────────────────────────────
+
+class TestDetectLegendRegions:
+    def test_recognizes_dense_cluster(self):
+        """高多样性符号聚簇 → 识别出 1 个图例区，锚点 LEGENDS"""
+        prims = _symbols(8) + _layouts()
+        regions = detect_legend_regions(prims, _annotations())
+        assert len(regions) == 1
+        r = regions[0]
+        assert r.symbol_count >= 8
+        assert r.layer_diversity >= 8
+        assert r.anchor_text == "LEGENDS"
+
+    def test_sparse_symbols_not_region(self):
+        """符号过少（< min_symbols）→ 不判为图例区"""
+        assert detect_legend_regions(_symbols(2), _annotations()) == []
+
+    def test_low_layer_diversity_not_region(self):
+        """图层多样性不足：多符号但同图层 → 不判为图例区"""
+        # 8 个小符号全在同一图层 SAME（diversity=1）
+        prims = [CADPrimitive(
+            handle=f"s{i}", entity_type="LWPOLYLINE", layer="SAME",
+            geometry=Polygon([(0.0, i * 2.0), (0.5, i * 2.0),
+                              (0.5, i * 2.0 + 0.5), (0.0, i * 2.0 + 0.5)]),
+        ) for i in range(8)]
+        assert detect_legend_regions(prims, _annotations()) == []
+
+    def test_layout_layers_excluded_from_diversity(self):
+        """BOM/BOEDER 版面层不计入图层多样性"""
+        prims = _symbols(4) + _layouts()
+        # 4个业务符号 + 2个版面符号 = 6 候选，但业务图层仅4 < 5 → 不识别
+        assert detect_legend_regions(prims, _annotations(), min_layers=5) == []
+
+    def test_custom_cell_affects_clustering(self):
+        """更大的 cell 把分散符号聚成区；过小 cell 则拆散"""
+        far = [CADPrimitive(
+            handle=f"f{i}", entity_type="LWPOLYLINE", layer=f"L{i}",
+            geometry=Polygon([(i * 30.0, 0), (i * 30.0 + 0.5, 0),
+                              (i * 30.0 + 0.5, 0.5), (i * 30.0, 0.5)]),
+        ) for i in range(7)]
+        # cell=15 时 7 个符号散在 0..180 → 拆成多个不达标簇 → 0 区
+        assert detect_legend_regions(far, _annotations(), cell=15.0) == []
+        # cell=100 时全部聚成 1 簇 → 1 区
+        assert len(detect_legend_regions(far, _annotations(), cell=100.0)) == 1
+
+
+# ── build_legend_dictionary ───────────────────────────
+
+class TestBuildLegendDictionary:
+    def test_pairs_symbol_to_nearest_text(self):
+        """区内符号与最近 TEXT 配对 → layer_hints 正确"""
+        prims = _symbols(8) + _layouts()
+        anns = _annotations()
+        legend = build_legend_dictionary(prims, anns,
+                                         detect_legend_regions(prims, anns))
+        assert isinstance(legend, LegendDictionary)
+        assert len(legend.regions) == 1
+        assert len(legend.entries) >= 8
+        # 前两个符号在 (0,0)/(2,0) 附近，应命中 t0/t1 标注
+        hints = legend.layer_hints
+        assert "MICRO0" in hints
+        assert "MICRO CABLE 72FO" in hints["MICRO0"].upper()
+
+    def test_no_region_returns_empty_dictionary(self):
+        """无图例区 → 空字典（不崩溃）"""
+        legend = build_legend_dictionary(_symbols(2), _annotations(), [])
+        assert legend.regions == []
+        assert legend.entries == []
+        assert legend.layer_hints == {}
+
+    def test_designer_labels_include_visual_features(self):
+        """designer_labels 携带 color/linetype/geometry（供 LLM 少样本）"""
+        prims = _symbols(8, color=4, linetype="DASHED") + _layouts()
+        anns = _annotations()
+        legend = build_legend_dictionary(prims, anns,
+                                         detect_legend_regions(prims, anns))
+        labels = legend.designer_labels
+        assert labels
+        assert all(l.get("text") for l in labels)
+        assert all(l.get("color") == 4 for l in labels if l.get("color"))
+        assert all(l.get("linetype") == "DASHED" for l in labels if l.get("linetype"))
+
+    def test_text_radius_limits_pairs(self):
+        """text_radius 过小 → 符号找不到相邻标注 → near_text 为空"""
+        prims = _symbols(8) + _layouts()
+        anns = _annotations()
+        legend = build_legend_dictionary(prims, anns,
+                                         detect_legend_regions(prims, anns),
+                                         text_radius=0.01)
+        # 无 near_text → layer_hints 为空
+        assert legend.layer_hints == {}
+        assert all(e.near_text == "" for e in legend.entries)
+
+
+# ── legend_contains ───────────────────────────────────
+
+class TestLegendContains:
+    def test_point_inside_region(self, make_point):
+        region = LegendRegion(xmin=0, ymin=0, xmax=10, ymax=10)
+        assert legend_contains(make_point("h1", "X", 5, 5), [region]) is True
+
+    def test_point_outside_region(self, make_point):
+        region = LegendRegion(xmin=0, ymin=0, xmax=10, ymax=10)
+        assert legend_contains(make_point("h1", "X", 50, 50), [region]) is False
+
+    def test_empty_regions_returns_false(self, make_point):
+        assert legend_contains(make_point("h1", "X", 5, 5), []) is False
+
+
+# ── legend_local 回退（RuleEngine 集成）───────────────
+
+class TestLegendLocalFallback:
+    def test_unknown_layer_classified_via_legend_hint(self, app_config, make_point):
+        """全局未命中图层，但图例 hint 含 CABLE → legend_local 兜底到 4203011"""
+        # 未知图层 PTO-A 全局无规则；图例告知它是 CABLE 网段
+        hints = {"PTO-A": "MICRO CABLE 72FO"}
+        eng = RuleEngine(app_config, legend_layer_hints=hints)
+        rm = eng.match(make_point("h1", "PTO-A", 1, 2))
+        assert rm.matched is True
+        assert rm.match_type == "legend_local"
+        assert rm.target_code == "4203011"
+
+    def test_legend_hint_beats_geometry_fallback(self, app_config, make_point):
+        """图例兜底优先于几何兜底(未分类点)"""
+        hints = {"UNK": "FDT 144C"}
+        eng = RuleEngine(app_config, legend_layer_hints=hints)
+        rm = eng.match(make_point("h1", "UNK", 1, 2))
+        assert rm.match_type == "legend_local"
+        assert rm.target_code == "4103011"  # FDT→BOX
+        assert rm.target_code != "4101000"  # 不是几何未分类点
+
+    def test_no_legend_hint_falls_to_geometry(self, app_config, make_point):
+        """图例无该图层 → 回退到几何兜底"""
+        eng = RuleEngine(app_config, legend_layer_hints={"OTHER": "CABLE"})
+        rm = eng.match(make_point("h1", "PTO-A", 1, 2))
+        assert rm.match_type == "geometry_pattern"
+
+    def test_engine_without_legend_hints(self, app_config, make_point):
+        """未注入图例字典的引擎，行为保持原样（兼容）"""
+        eng = RuleEngine(app_config)
+        rm = eng.match(make_point("h1", "PTO-A", 1, 2))
+        assert rm.match_type == "geometry_pattern"
+
+
+# ── LLM 少样本：designer_labels 渲染 ─────────────────
+
+class TestLLMLegendContext:
+    def _real_template(self):
+        from cad2gis.llm_engine import LLMEngine
+        return LLMEngine._load_prompt_template(None, None)
+
+    def test_build_llm_prompt_includes_legend_context(self, app_config):
+        """提示注入图例 designer_labels 作为先验"""
+        from cad2gis.llm_engine import build_llm_prompt
+        from cad2gis.models import CADPrimitive
+        prim = CADPrimitive(handle="h1", entity_type="POINT", layer="PTO-A",
+                            geometry=Point(1, 2), color=1, linetype="Continuous")
+        labels = [{"layer": "PTO-A", "text": "MICRO CABLE 72FO",
+                   "color": 1, "linetype": "Continuous", "geometry": "Point"}]
+        prom = build_llm_prompt(prim, "{}", self._real_template(),
+                                legend_context=labels)
+        assert "MICRO CABLE 72FO" in prom
+        assert "legend" in prom.lower() or "图例" in prom
+
+    def test_prompt_includes_visual_features(self, app_config):
+        """提示含 color/linetype 视觉特征字段"""
+        from cad2gis.llm_engine import build_llm_prompt
+        from cad2gis.models import CADPrimitive
+        prim = CADPrimitive(handle="h1", entity_type="POINT", layer="X",
+                            geometry=Point(1, 2), color=4, linetype="DASHED")
+        prom = build_llm_prompt(prim, "{}", self._real_template())
+        assert "DASHED" in prom  # linetype 渲染

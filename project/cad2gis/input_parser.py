@@ -173,6 +173,21 @@ def _extract_insert_entity(entity, source_path: str) -> CADPrimitive:
     except Exception:
         pass
 
+    # Preserve the transformed INSERT footprint as evidence.  Telecom rack
+    # symbols commonly have several cable ports on the block boundary; using
+    # only the INSERT base point would collapse them into a false starburst.
+    try:
+        from ezdxf import bbox as _bbox
+
+        ext = _bbox.extents(list(entity.virtual_entities()), fast=False)
+        if ext.has_data:
+            block_attrs["symbol_bounds"] = [
+                float(ext.extmin.x), float(ext.extmin.y),
+                float(ext.extmax.x), float(ext.extmax.y),
+            ]
+    except Exception:
+        pass
+
     return CADPrimitive(
         handle=entity.dxf.handle,
         entity_type="INSERT",

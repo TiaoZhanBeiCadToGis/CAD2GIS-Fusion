@@ -16,6 +16,7 @@ from .models import (
     CADPrimitive,
     DesignHealthReport,
     GISFeature,
+    LegendDictionary,
     NetworkEdge,
     NetworkNode,
     PrecheckReport,
@@ -52,6 +53,9 @@ class PipelineContext:
 
     # ── 层3 输出：semantic_mapper ──
     semantic_results: List[SemanticResult] = field(default_factory=list)
+
+    # ── 层2.5 输出：图例感知 [STD-31] ──
+    legend_dictionary: Optional["LegendDictionary"] = None
 
     # ── 层5 输出：output_writer ──
     gis_features: List[GISFeature] = field(default_factory=list)
