@@ -428,3 +428,17 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 - 新增 `docs/团队配置与协作分工.md`，统一记录职责边界、决策责任链、标准任务流程、移动人员调度规则以及代码/数据/文档协作门禁。
 - README 与 HANDOFF 增加团队配置入口，明确归档的早期“6人3组”方案已经失效。
 - 只更新组织与协作文档，不改变代码、规则、指标或正式数据产物。
+
+---
+
+## #78 电杆/吊线移出业务层——GIS 组长二次校对（2026-08-20）
+
+**问题**：GIS 组长对印尼锁定样本二次校对发现——① 电杆（EXISTING/NEW POLE，167 个）被识别为技术点（4104011），但杆体无光纤无熔接分光器件，仅光设备经 SUPPORT_POLE 挂载；② sling wire 吊线（25 个）被识别为管道（4204011），但无光纤无管孔，属架空支撑附属构件，不参与 ORIGINE/EXTREMITE 拓扑。
+
+**根因**：① `config/default_rules.json` 的 `layer_keyword_rules` 含 `"POLE"→4104011` 子串规则，把 "EXISTING POLE"/"NEW POLE" 图层误判技术点；② `config/default_config.yaml` 印尼 profile 的 `confirmed_layer_rules` 含 `"SLING WIRE"→4204011`，把吊线误判管道。
+
+**修复**：删除 POLE keyword 规则 + SLING WIRE profile 规则。二者落到几何兜底「未分类点(4101000)/未分类线(4202012)」进复核队列，不再进八大业务层。同步修正 `tests/test_layer3_rule_engine.py::test_layer_keyword_rules_loaded`（POLE 断言由 `in` 改为 `not in`）。
+
+**验证**：印尼 recover.dwg 重跑——PTECH 167→0、INFRASTRUCTURE 25(SLING)→9(纯承载设施)、复核队列 192=167+25 精确吻合；`pytest tests/ -q` 458 passed 零回归。**最终成品 `data/output/final/Indonesia` 待按正式参数重跑。**
+
+Co-Authored-By: Claude <noreply@anthropic.com>

@@ -95,9 +95,6 @@ drawing_profiles:
       - layer: "FO 48 CORE"
         target_code: "4203011"
         target_name: "CABLE"
-      - layer: "SLING WIRE"
-        target_code: "4204011"
-        target_name: "INFRASTRUCTURE"
 
 # ── 语义映射 ──
 confidence_threshold: 0.6   # 低置信度阈值，低于此值触发LLM [STD-15]

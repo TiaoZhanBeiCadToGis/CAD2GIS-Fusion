@@ -238,12 +238,6 @@
       "ext_code": 3
     },
     {
-      "keyword": "POLE",
-      "target_code": "4104011",
-      "target_name": "PTECH电杆",
-      "ext_code": 1
-    },
-    {
       "keyword": "PIPE",
       "target_code": "4204011",
       "target_name": "INFRASTRUCTURE管道",

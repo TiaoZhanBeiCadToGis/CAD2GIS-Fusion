@@ -40,10 +40,11 @@ class TestLoadMappingTables:
         assert "CDI-" in prefixes
 
     def test_layer_keyword_rules_loaded(self, app_config):
-        """layer_keyword_rules 从 default_rules.json 加载(CABLE/POLE/PIPE)"""
+        """layer_keyword_rules 从 default_rules.json 加载(CABLE/PIPE；POLE 已移出业务层)"""
         tables = load_mapping_tables(app_config)
         kws = {r["keyword"] for r in tables["layer_keyword_rules"]}
-        assert "CABLE" in kws and "POLE" in kws
+        assert "CABLE" in kws and "PIPE" in kws
+        assert "POLE" not in kws
 
     def test_layer_index_has_imb(self, app_config):
         tables = load_mapping_tables(app_config)

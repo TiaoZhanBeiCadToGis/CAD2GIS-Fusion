@@ -1,6 +1,6 @@
 # 会话恢复速览（HANDOFF）
 
-> **2026-08-16 更新（优先于下方历史 v6 口径）**：当前固定成品已迁移为 `data/output/final/Morocco` 与 `data/output/final/Indonesia`；完整测试为 **452 passed**。五区空间分区、图例/原理图证据回填、BOITE/PBO/PTECH 后处理以及 FDT 多端口轮廓保真均已接入。团队开发必须阅读仓库根 `skills/cad2gis-semantic-enrichment/SKILL.md`。完整现状和下一步以本文件与 `RELEASE_NOTES_20260816.md` 为准；下方内容保留为 2026-08-09 历史基线，不要再把旧 `AGA/Gorontalo v6` 当最终目录。
+> **2026-08-16 更新（优先于下方历史 v6 口径）**：当前固定成品已迁移为 `data/output/final/Morocco` 与 `data/output/final/Indonesia`；完整测试为 **458 passed**。五区空间分区、图例/原理图证据回填、BOITE/PBO/PTECH 后处理以及 FDT 多端口轮廓保真均已接入。团队开发必须阅读仓库根 `skills/cad2gis-semantic-enrichment/SKILL.md`。完整现状和下一步以本文件与 `RELEASE_NOTES_20260816.md` 为准；下方内容保留为 2026-08-09 历史基线，不要再把旧 `AGA/Gorontalo v6` 当最终目录。
 
 > **最新权威结果（2026-08-09 v6）**：印尼独立 profile 已完成一轮最小修复。当前业务对象为 253 个，253/253 自动接受，复核 0；这只表示“确认后的业务对象”通过自动门禁，不表示所有 CAD entity 都被强行分类。证据/版面对象仍保留，健康评分 0.730。
 
@@ -11,7 +11,7 @@
 > **摩洛哥回归**：canonical 输出 `data/output/final/AGA/` 保持 173/173 确认业务对象自动接受、复核 0、健康 0.750，说明印尼规则没有串入摩洛哥 profile。
 
 > 新对话开场先看这个。数字在这，问题在 ISSUES.md，历史在 CHANGELOG.md。协作规则见 `docs/协作开发指南.md`。口径细节看 memory/。
-> 最近更新：2026-08-16
+> 最近更新：2026-08-20
 
 > 转换器口径补充：`validation_20260808/` 与 `manual_dxf/` 是历史转换器复验产物；本次印尼 v6 使用已保存 DXF 做规则复跑，当前环境未发现可执行的 AutoCAD/ODA/LibreDWG。`dwg_converter.py` 的 AutoCAD Unicode 路径 `try-except` 修复仍保留。
 
@@ -23,10 +23,10 @@
 
 | 指标 | 值 |
 |---|---|
-| 测试 | **452 passed**（63 warnings） |
+| 测试 | **458 passed**（63 warnings） |
 | 摩洛哥 AGA 历史基线 | 1046 CAD entities；173 个确认业务对象；**173/173 自动接受**；健康 0.750；验证错误 3078；这些数字不等于新模板成品的人工正确率 |
 | 摩洛哥 AGA GPKG/QGZ | `data/output/final/Morocco/gpkg/AGA-Al Baraka TR2-含坐标系.gpkg`；`data/output/final/Morocco/Shape/AGA_Morocco.qgz` |
-| 印尼 Gorontalo 模板成品 | `data/output/final/Indonesia/Shape/Gorontalo_Indonesia.qgz`；PTECH 167/167 位于 INFRASTRUCTURE；CRS 仍待权威确认 |
+| 印尼 Gorontalo 模板成品 | `data/output/final/Indonesia/Shape/Gorontalo_Indonesia.qgz`；2026-08-20 电杆(167)/吊线(25) 已移出业务层（移除 POLE/SLING 规则，PTECH 167→0、INFRASTRUCTURE 25→9）；**最终成品待按正式参数重跑**；CRS 仍待权威确认 |
 | 人工抽检基线 | **校对4.0.1 已复核：46/46 = 100%**（59 条中46条有确定结论、13条不确定不计入分母、0条确定错误；95% CI 92.3%~100%）。这是摩洛哥固定抽检基线，**不是 FROZEN ground truth，也不能替代新模板成品复核** |
 | FROZEN ground truth | 尚未建立；仓库内已建立 `data/ground_truth/` 冻结规范，当前抽检批次仍位于 `data/output/inspection/` |
 | 历史拓扑端点引用（v6） | AGA **84/358**（179 线，23.5%）；Gorontalo **0/13282**（6641 线）；新模板以发布说明中的确定性拓扑验收项为准 |
