@@ -61,6 +61,8 @@ class PipelineContext:
     gis_features: List[GISFeature] = field(default_factory=list)
     # 非业务但必须保留的语义证据：原始 TEXT/MTEXT 与表格/版面几何。
     auxiliary_features: List[GISFeature] = field(default_factory=list)
+    # 只能进入人工复核、不得混入正式八层成果的候选对象。
+    review_features: List[GISFeature] = field(default_factory=list)
 
     # ── 层6 输出 ──
     network_nodes: List[NetworkNode] = field(default_factory=list)
@@ -97,6 +99,7 @@ class PipelineContext:
             "total_cleaned": len(self.cleaned_primitives),
             "total_semantic_results": len(self.semantic_results),
             "total_gis_features": len(self.gis_features),
+            "total_review_features": len(self.review_features),
             "total_network_nodes": len(self.network_nodes),
             "total_network_edges": len(self.network_edges),
             "stats": self.stats,

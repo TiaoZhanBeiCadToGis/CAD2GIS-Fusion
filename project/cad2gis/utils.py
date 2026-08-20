@@ -24,7 +24,8 @@ logger = logging.getLogger(__name__)
 # 摩洛哥 AGA 实测:PBO(Slimbox 箱体 74 次)+ PB0(PB01-1 变体 2 次)。
 # 换数据前缀不同时改 config/default_config.yaml 的 code_prefixes,不改代码。
 DEFAULT_CODE_PREFIXES: Tuple[str, ...] = (
-    "PBO", "PB0", "PM", "BPE", "BPI", "PTO", "CDI", "BAT",
+    "PBO", "PB0", "PM", "BPE", "BPI", "PTO", "CDI", "CDR", "CRA", "CTR",
+    "BAT", "UNF", "INF", "IMB", "CHA", "FAC", "NI", "INW", "INWI",
 )
 
 
@@ -47,6 +48,10 @@ def build_code_regex(prefixes: Optional[List[str]] = None) -> re.Pattern:
 # 兜底匹配不在白名单内但结构合法的短码(如 PB242、PB01-1)。
 # \d{2,} 天然防 Distribution-1 等英文假码(单数字不满足)。
 _CODE_VALUE_RE = re.compile(r'^[A-Z]{2,6}\d{2,}(?:-\d+)*$')
+_LONG_CODE_RE = re.compile(
+    r"^[A-Z0-9]{2,}(?:-[A-Z0-9]{1,}){2,}$",
+    re.I,
+)
 
 
 def extract_instance_code(text: str, prefixes: Optional[List[str]] = None) -> Optional[str]:
@@ -82,6 +87,13 @@ def extract_instance_code(text: str, prefixes: Optional[List[str]] = None) -> Op
     m = _CODE_VALUE_RE.match(text)
     if m:
         return m.group(0)
+
+    # Golden contains multi-segment operational identifiers such as
+    # IMB-UNF-BRD02-HCA03-001.  Require the entire value to be a code-shaped
+    # token with at least one digit; this deliberately rejects ``Imm 01``
+    # (a source building label handled by the IMB rule) and prose.
+    if _LONG_CODE_RE.fullmatch(text) and any(char.isdigit() for char in text):
+        return text
 
     return None
 

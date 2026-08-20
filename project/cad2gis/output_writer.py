@@ -215,51 +215,9 @@ def _apply_morocco_template_schema(gdf, layer_name: Optional[str]):
                 gdf.loc[take, target] = values.loc[take]
                 missing = gdf[target].isna() | (gdf[target].astype(str).str.strip() == "")
 
-        fill_from("NOM", "DISPLAY_LABEL", "CODE")
-        fill_from("STATUT", "SEMANTIC_STATUS")
-        fill_from("CABLE_AMONT", "CONNECTED_CABLE", "SOURCE_CABLE")
-
-        # Every template cable has an operational identifier.  The source AGA
-        # plan only labels capacity/role, so create a transparent deterministic
-        # CAB identifier while retaining the original CAD handle and evidence.
-        if layer == "CABLE" and "CODE" in gdf.columns:
-            region = "AGA-ALB"
-            if "SOURCE_FILE" in gdf.columns and gdf["SOURCE_FILE"].astype(str).str.contains(
-                r"GORONTALO|HUTABOHU|DUSUN MENARA", case=False, regex=True
-            ).any():
-                region = "IDN-GOR"
-            for source in ("ORIGINE", "EXTREMITE"):
-                if source not in gdf.columns:
-                    continue
-                for value in gdf[source].dropna().astype(str):
-                    match = re.search(r"(?:PBO|FAT|BPE|FDT)-(.+)-\d+$", value, re.I)
-                    if match:
-                        region = match.group(1).upper()
-                        break
-                if region != "AGA-ALB":
-                    break
-            missing = gdf["CODE"].isna() | (gdf["CODE"].astype(str).str.strip() == "")
-            generated = [f"CAB-{region}-{index:04d}" for index in range(1, len(gdf) + 1)]
-            gdf.loc[missing, "CODE"] = pd.Series(generated, index=gdf.index).loc[missing]
-
-        # Template X/Y values are object coordinates.  Polygonal FDTs use their
-        # representative point so the pair always lies inside the asset.
-        if "X" in gdf.columns and "Y" in gdf.columns:
-            points = gdf.geometry.apply(
-                lambda geometry: (
-                    geometry if geometry is not None and geometry.geom_type == "Point"
-                    else geometry.representative_point() if geometry is not None else None
-                )
-            )
-            gdf["X"] = points.apply(lambda point: point.x if point is not None else None)
-            gdf["Y"] = points.apply(lambda point: point.y if point is not None else None)
-
-        if "LONGUEUR" in gdf.columns:
-            try:
-                metric = gdf.to_crs(26192) if gdf.crs and gdf.crs.to_epsg() == 4326 else gdf
-                gdf["LONGUEUR"] = metric.geometry.length.round(3).values
-            except Exception:
-                pass
+        # Operational values are filled upstream by the auditable project
+        # profile workflow.  The writer must never turn labels, semantic state,
+        # CAD handles or row order into convincing-looking business values.
 
         if "COMMENT" in gdf.columns:
             # BOITE is a point Shapefile in the reference contract, whereas an

@@ -169,3 +169,24 @@ docker-compose.override.yml
 pyrightconfig.json
 docs/_draft/
 docs/captain/
+
+# ============================================================
+# 14. 本地调试/崩溃产物（2026-08-16 补，防止 git add . 误提交）
+# ============================================================
+# AutoCAD 崩溃恢复 + 自动保存文件
+*_recover.dwg
+*_recover.dwl
+*_recover.dwl2
+*.sv$.dwg
+*.sv$.dwl
+*.sv$.dwl2
+
+# data/output 下本地调试/端到端/验证产物（正式产物在 final/ 与 inspection/，不进此规则）
+data/output/_trace_test.dxf
+data/output/_inspection_run/
+data/output/_verify_aga_*/
+data/output/AGA_e2e_*/
+data/output/legend_test/
+data/output/small/
+data/output/input/
+data/output/AGA-Al Baraka TR2-*/

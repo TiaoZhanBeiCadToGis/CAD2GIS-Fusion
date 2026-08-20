@@ -1307,6 +1307,6 @@
         "_source": "corrected_by_4dataset_consensus"
       }
     ],
-    "_rule_note": "校验规则4.11原文必填字段写 REF_PM，实为 REF_SRO 的笔误(ZPM别名ZASRO，字段表无REF_PM)。design_checker应做 REF_PM→REF_SRO 别名映射，不得对真实数据误报REF_PM缺失"
+    "_rule_note": "赛方工作簿存在两种写法：校验规则4.11使用REF_PM，ZPM字段明细使用REF_SRO。项目以REF_SRO为明细表字段、REF_PM为校验兼容别名；两者同义且必须同值。"
   }
 }

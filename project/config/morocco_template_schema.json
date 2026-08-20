@@ -55,7 +55,7 @@
   },
   "ZPM": {
     "CODE": ["string", 30, 0], "REF_PLAQUE": ["string", 50, 0], "REF_NRO": ["string", 30, 0],
-    "REF_PM": ["string", 30, 0], "STATUT": ["string", 50, 0], "NB_PRISES": ["integer", 10, 0], "COMMENT": ["string", 254, 0]
+    "REF_SRO": ["string", 30, 0], "REF_PM": ["string", 30, 0], "STATUT": ["string", 50, 0], "NB_PRISES": ["integer", 10, 0], "COMMENT": ["string", 254, 0]
   },
   "ZNRO": {
     "CODE": ["string", 80, 0], "REF_PLAQUE": ["string", 80, 0], "REF_NRO": ["string", 80, 0],

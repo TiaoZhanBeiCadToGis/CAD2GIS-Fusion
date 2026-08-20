@@ -77,3 +77,7 @@ class OutputError(CAD2GISError):
 
 class ConfigError(CAD2GISError):
     """配置加载阶段异常"""
+
+
+class ProjectProfileError(ConfigError):
+    """项目字段回填模板或 CODE 清单不合法。"""

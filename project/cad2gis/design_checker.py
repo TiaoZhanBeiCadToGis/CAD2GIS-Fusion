@@ -36,8 +36,8 @@ logger = logging.getLogger(__name__)
 # 8个标准图层
 REQUIRED_LAYERS = ["IMB", "SITE", "BOITE", "CABLE", "PTECH", "INFRASTRUCTURE", "ZNRO", "ZPM"]
 
-# ZPM 字段别名：xlsx校验规则4.11原文把 REF_SRO 误写为 REF_PM（ZPM别名ZASRO，字段表无REF_PM）。
-# 真实数据两种列名都可能存在，任一非空即视为该字段有值，避免对 REF_SRO/REF_PM 互为笔误的数据误报缺失。
+# ZPM 字段别名：xlsx校验规则4.11使用 REF_PM，ZPM字段明细使用 REF_SRO。
+# 真实数据两种列名都可能存在，任一非空即视为该字段有值；输出阶段同步两者。
 # 注意：REF_PM 在 BOITE/CABLE 是真实字段，故别名仅对 ZPM 层生效。
 # 2026-07-22 扩：跨层拼写差异(EJA 系列 ADRESSSE 拼错 vs HCA ADRESSE 正确；
 # IMB COMPLEMEN vs COMPL_NUM)，双向互指兜底。来源 reference_output_analysis 第3节实测。

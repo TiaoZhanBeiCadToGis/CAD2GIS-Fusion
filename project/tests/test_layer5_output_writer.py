@@ -276,11 +276,11 @@ class TestWriteGpkgByLayerMap:
         result = gpd.read_file(path, layer="CABLE")
         for field in ("CODE", "NOM", "REF_NRO", "CODE_INFRA", "LONGUEUR", "COMMENT"):
             assert field in result.columns
-        assert result.iloc[0]["CODE"] == "CAB-AGA-ALB-0001"
-        assert result.iloc[0]["NOM"] == "48 FO · DISTRIBUTION"
-        assert result.iloc[0]["LONGUEUR"] > 0
+        assert result.iloc[0]["CODE"] is None or str(result.iloc[0]["CODE"]) == "nan"
+        assert result.iloc[0]["NOM"] is None or str(result.iloc[0]["NOM"]) == "nan"
+        assert result.iloc[0]["LONGUEUR"] != result.iloc[0]["LONGUEUR"]
 
-    def test_indonesia_cable_identifier_uses_source_locality(self, tmp_path):
+    def test_indonesia_cable_without_profile_keeps_code_null(self, tmp_path):
         feature = GISFeature(
             handle="idn-cable", feature_type="光缆", standard_code="4203011",
             layer="CABLE", geometry=LineString([(0, 0), (1, 1)]),
@@ -290,7 +290,7 @@ class TestWriteGpkgByLayerMap:
         path = str(tmp_path / "indonesia.gpkg")
         write_gpkg_by_layer([feature], path)
         result = gpd.read_file(path, layer="CABLE")
-        assert result.iloc[0]["CODE"] == "CAB-IDN-GOR-0001"
+        assert result.iloc[0]["CODE"] is None or str(result.iloc[0]["CODE"]) == "nan"
 
     def test_layer_map_renames_gpkg_layer(self, tmp_path):
         """write_gpkg_by_layer 传 layer_map,图层名按标准层而非原始层
