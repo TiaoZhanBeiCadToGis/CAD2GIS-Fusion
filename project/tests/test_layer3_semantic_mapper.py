@@ -212,6 +212,33 @@ class TestSubtypeFill:
         assert res.attributes.get("TYPE_CABLE") == "FEEDER"
 
 
+class TestIndonesiaSupportAttributes:
+    def test_indonesia_pole_is_ptech_appui(self, app_config, make_point):
+        mapper = SemanticMapper(app_config)
+        prim = make_point("pole-1", "EXISTING POLE", 1, 2)
+        prim.block_attrs["drawing_profile"] = "indonesia"
+
+        res = mapper.map_one(prim)
+
+        assert res.standard_code == "4104011"
+        assert res.attributes["TYPE"] == "APPUI"
+        assert res.attributes["TOPOLOGY_ROLE"] == "PHYSICAL_SUPPORT"
+
+    def test_indonesia_sling_wire_is_non_routing_aerial_infrastructure(
+        self, app_config, make_line,
+    ):
+        mapper = SemanticMapper(app_config)
+        prim = make_line("sling-1", "SLING WIRE", [(0, 0), (10, 0)])
+        prim.block_attrs["drawing_profile"] = "indonesia"
+
+        res = mapper.map_one(prim)
+
+        assert res.standard_code == "4204011"
+        assert res.attributes["TYPE"] == "AERIEN"
+        assert res.attributes["COMPOSITION"] == "SLING_WIRE"
+        assert res.attributes["TOPOLOGY_ROLE"] == "NON_ROUTING_SUPPORT"
+
+
 # ── 口径改动 #51:语义命中→自动接受,几何兜底/未命中/冲突→复核 ──
 
 class TestAutoAcceptPolicy:

@@ -1,6 +1,6 @@
 # 卡点 / 难点 / 待办 / 解法（ISSUES）
 
-## 2026-08-20 GIS 组长二次校对反馈（新增，已定案）
+## 2026-08-20 GIS 组长二次校对反馈（按队长最新裁决修订）
 
 摩洛哥/印尼「锁定样本_最终（二次校对）」GIS 组长复核，6 类问题归类定案（决策经队长/GIS组长 2026-08-20 确认）：
 
@@ -8,21 +8,23 @@
 
 | # | 问题 | 决策 | 处置 |
 |---|---|---|---|
-| 1 | 印尼电杆（EXISTING/NEW POLE）被识别为技术点，杆体无光纤无分光器件，仅光设备经 SUPPORT_POLE 挂载 | 移出业务层 + 回填 SUPPORT_POLE | ①移除 POLE→PTECH 规则（`default_rules.json` keyword "POLE"→4104011）；②光设备→挂载杆空间关联回填 SUPPORT_POLE（P2） |
-| 2 | sling wire 被识别为管道，无光纤无管孔，架空支撑附属构件，不参与拓扑 | 移出业务对象 | SLING WIRE 排除出八大业务层 |
+| 1 | 印尼电杆（EXISTING/NEW POLE）本体不是光设备，但属于物理技术支撑点 | 保留为 PTECH，`TYPE=APPUI` | POLE→PTECH；不得作为 CABLE 的 ORIGINE/EXTREMITE。光箱仅在唯一近邻电杆具有源 `CODE` 时回填正式 `BOITE.CODE_PTC`；无杆号或多杆歧义不编造关系 |
+| 2 | sling wire 无光纤、无管孔，是架空钢缆支撑构件 | 选择 A：保留为 INFRASTRUCTURE | `TYPE=AERIEN`、`COMPOSITION=SLING_WIRE`、`TOPOLOGY_ROLE=NON_ROUTING_SUPPORT`；不写 ORIGINE/EXTREMITE，不参与路由拓扑 |
 | 3 | 摩洛哥 ZPM/ZNRO 用图框/图例框推断（含图例框 vs 含图纸框，不宜直接当服务区） | 采用四条线四边形 | 用 10071200/10071201/100711ff/100711fe 四条线组成业务区域 |
 
-**执行状态（2026-08-20）**：✅ #1 已移除 POLE→PTECH 规则、#2 已移除 SLING WIRE→管道规则，印尼 recover.dwg 重跑 PTECH 167→0、INFRASTRUCTURE 25→9、复核队列 192=167+25；458 passed 零回归。⬜ #3 四条线四边形待实现。
+**执行状态（2026-08-20）**：✅ #1/#2 已按队长最新裁决恢复并加拓扑边界；旧“移出业务层”的 recover.dwg 结果作废，正式成品必须重跑。✅ #3 保持现状：摩洛哥 ZPM 由 "outline" 层四条线（10071200/10071201/100711FF/100711FE）组装，ZNRO 置空。✅ 图例漏网超短 `MICRO/LOOSE/ADSS CABLE` 已按源图层族过滤。✅ 光缆穿 BOITE 只生成 `CABLE_SPLIT_CANDIDATE` 复核段，不直接改写正式 CABLE。
 
 ### 技术 bug（🔴 技术可解）
 
 | # | 问题 | 根因 |
 |---|---|---|
-| 4 | 摩洛哥 31 抽检混入 2 图例符号；印尼部分图例混入 | legend_recognizer / ignored 正则漏网 |
-| 5 | 摩洛哥 100712D0 应同时接上游+下游光缆，CAD 光缆一条线穿过箱体 | topology_builder 未拆上下游 |
-| 6 | 印尼拓扑大量错位 | topology_builder 端点召回/评分/容差 |
+| 4 | 摩洛哥 31 抽检混入 2 图例符号；印尼部分图例混入 | 已修复已知摩洛哥超短光缆图例指纹；其他图例仍需以新成品复核 |
+| 5 | 摩洛哥 100712D0 应同时接上游+下游光缆，CAD 光缆一条线穿过箱体 | 已生成 review-only 上下游拆分候选；待 GIS 组确认后才可落正式拆分和业务编号 |
+| 6 | 印尼拓扑大量错位 | 已将 CABLE 端点限制到 IMB/SITE/BOITE、INFRASTRUCTURE 端点限制到 PTECH，并跳过 sling wire；待正式成品重跑和 GIS 组复核 |
 
 **印尼 ZPM/ZNRO 区域无问题（GIS 组长确认）。**
+
+**真实数据重跑验证（2026-08-21）**：✅ #4 摩洛哥 AGA recover.dxf 重跑后 `10070747_m27`/`10070747_m29` 从正式八层与复核队列均消失，CABLE=25 正常保留（真实缆段无误伤）。✅ #5 箱体 `100712D0`（PB312）正确生成 2 条 `CABLE_SPLIT_CANDIDATE`（上游/下游，`CABLE_PASSES_THROUGH_BOITE`），未改写正式 CABLE。✅ #6 印尼重跑：CABLE 不再连 PTECH（`endpoint_linking.skipped_reason=no_coded_business_devices`），PTECH=167 全 `PHYSICAL_SUPPORT`、sling wire=25 全 `NON_ROUTING_SUPPORT`——错位已消除；但正确 CABLE→BOITE 连接仍为 0，因 BOITE CODE=0/45（编号在缆线不在箱体点，A2/H3 老问题），非本次修复未完成。口径1 回填：`BOITE.SUPPORT_LINK_STATUS` 13 `POLE_CODE_MISSING` + 32 `NO_POLE_WITHIN_TOLERANCE`，`CODE_PTC=0/45`（PTECH 全无编号，正确不编造）。附带：印尼 DXF 声明 EPSG:3857 已自动重投影 4326（关闭 P1「CRS 不确定」）。
 
 ---
 

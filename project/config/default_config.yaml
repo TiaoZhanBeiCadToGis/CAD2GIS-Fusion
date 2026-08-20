@@ -95,6 +95,18 @@ drawing_profiles:
       - layer: "FO 48 CORE"
         target_code: "4203011"
         target_name: "CABLE"
+    # 真实物理区的杆和吊线。图例几何仍由 layout_role/图例过滤器先排除。
+    # 电杆属于 PTECH 物理支撑点，但不是 CABLE 光网络端点；SLING WIRE
+    # 是架空承力钢索，不是管道或光缆，后续以 NON_ROUTING_SUPPORT 排除拓扑。
+    confirmed_layer_pattern_rules:
+      - pattern: "^(?:NEW|EXISTING|EXT)\\s+POLE(?:\\s+.*)?$"
+        geometry_type: "Point"
+        target_code: "4104011"
+        target_name: "PTECH"
+      - pattern: "^SLING\\s+WIRE$"
+        geometry_type: "LineString"
+        target_code: "4204011"
+        target_name: "INFRASTRUCTURE"
 
 # ── 语义映射 ──
 confidence_threshold: 0.6   # 低置信度阈值，低于此值触发LLM [STD-15]
@@ -134,7 +146,15 @@ morocco_delivery:
   topology_snap_distance: 8.0
   pbo_to_cable_distance: 8.0
   ptech_to_infrastructure_distance: 1.5
+  # BOITE.CODE_PTC 仅由唯一近邻且带源编号的电杆回填；无编号/歧义只留审计状态。
+  boite_to_pole_distance: 1.0
+  pole_support_ambiguity_margin: 0.25
+  # 光缆穿过 BOITE 时只输出复核拆分候选，不直接改写正式 CABLE。
+  cable_split_review_tolerance: 0.05
   zone_frame_minimum_area: 1000.0
+  # 物理服务区边界层：单张 TR 图纸仅绘制自身 SRO 足迹（闭合线环，如 "outline"），
+  # 组装成 ZPM 面；父级 NRO 不在本图，不再从图框/图例框强行推断。
+  service_boundary_layer: "outline"
   identifier_annotation_distance: 8.0
   auto_use_embedded_crs: true
   auto_reproject_embedded_crs: true

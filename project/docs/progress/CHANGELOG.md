@@ -4,6 +4,32 @@
 
 ---
 
+## 2026-08-21
+
+### 已完成
+
+| # | 模块 | 说明 | 验证 |
+|---|---|---|---|
+| 84 | 二次校对真实数据重跑验证 | 摩洛哥 AGA + 印尼 Gorontalo 各跑一遍，验收二次校对 4 项硬指标 | AGA：`10070747_m27/m29` 图例符号从八层+复核队列消失、CABLE=25 无误伤；`100712D0`（PB312）→2 条 `CABLE_SPLIT_CANDIDATE` 不改写正式 CABLE；印尼：CABLE 不再连 PTECH（`no_coded_business_devices`）、PTECH 167 全 `PHYSICAL_SUPPORT`、sling wire 25 全 `NON_ROUTING_SUPPORT`、`CODE_PTC=0`（杆全无编号正确不编造）；印尼 DXF 声明 EPSG:3857 自动重投影 4326 |
+
+---
+
+## 2026-08-20
+
+### 已完成
+
+| # | 模块 | 说明 | 验证 |
+|---|---|---|---|
+| 83 | 二次校对争议修复 | 按队长最终裁决恢复印尼 POLE→`PTECH/APPUI` 与 SLING WIRE→`INFRASTRUCTURE/AERIEN`；吊线标记为非路由支撑。CABLE 只接 IMB/SITE/BOITE，INFRASTRUCTURE 只接 PTECH。光箱挂杆仅将唯一、近邻、有源编号的电杆写入正式 `BOITE.CODE_PTC`，其余留审计状态。已知摩洛哥超短光缆图例指纹前置过滤；光缆穿箱输出 review-only 拆分候选，不改正式 CABLE | 同步到 D 盘后聚焦回归 202 passed；全量 482 passed、63 warnings；全量测试复现反馈日志追加 3 条测试记录，已按测试前 SHA-256 恢复。正式两国成品尚待重跑与 GIS 组复核，自动测试通过不等于人工正确率 |
+
+### 当前交付口径
+
+- 旧“电杆、吊线移出八层”的 2026-08-20 中间成品作废，不得继续作为印尼最终样本。
+- 不新增未经 DDL 批准的 `SUPPORT_POLE` 字段；当前正式等价字段为 `BOITE.CODE_PTC`。
+- ZPM/ZNRO 沿用 #79 的已确认处理，本轮不改边界。
+
+---
+
 ## 2026-08-16
 
 ### 已完成
@@ -440,5 +466,19 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 **修复**：删除 POLE keyword 规则 + SLING WIRE profile 规则。二者落到几何兜底「未分类点(4101000)/未分类线(4202012)」进复核队列，不再进八大业务层。同步修正 `tests/test_layer3_rule_engine.py::test_layer_keyword_rules_loaded`（POLE 断言由 `in` 改为 `not in`）。
 
 **验证**：印尼 recover.dwg 重跑——PTECH 167→0、INFRASTRUCTURE 25(SLING)→9(纯承载设施)、复核队列 192=167+25 精确吻合；`pytest tests/ -q` 458 passed 零回归。**最终成品 `data/output/final/Indonesia` 待按正式参数重跑。**
+
+Co-Authored-By: Claude <noreply@anthropic.com>
+
+---
+
+## #79 摩洛哥 ZPM 改由四条线四边形组装业务区域（2026-08-20）
+
+**问题**：GIS 组长二次校对指出，摩洛哥 ZPM/ZNRO 原先用图框/图例框（BOEDER）推断——含图例框 vs 含图纸框不宜直接当服务区。最终图纸已无图例部分，仅剩物理区实体，真正业务边界是 "outline" 层四条线（10071200/10071201/100711FF/100711FE）围成的闭合四边形。
+
+**根因**：`derive_service_zones` 只从显式语义（ZPM/ZNRO 图层）或 boundary_candidates（BOEDER/BORDER 框架）恢复服务区；"outline" 层的 LINE 实体是松散的开放线段，非闭合面，旧的 `polygon_of` 无法使用。
+
+**修复**：`cad2gis/network_postprocessor.py` 新增 `_business_anchor_points`（收集 IMB/SITE/BOITE/PTECH/分光箱 质心作锚点）与 `_assemble_boundary_polygon`（`unary_union`+`polygonize` 组装闭合面，锚点覆盖数优先选面，无锚点时退化为最大面）；`derive_service_zones` 增 `boundary_layer` 参数，命中后产出 ZPM（`LABEL_SOURCE=PHYSICAL_BOUNDARY_QUADRILATERAL`、`SEMANTIC_STATUS=SOURCE_CONFIRMED`），ZNRO 置空并抑制框架推断。`config/default_config.yaml` 增 `service_boundary_layer: "outline"`；`pipeline.py` 透传该参数。统计块 `method`/`status` 同步反映物理边界命中。
+
+**验证**：新增 2 单测（四边形→ZPM + 无锚点退化最大面）；AGA recover.dxf 重跑 ZPM=1/ZNRO=0/`physical_boundary=true`/`method=PHYSICAL_BOUNDARY_QUADRILATERAL`/`status=source_confirmed`，复核队列 0；`pytest tests/ -q` 460 passed 零回归。
 
 Co-Authored-By: Claude <noreply@anthropic.com>

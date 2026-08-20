@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import logging
 import math
+import re
 import statistics
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -541,6 +542,10 @@ def reproject(
 # 所有图例线长度恰好 1.41m（CAD 1×1 方格斜边），真实缆段中位数 18.7m
 _AGA_LEGEND_BBOX = (617888, 3706850, 617906, 3706910)
 _LEGEND_MAX_LINE_LENGTH = 2.0  # 米
+_AGA_CABLE_LAYER_RE = re.compile(
+    r"\b(?:MICRO|LOOSE|ADSS)\s+CABLE\b",
+    re.IGNORECASE,
+)
 
 
 def _filter_legend_elements(
@@ -557,6 +562,7 @@ def _filter_legend_elements(
     过滤规则：
     - bbox 内的 Point → 过滤
     - bbox 内长度 < _LEGEND_MAX_LINE_LENGTH 的 LineString → 过滤
+    - bbox 外、但属于 AGA 明确光缆族图层且长度不足 2m 的 LineString → 过滤
     - 其他（bbox 外 / 长线 / Polygon）→ 保留
 
     Args:
@@ -592,9 +598,17 @@ def _filter_legend_elements(
 
         # 线：在 bbox 内且长度不足才过滤（长线即使穿过 bbox 也保留）
         if geom_type == "LineString":
-            if (xmin <= geom.centroid.x <= xmax
-                    and ymin <= geom.centroid.y <= ymax
-                    and geom.length < _LEGEND_MAX_LINE_LENGTH):
+            in_legend_bbox = (
+                xmin <= geom.centroid.x <= xmax
+                and ymin <= geom.centroid.y <= ymax
+            )
+            short_confirmed_aga_cable = (
+                geom.length < _LEGEND_MAX_LINE_LENGTH
+                and _AGA_CABLE_LAYER_RE.search(str(prim.layer or "")) is not None
+            )
+            if geom.length < _LEGEND_MAX_LINE_LENGTH and (
+                in_legend_bbox or short_confirmed_aga_cable
+            ):
                 filtered += 1
                 continue
             kept.append(prim)

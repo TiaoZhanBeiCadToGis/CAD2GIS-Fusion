@@ -415,6 +415,37 @@ def _fill_subtype(
         )
 
 
+def _fill_profile_support_attributes(
+    result: SemanticResult, prim: CADPrimitive,
+) -> None:
+    """补充印尼物理支撑语义，不把支撑关系混入光网络拓扑。"""
+    attrs = getattr(prim, "block_attrs", {}) or {}
+    if str(attrs.get("drawing_profile") or "").strip().lower() != "indonesia":
+        return
+    layer = str(prim.layer or "").strip().upper()
+    if (
+        result.standard_code == "4104011"
+        and re.fullmatch(r"(?:NEW|EXISTING|EXT)\s+POLE(?:\s+.*)?", layer)
+    ):
+        result.attributes.setdefault("TYPE", "APPUI")
+        result.attributes.setdefault("TOPOLOGY_ROLE", "PHYSICAL_SUPPORT")
+        result.evidence.append(Evidence(
+            "profile_support_semantics", layer,
+            "indonesia_pole_physical_support_v1", (prim.handle,),
+        ))
+    elif (
+        result.standard_code == "4204011"
+        and re.fullmatch(r"SLING\s+WIRE", layer)
+    ):
+        result.attributes.setdefault("TYPE", "AERIEN")
+        result.attributes.setdefault("COMPOSITION", "SLING_WIRE")
+        result.attributes.setdefault("TOPOLOGY_ROLE", "NON_ROUTING_SUPPORT")
+        result.evidence.append(Evidence(
+            "profile_support_semantics", layer,
+            "indonesia_sling_wire_non_routing_v1", (prim.handle,),
+        ))
+
+
 def _resolve_feature_name(
     rule_match: RuleMatch,
     prim: CADPrimitive,
@@ -549,11 +580,13 @@ class SemanticMapper:
             self.threshold, self.enable_llm,
         )
         subtype_rules = self.rule_engine.tables.get("subtype_rules", {}) or {}
-        return fuse_results(
+        result = fuse_results(
             prim, rm, n1, n2, conf, llm_result, self.threshold,
             code_to_name=self._code_to_name,
             subtype_rules=subtype_rules,
         )
+        _fill_profile_support_attributes(result, prim)
+        return result
 
     def map_all(
         self,

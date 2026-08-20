@@ -260,6 +260,40 @@ class TestFilterLegend:
         assert len(kept) == 0
         assert n == 1
 
+    def test_zero_length_micro_cable_outside_bbox_filtered(self, make_line):
+        """已复核图例退化线即使落在旧 bbox 外，也不能进入 CABLE。"""
+        prim = make_line(
+            "10070747_m29", "MICRO CABLE 48FO",
+            [(617989.84, 3706895.93), (617989.84, 3706895.93)],
+        )
+        kept, n = _filter_legend_elements([prim], _TEST_LEGEND_BBOX)
+        assert kept == []
+        assert n == 1
+
+    def test_very_short_micro_cable_outside_bbox_filtered(self, make_line):
+        """GIS 复核的 0.025m 图例光缆样本不依赖硬编码 bbox。"""
+        prim = make_line(
+            "10070747_m27", "MICRO CABLE 48FO",
+            [(617989.84, 3706895.92), (617989.865, 3706895.92)],
+        )
+        kept, n = _filter_legend_elements([prim], _TEST_LEGEND_BBOX)
+        assert kept == []
+        assert n == 1
+
+    def test_normal_micro_cable_outside_bbox_kept(self, make_line):
+        """18m 正常 MICRO CABLE 不得被超短图例规则误伤。"""
+        prim = make_line("real", "MICRO CABLE 48FO", [(0, 0), (18, 0)])
+        kept, n = _filter_legend_elements([prim], _TEST_LEGEND_BBOX)
+        assert [item.handle for item in kept] == ["real"]
+        assert n == 0
+
+    def test_short_non_cable_line_outside_bbox_kept(self, make_line):
+        """无 bbox 规则只适用于光缆族图层，不全局删除真实短线。"""
+        prim = make_line("support", "SLING WIRE", [(0, 0), (0.5, 0)])
+        kept, n = _filter_legend_elements([prim], _TEST_LEGEND_BBOX)
+        assert [item.handle for item in kept] == ["support"]
+        assert n == 0
+
     def test_long_line_in_legend_bbox_kept(self, make_line):
         """bbox 内长度 >= 2m 的线 → 保留（真实缆段可能穿过图例区）"""
         # 100m 长线穿过 bbox

@@ -1,6 +1,10 @@
 # 会话恢复速览（HANDOFF）
 
-> **2026-08-16 更新（优先于下方历史 v6 口径）**：当前固定成品已迁移为 `data/output/final/Morocco` 与 `data/output/final/Indonesia`；完整测试为 **458 passed**。五区空间分区、图例/原理图证据回填、BOITE/PBO/PTECH 后处理以及 FDT 多端口轮廓保真均已接入。团队开发必须阅读仓库根 `skills/cad2gis-semantic-enrichment/SKILL.md`。完整现状和下一步以本文件与 `RELEASE_NOTES_20260816.md` 为准；下方内容保留为 2026-08-09 历史基线，不要再把旧 `AGA/Gorontalo v6` 当最终目录。
+> **2026-08-20 更新（优先于下方历史 v6 口径）**：当前固定成品目录为 `data/output/final/Morocco` 与 `data/output/final/Indonesia`；本轮同步到 D 盘正式项目后完整测试为 **482 passed**（63 warnings）。五区空间分区、图例/原理图证据回填、BOITE/PBO/PTECH 后处理、FDT 多端口轮廓保真及本轮杆/吊线拓扑边界均已接入。团队开发必须阅读仓库根 `skills/cad2gis-semantic-enrichment/SKILL.md`。正式成品仍须按最新裁决重跑，不能把旧 `AGA/Gorontalo v6` 或旧“移除杆/吊线”中间结果当最终目录。
+
+> **2026-08-21 重跑验证（覆盖「待重跑」口径）**：摩洛哥 AGA 重跑 → `10070747_m27/m29` 图例符号从八层+复核队列消失、`100712D0` 生成 2 条 `CABLE_SPLIT_CANDIDATE`；印尼重跑 → CABLE 不再连 PTECH（错位消除，`no_coded_business_devices`），但正确 CABLE→BOITE 仍为 0（BOITE CODE=0/45，A2/H3 待解）；`CODE_PTC=0`（杆全无编号，正确不编造）；印尼 DXF 声明 EPSG:3857 自动重投影 4326。
+
+> **2026-08-20 队长最新裁决（覆盖旧 #78 口径）**：① 印尼真实电杆保留为 `PTECH/APPUI`，但不是光设备、不得作为 CABLE 端点；② sling wire 选择 A，保留为 `INFRASTRUCTURE/AERIEN` 钢缆支撑构件，标记 `NON_ROUTING_SUPPORT`，不写 ORIGINE/EXTREMITE；③ 光箱挂杆沿用正式字段 `BOITE.CODE_PTC`，只接受唯一近邻且有源杆号的关系；④ 摩洛哥 ZPM 的 #79 处理不变，ZNRO 置空。
 
 > **最新权威结果（2026-08-09 v6）**：印尼独立 profile 已完成一轮最小修复。当前业务对象为 253 个，253/253 自动接受，复核 0；这只表示“确认后的业务对象”通过自动门禁，不表示所有 CAD entity 都被强行分类。证据/版面对象仍保留，健康评分 0.730。
 
@@ -23,13 +27,14 @@
 
 | 指标 | 值 |
 |---|---|
-| 测试 | **458 passed**（63 warnings） |
+| 测试 | **482 passed**（63 warnings；D 盘正式项目实测） |
 | 摩洛哥 AGA 历史基线 | 1046 CAD entities；173 个确认业务对象；**173/173 自动接受**；健康 0.750；验证错误 3078；这些数字不等于新模板成品的人工正确率 |
+| 摩洛哥 ZPM/ZNRO（#79） | 2026-08-20 起 ZPM 由 "outline" 层四条线四边形组装（面积≈8436 m²，`SOURCE_HANDLE` 含 10071200/10071201/100711FF/100711FE），ZNRO 置空；不再从图框/图例框推断 |
 | 摩洛哥 AGA GPKG/QGZ | `data/output/final/Morocco/gpkg/AGA-Al Baraka TR2-含坐标系.gpkg`；`data/output/final/Morocco/Shape/AGA_Morocco.qgz` |
-| 印尼 Gorontalo 模板成品 | `data/output/final/Indonesia/Shape/Gorontalo_Indonesia.qgz`；2026-08-20 电杆(167)/吊线(25) 已移出业务层（移除 POLE/SLING 规则，PTECH 167→0、INFRASTRUCTURE 25→9）；**最终成品待按正式参数重跑**；CRS 仍待权威确认 |
+| 印尼 Gorontalo 模板成品 | `data/output/final/Indonesia/Shape/Gorontalo_Indonesia.qgz`；旧“移除电杆/吊线”的成品口径已作废：真实 POLE 应输出 PTECH/APPUI，SLING WIRE 应输出 INFRASTRUCTURE/AERIEN 且不参与路由拓扑；**最终成品待按正式参数重跑**；CRS 已由 DXF GEODATA 声明 EPSG:3857 并自动重投影 4326 |
 | 人工抽检基线 | **校对4.0.1 已复核：46/46 = 100%**（59 条中46条有确定结论、13条不确定不计入分母、0条确定错误；95% CI 92.3%~100%）。这是摩洛哥固定抽检基线，**不是 FROZEN ground truth，也不能替代新模板成品复核** |
 | FROZEN ground truth | 尚未建立；仓库内已建立 `data/ground_truth/` 冻结规范，当前抽检批次仍位于 `data/output/inspection/` |
-| 历史拓扑端点引用（v6） | AGA **84/358**（179 线，23.5%）；Gorontalo **0/13282**（6641 线）；新模板以发布说明中的确定性拓扑验收项为准 |
+| 历史拓扑端点引用（v6） | AGA **84/358**（179 线，23.5%）；Gorontalo **0/13282**（6641 线），仅为旧基线。当前代码已隔离 CABLE/INFRASTRUCTURE 端点类型并跳过 sling wire；2026-08-21 印尼重跑 `endpoint_linking.skipped_reason=no_coded_business_devices`（BOITE CODE=0，端点引用仍为 0） |
 | services | FastAPI #50（真实 DWG 全链路未测） |
 | qgis_plugin | 未开发 |
 | ⚠️ 健康评分口径 | 本次 Gorontalo 0.730、AGA 0.750；字段缺失/数据集差异会影响评分，健康 ≠ 分类质量 |

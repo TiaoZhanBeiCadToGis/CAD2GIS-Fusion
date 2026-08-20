@@ -50,7 +50,9 @@ from .legend_recognizer import (
 from .llm_engine import LLMEngine
 from .models import CADPrimitive, Evidence, GISFeature, SemanticResult
 from .object_assembler import assemble_objects
-from .output_writer import build_gis_feature, write_output, write_output_by_layer
+from .output_writer import (
+    build_gis_feature, write_gpkg_by_layer, write_output, write_output_by_layer,
+)
 from .preprocessor import preprocess, reproject_geometries
 from .semantic_enricher import backfill_semantic_fields, enrich_semantic_labels
 from .semantic_mapper import SemanticMapper
@@ -60,13 +62,21 @@ from .network_postprocessor import (
     align_pbos_to_cables,
     align_ptech_to_infrastructure,
     clean_business_features,
+    derive_cable_split_review_candidates,
+    derive_immeubles_from_annotations,
+    derive_ptech_review_candidates,
     derive_service_zones,
     ensure_infrastructure_coverage,
     extract_schematic_hints,
+    link_boites_to_pole_supports,
     normalize_morocco_identifiers,
     physical_annotations,
     remove_degenerate_network_edges,
     snap_network_topology,
+)
+from .project_profile import (
+    ProjectProfile, apply_project_profile, load_code_manifest,
+    load_project_profile, write_profile_artifacts,
 )
 from .spatial_zone import detect_stacked_schematic_zone, finalize_spatial_partition
 from .topology_builder import TopologyBuilder
@@ -100,6 +110,8 @@ class Pipeline:
         output_path: Optional[str] = None,
         output_format: Optional[str] = None,
         on_progress=None,
+        project_profile: Optional[str] = None,
+        code_manifest: Optional[str] = None,
     ) -> PipelineContext:
         """
         串联六层流水线 [STD-04][STD-25]
@@ -121,6 +133,14 @@ class Pipeline:
             on_progress=on_progress,
         )
 
+        # Fail before parsing a large CAD when the human-controlled input is
+        # malformed.  No profile is a supported safe mode: source facts and
+        # geometry are retained, but no template CODE is manufactured.
+        resolved_profile = load_project_profile(project_profile) if project_profile else ProjectProfile("")
+        previous_manifest = load_code_manifest(code_manifest)
+        ctx.stats["project_profile_input"] = project_profile
+        ctx.stats["code_manifest_input"] = code_manifest
+
         try:
             self._stage1_parse(ctx)
             self._stage2_preprocess(ctx)
@@ -138,6 +158,7 @@ class Pipeline:
             self._stage3c_context_refine(ctx)
             self._stage3d_llm_candidates(ctx)
             self._stage4_reproject(ctx)
+            self._stage4b_project_field_fill(ctx, resolved_profile, previous_manifest)
             self._stage5b_write(ctx, output_path)
             self._stage6_design_check(ctx)
             self._stage7_report(ctx, output_path)
@@ -592,7 +613,7 @@ class Pipeline:
                 yoff = float(reference[1]) - d * float(design[0]) - e * float(design[1])
                 matrix = [a, b, d, e, xoff, yoff]
                 for item in [
-                    *ctx.gis_features, *ctx.auxiliary_features,
+                    *ctx.gis_features, *ctx.auxiliary_features, *ctx.review_features,
                     *ctx.network_nodes, *ctx.network_edges,
                 ]:
                     if getattr(item, "geometry", None) is not None:
@@ -616,6 +637,7 @@ class Pipeline:
         )
         reproject_geometries(ctx.gis_features, ctx.source_epsg, ctx.target_epsg)
         reproject_geometries(ctx.auxiliary_features, ctx.source_epsg, ctx.target_epsg)
+        reproject_geometries(ctx.review_features, ctx.source_epsg, ctx.target_epsg)
         if ctx.network_nodes:
             reproject_geometries(ctx.network_nodes, ctx.source_epsg, ctx.target_epsg)
         if ctx.network_edges:
@@ -626,7 +648,28 @@ class Pipeline:
             feat.source_crs = ctx.target_epsg
         for feat in ctx.auxiliary_features:
             feat.source_crs = ctx.target_epsg
+        for feat in ctx.review_features:
+            feat.source_crs = ctx.target_epsg
         ctx.report_progress("[层4] 坐标转换完成")
+
+    def _stage4b_project_field_fill(
+        self,
+        ctx: PipelineContext,
+        profile: ProjectProfile,
+        previous_manifest,
+    ) -> None:
+        """Apply auditable source/geometry/project/topology/manual field fills."""
+        ctx.report_progress("[层4b] 项目字段回填与稳定 CODE 分配")
+        manifest, report = apply_project_profile(
+            ctx.gis_features, profile, previous_manifest,
+            ctx.target_epsg or ctx.source_epsg,
+        )
+        ctx.stats["resolved_project_profile"] = profile.resolved_dict()
+        ctx.stats["code_assignment_manifest"] = manifest
+        ctx.stats["field_fill_report"] = report
+        ctx.report_progress(
+            f"[层4b] 字段回填完成: CODE {len(manifest)}/{len(ctx.gis_features)}"
+        )
 
     # ── 层5a：构建 GIS 要素 ──
 
@@ -856,10 +899,9 @@ class Pipeline:
             annotation_distance=float(settings.get("identifier_annotation_distance", 8.0)),
             drawing_profile=profile,
         )
-        # ``Imm NN`` text labels describe drawing cells/areas, not IMB assets.
-        # IMB remains empty unless an actual physical business object was
-        # classified upstream.  Service zones come from large nested plan
-        # frames, never from each individual Imm partition.
+        imb_stats = derive_immeubles_from_annotations(
+            ctx.gis_features, ctx.annotations, ctx.input_path, ctx.source_epsg,
+        ) if profile != "indonesia" else {"matched_labels": 0, "added": 0, "duplicates": []}
         zone_stats = derive_service_zones(
             ctx.gis_features,
             ctx.cleaned_primitives,
@@ -868,6 +910,8 @@ class Pipeline:
             ctx.source_epsg,
             schematic_cut_y=(ctx.stats.get("stacked_schematic") or {}).get("cut_y"),
             minimum_area=float(settings.get("zone_frame_minimum_area", 1000.0)),
+            review_features=ctx.review_features,
+            boundary_layer=settings.get("service_boundary_layer"),
         )
         ctx.gis_features = clean_business_features(ctx.gis_features)
         pbo_stats = align_pbos_to_cables(
@@ -886,18 +930,40 @@ class Pipeline:
             ctx.gis_features,
             max_distance=float(settings.get("ptech_to_infrastructure_distance", 1.5)),
         )
+        support_stats = link_boites_to_pole_supports(
+            ctx.gis_features,
+            max_distance=float(settings.get("boite_to_pole_distance", 1.0)),
+            ambiguity_margin=float(settings.get("pole_support_ambiguity_margin", 0.25)),
+        )
+        split_candidates = derive_cable_split_review_candidates(
+            ctx.gis_features,
+            ctx.input_path,
+            ctx.source_epsg,
+            tolerance=float(settings.get("cable_split_review_tolerance", 0.05)),
+        )
+        ctx.review_features.extend(split_candidates)
+        if profile != "indonesia":
+            ctx.review_features.extend(
+                derive_ptech_review_candidates(
+                    ctx.gis_features, ctx.input_path, ctx.source_epsg,
+                )
+            )
         ctx.auxiliary_features = []
         ctx.stats["morocco_delivery"] = {
             "region_code": region,
-            "added_immeubles": 0,
+            "added_immeubles": imb_stats["added"],
+            "immeubles": imb_stats,
             "identifiers": id_stats,
             "service_zones": zone_stats,
             "pbo_alignment": pbo_stats,
             "ptech_alignment": ptech_stats,
+            "boite_pole_support": support_stats,
+            "cable_split_review_candidates": len(split_candidates),
             "topology": snap_stats,
             "removed_degenerate_edges": removed_degenerate,
             "derived_infrastructure": added_infra,
             "business_features": len(ctx.gis_features),
+            "review_features": len(ctx.review_features),
         }
         ctx.report_progress(
             f"[层3f] 八层净化完成: {len(ctx.gis_features)} 要素, "
@@ -929,6 +995,13 @@ class Pipeline:
                 layer_name=base,
             )
             ctx.output_path = written
+            artifact_dir = os.path.dirname(os.path.abspath(written))
+            ctx.stats["project_profile_artifacts"] = write_profile_artifacts(
+                artifact_dir,
+                ctx.stats.get("resolved_project_profile", {}),
+                ctx.stats.get("code_assignment_manifest", []),
+                ctx.stats.get("field_fill_report", {}),
+            )
             ctx.report_progress(
                 f"[层5b] 输出完成: {len(output_features)} 要素 → {written}"
             )
@@ -951,11 +1024,25 @@ class Pipeline:
             layer_map=clean_layer_map,
             base_name=base,
         )
+        if ctx.review_features:
+            review_dir = os.path.join(out_dir, "review")
+            os.makedirs(review_dir, exist_ok=True)
+            write_gpkg_by_layer(
+                ctx.review_features,
+                os.path.join(review_dir, f"{base}_review.gpkg"),
+                crs=ctx.target_epsg or ctx.source_epsg,
+            )
+        ctx.stats["project_profile_artifacts"] = write_profile_artifacts(
+            out_dir, ctx.stats.get("resolved_project_profile", {}),
+            ctx.stats.get("code_assignment_manifest", []),
+            ctx.stats.get("field_fill_report", {}),
+        )
         ctx.output_path = out_dir
         ctx.report_progress(
             f"[层5b] 输出完成: {len(output_features)} 要素 → {out_dir} "
             f"(Shape/ + gpkg/ 按标准8层)"
         )
+
 
     # ── 层6：设计合理性检查 ──
 
@@ -1047,11 +1134,16 @@ def run(
     enable_llm: bool = False,
     keep_legend: bool = False,
     on_progress=None,
+    project_profile: Optional[str] = None,
+    code_manifest: Optional[str] = None,
 ) -> PipelineContext:
     """单文件转换便捷入口"""
     pipe = Pipeline(config or AppConfig().load(), enable_llm=enable_llm,
                     keep_legend=keep_legend)
-    return pipe.run(input_path, output_path, output_format, on_progress)
+    return pipe.run(
+        input_path, output_path, output_format, on_progress,
+        project_profile=project_profile, code_manifest=code_manifest,
+    )
 
 
 def run_batch(
@@ -1062,6 +1154,8 @@ def run_batch(
     enable_llm: bool = False,
     keep_legend: bool = False,
     on_progress=None,
+    project_profile: Optional[str] = None,
+    code_manifest: Optional[str] = None,
 ) -> List[PipelineContext]:
     """批量转换：每个输入文件 → 一个输出文件"""
     pipe = Pipeline(config or AppConfig().load(), enable_llm=enable_llm,
@@ -1074,7 +1168,10 @@ def run_batch(
         out_ext = {"geojson": "geojson", "gpkg": "gpkg",
                    "shapefile": "shp", "shp": "shp"}.get(ext, "geojson")
         out_path = os.path.join(output_dir, f"{base}_out.{out_ext}")
-        ctx = pipe.run(ip, out_path, output_format, on_progress)
+        ctx = pipe.run(
+            ip, out_path, output_format, on_progress,
+            project_profile=project_profile, code_manifest=code_manifest,
+        )
         results.append(ctx)
         if on_progress:
             try:
