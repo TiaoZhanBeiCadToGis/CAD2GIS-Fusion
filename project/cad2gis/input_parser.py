@@ -173,6 +173,21 @@ def _extract_insert_entity(entity, source_path: str) -> CADPrimitive:
     except Exception:
         pass
 
+    # Preserve the transformed INSERT footprint as evidence.  Telecom rack
+    # symbols commonly have several cable ports on the block boundary; using
+    # only the INSERT base point would collapse them into a false starburst.
+    try:
+        from ezdxf import bbox as _bbox
+
+        ext = _bbox.extents(list(entity.virtual_entities()), fast=False)
+        if ext.has_data:
+            block_attrs["symbol_bounds"] = [
+                float(ext.extmin.x), float(ext.extmin.y),
+                float(ext.extmax.x), float(ext.extmax.y),
+            ]
+    except Exception:
+        pass
+
     return CADPrimitive(
         handle=entity.dxf.handle,
         entity_type="INSERT",
@@ -709,7 +724,8 @@ def parse_cad(cad_path: str,
               dwg_prefer: str = "auto",
               dxf_version: str = "ACAD2013",
               on_progress=None,
-              stats: Optional[Dict[str, Any]] = None) -> Tuple[List[CADPrimitive], List[CADPrimitive]]:
+              stats: Optional[Dict[str, Any]] = None,
+              keep_dxf_to: Optional[str] = None) -> Tuple[List[CADPrimitive], List[CADPrimitive]]:
     """
     解析CAD文件（DXF或DWG）的统一入口
 
@@ -723,6 +739,7 @@ def parse_cad(cad_path: str,
         dxf_version: DWG转换的目标DXF版本
         on_progress: 进度回调
         stats: 可选输出字典,透传给 parse_dxf 填充 CAD 输入审计(entity_counts/unsupported_entity_counts)
+        keep_dxf_to: 可选,保存中间DXF到此路径(用于抽检标注,供GIS组对照handle)
 
     Returns:
         (primitives, annotations)
@@ -740,6 +757,19 @@ def parse_cad(cad_path: str,
             except Exception:
                 pass
 
+        # 保存中间 DXF 为产物(GIS 组抽检标注对照 handle 用)
+        if keep_dxf_to:
+            try:
+                os.makedirs(os.path.dirname(os.path.abspath(keep_dxf_to)), exist_ok=True)
+                shutil.copy2(temp_dxf, keep_dxf_to)
+                if on_progress:
+                    try:
+                        on_progress(f"[parse] 中间 DXF 已保存: {keep_dxf_to}")
+                    except Exception:
+                        pass
+            except OSError:
+                logger.warning("无法保存中间 DXF 到 %s", keep_dxf_to, exc_info=True)
+
         temp_dir = os.path.dirname(temp_dxf)
         try:
             return parse_dxf(temp_dxf, source_epsg=source_epsg,
@@ -748,5 +778,12 @@ def parse_cad(cad_path: str,
             if temp_dir and os.path.isdir(temp_dir):
                 shutil.rmtree(temp_dir, ignore_errors=True)
     else:
+        # DXF 输入:若指定了 keep_dxf_to 且路径不同则复制一份
+        if keep_dxf_to and os.path.abspath(cad_path) != os.path.abspath(keep_dxf_to):
+            try:
+                os.makedirs(os.path.dirname(os.path.abspath(keep_dxf_to)), exist_ok=True)
+                shutil.copy2(cad_path, keep_dxf_to)
+            except OSError:
+                logger.warning("无法保存 DXF 副本到 %s", keep_dxf_to, exc_info=True)
         return parse_dxf(cad_path, source_epsg=source_epsg,
                          on_progress=on_progress, stats=stats)

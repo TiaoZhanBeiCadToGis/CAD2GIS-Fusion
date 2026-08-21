@@ -257,6 +257,31 @@ def match_by_profile_layer(
             ext_code=int(rule.get("ext_code", 0) or 0),
             mapping_type="1:1",
         )
+
+    pattern_rules = (
+        profile_cfg.get("confirmed_layer_pattern_rules", [])
+        if isinstance(profile_cfg, dict) else []
+    )
+    for rule in pattern_rules or []:
+        if not isinstance(rule, dict):
+            continue
+        pattern = str(rule.get("pattern") or "").strip()
+        if not pattern or re.fullmatch(pattern, layer, re.IGNORECASE) is None:
+            continue
+        geometry = str(rule.get("geometry_type") or "").strip()
+        if geometry and geometry.upper() != "ANY" and prim.geometry_type_name.upper() != geometry.upper():
+            continue
+        target_code = str(rule.get("target_code") or "").strip()
+        if not target_code:
+            continue
+        return RuleMatch(
+            matched=True,
+            match_type="exact_layer",
+            target_code=target_code,
+            target_name=str(rule.get("target_name") or ""),
+            ext_code=int(rule.get("ext_code", 0) or 0),
+            mapping_type="1:1",
+        )
     return RuleMatch(matched=False, match_type="none")
 
 
@@ -632,8 +657,8 @@ class RuleEngine:
         # 明确标为版面角色。这里必须与预处理器共享完整角色集合，否则
         # 标记虽然写入了 prim，仍会落入 geometry fallback 并进入 GPKG。
         if (getattr(prim, "block_attrs", {}) or {}).get("layout_role") in {
-            "TABLE", "LEGEND", "FRAME", "REFERENCE_LEADER",
-            "INTERNAL_SCHEMATIC", "DETAIL_LAYOUT",
+            "TABLE", "MATERIAL_TABLE", "LEGEND", "FRAME", "TITLE_BLOCK", "REFERENCE_LEADER",
+            "INTERNAL_SCHEMATIC", "SCHEMATIC_ZONE", "DETAIL_LAYOUT",
         }:
             return True
         if not patterns:

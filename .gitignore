@@ -10,3 +10,21 @@
 # ──────────────────────────────────────────────────────────────
 # Trae IDE 工作目录（含实现计划文档等，本地参考用）
 .trae/
+
+# Local reference corpus and accidental root-level runtime output. The
+# versioned application root is project/; these stay on developer machines.
+/resource/
+/data/
+/config/
+/symbology-style.db
+
+# AutoCAD/QGIS/editor lock and inspection artefacts.
+__pycache__/
+*.py[cod]
+*.dwl
+*.dwl2
+*.inspect.ndjson
+/project/data/temp/
+/project/data/archived_output_*/
+/project/docs/presentations/*/
+/project/outputs/**/*_preview.png

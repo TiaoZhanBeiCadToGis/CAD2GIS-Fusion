@@ -30,10 +30,11 @@ from __future__ import annotations
 
 import logging
 import math
+import re
 import statistics
 from collections import defaultdict
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from shapely import STRtree
 from shapely.geometry import Point
@@ -45,9 +46,12 @@ logger = logging.getLogger(__name__)
 # ── 角色常量（与 rule_engine._is_ignored 共享集合）──
 PHYSICAL = "PHYSICAL"              # 物理区（不写角色，正常业务处理）
 SCHEMATIC_ZONE = "SCHEMATIC_ZONE"  # 原理图区（被规则引擎忽略）
+SCHEMATIC = "SCHEMATIC"            # 报告中的标准化原理区角色
 LEGEND = "LEGEND"                  # 图例区
 TABLE = "TABLE"                    # 材料表
 FRAME = "FRAME"                    # 制图装饰/图框
+TITLE_BLOCK = "TITLE_BLOCK"        # 标题栏（图框中的属性区）
+MATERIAL_TABLE = "MATERIAL_TABLE"  # 材料/数量表（标准化报告角色）
 
 # 决策树默认阈值（可被 detect_spatial_zones 覆盖）
 DEFAULT_THRESHOLDS: Dict[str, float] = {
@@ -76,6 +80,36 @@ SKIP_ZONE_FRACTION = 0.9
 # 真实图框/装饰簇通常只有少量散点线（<50），大簇必含业务内容，
 # 防止把物理/原理主簇误判为制图装饰而丢弃业务要素（宁可漏标不误杀）。
 MAX_FRAME_MEMBERS = 50
+
+_SCHEMATIC_TITLE_RE = re.compile(
+    r"(?i)\b(?:FIB(?:ER|RE)\s+)?(?:SCHEMATIC|SCHEMA(?:TIC|TIQUE)?|SYNOPTIC|SYNOPTIQUE|DIAGRAM)\b"
+)
+_TITLE_BLOCK_TEXT_RE = re.compile(
+    r"(?i)^\s*(?:VERSION|DATE|DRAW(?:ING)?\s*(?:NO\.?|NUMBER)?|PROJECT|CLIENT|"
+    r"SCALE|REVISION|REV\.?|TITLE|SHEET(?:\s+NO\.?)?)\s*[:#-]?\s*.*$"
+)
+_MATERIAL_TEXT_RE = re.compile(
+    r"(?i)^\s*(?:NO\.?|ITEM|DESCRIPTION|DESIGNATION|UNIT|QTY|QUANTITY|PCS|"
+    r"MATERIALS?|BILL\s+OF\s+QUANTIT(?:Y|IES)|BOQ|BOM)\s*$"
+)
+_LEGEND_TEXT_RE = re.compile(
+    r"(?i)^\s*(?:LEGEND|LEGENDS|LEGENDE|LEGENDES|SYMBOLS?)\s*$"
+)
+
+_REPORT_ROLE_MAP = {
+    "": PHYSICAL,
+    PHYSICAL: PHYSICAL,
+    LEGEND: LEGEND,
+    TABLE: MATERIAL_TABLE,
+    MATERIAL_TABLE: MATERIAL_TABLE,
+    FRAME: TITLE_BLOCK,
+    TITLE_BLOCK: TITLE_BLOCK,
+    "INTERNAL_SCHEMATIC": SCHEMATIC,
+    SCHEMATIC_ZONE: SCHEMATIC,
+    SCHEMATIC: SCHEMATIC,
+    "REFERENCE_LEADER": SCHEMATIC,
+    "DETAIL_LAYOUT": SCHEMATIC,
+}
 
 
 # ──────────────────────────────────────────────────────────────
@@ -458,3 +492,371 @@ def detect_spatial_zones(
         dict(role_counts), marked,
     )
     return report, marked
+
+
+def detect_stacked_schematic_zone(
+    prims: List[CADPrimitive],
+    annotations: Optional[List[CADPrimitive]] = None,
+    title_padding_ratio: float = 0.03,
+    min_side_members: int = 12,
+) -> Dict[str, Any]:
+    """Detect a lower orthogonal schematic stacked beneath a routing plan.
+
+    Telecom CAD sheets frequently place the geographic/routing plan in the
+    upper part of model space and a rack/fibre schematic below it.  The two
+    regions can share the same cable/device layers, so layer names alone are
+    insufficient.  This detector first looks for an explicit schematic title
+    and then falls back to a large horizontal whitespace gap whose lower side
+    is strongly orthogonal.
+
+    The lower region is retained on the CAD primitives as
+    ``layout_role=SCHEMATIC_ZONE`` so it can be mined for codes/capacities, but
+    the rule engine must not promote it to the eight GIS business layers.
+    """
+    annotations = annotations or []
+    items = [
+        item for item in [*prims, *annotations]
+        if item.geometry is not None and not item.geometry.is_empty
+    ]
+    report: Dict[str, Any] = {
+        "detected": False,
+        "method": "none",
+        "cut_y": None,
+        "anchor_text": "",
+        "upper_members": 0,
+        "lower_members": 0,
+        "marked_primitives": 0,
+        "marked_annotations": 0,
+    }
+    if len(items) < min_side_members * 2:
+        return report
+
+    ys = [float(item.geometry.centroid.y) for item in items]
+    ymin, ymax = min(ys), max(ys)
+    height = ymax - ymin
+    if height <= 1e-9:
+        return report
+    # A few title-block/control objects can sit tens of kilometres away from
+    # the actual sheet.  Use a robust canvas height for divider padding and
+    # whitespace thresholds so such outliers cannot disable detection.
+    ordered_ys = sorted(ys)
+    lo = ordered_ys[int((len(ordered_ys) - 1) * 0.02)]
+    hi = ordered_ys[int((len(ordered_ys) - 1) * 0.98)]
+    canvas_height = max(hi - lo, height * 0.001)
+
+    anchors = []
+    for anno in annotations:
+        text = str(anno.text_content or "").strip()
+        if text and _SCHEMATIC_TITLE_RE.search(text):
+            anchors.append((float(anno.geometry.centroid.y), text))
+
+    cut_y: Optional[float] = None
+    method = "none"
+    anchor_text = ""
+    if anchors:
+        # For the stacked-plan convention the highest schematic title is the
+        # divider.  A small relative padding keeps title/underline geometry in
+        # the lower evidence region without touching the upper routing plan.
+        anchor_y, anchor_text = max(anchors, key=lambda item: item[0])
+        candidate = anchor_y + canvas_height * float(title_padding_ratio)
+        lower_count = sum(y <= candidate for y in ys)
+        upper_count = len(ys) - lower_count
+        if lower_count >= min_side_members and upper_count >= min_side_members:
+            cut_y = candidate
+            method = "schematic_title"
+
+    if cut_y is None:
+        # Fallback: choose the largest interior horizontal whitespace gap.
+        ordered = ordered_ys
+        candidates = []
+        for index, (left, right) in enumerate(zip(ordered, ordered[1:])):
+            lower_count = index + 1
+            upper_count = len(ordered) - lower_count
+            gap = right - left
+            if (
+                lower_count < min_side_members
+                or upper_count < min_side_members
+                or gap < canvas_height * 0.06
+            ):
+                continue
+            candidate = (left + right) / 2.0
+            lower_lines = [
+                item for item in prims
+                if item.geometry is not None
+                and not item.geometry.is_empty
+                and item.geometry.centroid.y <= candidate
+                and _line_length(item.geometry) is not None
+            ]
+            if not lower_lines:
+                continue
+            ortho = sum(_is_ortho_line(item.geometry) for item in lower_lines) / len(lower_lines)
+            if ortho >= 0.60:
+                candidates.append((gap, ortho, candidate))
+        if candidates:
+            _, _, cut_y = max(candidates, key=lambda item: (item[0], item[1]))
+            method = "whitespace_plus_orthogonality"
+
+    if cut_y is None:
+        return report
+
+    lower_count = sum(y <= cut_y for y in ys)
+    upper_count = len(ys) - lower_count
+    if lower_count < min_side_members or upper_count < min_side_members:
+        return report
+
+    def mark(item: CADPrimitive) -> bool:
+        if item.geometry.centroid.y > cut_y:
+            return False
+        attrs = item.block_attrs if isinstance(item.block_attrs, dict) else {}
+        # Preserve more specific evidence roles such as TABLE, LEGEND and
+        # INTERNAL_SCHEMATIC.  They are already non-business roles.
+        if not attrs.get("layout_role"):
+            attrs["layout_role"] = SCHEMATIC_ZONE
+            attrs["layout_detector"] = method
+            item.block_attrs = attrs
+            return True
+        return False
+
+    marked_prims = sum(1 for item in prims if mark(item))
+    marked_annos = sum(1 for item in annotations if mark(item))
+    report.update({
+        "detected": True,
+        "method": method,
+        "cut_y": float(cut_y),
+        "anchor_text": anchor_text,
+        "upper_members": upper_count,
+        "lower_members": lower_count,
+        "marked_primitives": marked_prims,
+        "marked_annotations": marked_annos,
+    })
+    logger.info(
+        "Stacked schematic detected (%s): cut_y=%.3f, upper=%d, lower=%d, marked=%d+%d",
+        method, cut_y, upper_count, lower_count, marked_prims, marked_annos,
+    )
+    return report
+
+
+def finalize_spatial_partition(
+    primitives: Sequence[CADPrimitive],
+    annotations: Optional[Sequence[CADPrimitive]] = None,
+) -> Dict[str, Any]:
+    """Consolidate all detectors into five auditable drawing regions.
+
+    This runs after profile, stacked-schematic, table and legend detectors.
+    It does not use non-physical geometry as a business candidate: every
+    non-physical item receives a shared ``layout_role`` understood by the rule
+    engine, while its text/layer/block evidence remains available upstream.
+    The returned report contains a bbox, confidence and evidence for each
+    detected region and an explicit detected/not-detected status for all five
+    required classes.
+    """
+    annotations = list(annotations or [])
+    primitives = list(primitives)
+    primitive_ids = {id(item) for item in primitives}
+    items = [
+        item for item in [*primitives, *annotations]
+        if item.geometry is not None and not item.geometry.is_empty
+    ]
+    required = [PHYSICAL, SCHEMATIC, LEGEND, MATERIAL_TABLE, TITLE_BLOCK]
+    if not items:
+        return {
+            "regions": [],
+            "coverage": {role: {"status": "not_detected", "count": 0} for role in required},
+            "role_counts": {},
+            "source_crs_note": "source CAD coordinates",
+        }
+
+    # Strong textual anchors may be parsed separately from primitives.  Mark
+    # them now so they participate in region bounds and cannot leak into GIS.
+    for annotation in annotations:
+        text = str(annotation.text_content or "").strip()
+        if not text:
+            continue
+        attrs = annotation.block_attrs if isinstance(annotation.block_attrs, dict) else {}
+        if _SCHEMATIC_TITLE_RE.search(text):
+            attrs["layout_role"] = SCHEMATIC_ZONE
+            attrs["layout_detector"] = "schematic_title_text"
+        elif _LEGEND_TEXT_RE.fullmatch(text):
+            attrs["layout_role"] = LEGEND
+            attrs["layout_detector"] = "legend_title_text"
+        elif _MATERIAL_TEXT_RE.fullmatch(text):
+            attrs["layout_role"] = MATERIAL_TABLE
+            attrs["layout_detector"] = "material_header_text"
+        elif _TITLE_BLOCK_TEXT_RE.fullmatch(text):
+            attrs["layout_role"] = TITLE_BLOCK
+            attrs["layout_detector"] = "title_block_text"
+        annotation.block_attrs = attrs
+
+    points = [
+        (float(item.geometry.centroid.x), float(item.geometry.centroid.y))
+        for item in items
+    ]
+    canvas = main_canvas(points, pct=2.0)
+    nonzero = [value for value in (canvas["w"], canvas["h"]) if value > 1e-9]
+    eps = max(min(nonzero, default=1.0) * 0.035, 1e-6)
+
+    def normalized_role(item: CADPrimitive) -> str:
+        raw = str((item.block_attrs or {}).get("layout_role") or "")
+        return _REPORT_ROLE_MAP.get(raw, PHYSICAL if not raw else SCHEMATIC)
+
+    # TABLE is sometimes used for both BOM and title block. Reclassify a grid
+    # and every annotation inside its bounds only when it contains strong
+    # anchors. This lets Cable FO/BOM cells support semantic extraction while
+    # preventing their geometry/text from leaking into business GIS layers.
+    table_items = [
+        item for item in items
+        if str((item.block_attrs or {}).get("layout_role") or "") in {TABLE, MATERIAL_TABLE}
+    ]
+    if table_items:
+        table_pts = [
+            (float(item.geometry.centroid.x), float(item.geometry.centroid.y))
+            for item in table_items
+        ]
+        _, table_groups = spatial_dbscan(table_pts, eps=max(eps, 1e-6), min_samples=1)
+        title_anchors = [annotation for annotation in annotations
+                         if str((annotation.block_attrs or {}).get("layout_role") or "") == TITLE_BLOCK]
+        material_anchors = [annotation for annotation in annotations
+                            if str((annotation.block_attrs or {}).get("layout_role") or "") == MATERIAL_TABLE]
+        for members in table_groups.values():
+            group = [table_items[index] for index in members]
+            minx = min(item.geometry.bounds[0] for item in group)
+            miny = min(item.geometry.bounds[1] for item in group)
+            maxx = max(item.geometry.bounds[2] for item in group)
+            maxy = max(item.geometry.bounds[3] for item in group)
+            pad = max(maxx - minx, maxy - miny, eps) * 0.04
+            title_hits = [
+                item for item in title_anchors
+                if minx - pad <= item.geometry.centroid.x <= maxx + pad
+                and miny - pad <= item.geometry.centroid.y <= maxy + pad
+            ]
+            material_hits = [
+                item for item in material_anchors
+                if minx - pad <= item.geometry.centroid.x <= maxx + pad
+                and miny - pad <= item.geometry.centroid.y <= maxy + pad
+            ]
+            if len(title_hits) >= 2 and len(title_hits) > len(material_hits):
+                target_role = TITLE_BLOCK
+                detector = "table_grid_plus_title_anchors"
+            elif len(material_hits) >= 2:
+                target_role = MATERIAL_TABLE
+                detector = "table_grid_plus_material_anchors"
+            else:
+                continue
+            contained_annotations = [
+                item for item in annotations
+                if minx - pad <= item.geometry.centroid.x <= maxx + pad
+                and miny - pad <= item.geometry.centroid.y <= maxy + pad
+            ]
+            for item in [*group, *contained_annotations]:
+                attrs = item.block_attrs if isinstance(item.block_attrs, dict) else {}
+                attrs["layout_role"] = target_role
+                attrs["layout_detector"] = detector
+                item.block_attrs = attrs
+
+    by_role: Dict[str, List[CADPrimitive]] = defaultdict(list)
+    for item in items:
+        by_role[normalized_role(item)].append(item)
+
+    base_confidence = {
+        PHYSICAL: 0.84,
+        SCHEMATIC: 0.88,
+        LEGEND: 0.93,
+        MATERIAL_TABLE: 0.86,
+        TITLE_BLOCK: 0.88,
+    }
+    regions: List[Dict[str, Any]] = []
+    role_counts: Dict[str, int] = {}
+    for role in required:
+        role_items = by_role.get(role, [])
+        role_counts[role] = len(role_items)
+        if not role_items:
+            continue
+        role_points = [
+            (float(item.geometry.centroid.x), float(item.geometry.centroid.y))
+            for item in role_items
+        ]
+        # Physical routes can be spatially sparse but form one operational
+        # plan.  Non-physical tables/legends use the tighter sheet-scale eps.
+        role_eps = eps * (2.5 if role == PHYSICAL else 1.25)
+        if role == SCHEMATIC and any(
+            _SCHEMATIC_TITLE_RE.search(str(item.text_content or ""))
+            for item in role_items
+        ):
+            groups = {0: list(range(len(role_items)))}
+        else:
+            _, groups = spatial_dbscan(role_points, eps=max(role_eps, 1e-6), min_samples=1)
+        for sequence, members in enumerate(groups.values(), start=1):
+            group = [role_items[index] for index in members]
+            minx = min(item.geometry.bounds[0] for item in group)
+            miny = min(item.geometry.bounds[1] for item in group)
+            maxx = max(item.geometry.bounds[2] for item in group)
+            maxy = max(item.geometry.bounds[3] for item in group)
+            detectors = sorted({
+                str((item.block_attrs or {}).get("layout_detector") or "")
+                for item in group
+                if (item.block_attrs or {}).get("layout_detector")
+            })
+            anchor_text = sorted({
+                str(item.text_content).strip()
+                for item in group
+                if item.text_content and (
+                    _SCHEMATIC_TITLE_RE.search(str(item.text_content))
+                    or _LEGEND_TEXT_RE.fullmatch(str(item.text_content).strip())
+                    or _MATERIAL_TEXT_RE.fullmatch(str(item.text_content).strip())
+                    or _TITLE_BLOCK_TEXT_RE.fullmatch(str(item.text_content).strip())
+                )
+            })
+            confidence = base_confidence[role]
+            if detectors:
+                confidence += 0.04
+            if anchor_text:
+                confidence += 0.04
+            if role == SCHEMATIC and any(
+                str((item.block_attrs or {}).get("layout_role") or "") == "DETAIL_LAYOUT"
+                for item in group
+            ) and not anchor_text:
+                confidence = min(confidence, 0.72)
+            confidence = round(min(confidence, 0.99), 3)
+            zone_id = f"{role}-{sequence:02d}"
+            primitive_count = sum(id(item) in primitive_ids for item in group)
+            annotation_count = len(group) - primitive_count
+            region = {
+                "zone_id": zone_id,
+                "role": role,
+                "bbox": [float(minx), float(miny), float(maxx), float(maxy)],
+                "confidence": confidence,
+                "primitive_count": primitive_count,
+                "annotation_count": annotation_count,
+                "evidence": detectors + [f"anchor:{text}" for text in anchor_text[:8]],
+            }
+            regions.append(region)
+            for item in group:
+                attrs = item.block_attrs if isinstance(item.block_attrs, dict) else {}
+                attrs["spatial_role"] = role
+                attrs["spatial_zone_id"] = zone_id
+                attrs["spatial_confidence"] = confidence
+                if role != PHYSICAL and not attrs.get("layout_role"):
+                    attrs["layout_role"] = {
+                        SCHEMATIC: SCHEMATIC_ZONE,
+                        LEGEND: LEGEND,
+                        MATERIAL_TABLE: MATERIAL_TABLE,
+                        TITLE_BLOCK: TITLE_BLOCK,
+                    }[role]
+                    attrs["layout_detector"] = "final_spatial_partition"
+                item.block_attrs = attrs
+
+    coverage = {
+        role: {
+            "status": "detected" if any(region["role"] == role for region in regions) else "not_detected",
+            "count": sum(region["role"] == role for region in regions),
+        }
+        for role in required
+    }
+    return {
+        "regions": regions,
+        "coverage": coverage,
+        "role_counts": role_counts,
+        "canvas": canvas,
+        "cluster_eps": eps,
+        "source_crs_note": "source CAD coordinates",
+    }

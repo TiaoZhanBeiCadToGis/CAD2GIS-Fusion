@@ -2,6 +2,8 @@
 
 更新时间：2026-08-09
 
+GIS 原始资料、语义确认状态、待复核问题和开发交接统一见 [`docs/gis/indonesia/`](../gis/indonesia/README.md)。本文记录当前代码已实现并经过 v6 回归的行为；两者冲突时不得直接改规则，应先在 GIS 交接清单完成证据闭环。
+
 ## 结论
 
 印尼 DWG 的异常上方图块不是 AutoCAD 凭空生成的对象。它们在 DWG 的 modelspace 中本来就存在，AutoCAD accoreconsole 只是把它们完整写入 DXF；ODA 作为降级转换器也可能保留同一批对象。根因是图纸把 FDT/FAT 拼接详图、说明框和业务设备放在同一 modelspace，若只按关键词匹配，`FDT STRUCTURE`、`FAT SP`、`Line` 等会被误判成 BOITE/CABLE/机房。

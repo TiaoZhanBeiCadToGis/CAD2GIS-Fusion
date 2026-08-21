@@ -10,6 +10,7 @@
 
 import json
 import os
+from pathlib import Path
 
 import pytest
 import geopandas as gpd
@@ -190,23 +191,51 @@ class TestWriteShapefileByLayer:
         assert os.path.exists(os.path.join(shp_dir, "BOITE.shp"))
         assert not os.path.exists(os.path.join(shp_dir, "BOM.shp"))
 
-    def test_splits_mixed_geom_types(self, tmp_path):
-        """同层 Point+Polygon 混合 → BOITE_point.shp + BOITE_polygon.shp"""
+    def test_mixed_boite_is_normalised_to_template_point_layer(self, tmp_path):
+        """模板 BOITE 固定为点层；面状 FDT 用面内代表点，不产生拆分文件。"""
         f1 = GISFeature(handle="h1", feature_type="箱体", standard_code="4103011",
                         layer="BOITE", geometry=Point(1, 1))
         f2 = GISFeature(handle="h2", feature_type="箱体", standard_code="4103011",
                         layer="BOITE", geometry=Polygon([(0, 0), (1, 0), (1, 1), (0, 1)]))
         shp_dir = str(tmp_path / "shapefile")
-        with pytest.warns(UserWarning, match="混合几何类型"):
-            write_shapefile_by_layer([f1, f2], shp_dir)
-        assert os.path.exists(os.path.join(shp_dir, "BOITE_point.shp"))
-        assert os.path.exists(os.path.join(shp_dir, "BOITE_polygon.shp"))
-        assert not os.path.exists(os.path.join(shp_dir, "BOITE.shp"))
-        # 读回验证要素数
-        g1 = gpd.read_file(os.path.join(shp_dir, "BOITE_point.shp"))
-        g2 = gpd.read_file(os.path.join(shp_dir, "BOITE_polygon.shp"))
-        assert len(g1) == 1
-        assert len(g2) == 1
+        write_shapefile_by_layer([f1, f2], shp_dir, crs=4326)
+        assert os.path.exists(os.path.join(shp_dir, "BOITE.shp"))
+        assert not os.path.exists(os.path.join(shp_dir, "BOITE_point.shp"))
+        assert not os.path.exists(os.path.join(shp_dir, "BOITE_polygon.shp"))
+        result = gpd.read_file(os.path.join(shp_dir, "BOITE.shp"))
+        assert len(result) == 2
+        assert set(result.geom_type) == {"Point"}
+
+    def test_fdt_delivery_keeps_footprint_and_distinct_source_ports(self, tmp_path):
+        """Shape FDT 位于面中心，QGIS 可从 COMMENT 复原原始机架面。"""
+        footprint = Polygon([(0, 0), (4, 0), (4, 2), (0, 2)])
+        fdt = GISFeature(
+            handle="rack-1", feature_type="箱体", standard_code="4103011",
+            layer="BOITE", geometry=footprint,
+            fixed_props={"TYPE": "FDT", "CODE": "FDT-TEST-0001"},
+        )
+        cable_a = GISFeature(
+            handle="cable-1", feature_type="光缆", standard_code="4203011",
+            layer="CABLE", geometry=LineString([(0, 0.5), (-5, 0.5)]),
+            fixed_props={"ORIGINE": "FDT-TEST-0001", "EXTREMITE": "PBO-TEST-0001"},
+        )
+        cable_b = GISFeature(
+            handle="cable-2", feature_type="光缆", standard_code="4203011",
+            layer="CABLE", geometry=LineString([(4, 1.5), (9, 1.5)]),
+            fixed_props={"ORIGINE": "FDT-TEST-0001", "EXTREMITE": "PBO-TEST-0002"},
+        )
+        shp_dir = str(tmp_path / "Shape")
+        write_shapefile_by_layer([fdt, cable_a, cable_b], shp_dir, crs=4326)
+
+        boite_out = gpd.read_file(os.path.join(shp_dir, "BOITE.shp"))
+        cable_out = gpd.read_file(os.path.join(shp_dir, "CABLE.shp"))
+        assert boite_out.geometry.iloc[0].geom_type == "Point"
+        assert boite_out.geometry.iloc[0].equals(footprint.centroid)
+        assert boite_out.iloc[0]["COMMENT"].startswith("FDT_WKT=POLYGON")
+        first_vertices = [tuple(geometry.coords[0]) for geometry in cable_out.geometry]
+        assert set(first_vertices) == {(0.0, 0.5), (4.0, 1.5)}
+        assert len(set(first_vertices)) == 2
+        assert fdt.geometry.equals(footprint)
 
     def test_single_geom_type_no_split(self, tmp_path):
         """单一几何类型不触发拆分"""
@@ -219,8 +248,50 @@ class TestWriteShapefileByLayer:
         assert os.path.exists(os.path.join(shp_dir, "BOITE.shp"))
         assert not os.path.exists(os.path.join(shp_dir, "BOITE_point.shp"))
 
+    def test_always_emits_all_eight_typed_layers(self, tmp_path):
+        shp_dir = str(tmp_path / "Shape")
+        write_shapefile_by_layer(_two_layer_feats(), shp_dir, crs=4326)
+        expected = {"SITE", "BOITE", "PTECH", "IMB", "CABLE", "INFRASTRUCTURE", "ZPM", "ZNRO"}
+        assert {path.stem for path in Path(shp_dir).glob("*.shp")} == expected
+        for layer in expected:
+            for extension in (".shp", ".shx", ".dbf", ".prj", ".cpg"):
+                assert Path(shp_dir, layer + extension).exists()
+
 
 class TestWriteGpkgByLayerMap:
+    def test_standard_layer_uses_morocco_template_fields(self, tmp_path):
+        feature = GISFeature(
+            handle="c1", feature_type="光缆", standard_code="4203011",
+            layer="CABLE", geometry=LineString([(0, 0), (1, 1)]),
+        )
+        feature.fixed_props = {
+            "DISPLAY_LABEL": "48 FO · DISTRIBUTION",
+            "ORIGINE": "BPE-AGA-ALB-0001",
+            "EXTREMITE": "PBO-AGA-ALB-0001",
+            "CAPACITE": 48,
+            "SEMANTIC_STATUS": "SOURCE_CONFIRMED",
+        }
+        path = str(tmp_path / "template.gpkg")
+        write_gpkg_by_layer([feature], path)
+        result = gpd.read_file(path, layer="CABLE")
+        for field in ("CODE", "NOM", "REF_NRO", "CODE_INFRA", "LONGUEUR", "COMMENT"):
+            assert field in result.columns
+        assert result.iloc[0]["CODE"] is None or str(result.iloc[0]["CODE"]) == "nan"
+        assert result.iloc[0]["NOM"] is None or str(result.iloc[0]["NOM"]) == "nan"
+        assert result.iloc[0]["LONGUEUR"] != result.iloc[0]["LONGUEUR"]
+
+    def test_indonesia_cable_without_profile_keeps_code_null(self, tmp_path):
+        feature = GISFeature(
+            handle="idn-cable", feature_type="光缆", standard_code="4203011",
+            layer="CABLE", geometry=LineString([(0, 0), (1, 1)]),
+            source_file="APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+            fixed_props={"DISPLAY_LABEL": "DISTRIBUTION"},
+        )
+        path = str(tmp_path / "indonesia.gpkg")
+        write_gpkg_by_layer([feature], path)
+        result = gpd.read_file(path, layer="CABLE")
+        assert result.iloc[0]["CODE"] is None or str(result.iloc[0]["CODE"]) == "nan"
+
     def test_layer_map_renames_gpkg_layer(self, tmp_path):
         """write_gpkg_by_layer 传 layer_map,图层名按标准层而非原始层
         (layer_map 现为 code→layer,用 standard_code 查)"""
@@ -270,14 +341,14 @@ class TestWriteGpkgByLayerMap:
 
 class TestWriteOutputByLayer:
     def test_produces_both_subdirs(self, tmp_path):
-        """write_output_by_layer → out_dir/shapefile/ + out_dir/gpkg/ 都在"""
+        """write_output_by_layer → out_dir/Shape/ + out_dir/gpkg/ 都在"""
         out_dir = str(tmp_path / "AGA")
         write_output_by_layer(_two_layer_feats(), out_dir, base_name="AGA")
-        assert os.path.isdir(os.path.join(out_dir, "shapefile"))
+        assert os.path.isdir(os.path.join(out_dir, "Shape"))
         assert os.path.isdir(os.path.join(out_dir, "gpkg"))
         # shapefile 有 IMB.shp + CABLE.shp
-        assert os.path.exists(os.path.join(out_dir, "shapefile", "IMB.shp"))
-        assert os.path.exists(os.path.join(out_dir, "shapefile", "CABLE.shp"))
+        assert os.path.exists(os.path.join(out_dir, "Shape", "IMB.shp"))
+        assert os.path.exists(os.path.join(out_dir, "Shape", "CABLE.shp"))
         # gpkg 有 AGA.gpkg 多图层
         gpkg_path = os.path.join(out_dir, "gpkg", "AGA.gpkg")
         assert os.path.exists(gpkg_path)

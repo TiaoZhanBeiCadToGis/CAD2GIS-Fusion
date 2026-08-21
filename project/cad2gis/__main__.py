@@ -85,6 +85,10 @@ def main(argv=None) -> int:
                         help="保留图例区符号（默认过滤图框内线型样本和点符号）")
     parser.add_argument("--config-dir", default=None,
                         help="配置目录（默认项目 config/）")
+    parser.add_argument("--project-profile", default=None,
+                        help="人工确认的项目字段回填模板.xlsx")
+    parser.add_argument("--code-manifest", default=None,
+                        help="上一版本 code_assignment_manifest.csv（稳定续号）")
     parser.add_argument("--batch", action="store_true",
                         help="批量模式（input 为目录）")
     parser.add_argument("-v", "--verbose", action="store_true",
@@ -117,6 +121,8 @@ def main(argv=None) -> int:
                 enable_llm=args.enable_llm,
                 keep_legend=args.keep_legend,
                 on_progress=_progress,
+                project_profile=args.project_profile,
+                code_manifest=args.code_manifest,
             )
             print(f"\n批量完成: {len(ctxs)} 个文件")
             return 0
@@ -136,6 +142,8 @@ def main(argv=None) -> int:
                 enable_llm=args.enable_llm,
                 keep_legend=args.keep_legend,
                 on_progress=_progress,
+                project_profile=args.project_profile,
+                code_manifest=args.code_manifest,
             )
             print("\n=== 转换摘要 ===")
             s = ctx.summary()

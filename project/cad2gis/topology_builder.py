@@ -35,7 +35,13 @@ from .models import GISFeature, NetworkEdge, NetworkNode
 
 logger = logging.getLogger(__name__)
 
-ENDPOINT_DEVICE_CODES = frozenset({"4102011", "4103011", "4104011", "4105011"})
+ENDPOINT_DEVICE_CODES_BY_LINE = {
+    # 光网络端点：楼宇、站点、箱体/分光箱。PTECH 是物理支撑点，不是光设备。
+    "4203011": frozenset({"4101011", "4102011", "4103011", "4105011"}),
+    # 物理承载路径端点：杆、井、锚固等 PTECH。
+    "4204011": frozenset({"4104011"}),
+}
+ENDPOINT_DEVICE_CODES = frozenset().union(*ENDPOINT_DEVICE_CODES_BY_LINE.values())
 
 
 # ──────────────────────────────────────────────────────────────
@@ -249,6 +255,7 @@ def link_endpoints_to_devices(
         "rejected_low_score": 0,
         "rejected_ambiguous": 0,
         "rejected_same_device": 0,
+        "skipped_non_routing": 0,
     })
     if not features:
         stats["skipped_reason"] = "no_features"
@@ -287,6 +294,12 @@ def link_endpoints_to_devices(
             continue
         if g.geom_type not in ("LineString", "MultiLineString"):
             continue
+        if (feat.fixed_props or {}).get("TOPOLOGY_ROLE") == "NON_ROUTING_SUPPORT":
+            stats["skipped_non_routing"] += 1
+            continue
+        allowed_device_codes = ENDPOINT_DEVICE_CODES_BY_LINE.get(feat.standard_code)
+        if not allowed_device_codes:
+            continue
         n_lines += 1
         try:
             start_pt, end_pt = _line_endpoints(feat)
@@ -295,29 +308,40 @@ def link_endpoints_to_devices(
 
         radius = max(float(device_search_radius), float(tolerance), 1e-9)
 
-        def rank_endpoint(endpoint: Point, is_origin: bool):
+        def rank_endpoint(
+            endpoint: Point,
+            is_origin: bool,
+            line_geometry=g,
+            search_radius=radius,
+            device_codes=allowed_device_codes,
+        ):
             try:
                 raw_candidates = tree.query(
-                    endpoint, predicate="dwithin", distance=radius
+                    endpoint, predicate="dwithin", distance=search_radius
                 )
             except Exception:
-                raw_candidates = tree.query(endpoint.buffer(radius))
+                raw_candidates = tree.query(endpoint.buffer(search_radius))
             ranked = []
             for raw_candidate in raw_candidates:
                 ci = int(raw_candidate)
                 dev_pt = dev_geoms[ci]
                 distance = float(endpoint.distance(dev_pt))
-                if distance > radius:
+                if distance > search_radius:
                     continue
                 try:
-                    projection = float(g.project(dev_pt, normalized=True))
+                    projection = float(line_geometry.project(dev_pt, normalized=True))
                 except Exception:
                     projection = 0.0 if is_origin else 1.0
                 endpoint_projection = 1.0 - projection if is_origin else projection
                 dev = features[dev_indices[ci]]
+                if dev.standard_code not in device_codes:
+                    continue
                 confidence = max(0.0, min(1.0, float(dev.confidence or 0.0)))
                 compatibility = 1.0
-                distance_score = 1.0 if distance <= tolerance else 1.0 - distance / radius
+                distance_score = (
+                    1.0 if distance <= tolerance
+                    else 1.0 - distance / search_radius
+                )
                 score = (
                     0.50 * max(0.0, distance_score)
                     + 0.25 * max(0.0, min(1.0, endpoint_projection))

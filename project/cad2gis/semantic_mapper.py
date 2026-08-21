@@ -102,6 +102,7 @@ def _fill_technical_fields(
 
     # ── CAPACITE: 芯数/容量 ──
     capacity: Optional[int] = None
+    capacity_source = ""
 
     # 1) 块属性: att_12C → 12, att_24C → 24
     for key, val in block_attrs.items():
@@ -111,11 +112,13 @@ def _fill_technical_fields(
         m = _CAPACITY_TAG_RE.match(tag_suffix)
         if m:
             capacity = int(m.group(1))
+            capacity_source = "BLOCK_ATTRIBUTE_TAG"
             break
         if isinstance(val, str):
             m = _CAPACITY_TAG_RE.match(val.strip())
             if m:
                 capacity = int(m.group(1))
+                capacity_source = "BLOCK_ATTRIBUTE_VALUE"
                 break
 
     # 2) 图层名: "MICRO CABLE 48FO" → 48
@@ -123,20 +126,33 @@ def _fill_technical_fields(
         m = _FIBER_COUNT_RE.search(layer_name)
         if m:
             capacity = int(m.group(1))
+            capacity_source = "CAD_LAYER"
 
     # 3) 块名: "Slimbox 24fo" → 24
     if capacity is None and block_name:
         m = _FIBER_COUNT_RE.search(block_name)
         if m:
             capacity = int(m.group(1))
+            capacity_source = "CAD_BLOCK_NAME"
 
     if capacity is None and semantic_text:
         m = _FIBER_COUNT_RE.search(semantic_text)
         if m:
             capacity = int(m.group(1))
+            capacity_source = "OBJECT_LINKED_TEXT"
+
+    if capacity is None:
+        legend_capacity = (getattr(prim, "attributes", {}) or {}).get("_legend_capacity")
+        try:
+            if legend_capacity not in (None, ""):
+                capacity = int(legend_capacity)
+                capacity_source = "LEGEND_SYMBOL_UNIQUE_MATCH"
+        except (TypeError, ValueError):
+            pass
 
     if capacity is not None and "CAPACITE" not in result.attributes:
         result.attributes["CAPACITE"] = capacity
+        result.attributes.setdefault("CAPACITY_SOURCE", capacity_source)
         result.evidence.append(
             Evidence("capacity_inference", str(capacity), "capacity_rule", (prim.handle,))
         )
@@ -176,31 +192,32 @@ def _fill_technical_fields(
     if odf:
         result.attributes.setdefault("ODF_ID", f"ODF{int(odf.group(1)):02d}")
         result.attributes.setdefault("EQUIPMENT_TYPE", "ODF")
-        result.attributes.setdefault("CAPACITE", 144)
         result.evidence.append(
             Evidence("odf_annotation", result.attributes["ODF_ID"],
                      "odf_text_context", (prim.handle,))
         )
 
-    # 摩洛哥图纸业务语义：144FO 绿色干线连接 FDT→Closure，
-    # 48FO/其余入户缆连接 Closure→PBO。保留标准 TYPE_CABLE，
-    # 另加方向字段，避免只靠颜色判断且不破坏原有值域。
+    # Capacity is not a scientific proxy for network role.  The four Morocco
+    # references establish fibre-count symbology, but do not establish a
+    # universal 144=FEEDER / 48=DISTRIBUTION rule.  Populate role only when an
+    # object-owned CAD layer/block/text explicitly states it.
     cable_corpus = text_corpus.upper()
     if result.standard_code == "4203011":
-        if re.search(r"(?:MICRO|LOOSE|ADSS)\s+CABLE\s+144FO|\b144FO\b", cable_corpus):
-            result.attributes.setdefault("TYPE_CABLE", "TRANSPORT")
+        if re.search(r"\bFEEDER\b", cable_corpus):
+            result.attributes.setdefault("TYPE_CABLE", "FEEDER")
             result.attributes.setdefault("CABLE_DIRECTION", "UPSTREAM")
             result.attributes.setdefault("NETWORK_ROLE", "FEEDER")
-        elif re.search(r"(?:MICRO|LOOSE|ADSS)\s+CABLE\s+(?:12|24|48|72)FO", cable_corpus):
+            result.attributes.setdefault("ROLE_SOURCE", "EXPLICIT_LAYER_BLOCK_OR_TEXT")
+        elif re.search(r"\bDISTRIBUTION\b", cable_corpus):
             result.attributes.setdefault("TYPE_CABLE", "DISTRIBUTION")
             result.attributes.setdefault("CABLE_DIRECTION", "DOWNSTREAM")
             result.attributes.setdefault("NETWORK_ROLE", "DISTRIBUTION")
-        elif re.search(r"\bFO\s+(?:24|48)\s+CORE\b", cable_corpus):
-            # Indonesian FDT detail layers use explicit FO-core names rather
-            # than the Morocco MICRO/ADSS convention.
-            result.attributes.setdefault("TYPE_CABLE", "DISTRIBUTION")
-            result.attributes.setdefault("CABLE_DIRECTION", "DOWNSTREAM")
-            result.attributes.setdefault("NETWORK_ROLE", "DISTRIBUTION")
+            result.attributes.setdefault("ROLE_SOURCE", "EXPLICIT_LAYER_BLOCK_OR_TEXT")
+        elif re.search(r"\bTRANSPORT\b", cable_corpus):
+            result.attributes.setdefault("TYPE_CABLE", "TRANSPORT")
+            result.attributes.setdefault("CABLE_DIRECTION", "UPSTREAM")
+            result.attributes.setdefault("NETWORK_ROLE", "TRANSPORT")
+            result.attributes.setdefault("ROLE_SOURCE", "EXPLICIT_LAYER_BLOCK_OR_TEXT")
 
 
 # ──────────────────────────────────────────────────────────────
@@ -398,6 +415,37 @@ def _fill_subtype(
         )
 
 
+def _fill_profile_support_attributes(
+    result: SemanticResult, prim: CADPrimitive,
+) -> None:
+    """补充印尼物理支撑语义，不把支撑关系混入光网络拓扑。"""
+    attrs = getattr(prim, "block_attrs", {}) or {}
+    if str(attrs.get("drawing_profile") or "").strip().lower() != "indonesia":
+        return
+    layer = str(prim.layer or "").strip().upper()
+    if (
+        result.standard_code == "4104011"
+        and re.fullmatch(r"(?:NEW|EXISTING|EXT)\s+POLE(?:\s+.*)?", layer)
+    ):
+        result.attributes.setdefault("TYPE", "APPUI")
+        result.attributes.setdefault("TOPOLOGY_ROLE", "PHYSICAL_SUPPORT")
+        result.evidence.append(Evidence(
+            "profile_support_semantics", layer,
+            "indonesia_pole_physical_support_v1", (prim.handle,),
+        ))
+    elif (
+        result.standard_code == "4204011"
+        and re.fullmatch(r"SLING\s+WIRE", layer)
+    ):
+        result.attributes.setdefault("TYPE", "AERIEN")
+        result.attributes.setdefault("COMPOSITION", "SLING_WIRE")
+        result.attributes.setdefault("TOPOLOGY_ROLE", "NON_ROUTING_SUPPORT")
+        result.evidence.append(Evidence(
+            "profile_support_semantics", layer,
+            "indonesia_sling_wire_non_routing_v1", (prim.handle,),
+        ))
+
+
 def _resolve_feature_name(
     rule_match: RuleMatch,
     prim: CADPrimitive,
@@ -491,9 +539,6 @@ class SemanticMapper:
                 "DATA_ROLE": "RELATION",
                 "OUTPUT_LAYER": "SCHEMATIC_LINK",
                 "RELATION_TYPE": "FDT_ODF",
-                "NETWORK_ROLE": "FEEDER",
-                "CABLE_DIRECTION": "UPSTREAM",
-                "CAPACITE": 144,
                 "FROM_TYPE": "FDT",
                 "TO_TYPE": "ODF",
             }
@@ -535,11 +580,13 @@ class SemanticMapper:
             self.threshold, self.enable_llm,
         )
         subtype_rules = self.rule_engine.tables.get("subtype_rules", {}) or {}
-        return fuse_results(
+        result = fuse_results(
             prim, rm, n1, n2, conf, llm_result, self.threshold,
             code_to_name=self._code_to_name,
             subtype_rules=subtype_rules,
         )
+        _fill_profile_support_attributes(result, prim)
+        return result
 
     def map_all(
         self,

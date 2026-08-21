@@ -28,7 +28,7 @@
 | 改了什么（历史） | `progress/CHANGELOG.md` |
 | 架构/数据流 | `architecture/` |
 | 某个待执行方案 | `plans/` |
-| 抽检怎么标 | `inspection/抽检标注指南.md` |
+| 抽检怎么标 | `../gis/annotation/README.md`（现行）；`inspection/` 仅作历史回溯 |
 | 赛方成品/字段解读 | `references/` |
 | 过时的旧文档 | `archive/`（不要当开发依据）|
 
@@ -76,7 +76,9 @@
 
 ---
 
-## 5. inspection/ — 抽检闭环
+## 5. inspection/ — 抽检历史归档
+
+现行标注和冻结规范见 `../gis/annotation/`，AGA 批次分析见 `../gis/morocco/`。本节文件仅记录历史批次。
 
 | 文件 | 内容 |
 |------|------|

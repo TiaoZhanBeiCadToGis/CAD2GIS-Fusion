@@ -35,7 +35,7 @@ uvicorn services.conversion_api:app --reload --port 8000   # 或 python -m servi
 ```
 `GET /health`、`POST /convert`(上传或 `input_path`)、`GET /files/{job_id}/{filename}` 下载。响应只吐 `ctx.summary()`+`health_report`+`stats` 聚合,不暴露 `gis_features` 原始对象——加字段往 `summary()` 加 key,HTTP 天然向后兼容。
 
-**抽检闭环(#52,最新)**:`python scripts/sample_for_inspection.py`(跑 pipeline→分层抽样→导待标注 CSV)、`python scripts/close_inspection_loop.py {accuracy|apply|curve|heuristic-label}`(算正确率/回写规则/提升曲线/启发式代理标签)。详情见 HANDOFF。
+**GIS 复核边界**：仓库只负责图纸转换、八层输出和成品验证；固定样本、GT 与裁决记录由 GIS 组在仓库外维护。详情见 HANDOFF。
 
 ## 测试
 

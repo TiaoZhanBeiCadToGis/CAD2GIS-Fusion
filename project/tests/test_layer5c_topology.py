@@ -99,6 +99,31 @@ def _dev_feat(handle, x, y, instance_id=None, code=None):
                       instance_id=instance_id, fixed_props=props)
 
 
+def _point_feat(handle, standard_code, x, y, code, layer):
+    return GISFeature(
+        handle=handle,
+        feature_type=layer,
+        standard_code=standard_code,
+        layer=layer,
+        geometry=Point(x, y),
+        fixed_props={"CODE": code},
+    )
+
+
+def _infra_feat(handle, coords, *, topology_role=None):
+    props = {}
+    if topology_role:
+        props["TOPOLOGY_ROLE"] = topology_role
+    return GISFeature(
+        handle=handle,
+        feature_type="基础设施",
+        standard_code="4204011",
+        layer="INFRASTRUCTURE",
+        geometry=LineString(coords),
+        fixed_props=props,
+    )
+
+
 class TestLinkEndpoints:
     def test_origine_extremite_from_instance_id(self):
         """线起点接设备A、终点接设备B → ORIGINE/EXTREMITE 取 instance_id"""
@@ -216,3 +241,53 @@ class TestLinkEndpoints:
             [dev2, cable2], tolerance=0.5, device_search_radius=2.0,
         )
         assert n2 == 0  # 5m 距离超出 2m buffer
+
+    def test_cable_does_not_link_to_pole_ptech(self):
+        """PTECH 电杆是物理支撑点，不是 CABLE 光网络端点。"""
+        pole = _point_feat("p1", "4104011", 0, 0, "POLE-01", "PTECH")
+        cable = _line_feat("c1", [(0, 0), (10, 0)])
+
+        n = link_endpoints_to_devices([pole, cable], tolerance=0.5)
+
+        assert n == 0
+        assert "ORIGINE" not in cable.fixed_props
+        assert "EXTREMITE" not in cable.fixed_props
+
+    def test_infrastructure_does_not_link_to_boite(self):
+        """INFRASTRUCTURE 端点只能引用 PTECH，不能复用 CABLE 的 BOITE 候选。"""
+        boite = _point_feat("b1", "4103011", 0, 0, "PBO-01", "BOITE")
+        infra = _infra_feat("i1", [(0, 0), (10, 0)])
+
+        n = link_endpoints_to_devices([boite, infra], tolerance=0.5)
+
+        assert n == 0
+        assert "ORIGINE" not in infra.fixed_props
+
+    def test_infrastructure_links_to_ptech_endpoints(self):
+        pole_a = _point_feat("p1", "4104011", 0, 0, "POLE-A", "PTECH")
+        pole_b = _point_feat("p2", "4104011", 10, 0, "POLE-B", "PTECH")
+        infra = _infra_feat("i1", [(0, 0), (10, 0)])
+
+        n = link_endpoints_to_devices([pole_a, pole_b, infra], tolerance=0.5)
+
+        assert n == 2
+        assert infra.fixed_props["ORIGINE"] == "POLE-A"
+        assert infra.fixed_props["EXTREMITE"] == "POLE-B"
+
+    def test_non_routing_sling_wire_gets_no_endpoints(self):
+        pole_a = _point_feat("p1", "4104011", 0, 0, "POLE-A", "PTECH")
+        pole_b = _point_feat("p2", "4104011", 10, 0, "POLE-B", "PTECH")
+        sling = _infra_feat(
+            "s1", [(0, 0), (10, 0)],
+            topology_role="NON_ROUTING_SUPPORT",
+        )
+        stats = {}
+
+        n = link_endpoints_to_devices(
+            [pole_a, pole_b, sling], tolerance=0.5, audit_stats=stats,
+        )
+
+        assert n == 0
+        assert "ORIGINE" not in sling.fixed_props
+        assert "EXTREMITE" not in sling.fixed_props
+        assert stats["skipped_non_routing"] == 1

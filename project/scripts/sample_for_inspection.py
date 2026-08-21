@@ -19,20 +19,20 @@ CSV 留空列供数据组填写:
   CORRECT_CODE      错了的话,正确 standard_code
   NOTE              根因备注(缺规则/缺CODE/几何兜底错/...)
 
-用法(项目根):
+用法(项目根,先 cd project):
+  $PY = ".venv\\Scripts\\python.exe"   # 项目自有 venv(Python 3.12)
+
   # 默认:自动分区,80%物理+20%原理图
-  ../../cadTogis/.venv/Scripts/python.exe scripts/sample_for_inspection.py \\
-      --input "data/cad_input/AGA-Al Baraka TR2-含坐标系.dwg" \\
-      --per-layer 15 --review-per-layer 10 \\
+  & $PY scripts/sample_for_inspection.py `
+      --input "data/cad_input/AGA-Al Baraka TR2-含坐标系.dwg" `
+      --per-layer 15 --review-per-layer 10 `
       --output data/output/inspection_sample.csv
 
   # 全物理区(禁用原理图区抽样):
-  ../../cadTogis/.venv/Scripts/python.exe scripts/sample_for_inspection.py \\
-      --input ... --physical-ratio 1.0
+  & $PY scripts/sample_for_inspection.py --input ... --physical-ratio 1.0
 
   # 手动指定分界线:
-  ../../cadTogis/.venv/Scripts/python.exe scripts/sample_for_inspection.py \\
-      --input ... --y-split 3706200
+  & $PY scripts/sample_for_inspection.py --input ... --y-split 3706200
 
 跑完:数据组填 IS_CORRECT 等列 → 规则组按 IS_CORRECT=0 的行调
 active_learning 闭环回写 → 重跑本脚本对比正确率。

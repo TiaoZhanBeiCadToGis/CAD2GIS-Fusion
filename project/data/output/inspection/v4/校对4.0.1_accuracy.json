@@ -1,0 +1,47 @@
+{
+  "overall": {
+    "correct": 46,
+    "total": 46,
+    "rate": 1.0,
+    "ci_low": 0.9229,
+    "ci_high": 1.0
+  },
+  "auto": {
+    "correct": 46,
+    "total": 46,
+    "rate": 1.0,
+    "ci_low": 0.9229,
+    "ci_high": 1.0
+  },
+  "review": {
+    "correct": 0,
+    "total": 0,
+    "rate": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0
+  },
+  "by_feature_type": {
+    "光缆": {
+      "correct": 18,
+      "total": 18,
+      "rate": 1.0,
+      "ci_low": 0.8241,
+      "ci_high": 1.0
+    },
+    "功能连接": {
+      "correct": 9,
+      "total": 9,
+      "rate": 1.0,
+      "ci_low": 0.7008,
+      "ci_high": 1.0
+    },
+    "箱体": {
+      "correct": 19,
+      "total": 19,
+      "rate": 1.0,
+      "ci_low": 0.8318,
+      "ci_high": 1.0
+    }
+  },
+  "error_causes": {}
+}

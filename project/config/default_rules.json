@@ -103,8 +103,8 @@
     },
     {
       "prefix": "ODF",
-      "target_code": "4103011",
-      "target_name": "BOITE箱体",
+      "target_code": "4303013",
+      "target_name": "ODF/配线架",
       "ext_code": 7
     },
     {
@@ -236,12 +236,6 @@
       "target_code": "4203011",
       "target_name": "CABLE光缆",
       "ext_code": 3
-    },
-    {
-      "keyword": "POLE",
-      "target_code": "4104011",
-      "target_name": "PTECH电杆",
-      "ext_code": 1
     },
     {
       "keyword": "PIPE",

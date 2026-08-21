@@ -1,0 +1,75 @@
+---
+name: cad2gis-semantic-enrichment
+description: Audit DWG-to-DXF fidelity and turn weakly annotated telecom CAD drawings into clean Morocco-style eight-layer GIS deliverables. Use for physical/schematic/legend/table/title partitioning, SITE/BOITE/PTECH/IMB/CABLE/INFRASTRUCTURE/ZPM/ZNRO mapping, evidence-based identifiers and attributes, deterministic topology repair, FDT multi-port preservation, and QGIS template delivery.
+---
+
+# CAD2GIS Semantic Enrichment
+
+Build an evidence-preserving telecom GIS package, not a geometry dump. Read
+`references/methodology.md` completely before changing rules, topology, output
+schemas, or QGIS styling.
+
+## Repository workflow
+
+1. Inventory the source CAD and reference corpus. For DXF, run
+   `scripts/audit_dxf.py INPUT.dxf --output audit.json` when `ezdxf` is
+   available. For DWG, verify the converter retained layers, blocks,
+   attributes, TEXT/MTEXT, tables, legends, proxy entities and XREF status.
+2. Partition physical plan, fibre/rack schematic, legend, material table/title
+   block, and frame before semantic promotion. Non-physical regions may supply
+   evidence but never generate delivery business geometry.
+3. Assemble physical objects and map only to SITE, BOITE, PTECH, IMB, CABLE,
+   INFRASTRUCTURE, ZPM, or ZNRO. Never invent an object merely to make a layer
+   non-empty.
+4. Apply the evidence hierarchy: block/table data, object-owned text, unique
+   nearby text, explicit layer, drawing-local legend, schematic/topology, then
+   geometry-only inference. Store provenance and confidence.
+5. Normalize identifiers only from source evidence. Preserve `ORIGINAL_ID`,
+   CAD handle, layer, XDATA, block attributes and nearby text. If cable
+   capacity/role, CRS, ZPM/ZNRO boundary, or asset code is incomplete, leave it
+   empty rather than fabricate it.
+6. Repair deterministic CAD representation offsets with drawing-calibrated
+   tolerances. Prefer source symbol boundary contact and source branch identity
+   over centre-to-line distance. Multi-candidate or long-distance cases remain
+   unresolved.
+7. Treat FDT/Rack as a multi-port device. Preserve the source footprint and
+   every source cable/infrastructure port. Never move all ports to a centroid,
+   select only one port, or turn parallel fan-out into radial lines.
+8. For strict BOITE Point Shape delivery, store the footprint centroid as the
+   record geometry and exact footprint WKT as provenance; reconstruct the
+   footprint in QGIS with a Geometry Generator. Do not use screen offsets to
+   fake topology.
+9. Generate the template package: eight English-named Shapefile families with
+   QML/QMD, GeoPackage, reports, preview and one portable QGZ. Keep
+   INFRASTRUCTURE above CABLE. Raw CAD text/layout, schematic links, legends,
+   tables and gap layers stay outside the delivery tree.
+10. Run focused tests, `python -m pytest project/tests -q`,
+    `python project/scripts/validate_current_deliveries.py`, PyQGIS reload and
+    visual checks of both fixed projects before claiming completion.
+
+## Project commands
+
+From the repository root:
+
+```powershell
+python project/scripts/build_template_delivery.py INPUT_DWG OUTPUT_DIR --profile morocco --project-name AGA_Morocco
+python project/scripts/build_template_delivery.py INPUT_DWG OUTPUT_DIR --profile indonesia --project-name Gorontalo_Indonesia
+python project/scripts/validate_current_deliveries.py
+python -m pytest project/tests -q
+```
+
+Canonical output directories are
+`project/data/output/final/Morocco` and
+`project/data/output/final/Indonesia`. Do not create version-suffixed final
+directories.
+
+## Safeguards
+
+- Automatic acceptance is not human-verified accuracy.
+- Drawing-local legend/color/linetype evidence must not become a universal
+  country-independent rule.
+- A PBO belongs on its cable/infrastructure branch; PTECH belongs on eligible
+  INFRASTRUCTURE. A label or enlarged symbol must not hide geometric gaps.
+- Online basemap latency is network I/O; it must not trigger deletion of labels
+  or local replacement of a georeferenced global basemap.
+- Preserve original evidence even when a repaired delivery geometry is emitted.

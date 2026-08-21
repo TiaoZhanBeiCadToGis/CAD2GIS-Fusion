@@ -40,10 +40,11 @@ class TestLoadMappingTables:
         assert "CDI-" in prefixes
 
     def test_layer_keyword_rules_loaded(self, app_config):
-        """layer_keyword_rules 从 default_rules.json 加载(CABLE/POLE/PIPE)"""
+        """layer_keyword_rules 从 default_rules.json 加载(CABLE/PIPE；POLE 已移出业务层)"""
         tables = load_mapping_tables(app_config)
         kws = {r["keyword"] for r in tables["layer_keyword_rules"]}
-        assert "CABLE" in kws and "POLE" in kws
+        assert "CABLE" in kws and "PIPE" in kws
+        assert "POLE" not in kws
 
     def test_layer_index_has_imb(self, app_config):
         tables = load_mapping_tables(app_config)
@@ -465,3 +466,33 @@ class TestLayerKeywordMisc:
         rm = engine.match(make_line("h1", "GC EXISTING", [(0, 0), (10, 0)]))
         assert rm.match_type == "layer_keyword"
         assert rm.target_code == "4204011"
+
+
+class TestIndonesiaProfileSupportSemantics:
+    """印尼杆/吊线规则只在已识别的 Indonesia profile 内生效。"""
+
+    def test_real_indonesia_pole_maps_to_ptech(self, engine, make_point):
+        prim = make_point("pole-1", "NEW POLE 7-3", 1, 2)
+        prim.block_attrs["drawing_profile"] = "indonesia"
+
+        rm = engine.match(prim)
+
+        assert rm.match_type == "exact_layer"
+        assert rm.target_code == "4104011"
+
+    def test_indonesia_sling_wire_maps_to_infrastructure(self, engine, make_line):
+        prim = make_line("sling-1", "SLING WIRE", [(0, 0), (10, 0)])
+        prim.block_attrs["drawing_profile"] = "indonesia"
+
+        rm = engine.match(prim)
+
+        assert rm.match_type == "exact_layer"
+        assert rm.target_code == "4204011"
+
+    def test_pole_pattern_does_not_become_global_rule(self, engine, make_point):
+        prim = make_point("pole-1", "NEW POLE 7-3", 1, 2)
+
+        rm = engine.match(prim)
+
+        assert rm.target_code == "4101000"
+        assert rm.match_type == "geometry_pattern"

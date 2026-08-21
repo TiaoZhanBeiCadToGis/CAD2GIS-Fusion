@@ -1,5 +1,11 @@
 # 会话恢复速览（HANDOFF）
 
+> **2026-08-20 更新（优先于下方历史 v6 口径）**：当前固定成品目录为 `data/output/final/Morocco` 与 `data/output/final/Indonesia`；本轮同步到 D 盘正式项目后完整测试为 **482 passed**（63 warnings）。五区空间分区、图例/原理图证据回填、BOITE/PBO/PTECH 后处理、FDT 多端口轮廓保真及本轮杆/吊线拓扑边界均已接入。团队开发必须阅读仓库根 `skills/cad2gis-semantic-enrichment/SKILL.md`。正式成品仍须按最新裁决重跑，不能把旧 `AGA/Gorontalo v6` 或旧“移除杆/吊线”中间结果当最终目录。
+
+> **2026-08-21 重跑验证（覆盖「待重跑」口径）**：摩洛哥 AGA 重跑 → `10070747_m27/m29` 图例符号从八层+复核队列消失、`100712D0` 生成 2 条 `CABLE_SPLIT_CANDIDATE`；印尼重跑 → CABLE 不再连 PTECH（错位消除，`no_coded_business_devices`），但正确 CABLE→BOITE 仍为 0（BOITE CODE=0/45，A2/H3 待解）；`CODE_PTC=0`（杆全无编号，正确不编造）；印尼 DXF 声明 EPSG:3857 自动重投影 4326。
+
+> **2026-08-20 队长最新裁决（覆盖旧 #78 口径）**：① 印尼真实电杆保留为 `PTECH/APPUI`，但不是光设备、不得作为 CABLE 端点；② sling wire 选择 A，保留为 `INFRASTRUCTURE/AERIEN` 钢缆支撑构件，标记 `NON_ROUTING_SUPPORT`，不写 ORIGINE/EXTREMITE；③ 光箱挂杆沿用正式字段 `BOITE.CODE_PTC`，只接受唯一近邻且有源杆号的关系；④ 摩洛哥 ZPM 的 #79 处理不变，ZNRO 置空。
+
 > **最新权威结果（2026-08-09 v6）**：印尼独立 profile 已完成一轮最小修复。当前业务对象为 253 个，253/253 自动接受，复核 0；这只表示“确认后的业务对象”通过自动门禁，不表示所有 CAD entity 都被强行分类。证据/版面对象仍保留，健康评分 0.730。
 
 > **最新产物**：印尼 GPKG `data/output/final/Gorontalo/gpkg/APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.gpkg`；审计 JSON `data/output/final/Gorontalo/APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO_report.json`；规则复跑使用的 DXF 位于本机归档 `data/archive/output_cleanup_20260809/validation_20260809_indonesia_profile_v4/APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dxf`。
@@ -9,34 +15,42 @@
 > **摩洛哥回归**：canonical 输出 `data/output/final/AGA/` 保持 173/173 确认业务对象自动接受、复核 0、健康 0.750，说明印尼规则没有串入摩洛哥 profile。
 
 > 新对话开场先看这个。数字在这，问题在 ISSUES.md，历史在 CHANGELOG.md。协作规则见 `docs/协作开发指南.md`。口径细节看 memory/。
-> 最近更新：2026-08-09
+> 最近更新：2026-08-20
 
 > 转换器口径补充：`validation_20260808/` 与 `manual_dxf/` 是历史转换器复验产物；本次印尼 v6 使用已保存 DXF 做规则复跑，当前环境未发现可执行的 AutoCAD/ODA/LibreDWG。`dwg_converter.py` 的 AutoCAD Unicode 路径 `try-except` 修复仍保留。
 
 ## 一句话
 
-电信 CAD（DWG/DXF）→ GIS 转换，FTTH 光纤到户，挑战杯竞赛。11 阶段流水线 + 规则主链/可插拔 LLM 增强 + 图例感知层（层2.5）；完整数字以 canonical 审计报告为准。
+电信 CAD（DWG/DXF）→ GIS 转换，FTTH 光纤到户，挑战杯竞赛。11 阶段流水线 + 规则主链/可插拔 LLM 增强；完整数字以 canonical 审计报告为准。
 
 ## 当前数字（只在这改）
 
 | 指标 | 值 |
 |---|---|
-| 测试 | **435 passed**（31 warnings，含 +18 图例感知测试） |
-| 摩洛哥 AGA | 1046 CAD entities；173 个确认业务对象；**173/173 自动接受**；健康 0.750；验证错误 3078 |
-| 摩洛哥 AGA GPKG | `data/output/final/AGA/gpkg/AGA-Al Baraka TR2-含坐标系.gpkg`；ODF01–ODF07、`CAD_TEXT`、`CAD_LAYOUT`、`SCHEMATIC_LINK` 均保留 |
-| 印尼 Gorontalo v6 | 6940 CAD entities；253 个确认业务对象；**253/253 自动接受**；证据 8015 + `CAD_TEXT=1364`；健康 0.730；验证错误 3835 |
-| 人工正确率 | **尚未建立全量基线**；历史 128/128 仅是固定样本结果，不外推整份图纸 |
-| 图例感知（层2.5） | 自动识别 morocco 1 真图例区（33 符号/32 图层/LEGENDS），33 条 layer_hints；legend_local 兜底 + LLM 少样本 |
-| 拓扑端点引用 | AGA **84/358**（179 线，23.5%）；Gorontalo **0/13282**（6641 线） |
+| 测试 | **482 passed**（63 warnings；D 盘正式项目实测） |
+| 摩洛哥 AGA 历史基线 | 1046 CAD entities；173 个确认业务对象；**173/173 自动接受**；健康 0.750；验证错误 3078；这些数字不等于新模板成品的人工正确率 |
+| 摩洛哥 ZPM/ZNRO（#79） | 2026-08-20 起 ZPM 由 "outline" 层四条线四边形组装（面积≈8436 m²，`SOURCE_HANDLE` 含 10071200/10071201/100711FF/100711FE），ZNRO 置空；不再从图框/图例框推断 |
+| 摩洛哥 AGA GPKG/QGZ | `data/output/final/Morocco/gpkg/AGA-Al Baraka TR2-含坐标系.gpkg`；`data/output/final/Morocco/Shape/AGA_Morocco.qgz` |
+| 印尼 Gorontalo 模板成品 | `data/output/final/Indonesia/Shape/Gorontalo_Indonesia.qgz`；旧“移除电杆/吊线”的成品口径已作废：真实 POLE 应输出 PTECH/APPUI，SLING WIRE 应输出 INFRASTRUCTURE/AERIEN 且不参与路由拓扑；**最终成品待按正式参数重跑**；CRS 已由 DXF GEODATA 声明 EPSG:3857 并自动重投影 4326 |
+| 人工抽检基线 | **校对4.0.1 已复核：46/46 = 100%**（59 条中46条有确定结论、13条不确定不计入分母、0条确定错误；95% CI 92.3%~100%）。这是摩洛哥固定抽检基线，**不是 FROZEN ground truth，也不能替代新模板成品复核** |
+| FROZEN ground truth | 尚未建立；仓库内已建立 `data/ground_truth/` 冻结规范，当前抽检批次仍位于 `data/output/inspection/` |
+| 历史拓扑端点引用（v6） | AGA **84/358**（179 线，23.5%）；Gorontalo **0/13282**（6641 线），仅为旧基线。当前代码已隔离 CABLE/INFRASTRUCTURE 端点类型并跳过 sling wire；2026-08-21 印尼重跑 `endpoint_linking.skipped_reason=no_coded_business_devices`（BOITE CODE=0，端点引用仍为 0） |
 | services | FastAPI #50（真实 DWG 全链路未测） |
 | qgis_plugin | 未开发 |
 | ⚠️ 健康评分口径 | 本次 Gorontalo 0.730、AGA 0.750；字段缺失/数据集差异会影响评分，健康 ≠ 分类质量 |
 
 ## 最近进展
 
-**#73 图例感知层（层2.5）+ 图例字典 + legend_local 兜底 + LLM 少样本（08-08）**：基于 5 轮取证开发。自动识别图例区（网格聚类+图层多样性校验+LEGENDS 锚点，替代硬编码 bbox），构建「图层↔设计师TEXT」字典，未知图层经 legend_local 兜底分类，LLM 提示注入 color/linetype 视觉特征 + 图例少样本先验。关键修复：层2.5 改为基于层1 原始 parse 图元（层2 硬编码图例过滤会删掉大部分符号），layer_hint 4→33。+18 测试，435 passed 零回归。
+> 下方 #64–#73 是历史开发记录，保留用于追溯。
 
-> 下方 #64–#69 是历史开发记录，保留用于追溯；其中的 95.95%、427 passed 等数字不再是当前指标。当前只采用本文件上方"当前数字"和 `OUTPUT_CLEANUP_20260809.md` 的口径。
+**#73 CAD 图纸物理/原理图分区发现（08-11）**：AGA 实测 Y=3706434 分界线，上半物理 269 图元 + 下半原理图 270 图元。原理图区几何尺寸不重要，仅拓扑连接关系有价值。方案文档 `docs/archive/plans/空间分区_物理图原理图分离方案.md`（3.25 天）。当前五区检测已正式进入主流水线。
+
+**#74 抽检4.0 + 评估框架 + 知识文档（08-12）**：
+- 校对4.0：空间分区采样 59 条（物理区 40 + 原理图区 19），49 条预标正确，10 条待 GIS 组确认。产物：`data/output/inspection/v4/校对4.0.csv` + 待确认10条子集。
+- 知识文档：`docs/captain/features/` 下新建三份——CAD 图纸功能区划分（§零追加到拓扑关系说明）、图例信息价值与再利用方案、转换质量评估框架（回答队友”正确率机制咋建立”）。
+- 队友 main 分支声称”严格按八大类区分”的版本尚未拉取验证。
+
+**#75 校对4.0.1 人工复核 + v4 正确率基线（08-14）**：`校对4.0.1.xlsx` 人工复核完成（黄=二次修改、灰=一次校对标1确认）。59 条：46 定论全对 + 13 不确定 + 0 错 → **46/46 = 100%**（95% CI 92.3%~100%）。分层：光缆 18/18、功能连接 9/9、箱体 19/19。13 条不确定全在原理区/图例（物理实体复用 6 + 纯逻辑示意 4 + 图例残留 2 + 文字几何误识别 1），物理区零错零不确定。同步 ISSUES 记录「空间分区一刀切」修正（原理区混物理实体复用，按物理属性分）。产物：`data/output/inspection/v4/校对4.0.1.csv` + `校对4.0.1_accuracy.json`。
 
 **#64 图例符号过滤 + BOEDER 正则修复 + 干净抽检 CSV（08-07）**：固定 AGA 图例过滤仍保留；本轮另增加不依赖坐标的 BOM 正交网格检测，详见 `AGA_MOROCCO_RULE_KNOWLEDGE.md`。
 
@@ -46,7 +60,7 @@
 
 **#65 Unicode 路径兼容 + 两国 DWG 复验（08-08）**：`dwg_converter.py` 写 AutoCAD `.scr` 时，目标路径含中文会触发 `UnicodeEncodeError`；现用局部 `try-except` 将脚本目标切换到 ASCII 临时路径，转换后回写原路径，正常 ASCII 路径行为不变。新增中文文件名/输出目录回归测试。该阶段曾通过 **418 passed**；本轮增加规则、版面和空层回归后为 **421 passed, 1 skipped**。真实 DWG 通过显式 ODA 路径复验，结果已写入 `data/output/validation_20260808/`；本轮另以 AutoCAD accoreconsole 成功生成 AGA DXF 并完成规则重跑。
 
-**#63 抽检新批次 + 人工预标（08-02）**：跑 `sample_for_inspection.py` 生成 AGA 85 条新批次（auto 40 + review 45），人工预标 42 条——32 条 IS_CORRECT=1（场景 A 图层名明确）、3 条 IS_CORRECT=0（BOM LineString 缺 subtype_inference 误判箱体→光缆）、7 条 IS_CORRECT=2（5 条模糊图层 + 2 条制图元素）。43 条 0 层要素交 GIS 组 QGIS 看图标注。抽检标注指南更新至 v2（6 场景速查表）。路线图 + V2 方案统一移至 `docs/archive/plans/`。CLAUDE.md 项目级 AI 配置完成。
+**#63 早期人工复核（08-02）**：人工复核暴露 BOM LineString 类型误判、模糊图层和制图元素污染。这些结论后续进入规则、空间分区和图例过滤；当前 GT 与签字材料由 GIS 组在仓库外管理。
 
 **#62 拓扑线buffer搜索（07-31）**：`link_endpoints_to_devices` 改线 buffer 搜索替代端点搜索——buffer 全线 25m→设备点投影→按投影位置分配 ORIGINE/EXTREMITE。解决 CAD 制图误差（端点距设备中位 22m）致旧端点搜索填表率 0。AGA 实测 0→**169 端点**（271 线，62.4% 至少一个端点有引用）。+4 新测试，405 passed 零回归。
 
@@ -69,7 +83,7 @@
 | 摩洛哥 7 个 ODF 面 | 默认层 + 仅靠重复矩形几何 | 保留在额外 `机房` 层并进入 review，不能仅凭形状强行晋级八大层 |
 | 要素级真精度 | 官方无配对数据 | 不可得，转间接佐证 |
 | 印尼零抽检样本 | 印尼无抽检 | 印尼抽 50 条（P1） |
-| 图例区自动识别 | ✅ 已由 #65 层2.5 网格聚类替代硬编码 bbox | morocco 识别 33 符号/32 图层 |
+| 图例区自动识别 | 当前硬编码 AGA bbox | 后续升级为 DBSCAN 聚类自动识别 |
 
 ## 下一步（P1 → P2）
 
@@ -81,11 +95,18 @@
 
 **P1（显著改善答辩数字）**
 5. 印尼抽检 50 条 → AI 预标 + 人工复核（1 天）
-6. GIS 组标注 63 条干净样本 → 跑 accuracy 出 AGA 正确率基线（等 GIS 组）
+6. ✅ AGA 正确率基线（校对4.0.1）→ 46/46 = 100%（13 条不确定排除）
 
 **P2（加分项）**
 7. qgis_plugin adapter + 骨架 → 不依赖 QGIS 的 adapter + pytest（1-2 天）
 8. services 真实 DWG 全链路 → curl 上传 .dwg → 转换 → 下载（0.5 天）
+
+## 团队配置（2026-08-15）
+
+- 团队共 **9 人**：队长 1、技术负责人 1、算法与开发 2、GIS 与数据 3、移动人员 2。
+- 业务语义与人工真值由 GIS 与数据组确认；算法与开发组负责工程实现；技术负责人负责审核集成；队长负责优先级和最终验收。
+- 移动人员根据阶段瓶颈支援开发、数据、测试、文档或演示，每次调度必须明确任务负责人和结束条件。
+- 权威职责说明：`docs/团队配置与协作分工.md`。归档的早期“6人3组”分工不再生效。
 
 ## 关键约束
 
@@ -101,7 +122,8 @@
 - **所有卡壳 + 待办 + 方案**：`docs/progress/ISSUES.md`
 - **逐项变更历史**：`docs/progress/CHANGELOG.md`（#1-#61）
 - **开发速查**：`CLAUDE.md`（命令/架构/测试/约束）
-- **抽检标注流程**：`docs/inspection/抽检标注指南.md`
+- **抽检标注流程**：`docs/gis/annotation/README.md`（现行）；历史 AGA 指南位于 `docs/archive/inspection/`
+- **团队结构与协作责任链**：`docs/团队配置与协作分工.md`
 # CURRENT INDONESIA + MOROCCO RUN (2026-08-09)
 
 ## Indonesia v6

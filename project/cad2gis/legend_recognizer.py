@@ -20,6 +20,7 @@ legend_recognizer.py — 图例感知层（层2.5）[STD-31]
 from __future__ import annotations
 
 import logging
+import re
 from collections import defaultdict
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -33,6 +34,7 @@ _DEFAULT_MIN_LAYERS = 5       # 图例区最少业务图层数（图层多样性
 _DEFAULT_MIN_SYMBOLS = 5      # 图例区最少符号数
 _DEFAULT_TEXT_RADIUS = 3.0    # 符号关联最近 TEXT 的搜索半径（米）
 _LEGEND_TITLE_RE = ("LEGEND", "LEGENDE", "图例", "SYMBOL", "LEGENDES")
+_FIBER_COUNT_RE = re.compile(r"(?i)\b(12|24|48|64|72|96|144)\s*FO\b")
 
 
 def _symbol_point(prim: CADPrimitive) -> Optional[Tuple[float, float]]:
@@ -249,3 +251,45 @@ def legend_contains(prim: CADPrimitive, regions: List[LegendRegion]) -> bool:
                 and region.ymin <= g.centroid.y <= region.ymax):
             return True
     return False
+
+
+def apply_legend_technical_hints(
+    primitives: List[CADPrimitive],
+    legend: LegendDictionary,
+) -> int:
+    """Attach a fibre count only when one legend symbol uniquely matches.
+
+    Matching requires the physical primitive and legend sample to share CAD
+    layer, colour, line type and geometry type.  A non-unique visual mapping is
+    deliberately ignored; the material/legend text remains evidence but does
+    not become a feature attribute.
+    """
+    candidates: Dict[Tuple[str, Optional[int], Optional[str], str], List[Tuple[int, str]]] = defaultdict(list)
+    for entry in legend.entries:
+        match = _FIBER_COUNT_RE.search(entry.near_text or "")
+        if not match:
+            continue
+        key = (
+            str(entry.layer or "").upper(), entry.color,
+            str(entry.linetype or "").upper(), entry.geometry_type,
+        )
+        candidates[key].append((int(match.group(1)), entry.handle))
+
+    applied = 0
+    for primitive in primitives:
+        if primitive.geometry is None or primitive.geometry.is_empty:
+            continue
+        key = (
+            str(primitive.layer or "").upper(), primitive.color,
+            str(primitive.linetype or "").upper(), primitive.geometry_type_name,
+        )
+        values = candidates.get(key, [])
+        unique = {capacity for capacity, _ in values}
+        if len(unique) != 1:
+            continue
+        attrs = primitive.attributes if isinstance(primitive.attributes, dict) else {}
+        attrs["_legend_capacity"] = unique.pop()
+        attrs["_legend_capacity_source_handles"] = sorted({handle for _, handle in values})
+        primitive.attributes = attrs
+        applied += 1
+    return applied

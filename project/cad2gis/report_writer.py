@@ -50,9 +50,14 @@ class ReportWriter:
         stem = os.path.splitext(os.path.basename(ctx.input_path))[0]
         json_path = report_dir / f"{stem}_report.json"
         html_path = report_dir / f"{stem}_report.html"
+        spatial_path = report_dir / f"{stem}_spatial_zones.json"
 
         json_path.write_text(dump_json(report, indent=2), encoding="utf-8")
         html_path.write_text(self._render_html(report), encoding="utf-8")
+        spatial_path.write_text(
+            dump_json(report.get("spatial_partition", {}), indent=2),
+            encoding="utf-8",
+        )
         logger.info("审计报告: %s + %s", html_path, json_path)
         return json_path, html_path
 
@@ -130,11 +135,11 @@ class ReportWriter:
                 },
                 "parsed_annotations": len(ctx.annotations),
                 "nonempty_annotations": nonempty_annotations,
-                "preserved_as_cad_text_evidence": nonempty_annotations,
-                "geometry_representation": "POINT_anchor_with_TEXT_CONTENT",
+                "preserved_as_internal_evidence": nonempty_annotations,
+                "geometry_representation": "INTERNAL_CAD_PRIMITIVE_ANCHORS",
                 "qgis_rendering_note": (
-                    "CAD_TEXT preserves the CAD text content and anchor point. "
-                    "Enable QGIS labels from TEXT_CONTENT for visual rendering."
+                    "Raw CAD text is used for semantic extraction and audit only; "
+                    "it is excluded from the eight-layer GeoPackage and QGIS tree."
                 ),
             },
             "counters": {
@@ -196,6 +201,11 @@ class ReportWriter:
             "feature_type_counts": dict(sorted(feature_type_counts.items(),
                                                key=lambda kv: -kv[1])),
             "object_assembly": ctx.stats.get("object_assembly", {}),
+            "stacked_schematic": ctx.stats.get("stacked_schematic", {}),
+            "spatial_partition": ctx.stats.get("spatial_partition", {}),
+            "semantic_enrichment": ctx.stats.get("semantic_enrichment", {}),
+            "coordinate_transform": ctx.stats.get("geodata_transform", {}),
+            "morocco_delivery": ctx.stats.get("morocco_delivery", {}),
             "endpoint_linking": ctx.stats.get("endpoint_linking", {}),
             "context_inference": ctx.stats.get("context_inference", {}),
             "llm_context": ctx.stats.get("llm_context", {}),
@@ -264,9 +274,9 @@ class ReportWriter:
 
         cad_mapped = {
             "CODE": f"从 CAD 块属性/实例编号提取（覆盖率 {code_filled}/{total}≈{code_filled*100//total}%），方案1-3 持续提升中",
-            "CAPACITE": f"从 CAD 图层名芯数模式（如 MICRO CABLE 48FO→48）和块属性（att_12C→12）提取（覆盖率 {capa_filled}/{total}≈{capa_filled*100//total}%）",
+            "CAPACITE": f"仅从对象所属 CAD 图层/块属性/关联文字中的明确芯数，或唯一图例匹配提取（覆盖率 {capa_filled}/{total}≈{capa_filled*100//total}%）",
             "TYPE": "从 CAD 图层名/块名子类型关键词（Slimbox/CLOSURE/FDT）推断",
-            "TYPE_CABLE": "从 CAD 图层名光缆类型（FEEDER/DISTRIBUTION）推断",
+            "TYPE_CABLE": "仅保留对象所属图层、块属性或明确关联文字中显式出现的 FEEDER/DISTRIBUTION/TRANSPORT；信息不全时留空，不按芯数猜测",
         }
         cad_partial = {
             "INSTANCE_ID": f"从 CAD 块属性/标注提取（覆盖率 {iid_filled}/{total}≈{iid_filled*100//total}%），方案3 正则放宽后 PB 编码已可匹配",
