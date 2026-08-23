@@ -12,7 +12,7 @@
 | `块属性记录.xlsx` | `9355A5B99FAD70400D0AA853AB004E89B640E242D88A0F11840C9FFB7D492F57` | [`data/reference/field_specs/块属性记录.xlsx`](../../../data/reference/field_specs/块属性记录.xlsx) | `SUPERSEDED` 外部重复副本 |
 | `PS法语对照表属性参考词条.xlsx` | `08A93E8C7D63E23DD2F8E8290DF50221671FA7B9BD7BD405C43DFF13555E0CFD` | [`data/reference/field_specs/PS法语对照表属性参考词条(4).xlsx`](<../../../data/reference/field_specs/PS法语对照表属性参考词条(4).xlsx>) | `SUPERSEDED` 外部重复副本 |
 | `CAD图例中英文对照表(1).docx` | `AEF024C35890AF3938EF45B5B3E8B7CBE3B454C19CEB9FE4BB026DE276EF1C2C` | [`data/reference/field_specs/CAD图例中英文对照表.docx`](../../../data/reference/field_specs/CAD图例中英文对照表.docx) | `SUPERSEDED` 外部重复副本 |
-| `qgis属性表字段获取与编写顺序表（初版，以EJA02为例）_20260819.xlsx` | `B38FCAE9AF29A0C1EB5BDF8BA9D59CB35494D8B93DAA78856D8DEC96E8025710` | [`docs/gis/morocco/source/`](./source/qgis属性表字段获取与编写顺序表（初版，以EJA02为例）_20260819.xlsx) | `IN_REVIEW`，EJA02 字段依赖初版 |
+| `qgis属性表字段获取与编写顺序表（完整版，以EJA02为例）_20260821.xlsx` | `9A86F6A95AB968702FFAEB5FBBB232BA59DAB6C8162167A339BD437FCA758C1F` | [`docs/gis/morocco/source/`](./source/qgis属性表字段获取与编写顺序表（完整版，以EJA02为例）_20260821.xlsx) | `IN_REVIEW`，GIS 组完整版；EJA02 参考规律仍需结合 AGA 实图和业务口径确认 |
 
 上述四组文件内容和 SHA-256 完全一致，文件名末尾的 `(1)/(3)/(4)` 不是内容版本差异。
 
