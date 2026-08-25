@@ -12,6 +12,8 @@ import argparse
 import json
 from pathlib import Path
 
+from cad2gis.qgis_style_catalog import load_legend_catalog
+
 from qgis.PyQt.QtCore import QSize
 from qgis.PyQt.QtGui import QColor, QFont, QImage, QPainter
 from qgis.core import (
@@ -35,6 +37,7 @@ from qgis.core import (
     QgsRendererCategory,
     QgsRuleBasedRenderer,
     QgsSimpleLineCallout,
+    QgsSymbolLayer,
     QgsTextBufferSettings,
     QgsTextFormat,
     QgsVectorLayer,
@@ -42,18 +45,36 @@ from qgis.core import (
 )
 
 
+BOITE_POSE_COLORS = {
+    "IMMEUBLE": "#23C9CC",
+    "ANCRAGE FACADE": "#2389E8",
+    "CHAMBRE": "#F2C230",
+    "APPUI": "#F28C28",
+    "NICHE": "#A83DE0",
+    "ARMOIRE": "#8D6E63",
+    "AUTRE": "#78909C",
+    "": "#90A4AE",  # Unknown installation
+}
+
+LEGEND_CATALOG = load_legend_catalog()
+
+
 # QGIS layer-tree order is top to bottom.  Infrastructure deliberately sits
 # above cable, matching all four supplied Morocco reference projects.
 BUSINESS_ORDER = ["PTECH", "SITE", "IMB", "BOITE", "INFRASTRUCTURE", "CABLE", "ZPM", "ZNRO"]
 
 FIELD_ALIASES = {
-    "CODE": "Asset ID",
+    "CODE": "CODE",
     "DISPLAY_LABEL": "Map Label",
-    "TYPE": "Asset Type",
-    "TYPE_CABLE": "Cable Role",
-    "CAPACITE": "Capacity (FO)",
-    "ORIGINE": "From Asset",
-    "EXTREMITE": "To Asset",
+    "TYPE": "TYPE",
+    "TYPE_CABLE": "TYPE_CABLE",
+    "SITE_ROLE": "Site Role",
+    "FACILITY_ROLE": "Facility Role",
+    "INSTALL_ENV": "Installation Environment",
+    "BOUNDARY_STATUS": "Boundary Evidence",
+    "CAPACITE": "CAPACITE",
+    "ORIGINE": "ORIGINE",
+    "EXTREMITE": "EXTREMITE",
     "CONNECTED_CABLE": "Connected Cable",
     "SOURCE_CABLE": "Source Cable",
     "ORIGINAL_ID": "Source Identifier",
@@ -69,7 +90,8 @@ FIELD_ALIASES = {
 }
 
 ATTRIBUTE_ORDER = [
-    "CODE", "DISPLAY_LABEL", "TYPE", "TYPE_CABLE", "CAPACITE",
+    "CODE", "DISPLAY_LABEL", "TYPE", "SITE_ROLE", "TYPE_CABLE", "CAPACITE",
+    "FACILITY_ROLE", "INSTALL_ENV", "BOUNDARY_STATUS",
     "ORIGINE", "EXTREMITE", "CONNECTED_CABLE", "SOURCE_CABLE",
     "ORIGINAL_ID", "SEMANTIC_STATUS", "LABEL_SOURCE", "LABEL_CONFIDENCE",
     "CONFIDENCE", "FEATURE_TYPE", "STANDARD_CODE", "HANDLE", "LAYER",
@@ -279,28 +301,62 @@ def _label(
 
 
 def _line_style(layer: QgsVectorLayer) -> None:
-    if layer.name() == "CABLE" and layer.fields().indexOf("CAPACITE") >= 0:
-        colors = {144: "#1746D1", 72: "#E53935", 64: "#6A1B9A", 48: "#20B848", 24: "#D94FD5", 12: "#F57C00"}
+    if layer.name() == "CABLE" and layer.fields().indexOf("TYPE_CABLE") >= 0:
+        cable_catalog = LEGEND_CATALOG["layers"]["CABLE"]
         categories = []
-        for value, color in colors.items():
-            symbol = QgsLineSymbol.createSimple({"color": color, "width": "0.85"})
-            categories.append(QgsRendererCategory(value, symbol, f"{value} FO"))
-        categories.append(QgsRendererCategory(None, QgsLineSymbol.createSimple({"color": "#607D8B", "width": "0.70"}), "Capacity unknown"))
-        layer.setRenderer(QgsCategorizedSymbolRenderer("CAPACITE", categories))
-        # Fibre count is already encoded by the categorized legend. Repeating
-        # it on every route adds clutter and increases PAL placement work.
+        capacity_styles = {
+            int(value): spec
+            for value, spec in cable_catalog["capacity_styles"].items()
+        }
+        capacity_width_expression = "CASE " + " ".join(
+            f'WHEN \"CAPACITE\"={capacity} THEN {spec["width"]}'
+            for capacity, spec in capacity_styles.items()
+        ) + f' ELSE {cable_catalog["unknown_capacity"]["width"]} END'
+        for role in cable_catalog["roles"]:
+            value = role["value"]
+            if value == "__UNKNOWN__":
+                continue
+            symbol = QgsLineSymbol.createSimple({
+                "color": role["color"], "width": "0.85",
+                "line_style": role.get("line_style", "solid"),
+            })
+            symbol.symbolLayer(0).setDataDefinedProperty(
+                QgsSymbolLayer.PropertyStrokeWidth,
+                QgsProperty.fromExpression(capacity_width_expression),
+            )
+            categories.append(QgsRendererCategory(value, symbol, role["label"]))
+        unknown_spec = next(
+            spec for spec in cable_catalog["roles"]
+            if spec["value"] == "__UNKNOWN__"
+        )
+        unknown = QgsLineSymbol.createSimple({
+            "color": unknown_spec["color"], "width": "0.70",
+            "line_style": unknown_spec["line_style"],
+        })
+        unknown.symbolLayer(0).setDataDefinedProperty(
+            QgsSymbolLayer.PropertyStrokeWidth,
+            QgsProperty.fromExpression(capacity_width_expression),
+        )
+        categories.append(QgsRendererCategory(None, unknown, unknown_spec["label"]))
+        layer.setRenderer(QgsCategorizedSymbolRenderer("TYPE_CABLE", categories))
         layer.setLabelsEnabled(False)
     elif layer.name() == "INFRASTRUCTURE":
-        layer.setRenderer(QgsCategorizedSymbolRenderer(
-            "TYPE",
-            [
-                QgsRendererCategory("UNDERGROUND", QgsLineSymbol.createSimple({"color": "#6A1B9A", "width": "0.95"}), "Underground"),
-                QgsRendererCategory("AERIAL", QgsLineSymbol.createSimple({"color": "#0288D1", "width": "0.95", "line_style": "dash"}), "Aerial"),
-                QgsRendererCategory("FACADE", QgsLineSymbol.createSimple({"color": "#EF6C00", "width": "0.95", "line_style": "dash"}), "Facade"),
-                QgsRendererCategory("BUILDING", QgsLineSymbol.createSimple({"color": "#20B848", "width": "0.95", "line_style": "dash"}), "Building"),
-                QgsRendererCategory(None, QgsLineSymbol.createSimple({"color": "#78909C", "width": "0.85"}), "Other"),
-            ],
-        ))
+        infra_catalog = LEGEND_CATALOG["layers"]["INFRASTRUCTURE"]
+        infra_class_expression = (
+            "CASE WHEN coalesce(\"TYPE\",'')<>'' THEN \"TYPE\" "
+            "WHEN \"FACILITY_ROLE\"='CARRIER' THEN 'CONFIRMED_CARRIER_TYPE_PENDING' "
+            "ELSE NULL END"
+        )
+        categories = []
+        for spec in infra_catalog["categories"]:
+            value = None if spec["value"] == "__UNKNOWN__" else spec["value"]
+            symbol = QgsLineSymbol.createSimple({
+                "color": spec["color"], "width": str(spec["width"]),
+                "line_style": spec.get("line_style", "solid").replace("_", " "),
+            })
+            symbol.setOpacity(float(spec.get("opacity", 1.0)))
+            categories.append(QgsRendererCategory(value, symbol, spec["label"]))
+        layer.setRenderer(QgsCategorizedSymbolRenderer(infra_class_expression, categories))
 
 
 def _mixed_boite_style(layer: QgsVectorLayer) -> None:
@@ -320,6 +376,18 @@ def _mixed_boite_style(layer: QgsVectorLayer) -> None:
         "PBO": "#20C953", "BPE": "#FFB300",
     }
     point_shapes = {"FDT": "square", "FAT": "circle", "PBO": "circle", "BPE": "diamond"}
+    pose_expression = "CASE " + " ".join(
+        f'WHEN coalesce("MODE_POSE",\'\')=\'{pose}\' THEN \'{color}\''
+        for pose, color in BOITE_POSE_COLORS.items() if pose
+    ) + f" ELSE '{BOITE_POSE_COLORS['']}' END"
+    status_style_expression = (
+        "CASE WHEN \"STATUT\"='EN PROJET' THEN 'dash' "
+        "WHEN \"STATUT\"='EN COURS DE DEPLOIEMENT' THEN 'dot' ELSE 'solid' END"
+    )
+    capacity_size_expression = (
+        "CASE WHEN \"CAPACITE\">=144 THEN 6.4 WHEN \"CAPACITE\">=72 THEN 5.9 "
+        "WHEN \"CAPACITE\">=24 THEN 5.4 ELSE 4.9 END"
+    )
     for subtype, color in point_colors.items():
         if subtype == "FDT":
             # Reconstruct the exact CAD footprint stored by output_writer.
@@ -343,6 +411,15 @@ def _mixed_boite_style(layer: QgsVectorLayer) -> None:
             label = "FDT / Rack"
         else:
             symbol = QgsMarkerSymbol.createSimple({"name": point_shapes[subtype], "color": color, "outline_color": "#7A0018", "outline_width": "0.45", "size": "5.2"})
+            symbol.symbolLayer(0).setDataDefinedProperty(
+                QgsSymbolLayer.PropertyFillColor,
+                QgsProperty.fromExpression(pose_expression),
+            )
+            symbol.symbolLayer(0).setDataDefinedProperty(
+                QgsSymbolLayer.PropertyStrokeStyle,
+                QgsProperty.fromExpression(status_style_expression),
+            )
+            symbol.setDataDefinedSize(QgsProperty.fromExpression(capacity_size_expression))
             label = subtype
         root.appendChild(QgsRuleBasedRenderer.Rule(symbol, filterExp=f"geometry_type($geometry)='Point' AND \"TYPE\"='{subtype}'", label=label))
     other = QgsMarkerSymbol.createSimple({"name": "diamond", "color": "#546E7A", "outline_color": "#FFFFFF", "size": "5.0"})
@@ -369,13 +446,40 @@ def _default_style(layer: QgsVectorLayer) -> None:
     if layer.geometryType() == Qgis.GeometryType.Point:
         colors = {"PTECH": "#D7193F", "SITE": "#8D5524", "IMB": "#111111"}
         shapes = {"PTECH": "diamond", "SITE": "hexagon", "IMB": "square"}
-        layer.renderer().setSymbol(QgsMarkerSymbol.createSimple({
+        point_symbol = QgsMarkerSymbol.createSimple({
             "name": shapes.get(layer.name(), "circle"),
             "color": colors.get(layer.name(), "#1565C0"),
             "outline_color": "#FFFFFF",
             "outline_width": "0.45",
             "size": "4.8",
-        }))
+        })
+        if layer.name() == "SITE":
+            site_role_color_expression = (
+                "CASE WHEN \"SITE_ROLE\"='ROOT' THEN '#8D5524' "
+                "WHEN \"SITE_ROLE\"='AGGREGATION' THEN '#F57C00' "
+                "WHEN \"SITE_ROLE\"='ACCESS_AGGREGATION' THEN '#FFB74D' "
+                "ELSE '#90A4AE' END"
+            )
+            point_symbol.symbolLayer(0).setDataDefinedProperty(
+                QgsSymbolLayer.PropertyFillColor,
+                QgsProperty.fromExpression(site_role_color_expression),
+            )
+        if layer.name() == "PTECH":
+            categories = []
+            for spec in LEGEND_CATALOG["layers"]["PTECH"]["categories"]:
+                values = spec.get("values") or [spec["value"]]
+                for value in values:
+                    category_value = None if value == "__UNKNOWN__" else value
+                    symbol = QgsMarkerSymbol.createSimple({
+                        "name": spec.get("shape", "circle"),
+                        "color": spec["color"],
+                        "outline_color": spec.get("outline_color", "#FFFFFF"),
+                        "outline_width": "0.45", "size": "4.8",
+                    })
+                    categories.append(QgsRendererCategory(category_value, symbol, spec["label"]))
+            layer.setRenderer(QgsCategorizedSymbolRenderer("TYPE", categories))
+        else:
+            layer.renderer().setSymbol(point_symbol)
         if layer.name() == "PTECH":
             label_field = "DISPLAY_LABEL" if layer.fields().indexOf("DISPLAY_LABEL") >= 0 else "CODE"
             _label(
@@ -401,11 +505,46 @@ def _default_style(layer: QgsVectorLayer) -> None:
         return
     if layer.geometryType() == Qgis.GeometryType.Polygon:
         if layer.name() == "ZPM":
+            zpm_spec = LEGEND_CATALOG["layers"]["ZPM"]["categories"][0]
             symbol = QgsFillSymbol.createSimple({
-                "color": "#2F8EDB", "style": "solid",
-                "outline_color": "#2F8EDB", "outline_width": "0.7",
+                "color": zpm_spec["color"], "style": "solid",
+                "outline_color": zpm_spec["color"],
+                "outline_width": str(zpm_spec["outline_width"]),
             })
-            symbol.setOpacity(0.055)
+            symbol.setOpacity(float(zpm_spec["fill_opacity"]))
+            boundary_style_expression = (
+                "CASE WHEN \"BOUNDARY_STATUS\" IN ('GIS_VERIFIED','AUTHORITATIVE') THEN 'solid' "
+                "WHEN \"BOUNDARY_STATUS\"='SOURCE_CONFIRMED' THEN 'dash' "
+                "WHEN \"BOUNDARY_STATUS\"='ALGORITHM_CANDIDATE' THEN 'dash dot' ELSE 'dot' END"
+            )
+            symbol.symbolLayer(0).setDataDefinedProperty(
+                QgsSymbolLayer.PropertyStrokeStyle,
+                QgsProperty.fromExpression(boundary_style_expression),
+            )
+        elif layer.name() == "ZNRO":
+            root = QgsRuleBasedRenderer.Rule(None)
+            for spec in LEGEND_CATALOG["layers"]["ZNRO"]["categories"]:
+                values = spec.get("values") or [spec["value"]]
+                if spec["value"] == "__UNKNOWN__":
+                    expression = (
+                        'coalesce("BOUNDARY_STATUS",\'\') NOT IN '
+                        "('AUTHORITATIVE','SOURCE_CONFIRMED','GIS_VERIFIED','ALGORITHM_CANDIDATE')"
+                    )
+                else:
+                    quoted = ",".join(f"'{value}'" for value in values)
+                    expression = f'"BOUNDARY_STATUS" IN ({quoted})'
+                child_symbol = QgsFillSymbol.createSimple({
+                    "color": spec["color"], "style": "solid",
+                    "outline_color": spec["color"],
+                    "outline_width": str(spec["outline_width"]),
+                    "outline_style": spec.get("line_style", "solid").replace("_", " "),
+                })
+                child_symbol.setOpacity(float(spec["fill_opacity"]))
+                root.appendChild(QgsRuleBasedRenderer.Rule(
+                    child_symbol, filterExp=expression, label=spec["label"],
+                ))
+            layer.setRenderer(QgsRuleBasedRenderer(root))
+            return
         else:
             symbol = QgsFillSymbol.createSimple({
                 "color": "#D45A2A", "style": "solid",

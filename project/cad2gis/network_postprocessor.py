@@ -11,12 +11,14 @@ the final eight-layer GIS follows the reference QGIS projects.
 from __future__ import annotations
 
 import json
+import heapq
 import re
 from collections import Counter, defaultdict
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
-from shapely.geometry import LineString, Point, Polygon, box
-from shapely.ops import polygonize, substring, unary_union
+from shapely import set_precision
+from shapely.geometry import GeometryCollection, LineString, MultiPoint, Point, Polygon, box
+from shapely.ops import linemerge, polygonize, substring, unary_union
 
 from .models import CADPrimitive, GISFeature
 
@@ -52,16 +54,31 @@ def physical_annotations(annotations: Iterable[CADPrimitive]) -> List[CADPrimiti
     return [a for a in annotations if _role(a) not in NON_PHYSICAL_ROLES]
 
 
+def resolve_imb_endpoint_search_distance(drawing_name: str, configured: float) -> float:
+    """Return the drawing-scoped endpoint search distance for confirmed AGA.
+
+    The AGA plan places several ``Imm NN`` labels 8--18 metres from their
+    unique access endpoint.  This calibrated extension is evidence from this
+    drawing only; other Morocco drawings keep their configured tolerance.
+    """
+    if "aga-al baraka tr2" in str(drawing_name or "").casefold():
+        return max(float(configured), 20.0)
+    return float(configured)
+
+
 def derive_immeubles_from_annotations(
     features: List[GISFeature],
     annotations: Sequence[CADPrimitive],
     source_file: str,
     source_crs: Optional[int],
+    review_features: Optional[List[GISFeature]] = None,
+    endpoint_max_distance: float = 8.0,
+    ambiguity_margin: float = 0.25,
 ) -> Dict[str, Any]:
-    """Recover source-confirmed ``Imm NN`` building labels as IMB points.
+    """Recover ``Imm NN`` only where a unique cable endpoint proves access.
 
-    These labels are accepted only in physical space.  Duplicate numbers are
-    reported and skipped instead of silently creating duplicate business CODEs.
+    A text insertion point is annotation evidence, never building geometry.
+    Ambiguous/missing access evidence is emitted as review-only metadata.
     """
     pattern = re.compile(r"^\s*Imm\s*0*(\d{1,3})\s*$", re.I)
     existing = {
@@ -73,14 +90,56 @@ def derive_immeubles_from_annotations(
         match = pattern.match(str(annotation.text_content or ""))
         if match and annotation.geometry is not None and not annotation.geometry.is_empty:
             matches[int(match.group(1))].append(annotation)
-    added, duplicates = 0, []
+    cables = [
+        feature for feature in features
+        if feature.standard_code == "4203011"
+        and feature.geometry is not None
+        and feature.geometry.geom_type == "LineString"
+        and str((feature.fixed_props or {}).get("TOPOLOGY_ROLE") or "").upper()
+        != "NON_ROUTING_SUPPORT"
+    ]
+    review_features = review_features if review_features is not None else []
+    added, duplicates, review_count = 0, [], 0
     for number, items in sorted(matches.items()):
         code = f"IMM-{number:02d}"
         if len(items) != 1 or code in existing:
             duplicates.append(code)
             continue
         annotation = items[0]
-        point = annotation.geometry if annotation.geometry.geom_type == "Point" else annotation.geometry.centroid
+        text_point = annotation.geometry if annotation.geometry.geom_type == "Point" else annotation.geometry.centroid
+        candidates = []
+        for cable in cables:
+            for endpoint_index, coordinate in ((0, cable.geometry.coords[0]), (-1, cable.geometry.coords[-1])):
+                endpoint = Point(coordinate)
+                distance = float(text_point.distance(endpoint))
+                if distance <= endpoint_max_distance:
+                    candidates.append((distance, str(cable.handle), endpoint_index, endpoint, cable))
+        candidates.sort(key=lambda item: (item[0], item[1], item[2]))
+        unique = bool(candidates) and (
+            len(candidates) == 1
+            or candidates[1][0] - candidates[0][0] > ambiguity_margin
+        )
+        if not unique:
+            candidate_summary = [
+                {"cable_handle": item[1], "endpoint_index": item[2], "distance": round(item[0], 6)}
+                for item in candidates[:5]
+            ]
+            review_features.append(GISFeature(
+                handle=f"IMB-REVIEW-{annotation.handle}", feature_type="IMB_REVIEW",
+                standard_code="", ext_code=1, geometry=text_point,
+                layer="IMB_REVIEW", source_file=source_file, confidence=0.5,
+                category_type="thing", instance_id=None, source_crs=source_crs,
+                fixed_props={
+                    "CANDIDATE_ID": code, "REVIEW_STATUS": "PENDING",
+                    "REVIEW_REASON": "AMBIGUOUS_OR_MISSING_ACCESS_EVIDENCE",
+                    "SOURCE_HANDLE": annotation.handle, "SOURCE_LAYER": annotation.layer,
+                    "TEXT_X": float(text_point.x), "TEXT_Y": float(text_point.y),
+                    "CABLE_CANDIDATES": json.dumps(candidate_summary, ensure_ascii=False),
+                },
+            ))
+            review_count += 1
+            continue
+        distance, cable_handle, endpoint_index, point, _ = candidates[0]
         features.append(GISFeature(
             handle=f"IMB-{annotation.handle}", feature_type="IMB",
             standard_code="4101011", ext_code=1, geometry=point,
@@ -91,11 +150,474 @@ def derive_immeubles_from_annotations(
                 "DISPLAY_LABEL": code, "LABEL_SOURCE": "SOURCE_TEXT_IMM",
                 "LABEL_CONFIDENCE": 0.99, "SEMANTIC_STATUS": "SOURCE_CONFIRMED",
                 "SOURCE_HANDLE": annotation.handle, "SOURCE_LAYER": annotation.layer,
+                "TEXT_X": float(text_point.x), "TEXT_Y": float(text_point.y),
+                "ACCESS_CABLE_HANDLE": cable_handle,
+                "ACCESS_ENDPOINT_INDEX": endpoint_index,
+                "ACCESS_DISTANCE": round(distance, 6),
+                "ACCESS_EVIDENCE": "UNIQUE_CABLE_ENDPOINT",
             },
         ))
         existing.add(code)
         added += 1
-    return {"matched_labels": sum(map(len, matches.values())), "added": added, "duplicates": duplicates}
+    return {
+        "matched_labels": sum(map(len, matches.values())), "added": added,
+        "review": review_count, "duplicates": duplicates,
+    }
+
+
+def _point_members(geometry: Any) -> List[Point]:
+    """Return point members from a Shapely boundary intersection."""
+    if geometry is None or geometry.is_empty:
+        return []
+    if geometry.geom_type == "Point":
+        return [geometry]
+    if geometry.geom_type == "MultiPoint":
+        return list(geometry.geoms)
+    if geometry.geom_type == "GeometryCollection":
+        result: List[Point] = []
+        for member in geometry.geoms:
+            result.extend(_point_members(member))
+        return result
+    return []
+
+
+def _rooted_route_metric(
+    cables: Sequence[GISFeature], root_geometry: Any, tolerance: float,
+):
+    """Build a noded route graph and return a point→root-distance metric."""
+    if root_geometry is None or root_geometry.is_empty:
+        return None
+    merged = unary_union([item.geometry for item in cables])
+    members = list(merged.geoms) if merged.geom_type == "MultiLineString" else [merged]
+    adjacency: Dict[Tuple[float, float], List[Tuple[Tuple[float, float], float]]] = defaultdict(list)
+    segments: List[Tuple[Tuple[float, float], Tuple[float, float], LineString]] = []
+
+    def key(coordinate: Any) -> Tuple[float, float]:
+        return (round(float(coordinate[0]), 8), round(float(coordinate[1]), 8))
+
+    for member in members:
+        if member.geom_type != "LineString":
+            continue
+        coords = list(member.coords)
+        for first, second in zip(coords, coords[1:]):
+            a, b = key(first), key(second)
+            segment = LineString([a, b])
+            length = float(segment.length)
+            if length <= 0:
+                continue
+            adjacency[a].append((b, length))
+            adjacency[b].append((a, length))
+            segments.append((a, b, segment))
+    seeds = [node for node in adjacency if Point(node).distance(root_geometry) <= tolerance]
+    if not seeds and adjacency:
+        nearest_distance = min(Point(node).distance(root_geometry) for node in adjacency)
+        if nearest_distance <= tolerance:
+            seeds = [node for node in adjacency if Point(node).distance(root_geometry) <= nearest_distance + 1e-9]
+    if not seeds:
+        return None
+    distances = {node: 0.0 for node in seeds}
+    queue = [(0.0, node) for node in seeds]
+    heapq.heapify(queue)
+    while queue:
+        distance, node = heapq.heappop(queue)
+        if distance > distances.get(node, float("inf")):
+            continue
+        for neighbour, weight in adjacency[node]:
+            candidate = distance + weight
+            if candidate < distances.get(neighbour, float("inf")):
+                distances[neighbour] = candidate
+                heapq.heappush(queue, (candidate, neighbour))
+
+    def metric(point: Point) -> Optional[float]:
+        values: List[float] = []
+        for a, b, segment in segments:
+            if point.distance(segment) > tolerance:
+                continue
+            measure = float(segment.project(point))
+            if a in distances:
+                values.append(distances[a] + measure)
+            if b in distances:
+                values.append(distances[b] + float(segment.length) - measure)
+        return min(values) if values else None
+
+    return metric
+
+
+def derive_building_service_imbs(
+    features: List[GISFeature],
+    annotations: Sequence[CADPrimitive],
+    boundary_primitives: Sequence[CADPrimitive],
+    source_file: str,
+    source_crs: Optional[int],
+    review_features: Optional[List[GISFeature]] = None,
+    boundary_layers: Sequence[str] = ("outline",),
+    boundary_precision_grid: float = 0.0,
+    boite_route_tolerance: float = 0.25,
+    terminal_margin: float = 0.5,
+    service_boite_types: Sequence[str] = ("PBO",),
+    network_root_geometry: Any = None,
+    root_connection_tolerance: float = 0.75,
+    label_boundary_tolerance: float = 0.05,
+    human_verified_assignments: Optional[Dict[str, Dict[str, str]]] = None,
+) -> Dict[str, Any]:
+    """Derive IMB only from a building face and its last in-face BOITE.
+
+    The algorithm is drawing-independent.  Drawing profiles supply only the
+    boundary-layer names and calibrated tolerances.  Service evidence is
+    evaluated face-first: a face needs a uniquely ordered terminal BOITE, then
+    ``Imm NN`` labels must identify one face without one-to-one elimination.
+    Shared-wall labels remain review candidates unless a drawing-scoped human
+    verification selects one PBO that is already present in the automatic
+    candidate-face set.  The formal IMB is a Point exactly coincident with the
+    selected terminal PBO; its building footprint and source relation are
+    retained as evidence.
+    """
+    pattern = re.compile(r"^\s*Imm\s*0*(\d{1,3})\s*$", re.I)
+    layer_keys = {str(value).casefold() for value in boundary_layers}
+    lines: List[LineString] = []
+    boundary_handles: List[str] = []
+    for primitive in boundary_primitives:
+        if str(primitive.layer or "").casefold() not in layer_keys:
+            continue
+        geometry = primitive.geometry
+        if geometry is None or geometry.is_empty:
+            continue
+        members = list(geometry.geoms) if geometry.geom_type == "MultiLineString" else [geometry]
+        for member in members:
+            if member.geom_type != "LineString":
+                continue
+            lines.append(
+                set_precision(member, boundary_precision_grid)
+                if boundary_precision_grid > 0 else member
+            )
+            boundary_handles.append(str(primitive.handle))
+
+    faces = list(polygonize(unary_union(lines))) if lines else []
+    labels: List[Tuple[int, CADPrimitive, Point]] = []
+    for annotation in physical_annotations(annotations):
+        match = pattern.match(str(annotation.text_content or ""))
+        geometry = annotation.geometry
+        if match and geometry is not None and not geometry.is_empty:
+            point = geometry if geometry.geom_type == "Point" else geometry.centroid
+            labels.append((int(match.group(1)), annotation, point))
+
+    existing = {
+        int(match.group(1))
+        for feature in features
+        if BUSINESS_LAYER_BY_CODE.get(feature.standard_code) == "IMB"
+        for match in [pattern.match(str((feature.fixed_props or {}).get("NOM_BATIMENT") or ""))]
+        if match
+    }
+    allowed_service_types = {str(value).upper() for value in service_boite_types}
+    boites = [
+        feature for feature in features
+        if BUSINESS_LAYER_BY_CODE.get(feature.standard_code) == "BOITE"
+        and feature.geometry is not None and not feature.geometry.is_empty
+        and feature.geometry.geom_type == "Point"
+        and str((feature.fixed_props or {}).get("TYPE") or "").upper() in allowed_service_types
+    ]
+    cables = [
+        feature for feature in features
+        if feature.standard_code == "4203011"
+        and feature.geometry is not None and not feature.geometry.is_empty
+        and feature.geometry.geom_type == "LineString"
+        and str((feature.fixed_props or {}).get("TOPOLOGY_ROLE") or "").upper()
+        != "NON_ROUTING_SUPPORT"
+    ]
+    rooted_metric = _rooted_route_metric(cables, network_root_geometry, root_connection_tolerance)
+    reviews = review_features if review_features is not None else []
+    added = review_count = human_verified_count = 0
+    accepted_assignments: List[Dict[str, Any]] = []
+    invalid_human_verified_assignments: List[str] = []
+
+    def add_review(
+        number: int,
+        annotation: CADPrimitive,
+        point: Point,
+        reason: str,
+        face: Any = None,
+        candidate_faces: Sequence[Tuple[int, Any]] = (),
+    ) -> None:
+        nonlocal review_count
+        face_evidence = [
+            {"face_index": face_index, "wkt": candidate_face.wkt}
+            for face_index, candidate_face in candidate_faces
+        ]
+        reviews.append(GISFeature(
+            handle=f"IMB-REVIEW-{annotation.handle}", feature_type="IMB_REVIEW",
+            standard_code="", ext_code=1, geometry=point, layer="IMB_REVIEW",
+            source_file=source_file, confidence=0.5, category_type="thing",
+            instance_id=None, source_crs=source_crs,
+            fixed_props={
+                "CANDIDATE_ID": f"IMM-{number:02d}", "REVIEW_STATUS": "PENDING",
+                "REVIEW_REASON": reason, "SOURCE_HANDLE": annotation.handle,
+                "SOURCE_LAYER": annotation.layer, "TEXT_X": float(point.x),
+                "TEXT_Y": float(point.y),
+                "BUILDING_FOOTPRINT_WKT": face.wkt if face is not None else "",
+                "CANDIDATE_FACE_INDICES": json.dumps(
+                    [item["face_index"] for item in face_evidence], ensure_ascii=False,
+                ),
+                "CANDIDATE_BUILDING_FOOTPRINTS": json.dumps(
+                    face_evidence, ensure_ascii=False,
+                ),
+            },
+        ))
+        review_count += 1
+
+    def terminal_for_face(face: Any) -> Optional[Tuple[float, str, GISFeature]]:
+        in_face_boites = [item for item in boites if face.buffer(boite_route_tolerance).covers(item.geometry)]
+        ranked: List[Tuple[float, str, GISFeature, GISFeature]] = []
+        for boite in in_face_boites:
+            rooted_distance = rooted_metric(boite.geometry) if rooted_metric is not None else None
+            if rooted_distance is not None:
+                matching_cables = [
+                    cable for cable in cables
+                    if float(boite.geometry.distance(cable.geometry)) <= boite_route_tolerance
+                ]
+                terminal_cables: List[GISFeature] = []
+                for cable in matching_cables:
+                    has_downstream_pbo = any(
+                        other is not boite
+                        and (other_distance := rooted_metric(other.geometry)) is not None
+                        and other_distance - rooted_distance > terminal_margin
+                        and float(other.geometry.distance(cable.geometry)) <= boite_route_tolerance
+                        for other in boites
+                    )
+                    if not has_downstream_pbo:
+                        terminal_cables.append(cable)
+                # More than one eligible route at the device is a branch
+                # ambiguity, not evidence that HANDLE order may resolve.
+                if len(terminal_cables) == 1:
+                    access_cable = terminal_cables[0]
+                    ranked.append((rooted_distance, str(access_cable.handle), boite, access_cable))
+                # Rooted evidence is available, so zero or multiple terminal
+                # routes are a real ambiguity.  Never fall back to local line
+                # ordering in that case.
+                continue
+            best: Optional[Tuple[float, str, GISFeature, GISFeature]] = None
+            for cable in cables:
+                line = cable.geometry
+                if float(boite.geometry.distance(line)) > boite_route_tolerance:
+                    continue
+                start_inside = face.covers(Point(line.coords[0]))
+                end_inside = face.covers(Point(line.coords[-1]))
+                # A service route has one exterior and one interior endpoint.
+                # Pass-through and wholly internal drafting lines are not
+                # sufficient to establish a root-facing ingress direction.
+                if start_inside == end_inside:
+                    continue
+                crossings = _point_members(line.intersection(face.boundary))
+                if not crossings:
+                    continue
+                measure = float(line.project(boite.geometry))
+                ingress_measure = min(
+                    (float(line.project(point)) for point in crossings),
+                    key=lambda value: abs(value - (0.0 if end_inside else float(line.length))),
+                )
+                score = abs(measure - ingress_measure)
+                candidate = (score, str(cable.handle), boite, cable)
+                if best is None or candidate[:2] > best[:2]:
+                    best = candidate
+            if best is not None:
+                ranked.append(best)
+        ranked.sort(key=lambda item: (-item[0], item[1], str(item[2].handle)))
+        unique = bool(ranked) and (
+            len(ranked) == 1 or ranked[0][0] - ranked[1][0] > terminal_margin
+        )
+        if not unique:
+            return None
+        score, cable_handle, service_boite, _ = ranked[0]
+        return score, cable_handle, service_boite
+
+    service_faces: Dict[int, Tuple[Any, float, str, GISFeature]] = {}
+    for face_index, face in enumerate(faces):
+        terminal = terminal_for_face(face)
+        if terminal is not None:
+            score, cable_handle, service_boite = terminal
+            service_faces[face_index] = (face, score, cable_handle, service_boite)
+
+    pending_labels = [
+        item for item in sorted(labels, key=lambda item: (item[0], str(item[1].handle)))
+        if item[0] not in existing
+    ]
+    tolerance = max(0.0, float(label_boundary_tolerance))
+    candidates: Dict[int, set[int]] = {}
+    for label_index, (_number, _annotation, text_point) in enumerate(pending_labels):
+        candidates[label_index] = {
+            face_index for face_index, (face, _score, _cable, _boite) in service_faces.items()
+            if face.covers(text_point) or float(face.distance(text_point)) <= tolerance
+        }
+
+    verified_rules: Dict[int, Dict[str, str]] = {}
+    for raw_label, raw_rule in (human_verified_assignments or {}).items():
+        match = re.match(r"^\s*IMM?[\s_-]*0*(\d{1,3})\s*$", str(raw_label), re.I)
+        if not match or not isinstance(raw_rule, dict):
+            continue
+        verified_rules[int(match.group(1))] = {
+            "service_boite_source_handle": str(
+                raw_rule.get("service_boite_source_handle") or ""
+            ).strip(),
+            "confirmation_source": str(
+                raw_rule.get("confirmation_source") or ""
+            ).strip(),
+        }
+
+    # Only an intrinsically unique label→face relation may be accepted.  Do not
+    # turn a shared-wall ambiguity into apparent truth merely because another
+    # label consumes one of its candidate faces.
+    assignments: Dict[int, int] = {}
+    verified_assignments: Dict[int, Dict[str, str]] = {}
+    invalid_verified_labels: set[int] = set()
+    for label_index, (number, _annotation, _text_point) in enumerate(pending_labels):
+        rule = verified_rules.get(number)
+        if rule is None:
+            continue
+        requested_handle = rule["service_boite_source_handle"]
+        matching_faces = [
+            face_index for face_index in sorted(candidates.get(label_index, set()))
+            if str(
+                (service_faces[face_index][3].fixed_props or {}).get("SOURCE_HANDLE")
+                or service_faces[face_index][3].handle
+            ) == requested_handle
+        ]
+        if len(matching_faces) == 1 and rule["confirmation_source"]:
+            assignments[label_index] = matching_faces[0]
+            verified_assignments[label_index] = rule
+        else:
+            invalid_verified_labels.add(label_index)
+            invalid_human_verified_assignments.append(f"IMM-{number:02d}")
+
+    singleton_claims: Dict[int, List[int]] = {}
+    for label_index, face_set in candidates.items():
+        if label_index not in assignments and label_index not in invalid_verified_labels and len(face_set) == 1:
+            singleton_claims.setdefault(next(iter(face_set)), []).append(label_index)
+    for face_index, label_indices in singleton_claims.items():
+        if len(label_indices) == 1:
+            assignments[label_indices[0]] = face_index
+
+    for label_index, (number, annotation, text_point) in enumerate(pending_labels):
+        face_index = assignments.get(label_index)
+        if face_index is None:
+            available = candidates.get(label_index, set())
+            candidate_face = service_faces[next(iter(available))][0] if len(available) == 1 else None
+            if label_index in invalid_verified_labels:
+                reason = "INVALID_HUMAN_VERIFIED_ASSIGNMENT"
+            elif not candidates.get(label_index):
+                reason = "MISSING_OR_AMBIGUOUS_BUILDING_FACE"
+            elif len(candidates[label_index]) == 1:
+                reason = "MULTIPLE_IMM_LABELS_IN_BUILDING_FACE"
+            else:
+                reason = "AMBIGUOUS_IMM_TO_SERVICE_FACE_ASSIGNMENT"
+            add_review(
+                number, annotation, text_point, reason, candidate_face,
+                [
+                    (candidate_index, service_faces[candidate_index][0])
+                    for candidate_index in sorted(available)
+                ],
+            )
+            continue
+
+        face, score, cable_handle, service_boite = service_faces[face_index]
+        verification = verified_assignments.get(label_index)
+        candidate_face_evidence = [
+            {"face_index": candidate_index, "wkt": service_faces[candidate_index][0].wkt}
+            for candidate_index in sorted(candidates.get(label_index, set()))
+        ]
+        props = service_boite.fixed_props or {}
+        source_handle = str(props.get("SOURCE_HANDLE") or service_boite.handle)
+        features.append(GISFeature(
+            handle=f"IMB-{annotation.handle}", feature_type="IMB",
+            standard_code="4101011", ext_code=1, geometry=service_boite.geometry,
+            layer="IMB", source_file=source_file,
+            confidence=1.0 if verification is not None else 0.85,
+            category_type="thing", instance_id=f"IMM-{number:02d}", source_crs=source_crs,
+            fixed_props={
+                "CODE": f"IMM-{number:02d}", "NOM_BATIMENT": f"Imm {number:02d}",
+                "DISPLAY_LABEL": f"IMM-{number:02d}", "LABEL_SOURCE": "SOURCE_TEXT_IMM",
+                "LABEL_CONFIDENCE": 0.99,
+                "SEMANTIC_STATUS": "HUMAN_VERIFIED" if verification is not None else "DERIVED_CANDIDATE",
+                "SOURCE_HANDLE": annotation.handle, "SOURCE_LAYER": annotation.layer,
+                "TEXT_X": float(text_point.x), "TEXT_Y": float(text_point.y),
+                "BUILDING_FOOTPRINT_WKT": face.wkt,
+                "CANDIDATE_FACE_INDICES": json.dumps(
+                    [item["face_index"] for item in candidate_face_evidence],
+                    ensure_ascii=False,
+                ),
+                "CANDIDATE_BUILDING_FOOTPRINTS": json.dumps(
+                    candidate_face_evidence, ensure_ascii=False,
+                ),
+                "BUILDING_BOUNDARY_HANDLES": json.dumps(sorted({
+                    handle for line, handle in zip(lines, boundary_handles)
+                    if float(line.intersection(face.boundary).length) > 1e-8
+                }), ensure_ascii=False),
+                "BUILDING_FACE_EVIDENCE": "POLYGONIZED_SOURCE_BOUNDARY",
+                "BUILDING_PRECISION_GRID": float(boundary_precision_grid),
+                "SERVICE_BOITE_SOURCE_HANDLE": source_handle,
+                "ACCESS_CABLE_HANDLE": cable_handle,
+                "ACCESS_DISTANCE": round(score, 6),
+                "ACCESS_EVIDENCE": "BUILDING_FACE_LAST_BOITE",
+                "HUMAN_VERIFICATION_SOURCE": (
+                    verification["confirmation_source"] if verification is not None else ""
+                ),
+                "HUMAN_VERIFIED_SERVICE_BOITE_SOURCE_HANDLE": (
+                    source_handle if verification is not None else ""
+                ),
+                "TERMINAL_ORDER_EVIDENCE": (
+                    "SHORTEST_PATH_FROM_NETWORK_ROOT" if rooted_metric is not None
+                    else "LOCAL_ROUTE_FROM_BUILDING_BOUNDARY"
+                ),
+            },
+        ))
+        accepted_assignment = {
+            "imm": f"Imm {number:02d}",
+            "label_source_handle": str(annotation.handle),
+            "face_index": face_index,
+            "service_boite_source_handle": source_handle,
+            "access_cable_handle": cable_handle,
+            "terminal_order_evidence": (
+                "SHORTEST_PATH_FROM_NETWORK_ROOT" if rooted_metric is not None
+                else "LOCAL_ROUTE_FROM_BUILDING_BOUNDARY"
+            ),
+            "review_status": (
+                "HUMAN_VERIFIED" if verification is not None
+                else "CANDIDATE_PENDING_HUMAN_VERIFICATION"
+            ),
+        }
+        if verification is not None:
+            accepted_assignment["confirmation_source"] = verification["confirmation_source"]
+        accepted_assignments.append(accepted_assignment)
+        if verification is not None:
+            human_verified_count += 1
+        existing.add(number)
+        added += 1
+
+    return {
+        "matched_labels": len(labels), "building_faces": len(faces),
+        "added": added, "review": review_count,
+        "boundary_layers": sorted(layer_keys),
+        "boundary_precision_grid": float(boundary_precision_grid),
+        "service_boite_types": sorted(allowed_service_types),
+        "rooted_network_order": rooted_metric is not None,
+        "label_boundary_tolerance": tolerance,
+        "service_face_count": len(service_faces),
+        "human_verified": human_verified_count,
+        "invalid_human_verified_assignments": sorted(invalid_human_verified_assignments),
+        "accepted_assignments": accepted_assignments,
+        "service_faces": [
+            {
+                "face_index": face_index,
+                "bounds": [round(float(value), 6) for value in face.bounds],
+                "service_boite_source_handle": str(
+                    (service_boite.fixed_props or {}).get("SOURCE_HANDLE") or service_boite.handle
+                ),
+            }
+            for face_index, (face, _score, _cable, service_boite) in sorted(service_faces.items())
+        ],
+        "label_face_candidates": {
+            f"IMM-{number:02d}": sorted(candidates.get(label_index, set()))
+            for label_index, (number, _annotation, _point) in enumerate(pending_labels)
+        },
+    }
 
 
 def derive_ptech_review_candidates(
@@ -1225,46 +1747,83 @@ def snap_network_topology(
     }
 
 
-def ensure_infrastructure_coverage(features: List[GISFeature]) -> int:
-    """Create a carrier line coincident with every cable if one is absent."""
+def ensure_infrastructure_coverage(
+    features: List[GISFeature],
+    confirmed_encasement: bool = False,
+    confirmation_source: str = "",
+) -> int:
+    """Derive a carrier only for a drawing with confirmed cable encasement."""
+    if not confirmed_encasement or not confirmation_source:
+        return 0
     cables = [feature for feature in features if feature.standard_code == "4203011"]
     infrastructure = [feature for feature in features if feature.standard_code == "4204011"]
-    added = 0
-    for cable in cables:
-        if cable.geometry is None or cable.geometry.is_empty:
-            continue
-        covered = any(
-            infra.geometry is not None
-            and not infra.geometry.is_empty
-            and infra.geometry.equals_exact(cable.geometry, 0.001)
+    uncovered = [
+        cable for cable in cables
+        if cable.geometry is not None and not cable.geometry.is_empty
+        and not any(
+            infra.geometry is not None and not infra.geometry.is_empty
+            and cable.geometry.difference(infra.geometry.buffer(0.001)).length <= 0.001
             for infra in infrastructure
         )
-        if covered:
+    ]
+    if not uncovered:
+        return 0
+    unioned = unary_union([item.geometry for item in uncovered])
+    # ``linemerge`` rejects a single LineString.  It is already one continuous
+    # facility segment, so only merge true multi-part networks.
+    network = linemerge(unioned) if unioned.geom_type == "MultiLineString" else unioned
+    segments = list(network.geoms) if network.geom_type == "MultiLineString" else [network]
+    added = 0
+    for index, geometry in enumerate(segments, 1):
+        if geometry.is_empty or geometry.geom_type != "LineString" or geometry.length <= 1e-9:
             continue
-        cprops = cable.fixed_props or {}
-        family_text = " ".join([cable.layer, str(cprops.get("CABLE_FAMILY") or "")]).upper()
-        infra_type = "FACADE" if "FACADE" in family_text else (
-            "AERIAL" if "ADSS" in family_text or "AERIEN" in family_text else "UNDERGROUND"
+        # 0.001 is a millimetre-scale tolerance in Morocco's metric source
+        # grid, but would be about 100 m in EPSG:4326.  Post-quarantine rebuild
+        # happens after reprojection, so use an angular sub-centimetre tolerance.
+        overlap_tolerance = (
+            1e-10 if any(item.source_crs == 4326 for item in uncovered) else 0.001
         )
+        sources = [
+            cable for cable in uncovered
+            if geometry.intersection(cable.geometry.buffer(overlap_tolerance)).length > 1e-12
+        ]
+        if not sources:
+            # The segment came exclusively from ``uncovered``.  Reaching this
+            # branch means numeric precision prevented overlap attribution;
+            # do not emit a carrier with unverifiable provenance.
+            continue
+        source_handles = sorted(str(item.handle) for item in sources)
+        family_text = " ".join(
+            " ".join([item.layer, str((item.fixed_props or {}).get("CABLE_FAMILY") or "")])
+            for item in sources
+        ).upper()
+        infra_type = "FACADE" if "FACADE" in family_text else (
+            "AERIEN" if "ADSS" in family_text or "AERIEN" in family_text else None
+        )
+        derived_props = {
+            "SOURCE_CABLE_HANDLES": json.dumps(source_handles, ensure_ascii=False),
+            "SOURCE_CABLE_COUNT": len(source_handles),
+            "SEMANTIC_STATUS": "DERIVED_CONFIRMED_ENCASEMENT",
+            "ENCLOSURE_EVIDENCE": confirmation_source,
+            "DERIVATION_RULE_VERSION": "AGA-INF-CARRIER-v2",
+        }
+        if infra_type:
+            derived_props["TYPE"] = infra_type
+            derived_props["TYPE_SOURCE"] = "EXPLICIT_CABLE_LAYER_MODE"
+        else:
+            derived_props["TYPE_NULL_REASON"] = "CARRIER_CONFIRMED_INSTALLATION_MODE_UNPROVEN"
         feature = GISFeature(
-            handle=f"INF-{cable.handle}",
+            handle=f"INF-DERIVED-{index:04d}-{'-'.join(source_handles)[:40]}",
             feature_type="INFRASTRUCTURE",
             standard_code="4204011",
             ext_code=3,
-            geometry=LineString(cable.geometry.coords),
+            geometry=LineString(geometry.coords),
             layer="INFRASTRUCTURE",
-            source_file=cable.source_file,
+            source_file=sources[0].source_file,
             confidence=0.95,
             category_type="stuff",
-            source_crs=cable.source_crs,
-            fixed_props={
-                "TYPE": infra_type,
-                "SOURCE_CABLE": cprops.get("CODE"),
-                "SOURCE_CABLE_HANDLE": cable.handle,
-                "ORIGINE": cprops.get("ORIGINE"),
-                "EXTREMITE": cprops.get("EXTREMITE"),
-                "SEMANTIC_STATUS": "DERIVED_FROM_CABLE",
-            },
+            source_crs=sources[0].source_crs,
+            fixed_props=derived_props,
         )
         features.append(feature)
         infrastructure.append(feature)

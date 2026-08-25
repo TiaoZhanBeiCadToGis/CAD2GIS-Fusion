@@ -2,12 +2,15 @@ import json
 
 from shapely.geometry import LineString, Point, Polygon
 
+import cad2gis.network_postprocessor as network_postprocessor
 from cad2gis.models import CADPrimitive, GISFeature
 from cad2gis.network_postprocessor import (
     align_pbos_to_cables,
     align_ptech_to_infrastructure,
     clean_business_features,
     derive_cable_split_review_candidates,
+    derive_building_service_imbs,
+    derive_immeubles_from_annotations,
     derive_service_zones,
     ensure_infrastructure_coverage,
     link_boites_to_pole_supports,
@@ -37,12 +40,473 @@ def test_ids_snap_and_infrastructure_coverage():
     assert features[1].fixed_props["CODE"] == "BJ-01"
     assert list(features[2].geometry.coords) == [(0.0, 0.0), (10.0, 0.0)]
     assert stats["remaining_endpoints"] == 0
-    assert ensure_infrastructure_coverage(features) == 1
+    assert ensure_infrastructure_coverage(
+        features,
+        confirmed_encasement=True,
+        confirmation_source="AGA_CONFIRMED_ENCASEMENT_20260822",
+    ) == 1
     assert features[-1].standard_code == "4204011"
     assert features[-1].geometry.equals(features[2].geometry)
+    assert features[-1].fixed_props.get("TYPE") in (None, "")
+    assert features[-1].fixed_props["SEMANTIC_STATUS"] == "DERIVED_CONFIRMED_ENCASEMENT"
+    assert features[-1].fixed_props["ENCLOSURE_EVIDENCE"] == "AGA_CONFIRMED_ENCASEMENT_20260822"
+    assert json.loads(features[-1].fixed_props["SOURCE_CABLE_HANDLES"])
     assert {feature.layer for feature in clean_business_features(features)} <= {
         "BOITE", "CABLE", "INFRASTRUCTURE"
     }
+
+
+def test_infrastructure_is_not_derived_without_drawing_level_confirmation():
+    cable = _feature(
+        "4203011", LineString([(0, 0), (10, 0)]), "CABLE",
+        {"CODE": "CDI-AGA-ALB-TR2-0001"},
+    )
+    features = [cable]
+    assert ensure_infrastructure_coverage(features) == 0
+    assert features == [cable]
+
+
+def test_confirmed_contiguous_cables_form_a_continuous_carrier_segment():
+    features = [
+        _feature("4203011", LineString([(0, 0), (5, 0)]), "CABLE", {}, "C1"),
+        _feature("4203011", LineString([(5, 0), (10, 0)]), "CABLE", {}, "C2"),
+    ]
+    assert ensure_infrastructure_coverage(
+        features, confirmed_encasement=True, confirmation_source="AGA_CONFIRMED_ENCASEMENT_20260822",
+    ) == 1
+    infra = next(item for item in features if item.standard_code == "4204011")
+    assert infra.geometry.equals(LineString([(0, 0), (5, 0), (10, 0)]))
+    assert json.loads(infra.fixed_props["SOURCE_CABLE_HANDLES"]) == [features[0].handle, features[1].handle]
+
+
+def test_wgs84_carrier_provenance_does_not_capture_nearby_parallel_cable():
+    first = _feature("4203011", LineString([(0, 0), (1e-5, 0)]), "CABLE")
+    second = _feature("4203011", LineString([(0, 1e-6), (1e-5, 1e-6)]), "CABLE")
+    first.handle, second.handle = "C-WGS-A", "C-WGS-B"
+    first.source_crs = second.source_crs = 4326
+    features = [first, second]
+
+    assert ensure_infrastructure_coverage(
+        features, confirmed_encasement=True,
+        confirmation_source="AGA_CONFIRMED_ENCASEMENT_20260822",
+    ) == 2
+    sources = {
+        tuple(json.loads(item.fixed_props["SOURCE_CABLE_HANDLES"]))
+        for item in features if item.standard_code == "4204011"
+    }
+    assert sources == {("C-WGS-A",), ("C-WGS-B",)}
+
+
+def test_imm_text_point_is_never_used_as_formal_imb_geometry():
+    cable = _feature(
+        "4203011", LineString([(0, 0), (10, 0)]), "CABLE",
+        {"CODE": "CDR-AGA-ALB-TR2-0001"},
+    )
+    annotation = CADPrimitive(
+        handle="TXT-IMM-01", entity_type="TEXT", layer="TEXT",
+        geometry=Point(10, 2), text_content="Imm 01", source_file="aga.dxf",
+    )
+    features = [cable]
+    review = []
+    stats = derive_immeubles_from_annotations(
+        features, [annotation], "aga.dxf", 26192,
+        review_features=review, endpoint_max_distance=3.0,
+    )
+    assert stats["added"] == 1
+    imb = next(item for item in features if item.standard_code == "4101011")
+    assert imb.geometry.equals(Point(10, 0))
+    assert not imb.geometry.equals(annotation.geometry)
+    assert imb.fixed_props["TEXT_X"] == 10.0
+    assert imb.fixed_props["TEXT_Y"] == 2.0
+    assert imb.fixed_props["ACCESS_EVIDENCE"] == "UNIQUE_CABLE_ENDPOINT"
+
+
+def test_ambiguous_imm_connection_is_review_only():
+    cables = [
+        _feature("4203011", LineString([(0, 0), (10, 0)]), "CABLE", {"CODE": "C1"}),
+        _feature("4203011", LineString([(0, 1), (10, 1)]), "CABLE", {"CODE": "C2"}),
+    ]
+    annotation = CADPrimitive(
+        handle="TXT-IMM-02", entity_type="TEXT", layer="TEXT",
+        geometry=Point(10, 0.5), text_content="Imm 02", source_file="aga.dxf",
+    )
+    review = []
+    stats = derive_immeubles_from_annotations(
+        cables, [annotation], "aga.dxf", 26192,
+        review_features=review, endpoint_max_distance=2.0,
+    )
+    assert stats["added"] == 0
+    assert stats["review"] == 1
+    assert not any(item.standard_code == "4101011" for item in cables)
+    assert review[0].fixed_props["REVIEW_REASON"] == "AMBIGUOUS_OR_MISSING_ACCESS_EVIDENCE"
+
+
+def test_building_face_selects_the_last_in_face_boite_not_the_imm_text_point():
+    boundary = [
+        CADPrimitive(f"B-{i}", "LINE", "outline", geometry)
+        for i, geometry in enumerate([
+            LineString([(0, 0), (10, 0)]),
+            LineString([(10, 0), (10, 10)]),
+            LineString([(10, 10), (0, 10)]),
+            LineString([(0, 10), (0, 0)]),
+            LineString([(20, 20), (21, 20)]),
+        ])
+    ]
+    annotation = CADPrimitive(
+        handle="TXT-IMM-01", entity_type="TEXT", layer="TEXT",
+        geometry=Point(5, 8), text_content="Imm 01", source_file="aga.dxf",
+    )
+    upstream = _feature(
+        "4103011", Point(3, 5), "BOITE",
+        {"TYPE": "PBO", "CODE": "PB111", "SOURCE_HANDLE": "PB111"},
+    )
+    terminal = _feature(
+        "4103011", Point(8, 5), "BOITE",
+        {"TYPE": "PBO", "CODE": "PB112", "SOURCE_HANDLE": "PB112"},
+    )
+    downstream_bpe = _feature(
+        "4103011", Point(8.8, 5), "BOITE",
+        {"TYPE": "BPE", "CODE": "BJ01", "SOURCE_HANDLE": "BJ01"},
+    )
+    cable = _feature("4203011", LineString([(-2, 5), (9, 5)]), "CABLE")
+    cable.handle = "DROP-01"
+    features = [upstream, terminal, downstream_bpe, cable]
+    review = []
+
+    stats = derive_building_service_imbs(
+        features, [annotation], boundary, "aga.dxf", 26192,
+        review_features=review, boundary_layers=["outline"],
+        boundary_precision_grid=0.0, boite_route_tolerance=0.01,
+        terminal_margin=0.5,
+    )
+
+    assert stats["added"] == 1
+    assert not review
+    imb = next(item for item in features if item.standard_code == "4101011")
+    assert imb.geometry.equals(terminal.geometry)
+    assert not imb.geometry.equals(annotation.geometry)
+    assert imb.fixed_props["SERVICE_BOITE_SOURCE_HANDLE"] == "PB112"
+    assert imb.fixed_props["ACCESS_CABLE_HANDLE"] == "DROP-01"
+    assert imb.fixed_props["ACCESS_EVIDENCE"] == "BUILDING_FACE_LAST_BOITE"
+    assert "POLYGON" in imb.fixed_props["BUILDING_FOOTPRINT_WKT"]
+    assert json.loads(imb.fixed_props["BUILDING_BOUNDARY_HANDLES"]) == [
+        "B-0", "B-1", "B-2", "B-3",
+    ]
+    assert stats["accepted_assignments"] == [{
+        "imm": "Imm 01",
+        "label_source_handle": "TXT-IMM-01",
+        "face_index": 0,
+        "service_boite_source_handle": "PB112",
+        "access_cable_handle": "DROP-01",
+        "terminal_order_evidence": "LOCAL_ROUTE_FROM_BUILDING_BOUNDARY",
+        "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
+    }]
+
+
+def test_building_face_with_two_imm_labels_is_review_only():
+    boundary = [CADPrimitive(
+        "B", "LWPOLYLINE", "outline",
+        Polygon([(0, 0), (10, 0), (10, 10), (0, 10)]).boundary,
+    )]
+    annotations = [
+        CADPrimitive("T8", "TEXT", "TEXT", Point(3, 5), text_content="Imm 08"),
+        CADPrimitive("T9", "TEXT", "TEXT", Point(7, 5), text_content="Imm 09"),
+    ]
+    features = [
+        _feature("4103011", Point(8, 5), "BOITE", {"TYPE": "PBO", "CODE": "PB252"}),
+        _feature("4203011", LineString([(-1, 5), (9, 5)]), "CABLE"),
+    ]
+    review = []
+
+    stats = derive_building_service_imbs(
+        features, annotations, boundary, "aga.dxf", 26192,
+        review_features=review, boundary_layers=["outline"],
+        boundary_precision_grid=0.0,
+    )
+
+    assert stats["added"] == 0
+    assert stats["review"] == 2
+    assert not any(item.standard_code == "4101011" for item in features)
+    assert {item.fixed_props["CANDIDATE_ID"] for item in review} == {"IMM-08", "IMM-09"}
+    assert {item.fixed_props["REVIEW_REASON"] for item in review} == {"MULTIPLE_IMM_LABELS_IN_BUILDING_FACE"}
+
+
+def test_boundary_anchored_imm_label_remains_review_when_face_is_ambiguous():
+    """One-to-one elimination must not promote shared-wall evidence to truth."""
+    boundary = [
+        CADPrimitive(f"B-{i}", "LINE", "outline", geometry)
+        for i, geometry in enumerate([
+            LineString([(0, 0), (20, 0)]),
+            LineString([(20, 0), (20, 10)]),
+            LineString([(20, 10), (0, 10)]),
+            LineString([(0, 10), (0, 0)]),
+            LineString([(10, 0), (10, 10)]),
+        ])
+    ]
+    annotations = [
+        CADPrimitive("T-LEFT", "TEXT", "TEXT", Point(5, 8), text_content="Imm 09"),
+        CADPrimitive("T-RIGHT", "TEXT", "TEXT", Point(9.98, 5), text_content="Imm 08"),
+    ]
+    left_pbo = _feature(
+        "4103011", Point(8, 4), "BOITE",
+        {"TYPE": "PBO", "SOURCE_HANDLE": "LEFT-PBO"},
+    )
+    right_pbo = _feature(
+        "4103011", Point(15, 4), "BOITE",
+        {"TYPE": "PBO", "SOURCE_HANDLE": "RIGHT-PBO"},
+    )
+    left_cable = _feature("4203011", LineString([(-2, 4), (8, 4)]), "CABLE")
+    left_cable.handle = "LEFT-ROUTE"
+    right_cable = _feature("4203011", LineString([(15, 4), (22, 4)]), "CABLE")
+    right_cable.handle = "RIGHT-ROUTE"
+    features = [left_pbo, right_pbo, left_cable, right_cable]
+    review = []
+
+    stats = derive_building_service_imbs(
+        features, annotations, boundary, "aga.dxf", 26192,
+        review_features=review, boundary_layers=["outline"],
+        boundary_precision_grid=0.0, boite_route_tolerance=0.01,
+        terminal_margin=0.5, label_boundary_tolerance=0.05,
+    )
+
+    assert stats["added"] == 1
+    assert stats["review"] == 1
+    imbs = {item.fixed_props["NOM_BATIMENT"]: item for item in features if item.standard_code == "4101011"}
+    assert imbs["Imm 09"].fixed_props["SERVICE_BOITE_SOURCE_HANDLE"] == "LEFT-PBO"
+    assert imbs["Imm 09"].geometry.equals(left_pbo.geometry)
+    assert "Imm 08" not in imbs
+    assert review[0].fixed_props["CANDIDATE_ID"] == "IMM-08"
+    assert review[0].fixed_props["REVIEW_REASON"] == "AMBIGUOUS_IMM_TO_SERVICE_FACE_ASSIGNMENT"
+    assert json.loads(review[0].fixed_props["CANDIDATE_FACE_INDICES"]) == [0, 1]
+    candidate_footprints = json.loads(
+        review[0].fixed_props["CANDIDATE_BUILDING_FOOTPRINTS"]
+    )
+    assert [item["face_index"] for item in candidate_footprints] == [0, 1]
+    assert all(item["wkt"].startswith("POLYGON") for item in candidate_footprints)
+
+
+def test_human_verified_shared_wall_assignment_promotes_only_named_candidate_pbo():
+    boundary = [
+        CADPrimitive(f"B-{i}", "LINE", "outline", geometry)
+        for i, geometry in enumerate([
+            LineString([(0, 0), (20, 0)]),
+            LineString([(20, 0), (20, 10)]),
+            LineString([(20, 10), (0, 10)]),
+            LineString([(0, 10), (0, 0)]),
+            LineString([(10, 0), (10, 10)]),
+        ])
+    ]
+    annotation = CADPrimitive(
+        "T-SHARED", "TEXT", "TEXT", Point(10, 5), text_content="Imm 08",
+    )
+    left_pbo = _feature(
+        "4103011", Point(8, 4), "BOITE",
+        {"TYPE": "PBO", "SOURCE_HANDLE": "LEFT-PBO"},
+    )
+    right_pbo = _feature(
+        "4103011", Point(15, 4), "BOITE",
+        {"TYPE": "PBO", "SOURCE_HANDLE": "RIGHT-PBO"},
+    )
+    left_cable = _feature("4203011", LineString([(-2, 4), (8, 4)]), "CABLE")
+    left_cable.handle = "LEFT-ROUTE"
+    right_cable = _feature("4203011", LineString([(15, 4), (22, 4)]), "CABLE")
+    right_cable.handle = "RIGHT-ROUTE"
+    features = [left_pbo, right_pbo, left_cable, right_cable]
+    review = []
+
+    stats = derive_building_service_imbs(
+        features, [annotation], boundary, "aga.dxf", 26192,
+        review_features=review, boundary_layers=["outline"],
+        boundary_precision_grid=0.0, boite_route_tolerance=0.01,
+        terminal_margin=0.5, label_boundary_tolerance=0.05,
+        human_verified_assignments={
+            "IMM-08": {
+                "service_boite_source_handle": "RIGHT-PBO",
+                "confirmation_source": "USER_CONFIRMED_20260823",
+            },
+        },
+    )
+
+    assert stats["added"] == 1
+    assert stats["review"] == 0
+    assert stats["human_verified"] == 1
+    assert not review
+    imb = next(item for item in features if item.standard_code == "4101011")
+    assert imb.geometry.equals(right_pbo.geometry)
+    assert imb.fixed_props["SERVICE_BOITE_SOURCE_HANDLE"] == "RIGHT-PBO"
+    assert imb.fixed_props["SEMANTIC_STATUS"] == "HUMAN_VERIFIED"
+    assert imb.fixed_props["HUMAN_VERIFICATION_SOURCE"] == "USER_CONFIRMED_20260823"
+    assert json.loads(imb.fixed_props["CANDIDATE_FACE_INDICES"]) == [0, 1]
+    assert len(json.loads(imb.fixed_props["CANDIDATE_BUILDING_FOOTPRINTS"])) == 2
+    assert stats["accepted_assignments"][0]["review_status"] == "HUMAN_VERIFIED"
+
+
+def test_invalid_human_verified_shared_wall_assignment_stays_in_review():
+    boundary = [
+        CADPrimitive(f"B-{i}", "LINE", "outline", geometry)
+        for i, geometry in enumerate([
+            LineString([(0, 0), (20, 0)]),
+            LineString([(20, 0), (20, 10)]),
+            LineString([(20, 10), (0, 10)]),
+            LineString([(0, 10), (0, 0)]),
+            LineString([(10, 0), (10, 10)]),
+        ])
+    ]
+    annotation = CADPrimitive(
+        "T-SHARED", "TEXT", "TEXT", Point(10, 5), text_content="Imm 08",
+    )
+    left_pbo = _feature(
+        "4103011", Point(8, 4), "BOITE",
+        {"TYPE": "PBO", "SOURCE_HANDLE": "LEFT-PBO"},
+    )
+    right_pbo = _feature(
+        "4103011", Point(15, 4), "BOITE",
+        {"TYPE": "PBO", "SOURCE_HANDLE": "RIGHT-PBO"},
+    )
+    left_cable = _feature("4203011", LineString([(-2, 4), (8, 4)]), "CABLE")
+    left_cable.handle = "LEFT-ROUTE"
+    right_cable = _feature("4203011", LineString([(15, 4), (22, 4)]), "CABLE")
+    right_cable.handle = "RIGHT-ROUTE"
+    features = [left_pbo, right_pbo, left_cable, right_cable]
+    review = []
+
+    stats = derive_building_service_imbs(
+        features, [annotation], boundary, "aga.dxf", 26192,
+        review_features=review, boundary_layers=["outline"],
+        boundary_precision_grid=0.0, boite_route_tolerance=0.01,
+        terminal_margin=0.5, label_boundary_tolerance=0.05,
+        human_verified_assignments={
+            "IMM-08": {
+                "service_boite_source_handle": "NOT-A-CANDIDATE",
+                "confirmation_source": "USER_CONFIRMED_20260823",
+            },
+        },
+    )
+
+    assert stats["added"] == 0
+    assert stats["human_verified"] == 0
+    assert stats["invalid_human_verified_assignments"] == ["IMM-08"]
+    assert len(review) == 1
+    assert review[0].fixed_props["REVIEW_REASON"] == "INVALID_HUMAN_VERIFIED_ASSIGNMENT"
+    assert not any(item.standard_code == "4101011" for item in features)
+
+
+def test_building_terminal_is_leaf_pbo_not_farther_pass_through_pbo():
+    """Root distance alone must not select a PBO on a continuing trunk."""
+    boundary = [CADPrimitive(
+        "B", "LWPOLYLINE", "outline",
+        Polygon([(0, 0), (10, 0), (10, 10), (0, 10)]).boundary,
+    )]
+    annotation = CADPrimitive(
+        "T1", "TEXT", "TEXT", Point(5, 9), text_content="Imm 01",
+    )
+    pass_through = _feature(
+        "4103011", Point(8, 5), "BOITE",
+        {"TYPE": "PBO", "SOURCE_HANDLE": "PASS-PBO"},
+    )
+    leaf = _feature(
+        "4103011", Point(3, 8), "BOITE",
+        {"TYPE": "PBO", "SOURCE_HANDLE": "LEAF-PBO"},
+    )
+    downstream = _feature(
+        "4103011", Point(11, 5), "BOITE",
+        {"TYPE": "PBO", "SOURCE_HANDLE": "DOWNSTREAM-PBO"},
+    )
+    trunk = _feature("4203011", LineString([(-5, 5), (12, 5)]), "CABLE")
+    trunk.handle = "TRUNK"
+    drop = _feature("4203011", LineString([(3, 5), (3, 8)]), "CABLE")
+    drop.handle = "DROP"
+    features = [pass_through, leaf, downstream, trunk, drop]
+    review = []
+
+    stats = derive_building_service_imbs(
+        features, [annotation], boundary, "aga.dxf", 26192,
+        review_features=review, boundary_layers=["outline"],
+        boundary_precision_grid=0.0, boite_route_tolerance=0.01,
+        terminal_margin=0.5, network_root_geometry=Point(-5, 5),
+        root_connection_tolerance=0.01,
+    )
+
+    assert stats["added"] == 1
+    assert not review
+    imb = next(item for item in features if item.standard_code == "4101011")
+    assert imb.geometry.equals(leaf.geometry)
+    assert imb.fixed_props["SERVICE_BOITE_SOURCE_HANDLE"] == "LEAF-PBO"
+    assert imb.fixed_props["ACCESS_CABLE_HANDLE"] == "DROP"
+    assert imb.fixed_props["SEMANTIC_STATUS"] == "DERIVED_CANDIDATE"
+    assert imb.confidence < 0.99
+
+
+def test_building_terminal_with_two_eligible_routes_is_review_only():
+    """A rooted junction must not fall through to arbitrary local cable order."""
+    boundary = [CADPrimitive(
+        "B", "LWPOLYLINE", "outline",
+        Polygon([(0, 0), (10, 0), (10, 10), (0, 10)]).boundary,
+    )]
+    annotation = CADPrimitive(
+        "T1", "TEXT", "TEXT", Point(5, 8), text_content="Imm 01",
+    )
+    pbo = _feature(
+        "4103011", Point(5, 5), "BOITE",
+        {"TYPE": "PBO", "SOURCE_HANDLE": "JUNCTION-PBO"},
+    )
+    first = _feature("4203011", LineString([(-1, 5), (5, 5)]), "CABLE")
+    first.handle = "FIRST"
+    second = _feature("4203011", LineString([(5, 5), (5, 9)]), "CABLE")
+    second.handle = "SECOND"
+    features = [pbo, first, second]
+    review = []
+
+    stats = derive_building_service_imbs(
+        features, [annotation], boundary, "aga.dxf", 26192,
+        review_features=review, boundary_layers=["outline"],
+        boundary_precision_grid=0.0, boite_route_tolerance=0.01,
+        terminal_margin=0.5, network_root_geometry=Point(-1, 5),
+        root_connection_tolerance=0.01,
+    )
+
+    assert stats["added"] == 0
+    assert stats["review"] == 1
+    assert not any(item.standard_code == "4101011" for item in features)
+    assert review[0].fixed_props["REVIEW_REASON"] == "MISSING_OR_AMBIGUOUS_BUILDING_FACE"
+
+
+def test_rooted_network_orders_pbos_on_a_pass_through_building_route():
+    boundary = [CADPrimitive(
+        "B", "LWPOLYLINE", "outline",
+        Polygon([(0, 0), (10, 0), (10, 10), (0, 10)]).boundary,
+    )]
+    annotation = CADPrimitive("T3", "TEXT", "TEXT", Point(5, 8), text_content="Imm 03")
+    first = _feature("4103011", Point(3, 5), "BOITE", {"TYPE": "PBO", "SOURCE_HANDLE": "PB391"})
+    last = _feature("4103011", Point(8, 5), "BOITE", {"TYPE": "PBO", "SOURCE_HANDLE": "PB392"})
+    cable = _feature("4203011", LineString([(-5, 5), (15, 5)]), "CABLE")
+    cable.handle = "PASS-THROUGH"
+    features = [first, last, cable]
+
+    stats = derive_building_service_imbs(
+        features, [annotation], boundary, "aga.dxf", 26192,
+        boundary_layers=["outline"], boundary_precision_grid=0.0,
+        boite_route_tolerance=0.01, terminal_margin=0.5,
+        network_root_geometry=Point(-5, 5), root_connection_tolerance=0.01,
+    )
+
+    assert stats["added"] == 1
+    imb = next(item for item in features if item.standard_code == "4101011")
+    assert imb.geometry.equals(last.geometry)
+    assert imb.fixed_props["SERVICE_BOITE_SOURCE_HANDLE"] == "PB392"
+    assert imb.fixed_props["TERMINAL_ORDER_EVIDENCE"] == "SHORTEST_PATH_FROM_NETWORK_ROOT"
+
+
+def test_aga_imb_endpoint_search_extension_is_drawing_scoped():
+    assert network_postprocessor.resolve_imb_endpoint_search_distance(
+        "AGA-Al Baraka TR2-含坐标系.dwg", 8.0,
+    ) == 20.0
+    assert network_postprocessor.resolve_imb_endpoint_search_distance(
+        "EJA02 Morocco.dwg", 8.0,
+    ) == 8.0
+    assert network_postprocessor.resolve_imb_endpoint_search_distance(
+        "AGA-Al Baraka TR2-含坐标系.dwg", 25.0,
+    ) == 25.0
 
 
 def test_degenerate_self_loop_is_not_delivered_as_cable():

@@ -1,0 +1,19 @@
+{
+  "country": "morocco",
+  "created_on": "2026-08-22",
+  "objects_file": "objects.jsonl",
+  "record_count": 28,
+  "source_sha256": "6c8fa77a0567aa56a3b80604dc6613a54ba4698ffde4a9998700bec6fae7bc6d",
+  "source_workbook": "摩洛哥锁定样本_最终（二次校对）.xlsx",
+  "summary": {
+    "accepted_candidates": 0,
+    "accepted_objects": 28,
+    "excluded_candidates": 2,
+    "excluded_objects": 2,
+    "known_incorrect_topology": 0,
+    "record_count": 28,
+    "unresolved_topology": 0,
+    "verified_topology": 0
+  },
+  "version": "v1"
+}

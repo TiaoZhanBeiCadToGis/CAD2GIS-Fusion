@@ -1,0 +1,104 @@
+version: TELECOM-QGIS-LEGEND-1.0.0
+views:
+  business_network:
+    label: Business / Network View
+  capacity_audit:
+    label: Capacity / Audit View
+
+layers:
+  SITE:
+    primary_field: TYPE
+    categories:
+      - {value: PM, label: Root site / PM, color: '#8D5524', shape: hexagon}
+      - {value: NRO, label: NRO site, color: '#B55239', shape: hexagon}
+      - {value: OLT, label: OLT site, color: '#7B3F00', shape: hexagon}
+      - {value: AUTRE, label: Other site, color: '#78909C', shape: hexagon}
+      - {value: __UNKNOWN__, label: Unknown site type, color: '#90A4AE', shape: hexagon}
+
+  BOITE:
+    primary_field: TYPE
+    preserve_existing_multidimensional_renderer: true
+    categories:
+      - {value: PBO, label: PBO, color: '#21C45B'}
+      - {value: BPE, label: BPE, color: '#FFD600'}
+      - {value: __UNKNOWN__, label: Unknown BOITE type, color: '#90A4AE'}
+
+  PTECH:
+    primary_field: TYPE
+    keep_zero_feature_categories: true
+    categories:
+      - {value: APPUI_POTEAU, values: [APPUI, POTEAU], label: Appui (Poteau), color: '#3498DB', shape: circle}
+      - {value: CHAMBRE, label: Chambre, color: '#7D3C98', shape: circle}
+      - {value: ANCRAGE_FACADE, values: ['ANCRAGE FACADE'], label: Ancrage Façade, color: '#E67E22', shape: circle}
+      - {value: IMMEUBLE, label: Immeuble, color: '#229954', shape: circle}
+      - {value: AUTRE, label: Autre, color: '#95A5A6', shape: circle}
+      - {value: __UNKNOWN__, label: Inconnu, color: '#ECEFF1', outline_color: '#607D8B', shape: circle}
+
+  IMB:
+    primary_field: TYPE_BATIMENT
+    preserve_existing_point_renderer: true
+    categories:
+      - {value: IMMEUBLE_COLLECTIF, values: ['IMMEUBLE COLLECTIF'], label: Immeuble collectif, color: '#111111', shape: square}
+      - {value: IMMEUBLE, label: Immeuble, color: '#111111', shape: square}
+      - {value: VILLA, label: Villa, color: '#424242', shape: square}
+      - {value: __UNKNOWN__, label: Unknown building type, color: '#757575', shape: square}
+
+  CABLE:
+    primary_field: TYPE_CABLE
+    secondary_field: CAPACITE
+    roles:
+      - {value: TRANSPORT, label: Transport, color: '#1746D1', line_style: solid}
+      - {value: DISTRIBUTION, label: Distribution, color: '#20B848', line_style: solid}
+      - {value: RACCORDEMENT, label: Raccordement, color: '#D94FD5', line_style: solid}
+      - {value: __UNKNOWN__, label: Unknown cable role, color: '#607D8B', line_style: dash}
+    capacities: [1, 4, 8, 12, 16, 24, 48, 64, 72, 96, 144, 288]
+    capacity_styles:
+      1:   {label: 1 FO, color: '#00C9C9', width: 0.45}
+      4:   {label: 4 FO, color: '#65D100', width: 0.50}
+      8:   {label: 8 FO, color: '#E53935', width: 0.55}
+      12:  {label: 12 FO, color: '#F57C00', width: 0.60}
+      16:  {label: 16 FO, color: '#E600C8', width: 0.65}
+      24:  {label: 24 FO, color: '#1A1A1A', width: 0.72}
+      48:  {label: 48 FO, color: '#22B14C', width: 0.84}
+      64:  {label: 64 FO, color: '#2147DB', width: 0.92}
+      72:  {label: 72 FO, color: '#7B1FA2', width: 0.98}
+      96:  {label: 96 FO, color: '#8D4E3C', width: 1.06}
+      144: {label: 144 FO, color: '#0033A0', width: 1.18}
+      288: {label: 288 FO, color: '#4A148C', width: 1.30}
+    unknown_capacity: {label: Capacity unknown, color: '#78909C', width: 0.68, line_style: dash}
+    other_capacity: {label: Other source capacity, color: '#455A64', width: 0.75, line_style: dot}
+
+  INFRASTRUCTURE:
+    primary_field: TYPE
+    categories:
+      - {value: SOUTERRAIN, label: Underground, color: '#6A1B9A', width: 1.55, opacity: 0.42, line_style: dash}
+      - {value: AERIEN, label: Aerial, color: '#0288D1', width: 1.45, opacity: 0.46, line_style: dash}
+      - {value: FACADE, label: Facade, color: '#EF6C00', width: 1.35, opacity: 0.46, line_style: dash}
+      - {value: IMMEUBLE, label: Building, color: '#20B848', width: 1.30, opacity: 0.42, line_style: dot}
+      - {value: COLONNE_MONTANTE, values: ['COLONNE MONTANTE'], label: Rising column, color: '#8E44AD', width: 1.30, opacity: 0.45, line_style: dot}
+      - {value: AUTRE, label: Other infrastructure, color: '#795548', width: 1.25, opacity: 0.42, line_style: dash}
+      - {value: CONFIRMED_CARRIER_TYPE_PENDING, label: 'Carrier — installation type pending', color: '#607D8B', width: 1.45, opacity: 0.55, line_style: dash}
+      - {value: __UNKNOWN__, label: Unknown infrastructure, color: '#B0BEC5', width: 1.10, opacity: 0.48, line_style: dot}
+
+  ZPM:
+    primary_field: STATUT
+    label_field: CODE
+    categories:
+      - {value: DEPLOYE, label: ZPM / PM service area — deployed, color: '#2F8EDB', fill_opacity: 0.18, outline_width: 1.35}
+      - {value: EN_PROJET, values: ['EN PROJET'], label: ZPM / PM service area — planned, color: '#5AA6DF', fill_opacity: 0.12, outline_width: 1.20, line_style: dash}
+      - {value: __UNKNOWN__, label: ZPM / PM service area — status pending, color: '#90A4AE', fill_opacity: 0.08, outline_width: 1.10}
+    boundary_styles:
+      GIS_VERIFIED: {line_style: solid}
+      AUTHORITATIVE: {line_style: solid}
+      SOURCE_CONFIRMED: {line_style: dash}
+      ALGORITHM_CANDIDATE: {line_style: dash_dot}
+      UNRESOLVED: {line_style: dot}
+
+  ZNRO:
+    primary_field: STATUT
+    label_field: CODE
+    keep_zero_feature_categories: true
+    categories:
+      - {value: DEPLOYE, label: ZNRO / NRO service area — deployed, color: '#9C274F', fill_opacity: 0.15, outline_width: 1.45}
+      - {value: EN_PROJET, values: ['EN PROJET'], label: ZNRO / NRO service area — planned, color: '#C45A78', fill_opacity: 0.07, outline_width: 1.20, line_style: dash_dot}
+      - {value: __UNKNOWN__, label: ZNRO / NRO service area — status pending, color: '#A1887F', fill_opacity: 0.04, outline_width: 1.05, line_style: dot}

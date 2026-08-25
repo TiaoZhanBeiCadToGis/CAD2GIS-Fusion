@@ -415,7 +415,13 @@ class ErrorAnalysis:
 
     @property
     def total_errors(self) -> int:
-        return sum(self.integrity.values()) + sum(self.accuracy.values()) + sum(self.consistency.values())
+        # Integrity also carries denominator/coverage metrics used to compute
+        # completeness.  They are not errors and must never inflate this total.
+        integrity_errors = sum(
+            int(self.integrity.get(name, 0) or 0)
+            for name in ("missing_layer", "missing_feature", "missing_attribute")
+        )
+        return integrity_errors + sum(self.accuracy.values()) + sum(self.consistency.values())
 
     def to_dict(self) -> Dict[str, Any]:
         return {

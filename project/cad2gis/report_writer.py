@@ -35,6 +35,12 @@ STANDARD_LAYERS = ["IMB", "SITE", "BOITE", "CABLE", "PTECH",
 class ReportWriter:
     """生成 HTML + JSON 审计报告。"""
 
+    @staticmethod
+    def _delivery_stem(ctx) -> str:
+        return str(ctx.stats.get("delivery_basename") or "").strip() or Path(
+            ctx.input_path
+        ).stem
+
     def write(self, *, ctx, output_path: Optional[str] = None,
               layer_map: Optional[Dict[str, str]] = None) -> Tuple[Path, Path]:
         """生成报告,返回 (json_path, html_path)。
@@ -47,7 +53,7 @@ class ReportWriter:
         """
         report = self._build_report(ctx, layer_map=layer_map)
         report_dir = self._resolve_dir(ctx, output_path)
-        stem = os.path.splitext(os.path.basename(ctx.input_path))[0]
+        stem = self._delivery_stem(ctx)
         json_path = report_dir / f"{stem}_report.json"
         html_path = report_dir / f"{stem}_report.html"
         spatial_path = report_dir / f"{stem}_spatial_zones.json"
@@ -69,6 +75,19 @@ class ReportWriter:
         unsup_counts = inv.get("unsupported", {}) or {}
         findings = ctx.stats.get("validation_items", []) or []
         review_queue = ctx.stats.get("review_queue", []) or []
+        gis_review_layer_counts = dict(sorted(Counter(
+            str(getattr(item, "layer", "") or getattr(item, "feature_type", "") or "UNSPECIFIED")
+            for item in ctx.review_features
+        ).items()))
+        gis_review_reason_counts = dict(sorted(Counter(
+            str((getattr(item, "fixed_props", {}) or {}).get("REVIEW_REASON") or "UNSPECIFIED")
+            for item in ctx.review_features
+        ).items()))
+        gis_review_summary = {
+            "count": len(ctx.review_features),
+            "layer_counts": gis_review_layer_counts,
+            "reason_counts": gis_review_reason_counts,
+        }
         health = ctx.health_report
         business_features = self._business_features(ctx)
         relation_features = [
@@ -153,7 +172,9 @@ class ReportWriter:
                 "business_features": len(business_features),
                 "relation_features": len(relation_features),
                 "evidence_features": len(evidence_features),
-                "review_required": len(review_queue),
+                "review_required": len(review_queue) + len(ctx.review_features),
+                "active_learning_review_required": len(review_queue),
+                "gis_review_objects": len(ctx.review_features),
                 # pipeline 已按 SemanticResult handle 计算，避免 review_queue 与输出要素
                 # 数量口径错位；effective_* 额外排除未分类占位码。
                 "auto_accepted": ctx.stats.get(
@@ -194,6 +215,7 @@ class ReportWriter:
             "health": self._health_dict(health),
             "findings": findings,
             "review_queue": review_queue,
+            "gis_review_summary": gis_review_summary,
             "layer_distribution": dict(sorted(layer_counts.items(),
                                               key=lambda kv: -kv[1])),
             "classification_by_code": dict(sorted(code_counts.items(),
@@ -269,20 +291,27 @@ class ReportWriter:
         business_features = self._business_features(ctx)
         code_filled = sum(1 for f in business_features if f.fixed_props.get("CODE"))
         capa_filled = sum(1 for f in business_features if f.fixed_props.get("CAPACITE"))
-        iid_filled = sum(1 for f in business_features if f.instance_id)
+        original_id_filled = sum(1 for f in business_features if f.fixed_props.get("ORIGINAL_ID"))
         total = max(len(business_features), 1)
+        cables = [f for f in business_features if f.standard_code == "4203011"]
+        linear = [f for f in business_features if f.standard_code in {"4203011", "4204011"}]
+        cable_total = max(len(cables), 1)
+        linear_total = max(len(linear), 1)
+        origine_filled = sum(1 for f in cables if f.fixed_props.get("ORIGINE"))
+        extremite_filled = sum(1 for f in cables if f.fixed_props.get("EXTREMITE"))
+        longueur_filled = sum(1 for f in linear if f.fixed_props.get("LONGUEUR") not in {None, ""})
 
         cad_mapped = {
-            "CODE": f"从 CAD 块属性/实例编号提取（覆盖率 {code_filled}/{total}≈{code_filled*100//total}%），方案1-3 持续提升中",
+            "CODE": f"按来源标识与版本化清单标准化（覆盖率 {code_filled}/{total}≈{code_filled*100//total}%）；不得与 ORIGINAL_ID 混用",
             "CAPACITE": f"仅从对象所属 CAD 图层/块属性/关联文字中的明确芯数，或唯一图例匹配提取（覆盖率 {capa_filled}/{total}≈{capa_filled*100//total}%）",
             "TYPE": "从 CAD 图层名/块名子类型关键词（Slimbox/CLOSURE/FDT）推断",
             "TYPE_CABLE": "仅保留对象所属图层、块属性或明确关联文字中显式出现的 FEEDER/DISTRIBUTION/TRANSPORT；信息不全时留空，不按芯数猜测",
         }
         cad_partial = {
-            "INSTANCE_ID": f"从 CAD 块属性/标注提取（覆盖率 {iid_filled}/{total}≈{iid_filled*100//total}%），方案3 正则放宽后 PB 编码已可匹配",
-            "ORIGINE": "拓扑引用字段，依赖上下游 CODE 填充率，当前覆盖率极低（~1%），待 CODE 提升后联动改善",
-            "EXTREMITE": "同上",
-            "LONGUEUR": "可从几何线长自动计算（CABLE/INFRASTRUCTURE），当前未实现",
+            "ORIGINAL_ID": f"仅保存 CAD 块属性或标注中的原始编号（覆盖率 {original_id_filled}/{total}≈{original_id_filled*100//total}%）；无来源编号时保持空值",
+            "ORIGINE": f"由 SITE 根节点定向后回填（正式 CABLE 覆盖率 {origine_filled}/{cable_total}≈{origine_filled*100//cable_total}%）",
+            "EXTREMITE": f"由 SITE 根节点定向后回填（正式 CABLE 覆盖率 {extremite_filled}/{cable_total}≈{extremite_filled*100//cable_total}%）",
+            "LONGUEUR": f"仅统计当前输出字段中的实际值（CABLE/INFRASTRUCTURE 覆盖率 {longueur_filled}/{linear_total}≈{longueur_filled*100//linear_total}%）；未填时不声称已实现",
         }
         external_business = {
             "行政区域": "REGION, PROVINCE, COMMUNE, VILLE, QUARTIER, CODE_POSTAL — 项目级常量，来源为运营商 GIS 业务库。参考成品验证：51 个 IMB 的 REGION/PROVINCE/COMMUNE 全部相同，证明是项目常量非逐要素填写",
@@ -291,7 +320,7 @@ class ReportWriter:
             "地址门牌": "ADRESSSE, NUMERO_VOIE, TYPE_VOIE, NOM_VOIE, NOM_BATIMENT, COMPLEMENT_VOIE — 城市地址数据，非 CAD 数据源",
             "容量端口": "NB_LOC_RES/PRO/TOT, NB_LOGEMENT, NB_PRISES, NB_FIBRE_UTIL/DISP — 业务规划数据",
             "技术参数": "DIAMETRE, MODULO, TYPE_FIBRE, NB_CASSETTES_MAX, HAUTEUR_APPUI, EFFORT_APPUI — 器材技术规格",
-            "网元引用": "REF_PLAQUE, REF_NRO, REF_PM, REF_SRO, CODE_PTC, BPE_CODE, CABLE_AMONT, CODE_INFRA — 网元间引用，需完整业务库才能填写",
+            "外部网元引用": "REF_NRO、REF_PLAQUE 等无法从本图唯一证明的字段需外部业务库；REF_PM、REF_SRO、BPE_CODE、CABLE_AMONT、ORIGINE、EXTREMITE 可在拓扑证据唯一时派生；无真实 PTECH 时 CODE_PTC/CODE_INFRA 保持空值",
             "安装施工": "MODE_POSE, TYPE_STRUCTURE, RACCORDEMENT, TYPE_APPUI, COMPOSITION, TYPE_LOG — 施工安装信息",
         }
         return {
@@ -327,8 +356,10 @@ class ReportWriter:
         # two decomposed scores make clear whether a low score comes from CAD
         # business attributes or from actual geometry/semantic/topology defects.
         structural_score = max(0.0, 1.0 - structural_errors * 0.05)
-        attribute_completeness_score = max(
-            0.0, 1.0 - min(missing_attribute * 0.001, 0.2)
+        required_attribute_total = int(integrity.get("required_attribute_total", 0) or 0)
+        attribute_completeness_score = (
+            max(0.0, 1.0 - missing_attribute / required_attribute_total)
+            if required_attribute_total else (1.0 if missing_attribute == 0 else 0.0)
         )
         return {
             "available": True,
@@ -367,6 +398,7 @@ class ReportWriter:
         inv = report["entity_inventory"]
         findings = report["findings"]
         rq = report["review_queue"]
+        gis_review = report.get("gis_review_summary", {}) or {}
         crs = report["crs"]
         eem = report.get("empty_fields_explanation", {})
         object_assembly = report.get("object_assembly", {}) or {}
@@ -449,6 +481,14 @@ class ReportWriter:
             f"<td><small>{html.escape(str(s.get('evidence','')))}</small></td></tr>"
             for s in rq
         ) or "<tr><td colspan='8'>无</td></tr>"
+        gis_review_layer_rows = "".join(
+            f"<tr><td>{html.escape(str(layer))}</td><td>{count}</td></tr>"
+            for layer, count in (gis_review.get("layer_counts") or {}).items()
+        ) or "<tr><td colspan='2'>无</td></tr>"
+        gis_review_reason_rows = "".join(
+            f"<tr><td>{html.escape(str(reason))}</td><td>{count}</td></tr>"
+            for reason, count in (gis_review.get("reason_counts") or {}).items()
+        ) or "<tr><td colspan='2'>无</td></tr>"
 
 
         # 2e. 空字段说明(方案5:行政字段文档化)
@@ -514,8 +554,13 @@ code {{ background: #f4f4f4; padding: 1px 4px; border-radius: 3px; }}
 <p>共 {len(findings)} 项 (ERROR {c['validation_errors']}, WARNING {c['validation_warnings']})</p>
 {findings_block}
 
-<h2>4. 待人工复核 (review_queue)</h2>
-<p>共 {len(rq)} 项待复核 (review_required=True;confidence 仅用于排序)</p>
+<h2>4. 待人工复核</h2>
+<p>GIS复核层对象: {gis_review.get('count', 0)}；主动学习低置信队列: {len(rq)}。两者口径分开统计。</p>
+<details open><summary>GIS复核层分布</summary>
+<table><tr><th>图层</th><th>数量</th></tr>{gis_review_layer_rows}</table>
+<table><tr><th>复核原因</th><th>数量</th></tr>{gis_review_reason_rows}</table>
+</details>
+<p>主动学习队列共 {len(rq)} 项 (review_required=True;confidence 仅用于排序)</p>
 <details open><summary>展开复核队列</summary>
 <table><tr><th>handle</th><th>layer</th><th>conf</th><th>feature_type</th><th>standard_code</th><th>source</th><th>A/B/C/D candidates</th><th>evidence</th></tr>
 {rq_rows}</table></details>
