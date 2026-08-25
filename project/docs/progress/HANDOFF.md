@@ -1,5 +1,9 @@
 # 会话恢复速览（HANDOFF）
 
+> **2026-08-25 摩洛哥正式成果（当前最高优先级）**：摩洛哥 AGA 已按项目短码统一为 `AGA-ALB-TR2`，正式入口为 `data/output/final/Morocco/gpkg/AGA-ALB-TR2.gpkg` 与 `data/output/final/Morocco/Shape/AGA-ALB-TR2.qgz`。本次完整 DWG 重跑得到八层业务对象 124 个：SITE 1、BOITE 46、PTECH 0、IMB 17、CABLE 25、INFRASTRUCTURE 34、ZPM 1、ZNRO 0；锁定样本为 **28 PASS / 0 REGRESSION / 0 DATA_ERROR**，严格交付校验全部通过。QGIS 3.44 已从正式目录重载 QGZ 并生成预览，八层数据源使用相对路径。正式业务 GPKG 只保留赛方字段；自动分类证据和过程字段保存在独立 audit GPKG，不混入正式属性表。
+
+> **2026-08-22 锁定样本回归（当前最高优先级）**：当前只对摩洛哥执行属性填写和阻断回归。Morocco GT `data/ground_truth/morocco/v1` 含 28 个 GIS 确认对象；快速和完整 DWG 重跑均为 **28 PASS / 0 REGRESSION / 0 DATA_ERROR**。入口：`scripts/run_regression_suite.py`。Indonesia GT 仅诊断，拓扑关系解决前不做属性回填、不阻断摩洛哥，也不自动提升 ZPM/ZNRO 候选。
+
 > **2026-08-20 更新（优先于下方历史 v6 口径）**：当前固定成品目录为 `data/output/final/Morocco` 与 `data/output/final/Indonesia`；本轮同步到 D 盘正式项目后完整测试为 **482 passed**（63 warnings）。五区空间分区、图例/原理图证据回填、BOITE/PBO/PTECH 后处理、FDT 多端口轮廓保真及本轮杆/吊线拓扑边界均已接入。团队开发必须阅读仓库根 `skills/cad2gis-semantic-enrichment/SKILL.md`。正式成品仍须按最新裁决重跑，不能把旧 `AGA/Gorontalo v6` 或旧“移除杆/吊线”中间结果当最终目录。
 
 > **2026-08-21 重跑验证（覆盖「待重跑」口径）**：摩洛哥 AGA 重跑 → `10070747_m27/m29` 图例符号从八层+复核队列消失、`100712D0` 生成 2 条 `CABLE_SPLIT_CANDIDATE`；印尼重跑 → CABLE 不再连 PTECH（错位消除，`no_coded_business_devices`），但正确 CABLE→BOITE 仍为 0（BOITE CODE=0/45，A2/H3 待解）；`CODE_PTC=0`（杆全无编号，正确不编造）；印尼 DXF 声明 EPSG:3857 自动重投影 4326。
@@ -27,13 +31,13 @@
 
 | 指标 | 值 |
 |---|---|
-| 测试 | **482 passed**（63 warnings；D 盘正式项目实测） |
+| 测试 | **583 passed**（75 warnings；使用仓库内已忽略 basetemp，反馈日志测试前后哈希一致） |
 | 摩洛哥 AGA 历史基线 | 1046 CAD entities；173 个确认业务对象；**173/173 自动接受**；健康 0.750；验证错误 3078；这些数字不等于新模板成品的人工正确率 |
 | 摩洛哥 ZPM/ZNRO（#79） | 2026-08-20 起 ZPM 由 "outline" 层四条线四边形组装（面积≈8436 m²，`SOURCE_HANDLE` 含 10071200/10071201/100711FF/100711FE），ZNRO 置空；不再从图框/图例框推断 |
-| 摩洛哥 AGA GPKG/QGZ | `data/output/final/Morocco/gpkg/AGA-Al Baraka TR2-含坐标系.gpkg`；`data/output/final/Morocco/Shape/AGA_Morocco.qgz` |
+| 摩洛哥 AGA GPKG/QGZ | `data/output/final/Morocco/gpkg/AGA-ALB-TR2.gpkg`；`data/output/final/Morocco/Shape/AGA-ALB-TR2.qgz`；正式八层共 124 个对象，另有独立 `audit/AGA-ALB-TR2-audit.gpkg` 保存过程证据 |
 | 印尼 Gorontalo 模板成品 | `data/output/final/Indonesia/Shape/Gorontalo_Indonesia.qgz`；旧“移除电杆/吊线”的成品口径已作废：真实 POLE 应输出 PTECH/APPUI，SLING WIRE 应输出 INFRASTRUCTURE/AERIEN 且不参与路由拓扑；**最终成品待按正式参数重跑**；CRS 已由 DXF GEODATA 声明 EPSG:3857 并自动重投影 4326 |
 | 人工抽检基线 | **校对4.0.1 已复核：46/46 = 100%**（59 条中46条有确定结论、13条不确定不计入分母、0条确定错误；95% CI 92.3%~100%）。这是摩洛哥固定抽检基线，**不是 FROZEN ground truth，也不能替代新模板成品复核** |
-| FROZEN ground truth | 尚未建立；仓库内已建立 `data/ground_truth/` 冻结规范，当前抽检批次仍位于 `data/output/inspection/` |
+| FROZEN ground truth | Morocco `data/ground_truth/morocco/v1` 已建立：28 个确认对象，锁定表 SHA-256 见 manifest；Indonesia `v1` 仅诊断、延期非阻断 |
 | 历史拓扑端点引用（v6） | AGA **84/358**（179 线，23.5%）；Gorontalo **0/13282**（6641 线），仅为旧基线。当前代码已隔离 CABLE/INFRASTRUCTURE 端点类型并跳过 sling wire；2026-08-21 印尼重跑 `endpoint_linking.skipped_reason=no_coded_business_devices`（BOITE CODE=0，端点引用仍为 0） |
 | services | FastAPI #50（真实 DWG 全链路未测） |
 | qgis_plugin | 未开发 |
@@ -148,17 +152,17 @@ Current verified output: `data/output/final/AGA/`.
 - FDT-to-ODF functional relations: **9** in `SCHEMATIC_LINK`; gray lines are not physical CABLE.
 - Semantic evidence: `CAD_TEXT` 506; `CAD_LAYOUT` 244; total GPKG output 932.
 - Health 0.750 and structural score 0.950 did not decrease; remaining field errors reflect absent GIS attributes in the CAD source.
-# CURRENT 2026-08-09: legacy-branch review and Indonesia migration
+# HISTORICAL 2026-08-09: legacy-branch review and Indonesia migration
 
 ## Output cleanup override (2026-08-09)
 
-The authoritative outputs are now `data/output/final/AGA/` and `data/output/final/Gorontalo/`; `data/output/inspection/` keeps the fixed inspection materials. Historical `validation_*` runs and duplicate reports were moved to `data/archive/output_cleanup_20260809/`. The remaining `data/output/validation_20260809_indonesia_profile_v6/` directory contains a locked legacy GPKG and must be moved after the process holding it is closed.
+The paths and metrics in this subsection are retained as the 2026-08-09 historical baseline. Current Morocco authority is the 2026-08-25 `data/output/final/Morocco/AGA-ALB-TR2` delivery recorded at the top of this file.
 
 The current report rate is confirmed-business auto acceptance, not whole-CAD accuracy: AGA is 173/173 and Indonesia is 253/253. The authoritative audit JSON files are the copies under the two `final/` dataset folders. See `docs/progress/OUTPUT_CLEANUP_20260809.md` for the cleanup manifest, metric definitions, and next priorities.
 
 - 老分支最值得吸收的是“TEXT/MTEXT、INSERT 块属性和块变换作为独立证据，再做空间关联”的组织方式；当前分支已经保留并扩展为 `CAD_TEXT`/`CAD_LAYOUT` 证据层，没有整套合并老分支较弱的业务分类规则。
 - 当前 `CAD_TEXT` 的 POINT 是文字插入锚点，真实内容在 `TEXT_CONTENT`；本轮审计 JSON 会记录 `TEXT/MTEXT` 数量、非空数量和保留数量。QGIS 需对 `CAD_TEXT.TEXT_CONTENT` 开启标签才会按文字显示。
-- AGA 最新 GPKG：`data/output/final/AGA/gpkg/AGA-Al Baraka TR2-含坐标系.gpkg`；173 业务要素，173/173 严格自动接受，932 总输出要素，506/506 文字保留在 `CAD_TEXT`。
+- AGA 当时的历史 GPKG：`data/output/final/AGA/gpkg/AGA-Al Baraka TR2-含坐标系.gpkg`；173 业务要素，173/173 严格自动接受，932 总输出要素，506/506 文字保留在 `CAD_TEXT`。
 - 印尼 v6 GPKG：`data/output/final/Gorontalo/gpkg/APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.gpkg`；5354 初始图元，1364 文字标注，8268 总输出要素；确认业务对象自动接受率 100%（253/253），复核 0，健康 0.730；1364/1364 文字保留在 `CAD_TEXT`。
 - 本次印尼 v6 没有重新执行 DWG→DXF；转换器可用性需按实验手册单独检查。
 # Current metric override (2026-08-09; supersedes older rows above)
