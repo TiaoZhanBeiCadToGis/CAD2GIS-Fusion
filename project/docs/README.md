@@ -8,6 +8,7 @@
 - 实验操作与 Skill 安装：`progress/实验操作手册.md`
 - 摩洛哥锁定样本：`../data/ground_truth/morocco/v1/`
 - 摩洛哥统一入库标准：`standards/摩洛哥八图层统一入库暂行标准_20260822.md`
+- 智能设计与自动审查会话资料归档：`archive/sessions/2026-08-25_2026-08-26_智能设计与自动审查/README.md`
 
 ## 摩洛哥回归入口
 
