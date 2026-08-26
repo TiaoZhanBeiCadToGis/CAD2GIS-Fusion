@@ -36,11 +36,15 @@ def find_oda() -> Optional[str]:
 
     # 3) common Windows install roots (best-effort)
     if os.name == "nt":
+        install_bases = [
+            os.environ.get("ProgramFiles"),
+            os.environ.get("ProgramFiles(x86)"),
+        ]
         roots = [
-            r"C:\Program Files\ODA",
-            r"C:\Program Files (x86)\ODA",
-            r"C:\Program Files\Open Design Alliance",
-            r"C:\Program Files (x86)\Open Design Alliance",
+            os.path.join(base, vendor_dir)
+            for base in install_bases
+            if base
+            for vendor_dir in ("ODA", "Open Design Alliance")
         ]
         for root in roots:
             if os.path.isdir(root):
