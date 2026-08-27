@@ -36,6 +36,7 @@ project/.venv/Scripts/python.exe project/scripts/run_regression_suite.py --mode 
 - 阶段一最小稳定技术契约：`standards/通信基建智能设计阶段一最小稳定技术契约_20260826.md`
 - 阶段一任务板：`progress/智能设计阶段一任务板_20260826.md`
 - 阶段一 TL 预检报告：`progress/智能设计阶段一TL预检报告_20260826.md`
+- 阶段一 TL 集成复核：`progress/智能设计阶段一TL集成复核_20260828.md`
 - 阶段门禁记录模板：`progress/智能设计阶段门禁记录模板.md`
 
 `archive/` 只用于历史追溯；其中数字和路径不能覆盖上述当前文档。
