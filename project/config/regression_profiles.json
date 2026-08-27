@@ -8,11 +8,10 @@
     "source_epsg": 26192,
     "target_epsg": 4326,
     "design_input": {
-      "profile": "config/design/profiles/morocco_aga_final99.yaml",
+      "profile": "config/design/profiles/morocco_aga.yaml",
       "freeze_status": "PROVISIONAL",
-      "conversion_run_id": "repro_20260826_155459_final_Morocco",
-      "manifest": "data/output/design_inputs/aga-final-morocco-99-provisional/design_input_manifest.json",
-      "supersedes": "data/output/design_inputs/aga-v31-provisional/design_input_manifest.json"
+      "conversion_run_id": "morocco_full_20260825_final_basename_v31",
+      "manifest": "data/output/design_inputs/aga-v31-provisional/design_input_manifest.json"
     }
   },
   "indonesia": {

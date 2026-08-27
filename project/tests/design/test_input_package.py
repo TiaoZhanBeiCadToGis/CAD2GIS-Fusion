@@ -350,3 +350,34 @@ def test_final99_profile_uses_confirmed_ptech_reason_and_nonempty_znro():
     assert profile["layer_counts"]["ZNRO"] == 1
     assert "ZNRO" not in profile["absence_reasons"]
     assert profile["primary_freeze_artifact"] == "QGZ"
+
+
+def test_active_design_input_is_repository_resolvable_and_matches_manifest():
+    project_root = Path(__file__).parents[2]
+    repository_root = project_root.parent.resolve()
+    regression_profiles = json.loads(
+        (project_root / "config" / "regression_profiles.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    active = regression_profiles["morocco"]["design_input"]
+    profile_path = project_root / active["profile"]
+    manifest_path = project_root / active["manifest"]
+
+    profile = yaml.safe_load(profile_path.read_text(encoding="utf-8"))
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    gpkg_reference = Path(profile["gpkg"])
+
+    assert not gpkg_reference.is_absolute(), "active input cannot depend on a developer-local path"
+    gpkg_path = (repository_root / gpkg_reference).resolve()
+    assert gpkg_path.is_relative_to(repository_root)
+    assert gpkg_path.is_file()
+    assert profile["layer_counts"] == EXPECTED_COUNTS
+    assert manifest["layer_counts"] == EXPECTED_COUNTS
+    assert (
+        active["freeze_status"]
+        == profile["freeze_status"]
+        == manifest["freeze_status"]
+    )
+    assert active["conversion_run_id"] == profile["conversion_run_id"]
+    assert active["conversion_run_id"] == manifest["conversion_run_id"]
