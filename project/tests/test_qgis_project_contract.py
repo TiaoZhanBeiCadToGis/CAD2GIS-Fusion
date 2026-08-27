@@ -57,9 +57,8 @@ def _template_renderer(layer):
     )
     if not path.exists():
         path = (
-            Path(__file__).parents[1] / "data" / "output" / "regression"
-            / "morocco_full_20260824_boite_multidim_v24" / "rebuild"
-            / "morocco" / "Shape" / f"{layer}.qml"
+            Path(__file__).parents[1] / "data" / "output" / "final"
+            / "Morocco" / "Shape" / f"{layer}.qml"
         )
     return ET.parse(path).getroot().find("renderer-v2")
 
@@ -251,7 +250,14 @@ def test_portable_delivery_reads_observed_cable_role_capacity_pairs(tmp_path):
 
 
 def test_portable_qml_adds_multidimensional_rules_and_unknown_for_four_layers():
-    shape = Path(__file__).parents[1] / "data" / "output" / "regression" / "morocco_full_20260824_boite_multidim_v24" / "rebuild" / "morocco" / "Shape"
+    shape = (
+        Path(__file__).parents[1]
+        / "data"
+        / "output"
+        / "final"
+        / "Morocco"
+        / "Shape"
+    )
     expected = {
         "SITE": {"Root site / PM", "Unknown site type"},
         "CABLE": {"Transport", "144 FO", "Unknown cable role"},
