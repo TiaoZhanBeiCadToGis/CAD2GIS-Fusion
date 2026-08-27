@@ -381,3 +381,15 @@ def test_active_design_input_is_repository_resolvable_and_matches_manifest():
     )
     assert active["conversion_run_id"] == profile["conversion_run_id"]
     assert active["conversion_run_id"] == manifest["conversion_run_id"]
+
+    for frozen_file in manifest["files"]:
+        frozen_reference = Path(frozen_file["path"])
+        assert not frozen_reference.is_absolute(), (
+            f"active manifest file must be repository-relative: {frozen_reference}"
+        )
+        frozen_path = (repository_root / frozen_reference).resolve()
+        assert frozen_path.is_relative_to(repository_root)
+        assert frozen_path.is_file(), f"active manifest file is missing: {frozen_reference}"
+        assert _sha256(frozen_path) == frozen_file["sha256"], (
+            f"active manifest hash mismatch: {frozen_file['role']} ({frozen_reference})"
+        )
