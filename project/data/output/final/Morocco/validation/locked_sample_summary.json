@@ -1,0 +1,28 @@
+{
+  "ready": true,
+  "blocking_countries": [
+    "morocco"
+  ],
+  "totals": {
+    "PASS": 28,
+    "REGRESSION": 0,
+    "IMPROVEMENT": 0,
+    "UNREVIEWED": 96,
+    "NOT_APPLICABLE": 0,
+    "DATA_ERROR": 0
+  },
+  "countries": {
+    "morocco": {
+      "ready": true,
+      "blocking": true,
+      "summary": {
+        "PASS": 28,
+        "REGRESSION": 0,
+        "IMPROVEMENT": 0,
+        "UNREVIEWED": 96,
+        "NOT_APPLICABLE": 0,
+        "DATA_ERROR": 0
+      }
+    }
+  }
+}

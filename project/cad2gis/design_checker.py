@@ -313,10 +313,12 @@ class DesignChecker:
         cable_codes = self._get_code_map(fbl.get("CABLE", []))
         zpm_codes = self._get_code_map(fbl.get("ZPM", []))
 
-        # 筛选SITE中TYPE=PM的元素
+        # SITE is the legal REF_PM target.  Some source-confirmed root sites do
+        # not state the PM subtype; do not invent TYPE=PM merely to validate a
+        # foreign key.  Explicit non-PM SITE subtypes remain excluded.
         site_pm_codes = {
             code: feat for code, feat in site_codes.items()
-            if self._get_prop(feat, "TYPE") == "PM"
+            if self._get_prop(feat, "TYPE") in {"", "PM"}
         }
 
         # Physical connectivity uses all source-confirmed cables.  Role-based
@@ -811,10 +813,24 @@ class DesignChecker:
         errors = [i for i in self.items if i.severity == "ERROR"]
         warnings = [i for i in self.items if i.severity == "WARNING"]
 
+        required_attribute_total = 0
+        for layer, layer_features in fbl.items():
+            layer_definition = self.layer_fields.get(layer, {})
+            required_fields = [
+                field for field in layer_definition.get("fields", [])
+                if field.get("rule_required") == "O"
+            ]
+            required_attribute_total += len(required_fields) * len(layer_features)
+        missing_attribute = sum(
+            1 for item in self.items
+            if item.category == "字段检查" and item.rule_id != "4.90"
+        )
         error_analysis = ErrorAnalysis(
             integrity={"missing_layer": sum(1 for e in errors if e.category == "文件完整性"),
                        "missing_feature": sum(1 for e in errors if e.category == "空图层"),
-                       "missing_attribute": sum(1 for e in errors if e.category == "字段检查")},
+                       "missing_attribute": missing_attribute,
+                       "required_attribute_total": required_attribute_total,
+                       "filled_required_attribute": max(0, required_attribute_total - missing_attribute)},
             accuracy={"position_error": 0,
                       "geometry_type_error": 0,
                       "semantic_error": sum(1 for e in errors if e.category == "孤立性检查"),

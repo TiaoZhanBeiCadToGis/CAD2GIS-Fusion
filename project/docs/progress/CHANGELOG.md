@@ -4,6 +4,35 @@
 
 ---
 
+## 2026-08-25
+
+### 已完成
+
+| # | 模块 | 说明 | 验证 |
+|---|---|---|---|
+| 86 | 摩洛哥 AGA 全面审计与拓扑纠正 | 恢复 10 个有源证据但被拓扑门禁误隔离的 BOITE；分离对象身份与网络引用；修正 SITE、IMB、CABLE、INFRASTRUCTURE、CODE/引用字段及多维业务分类；正式字段与内部证据分库 | 完整 DWG 重跑：124 个八层对象，设计检查 0 ERROR；Morocco GT 28 PASS / 0 REGRESSION / 0 DATA_ERROR |
+| 87 | `AGA-ALB-TR2` 正式交付收口 | GPKG、八层 Shape/QML/QMD、QGZ、报告、预览和审计包统一使用项目短码；QGZ 使用相对路径，PTECH/ZNRO 即使 0 要素仍保留分类图例 | 严格交付校验全部通过；QGIS 3.44 从 `final/Morocco` 原位重载成功并生成正式预览 |
+| 88 | 回归与质量门禁扩展 | 新增项目名解析、官方字段架构、锁定样本、多维分类、QGIS 工程契约、质量报告和交付验证测试；回归临时产物纳入忽略规则；当前成品校验器将摩洛哥委托给唯一严格门禁，避免旧“正式字段=审计字段”假设 | **583 passed、75 warnings**；反馈日志测试前后 SHA-256 一致；`validate_current_deliveries.py` 与摩洛哥严格校验均通过；`git diff --check` 无空白错误 |
+
+### 当前交付口径
+
+- 摩洛哥权威入口：`data/output/final/Morocco/gpkg/AGA-ALB-TR2.gpkg` 和 `data/output/final/Morocco/Shape/AGA-ALB-TR2.qgz`。
+- `audit/AGA-ALB-TR2-audit.gpkg` 保存来源、置信度和规则证据；不得把内部审计字段重新混入赛方正式属性表。
+- 印尼仍处于拓扑延期状态，本轮未更新其属性或正式成果。
+
+## 2026-08-22
+
+### 已完成
+
+| # | 模块 | 说明 | 验证 |
+|---|---|---|---|
+| 85 | 摩洛哥锁定样本回归门禁 | 将 GIS 二次校对锁定表编译为版本化 JSONL/manifest；增加 HANDLE 稳定对齐、图层/标准码/CODE 比较、机器与 Markdown 报告、快速模式和 DWG 完整重跑模式。HANDLE `10070803` 采用带来源的 SITE 覆盖。印尼按负责人决定延期，仅可显式诊断且不阻断 | 单元测试 14 passed；快速门禁与完整 DWG 重跑均为 Morocco 28 PASS、0 REGRESSION、0 DATA_ERROR；完整重跑 115 个八层要素、设计检查 0 ERROR |
+
+### 当前范围
+
+- 只对摩洛哥进行属性字段填写和发布阻断。
+- 印尼拓扑解决前不做属性字段填写、不自动写入候选区域对象；现有 `v1` 只用于保存诊断证据。
+
 ## 2026-08-21
 
 ### 已完成

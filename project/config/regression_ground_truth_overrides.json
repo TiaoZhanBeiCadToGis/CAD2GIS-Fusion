@@ -1,0 +1,8 @@
+{
+  "morocco|业务对象|10070803": {
+    "expected_layer": "SITE",
+    "expected_standard_code": "4102011",
+    "expected_code": "AGA-ALB-TR2",
+    "reason": "2026-08-22 已确认暂行标准：AGA 唯一根节点 Rack 01/FDT-01 归 SITE；原 BOITE 和 FDT-AGA-ALB-0001 保留为历史复核证据"
+  }
+}

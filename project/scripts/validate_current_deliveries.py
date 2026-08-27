@@ -10,9 +10,18 @@ import geopandas as gpd
 from shapely import wkt
 from shapely.geometry import Point
 
+try:
+    from scripts.validate_morocco_delivery import validate as validate_morocco_delivery
+except ModuleNotFoundError:  # direct ``python scripts/...`` execution
+    from validate_morocco_delivery import validate as validate_morocco_delivery
+
 
 ROOT = Path(__file__).resolve().parents[2] / "project" / "data" / "output" / "final"
 LAYERS = ("SITE", "BOITE", "PTECH", "IMB", "CABLE", "INFRASTRUCTURE", "ZPM", "ZNRO")
+CURRENT_QGZ_NAMES = {
+    "Morocco": "AGA-ALB-TR2.qgz",
+    "Indonesia": "Gorontalo_Indonesia.qgz",
+}
 
 
 def package(name: str, qgz_name: str) -> tuple[Path, Path]:
@@ -33,8 +42,18 @@ def package(name: str, qgz_name: str) -> tuple[Path, Path]:
 
 
 def main() -> None:
-    mshape, morocco = package("Morocco", "AGA_Morocco.qgz")
-    ishape, indonesia = package("Indonesia", "Gorontalo_Indonesia.qgz")
+    mshape, morocco = package("Morocco", CURRENT_QGZ_NAMES["Morocco"])
+    ishape, indonesia = package("Indonesia", CURRENT_QGZ_NAMES["Indonesia"])
+    morocco_result = validate_morocco_delivery(
+        morocco,
+        mshape / CURRENT_QGZ_NAMES["Morocco"],
+        morocco.parent.parent / "audit" / f"{morocco.stem}-audit.gpkg",
+    )
+    if not morocco_result["ready"]:
+        failed = [
+            name for name, passed in morocco_result["checks"].items() if not passed
+        ]
+        raise AssertionError("Morocco strict validation failed: " + ", ".join(failed))
 
     def validate_fdts(country: str, gpkg: Path, shape_dir: Path):
         boite_frame = gpd.read_file(gpkg, layer="BOITE")
@@ -77,15 +96,7 @@ def main() -> None:
             })
         return boite_frame, records
 
-    boite, morocco_fdts = validate_fdts("Morocco", morocco, mshape)
     _iboite, indonesia_fdts = validate_fdts("Indonesia", indonesia, ishape)
-    fdt_code = morocco_fdts[0]["code"]
-    linked_count = morocco_fdts[0]["linked_cables"]
-    unique_ports = morocco_fdts[0]["unique_source_ports"]
-    if linked_count < 2 or unique_ports != linked_count:
-        raise AssertionError(
-            f"Morocco FDT multi-port collapsed: linked={linked_count}, unique={unique_ports}"
-        )
 
     ptech = gpd.read_file(indonesia, layer="PTECH")
     infrastructure = gpd.read_file(indonesia, layer="INFRASTRUCTURE")
@@ -100,12 +111,7 @@ def main() -> None:
 
     report = {
         "morocco": {
-            "fdt_code": fdt_code,
-            "linked_cables": linked_count,
-            "unique_source_ports": unique_ports,
-            "fdts": morocco_fdts,
-            "boite_labels": int(boite["DISPLAY_LABEL"].fillna("").astype(str).str.strip().ne("").sum()),
-            "boite_total": len(boite),
+            "strict_delivery": morocco_result,
         },
         "indonesia": {
             "ptech_total": len(ptech),
