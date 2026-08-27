@@ -26,6 +26,7 @@ import json
 import logging
 import os
 import re
+from pathlib import Path
 from typing import Dict, List, Optional
 
 from .active_learning import select_active_samples
@@ -49,6 +50,9 @@ from .legend_recognizer import (
 )
 from .llm_engine import LLMEngine
 from .models import CADPrimitive, Evidence, GISFeature, SemanticResult
+from .multidimensional_classifier import (
+    classify_multidimensional, load_classification_contract,
+)
 from .object_assembler import assemble_objects
 from .output_writer import (
     build_gis_feature, write_gpkg_by_layer, write_output, write_output_by_layer,
@@ -63,6 +67,7 @@ from .network_postprocessor import (
     align_ptech_to_infrastructure,
     clean_business_features,
     derive_cable_split_review_candidates,
+    derive_building_service_imbs,
     derive_immeubles_from_annotations,
     derive_ptech_review_candidates,
     derive_service_zones,
@@ -72,15 +77,39 @@ from .network_postprocessor import (
     normalize_morocco_identifiers,
     physical_annotations,
     remove_degenerate_network_edges,
+    resolve_imb_endpoint_search_distance,
     snap_network_topology,
 )
+from .aga_delivery import (
+    quarantine_unresolved_aga_features, rebuild_formal_aga_infrastructure,
+)
 from .project_profile import (
-    ProjectProfile, apply_project_profile, load_code_manifest,
-    load_project_profile, write_profile_artifacts,
+    ManifestRecord, ProjectProfile, apply_project_profile, load_code_manifest,
+    load_project_profile, resolve_delivery_basename, stable_feature_key,
+    write_profile_artifacts,
 )
 from .spatial_zone import detect_stacked_schematic_zone, finalize_spatial_partition
 from .topology_builder import TopologyBuilder
 from shapely.affinity import affine_transform
+from shapely import wkt as shapely_wkt
+from shapely.ops import transform as shapely_transform
+
+
+def _transform_embedded_footprints(items, transform_geometry) -> None:
+    """Keep evidence WKT in the same CRS as its owning feature geometry."""
+    for item in items:
+        props = getattr(item, "fixed_props", None) or {}
+        value = props.get("BUILDING_FOOTPRINT_WKT")
+        if not value:
+            continue
+        try:
+            props["BUILDING_FOOTPRINT_WKT"] = transform_geometry(
+                shapely_wkt.loads(str(value))
+            ).wkt
+        except Exception:
+            logging.getLogger(__name__).warning(
+                "无法转换 BUILDING_FOOTPRINT_WKT: %s", getattr(item, "handle", "")
+            )
 
 logger = logging.getLogger(__name__)
 
@@ -140,6 +169,9 @@ class Pipeline:
         previous_manifest = load_code_manifest(code_manifest)
         ctx.stats["project_profile_input"] = project_profile
         ctx.stats["code_manifest_input"] = code_manifest
+        ctx.stats["delivery_basename"] = resolve_delivery_basename(
+            resolved_profile, ctx.input_path,
+        )
 
         try:
             self._stage1_parse(ctx)
@@ -159,6 +191,7 @@ class Pipeline:
             self._stage3d_llm_candidates(ctx)
             self._stage4_reproject(ctx)
             self._stage4b_project_field_fill(ctx, resolved_profile, previous_manifest)
+            self._stage4c_multidimensional_classification(ctx)
             self._stage5b_write(ctx, output_path)
             self._stage6_design_check(ctx)
             self._stage7_report(ctx, output_path)
@@ -612,12 +645,17 @@ class Pipeline:
                 xoff = float(reference[0]) - a * float(design[0]) - b * float(design[1])
                 yoff = float(reference[1]) - d * float(design[0]) - e * float(design[1])
                 matrix = [a, b, d, e, xoff, yoff]
-                for item in [
+                transform_items = [
                     *ctx.gis_features, *ctx.auxiliary_features, *ctx.review_features,
                     *ctx.network_nodes, *ctx.network_edges,
-                ]:
+                ]
+                for item in transform_items:
                     if getattr(item, "geometry", None) is not None:
                         item.geometry = affine_transform(item.geometry, matrix)
+                _transform_embedded_footprints(
+                    transform_items,
+                    lambda geometry: affine_transform(geometry, matrix),
+                )
                 ctx.stats["geodata_transform"] = {
                     "applied": True,
                     "source_epsg": ctx.source_epsg,
@@ -634,6 +672,14 @@ class Pipeline:
             return
         ctx.report_progress(
             f"[层4] 坐标转换 EPSG:{ctx.source_epsg}→{ctx.target_epsg}"
+        )
+        from pyproj import Transformer
+        transformer = Transformer.from_crs(
+            f"EPSG:{ctx.source_epsg}", f"EPSG:{ctx.target_epsg}", always_xy=True,
+        )
+        _transform_embedded_footprints(
+            [*ctx.gis_features, *ctx.auxiliary_features, *ctx.review_features],
+            lambda geometry: shapely_transform(transformer.transform, geometry),
         )
         reproject_geometries(ctx.gis_features, ctx.source_epsg, ctx.target_epsg)
         reproject_geometries(ctx.auxiliary_features, ctx.source_epsg, ctx.target_epsg)
@@ -664,11 +710,76 @@ class Pipeline:
             ctx.gis_features, profile, previous_manifest,
             ctx.target_epsg or ctx.source_epsg,
         )
+        if str((profile.parameters or {}).get("PROJECT_CODE") or "") == "AGA-ALB-TR2":
+            report["quarantined_unresolved"] = quarantine_unresolved_aga_features(
+                ctx.gis_features, ctx.review_features,
+            )
+            report["infrastructure_post_quarantine"] = rebuild_formal_aga_infrastructure(
+                ctx.gis_features,
+            )
+            original_source = str(Path(ctx.input_path).resolve())
+            for item in [*ctx.gis_features, *ctx.review_features]:
+                item.source_file = original_source
+            manifest = [
+                ManifestRecord(
+                    stable_key=stable_feature_key(item),
+                    source_file=original_source,
+                    layer=BUSINESS_LAYER_BY_CODE.get(item.standard_code, item.layer),
+                    source_handle=str((item.fixed_props or {}).get("SOURCE_HANDLE") or item.handle),
+                    code=str((item.fixed_props or {}).get("CODE") or ""),
+                    rule_id=str((item.fixed_props or {}).get("CODE_SOURCE") or "AGA_FINALIZER"),
+                    sequence=None,
+                )
+                for item in ctx.gis_features
+                if str((item.fixed_props or {}).get("CODE") or "").strip()
+            ]
+            report["formal_feature_count"] = len(ctx.gis_features)
+            report["assigned_code_count"] = len(manifest)
+            report["unassigned_code_count"] = sum(
+                not str((item.fixed_props or {}).get("CODE") or "").strip()
+                for item in ctx.gis_features
+            )
         ctx.stats["resolved_project_profile"] = profile.resolved_dict()
         ctx.stats["code_assignment_manifest"] = manifest
         ctx.stats["field_fill_report"] = report
         ctx.report_progress(
             f"[层4b] 字段回填完成: CODE {len(manifest)}/{len(ctx.gis_features)}"
+        )
+
+    def _stage4c_multidimensional_classification(self, ctx: PipelineContext) -> None:
+        """Apply evidence-gated development classifications after final CODEs."""
+        profile = str(ctx.stats.get("drawing_profile") or "").lower()
+        if profile != "morocco":
+            ctx.stats["multidimensional_classification"] = {
+                "status": "DISABLED_NON_MOROCCO",
+            }
+            return
+        settings = self.config.get("multidimensional_classification", {}) or {}
+        if not bool(settings.get("enabled", True)):
+            ctx.stats["multidimensional_classification"] = {"status": "DISABLED_CONFIG"}
+            return
+        configured = str(
+            settings.get("contract") or "config/multidimensional_classification.yaml"
+        )
+        contract_path = Path(configured)
+        if not contract_path.is_absolute():
+            contract_path = Path(__file__).resolve().parents[1] / configured.removeprefix("config/")
+            if not contract_path.exists():
+                contract_path = Path(__file__).resolve().parents[1] / configured
+        contract = load_classification_contract(contract_path)
+        report = classify_multidimensional(ctx.gis_features, contract)
+        report["status"] = "APPLIED"
+        ctx.stats["multidimensional_classification"] = report
+        layer_reports = report.get("layers", {})
+        boite_report = layer_reports.get("BOITE", {})
+        site_report = layer_reports.get("SITE", {})
+        imb_report = layer_reports.get("IMB", {})
+        infra_report = layer_reports.get("INFRASTRUCTURE", {})
+        ctx.report_progress(
+            f"[层4c] 八层多维分类: SITE根 {site_report.get('classified_root_sites', 0)}, "
+            f"BOITE规范化 {boite_report.get('normalized_mixed_values', 0)}, "
+            f"IMB建筑类型 {imb_report.get('standardized_building_types', 0)}, "
+            f"INF承载 {infra_report.get('confirmed_carriers', 0)}"
         )
 
     # ── 层5a：构建 GIS 要素 ──
@@ -882,6 +993,10 @@ class Pipeline:
         """Normalise IDs, repair topology, and enforce the clean eight layers."""
         settings = self.config.get("morocco_delivery", {}) or {}
         profile = str(ctx.stats.get("drawing_profile") or "").lower()
+        source_name = Path(ctx.input_path).stem.casefold()
+        confirmed_aga_buildings = (
+            profile == "morocco" and "aga-al baraka tr2" in source_name
+        )
         configured_region = str(settings.get("region_code") or "").upper()
         # The shared eight-layer model must not stamp Morocco project codes on
         # Indonesia assets.  Keep the configured Morocco default for AGA and a
@@ -901,7 +1016,15 @@ class Pipeline:
         )
         imb_stats = derive_immeubles_from_annotations(
             ctx.gis_features, ctx.annotations, ctx.input_path, ctx.source_epsg,
-        ) if profile != "indonesia" else {"matched_labels": 0, "added": 0, "duplicates": []}
+            review_features=ctx.review_features,
+            endpoint_max_distance=resolve_imb_endpoint_search_distance(
+                ctx.input_path, float(settings.get("imb_endpoint_distance", 8.0)),
+            ),
+            ambiguity_margin=float(settings.get("imb_endpoint_ambiguity_margin", 0.25)),
+        ) if profile != "indonesia" and not confirmed_aga_buildings else {
+            "matched_labels": 0, "added": 0, "review": 0,
+            "method": "DEFER_TO_BUILDING_FACE_TOPOLOGY" if confirmed_aga_buildings else "DISABLED_INDONESIA",
+        }
         zone_stats = derive_service_zones(
             ctx.gis_features,
             ctx.cleaned_primitives,
@@ -922,8 +1045,40 @@ class Pipeline:
             ctx.gis_features,
             max_distance=float(settings.get("topology_snap_distance", 8.0)),
         )
+        if confirmed_aga_buildings:
+            root_candidates = [
+                item for item in ctx.gis_features
+                if str((item.fixed_props or {}).get("TYPE") or "").upper() == "FDT"
+                and item.geometry is not None and not item.geometry.is_empty
+            ]
+            imb_stats = derive_building_service_imbs(
+                ctx.gis_features, ctx.annotations, ctx.cleaned_primitives,
+                ctx.input_path, ctx.source_epsg,
+                review_features=ctx.review_features,
+                boundary_layers=[str(settings.get("building_boundary_layer") or "outline")],
+                boundary_precision_grid=float(settings.get("building_boundary_precision_grid", 0.6)),
+                boite_route_tolerance=float(settings.get("building_boite_route_tolerance", 0.25)),
+                terminal_margin=float(settings.get("building_terminal_margin", 0.5)),
+                service_boite_types=settings.get("building_service_boite_types") or ["PBO"],
+                network_root_geometry=(root_candidates[0].geometry if len(root_candidates) == 1 else None),
+                root_connection_tolerance=float(settings.get("building_root_connection_tolerance", 0.75)),
+                label_boundary_tolerance=float(settings.get("building_label_boundary_tolerance", 0.05)),
+                human_verified_assignments=(
+                    settings.get("building_human_verified_assignments") or {}
+                ),
+            )
         removed_degenerate = remove_degenerate_network_edges(ctx.gis_features)
-        added_infra = ensure_infrastructure_coverage(ctx.gis_features)
+        confirmed_aga_encasement = (
+            profile == "morocco" and "aga-al baraka tr2" in source_name
+        )
+        added_infra = ensure_infrastructure_coverage(
+            ctx.gis_features,
+            confirmed_encasement=confirmed_aga_encasement,
+            confirmation_source=(
+                "AGA_CONFIRMED_ENCASEMENT_20260822"
+                if confirmed_aga_encasement else ""
+            ),
+        )
         # PTECH alignment must run after every cable has a carrier.  Running it
         # earlier falsely reports poles on derived infrastructure as detached.
         ptech_stats = align_ptech_to_infrastructure(
@@ -979,7 +1134,9 @@ class Pipeline:
         ctx.report_progress("[层5b] 输出 GIS 文件")
 
         fmt = (ctx.output_format or "gpkg").lower()
-        base = os.path.splitext(os.path.basename(ctx.input_path))[0]
+        base = str(ctx.stats.get("delivery_basename") or "").strip()
+        if not base:
+            base = os.path.splitext(os.path.basename(ctx.input_path))[0]
 
         # GeoJSON 走单文件(无图层概念);gpkg/shapefile 默认按标准 8 层分文件双格式,
         # 严格贴近模板组织(data/output/<工程名>/Shape/ + gpkg/)
@@ -1116,7 +1273,7 @@ class Pipeline:
             ctx.stats["report_html"] = str(html_path)
             ctx.report_progress(
                 f"[层7] 报告生成: {html_path.name} + {json_path.name}, "
-                f"复核队列 {len(review_queue)} 项"
+                f"主动学习复核 {len(review_queue)} 项, GIS复核层 {len(ctx.review_features)} 项"
             )
         except Exception as ex:
             logger.warning("审计报告生成失败(不影响主输出): %s", ex)

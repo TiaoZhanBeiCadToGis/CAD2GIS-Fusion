@@ -161,6 +161,34 @@ def _load_morocco_template_schema() -> Dict[str, Dict[str, List[Any]]]:
 
 _MOROCCO_TEMPLATE_SCHEMA = _load_morocco_template_schema()
 
+# Earlier processing stages and template-derived releases used several
+# expanded/internal names.  Accept them as input, but always restore the
+# competition workbook's exact names at the formal export boundary.
+_OFFICIAL_FIELD_SOURCE_ALIASES = {
+    "SITE": {"ADRESSSE": ("ADRESSE",)},
+    "BOITE": {
+        "TYPE_STRUCTURE": ("TYPE_STRUC",),
+        "NB_LOGEMENT": ("NB_LOGEMENTS",),
+        "NB_FIBRE_UTIL": ("NB_FIBRES_UTILISEES",),
+        "NB_CASSETTES_MAX": ("NB_CASSETTES",),
+        "ADRESSSE": ("ADRESSE",),
+    },
+    "PTECH": {"ADRESSSE": ("ADRESSE",)},
+    "IMB": {
+        "COMPLEMENT_NUM": ("COMPLEMENT_NUMERO",),
+        "NB_LOC_TOT": ("NB_LOC_TOTAL",),
+        "NUM_GESTIONNAIRE": ("NUM_GESTION",),
+        "NB_ETAGE": ("NB_ETAGES",),
+        "COL_MONTANTE": ("COLONNE_MONTANTE",),
+        "SOUS_SOL_COMMUN": ("SOUS_SOL_CABLE",),
+    },
+    "CABLE": {
+        "NB_FIBRE_UTIL": ("NB_FIBRES_UTILISEES",),
+        "NB_FIBRE_DISP": ("NB_FIBRES_DISPONIBLES",),
+        "TYPE_PROP": ("TYPE_PROPRIETE",),
+    },
+}
+
 # The four supplied Morocco deliveries agree on this physical contract.  It is
 # deliberately kept separate from the richer GeoPackage model: Shapefile is the
 # portable/client-facing package, while GPKG retains CAD evidence and provenance.
@@ -215,6 +243,9 @@ def _apply_morocco_template_schema(gdf, layer_name: Optional[str]):
                 gdf.loc[take, target] = values.loc[take]
                 missing = gdf[target].isna() | (gdf[target].astype(str).str.strip() == "")
 
+        for target, sources in _OFFICIAL_FIELD_SOURCE_ALIASES.get(layer, {}).items():
+            fill_from(target, *sources)
+
         # Operational values are filled upstream by the auditable project
         # profile workflow.  The writer must never turn labels, semantic state,
         # CAD handles or row order into convincing-looking business values.
@@ -227,12 +258,14 @@ def _apply_morocco_template_schema(gdf, layer_name: Optional[str]):
             # business geometry. Three decimals keep this below DBF's 254 chars.
             from shapely import wkt
 
-            fdt_polygons = gdf.geometry.geom_type.isin([])
-            if "TYPE" in gdf.columns:
-                fdt_polygons = (
-                    gdf["TYPE"].astype(str).str.upper().eq("FDT")
-                    & gdf.geometry.geom_type.isin(["Polygon", "MultiPolygon"])
-                )
+            fdt_identity = pd.Series(False, index=gdf.index)
+            for identity_field in ("TYPE", "ORIGINAL_TYPE", "EQUIPMENT_TYPE"):
+                if identity_field in gdf.columns:
+                    fdt_identity |= gdf[identity_field].astype(str).str.upper().isin({"FDT", "RACK"})
+            fdt_polygons = (
+                fdt_identity
+                & gdf.geometry.geom_type.isin(["Polygon", "MultiPolygon"])
+            )
             if fdt_polygons.any():
                 # Geographic delivery coordinates require nanodegree precision
                 # (millimetre/centimetre scale); projected metric CRSs only need
@@ -250,6 +283,29 @@ def _apply_morocco_template_schema(gdf, layer_name: Optional[str]):
                         trim=True,
                     )
                 )
+
+            # IMB keeps the strict Morocco Point contract.  Its building cell
+            # is evidence rather than business geometry and is reconstructed
+            # by the QGIS Geometry Generator from this compact WKT payload.
+            if "BUILDING_FOOTPRINT_WKT" in gdf.columns:
+                footprints = gdf["BUILDING_FOOTPRINT_WKT"].fillna("").astype(str).str.strip()
+                has_footprint = footprints.str.upper().str.startswith(("POLYGON", "MULTIPOLYGON"))
+                if has_footprint.any():
+                    def compact_imb_wkt(value: str) -> str:
+                        # DBF strings are capped at 254 characters. Eight
+                        # decimal degrees retains roughly millimetre precision
+                        # while keeping ordinary building cells parseable.
+                        try:
+                            value = wkt.dumps(
+                                wkt.loads(value), rounding_precision=8, trim=True,
+                            )
+                        except Exception:
+                            pass
+                        return "IMB_WKT=" + value
+
+                    gdf.loc[has_footprint, "COMMENT"] = footprints.loc[
+                        has_footprint
+                    ].apply(compact_imb_wkt)
 
             def evidence_comment(row) -> str:
                 parts = []
@@ -386,6 +442,7 @@ def write_gpkg_by_layer(
     output_path: str,
     crs: Optional[int] = None,
     layer_map: Optional[Dict[str, str]] = None,
+    strict_business_only: bool = False,
 ) -> str:
     """按图层分组写入 GeoPackage 多图层 [STD-18]
 
@@ -419,9 +476,39 @@ def write_gpkg_by_layer(
 
     for layer, feats in by_layer.items():
         gdf = _to_geodataframe(feats, crs=crs, layer_name=layer)
+        if strict_business_only and layer in _MOROCCO_TEMPLATE_SCHEMA:
+            business_fields = [
+                field for field in _MOROCCO_TEMPLATE_SCHEMA[layer]
+                if field in gdf.columns
+            ]
+            gdf = gdf.__class__(
+                gdf[business_fields].copy(),
+                geometry=gdf.geometry,
+                crs=gdf.crs,
+            )
         ogr_layer = sanitize_layer_name(layer) or "layer"
         try:
-            gdf.to_file(output_path, driver="GPKG", layer=ogr_layer, encoding="utf-8")
+            if not len(gdf) and layer in _TEMPLATE_LAYER_GEOMETRY:
+                # An empty GeoDataFrame carries no geometry instances from
+                # which GDAL can infer a concrete type.  Without this explicit
+                # contract, Fiona creates a generic GEOMETRY layer and QGIS
+                # presents PTECH/ZNRO as table-like layers with no usable
+                # point/polygon legend.  Keep the row count at zero; only the
+                # spatial schema is declared.
+                import pyogrio
+
+                pyogrio.write_dataframe(
+                    gdf,
+                    output_path,
+                    layer=ogr_layer,
+                    driver="GPKG",
+                    encoding="UTF-8",
+                    geometry_type=_TEMPLATE_LAYER_GEOMETRY[layer],
+                )
+            else:
+                gdf.to_file(
+                    output_path, driver="GPKG", layer=ogr_layer, encoding="utf-8",
+                )
         except Exception as ex:
             logger.warning("GPKG 图层 %s 写入失败: %s", ogr_layer, ex)
 
@@ -690,11 +777,16 @@ def write_output_by_layer(
 
     shp_dir = os.path.join(out_dir, "Shape")
     gpkg_dir = os.path.join(out_dir, "gpkg")
+    audit_dir = os.path.join(out_dir, "audit")
     write_shapefile_by_layer(features, shp_dir, layer_map=layer_map, crs=source_crs)
     write_gpkg_by_layer(
         features, os.path.join(gpkg_dir, f"{base}.gpkg"),
+        crs=source_crs, layer_map=layer_map, strict_business_only=True,
+    )
+    write_gpkg_by_layer(
+        features, os.path.join(audit_dir, f"{base}-audit.gpkg"),
         crs=source_crs, layer_map=layer_map,
     )
-    logger.info("按层双格式输出: %d 要素 → %s (Shape/ + gpkg/)",
+    logger.info("按层分离输出: %d 要素 → %s (Shape/ + gpkg/ + audit/)",
                 len(features), out_dir)
     return out_dir

@@ -1,0 +1,352 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import sqlite3
+import struct
+import zipfile
+from pathlib import Path
+
+import pytest
+import yaml
+from scripts.freeze_design_input import (
+    BUSINESS_LAYERS,
+    freeze_design_input,
+    validate_manifest_dict,
+)
+
+EXPECTED_COUNTS = {
+    "SITE": 1,
+    "BOITE": 46,
+    "PTECH": 0,
+    "IMB": 17,
+    "CABLE": 25,
+    "INFRASTRUCTURE": 34,
+    "ZPM": 1,
+    "ZNRO": 0,
+}
+
+
+def _manifest(**updates):
+    manifest = {
+        "manifest_schema_version": "1.0",
+        "freeze_status": "PROVISIONAL",
+        "conversion_run_id": "aga-v31-provisional",
+        "source_file_hash": "A" * 64,
+        "converter_version": "NOT_RECORDED_BY_CONVERTER",
+        "rule_version": "TELECOM-MULTIDIM-2.0.0",
+        "field_source_registry_version": "2026-08-18",
+        "code_dependency_rule_version": "2026-08-27-provisional",
+        "project_profile": "morocco_aga",
+        "source_crs": "EPSG:26192",
+        "output_crs": "EPSG:4326",
+        "crs_status": "SOURCE_CONFIRMED_OUTPUT_REPROJECTED",
+        "layer_counts": EXPECTED_COUNTS.copy(),
+        "absence_reasons": {
+            "PTECH": "NOT_PRESENT_IN_SOURCE",
+            "ZNRO": "NOT_PRESENT_IN_SOURCE",
+        },
+        "files": [{"role": "GPKG", "path": "sample.gpkg", "sha256": "A" * 64}],
+        "quality_gate_result": "PASS_PROVISIONAL",
+        "evidence_package_ref": ["report.json"],
+        "direction_evidence_ref": "NOT_RECORDED_BY_CONVERTER",
+        "geometry_history_ref": "NOT_RECORDED_BY_CONVERTER",
+        "geometry_transform_count": None,
+        "cable_wkb_digest": "B" * 64,
+        "unresolved_items": [
+            {
+                "issue_id": "DIRECTION_EVIDENCE_INCOMPLETE",
+                "status": "OPEN",
+            },
+            {
+                "issue_id": "GEOMETRY_HISTORY_INCOMPLETE",
+                "status": "OPEN",
+            }
+        ],
+        "unresolved_count": 2,
+        "created_at": "2026-08-27T00:00:00+00:00",
+    }
+    manifest.update(updates)
+    return manifest
+
+
+def _write_test_gpkg(path: Path, *, counts=None, srs_id: int = 4326) -> None:
+    counts = counts or EXPECTED_COUNTS
+    with sqlite3.connect(path) as connection:
+        connection.execute(
+            "CREATE TABLE gpkg_contents "
+            "(table_name TEXT PRIMARY KEY, data_type TEXT, identifier TEXT, "
+            "description TEXT, last_change TEXT, min_x REAL, min_y REAL, "
+            "max_x REAL, max_y REAL, srs_id INTEGER)"
+        )
+        connection.execute(
+            "CREATE TABLE gpkg_geometry_columns "
+            "(table_name TEXT PRIMARY KEY, column_name TEXT, geometry_type_name TEXT, "
+            "srs_id INTEGER, z INTEGER, m INTEGER)"
+        )
+        for layer in BUSINESS_LAYERS:
+            connection.execute(f'CREATE TABLE "{layer}" (id INTEGER PRIMARY KEY, geom BLOB)')
+            connection.execute(
+                "INSERT INTO gpkg_contents(table_name, data_type, identifier, srs_id) "
+                "VALUES (?, 'features', ?, ?)",
+                (layer, layer, srs_id),
+            )
+            connection.execute(
+                "INSERT INTO gpkg_geometry_columns "
+                "(table_name, column_name, geometry_type_name, srs_id, z, m) "
+                "VALUES (?, 'geom', 'GEOMETRY', ?, 0, 0)",
+                (layer, srs_id),
+            )
+            connection.executemany(
+                f'INSERT INTO "{layer}"(geom) VALUES (?)',
+                [(f"{layer}-{index}".encode("ascii"),) for index in range(counts[layer])],
+            )
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest().upper()
+
+
+def _write_test_qgz(path: Path, counts=None, *, project_crs="EPSG:26192", layer_crs="EPSG:4326") -> None:
+    counts = counts or EXPECTED_COUNTS
+    project_layers = []
+    for layer in BUSINESS_LAYERS:
+        (path.parent / f"{layer}.shp").write_bytes(b"shp")
+        header = bytearray(32)
+        header[4:8] = struct.pack("<I", counts[layer])
+        (path.parent / f"{layer}.dbf").write_bytes(header)
+        project_layers.append(
+            f"<maplayer><layername>{layer}</layername><datasource>./{layer}.shp</datasource>"
+            f"<srs><spatialrefsys><authid>{layer_crs}</authid></spatialrefsys></srs></maplayer>"
+        )
+    xml = (
+        "<qgis><projectCrs><spatialrefsys><authid>" + project_crs
+        + "</authid></spatialrefsys></projectCrs><projectlayers>"
+        + "".join(project_layers)
+        + "</projectlayers></qgis>"
+    )
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("test.qgs", xml)
+
+
+def test_manifest_rejects_missing_conversion_run_id():
+    manifest = _manifest(conversion_run_id="")
+    with pytest.raises(ValueError, match="conversion_run_id"):
+        validate_manifest_dict(manifest)
+
+
+def test_manifest_rejects_empty_layer_without_reason():
+    manifest = _manifest(absence_reasons={"ZNRO": "NOT_PRESENT_IN_SOURCE"})
+    with pytest.raises(ValueError, match="PTECH.*absence_reason"):
+        validate_manifest_dict(manifest)
+
+
+def test_manifest_rejects_untraceable_merged_cable():
+    manifest = _manifest(direction_evidence_ref=None)
+    with pytest.raises(ValueError, match="direction_evidence_ref"):
+        validate_manifest_dict(manifest)
+
+
+def test_not_recorded_direction_requires_unresolved_item():
+    manifest = _manifest(
+        unresolved_items=[{"issue_id": "GEOMETRY_HISTORY_INCOMPLETE", "status": "OPEN"}],
+        unresolved_count=1,
+    )
+    with pytest.raises(ValueError, match="DIRECTION_EVIDENCE_INCOMPLETE"):
+        validate_manifest_dict(manifest)
+
+
+def test_not_recorded_geometry_requires_unresolved_item():
+    manifest = _manifest(
+        unresolved_items=[{"issue_id": "DIRECTION_EVIDENCE_INCOMPLETE", "status": "OPEN"}],
+        unresolved_count=1,
+    )
+    with pytest.raises(ValueError, match="GEOMETRY_HISTORY_INCOMPLETE"):
+        validate_manifest_dict(manifest)
+
+
+def test_valid_provisional_manifest_passes():
+    validate_manifest_dict(_manifest())
+
+
+def test_freeze_rejects_missing_required_file(tmp_path):
+    gpkg = tmp_path / "sample.gpkg"
+    _write_test_gpkg(gpkg)
+    with pytest.raises(FileNotFoundError, match="missing.json"):
+        freeze_design_input(
+            gpkg,
+            [tmp_path / "missing.json"],
+            None,
+            None,
+            tmp_path / "manifest.json",
+            conversion_run_id="aga-v31-provisional",
+            rule_version="TELECOM-MULTIDIM-2.0.0",
+            absence_reasons={
+                "PTECH": "NOT_PRESENT_IN_SOURCE",
+                "ZNRO": "NOT_PRESENT_IN_SOURCE",
+            },
+            freeze_status="PROVISIONAL",
+            profile={"layer_counts": EXPECTED_COUNTS, "output_crs": "EPSG:4326"},
+        )
+
+
+def test_freeze_rejects_layer_count_mismatch(tmp_path):
+    gpkg = tmp_path / "sample.gpkg"
+    counts = EXPECTED_COUNTS | {"BOITE": 45}
+    _write_test_gpkg(gpkg, counts=counts)
+    evidence = tmp_path / "report.json"
+    evidence.write_text("{}", encoding="utf-8")
+    with pytest.raises(ValueError, match="BOITE.*45.*46"):
+        freeze_design_input(
+            gpkg,
+            [evidence],
+            None,
+            None,
+            tmp_path / "manifest.json",
+            conversion_run_id="aga-v31-provisional",
+            rule_version="TELECOM-MULTIDIM-2.0.0",
+            absence_reasons={
+                "PTECH": "NOT_PRESENT_IN_SOURCE",
+                "ZNRO": "NOT_PRESENT_IN_SOURCE",
+            },
+            freeze_status="PROVISIONAL",
+            profile={"layer_counts": EXPECTED_COUNTS, "output_crs": "EPSG:4326"},
+        )
+
+
+def test_freeze_rejects_output_crs_mismatch(tmp_path):
+    gpkg = tmp_path / "sample.gpkg"
+    _write_test_gpkg(gpkg, srs_id=26192)
+    evidence = tmp_path / "report.json"
+    evidence.write_text("{}", encoding="utf-8")
+    with pytest.raises(ValueError, match="output CRS"):
+        freeze_design_input(
+            gpkg,
+            [evidence],
+            None,
+            None,
+            tmp_path / "manifest.json",
+            conversion_run_id="aga-v31-provisional",
+            rule_version="TELECOM-MULTIDIM-2.0.0",
+            absence_reasons={
+                "PTECH": "NOT_PRESENT_IN_SOURCE",
+                "ZNRO": "NOT_PRESENT_IN_SOURCE",
+            },
+            freeze_status="PROVISIONAL",
+            profile={"layer_counts": EXPECTED_COUNTS, "output_crs": "EPSG:4326"},
+        )
+
+
+def test_freeze_writes_manifest_without_changing_source_gpkg(tmp_path):
+    gpkg = tmp_path / "sample.gpkg"
+    _write_test_gpkg(gpkg)
+    report = tmp_path / "report.json"
+    report.write_text(
+        json.dumps({"converter_version": "test-converter", "geometry_transform_count": 3}),
+        encoding="utf-8",
+    )
+    output = tmp_path / "manifest.json"
+    before = _sha256(gpkg)
+
+    manifest = freeze_design_input(
+        gpkg,
+        [report],
+        None,
+        None,
+        output,
+        conversion_run_id="aga-v31-provisional",
+        rule_version="TELECOM-MULTIDIM-2.0.0",
+        absence_reasons={
+            "PTECH": "NOT_PRESENT_IN_SOURCE",
+            "ZNRO": "NOT_PRESENT_IN_SOURCE",
+        },
+        freeze_status="PROVISIONAL",
+        profile={
+            "name": "morocco_aga",
+            "source_crs": "EPSG:26192",
+            "output_crs": "EPSG:4326",
+            "layer_counts": EXPECTED_COUNTS,
+            "field_source_registry_version": "2026-08-18",
+            "code_dependency_rule_version": "2026-08-27-provisional",
+        },
+    )
+
+    assert output.is_file()
+    assert _sha256(gpkg) == before
+    assert manifest["layer_counts"] == EXPECTED_COUNTS
+    assert manifest["output_crs"] == "EPSG:4326"
+    assert manifest["direction_evidence_ref"] == "NOT_RECORDED_BY_CONVERTER"
+    assert manifest["geometry_history_ref"] == "NOT_RECORDED_BY_CONVERTER"
+    assert manifest["unresolved_count"] >= 1
+    assert json.loads(output.read_text(encoding="utf-8")) == manifest
+
+
+def test_qgz_primary_contract_accepts_matching_99_style_package(tmp_path):
+    gpkg = tmp_path / "sample.gpkg"
+    _write_test_gpkg(gpkg)
+    qgz = tmp_path / "AGA_Morocco.qgz"
+    _write_test_qgz(qgz)
+    report = tmp_path / "report.json"
+    report.write_text("{}", encoding="utf-8")
+
+    manifest = freeze_design_input(
+        gpkg,
+        [qgz, report],
+        None,
+        None,
+        tmp_path / "manifest.json",
+        conversion_run_id="repro-final99",
+        rule_version="TELECOM-MULTIDIM-2.0.0",
+        absence_reasons={"PTECH": "NOT_YET_DESIGNED", "ZNRO": "NOT_PRESENT_IN_SOURCE"},
+        freeze_status="PROVISIONAL",
+        profile={
+            "source_crs": "EPSG:26192",
+            "output_crs": "EPSG:4326",
+            "layer_counts": EXPECTED_COUNTS,
+            "qgis_contract_required": True,
+        },
+    )
+
+    assert manifest["primary_freeze_artifact"] == "QGZ"
+    assert manifest["qgis_contract"]["layer_counts"] == EXPECTED_COUNTS
+
+
+def test_qgz_primary_contract_rejects_count_mismatch(tmp_path):
+    gpkg = tmp_path / "sample.gpkg"
+    _write_test_gpkg(gpkg)
+    qgz = tmp_path / "AGA_Morocco.qgz"
+    _write_test_qgz(qgz, EXPECTED_COUNTS | {"BOITE": 45})
+    report = tmp_path / "report.json"
+    report.write_text("{}", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="QGZ layer counts do not match GeoPackage"):
+        freeze_design_input(
+            gpkg,
+            [qgz, report],
+            None,
+            None,
+            tmp_path / "manifest.json",
+            conversion_run_id="repro-final99",
+            rule_version="TELECOM-MULTIDIM-2.0.0",
+            absence_reasons={"PTECH": "NOT_YET_DESIGNED", "ZNRO": "NOT_PRESENT_IN_SOURCE"},
+            freeze_status="PROVISIONAL",
+            profile={
+                "source_crs": "EPSG:26192",
+                "output_crs": "EPSG:4326",
+                "layer_counts": EXPECTED_COUNTS,
+                "qgis_contract_required": True,
+            },
+        )
+
+
+def test_final99_profile_uses_confirmed_ptech_reason_and_nonempty_znro():
+    profile_path = Path(__file__).parents[2] / "config" / "design" / "profiles" / "morocco_aga_final99.yaml"
+    profile = yaml.safe_load(profile_path.read_text(encoding="utf-8"))
+
+    assert sum(profile["layer_counts"].values()) == 99
+    assert profile["layer_counts"]["PTECH"] == 0
+    assert profile["absence_reasons"]["PTECH"] == "NOT_YET_DESIGNED"
+    assert profile["absence_reason_status"]["PTECH"] == "GIS_CONFIRMED"
+    assert profile["layer_counts"]["ZNRO"] == 1
+    assert "ZNRO" not in profile["absence_reasons"]
+    assert profile["primary_freeze_artifact"] == "QGZ"

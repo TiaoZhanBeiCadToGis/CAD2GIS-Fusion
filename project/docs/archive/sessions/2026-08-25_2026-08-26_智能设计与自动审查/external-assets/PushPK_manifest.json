@@ -1,0 +1,48 @@
+{
+  "manifest_version": "1.0",
+  "asset_id": "pushpk_dreieich_mitte_handwerk",
+  "asset_type": "QGIS_PROJECT_PACKAGE",
+  "source_class": "ORGANIZER_PROVIDED_RESTRICTED",
+  "storage_policy": "EXTERNAL_RESTRICTED_NOT_IN_GIT",
+  "raw_files_in_git": false,
+  "file_count": 1342,
+  "total_size_bytes": 353052433,
+  "extension_summary": {
+    ".gpkg": {"count": 14, "size_bytes": 3899392},
+    ".heic": {"count": 1, "size_bytes": 722754},
+    ".ini": {"count": 242, "size_bytes": 59048},
+    ".jpeg": {"count": 38, "size_bytes": 11020694},
+    ".jpg": {"count": 916, "size_bytes": 332755991},
+    ".json": {"count": 1, "size_bytes": 72},
+    ".png": {"count": 128, "size_bytes": 4297748},
+    ".qgz": {"count": 1, "size_bytes": 148139},
+    ".qgz~": {"count": 1, "size_bytes": 148595}
+  },
+  "image_like_files": {
+    "count": 1083,
+    "size_bytes": 348797187,
+    "filenames_omitted": true
+  },
+  "key_gis_files": [
+    {"name": "Address.gpkg", "size_bytes": 385024, "sha256": "EEE75C0DA9DEC3E481BC4F4BEF56AB510BA5B9EE72DB2FC23213D210772650E5"},
+    {"name": "Bereich.gpkg", "size_bytes": 106496, "sha256": "60B99B08D9723B9FE89C3D375C07C843E051DFCC6B50699B6CDAEA059AABE29E"},
+    {"name": "DT_Materials.gpkg", "size_bytes": 73728, "sha256": "2ECACAC80DFE4D3B2C1A98671CBD29EF99B5E84090220BF794171741ADD0D820"},
+    {"name": "Einmessung.gpkg", "size_bytes": 299008, "sha256": "13B3161677A7F7D22920E3F70444C03927B7085C7561D7995B167AC4BAADA54B"},
+    {"name": "Fotos.gpkg", "size_bytes": 98304, "sha256": "A83C867EF5DB49A8393565B48A50874C6609D00235BE4C9F7405175D6F99F291"},
+    {"name": "Fremdleitung.gpkg", "size_bytes": 1716224, "sha256": "DFF09D55B135BF6C89449564A9073F4A2D2EF35A4DC2E37E6028A28972C0A864"},
+    {"name": "GBGS.gpkg", "size_bytes": 176128, "sha256": "DD49639534B55075F5B5CE51A322D6725E65AC4481F5BAD2580FCB8480B6411D"},
+    {"name": "Hauseinführung.gpkg", "size_bytes": 184320, "sha256": "EC64A0E14912A10AE8C4DB707C60D7F3CA4C2363DDB54EE0273DA531F8C4F075"},
+    {"name": "Infrastructure.gpkg", "size_bytes": 118784, "sha256": "707735D02459C914114727408A8E10188FAAF00D5E3F636603733B2203F8225E"},
+    {"name": "Pipes.gpkg", "size_bytes": 258048, "sha256": "B21F237B41E014E470576DAEE5B548A53B85780998794F58BDD271982BAB4729"},
+    {"name": "PitWork.gpkg", "size_bytes": 204800, "sha256": "ECD8BF4BCAC6CC1386A3A1A0F663A0398D237AC9E1136EA8CB260DC1E6ADF993"},
+    {"name": "PO_Liste.gpkg", "size_bytes": 81920, "sha256": "93AE83006A2680CE1B37330CE1C8FB50CF69D13EEF9957CEF7C9FBB05265F708"},
+    {"name": "Rotberichtigung.gpkg", "size_bytes": 122880, "sha256": "4DD976CE6B3EE731ABA121D5E0E5014208E45358935834025791821932471125"},
+    {"name": "Site_Nummer.gpkg", "size_bytes": 73728, "sha256": "AA53B9C08BED756598AE95BF121587C038B231D0281F8BA69FE6FB8399DD26E8"},
+    {"name": "PushPK_Dreieich Mitte_Handwerk.qgz", "size_bytes": 148139, "sha256": "7AE046A01C2CBEC0F2F7C07592448601A876FA2E51635C833C8C261D8E7CCAB3"}
+  ],
+  "used_for": [
+    "heterogeneous GIS package adapter planning",
+    "attachment and documentation review planning",
+    "independent PushPK review profile"
+  ]
+}

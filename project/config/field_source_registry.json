@@ -3,7 +3,13 @@
     "version": "2026-08-18",
     "authority": "图层表字段说明和数据校验规则.xlsx",
     "purpose": "限定每个业务字段允许的数据来源；Golden 只用于候选格式和回归测试",
-    "sources": ["SOURCE", "GEOMETRY", "TOPOLOGY", "PROJECT", "MANUAL", "EXTERNAL", "UNAVAILABLE"]
+    "sources": ["SOURCE", "GEOMETRY", "TOPOLOGY", "PROJECT", "MANUAL", "EXTERNAL", "UNAVAILABLE"],
+    "design_freeze_reference": {
+      "profile": "config/design/profiles/morocco_aga_final99.yaml",
+      "status": "PROVISIONAL",
+      "note": "Task1 当前开发入口采用 final_Morocco 99 条临时基线；只冻结本注册表版本，不改变既有字段允许来源。",
+      "previous_profile": "config/design/profiles/morocco_aga.yaml"
+    }
   },
   "SITE": {
     "CODE": ["SOURCE", "MANUAL", "PROJECT"], "REF_PLAQUE": ["PROJECT", "MANUAL"], "REF_NRO": ["PROJECT", "MANUAL"],

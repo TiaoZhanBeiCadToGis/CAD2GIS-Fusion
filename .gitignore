@@ -28,3 +28,14 @@ __pycache__/
 /project/data/archived_output_*/
 /project/docs/presentations/*/
 /project/outputs/**/*_preview.png
+
+# Local regression/test workspaces and generated candidate deliveries.
+/.tmp/
+/project/.tmp/
+/project/data/output/regression/
+/project/outputs/
+/acad.err
+
+# Office lock files and local CAD working copies.
+~$*
+/project/data/cad_input/*_工作副本_*.dwg
