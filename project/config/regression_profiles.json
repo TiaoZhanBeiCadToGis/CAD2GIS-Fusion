@@ -6,7 +6,13 @@
     "fixed_cad": "data/cad_input/AGA-Al Baraka TR2-含坐标系.dwg",
     "project_profile": "data/output/inspection/morocco/field_fill/AGA项目字段回填_统一标准整合_20260822.xlsx",
     "source_epsg": 26192,
-    "target_epsg": 4326
+    "target_epsg": 4326,
+    "design_input": {
+      "profile": "config/design/profiles/morocco_aga.yaml",
+      "freeze_status": "PROVISIONAL",
+      "conversion_run_id": "morocco_full_20260825_final_basename_v31",
+      "manifest": "data/output/design_inputs/aga-v31-provisional/design_input_manifest.json"
+    }
   },
   "indonesia": {
     "status": "DEFERRED_DIAGNOSTIC_ONLY",
