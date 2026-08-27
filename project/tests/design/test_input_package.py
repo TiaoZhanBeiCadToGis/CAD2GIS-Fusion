@@ -3,9 +3,12 @@ from __future__ import annotations
 import hashlib
 import json
 import sqlite3
+import struct
+import zipfile
 from pathlib import Path
 
 import pytest
+import yaml
 from scripts.freeze_design_input import (
     BUSINESS_LAYERS,
     freeze_design_input,
@@ -102,6 +105,28 @@ def _write_test_gpkg(path: Path, *, counts=None, srs_id: int = 4326) -> None:
 
 def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest().upper()
+
+
+def _write_test_qgz(path: Path, counts=None, *, project_crs="EPSG:26192", layer_crs="EPSG:4326") -> None:
+    counts = counts or EXPECTED_COUNTS
+    project_layers = []
+    for layer in BUSINESS_LAYERS:
+        (path.parent / f"{layer}.shp").write_bytes(b"shp")
+        header = bytearray(32)
+        header[4:8] = struct.pack("<I", counts[layer])
+        (path.parent / f"{layer}.dbf").write_bytes(header)
+        project_layers.append(
+            f"<maplayer><layername>{layer}</layername><datasource>./{layer}.shp</datasource>"
+            f"<srs><spatialrefsys><authid>{layer_crs}</authid></spatialrefsys></srs></maplayer>"
+        )
+    xml = (
+        "<qgis><projectCrs><spatialrefsys><authid>" + project_crs
+        + "</authid></spatialrefsys></projectCrs><projectlayers>"
+        + "".join(project_layers)
+        + "</projectlayers></qgis>"
+    )
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("test.qgs", xml)
 
 
 def test_manifest_rejects_missing_conversion_run_id():
@@ -254,3 +279,74 @@ def test_freeze_writes_manifest_without_changing_source_gpkg(tmp_path):
     assert manifest["geometry_history_ref"] == "NOT_RECORDED_BY_CONVERTER"
     assert manifest["unresolved_count"] >= 1
     assert json.loads(output.read_text(encoding="utf-8")) == manifest
+
+
+def test_qgz_primary_contract_accepts_matching_99_style_package(tmp_path):
+    gpkg = tmp_path / "sample.gpkg"
+    _write_test_gpkg(gpkg)
+    qgz = tmp_path / "AGA_Morocco.qgz"
+    _write_test_qgz(qgz)
+    report = tmp_path / "report.json"
+    report.write_text("{}", encoding="utf-8")
+
+    manifest = freeze_design_input(
+        gpkg,
+        [qgz, report],
+        None,
+        None,
+        tmp_path / "manifest.json",
+        conversion_run_id="repro-final99",
+        rule_version="TELECOM-MULTIDIM-2.0.0",
+        absence_reasons={"PTECH": "NOT_YET_DESIGNED", "ZNRO": "NOT_PRESENT_IN_SOURCE"},
+        freeze_status="PROVISIONAL",
+        profile={
+            "source_crs": "EPSG:26192",
+            "output_crs": "EPSG:4326",
+            "layer_counts": EXPECTED_COUNTS,
+            "qgis_contract_required": True,
+        },
+    )
+
+    assert manifest["primary_freeze_artifact"] == "QGZ"
+    assert manifest["qgis_contract"]["layer_counts"] == EXPECTED_COUNTS
+
+
+def test_qgz_primary_contract_rejects_count_mismatch(tmp_path):
+    gpkg = tmp_path / "sample.gpkg"
+    _write_test_gpkg(gpkg)
+    qgz = tmp_path / "AGA_Morocco.qgz"
+    _write_test_qgz(qgz, EXPECTED_COUNTS | {"BOITE": 45})
+    report = tmp_path / "report.json"
+    report.write_text("{}", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="QGZ layer counts do not match GeoPackage"):
+        freeze_design_input(
+            gpkg,
+            [qgz, report],
+            None,
+            None,
+            tmp_path / "manifest.json",
+            conversion_run_id="repro-final99",
+            rule_version="TELECOM-MULTIDIM-2.0.0",
+            absence_reasons={"PTECH": "NOT_YET_DESIGNED", "ZNRO": "NOT_PRESENT_IN_SOURCE"},
+            freeze_status="PROVISIONAL",
+            profile={
+                "source_crs": "EPSG:26192",
+                "output_crs": "EPSG:4326",
+                "layer_counts": EXPECTED_COUNTS,
+                "qgis_contract_required": True,
+            },
+        )
+
+
+def test_final99_profile_uses_confirmed_ptech_reason_and_nonempty_znro():
+    profile_path = Path(__file__).parents[2] / "config" / "design" / "profiles" / "morocco_aga_final99.yaml"
+    profile = yaml.safe_load(profile_path.read_text(encoding="utf-8"))
+
+    assert sum(profile["layer_counts"].values()) == 99
+    assert profile["layer_counts"]["PTECH"] == 0
+    assert profile["absence_reasons"]["PTECH"] == "NOT_YET_DESIGNED"
+    assert profile["absence_reason_status"]["PTECH"] == "GIS_CONFIRMED"
+    assert profile["layer_counts"]["ZNRO"] == 1
+    assert "ZNRO" not in profile["absence_reasons"]
+    assert profile["primary_freeze_artifact"] == "QGZ"

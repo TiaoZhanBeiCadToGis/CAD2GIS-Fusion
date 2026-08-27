@@ -14,6 +14,8 @@ import json
 import os
 import sqlite3
 import tempfile
+import xml.etree.ElementTree as ET
+import zipfile
 from collections.abc import Iterable
 from datetime import datetime, timezone
 from pathlib import Path
@@ -109,7 +111,7 @@ def _role_for(path: Path) -> str:
         return "REGRESSION_PROFILE"
     if name == "code_dependency_rules.yaml":
         return "CODE_DEPENDENCY_RULES"
-    if name == "morocco_aga.yaml":
+    if path.parent.name == "profiles" and name.endswith(".yaml"):
         return "PROJECT_PROFILE"
     if name.endswith(".xlsx"):
         return "FREEZE_TABLE"
@@ -173,6 +175,65 @@ def _read_gpkg_contract(gpkg: Path) -> tuple[dict[str, int], str, str]:
             cable_digest.update(payload)
 
     return counts, output_crs, cable_digest.hexdigest().upper()
+
+
+def _read_dbf_record_count(path: Path) -> int:
+    dbf = _require_file(path)
+    with dbf.open("rb") as handle:
+        header = handle.read(8)
+    if len(header) != 8:
+        raise ValueError(f"DBF header is incomplete: {dbf}")
+    return int.from_bytes(header[4:8], "little", signed=False)
+
+
+def _read_qgz_contract(qgz: Path) -> tuple[dict[str, int], str, str, dict[str, str]]:
+    qgz = _require_file(qgz)
+    try:
+        with zipfile.ZipFile(qgz) as archive:
+            qgs_entries = sorted(name for name in archive.namelist() if name.lower().endswith(".qgs"))
+            if len(qgs_entries) != 1:
+                raise ValueError(f"QGZ must contain exactly one QGS project: {qgz}")
+            root = ET.fromstring(archive.read(qgs_entries[0]))
+    except (zipfile.BadZipFile, ET.ParseError) as exc:
+        raise ValueError(f"Invalid QGZ project: {qgz}") from exc
+
+    project_crs = str(root.findtext("./projectCrs/spatialrefsys/authid") or "UNKNOWN")
+    layers: dict[str, tuple[str, str]] = {}
+    for map_layer in root.findall(".//projectlayers/maplayer"):
+        name = str(map_layer.findtext("layername") or "").upper()
+        if name not in BUSINESS_LAYERS:
+            continue
+        if name in layers:
+            raise ValueError(f"QGZ contains duplicate business layer {name}")
+        datasource = str(map_layer.findtext("datasource") or "")
+        layer_crs = str(map_layer.findtext("./srs/spatialrefsys/authid") or "UNKNOWN")
+        layers[name] = (datasource, layer_crs)
+
+    missing = sorted(set(BUSINESS_LAYERS) - set(layers))
+    if missing:
+        raise ValueError(f"QGZ is missing business layers: {missing}")
+    crs_values = {layer_crs for _, layer_crs in layers.values()}
+    if len(crs_values) != 1:
+        raise ValueError(f"QGZ business layers have mixed CRS values: {sorted(crs_values)}")
+    output_crs = next(iter(crs_values))
+
+    counts: dict[str, int] = {}
+    refs: dict[str, str] = {}
+    for layer in BUSINESS_LAYERS:
+        datasource = layers[layer][0].split("|", 1)[0]
+        source_path = Path(datasource.replace("\\", "/"))
+        if source_path.is_absolute():
+            resolved = source_path.resolve()
+        else:
+            resolved = (qgz.parent / source_path).resolve()
+        if resolved.suffix.lower() != ".shp":
+            raise ValueError(
+                f"QGZ business layer {layer} must reference a Shapefile for this profile: {datasource}"
+            )
+        _require_file(resolved)
+        counts[layer] = _read_dbf_record_count(resolved.with_suffix(".dbf"))
+        refs[layer] = _display_path(resolved)
+    return counts, project_crs, output_crs, refs
 
 
 def _find_first_key(value: object, key: str) -> object | None:
@@ -329,6 +390,20 @@ def validate_manifest_dict(manifest: dict[str, object]) -> None:
         if blockers:
             raise ValueError("GIS_APPROVED manifest cannot contain open blocking issues")
 
+    if manifest.get("primary_freeze_artifact") == "QGZ":
+        qgis_contract = manifest.get("qgis_contract")
+        if not isinstance(qgis_contract, dict):
+            raise TypeError("QGZ primary freeze artifact requires qgis_contract")
+        if qgis_contract.get("layer_counts") != layer_counts:
+            raise ValueError("qgis_contract layer_counts must match manifest layer_counts")
+        if qgis_contract.get("project_crs") != manifest.get("source_crs"):
+            raise ValueError("qgis_contract project_crs must match source_crs")
+        if qgis_contract.get("layer_crs") != manifest.get("output_crs"):
+            raise ValueError("qgis_contract layer_crs must match output_crs")
+        refs = qgis_contract.get("datasource_refs")
+        if not isinstance(refs, dict) or set(refs) != set(BUSINESS_LAYERS):
+            raise ValueError("qgis_contract datasource_refs must contain eight business layers")
+
     files = manifest.get("files")
     if not isinstance(files, list) or not files:
         raise ValueError("files must contain at least the source GeoPackage")
@@ -373,6 +448,31 @@ def freeze_design_input(
 
     before_hash = _sha256_file(gpkg)
     layer_counts, output_crs, cable_wkb_digest = _read_gpkg_contract(gpkg)
+    qgis_contract: dict[str, object] | None = None
+    if profile.get("qgis_contract_required"):
+        qgz_files = [item for item in evidence if item.suffix.lower() == ".qgz"]
+        if len(qgz_files) != 1:
+            raise ValueError("qgis_contract_required expects exactly one QGZ evidence file")
+        qgis_counts, qgis_project_crs, qgis_output_crs, qgis_refs = _read_qgz_contract(qgz_files[0])
+        if qgis_counts != layer_counts:
+            raise ValueError(
+                f"QGZ layer counts do not match GeoPackage: qgz={qgis_counts}, gpkg={layer_counts}"
+            )
+        expected_source_crs = str(profile.get("source_crs") or qgis_project_crs)
+        if qgis_project_crs != expected_source_crs:
+            raise ValueError(
+                f"QGZ project CRS {qgis_project_crs} does not match profile {expected_source_crs}"
+            )
+        if qgis_output_crs != output_crs:
+            raise ValueError(
+                f"QGZ layer CRS {qgis_output_crs} does not match GeoPackage {output_crs}"
+            )
+        qgis_contract = {
+            "project_crs": qgis_project_crs,
+            "layer_crs": qgis_output_crs,
+            "layer_counts": qgis_counts,
+            "datasource_refs": qgis_refs,
+        }
     expected_counts = profile.get("layer_counts")
     if expected_counts:
         for layer in BUSINESS_LAYERS:
@@ -450,6 +550,9 @@ def freeze_design_input(
         "unresolved_count": len(unresolved),
         "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
+    if qgis_contract is not None:
+        manifest["primary_freeze_artifact"] = "QGZ"
+        manifest["qgis_contract"] = qgis_contract
     validate_manifest_dict(manifest)
 
     after_hash = _sha256_file(gpkg)
