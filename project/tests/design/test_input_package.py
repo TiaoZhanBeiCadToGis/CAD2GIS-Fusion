@@ -7,8 +7,13 @@ import struct
 import zipfile
 from pathlib import Path
 
+import geopandas as gpd
+import pandas as pd
+import pyogrio
 import pytest
 import yaml
+from shapely.geometry import LineString, Point, Polygon
+from cad2gis.design.input_package import DesignInputError, load_design_input
 from scripts.freeze_design_input import (
     BUSINESS_LAYERS,
     freeze_design_input,
@@ -393,3 +398,307 @@ def test_active_design_input_is_repository_resolvable_and_matches_manifest():
         assert _sha256(frozen_path) == frozen_file["sha256"], (
             f"active manifest hash mismatch: {frozen_file['role']} ({frozen_reference})"
         )
+
+
+LOADER_COUNTS = {
+    "SITE": 1,
+    "BOITE": 2,
+    "PTECH": 0,
+    "IMB": 1,
+    "CABLE": 1,
+    "INFRASTRUCTURE": 1,
+    "ZPM": 1,
+    "ZNRO": 0,
+}
+
+
+def _write_loader_gpkg(
+    path: Path,
+    *,
+    missing_layer: str | None = None,
+    duplicate_code: bool = False,
+    missing_code: bool = False,
+    invalid_geometry: bool = False,
+    dangling_relation: bool = False,
+    crs: str | None = "EPSG:4326",
+) -> None:
+    boite_codes = ["BOX-001", "BOX-001" if duplicate_code else "BOX-002"]
+    if missing_code:
+        boite_codes[1] = None
+    frames = {
+        "SITE": gpd.GeoDataFrame(
+            {"CODE": ["SITE-001"]}, geometry=[Point(0, 0)], crs=crs
+        ),
+        "BOITE": gpd.GeoDataFrame(
+            {"CODE": boite_codes, "CABLE_AMONT": ["CAB-001", "CAB-001"]},
+            geometry=[Point(1, 0), Point(2, 0)],
+            crs=crs,
+        ),
+        "PTECH": gpd.GeoDataFrame(
+            {"CODE": pd.Series(dtype="object")},
+            geometry=gpd.GeoSeries([], crs=crs),
+            crs=crs,
+        ),
+        "IMB": gpd.GeoDataFrame(
+            {
+                "CODE": ["IMB-001"],
+                "BPE_CODE": ["MISSING-BOX" if dangling_relation else "BOX-002"],
+            },
+            geometry=[Point(3, 0)],
+            crs=crs,
+        ),
+        "CABLE": gpd.GeoDataFrame(
+            {
+                "CODE": ["CAB-001"],
+                "ORIGINE": ["SITE-001"],
+                "EXTREMITE": ["BOX-001"],
+            },
+            geometry=[LineString([(0, 0), (1, 0)])],
+            crs=crs,
+        ),
+        "INFRASTRUCTURE": gpd.GeoDataFrame(
+            {"CODE": ["INF-001"]},
+            geometry=[LineString([(0, 0), (3, 0)])],
+            crs=crs,
+        ),
+        "ZPM": gpd.GeoDataFrame(
+            {"CODE": ["ZPM-001"]},
+            geometry=[
+                Polygon([(0, 0), (2, 2), (0, 2), (2, 0), (0, 0)])
+                if invalid_geometry
+                else Polygon([(0, 0), (3, 0), (3, 3), (0, 3), (0, 0)])
+            ],
+            crs=crs,
+        ),
+        "ZNRO": gpd.GeoDataFrame(
+            {"CODE": pd.Series(dtype="object")},
+            geometry=gpd.GeoSeries([], crs=crs),
+            crs=crs,
+        ),
+    }
+    geometry_types = {
+        "SITE": "Point",
+        "BOITE": "Point",
+        "PTECH": "Point",
+        "IMB": "Point",
+        "CABLE": "LineString",
+        "INFRASTRUCTURE": "LineString",
+        "ZPM": "Polygon",
+        "ZNRO": "Polygon",
+    }
+    for layer in BUSINESS_LAYERS:
+        if layer == missing_layer:
+            continue
+        pyogrio.write_dataframe(
+            frames[layer],
+            path,
+            layer=layer,
+            driver="GPKG",
+            append=path.exists(),
+            geometry_type=geometry_types[layer],
+        )
+
+
+def _write_loader_package(tmp_path: Path, **gpkg_options) -> Path:
+    gpkg = tmp_path / "facts.gpkg"
+    _write_loader_gpkg(gpkg, **gpkg_options)
+    rules = tmp_path / "code_dependency_rules.yaml"
+    rules.write_text(
+        yaml.safe_dump(
+            {
+                "version": "test-provisional",
+                "freeze_status": "PROVISIONAL",
+                "rules": [
+                    {
+                        "id": "ENDPOINT-ORIGIN",
+                        "source": "BOITE.CODE",
+                        "target": "CABLE.ORIGINE",
+                        "relation": "DIRECT_REFERENCE",
+                        "confirmation_status": "PENDING_GIS_CONFIRMATION",
+                    },
+                    {
+                        "id": "ENDPOINT-END",
+                        "source": "BOITE.CODE",
+                        "target": "CABLE.EXTREMITE",
+                        "relation": "DIRECT_REFERENCE",
+                        "confirmation_status": "PENDING_GIS_CONFIRMATION",
+                    },
+                    {
+                        "id": "IMB-SERVICE",
+                        "source": "BOITE.CODE",
+                        "target": "IMB.BPE_CODE",
+                        "relation": "DIRECT_REFERENCE",
+                        "confirmation_status": "PENDING_GIS_CONFIRMATION",
+                    },
+                    {
+                        "id": "UPSTREAM-CABLE",
+                        "source": "CABLE.CODE",
+                        "target": "BOITE.CABLE_AMONT",
+                        "relation": "DIRECT_REFERENCE",
+                        "confirmation_status": "PENDING_GIS_CONFIRMATION",
+                    },
+                ],
+            },
+            sort_keys=False,
+        ),
+        encoding="utf-8",
+    )
+    evidence = tmp_path / "evidence.json"
+    evidence.write_text('{"kind":"synthetic-test-evidence"}', encoding="utf-8")
+    manifest = _manifest(
+        conversion_run_id="loader-test",
+        source_file_hash="C" * 64,
+        layer_counts=LOADER_COUNTS.copy(),
+        files=[
+            {
+                "role": "GPKG",
+                "path": gpkg.name,
+                "sha256": _sha256(gpkg),
+                "size_bytes": gpkg.stat().st_size,
+            },
+            {
+                "role": "CODE_DEPENDENCY_RULES",
+                "path": rules.name,
+                "sha256": _sha256(rules),
+                "size_bytes": rules.stat().st_size,
+            },
+            {
+                "role": "FUTURE_EVIDENCE_ROLE",
+                "path": evidence.name,
+                "sha256": _sha256(evidence),
+                "size_bytes": evidence.stat().st_size,
+            },
+        ],
+        evidence_package_ref=[rules.name, evidence.name],
+        future_task1_field={"preserve": True},
+    )
+    manifest_path = tmp_path / "design_input_manifest.json"
+    manifest_path.write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    return manifest_path
+
+
+def test_loader_preserves_all_layers_empty_layers_and_source_hash(tmp_path):
+    manifest_path = _write_loader_package(tmp_path)
+    gpkg = tmp_path / "facts.gpkg"
+    before = _sha256(gpkg)
+
+    package = load_design_input(manifest_path)
+
+    assert tuple(package.layers) == BUSINESS_LAYERS
+    assert package.layers["PTECH"].empty
+    assert package.layers["ZNRO"].empty
+    assert package.manifest.absence_reasons["PTECH"] == "NOT_PRESENT_IN_SOURCE"
+    assert package.manifest.extensions["future_task1_field"] == {"preserve": True}
+    assert _sha256(gpkg) == before
+
+
+def test_loader_rejects_changed_file_hash(tmp_path):
+    manifest_path = _write_loader_package(tmp_path)
+    evidence = tmp_path / "evidence.json"
+    evidence.write_text("changed", encoding="utf-8")
+
+    with pytest.raises(DesignInputError) as caught:
+        load_design_input(manifest_path)
+
+    assert caught.value.code == "FILE_HASH_MISMATCH"
+
+
+def test_loader_rejects_missing_frozen_file(tmp_path):
+    manifest_path = _write_loader_package(tmp_path)
+    (tmp_path / "evidence.json").unlink()
+
+    with pytest.raises(DesignInputError) as caught:
+        load_design_input(manifest_path)
+
+    assert caught.value.code == "FILE_NOT_FOUND"
+
+
+def test_loader_rejects_missing_business_layer(tmp_path):
+    manifest_path = _write_loader_package(tmp_path, missing_layer="ZNRO")
+
+    with pytest.raises(DesignInputError) as caught:
+        load_design_input(manifest_path)
+
+    assert caught.value.code == "MISSING_BUSINESS_LAYER"
+
+
+def test_loader_rejects_layer_count_mismatch(tmp_path):
+    manifest_path = _write_loader_package(tmp_path)
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["layer_counts"]["BOITE"] = 3
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    with pytest.raises(DesignInputError) as caught:
+        load_design_input(manifest_path)
+
+    assert caught.value.code == "LAYER_COUNT_MISMATCH"
+
+
+def test_loader_rejects_duplicate_nonempty_code(tmp_path):
+    manifest_path = _write_loader_package(tmp_path, duplicate_code=True)
+
+    with pytest.raises(DesignInputError) as caught:
+        load_design_input(manifest_path)
+
+    assert caught.value.code == "DUPLICATE_CODE"
+    assert caught.value.context["layer"] == "BOITE"
+
+
+def test_loader_rejects_known_crs_mismatch(tmp_path):
+    manifest_path = _write_loader_package(tmp_path, crs="EPSG:3857")
+
+    with pytest.raises(DesignInputError) as caught:
+        load_design_input(manifest_path)
+
+    assert caught.value.code == "CRS_MISMATCH"
+
+
+def test_loader_reports_degradable_quality_issues(tmp_path):
+    manifest_path = _write_loader_package(
+        tmp_path, missing_code=True, invalid_geometry=True, crs=None
+    )
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["output_crs"] = None
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    package = load_design_input(manifest_path)
+    issue_codes = {issue.code for issue in package.issues}
+
+    assert {"PROVISIONAL_INPUT", "UNKNOWN_CRS", "MISSING_CODE", "INVALID_GEOMETRY"} <= issue_codes
+
+
+def test_loader_indexes_future_file_roles_and_evidence_refs(tmp_path):
+    package = load_design_input(_write_loader_package(tmp_path))
+
+    assert len(package.evidence_index.by_role["FUTURE_EVIDENCE_ROLE"]) == 1
+    assert "evidence.json" in package.evidence_index.by_reference
+    assert package.evidence_index.unresolved_references == ()
+
+
+def test_loader_extracts_exact_code_relations_without_spatial_guessing(tmp_path):
+    package = load_design_input(_write_loader_package(tmp_path))
+    relations = {(item.target_layer, item.target_field, item.reference_code, item.source_layer) for item in package.relations}
+
+    assert ("CABLE", "ORIGINE", "SITE-001", "SITE") in relations
+    assert ("CABLE", "EXTREMITE", "BOX-001", "BOITE") in relations
+    assert ("IMB", "BPE_CODE", "BOX-002", "BOITE") in relations
+    assert all(item.confirmation_status == "PENDING_GIS_CONFIRMATION" for item in package.relations)
+    assert "RELATION_PENDING_CONFIRMATION" in {issue.code for issue in package.issues}
+
+
+def test_loader_reports_dangling_relation_without_guessing(tmp_path):
+    package = load_design_input(
+        _write_loader_package(tmp_path, dangling_relation=True)
+    )
+
+    dangling = [
+        item
+        for item in package.relations
+        if item.reference_code == "MISSING-BOX"
+    ]
+    assert len(dangling) == 1
+    assert dangling[0].resolution_status == "DANGLING"
+    assert dangling[0].source_layer is None
+    assert "DANGLING_RELATION" in {issue.code for issue in package.issues}
