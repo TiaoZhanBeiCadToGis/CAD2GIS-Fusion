@@ -22,8 +22,9 @@ EXPECTED_LAYERS = (
     "INFRASTRUCTURE", "ZPM", "ZNRO",
 )
 CABLE_ROLES = ("TRANSPORT", "DISTRIBUTION", "RACCORDEMENT")
-CAPACITY_VALUES = (1, 4, 8, 12, 16, 24, 48, 64, 72, 96, 144, 288)
+CAPACITY_VALUES = (1, 4, 8, 12, 16, 24, 36, 48, 64, 72, 96, 144, 288)
 EXPECTED_VIEWS = ("business_network", "capacity_audit")
+POINT_LABEL_LAYERS = ("IMB", "SITE", "BOITE", "PTECH")
 _HEX_COLOR = re.compile(r"^#[0-9A-Fa-f]{6}$")
 
 
@@ -58,8 +59,26 @@ def _has_unknown(categories: list[Mapping[str, object]]) -> bool:
 
 
 def validate_legend_catalog(catalog: Mapping[str, object]) -> None:
+    display = catalog.get("display")
     views = catalog.get("views")
     layers = catalog.get("layers")
+    if not isinstance(display, Mapping):
+        raise ValueError("legend display policy must be a mapping")
+    for key in ("show_feature_counts", "retain_zero_count_categories"):
+        if not isinstance(display.get(key), bool):
+            raise ValueError(f"legend display.{key} must be boolean")
+    priorities = display.get("point_label_priorities")
+    if not isinstance(priorities, Mapping) or set(priorities) != set(POINT_LABEL_LAYERS):
+        raise ValueError(
+            f"legend display.point_label_priorities must cover exactly {POINT_LABEL_LAYERS}"
+        )
+    if any(
+        isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 10
+        for value in priorities.values()
+    ):
+        raise ValueError("point label priorities must be integers from 0 through 10")
+    if priorities["IMB"] <= priorities["BOITE"]:
+        raise ValueError("IMB label priority must exceed BOITE label priority")
     if not isinstance(views, Mapping) or set(views) != set(EXPECTED_VIEWS):
         raise ValueError(f"legend views must be exactly {EXPECTED_VIEWS}")
     if not isinstance(layers, Mapping) or set(layers) != set(EXPECTED_LAYERS):
@@ -95,6 +114,378 @@ def validate_legend_catalog(catalog: Mapping[str, object]) -> None:
     for location, color in _walk_colors(catalog):
         if not isinstance(color, str) or not _HEX_COLOR.fullmatch(color):
             raise ValueError(f"invalid color at {location}: {color!r}")
+
+
+def _normalized(value: object) -> str:
+    if value is None:
+        return ""
+    text = str(value).strip().upper()
+    if text in {"NULL", "NONE", "NAN"}:
+        return ""
+    return re.sub(r"[\s-]+", "_", text)
+
+
+def _matches_allowed(value: object, allowed: object) -> bool:
+    values = allowed if isinstance(allowed, list) else [allowed]
+    actual = _normalized(value)
+    for candidate in values:
+        if str(candidate) == "__EMPTY__" and not actual:
+            return True
+        if actual == _normalized(candidate):
+            return True
+    return False
+
+
+def _matches_category(
+    record: Mapping[str, object],
+    definition: Mapping[str, object],
+    spec: Mapping[str, object],
+) -> bool:
+    if spec.get("match_all") is True:
+        return True
+    if str(spec.get("value")) == "__UNKNOWN__":
+        return False
+    match_any = spec.get("match_any")
+    if isinstance(match_any, list):
+        return any(
+            isinstance(candidate, Mapping) and all(
+                _matches_allowed(record.get(str(field)), allowed)
+                for field, allowed in candidate.items()
+            )
+            for candidate in match_any
+        )
+    match = spec.get("match")
+    if isinstance(match, Mapping):
+        return all(
+            _matches_allowed(record.get(str(field)), allowed)
+            for field, allowed in match.items()
+        )
+    field = str(definition["primary_field"])
+    values = spec.get("values") or [spec.get("value")]
+    return _matches_allowed(record.get(field), values)
+
+
+def _expression_value(field: str, value: object) -> str:
+    normalized = _normalized(value)
+    if not normalized:
+        return f'coalesce(trim(to_string("{field}")),\'\')=\'\''
+    if isinstance(value, bool):
+        return f'"{field}"={1 if value else 0}'
+    if isinstance(value, (int, float)):
+        return f'"{field}"={value}'
+    escaped = str(value).replace("'", "''")
+    return f'"{field}"=\'{escaped}\''
+
+
+def _allowed_filter(field: str, allowed: object) -> str:
+    values = allowed if isinstance(allowed, list) else [allowed]
+    clauses = []
+    for value in values:
+        if str(value) == "__EMPTY__":
+            clauses.append(f'coalesce(trim(to_string("{field}")),\'\')=\'\'')
+        else:
+            # QGIS uses SQL three-valued NULL logic.  A raw ``field=value``
+            # returns NULL for an empty attribute, and ``NOT(NULL OR ...)``
+            # remains NULL instead of reaching the unknown fallback.  Make
+            # every positive category predicate explicitly boolean.
+            clauses.append(
+                f"coalesce(({_expression_value(field, value)}),FALSE)"
+            )
+    if not clauses:
+        return "FALSE"
+    return "(" + " OR ".join(clauses) + ")"
+
+
+def _spec_filter_expression(
+    definition: Mapping[str, object],
+    spec: Mapping[str, object],
+) -> str:
+    """Build a reusable semantic filter for one catalog class."""
+    if spec.get("match_all") is True:
+        return "TRUE"
+    match_any = spec.get("match_any")
+    if isinstance(match_any, list):
+        alternatives = []
+        for candidate in match_any:
+            if not isinstance(candidate, Mapping):
+                continue
+            alternatives.append("(" + " AND ".join(
+                _allowed_filter(str(field), allowed)
+                for field, allowed in candidate.items()
+            ) + ")")
+        return "(" + " OR ".join(alternatives) + ")" if alternatives else "FALSE"
+    match = spec.get("match")
+    if isinstance(match, Mapping):
+        return "(" + " AND ".join(
+            _allowed_filter(str(field), allowed)
+            for field, allowed in match.items()
+        ) + ")"
+    field = str(definition["primary_field"])
+    values = spec.get("values") or [spec.get("value")]
+    return _allowed_filter(field, values)
+
+
+def _as_capacity(value: object) -> int | float | None:
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    if number <= 0 or number != number:
+        return None
+    return int(number) if number.is_integer() else number
+
+
+def _observed_cable_entries(
+    records: list[Mapping[str, object]],
+    definition: Mapping[str, object],
+    include_empty: bool = False,
+) -> list[dict[str, object]]:
+    special = list(definition.get("non_optical_classes") or [])
+    all_roles = list(definition.get("roles") or [])
+    roles = [spec for spec in all_roles if spec.get("value") != "__UNKNOWN__"]
+    unknown_role = next(
+        (spec for spec in all_roles if spec.get("value") == "__UNKNOWN__"),
+        None,
+    )
+    special_values = {_normalized(spec["value"]) for spec in special}
+    role_values = {_normalized(spec["value"]) for spec in roles}
+    capacity_styles = {
+        int(key): value for key, value in definition["capacity_styles"].items()
+    }
+    excluded = sorted(special_values | role_values)
+    excluded_sql = ",".join(f"'{value}'" for value in excluded)
+    normalized_type = (
+        'upper(replace(replace(trim(coalesce("TYPE_CABLE",\'\')),\' \',\'_\'),\'-\',\'_\'))'
+    )
+    base = (
+        f"{normalized_type} NOT IN ({excluded_sql})"
+        if excluded_sql else "TRUE"
+    )
+    entries: list[dict[str, object]] = []
+
+    def append_entry(
+        spec: Mapping[str, object],
+        group: list[Mapping[str, object]],
+        expression: str,
+    ) -> None:
+        if not group and not include_empty:
+            return
+        entries.append({
+            "label": str(spec["label"]),
+            "matching_count": len(group),
+            "filter_expression": expression,
+            "spec": dict(spec),
+        })
+
+    # Drawing-declared non-optical CABLE families are always available in the
+    # legend catalog, but remain excluded from optical role/capacity buckets.
+    for spec in special:
+        value = _normalized(spec["value"])
+        group = [
+            record for record in records
+            if _normalized(record.get("TYPE_CABLE")) == value
+        ]
+        append_entry(spec, group, f"{normalized_type}='{value}'")
+
+    has_role_evidence = any(
+        _normalized(record.get("TYPE_CABLE")) in role_values
+        for record in records
+    )
+    if has_role_evidence:
+        for spec in roles:
+            value = _normalized(spec["value"])
+            group = [
+                record for record in records
+                if _normalized(record.get("TYPE_CABLE")) == value
+            ]
+            append_entry(spec, group, f"{normalized_type}='{value}'")
+        if unknown_role is not None:
+            group = [
+                record for record in records
+                if _normalized(record.get("TYPE_CABLE")) not in special_values | role_values
+            ]
+            append_entry(unknown_role, group, base)
+        return entries
+
+    optical_records = [
+        record for record in records
+        if _normalized(record.get("TYPE_CABLE")) not in special_values | role_values
+    ]
+    declared_capacities = [int(value) for value in definition["capacities"]]
+    for capacity in declared_capacities:
+        spec = dict(capacity_styles[capacity])
+        group = [
+            record for record in optical_records
+            if _as_capacity(record.get("CAPACITE")) == capacity
+        ]
+        append_entry(spec, group, f"({base}) AND \"CAPACITE\"={capacity}")
+
+    # A source-supported capacity outside the shared catalog remains visible
+    # under its exact value; the generic "other" class stays available at 0.
+    observed_other = sorted({
+        capacity
+        for record in optical_records
+        if (capacity := _as_capacity(record.get("CAPACITE"))) is not None
+        and capacity not in declared_capacities
+    }, key=float)
+    for capacity in observed_other:
+        spec = dict(definition["other_capacity"])
+        spec["label"] = (
+            f"{capacity:g} FO" if isinstance(capacity, float) else f"{capacity} FO"
+        )
+        group = [
+            record for record in optical_records
+            if _as_capacity(record.get("CAPACITE")) == capacity
+        ]
+        append_entry(spec, group, f"({base}) AND \"CAPACITE\"={capacity}")
+
+    known_set = ",".join(str(value) for value in declared_capacities + observed_other)
+    other_group = [
+        record for record in optical_records
+        if _as_capacity(record.get("CAPACITE")) is not None
+        and _as_capacity(record.get("CAPACITE")) not in declared_capacities + observed_other
+    ]
+    other_filter = f"({base}) AND coalesce(\"CAPACITE\",0)>0"
+    if known_set:
+        other_filter += f" AND \"CAPACITE\" NOT IN ({known_set})"
+    append_entry(definition["other_capacity"], other_group, other_filter)
+    unknown_group = [
+        record for record in optical_records
+        if _as_capacity(record.get("CAPACITE")) is None
+    ]
+    append_entry(
+        definition["unknown_capacity"], unknown_group,
+        f"({base}) AND coalesce(\"CAPACITE\",0)<=0",
+    )
+    return entries
+
+
+def observed_legend_entries(
+    layer: str,
+    records: list[Mapping[str, object]],
+    catalog: Mapping[str, object] | None = None,
+    include_empty: bool = False,
+) -> list[dict[str, object]]:
+    """Return shared legend classes and their actual matching counts.
+
+    The catalog is drawing independent.  Selection is driven solely by the
+    actual semantic fields in the output.  ``include_empty`` retains standard
+    zero-count classes for QGIS display without manufacturing any feature.
+    """
+    selected = catalog or load_legend_catalog()
+    validate_legend_catalog(selected)
+    if layer not in EXPECTED_LAYERS:
+        raise ValueError(f"unsupported business layer: {layer}")
+    definition = selected["layers"][layer]
+    plain_records = [dict(record) for record in records]
+    if layer == "CABLE":
+        return _observed_cable_entries(
+            plain_records, definition, include_empty=include_empty,
+        )
+
+    categories = list(definition["categories"])
+    unknown = next(
+        (spec for spec in categories if spec.get("value") == "__UNKNOWN__"),
+        None,
+    )
+    groups: list[tuple[Mapping[str, object], list[Mapping[str, object]]]] = [
+        (spec, []) for spec in categories if spec.get("value") != "__UNKNOWN__"
+    ]
+    unknown_records: list[Mapping[str, object]] = []
+    for record in plain_records:
+        for spec, group in groups:
+            if _matches_category(record, definition, spec):
+                group.append(record)
+                break
+        else:
+            unknown_records.append(record)
+
+    raw_expressions: list[str] = []
+    entries = []
+    for spec, group in groups:
+        raw_expression = _spec_filter_expression(definition, spec)
+        expression = raw_expression
+        if raw_expressions:
+            expression = (
+                f"({raw_expression}) AND NOT ("
+                + " OR ".join(raw_expressions)
+                + ")"
+            )
+        raw_expressions.append(raw_expression)
+        if not group and not include_empty:
+            continue
+        entries.append({
+            "label": str(spec["label"]),
+            "matching_count": len(group),
+            "filter_expression": expression,
+            "spec": dict(spec),
+        })
+    if unknown is not None and (unknown_records or include_empty):
+        unknown_filter = (
+            "NOT (" + " OR ".join(raw_expressions) + ")"
+            if raw_expressions else "TRUE"
+        )
+        entries.append({
+            "label": str(unknown["label"]),
+            "matching_count": len(unknown_records),
+            "filter_expression": unknown_filter,
+            "spec": dict(unknown),
+        })
+    return entries
+
+
+def resolve_qgis_filter_expression(
+    expression: str,
+    available_fields: set[str],
+    field_aliases: Mapping[str, str] | None = None,
+    comment_fields: set[str] | None = None,
+) -> str:
+    """Resolve canonical catalog fields against a Shapefile schema.
+
+    Shapefile truncation aliases and KEY=VALUE evidence retained in COMMENT
+    are presentation adapters only; they do not rewrite the business data.
+    """
+    resolved = str(expression)
+    inverse_aliases: dict[str, str] = {}
+    for short, canonical in (field_aliases or {}).items():
+        if short in available_fields and canonical not in inverse_aliases:
+            inverse_aliases[str(canonical)] = str(short)
+    retained_comment_fields = set(comment_fields or set())
+    referenced = sorted(
+        set(re.findall(r'"([A-Za-z][A-Za-z0-9_]*)"', resolved)),
+        key=len,
+        reverse=True,
+    )
+    for field in referenced:
+        if field in available_fields:
+            continue
+        alias = inverse_aliases.get(field)
+        if alias:
+            resolved = resolved.replace(f'"{field}"', f'"{alias}"')
+            continue
+        empty_pattern = re.escape(
+            f'coalesce(trim(to_string("{field}")),\'\')=\'\''
+        )
+        if field in retained_comment_fields and "COMMENT" in available_fields:
+            resolved = re.sub(
+                empty_pattern,
+                f'"COMMENT" NOT LIKE \'%{field}=%\'',
+                resolved,
+            )
+            equality = re.compile(rf'"{re.escape(field)}"=\'([^\']*)\'')
+            resolved = equality.sub(
+                lambda match: (
+                    f'"COMMENT" LIKE \'%{field}='
+                    f'{match.group(1).replace("%", "%%")}%\''
+                ),
+                resolved,
+            )
+        else:
+            resolved = re.sub(empty_pattern, "TRUE", resolved)
+            resolved = re.sub(
+                rf'"{re.escape(field)}"=\'[^\']*\'', "FALSE", resolved,
+            )
+    return resolved
 
 
 def _rgba(hex_color: str, opacity: float = 1.0) -> str:
@@ -134,6 +525,8 @@ def _styled_symbol(template: ET.Element, name: str, spec: Mapping[str, object]) 
             option.set("value", outline)
         elif key in {"line_width", "outline_width", "size"} and width is not None:
             option.set("value", str(width))
+        elif key == "name" and spec.get("shape"):
+            option.set("value", str(spec["shape"]))
         elif key == "line_style" and style:
             option.set("value", style)
     return symbol
@@ -148,6 +541,8 @@ def _filter_for_values(field: str, values: list[object]) -> str:
 
 
 def _category_filter(layer: str, field: str, spec: Mapping[str, object]) -> str:
+    if spec.get("match_all") is True:
+        return "TRUE"
     value = str(spec.get("value"))
     values = list(spec.get("values") or [value])
     if layer == "INFRASTRUCTURE" and value == "CONFIRMED_CARRIER_TYPE_PENDING":

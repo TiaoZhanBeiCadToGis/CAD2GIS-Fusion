@@ -8442,7 +8442,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "a35c6fc6ec6f84fa99d7244f",
@@ -8452,7 +8452,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "7474f3d65be4ec247cafa04f",
@@ -8462,7 +8462,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "7474f3d65be4ec247cafa04f",
@@ -8472,7 +8472,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "606c9052fb2acdbedbf7eb0f",
@@ -8482,7 +8482,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "606c9052fb2acdbedbf7eb0f",
@@ -8492,7 +8492,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "a62931b11341cd305d9f8276",
@@ -8502,7 +8502,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "a62931b11341cd305d9f8276",
@@ -8512,7 +8512,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "4abe0e7e6cdafe8ae90c15ff",
@@ -8522,7 +8522,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "4abe0e7e6cdafe8ae90c15ff",
@@ -8532,7 +8532,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "5287d6c4056858135a54c312",
@@ -8542,7 +8542,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "5287d6c4056858135a54c312",
@@ -8552,7 +8552,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "b749203fbda847ab7761d3c6",
@@ -8562,7 +8562,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "b749203fbda847ab7761d3c6",
@@ -8572,7 +8572,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "d6983799f5149bec49a756c1",
@@ -8582,7 +8582,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "d6983799f5149bec49a756c1",
@@ -8592,7 +8592,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "cbb90c80d8ab96ddf7c98785",
@@ -8602,7 +8602,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "cbb90c80d8ab96ddf7c98785",
@@ -8612,7 +8612,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "b86829cd10a0be60c046967a",
@@ -8622,7 +8622,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "b86829cd10a0be60c046967a",
@@ -8632,7 +8632,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "c35f37ee5734cf4baa51edbf",
@@ -8642,7 +8642,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "c35f37ee5734cf4baa51edbf",
@@ -8652,7 +8652,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "aa9b3309fb7085a76f8cef73",
@@ -8662,7 +8662,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "aa9b3309fb7085a76f8cef73",
@@ -8672,7 +8672,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "336de585b40481ff6a091c8a",
@@ -8682,7 +8682,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "336de585b40481ff6a091c8a",
@@ -8692,7 +8692,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "ff9cbfd6fbcf42f5c29f33f9",
@@ -8702,7 +8702,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "ff9cbfd6fbcf42f5c29f33f9",
@@ -8712,7 +8712,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "afc77a7637d7a3253cbd2ad6",
@@ -8722,7 +8722,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "afc77a7637d7a3253cbd2ad6",
@@ -8732,7 +8732,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "fd2cf0104e958820a0a59d97",
@@ -8742,7 +8742,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "fd2cf0104e958820a0a59d97",
@@ -8752,7 +8752,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "3c339238c7a81bd2985a89a4",
@@ -8762,7 +8762,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "3c339238c7a81bd2985a89a4",
@@ -8772,7 +8772,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "c5d5cd3cec186243c3095355",
@@ -8782,7 +8782,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "c5d5cd3cec186243c3095355",
@@ -8792,7 +8792,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "414ec6037649ad5e4185d31b",
@@ -8802,7 +8802,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "414ec6037649ad5e4185d31b",
@@ -8812,7 +8812,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "96a69bcadb4038760dfcc756",
@@ -8822,7 +8822,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "96a69bcadb4038760dfcc756",
@@ -8832,7 +8832,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "4722b029c002810da5f5b8f3",
@@ -8842,7 +8842,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "4722b029c002810da5f5b8f3",
@@ -8852,7 +8852,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "a9dfb8264b701dff7802fc62",
@@ -8862,7 +8862,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "a9dfb8264b701dff7802fc62",
@@ -8872,7 +8872,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "277e87325d47cf2c274140d7",
@@ -8882,7 +8882,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "277e87325d47cf2c274140d7",
@@ -8892,7 +8892,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "63eb219f3a7e5fe68c4391b3",
@@ -8902,7 +8902,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "63eb219f3a7e5fe68c4391b3",
@@ -8912,7 +8912,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "cf797a541d0ecda6deb191b4",
@@ -8922,7 +8922,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "cf797a541d0ecda6deb191b4",
@@ -8932,7 +8932,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "0dff7582540d1557bdafe748",
@@ -8942,7 +8942,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "0dff7582540d1557bdafe748",
@@ -8952,7 +8952,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "dc72db69e9283900e9877998",
@@ -8962,7 +8962,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "dc72db69e9283900e9877998",
@@ -8972,7 +8972,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "297ec3b71b31fccb7d695bcd",
@@ -8982,7 +8982,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "297ec3b71b31fccb7d695bcd",
@@ -8992,7 +8992,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "1873741753f82e849a72ca3f",
@@ -9002,7 +9002,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "1873741753f82e849a72ca3f",
@@ -9012,7 +9012,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "f8e716e187fe78cc723da3ac",
@@ -9022,7 +9022,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "f8e716e187fe78cc723da3ac",
@@ -9032,7 +9032,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "a6c0a3a72181b2bca3ee644c",
@@ -9042,7 +9042,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "a6c0a3a72181b2bca3ee644c",
@@ -9052,7 +9052,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "c1c5eabad11854e126165055",
@@ -9062,7 +9062,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "c1c5eabad11854e126165055",
@@ -9072,7 +9072,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "a650ef8f47e197c87ab9cbeb",
@@ -9082,7 +9082,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "a650ef8f47e197c87ab9cbeb",
@@ -9092,7 +9092,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "770d86421ea9f22e7605bb23",
@@ -9102,7 +9102,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "770d86421ea9f22e7605bb23",
@@ -9112,7 +9112,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "69ae1e3f27e4cd13658ee37e",
@@ -9122,7 +9122,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "69ae1e3f27e4cd13658ee37e",
@@ -9132,7 +9132,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "140a26332ddadaa4ded063f2",
@@ -9142,7 +9142,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "140a26332ddadaa4ded063f2",
@@ -9152,7 +9152,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "d7322d261ff075813cff2c26",
@@ -9162,7 +9162,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "d7322d261ff075813cff2c26",
@@ -9172,7 +9172,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "1cc9b22652b363245f5f3a6b",
@@ -9182,7 +9182,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "1cc9b22652b363245f5f3a6b",
@@ -9192,7 +9192,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "8085efa1db25133bc0f653da",
@@ -9202,7 +9202,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "8085efa1db25133bc0f653da",
@@ -9212,7 +9212,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "0a169a88298f017b0edf9771",
@@ -9222,7 +9222,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "0a169a88298f017b0edf9771",
@@ -9232,7 +9232,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "b8d8b83a6a36225850498eef",
@@ -9242,7 +9242,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "b8d8b83a6a36225850498eef",
@@ -9252,7 +9252,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "1cf9803c22a7ca07cef8842c",
@@ -9262,7 +9262,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "1cf9803c22a7ca07cef8842c",
@@ -9272,7 +9272,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "a828028e01b56de379d98cc0",
@@ -9282,7 +9282,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "a828028e01b56de379d98cc0",
@@ -9292,7 +9292,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "eadc5be95b6b8d7d9b00082b",
@@ -9302,7 +9302,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "eadc5be95b6b8d7d9b00082b",
@@ -9312,7 +9312,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "21751488c7643c995e4a5c48",
@@ -9322,7 +9322,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "21751488c7643c995e4a5c48",
@@ -9332,7 +9332,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "9a07ddb0a86c2f0b319b794e",
@@ -9342,7 +9342,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "9a07ddb0a86c2f0b319b794e",
@@ -9352,7 +9352,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "2da4eebd6f8901537622eee0",
@@ -9362,7 +9362,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "2da4eebd6f8901537622eee0",
@@ -9372,7 +9372,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "2da4eebd6f8901537622eee0",
@@ -9382,7 +9382,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "2da4eebd6f8901537622eee0",
@@ -9392,7 +9392,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "2da4eebd6f8901537622eee0",
@@ -9402,7 +9402,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "2da4eebd6f8901537622eee0",
@@ -9412,7 +9412,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "2da4eebd6f8901537622eee0",
@@ -9422,7 +9422,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "2da4eebd6f8901537622eee0",
@@ -9432,7 +9432,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "2da4eebd6f8901537622eee0",
@@ -9442,7 +9442,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "2da4eebd6f8901537622eee0",
@@ -9452,7 +9452,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "743a2337f98ccc70f9e16748",
@@ -9462,7 +9462,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "743a2337f98ccc70f9e16748",
@@ -9472,7 +9472,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "f35eb37cbaceefcd0898fa6a",
@@ -9482,7 +9482,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "f35eb37cbaceefcd0898fa6a",
@@ -9492,7 +9492,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "f35eb37cbaceefcd0898fa6a",
@@ -9502,7 +9502,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "f35eb37cbaceefcd0898fa6a",
@@ -9512,7 +9512,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "f35eb37cbaceefcd0898fa6a",
@@ -9522,7 +9522,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "f35eb37cbaceefcd0898fa6a",
@@ -9532,7 +9532,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "faa0807b2e9cd031cf10775d",
@@ -9542,7 +9542,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "faa0807b2e9cd031cf10775d",
@@ -9552,7 +9552,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "faa0807b2e9cd031cf10775d",
@@ -9562,7 +9562,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "faa0807b2e9cd031cf10775d",
@@ -9572,7 +9572,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "faa0807b2e9cd031cf10775d",
@@ -9582,7 +9582,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "faa0807b2e9cd031cf10775d",
@@ -9592,7 +9592,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "86b5f2137ffb9db69a6e3014",
@@ -9602,7 +9602,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "86b5f2137ffb9db69a6e3014",
@@ -9612,7 +9612,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "86b5f2137ffb9db69a6e3014",
@@ -9622,7 +9622,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "86b5f2137ffb9db69a6e3014",
@@ -9632,7 +9632,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "86b5f2137ffb9db69a6e3014",
@@ -9642,7 +9642,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "86b5f2137ffb9db69a6e3014",
@@ -9652,7 +9652,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "74981eeef1091b50148da608",
@@ -9662,7 +9662,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "74981eeef1091b50148da608",
@@ -9672,7 +9672,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "8e890061342fb235c2772079",
@@ -9682,7 +9682,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "8e890061342fb235c2772079",
@@ -9692,7 +9692,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "12745d720000447626216936",
@@ -9702,7 +9702,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "12745d720000447626216936",
@@ -9712,7 +9712,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "2bba5ce6fb822afd657f4c6f",
@@ -9722,7 +9722,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "2bba5ce6fb822afd657f4c6f",
@@ -9732,7 +9732,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "613d67419dcabe3783c24a79",
@@ -9742,7 +9742,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "613d67419dcabe3783c24a79",
@@ -9752,7 +9752,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "968e878386e18d8f0cec88a4",
@@ -9762,7 +9762,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "968e878386e18d8f0cec88a4",
@@ -9772,7 +9772,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "02d9ad892eb3bd04368b21b5",
@@ -9782,7 +9782,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "02d9ad892eb3bd04368b21b5",
@@ -9792,7 +9792,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "1ca36420328bfff7bfbe369d",
@@ -9802,7 +9802,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "1ca36420328bfff7bfbe369d",
@@ -9812,7 +9812,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "de889db0d8d704816f0188d1",
@@ -9822,7 +9822,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "de889db0d8d704816f0188d1",
@@ -9832,7 +9832,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "a80f76c4714a08a12ea3559e",
@@ -9842,7 +9842,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "a80f76c4714a08a12ea3559e",
@@ -9852,7 +9852,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "0254f8f0b5af394675d4a7e2",
@@ -9862,7 +9862,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "0254f8f0b5af394675d4a7e2",
@@ -9872,7 +9872,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "1cce8b978583fd74b24f22f0",
@@ -9882,7 +9882,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "1cce8b978583fd74b24f22f0",
@@ -9892,7 +9892,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "ceb77f337a6b650143c9932f",
@@ -9902,7 +9902,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "ceb77f337a6b650143c9932f",
@@ -9912,7 +9912,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "25095a603879d900a3001600",
@@ -9922,7 +9922,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "25095a603879d900a3001600",
@@ -9932,7 +9932,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "981c8d089f33b1c090504ac9",
@@ -9942,7 +9942,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "981c8d089f33b1c090504ac9",
@@ -9952,7 +9952,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "1430087622f55d99227eacb7",
@@ -9962,7 +9962,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "1430087622f55d99227eacb7",
@@ -9972,7 +9972,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "8a0010df04caa4cc3ea6ce05",
@@ -9982,7 +9982,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "8a0010df04caa4cc3ea6ce05",
@@ -9992,7 +9992,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "131087f72610f9a60a177d6d",
@@ -10002,7 +10002,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "131087f72610f9a60a177d6d",
@@ -10012,7 +10012,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "1232e5f5ef727dc324032df7",
@@ -10022,7 +10022,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "1232e5f5ef727dc324032df7",
@@ -10032,7 +10032,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "1ab8a4ad0dbc5f1fac74a99b",
@@ -10042,7 +10042,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "1ab8a4ad0dbc5f1fac74a99b",
@@ -10052,7 +10052,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "a13a1c36ea4e0d534fbcbcfd",
@@ -10062,7 +10062,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "a13a1c36ea4e0d534fbcbcfd",
@@ -10072,7 +10072,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "60662f4441187031ea3c154d",
@@ -10082,7 +10082,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "60662f4441187031ea3c154d",
@@ -10092,7 +10092,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "2df68651d54765cca6098496",
@@ -10102,7 +10102,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "2df68651d54765cca6098496",
@@ -10112,7 +10112,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "415d97ba5e933a280e1856e3",
@@ -10122,7 +10122,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "415d97ba5e933a280e1856e3",
@@ -10132,7 +10132,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "0fff2cf8ba84a50bb83517f4",
@@ -10142,7 +10142,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "0fff2cf8ba84a50bb83517f4",
@@ -10152,7 +10152,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "6ec85d544a1271a48cd8fa8c",
@@ -10162,7 +10162,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "6ec85d544a1271a48cd8fa8c",
@@ -10172,7 +10172,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "83567813bc6aac8edf5a9d7d",
@@ -10182,7 +10182,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "83567813bc6aac8edf5a9d7d",
@@ -10192,7 +10192,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "389a574fe334e513ee934d2f",
@@ -10202,7 +10202,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "389a574fe334e513ee934d2f",
@@ -10212,7 +10212,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "b78231cc85a2dafcd9ebe2be",
@@ -10222,7 +10222,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "b78231cc85a2dafcd9ebe2be",
@@ -10232,7 +10232,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "61357be0b733f3d7a054ef19",
@@ -10242,7 +10242,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "61357be0b733f3d7a054ef19",
@@ -10252,7 +10252,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "f309ab0d075293b805ab9b59",
@@ -10262,7 +10262,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "f309ab0d075293b805ab9b59",
@@ -10272,7 +10272,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "fb252ee8636f822ccaf26b5d",
@@ -10282,7 +10282,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "fb252ee8636f822ccaf26b5d",
@@ -10292,7 +10292,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "e17e60973402ace33b86efbf",
@@ -10302,7 +10302,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "e17e60973402ace33b86efbf",
@@ -10312,7 +10312,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "34bca7cab8251a9f8935622b",
@@ -10322,7 +10322,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "34bca7cab8251a9f8935622b",
@@ -10332,7 +10332,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "1068b3c7d1c3b424cbe20e0e",
@@ -10342,7 +10342,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "1068b3c7d1c3b424cbe20e0e",
@@ -10352,7 +10352,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "25ae97f7eb596092d10788d3",
@@ -10362,7 +10362,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "25ae97f7eb596092d10788d3",
@@ -10372,7 +10372,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "25012003140e3a3e63bea0b6",
@@ -10382,7 +10382,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "25012003140e3a3e63bea0b6",
@@ -10392,7 +10392,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "3bce46bb80e48f5047788170",
@@ -10402,7 +10402,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "3bce46bb80e48f5047788170",
@@ -10412,7 +10412,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "1d1fd46f701b25cc0917b43d",
@@ -10422,7 +10422,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "1d1fd46f701b25cc0917b43d",
@@ -10432,7 +10432,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "22133d459f4aaf96359991b3",
@@ -10442,7 +10442,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "22133d459f4aaf96359991b3",
@@ -10452,7 +10452,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "26ced3cb40600989f90f386b",
@@ -10462,7 +10462,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "26ced3cb40600989f90f386b",
@@ -10472,7 +10472,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "2b774d8908626cc6ca443f0d",
@@ -10482,7 +10482,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "2b774d8908626cc6ca443f0d",
@@ -10492,7 +10492,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "ba9fe1983465509253cbaf82",
@@ -10502,7 +10502,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "ba9fe1983465509253cbaf82",
@@ -10512,7 +10512,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "545e800fb74d62870de8a921",
@@ -10522,7 +10522,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "545e800fb74d62870de8a921",
@@ -10532,7 +10532,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "30768edfb99f4b95a3192eb4",
@@ -10542,7 +10542,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "30768edfb99f4b95a3192eb4",
@@ -10552,7 +10552,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "e81cb1c325c485a3976a7dfc",
@@ -10562,7 +10562,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "e81cb1c325c485a3976a7dfc",
@@ -10572,7 +10572,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "df848300a951329d4ca74a7a",
@@ -10582,7 +10582,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "df848300a951329d4ca74a7a",
@@ -10592,7 +10592,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "f3df8d85225239deff40706a",
@@ -10602,7 +10602,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "f3df8d85225239deff40706a",
@@ -10612,7 +10612,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "200d1f4ea1aef701da6d69ae",
@@ -10622,7 +10622,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "200d1f4ea1aef701da6d69ae",
@@ -10632,7 +10632,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "6ea8202875dda4a4013e8f8d",
@@ -10642,7 +10642,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "6ea8202875dda4a4013e8f8d",
@@ -10652,7 +10652,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "8b20f4c67e9188ccda3ce93f",
@@ -10662,7 +10662,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "8b20f4c67e9188ccda3ce93f",
@@ -10672,7 +10672,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "e88bc3cd1d222fc1a0659227",
@@ -10682,7 +10682,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "e88bc3cd1d222fc1a0659227",
@@ -10692,7 +10692,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "05fb2ca0e9c1dd88f281103b",
@@ -10702,7 +10702,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "05fb2ca0e9c1dd88f281103b",
@@ -10712,7 +10712,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "08c45fe6a4b2c63876637ccb",
@@ -10722,7 +10722,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "08c45fe6a4b2c63876637ccb",
@@ -10732,7 +10732,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "b04c4c8aaca2377465c9dc4c",
@@ -10742,7 +10742,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "b04c4c8aaca2377465c9dc4c",
@@ -10752,7 +10752,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "afc452d0d7421c4c0f860993",
@@ -10762,7 +10762,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "afc452d0d7421c4c0f860993",
@@ -10772,7 +10772,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "a809d8930e6594fba372ab2d",
@@ -10782,7 +10782,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "a809d8930e6594fba372ab2d",
@@ -10792,7 +10792,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "5773539c8024661b5f0d17fb",
@@ -10802,7 +10802,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "5773539c8024661b5f0d17fb",
@@ -10812,7 +10812,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "497afd5251541673d485ccec",
@@ -10822,7 +10822,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "497afd5251541673d485ccec",
@@ -10832,7 +10832,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "4ac519a6ee6ccfbed64b339a",
@@ -10842,7 +10842,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "4ac519a6ee6ccfbed64b339a",
@@ -10852,7 +10852,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "b22630be3b2e95b06c8686a6",
@@ -10862,7 +10862,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "b22630be3b2e95b06c8686a6",
@@ -10872,7 +10872,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "c21bc93b7a5f8b1a3d2187b6",
@@ -10882,7 +10882,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "c21bc93b7a5f8b1a3d2187b6",
@@ -10892,7 +10892,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "dcb9904b5a17d7c297ef19f0",
@@ -10902,7 +10902,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "dcb9904b5a17d7c297ef19f0",
@@ -10912,7 +10912,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "ad684aa4a376428f17358f38",
@@ -10922,7 +10922,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "ad684aa4a376428f17358f38",
@@ -10932,7 +10932,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "c2250955b1c02d41306cffb7",
@@ -10942,7 +10942,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "c2250955b1c02d41306cffb7",
@@ -10952,7 +10952,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "6c501a4a39617cdcaeb60c76",
@@ -10962,7 +10962,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "6c501a4a39617cdcaeb60c76",
@@ -10972,7 +10972,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "0f9fb2f097af84df672dfcf0",
@@ -10982,7 +10982,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "0f9fb2f097af84df672dfcf0",
@@ -10992,7 +10992,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "0cd65a1e00690ac6a008658b",
@@ -11002,7 +11002,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "0cd65a1e00690ac6a008658b",
@@ -11012,7 +11012,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "341a5990274318b718667841",
@@ -11022,7 +11022,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "341a5990274318b718667841",
@@ -11032,7 +11032,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "c30dbef89aa463d515baeb0e",
@@ -11042,7 +11042,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "c30dbef89aa463d515baeb0e",
@@ -11052,7 +11052,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "ec7dbf34530d2d48e9d98daa",
@@ -11062,7 +11062,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "ec7dbf34530d2d48e9d98daa",
@@ -11072,7 +11072,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "dd73eac2a150eec7fd2280b8",
@@ -11082,7 +11082,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "dd73eac2a150eec7fd2280b8",
@@ -11092,7 +11092,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "64fec17dc8de81f17cdcfd44",
@@ -11102,7 +11102,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "64fec17dc8de81f17cdcfd44",
@@ -11112,7 +11112,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "2db9763bc6172f778bcd2ea2",
@@ -11122,7 +11122,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "2db9763bc6172f778bcd2ea2",
@@ -11132,7 +11132,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "15511031dd2f7de0b0effe3c",
@@ -11142,7 +11142,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "15511031dd2f7de0b0effe3c",
@@ -11152,7 +11152,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "97a18805d9e4727a36e57595",
@@ -11162,7 +11162,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "97a18805d9e4727a36e57595",
@@ -11172,7 +11172,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "948f2f8c3918d60da602bbda",
@@ -11182,7 +11182,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "948f2f8c3918d60da602bbda",
@@ -11192,7 +11192,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "1d4b2746ed7e7a8138559c04",
@@ -11202,7 +11202,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "1d4b2746ed7e7a8138559c04",
@@ -11212,7 +11212,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "445cfe8b1274acace5f80a28",
@@ -11222,7 +11222,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "445cfe8b1274acace5f80a28",
@@ -11232,7 +11232,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "535c499f08fa9b5fe5263b2b",
@@ -11242,7 +11242,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "535c499f08fa9b5fe5263b2b",
@@ -11252,7 +11252,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "e104efe02cd05718b0499ea1",
@@ -11262,7 +11262,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "e104efe02cd05718b0499ea1",
@@ -11272,7 +11272,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "0a72c2c34a3e1c726b9d50f7",
@@ -11282,7 +11282,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "0a72c2c34a3e1c726b9d50f7",
@@ -11292,7 +11292,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "8631bf1df7885262ee9b1b7c",
@@ -11302,7 +11302,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "8631bf1df7885262ee9b1b7c",
@@ -11312,7 +11312,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "ae7d2a4eab519cbf3f54a494",
@@ -11322,7 +11322,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "ae7d2a4eab519cbf3f54a494",
@@ -11332,7 +11332,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "43fbe9282874a14491517eca",
@@ -11342,7 +11342,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "43fbe9282874a14491517eca",
@@ -11352,7 +11352,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "be7635a5e4406babf9acdf91",
@@ -11362,7 +11362,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "be7635a5e4406babf9acdf91",
@@ -11372,7 +11372,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "bfa90746b717ffe4f6ed60f4",
@@ -11382,7 +11382,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "bfa90746b717ffe4f6ed60f4",
@@ -11392,7 +11392,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "ed4439bbc3a5f62383a0bdae",
@@ -11402,7 +11402,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "ed4439bbc3a5f62383a0bdae",
@@ -11412,7 +11412,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "a606e516d3209cb193821194",
@@ -11422,7 +11422,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "a606e516d3209cb193821194",
@@ -11432,7 +11432,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "0cc073c7075b23cf10194ec1",
@@ -11442,7 +11442,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "0cc073c7075b23cf10194ec1",
@@ -11452,7 +11452,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "e395befe9e6a2fe3d424e93c",
@@ -11462,7 +11462,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "e395befe9e6a2fe3d424e93c",
@@ -11472,7 +11472,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "41902d75a89c51e3aba7709b",
@@ -11482,7 +11482,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "41902d75a89c51e3aba7709b",
@@ -11492,7 +11492,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "960e3bab9c7b2d79e9ee51bf",
@@ -11502,7 +11502,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "960e3bab9c7b2d79e9ee51bf",
@@ -11512,7 +11512,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "5d741c7ce4c4876740d2df45",
@@ -11522,7 +11522,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "5d741c7ce4c4876740d2df45",
@@ -11532,7 +11532,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "0344c1064a6f2aac49d48e0e",
@@ -11542,7 +11542,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "0344c1064a6f2aac49d48e0e",
@@ -11552,7 +11552,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "9079eeae33043c4f18f91698",
@@ -11562,7 +11562,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "9079eeae33043c4f18f91698",
@@ -11572,7 +11572,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "4bb7bd4d985cb84d0cc3ade6",
@@ -11582,7 +11582,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "4bb7bd4d985cb84d0cc3ade6",
@@ -11592,7 +11592,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "3a1241e1e82e623a629072c3",
@@ -11602,7 +11602,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "3a1241e1e82e623a629072c3",
@@ -11612,7 +11612,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "c57efd9b75da444d7f198a20",
@@ -11622,7 +11622,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "c57efd9b75da444d7f198a20",
@@ -11632,7 +11632,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "91da1061ca397662ee8c60c3",
@@ -11642,7 +11642,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "91da1061ca397662ee8c60c3",
@@ -11652,7 +11652,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "2cfa2555421d1c660829851e",
@@ -11662,7 +11662,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "2cfa2555421d1c660829851e",
@@ -11672,7 +11672,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "cdc4d5484bdcdfc2d5043c42",
@@ -11682,7 +11682,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "cdc4d5484bdcdfc2d5043c42",
@@ -11692,7 +11692,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "44356b30f575456c969e1d1f",
@@ -11702,7 +11702,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "44356b30f575456c969e1d1f",
@@ -11712,7 +11712,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "bcd3509522e3e69017d725f9",
@@ -11722,7 +11722,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "bcd3509522e3e69017d725f9",
@@ -11732,7 +11732,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "6a91f56677f9c802f675c80d",
@@ -11742,7 +11742,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "6a91f56677f9c802f675c80d",
@@ -11752,7 +11752,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "1db0c62e3d22a5940b8242e5",
@@ -11762,7 +11762,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "1db0c62e3d22a5940b8242e5",
@@ -11772,7 +11772,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "e3a3aa8dd33ef501cadf2198",
@@ -11782,7 +11782,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "e3a3aa8dd33ef501cadf2198",
@@ -11792,7 +11792,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "1c843d6ec3ed2b55c562427f",
@@ -11802,7 +11802,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "1c843d6ec3ed2b55c562427f",
@@ -11812,7 +11812,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "1026fdd79dd7193d66860faf",
@@ -11822,7 +11822,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "1026fdd79dd7193d66860faf",
@@ -11832,7 +11832,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "df24fcaf7a452cac7bbb4760",
@@ -11842,7 +11842,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "df24fcaf7a452cac7bbb4760",
@@ -11852,7 +11852,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "a2b2ead21dbf7bfa84842e96",
@@ -11862,7 +11862,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "a2b2ead21dbf7bfa84842e96",
@@ -11872,7 +11872,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "59126b932a5ebde72c132483",
@@ -11882,7 +11882,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "59126b932a5ebde72c132483",
@@ -11892,7 +11892,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "5ec02a141dfae162be3a756d",
@@ -11902,7 +11902,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "5ec02a141dfae162be3a756d",
@@ -11912,7 +11912,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "f5a9f7defd5dea79c8dc3bf3",
@@ -11922,7 +11922,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "f5a9f7defd5dea79c8dc3bf3",
@@ -11932,7 +11932,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "de0ae8195a82cbe2ead63165",
@@ -11942,7 +11942,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "de0ae8195a82cbe2ead63165",
@@ -11952,7 +11952,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "6cf1a0d0936d488a66834144",
@@ -11962,7 +11962,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "6cf1a0d0936d488a66834144",
@@ -11972,7 +11972,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "436e0d1e30b1b65ce3b9648b",
@@ -11982,7 +11982,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "436e0d1e30b1b65ce3b9648b",
@@ -11992,7 +11992,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "b32fd0d0b4a7122c8b9d863d",
@@ -12002,7 +12002,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "b32fd0d0b4a7122c8b9d863d",
@@ -12012,7 +12012,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "5ebf21b954d4879ed9ebdfa2",
@@ -12022,7 +12022,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "5ebf21b954d4879ed9ebdfa2",
@@ -12032,7 +12032,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "7d81a1fc6c2c3e7fa4b0121c",
@@ -12042,7 +12042,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "7d81a1fc6c2c3e7fa4b0121c",
@@ -12052,7 +12052,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "8128c380cf899b3b81c5fd07",
@@ -12062,7 +12062,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "8128c380cf899b3b81c5fd07",
@@ -12072,7 +12072,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "1acef90c86617bc0822d3c1f",
@@ -12082,7 +12082,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "1acef90c86617bc0822d3c1f",
@@ -12092,7 +12092,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "10643e83d231bf642a7d4165",
@@ -12102,7 +12102,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "10643e83d231bf642a7d4165",
@@ -12112,7 +12112,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "9f91c3e0290d362b4e573af6",
@@ -12122,7 +12122,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "9f91c3e0290d362b4e573af6",
@@ -12132,7 +12132,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "83c633854c3cf9798fe28772",
@@ -12142,7 +12142,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "83c633854c3cf9798fe28772",
@@ -12152,7 +12152,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "a0d9ed1d4cb3ce3ff29f8b16",
@@ -12162,7 +12162,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "a0d9ed1d4cb3ce3ff29f8b16",
@@ -12172,7 +12172,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "6e994ede1b73d54e42be8506",
@@ -12182,7 +12182,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "6e994ede1b73d54e42be8506",
@@ -12192,7 +12192,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "b32cace2ef2b561f7784ef04",
@@ -12202,7 +12202,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "b32cace2ef2b561f7784ef04",
@@ -12212,7 +12212,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "1dd93e3e184da5bc5041de10",
@@ -12222,7 +12222,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "1dd93e3e184da5bc5041de10",
@@ -12232,7 +12232,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "97d3f6135f5959f45d9d016f",
@@ -12242,7 +12242,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "97d3f6135f5959f45d9d016f",
@@ -12252,7 +12252,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "dcda376f31f767912dc27043",
@@ -12262,7 +12262,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "dcda376f31f767912dc27043",
@@ -12272,7 +12272,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "083444ba79e95d02058e42cf",
@@ -12282,7 +12282,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "083444ba79e95d02058e42cf",
@@ -12292,7 +12292,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "dff37f69233fc2e98d757afb",
@@ -12302,7 +12302,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "dff37f69233fc2e98d757afb",
@@ -12312,7 +12312,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "a99ffc5680eec399d0d948dd",
@@ -12322,7 +12322,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "a99ffc5680eec399d0d948dd",
@@ -12332,7 +12332,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "93c277e228dce0d746e0d7e9",
@@ -12342,7 +12342,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "93c277e228dce0d746e0d7e9",
@@ -12352,7 +12352,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "1c444eb7ce200b4825233960",
@@ -12362,7 +12362,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "1c444eb7ce200b4825233960",
@@ -12372,7 +12372,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "c64c4c174a7a33505efd28bf",
@@ -12382,7 +12382,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "c64c4c174a7a33505efd28bf",
@@ -12392,7 +12392,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "aaa61e927a72e2a769d5833b",
@@ -12402,7 +12402,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "aaa61e927a72e2a769d5833b",
@@ -12412,7 +12412,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "b4adb78a821d4602d306cdb2",
@@ -12422,7 +12422,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "b4adb78a821d4602d306cdb2",
@@ -12432,7 +12432,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "90c5636cd4bd35c997a848c5",
@@ -12442,7 +12442,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "90c5636cd4bd35c997a848c5",
@@ -12452,7 +12452,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "0f0c754ddba91a5ecc51cf4c",
@@ -12462,7 +12462,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "0f0c754ddba91a5ecc51cf4c",
@@ -12472,7 +12472,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "484b78b0d651b747311bab31",
@@ -12482,7 +12482,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "484b78b0d651b747311bab31",
@@ -12492,7 +12492,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "a9a044d7df6d37948294cbf8",
@@ -12502,7 +12502,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "a9a044d7df6d37948294cbf8",
@@ -12512,7 +12512,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "76744a582d6b97c84134b322",
@@ -12522,7 +12522,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "76744a582d6b97c84134b322",
@@ -12532,7 +12532,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "c0858895961cd3dabae3c5fc",
@@ -12542,7 +12542,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "c0858895961cd3dabae3c5fc",
@@ -12552,7 +12552,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "21d488fa2f7978fc6bd1f457",
@@ -12562,7 +12562,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "21d488fa2f7978fc6bd1f457",
@@ -12572,7 +12572,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "b734745281cbac0889735a15",
@@ -12582,7 +12582,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "b734745281cbac0889735a15",
@@ -12592,7 +12592,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "134f66338f4c8a44680236c4",
@@ -12602,7 +12602,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "134f66338f4c8a44680236c4",
@@ -12612,7 +12612,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "331dfb5df2ac60149e11656c",
@@ -12622,7 +12622,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "331dfb5df2ac60149e11656c",
@@ -12632,7 +12632,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "fe2d31fb37351098ad66e2ce",
@@ -12642,7 +12642,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "fe2d31fb37351098ad66e2ce",
@@ -12652,7 +12652,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "6556ec20ae21efaf29f17f95",
@@ -12662,7 +12662,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "6556ec20ae21efaf29f17f95",
@@ -12672,7 +12672,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "60a0da5c199fa0707a8200ef",
@@ -12682,7 +12682,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "60a0da5c199fa0707a8200ef",
@@ -12692,7 +12692,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "25a52149345abff5dfc50756",
@@ -12702,7 +12702,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "25a52149345abff5dfc50756",
@@ -12712,7 +12712,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "d6b57e0621046354bf69a80f",
@@ -12722,7 +12722,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "d6b57e0621046354bf69a80f",
@@ -12732,7 +12732,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "15498f7f857a3039bead1622",
@@ -12742,7 +12742,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "15498f7f857a3039bead1622",
@@ -12752,7 +12752,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "7066fc4172c59adcf883684b",
@@ -12762,7 +12762,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "7066fc4172c59adcf883684b",
@@ -12772,7 +12772,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "53ac989f35382f866f61a229",
@@ -12782,7 +12782,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "53ac989f35382f866f61a229",
@@ -12792,7 +12792,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "ba6cb6faf3bf8354e886ac62",
@@ -12802,7 +12802,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "ba6cb6faf3bf8354e886ac62",
@@ -12812,7 +12812,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "4bd09e293dbdc06e9fb2e366",
@@ -12822,7 +12822,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "4bd09e293dbdc06e9fb2e366",
@@ -12832,7 +12832,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "e861b7ee51344def3237cd6c",
@@ -12842,7 +12842,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "e861b7ee51344def3237cd6c",
@@ -12852,7 +12852,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "5f043cf0a77127691e5d02d5",
@@ -12862,7 +12862,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "5f043cf0a77127691e5d02d5",
@@ -12872,7 +12872,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "672d21db7d5b2f4a7711f9cb",
@@ -12882,7 +12882,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "672d21db7d5b2f4a7711f9cb",
@@ -12892,7 +12892,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "42868580868e0626bdac3421",
@@ -12902,7 +12902,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "42868580868e0626bdac3421",
@@ -12912,7 +12912,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "44b9893d86090490926ddc4b",
@@ -12922,7 +12922,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "44b9893d86090490926ddc4b",
@@ -12932,7 +12932,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "f58aa381ed0b5ab060ec7a1a",
@@ -12942,7 +12942,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "f58aa381ed0b5ab060ec7a1a",
@@ -12952,7 +12952,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "411b156a57a772c3aa0f337d",
@@ -12962,7 +12962,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "411b156a57a772c3aa0f337d",
@@ -12972,7 +12972,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "cec0a4131187b77435a4132c",
@@ -12982,7 +12982,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "cec0a4131187b77435a4132c",
@@ -12992,7 +12992,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "d1e20b5d4552810a399fd973",
@@ -13002,7 +13002,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "d1e20b5d4552810a399fd973",
@@ -13012,7 +13012,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "9714f63a45aa70466401f9dd",
@@ -13022,7 +13022,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "9714f63a45aa70466401f9dd",
@@ -13032,7 +13032,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "ce7946ce4505e1a4c6e06682",
@@ -13042,7 +13042,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "ce7946ce4505e1a4c6e06682",
@@ -13052,7 +13052,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "5857ac014d71ffb6e3f9df9d",
@@ -13062,7 +13062,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "5857ac014d71ffb6e3f9df9d",
@@ -13072,7 +13072,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "e0f686e5fb711a507fa772e7",
@@ -13082,7 +13082,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "e0f686e5fb711a507fa772e7",
@@ -13092,7 +13092,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "0e0a9c4503c0e2358aaca14f",
@@ -13102,7 +13102,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "0e0a9c4503c0e2358aaca14f",
@@ -13112,7 +13112,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "2d6c2f10e74a31cc25cea402",
@@ -13122,7 +13122,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "2d6c2f10e74a31cc25cea402",
@@ -13132,7 +13132,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "bef4cf2c71f126ce0281064f",
@@ -13142,7 +13142,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "bef4cf2c71f126ce0281064f",
@@ -13152,7 +13152,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "9462d68c0f3c389c650ee485",
@@ -13162,7 +13162,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "9462d68c0f3c389c650ee485",
@@ -13172,7 +13172,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "7ebaf55aeb4e0803b1593d89",
@@ -13182,7 +13182,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "7ebaf55aeb4e0803b1593d89",
@@ -13192,7 +13192,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "36ee12e84c7aaa6d944c098a",
@@ -13202,7 +13202,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "36ee12e84c7aaa6d944c098a",
@@ -13212,7 +13212,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "59ce3d0cbb35697b61f5f11f",
@@ -13222,7 +13222,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "59ce3d0cbb35697b61f5f11f",
@@ -13232,7 +13232,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "b9fc0cc2d287a4c070e68fa5",
@@ -13242,7 +13242,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "b9fc0cc2d287a4c070e68fa5",
@@ -13252,7 +13252,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "554e07e895cdeef7b0e36a8b",
@@ -13262,7 +13262,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "554e07e895cdeef7b0e36a8b",
@@ -13272,7 +13272,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "98c4b89214a63f9c01bb89f3",
@@ -13282,7 +13282,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "98c4b89214a63f9c01bb89f3",
@@ -13292,7 +13292,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "9e1c0817a5e71c2e86499261",
@@ -13302,7 +13302,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "9e1c0817a5e71c2e86499261",
@@ -13312,7 +13312,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "9b795a840792a308cc291315",
@@ -13322,7 +13322,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "9b795a840792a308cc291315",
@@ -13332,7 +13332,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "5720ae4abbb455ef20e77b31",
@@ -13342,7 +13342,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "5720ae4abbb455ef20e77b31",
@@ -13352,7 +13352,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "7bccdd0eb548f570a2773420",
@@ -13362,7 +13362,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "7bccdd0eb548f570a2773420",
@@ -13372,7 +13372,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "8dceb3aed3fad0a165110208",
@@ -13382,7 +13382,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "8dceb3aed3fad0a165110208",
@@ -13392,7 +13392,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "a5eec463f853d9c167fe70ed",
@@ -13402,7 +13402,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "a5eec463f853d9c167fe70ed",
@@ -13412,7 +13412,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "f1cf214e7b59d45bb0a10534",
@@ -13422,7 +13422,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "f1cf214e7b59d45bb0a10534",
@@ -13432,7 +13432,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "7073c3004dd8d6b2ebde22d2",
@@ -13442,7 +13442,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "7073c3004dd8d6b2ebde22d2",
@@ -13452,7 +13452,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "61649852d7c3149d82370b38",
@@ -13462,7 +13462,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "61649852d7c3149d82370b38",
@@ -13472,7 +13472,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "12a9d7c4c63e91c7cb6889d0",
@@ -13482,7 +13482,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "12a9d7c4c63e91c7cb6889d0",
@@ -13492,7 +13492,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "1c8762a48339b5d0d706be40",
@@ -13502,7 +13502,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "1c8762a48339b5d0d706be40",
@@ -13512,7 +13512,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "d23826e8e795421cd52ebdf6",
@@ -13522,7 +13522,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "d23826e8e795421cd52ebdf6",
@@ -13532,7 +13532,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "d23826e8e795421cd52ebdf6",
@@ -13542,7 +13542,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "d23826e8e795421cd52ebdf6",
@@ -13552,7 +13552,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "d23826e8e795421cd52ebdf6",
@@ -13562,7 +13562,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "d23826e8e795421cd52ebdf6",
@@ -13572,7 +13572,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "d23826e8e795421cd52ebdf6",
@@ -13582,7 +13582,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "d23826e8e795421cd52ebdf6",
@@ -13592,7 +13592,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "d23826e8e795421cd52ebdf6",
@@ -13602,7 +13602,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "d23826e8e795421cd52ebdf6",
@@ -13612,7 +13612,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "79483321f5381fbb8a9ce6d7",
@@ -13622,7 +13622,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "79483321f5381fbb8a9ce6d7",
@@ -13632,7 +13632,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "bda3e1e46d9ba3148933e0be",
@@ -13642,7 +13642,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "bda3e1e46d9ba3148933e0be",
@@ -13652,7 +13652,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "bda3e1e46d9ba3148933e0be",
@@ -13662,7 +13662,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "bda3e1e46d9ba3148933e0be",
@@ -13672,7 +13672,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "bda3e1e46d9ba3148933e0be",
@@ -13682,7 +13682,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "bda3e1e46d9ba3148933e0be",
@@ -13692,7 +13692,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "f03e02afca8dd1cbe545ea42",
@@ -13702,7 +13702,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "f03e02afca8dd1cbe545ea42",
@@ -13712,7 +13712,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "f03e02afca8dd1cbe545ea42",
@@ -13722,7 +13722,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "f03e02afca8dd1cbe545ea42",
@@ -13732,7 +13732,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "f03e02afca8dd1cbe545ea42",
@@ -13742,7 +13742,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "f03e02afca8dd1cbe545ea42",
@@ -13752,7 +13752,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "2435d0396a2fec09c7053d09",
@@ -13762,7 +13762,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "2435d0396a2fec09c7053d09",
@@ -13772,7 +13772,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "2435d0396a2fec09c7053d09",
@@ -13782,7 +13782,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "2435d0396a2fec09c7053d09",
@@ -13792,7 +13792,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "2435d0396a2fec09c7053d09",
@@ -13802,7 +13802,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     },
     {
       "stable_key": "2435d0396a2fec09c7053d09",
@@ -13812,7 +13812,7 @@
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
       "old_value": null,
-      "new_value": "IDN-GOR"
+      "new_value": "UNSPECIFIED"
     }
   ],
   "null_summary": {

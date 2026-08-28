@@ -4,12 +4,14 @@
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 
 import geopandas as gpd
 import pandas as pd
 from shapely import wkt
 from shapely.geometry import Point
+from shapely.ops import unary_union
 
 
 ROOT = Path(__file__).resolve().parents[2] / "project" / "data" / "output" / "final"
@@ -20,6 +22,26 @@ CONTRACT_PATH = (
     / "delivery_regression_contract.json"
 )
 LAYERS = ("SITE", "BOITE", "PTECH", "IMB", "CABLE", "INFRASTRUCTURE", "ZPM", "ZNRO")
+
+
+def geometry_tolerance(crs, geometry, metres: float = 0.001) -> float:
+    """Return a small engineering tolerance in the current CRS units."""
+
+    if crs is None or not crs.is_geographic:
+        return metres
+    point = geometry.representative_point()
+    latitude = max(-89.999999, min(89.999999, float(point.y)))
+    radians = math.radians(latitude)
+    metres_per_degree_latitude = (
+        111_132.92
+        - 559.82 * math.cos(2.0 * radians)
+        + 1.175 * math.cos(4.0 * radians)
+    )
+    metres_per_degree_longitude = max(
+        1.0,
+        111_412.84 * math.cos(radians) - 93.5 * math.cos(3.0 * radians),
+    )
+    return metres / min(metres_per_degree_latitude, metres_per_degree_longitude)
 
 
 def package(name: str, qgz_name: str) -> tuple[Path, Path]:
@@ -186,12 +208,69 @@ def main() -> None:
 
     boite, morocco_fdts = validate_fdts("Morocco", morocco, mshape)
     _iboite, indonesia_fdts = validate_fdts("Indonesia", indonesia, ishape)
+    morocco_imb = gpd.read_file(morocco, layer="IMB")
+    if len(morocco_imb) != 17:
+        raise AssertionError(
+            f"Morocco source Imm label count changed: {len(morocco_imb)}"
+        )
+    if boite["MODE_POSE"].fillna("").str.upper().eq("IMMEUBLE").any():
+        raise AssertionError(
+            "Morocco BOITE.MODE_POSE=IMMEUBLE lacks explicit source installation evidence"
+        )
+    if morocco_imb["SEMANTIC_STATUS"].fillna("").str.upper().eq("HUMAN_VERIFIED").any():
+        raise AssertionError("Morocco IMB contains a stale drawing-profile verification")
+    unresolved_imbs = morocco_imb[
+        morocco_imb["SEMANTIC_STATUS"].fillna("").str.upper().eq(
+            "SOURCE_LABEL_RELATION_UNRESOLVED"
+        )
+    ]
+    if len(unresolved_imbs):
+        raise AssertionError("Morocco still contains an unresolved source IMB relation")
+    imm_08 = morocco_imb[
+        morocco_imb["NOM_BATIMENT"].fillna("").str.casefold().eq("imm 08")
+    ]
+    pbo_241 = boite[
+        boite["CODE"].fillna("").eq("PBO-AGA-ALB-TR2-241")
+    ]
+    if len(imm_08) != 1 or len(pbo_241) != 1:
+        raise AssertionError("Morocco Imm 08 or its source-evidenced PBO is missing")
+    imm_08_row = imm_08.iloc[0]
+    pbo_241_row = pbo_241.iloc[0]
+    if imm_08_row.get("BPE_CODE") != pbo_241_row.get("CODE"):
+        raise AssertionError("Morocco Imm 08 service reference is not PBO 241")
+    if not imm_08_row.geometry.equals(pbo_241_row.geometry):
+        raise AssertionError("Morocco Imm 08 is not exactly co-located with PBO 241")
+    if imm_08_row.get("BUILDING_ASSIGNMENT_EVIDENCE") != (
+        "GLOBAL_UNIQUE_LABEL_FACE_MATCHING"
+    ):
+        raise AssertionError("Morocco Imm 08 lacks unique complete matching evidence")
     fdt_code = morocco_fdts[0]["code"]
     linked_count = morocco_fdts[0]["linked_cables"]
     unique_ports = morocco_fdts[0]["unique_source_ports"]
     if linked_count < 2 or unique_ports < 2:
         raise AssertionError(
             f"Morocco FDT source-port evidence missing: linked={linked_count}, unique={unique_ports}"
+        )
+    morocco_cable = gpd.read_file(morocco, layer="CABLE")
+    morocco_infrastructure = gpd.read_file(morocco, layer="INFRASTRUCTURE")
+    if not morocco_infrastructure["DERIVATION_RULE_VERSION"].fillna("").eq(
+        "INF-CARRIER-v4-NODED-NETWORK"
+    ).all():
+        raise AssertionError("Morocco INF is not the confirmed noded carrier network")
+    if morocco_infrastructure["SOURCE_CABLE_HANDLES"].fillna("").eq("").any():
+        raise AssertionError("Morocco noded INF lost source CABLE provenance")
+    carrier_union = unary_union(morocco_infrastructure.geometry.tolist())
+    carrier_tolerance = geometry_tolerance(
+        morocco_infrastructure.crs,
+        carrier_union,
+    )
+    uncovered_lengths = [
+        geometry.difference(carrier_union.buffer(carrier_tolerance)).length
+        for geometry in morocco_cable.geometry
+    ]
+    if any(length > carrier_tolerance for length in uncovered_lengths):
+        raise AssertionError(
+            f"Morocco CABLE is not covered by noded INF: max={max(uncovered_lengths)}"
         )
 
     ptech = gpd.read_file(indonesia, layer="PTECH")
@@ -278,6 +357,17 @@ def main() -> None:
             "fdts": morocco_fdts,
             "boite_labels": int(boite["DISPLAY_LABEL"].fillna("").astype(str).str.strip().ne("").sum()),
             "boite_total": len(boite),
+            "boite_immeuble_installations": int(
+                boite["MODE_POSE"].fillna("").str.upper().eq("IMMEUBLE").sum()
+            ),
+            "imb_total": len(morocco_imb),
+            "imb_unresolved_service_relation": len(unresolved_imbs),
+            "imm_08_service_boite": imm_08_row.get("BPE_CODE"),
+            "imm_08_service_distance": float(
+                imm_08_row.geometry.distance(pbo_241_row.geometry)
+            ),
+            "noded_infrastructure": len(morocco_infrastructure),
+            "max_uncovered_cable_length": max(uncovered_lengths, default=0.0),
             "service_zones": zone_counts["morocco"],
         },
         "indonesia": {

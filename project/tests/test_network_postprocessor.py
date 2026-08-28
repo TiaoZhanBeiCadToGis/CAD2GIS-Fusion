@@ -48,6 +48,32 @@ def test_ids_snap_and_infrastructure_coverage():
     }
 
 
+def test_confirmed_infrastructure_is_noded_and_keeps_source_provenance():
+    features = [
+        _feature("4203011", LineString([(0, 0), (2, 0)]), "CABLE", {"CODE": "CAB-A"}),
+        _feature("4203011", LineString([(1, -1), (1, 1)]), "CABLE", {"CODE": "CAB-B"}),
+    ]
+
+    added = ensure_infrastructure_coverage(
+        features,
+        confirmed_encasement=True,
+        confirmation_source="SOURCE_CONFIRMED_CARRIER",
+    )
+
+    carriers = [item for item in features if item.standard_code == "4204011"]
+    assert added == len(carriers) == 4
+    assert all(
+        item.fixed_props["DERIVATION_RULE_VERSION"]
+        == "INF-CARRIER-v4-NODED-NETWORK"
+        for item in carriers
+    )
+    assert {
+        handle
+        for item in carriers
+        for handle in json.loads(item.fixed_props["SOURCE_CABLE_HANDLES"])
+    } == {features[0].handle, features[1].handle}
+
+
 def test_snap_uses_unique_source_symbol_contact_before_near_tie_abstention():
     cable = _feature("4203011", LineString([(0, 0), (10, 0)]), "CABLE")
     contacted = _feature(

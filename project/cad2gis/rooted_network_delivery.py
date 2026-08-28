@@ -807,22 +807,23 @@ def complete_rooted_infrastructure(
     project_code: str,
     confirmation_source: str,
 ) -> Dict[str, int]:
-    """Complete per-cable carriers after unresolved branches are quarantined.
+    """Rebuild confirmed carrier links after unresolved branches are removed.
 
-    The current project deliberately preserves one auditable carrier for each
-    accepted cable.  Quarantine already removes a carrier whose only source
-    cable was rejected, so discarding every surviving carrier here would erase
-    valid current-framework work and allow broad source lines to mask missing
-    per-cable coverage.  Keep the survivors and add only genuinely missing
-    carriers.
+    Derived carriers are intermediate network projections. Rebuilding them
+    from the accepted optical CABLE set prevents a quarantined branch from
+    surviving inside a merged carrier and produces node-to-node INF links
+    instead of one opaque shadow feature per source cable.
     """
     from .network_postprocessor import ensure_infrastructure_coverage
 
-    retained = sum(
-        _layer(item) == "INFRASTRUCTURE"
-        and _text(_props(item).get("SEMANTIC_STATUS")) == "DERIVED_CONFIRMED_ENCASEMENT"
-        for item in features
-    )
+    discarded = [
+        item for item in features
+        if _layer(item) == "INFRASTRUCTURE"
+        and _text(_props(item).get("SEMANTIC_STATUS"))
+        == "DERIVED_CONFIRMED_ENCASEMENT"
+    ]
+    discarded_ids = {id(item) for item in discarded}
+    features[:] = [item for item in features if id(item) not in discarded_ids]
     added = ensure_infrastructure_coverage(
         features,
         confirmed_encasement=True,
@@ -830,8 +831,8 @@ def complete_rooted_infrastructure(
     )
     finalize_rooted_network_delivery(features, project_code)
     return {
-        "retained_post_quarantine": retained,
-        "discarded_pre_quarantine": 0,
+        "retained_post_quarantine": 0,
+        "discarded_pre_quarantine": len(discarded),
         "rebuilt_formal": added,
     }
 
@@ -901,7 +902,22 @@ def quarantine_unresolved_rooted_features(
         layer, props = _layer(feature), _props(feature)
         reason = ""
         if layer == "IMB" and _text(props.get("BPE_CODE")) not in boite_codes:
-            reason = "NO_VALID_SERVICE_BOITE_REFERENCE"
+            source_label_only = all((
+                _text(props.get("LABEL_SOURCE")).upper() in {
+                    "SOURCE_TEXT_IMM", "SOURCE_TEXT_IMMEUBLE",
+                },
+                _text(props.get("TYPE_BATIMENT")).upper() == "IMMEUBLE",
+                _text(props.get("SEMANTIC_STATUS")).upper()
+                == "SOURCE_LABEL_RELATION_UNRESOLVED",
+            ))
+            if source_label_only:
+                # Object identity is explicit even though its service edge is
+                # not.  Keep the IMB formal, keep BPE_CODE empty, and expose
+                # the unresolved relation without inventing a BOITE link.
+                props["REVIEW_STATUS"] = "PENDING"
+                props["REVIEW_REASON"] = "NO_VALID_SERVICE_BOITE_REFERENCE"
+            else:
+                reason = "NO_VALID_SERVICE_BOITE_REFERENCE"
         elif layer == "BOITE" and id(feature) in quarantined_boites:
             reason = "NO_ROOT_ORIENTED_FORMAL_CABLE"
         elif layer == "CABLE" and _source_handle(feature) in removed_cable_handles:

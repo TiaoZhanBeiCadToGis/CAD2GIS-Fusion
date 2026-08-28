@@ -3660,7 +3660,7 @@
       "TYPE='UNDERGROUND' 不在码表(13个合法值)",
       "TYPE='UNDERGROUND' 不在码表(13个合法值)",
       "TYPE='UNDERGROUND' 不在码表(13个合法值)",
-      "ZPM IDN-GOR 在SITE图层中无对应PM；源图未检出可证实PM，不自动虚构设备"
+      "ZPM UNSPECIFIED 在SITE图层中无对应PM；源图未检出可证实PM，不自动虚构设备"
     ],
     "suggestions": [
       "修复0个错误, 3513个警告"
@@ -31768,7 +31768,7 @@
       "category": "孤立性检查",
       "layer": "SITE/ZPM",
       "severity": "WARNING",
-      "message": "ZPM IDN-GOR 在SITE图层中无对应PM；源图未检出可证实PM，不自动虚构设备",
+      "message": "ZPM UNSPECIFIED 在SITE图层中无对应PM；源图未检出可证实PM，不自动虚构设备",
       "handle": "ZPM-10F07"
     }
   ],
@@ -32483,7 +32483,7 @@
   },
   "coordinate_transform": {},
   "telecom_delivery": {
-    "region_code": "IDN-GOR",
+    "region_code": "UNSPECIFIED",
     "added_immeubles": 0,
     "immeubles": {
       "matched_labels": 0,

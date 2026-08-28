@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fail when a QGIS business-layer legend advertises zero matching features."""
+"""Validate counted QGIS legends, including retained zero-count classes."""
 
 from __future__ import annotations
 
@@ -40,9 +40,15 @@ def main() -> int:
         settings.setDestinationCrs(project.crs())
         context = QgsRenderContext.fromMapSettings(settings)
         layers = []
+        point_label_priorities = {}
         for layer in project.mapLayers().values():
             if layer.name() not in BUSINESS_LAYERS:
                 continue
+            tree_node = project.layerTreeRoot().findLayer(layer.id())
+            show_feature_count = bool(
+                tree_node.customProperty("showFeatureCount", False)
+                if tree_node is not None else False
+            )
             renderer = layer.renderer()
             items = [
                 item for item in renderer.legendSymbolItems()
@@ -59,21 +65,45 @@ def main() -> int:
             entries = [
                 {
                     "label": item.label(),
+                    "display_label": f"{item.label()} [{counts[item.ruleKey()]}]",
                     "rule_key": item.ruleKey(),
                     "matching_features": counts[item.ruleKey()],
                 }
                 for item in items
             ]
             zero_entries = [entry for entry in entries if entry["matching_features"] == 0]
-            if zero_entries:
+            matched_feature_total = sum(
+                entry["matching_features"] for entry in entries
+            )
+            if (
+                not show_feature_count
+                or not entries
+                or matched_feature_total != layer.featureCount()
+            ):
                 failed = True
+            label_priority = None
+            if layer.labelsEnabled() and layer.labeling() is not None:
+                label_settings = layer.labeling().settings()
+                label_priority = int(label_settings.priority)
+                if layer.name() in {"IMB", "SITE", "BOITE", "PTECH"}:
+                    point_label_priorities[layer.name()] = label_priority
             layers.append({
                 "layer": layer.name(),
+                "layer_display_name": f"{layer.name()} [{layer.featureCount()}]",
                 "feature_count": layer.featureCount(),
+                "show_feature_count": show_feature_count,
+                "matched_feature_total": matched_feature_total,
+                "label_priority": label_priority,
                 "legend_entries": entries,
-                "zero_count_entries": zero_entries,
+                "retained_zero_count_entries": zero_entries,
             })
-        reports.append({"project": str(resolved), "layers": sorted(layers, key=lambda row: row["layer"])})
+        if point_label_priorities.get("IMB", -1) <= point_label_priorities.get("BOITE", -1):
+            failed = True
+        reports.append({
+            "project": str(resolved),
+            "point_label_priorities": point_label_priorities,
+            "layers": sorted(layers, key=lambda row: row["layer"]),
+        })
 
     print(json.dumps(reports, ensure_ascii=False, indent=2), flush=True)
     # QGIS owns renderer/rule objects through the project.  Releasing the

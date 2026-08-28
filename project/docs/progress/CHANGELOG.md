@@ -15,11 +15,16 @@
 | 90 | 通信树与八层口径统一 | 所有 FDT/Rack 归入 SITE；FDT 源块外框及端口仅作证据，逻辑 SITE 为汇聚点；印尼以 DMPH 父级为首要分区键；Sling Wire、Drop Duct、Feeder Cable Route 保留为 CABLE 非光学子类，INF 不再作识别失败兜底 | 摩洛哥 SITE 接入 7 条 CABLE 并保留 7 个源端口；印尼 2 个 SITE 各接入 3 条 CABLE；43 个 FAT 与 PTECH 精确共点且容量为 16 |
 | 91 | 两国正式交付更新 | 重新生成可在 QGIS 检查的 QGZ、Shapefile、GPKG、样式、报告及复核材料；恢复 ZPM/ZNRO，字段和 CODE 仅按证据填充 | 摩洛哥 116 个要素；印尼 277 个要素；详细计数见 `HANDOFF.md` |
 | 92 | 仓库清理与文档收口 | 唯一 GIS 证据迁入 `docs/gis/**/source`，历史进展材料移入 `docs/progress/archive`；删除可再生 validation/staging/label-validation 和临时截图，并补充忽略规则、运行手册与 Git 同步指南 | 活跃文档统一指向现行八层、证据和拓扑口径；远端目标分支已 fetch，未替用户 commit/rebase/push |
+| 93 | 八层细分类与符号目录通用化 | 吸收团队版可泛化的细分类和符号语义，将 QGIS 构建从手写样式改为统一目录按实际字段证据生成：FDT 仍归 SITE；BOITE 综合 `TYPE`/`MODE_POSE`；CABLE 兼容角色、容量和非光学子类；INF 兼容多语言类型及证据状态。支持 Shapefile 截断字段别名和 `COMMENT` 证据恢复，不新增国家或图纸专用流水线 | 两国 QGZ 均仅显示有实际要素的图例项；印尼 Sling Wire、24/36/48/144/288 FO 和摩洛哥 Transport/Distribution 均按证据细分；空层不再保留数量为 0 的图例 |
+| 94 | QGIS 完整分类目录与动态计数 | 按最新展示要求保留八层全部标准细分类及符号，启用 QGIS 原生 `showFeatureCount`；父图层与子类均显示实际数量，0 数量子类不再过滤。计数不写入业务字段，也不生成占位要素 | 两国 QGZ 重建后父层显示 `[实际数量]`；规则计数总和等于各层要素总数；空 PTECH/IMB 仍显示完整 `[0]` 子类目录 |
+| 95 | IMB 证据边界与标注碰撞修复 | 删除 AGA profile 中缺少源安装证据的 `IMM-08→PBO` 人工绑定；通用分类器禁止 IMB 服务关系反推 `BOITE.MODE_POSE`。源 `Imm xx` 即使服务面歧义也保留正式 IMB，关系字段留空并待复核。QGIS 点标注优先级移入通用目录，设为 `IMB > SITE > BOITE > PTECH`，不改全局地图钩子 | Morocco 保持 116 要素/17 IMB；PBO IMMEUBLE=0、人工确认 IMB=0；`Imm 08` 正式保留且 `BPE_CODE=NULL`；QML/QGZ 中 IMB/BOITE 优先级为 10/7 |
+| 96 | 共墙 IMB 的唯一完整图匹配 | 为通用建筑服务解析器增加标签—候选服务面二部图校验；只有完整一一匹配存在且唯一时才消解共墙文字，第二套匹配存在即维持复核。规则不读取工程名、IMM/PBO 特定编号、HANDLE 或坐标 | `Imm 08` 从面 `[2,11]` 唯一解析至面 11 的末端 `PBO-AGA-ALB-TR2-241`，几何距离 0；17 个 IMB 全部落入通信结构，人工确认计数仍为 0 |
+| 97 | SITE/IMB 符号收敛与确认承载网节点化 | SITE 所有子类统一使用六边形，FDT 与黑色方形 IMB 明确区分；IMB 保留源 `TYPE_BATIMENT` 但图例收敛为单一 `Building / premise`。对有明确承载确认的图纸，将光学 CABLE 线网 noding/dissolve 为 node-to-node INF，并逐段保留源 CABLE HANDLE；无确认项目不套用该分段结论 | 两国 QGZ 已重建；摩洛哥 CABLE 25、INF 34、总数 125，34/34 使用 `INF-CARRIER-v4-NODED-NETWORK`；印尼仍为 277 个要素 |
 
 ### 仍需人工或多图复核
 
 - 目前只有两张代表性图纸，尚无跨更多国家/设计院的完整真值集；“通用”表示代码入口和约束可配置，不表示业务准确率已获普遍证明。
-- 摩洛哥 17 个 IMB 中仍有 16 个为证据充分的候选命名，尚待 GIS 双人签字。
+- 摩洛哥 17 个 IMB 的源命名均保留并由图约束获得唯一服务关系；这些自动关系仍待 GIS 双人签字。
 - 两国 ZPM/ZNRO 边界当前为候选服务区，不能被解释为官方行政或运营边界。
 - 在线底图时标签钩子已与瓦片刷新解耦，但网络瓦片本身的首次加载延迟不属于本地交付可消除范围。
 

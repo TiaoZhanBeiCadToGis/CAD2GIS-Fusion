@@ -48,7 +48,7 @@ $qgisPython = "<QGIS安装目录>\bin\python-qgis-ltr.bat"
 - 八层文件存在、CRS 与数量符合回归契约；
 - FDT 全部在 SITE，所属光学 CABLE 全接入；
 - Indonesia 43 个 FAT/PTECH 共点，容量 16；
-- 0 数量图例项不显示；
+- 八个父图层显示 `图层名 [实际数量]`，标准子类保留并正确显示 `[0]`；
 - 无证据字段仍为 NULL/candidate；
 - 测试运行后真实反馈日志未被污染。
 
