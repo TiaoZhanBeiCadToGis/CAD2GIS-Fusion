@@ -592,7 +592,8 @@ def _hatch_to_polygons(entity) -> List[Polygon]:
 def parse_dxf(dxf_path: str,
               source_epsg: int = 4547,
               on_progress=None,
-              stats: Optional[Dict[str, Any]] = None) -> Tuple[List[CADPrimitive], List[CADPrimitive]]:
+              stats: Optional[Dict[str, Any]] = None,
+              source_file: Optional[str] = None) -> Tuple[List[CADPrimitive], List[CADPrimitive]]:
     """
     解析DXF文件，返回(图元列表, 标注列表) [STD-05]
 
@@ -606,10 +607,14 @@ def parse_dxf(dxf_path: str,
         stats: 可选输出字典,若提供则填充 CAD 输入审计:
             stats["entity_counts"] = {dxftype: 数量, ...}(全图元类型计数)
             stats["unsupported_entity_counts"] = {dxftype: 数量, ...}(route==UNKNOWN 未支持清单)
+        source_file: 业务来源文件。DWG 经临时 DXF 转换读取时传原始 DWG；
+            留空则使用实际读取的 DXF。
 
     Returns:
         (primitives, annotations)
     """
+    evidence_path = os.path.abspath(source_file or dxf_path)
+
     try:
         import ezdxf
     except ImportError:
@@ -667,24 +672,24 @@ def parse_dxf(dxf_path: str,
 
             if route == "POINT":
                 if entity.dxftype() == "INSERT":
-                    prim = _extract_insert_entity(entity, dxf_path)
+                    prim = _extract_insert_entity(entity, evidence_path)
                 else:
-                    prim = _extract_point_entity(entity, dxf_path)
+                    prim = _extract_point_entity(entity, evidence_path)
 
             elif route == "LINE":
-                prim = _extract_line_entity(entity, dxf_path, is_closed=False)
+                prim = _extract_line_entity(entity, evidence_path, is_closed=False)
 
             elif route == "LINE_CLOSED":
                 if entity.dxftype() in ("3DFACE", "SOLID", "TRACE"):
-                    prim = _extract_face_entity(entity, dxf_path)
+                    prim = _extract_face_entity(entity, evidence_path)
                 else:
-                    prim = _extract_line_entity(entity, dxf_path, is_closed=True)
+                    prim = _extract_line_entity(entity, evidence_path, is_closed=True)
 
             elif route == "POLYGON":
-                prim = _extract_polygon_entity(entity, dxf_path)
+                prim = _extract_polygon_entity(entity, evidence_path)
 
             elif route == "ANNOTATION":
-                prim = _extract_text_entity(entity, dxf_path)
+                prim = _extract_text_entity(entity, evidence_path)
                 _attach_paper_layouts(prim, paper_regions)
                 annotations.append(prim)
                 continue  # 标注不加入primitives
@@ -772,8 +777,13 @@ def parse_cad(cad_path: str,
 
         temp_dir = os.path.dirname(temp_dxf)
         try:
-            return parse_dxf(temp_dxf, source_epsg=source_epsg,
-                             on_progress=on_progress, stats=stats)
+            return parse_dxf(
+                temp_dxf,
+                source_epsg=source_epsg,
+                on_progress=on_progress,
+                stats=stats,
+                source_file=cad_path,
+            )
         finally:
             if temp_dir and os.path.isdir(temp_dir):
                 shutil.rmtree(temp_dir, ignore_errors=True)

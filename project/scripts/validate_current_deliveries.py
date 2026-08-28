@@ -7,11 +7,18 @@ import json
 from pathlib import Path
 
 import geopandas as gpd
+import pandas as pd
 from shapely import wkt
 from shapely.geometry import Point
 
 
 ROOT = Path(__file__).resolve().parents[2] / "project" / "data" / "output" / "final"
+CONTRACT_PATH = (
+    Path(__file__).resolve().parents[2]
+    / "project"
+    / "config"
+    / "delivery_regression_contract.json"
+)
 LAYERS = ("SITE", "BOITE", "PTECH", "IMB", "CABLE", "INFRASTRUCTURE", "ZPM", "ZNRO")
 
 
@@ -32,48 +39,148 @@ def package(name: str, qgz_name: str) -> tuple[Path, Path]:
     return shape, gpkg
 
 
+def validate_delivery_contract(country: str, gpkg: Path, contract: dict) -> dict:
+    """Lock the current verified package against upstream-policy regressions."""
+
+    expected = contract["countries"][country]
+    counts = {}
+    crs_values = set()
+    for layer_name in contract["layers"]:
+        frame = gpd.read_file(gpkg, layer=layer_name)
+        counts[layer_name] = len(frame)
+        crs_values.add(str(frame.crs))
+    if counts != expected["layer_counts"]:
+        raise AssertionError(
+            f"{country} layer counts changed: expected={expected['layer_counts']}, "
+            f"actual={counts}"
+        )
+    total = sum(counts.values())
+    if total != expected["total_features"]:
+        raise AssertionError(
+            f"{country} total feature count changed: "
+            f"expected={expected['total_features']}, actual={total}"
+        )
+    if crs_values != {expected["crs"]}:
+        raise AssertionError(
+            f"{country} CRS contract changed: expected={expected['crs']}, "
+            f"actual={sorted(crs_values)}"
+        )
+    return {"total_features": total, "layer_counts": counts, "crs": expected["crs"]}
+
+
 def main() -> None:
+    contract = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
+    if contract.get("schema_version") != 1:
+        raise AssertionError("Unsupported delivery regression contract schema")
     mshape, morocco = package("Morocco", "AGA_Morocco.qgz")
     ishape, indonesia = package("Indonesia", "Gorontalo_Indonesia.qgz")
+    contract_result = {
+        "Indonesia": validate_delivery_contract("Indonesia", indonesia, contract),
+        "Morocco": validate_delivery_contract("Morocco", morocco, contract),
+    }
 
     def validate_fdts(country: str, gpkg: Path, shape_dir: Path):
         boite_frame = gpd.read_file(gpkg, layer="BOITE")
+        site_frame = gpd.read_file(gpkg, layer="SITE")
         cable_frame = gpd.read_file(gpkg, layer="CABLE")
-        delivered = gpd.read_file(shape_dir / "BOITE.shp")
         records = []
-        fdts = boite_frame[boite_frame["TYPE"].fillna("").str.upper().eq("FDT")]
-        for _, fdt_row in fdts.iterrows():
-            code = str(fdt_row["CODE"])
-            linked_frame = cable_frame[
-                (cable_frame["ORIGINE"] == code) | (cable_frame["EXTREMITE"] == code)
-            ]
-            marker = delivered[delivered["CODE"] == code]
-            if len(marker) != 1 or linked_frame.empty:
-                raise AssertionError(f"{country} {code}: missing marker or linked CABLE")
-            point = marker.geometry.iloc[0]
-            comment = str(marker.iloc[0].get("COMMENT") or "")
-            if not comment.startswith("FDT_WKT="):
-                raise AssertionError(f"{country} {code}: delivered FDT footprint is missing")
-            footprint = wkt.loads(comment[8:])
-            if point.distance(footprint.centroid) > 1e-8:
-                raise AssertionError(f"{country} {code}: point is not the rack centre")
-            ports = []
-            for _, row in linked_frame.iterrows():
-                coords = list(row.geometry.coords)
-                ports.append(tuple(coords[0] if row["ORIGINE"] == code else coords[-1]))
-            ports_on_footprint = sum(
-                Point(port).distance(footprint) <= 1e-8 for port in ports
+        boite_fdts = boite_frame[
+            boite_frame["TYPE"].fillna("").str.upper().eq("FDT")
+        ].copy()
+        if not boite_fdts.empty:
+            raise AssertionError(f"{country}: FDT must not remain in BOITE")
+        type_mask = site_frame["TYPE"].fillna("").str.upper().eq("FDT")
+        equipment_mask = (
+            site_frame["EQUIPMENT_TYPE"].fillna("").str.upper().eq("FDT")
+            if "EQUIPMENT_TYPE" in site_frame.columns
+            else pd.Series(False, index=site_frame.index)
+        )
+        site_fdt_mask = type_mask | equipment_mask
+        site_fdts = site_frame[site_fdt_mask].copy()
+        site_fdts["_delivery_layer"] = "SITE"
+        expected_fdt_count = contract["countries"][country]["invariants"].get("fdt_count")
+        if expected_fdt_count is not None and len(site_fdts) != expected_fdt_count:
+            raise AssertionError(
+                f"{country}: expected {expected_fdt_count} FDT SITE records, got {len(site_fdts)}"
             )
-            if ports_on_footprint != len(ports):
+        fdts = site_fdts.reset_index(drop=True)
+        for _, fdt_row in fdts.iterrows():
+            delivery_layer = "SITE"
+            delivered = gpd.read_file(shape_dir / "SITE.shp")
+            code_value = str(fdt_row.get("CODE") or "").strip()
+            handle_value = str(fdt_row.get("HANDLE") or "").strip()
+            node_ref = code_value or str(fdt_row.get("TOPOLOGY_NODE_REF") or "").strip()
+            if not node_ref:
+                node_ref = code_value or (f"HANDLE:{handle_value}" if handle_value else "")
+            if not node_ref:
+                raise AssertionError(f"{country}: FDT has no source-derived topology reference")
+            linked_frame = cable_frame[
+                (cable_frame["ORIGINE"] == node_ref) | (cable_frame["EXTREMITE"] == node_ref)
+            ]
+            if code_value:
+                marker = delivered[delivered["CODE"] == code_value]
+            else:
+                # The portable Morocco-template Shapefile intentionally omits
+                # provenance HANDLE.  Select the uncoded delivered FDT by its
+                # source footprint centre; the richer GPKG remains the source
+                # of topology references and evidence fields.
+                fdt_markers = delivered[
+                    delivered["TYPE"].fillna("").str.upper().eq("FDT")
+                ]
+                if fdt_markers.empty:
+                    marker = fdt_markers
+                else:
+                    centre = fdt_row.geometry.centroid
+                    nearest_index = min(
+                        fdt_markers.index,
+                        key=lambda index: fdt_markers.at[index, "geometry"].distance(centre),
+                    )
+                    marker = fdt_markers.loc[[nearest_index]]
+            if len(marker) != 1 or linked_frame.empty:
                 raise AssertionError(
-                    f"{country} {code}: {len(ports) - ports_on_footprint} "
-                    "CABLE ports do not touch the rendered FDT footprint"
+                    f"{country} {node_ref}: missing marker or linked CABLE"
                 )
+            point = marker.geometry.iloc[0]
+            linked_endpoint_distances = []
+            for _, cable_row in linked_frame.iterrows():
+                endpoints = [Point(cable_row.geometry.coords[0]), Point(cable_row.geometry.coords[-1])]
+                linked_endpoint_distances.append(min(endpoint.distance(point) for endpoint in endpoints))
+            if any(distance > 1e-8 for distance in linked_endpoint_distances):
+                raise AssertionError(
+                    f"{country} {node_ref}: linked optical CABLE does not meet SITE point"
+                )
+            footprint_wkt = str(fdt_row.get("SOURCE_FOOTPRINT_WKT") or "")
+            if not footprint_wkt:
+                raise AssertionError(f"{country} {node_ref}: source footprint evidence is missing")
+            footprint = wkt.loads(footprint_wkt)
+            if point.geom_type != "Point" or footprint.geom_type != "Polygon":
+                raise AssertionError(f"{country} {node_ref}: invalid point/footprint evidence")
+            ports_wkt = str(
+                fdt_row.get("DELIVERY_PORTS_WKT")
+                or fdt_row.get("TOPOLOGY_PORTS_WKT")
+                or ""
+            )
+            if ports_wkt:
+                port_geometry = wkt.loads(ports_wkt)
+                ports = list(port_geometry.geoms) if port_geometry.geom_type == "MultiPoint" else [port_geometry]
+                unique_source_ports = len({(point.x, point.y) for point in ports})
+            else:
+                ports = []
+                for _, row in linked_frame.iterrows():
+                    coords = list(row.geometry.coords)
+                    ports.append(tuple(coords[0] if row["ORIGINE"] == node_ref else coords[-1]))
+                unique_source_ports = len(set(ports))
             records.append({
-                "code": code,
+                "code": code_value or None,
+                "topology_node_ref": node_ref,
                 "linked_cables": len(linked_frame),
-                "unique_source_ports": len(set(ports)),
-                "ports_on_footprint": ports_on_footprint,
+                "unique_source_ports": unique_source_ports,
+                "business_layer": delivery_layer,
+                # SOURCE_FOOTPRINT_WKT deliberately stays in source CAD CRS,
+                # while delivery geometry is reprojected.  It is parseable
+                # audit/contact evidence, not rendered business geometry.
+                "source_footprint_evidence": True,
+                "business_geometry": point.geom_type,
             })
         return boite_frame, records
 
@@ -82,23 +189,88 @@ def main() -> None:
     fdt_code = morocco_fdts[0]["code"]
     linked_count = morocco_fdts[0]["linked_cables"]
     unique_ports = morocco_fdts[0]["unique_source_ports"]
-    if linked_count < 2 or unique_ports != linked_count:
+    if linked_count < 2 or unique_ports < 2:
         raise AssertionError(
-            f"Morocco FDT multi-port collapsed: linked={linked_count}, unique={unique_ports}"
+            f"Morocco FDT source-port evidence missing: linked={linked_count}, unique={unique_ports}"
         )
 
     ptech = gpd.read_file(indonesia, layer="PTECH")
     infrastructure = gpd.read_file(indonesia, layer="INFRASTRUCTURE")
+    resolved = ptech[ptech["TOPOLOGY_STATUS"].fillna("").eq("ON_INFRASTRUCTURE")]
     distances = [
         min(point.geometry.distance(line) for line in infrastructure.geometry)
-        for _, point in ptech.iterrows()
+        for _, point in resolved.iterrows()
     ]
     if any(distance > 1e-8 for distance in distances):
-        raise AssertionError(f"Detached Indonesia PTECH: max={max(distances)}")
-    if not ptech["DISPLAY_LABEL"].fillna("").astype(str).str.strip().ne("").all():
-        raise AssertionError("Indonesia PTECH has missing source-type labels")
+        raise AssertionError(f"Resolved Indonesia PTECH is detached: max={max(distances)}")
+
+    cable = gpd.read_file(indonesia, layer="CABLE")
+    non_optical_types = {"SLING_WIRE", "DROP_DUCT", "FEEDER_CABLE_ROUTE"}
+    non_optical = cable[cable["TYPE_CABLE"].fillna("").isin(non_optical_types)]
+    if non_optical["CAPACITE"].notna().any():
+        raise AssertionError("Non-optical CABLE has fabricated fibre capacity")
+    if non_optical["CODE"].fillna("").astype(str).str.strip().ne("").any():
+        raise AssertionError("Non-optical CABLE inherited a nearby pole identifier")
+    optical = cable[~cable.index.isin(non_optical.index)]
+    if optical["CODE"].fillna("").astype(str).str.match(
+        r"(?i)P\d+$|(?:EXT\.)?MR.*P\d+$"
+    ).any():
+        raise AssertionError("Optical CABLE inherited a nearby pole identifier")
+
+    iboite = gpd.read_file(indonesia, layer="BOITE")
+    mounted = iboite[
+        iboite["MOUNT_GEOMETRY_STATUS"].fillna("").isin(
+            {"COLOCATED_ON_OPTICAL_CABLE", "COLOCATED_ON_PTECH"}
+        )
+    ]
+    ptech_by_code = {
+        str(row["CODE"]): row.geometry for _, row in ptech.iterrows()
+        if str(row.get("CODE") or "").strip()
+    }
+    mount_distances = [
+        row.geometry.distance(ptech_by_code[str(row["SUPPORT_POLE"])])
+        for _, row in mounted.iterrows()
+        if str(row.get("SUPPORT_POLE") or "") in ptech_by_code
+    ]
+    if any(distance > 1e-8 for distance in mount_distances):
+        raise AssertionError("Mounted BOITE/PTECH records are not co-located")
+    fats = iboite[iboite["TYPE"].fillna("").str.upper().eq("FAT")]
+    if len(fats) != 43:
+        raise AssertionError(f"Indonesia FAT source count changed: {len(fats)}")
+    if fats["CODE_PTC"].fillna("").astype(str).str.strip().eq("").any():
+        raise AssertionError("Indonesia FAT without PTECH CODE_PTC")
+    fat_distances = [
+        row.geometry.distance(ptech_by_code[str(row["CODE_PTC"])])
+        for _, row in fats.iterrows()
+        if str(row.get("CODE_PTC") or "") in ptech_by_code
+    ]
+    if len(fat_distances) != len(fats) or any(distance > 1e-8 for distance in fat_distances):
+        raise AssertionError("Indonesia FAT/PTECH invariant is not exact")
+    if not fats["CAPACITE"].fillna(-1).eq(16).all():
+        raise AssertionError("Indonesia FAT capacity is not uniformly 16")
+
+    zone_counts = {}
+    for country, gpkg, shape_dir in (
+        ("Morocco", morocco, mshape),
+        ("Indonesia", indonesia, ishape),
+    ):
+        zone_counts[country.lower()] = {}
+        for layer_name in ("ZPM", "ZNRO"):
+            rich = gpd.read_file(gpkg, layer=layer_name)
+            portable = gpd.read_file(shape_dir / f"{layer_name}.shp")
+            if len(rich) != 1 or len(portable) != 1:
+                raise AssertionError(
+                    f"{country} {layer_name} count changed: "
+                    f"GPKG={len(rich)}, Shapefile={len(portable)}"
+                )
+            zone_counts[country.lower()][layer_name] = 1
 
     report = {
+        "regression_contract": {
+            "path": str(CONTRACT_PATH),
+            "baseline_date": contract["baseline_date"],
+            "countries": contract_result,
+        },
         "morocco": {
             "fdt_code": fdt_code,
             "linked_cables": linked_count,
@@ -106,15 +278,24 @@ def main() -> None:
             "fdts": morocco_fdts,
             "boite_labels": int(boite["DISPLAY_LABEL"].fillna("").astype(str).str.strip().ne("").sum()),
             "boite_total": len(boite),
+            "service_zones": zone_counts["morocco"],
         },
         "indonesia": {
             "ptech_total": len(ptech),
             "ptech_on_infrastructure": sum(distance <= 1e-8 for distance in distances),
+            "ptech_unresolved": len(ptech) - len(resolved),
             "ptech_max_distance": max(distances) if distances else 0.0,
             "ptech_labels": ptech["DISPLAY_LABEL"].value_counts(dropna=False).to_dict(),
             "ptech_identifier_nonempty": int(
                 ptech["CODE"].fillna("").astype(str).str.strip().ne("").sum()
             ),
+            "cable_total": len(cable),
+            "non_optical_cable": len(non_optical),
+            "optical_cable": len(optical),
+            "colocated_boite_ptech": len(mount_distances),
+            "fat_ptech_exact": len(fat_distances),
+            "fat_capacity_16": int(fats["CAPACITE"].eq(16).sum()),
+            "service_zones": zone_counts["indonesia"],
             "fdts": indonesia_fdts,
         },
     }

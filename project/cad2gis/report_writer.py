@@ -205,7 +205,7 @@ class ReportWriter:
             "spatial_partition": ctx.stats.get("spatial_partition", {}),
             "semantic_enrichment": ctx.stats.get("semantic_enrichment", {}),
             "coordinate_transform": ctx.stats.get("geodata_transform", {}),
-            "morocco_delivery": ctx.stats.get("morocco_delivery", {}),
+            "telecom_delivery": ctx.stats.get("telecom_delivery", {}),
             "endpoint_linking": ctx.stats.get("endpoint_linking", {}),
             "context_inference": ctx.stats.get("context_inference", {}),
             "llm_context": ctx.stats.get("llm_context", {}),

@@ -7,14 +7,17 @@ from cad2gis.network_postprocessor import (
     align_pbos_to_cables,
     align_ptech_to_infrastructure,
     clean_business_features,
+    collapse_retraced_network_routes,
     derive_cable_split_review_candidates,
     derive_service_zones,
     ensure_infrastructure_coverage,
+    heal_network_micro_gaps,
     link_boites_to_pole_supports,
-    normalize_morocco_identifiers,
+    normalize_telecom_identifiers,
     remove_degenerate_network_edges,
     snap_network_topology,
 )
+from cad2gis.topology_tree import apply_dmph_tree_constraints
 
 
 def _feature(code, geometry, layer, props=None, instance_id=None):
@@ -31,10 +34,10 @@ def test_ids_snap_and_infrastructure_coverage():
         _feature("4103011", Point(10, 0), "144C New Closure", {"TYPE": "CLOSURE"}, "BJ01"),
         _feature("4203011", LineString([(1, 0), (9, 0)]), "Micro Cable 144FO", {"CAPACITE": 144}),
     ]
-    normalize_morocco_identifiers(features, [], "AGA-ALB")
+    normalize_telecom_identifiers(features, [], "AGA-ALB")
     stats = snap_network_topology(features, 2.0)
-    assert features[0].fixed_props["CODE"] == "PB242"
-    assert features[1].fixed_props["CODE"] == "BJ-01"
+    assert features[0].fixed_props["CODE"] == "PBO-AGA-ALB-0242"
+    assert features[1].fixed_props["CODE"] == "BPE-AGA-ALB-0001"
     assert list(features[2].geometry.coords) == [(0.0, 0.0), (10.0, 0.0)]
     assert stats["remaining_endpoints"] == 0
     assert ensure_infrastructure_coverage(features) == 1
@@ -43,6 +46,223 @@ def test_ids_snap_and_infrastructure_coverage():
     assert {feature.layer for feature in clean_business_features(features)} <= {
         "BOITE", "CABLE", "INFRASTRUCTURE"
     }
+
+
+def test_snap_uses_unique_source_symbol_contact_before_near_tie_abstention():
+    cable = _feature("4203011", LineString([(0, 0), (10, 0)]), "CABLE")
+    contacted = _feature(
+        "4103011", Point(10, 0.1), "BOITE", {"TYPE": "PBO", "CODE": "PBO-A"}
+    )
+    contacted.block_attrs_json = json.dumps(
+        {"symbol_bounds": [9.8, -0.2, 10.2, 0.2]}
+    )
+    adjacent = _feature(
+        "4103011", Point(10, -0.1), "BOITE", {"TYPE": "PBO", "CODE": "PBO-B"}
+    )
+    adjacent.block_attrs_json = json.dumps(
+        {"symbol_bounds": [10.3, -0.2, 10.5, 0.2]}
+    )
+
+    stats = snap_network_topology([cable, contacted, adjacent], max_distance=1.0)
+
+    assert list(cable.geometry.coords)[-1] == (10.0, 0.1)
+    assert cable.fixed_props["EXTREMITE"] == "PBO-A"
+    assert stats["snapped_endpoints"] == 1
+
+
+def test_retraced_parallel_route_collapses_to_unique_tree_edges():
+    # CAD draws ROOT-JUNCTION-A-B and returns one metre to the side before
+    # continuing JUNCTION-C.  It is one tree walk, not two parallel cables.
+    anchors = [
+        _feature("4103011", Point(0, 0), "BOITE", {"TYPE": "FDT", "CODE": "FDT-02"}),
+        _feature("4104011", Point(0, 10), "PTECH", {"TYPE": "APPUI", "CODE": "P104"}),
+        _feature("4104011", Point(10, 20), "PTECH", {"TYPE": "APPUI", "CODE": "P105"}),
+        _feature("4104011", Point(20, 30), "PTECH", {"TYPE": "APPUI", "CODE": "P108"}),
+        _feature("4104011", Point(-10, 20), "PTECH", {"TYPE": "APPUI", "CODE": "P112"}),
+    ]
+    cable = _feature(
+        "4203011",
+        LineString([
+            (0, 0), (0, 10), (10, 20), (20, 30),
+            (19.3, 30.7), (9.3, 20.7), (-0.7, 10.7), (-10, 20),
+        ]),
+        "CABLE",
+        {"CAPACITE": 24, "ORIGINE": "FDT-02", "EXTREMITE": "DMPH-2.011.C04"},
+        "source-route",
+    )
+    features = anchors + [cable]
+    stats = collapse_retraced_network_routes(features, anchor_tolerance=1.5)
+    repaired = [feature for feature in features if feature.standard_code == "4203011"]
+
+    assert stats["repaired_routes"] == 1
+    assert stats["collapsed_duplicate_edges"] == 2
+    assert len(repaired) == 3
+    assert all(feature.geometry.is_simple for feature in repaired)
+    assert all(feature.fixed_props["SOURCE_ROUTE_HANDLE"] == cable.handle for feature in repaired)
+    # The unique graph is FDT-P104, P104-P108 and P104-P112: no reverse edge.
+    endpoints = {
+        frozenset((feature.fixed_props.get("ORIGINE"), feature.fixed_props.get("EXTREMITE")))
+        for feature in repaired
+    }
+    assert endpoints == {
+        frozenset(("FDT-02", "P104")),
+        frozenset(("P104", "P108")),
+        frozenset(("P104", "P112")),
+    }
+
+
+def test_retraced_apd_route_keeps_intermediate_poles_as_one_tree_branch():
+    """1354F regression: the return walk must not erase P105/P106."""
+    anchors = [
+        _feature("4103011", Point(0, 0), "BOITE", {"TYPE": "FDT", "CODE": "FDT-02"}),
+        _feature("4104011", Point(0, 10), "PTECH", {"TYPE": "APPUI", "CODE": "P104"}),
+        _feature("4104011", Point(7, 17), "PTECH", {"TYPE": "APPUI", "CODE": "P105"}),
+        _feature("4104011", Point(14, 24), "PTECH", {"TYPE": "APPUI", "CODE": "P106"}),
+        _feature("4104011", Point(21, 31), "PTECH", {"TYPE": "APPUI", "CODE": "P108"}),
+        _feature("4104011", Point(-10, 20), "PTECH", {"TYPE": "APPUI", "CODE": "P112"}),
+    ]
+    cable = _feature(
+        "4203011",
+        LineString([
+            (0, 0), (0, 10), (7, 17), (14, 24), (21, 31),
+            (20.2, 31.8), (13.2, 24.8), (6.2, 17.8), (-0.8, 10.8),
+            (-10, 20),
+        ]),
+        "CABLE",
+        {"CAPACITE": 24, "ORIGINE": "FDT-02", "EXTREMITE": "DMPH-2.011.C04"},
+        "1354F",
+    )
+    features = anchors + [cable]
+
+    stats = collapse_retraced_network_routes(
+        features, anchor_tolerance=1.5, retrace_tolerance=2.0,
+    )
+    repaired = [feature for feature in features if feature.standard_code == "4203011"]
+
+    assert stats["repaired_routes"] == 1
+    assert stats["collapsed_duplicate_edges"] == 3
+    assert len(repaired) == 3
+    long_branch = next(
+        feature for feature in repaired
+        if {feature.fixed_props.get("ORIGINE"), feature.fixed_props.get("EXTREMITE")}
+        == {"P104", "P108"}
+    )
+    assert list(long_branch.geometry.coords) == [
+        (0.0, 10.0), (7.0, 17.0), (14.0, 24.0), (21.0, 31.0),
+    ]
+
+
+def test_distant_reverse_corridor_is_not_folded_as_a_retrace():
+    """A broad loop between the same anchors is ambiguous, not a 1 m CAD return."""
+    anchors = [
+        _feature("4103011", Point(0, 0), "BOITE", {"TYPE": "FDT", "CODE": "FDT-02"}),
+        _feature("4104011", Point(10, 0), "PTECH", {"TYPE": "APPUI", "CODE": "P104"}),
+        _feature("4104011", Point(20, 0), "PTECH", {"TYPE": "APPUI", "CODE": "P112"}),
+    ]
+    cable = _feature(
+        "4203011",
+        LineString([
+            (0, 0), (10, 0),
+            (10, 8), (0, 8), (0, 0),
+            (20, 0),
+        ]),
+        "CABLE",
+        {"CAPACITE": 24, "ORIGINE": "FDT-02", "EXTREMITE": "P112"},
+        "ambiguous-loop",
+    )
+    original = cable.geometry.wkt
+    features = anchors + [cable]
+
+    stats = collapse_retraced_network_routes(
+        features, anchor_tolerance=1.5, retrace_tolerance=2.0,
+    )
+
+    assert stats["repaired_routes"] == 0
+    assert stats["rejected_distant_retraces"] == 1
+    assert cable.geometry.wkt == original
+    assert [feature for feature in features if feature.standard_code == "4203011"] == [cable]
+
+
+def test_dmph_tree_removes_cross_viewport_pollution_before_snapping():
+    fdt_01 = _feature(
+        "4103011", Point(0, 0), "FDT",
+        {
+            "TYPE": "FDT", "CODE": "FDT-01",
+            "TOPOLOGY_LAYOUTS": "FDT-01 TOPOLOGY",
+            "TOPOLOGY_FRAMEWORK_IDS": "FDT-01 TOPOLOGY:C001:H1",
+        },
+    )
+    fdt_02 = _feature(
+        "4103011", Point(10, 0), "FDT",
+        {
+            "TYPE": "FDT", "CODE": "FDT-02",
+            "TOPOLOGY_LAYOUTS": "FDT-01 TOPOLOGY|FDT-02 TOPOLOGY",
+            "TOPOLOGY_FRAMEWORK_IDS": (
+                "FDT-01 TOPOLOGY:C002:H2|FDT-02 TOPOLOGY:C001:H2"
+            ),
+        },
+    )
+    fat_01 = _feature(
+        "4103011", Point(1, 0), "FAT",
+        {
+            "TYPE": "FAT", "CODE": "DMPH-1.010.A01",
+            "TOPOLOGY_LAYOUTS": "FDT-01 TOPOLOGY|FDT-02 TOPOLOGY",
+            "TOPOLOGY_FRAMEWORK_IDS": (
+                "FDT-01 TOPOLOGY:C001:H1|FDT-02 TOPOLOGY:C001:H1"
+            ),
+        },
+    )
+    fat_02 = _feature(
+        "4103011", Point(9, 0), "FAT",
+        {
+            "TYPE": "FAT", "CODE": "DMPH-2.011.A01",
+            "TOPOLOGY_LAYOUTS": "FDT-01 TOPOLOGY|FDT-02 TOPOLOGY",
+            "TOPOLOGY_FRAMEWORK_IDS": (
+                "FDT-01 TOPOLOGY:C002:H2|FDT-02 TOPOLOGY:C001:H2"
+            ),
+        },
+    )
+    stats = apply_dmph_tree_constraints(
+        [fdt_01, fdt_02, fat_01, fat_02],
+        {"layout_tree_roots": {
+            # Actual APD viewports expose both modelspace root labels.  The
+            # named sheet/family crosswalk must remove that contamination.
+            "FDT-01 TOPOLOGY": ["DMPH-1.010", "DMPH-2.011"],
+            "FDT-02 TOPOLOGY": ["DMPH-1.010", "DMPH-2.011"],
+        }},
+    )
+
+    assert fat_01.fixed_props["TOPOLOGY_LAYOUTS"] == "FDT-01 TOPOLOGY"
+    assert fat_02.fixed_props["TOPOLOGY_LAYOUTS"] == "FDT-02 TOPOLOGY"
+    assert fdt_02.fixed_props["TOPOLOGY_LAYOUTS"] == "FDT-02 TOPOLOGY"
+    assert fat_01.fixed_props["TOPOLOGY_TREE_ROOT"] == "DMPH-1.010"
+    assert fat_02.fixed_props["TOPOLOGY_PARENT_REF"] == "DMPH-2.011"
+    assert fdt_02.fixed_props["TOPOLOGY_TREE_ROOT"] == "DMPH-2.011"
+    assert "FDT-01 TOPOLOGY:C002:H2" not in fdt_02.fixed_props["TOPOLOGY_FRAMEWORK_IDS"]
+    assert stats["rejected_layout_memberships"] == 3
+    assert stats["rejected_cross_viewport_roots"] == 2
+
+
+def test_dmph_tree_removes_wrong_only_viewport_instead_of_leaving_pollution():
+    fat = _feature(
+        "4103011", Point(1, 0), "FAT",
+        {
+            "TYPE": "FAT", "CODE": "DMPH-1.010.A01",
+            "TOPOLOGY_LAYOUTS": "FDT-02 TOPOLOGY",
+            "TOPOLOGY_FRAMEWORK_IDS": "FDT-02 TOPOLOGY:C001:H1",
+        },
+    )
+    stats = apply_dmph_tree_constraints(
+        [fat],
+        {"layout_tree_roots": {
+            "FDT-01 TOPOLOGY": ["DMPH-1.010"],
+            "FDT-02 TOPOLOGY": ["DMPH-2.011"],
+        }},
+    )
+    assert "TOPOLOGY_LAYOUTS" not in fat.fixed_props
+    assert "TOPOLOGY_FRAMEWORK_IDS" not in fat.fixed_props
+    assert fat.fixed_props["TOPOLOGY_LAYOUTS_REJECTED"] == "FDT-02 TOPOLOGY"
+    assert stats["rejected_layout_memberships"] == 1
 
 
 def test_degenerate_self_loop_is_not_delivered_as_cable():
@@ -92,6 +312,27 @@ def test_symbol_boundary_contact_beats_nearer_parallel_cable_center():
     assert stats["boundary_selected"] == 1
 
 
+def test_named_topology_framework_does_not_override_clear_physical_branch():
+    """Layout evidence may corroborate, but cannot move an asset across branches."""
+    wrong = _feature(
+        "4203011", LineString([(0, 0), (10, 0)]), "CABLE",
+        {"CODE": "WRONG", "TOPOLOGY_FRAMEWORK_IDS": "FDT-01:C001:H1"},
+    )
+    correct = _feature(
+        "4203011", LineString([(0, 3), (10, 3)]), "CABLE",
+        {"CODE": "RIGHT", "TOPOLOGY_FRAMEWORK_IDS": "FDT-02:C001:H2"},
+    )
+    fat = _feature(
+        "4103011", Point(5, 0.2), "BOITE",
+        {"TYPE": "FAT", "TOPOLOGY_FRAMEWORK_IDS": "FDT-02:C001:H2"},
+    )
+    stats = align_pbos_to_cables([fat, wrong, correct], max_distance=5.0)
+    assert fat.fixed_props["CONNECTED_CABLE"] == "WRONG"
+    assert fat.fixed_props["TOPOLOGY_EVIDENCE"] == "NEAREST_POINT_FALLBACK"
+    assert fat.geometry.equals(Point(5, 0))
+    assert stats["framework_selected"] == 0
+
+
 def test_schematic_supported_sibling_keeps_unresolved_point_on_family_branch():
     branch_a = _feature(
         "4203011", LineString([(0, 0), (10, 0)]), "CABLE", {"CODE": "CAB-A"},
@@ -120,7 +361,7 @@ def test_schematic_supported_sibling_keeps_unresolved_point_on_family_branch():
 def test_indonesia_fat_keeps_local_subtype_code_and_topology_invariant():
     fat = _feature("4103011", Point(5, 1), "FAT DWG", {"TYPE": "FAT"})
     cable = _feature("4203011", LineString([(0, 0), (10, 0)]), "CABLE", {"CODE": "CBL-1"})
-    stats = normalize_morocco_identifiers(
+    stats = normalize_telecom_identifiers(
         [fat, cable], [], "IDN-GOR", drawing_profile="indonesia",
     )
     assert stats["fat"] == 1
@@ -131,15 +372,97 @@ def test_indonesia_fat_keeps_local_subtype_code_and_topology_invariant():
     assert fat.geometry.equals(Point(5, 0))
 
 
+def test_indonesia_recovers_displaced_fat_label_on_same_source_layer():
+    fat = _feature("4103011", Point(0, 0), "FAT", {"TYPE": "FAT"})
+    fat.handle = "12CBA"
+    annotation = CADPrimitive(
+        handle="13639", entity_type="TEXT", layer="FAT",
+        geometry=Point(11.59, 0), text_content="DMPH-2.011.B03",
+        source_file="apd.dxf",
+    )
+    normalize_telecom_identifiers(
+        [fat], [annotation], "IDN-GOR", drawing_profile="indonesia",
+    )
+    assert fat.fixed_props["CODE"] == "DMPH-2.011.B03"
+
+
+def test_indonesia_treats_exporter_dwg_suffix_as_same_source_layer():
+    fat = _feature(
+        "4103011", Point(0, 0), "FAT DWG",
+        {"TYPE": "FAT", "SOURCE_LAYER": "FAT DWG"},
+    )
+    annotation = CADPrimitive(
+        handle="101", entity_type="TEXT", layer="FAT",
+        geometry=Point(4, 0), text_content="DMPH-2.011.B03",
+    )
+    normalize_telecom_identifiers(
+        [fat], [annotation], "IDN-GOR", drawing_profile="indonesia",
+    )
+    assert fat.fixed_props["CODE"] == "DMPH-2.011.B03"
+    assert fat.fixed_props["LABEL_SOURCE"] == "SOURCE_SAME_LAYER_ONE_TO_ONE_TEXT"
+    assert fat.fixed_props["DISPLAY_LABEL"] == "DMPH-2.011.B03"
+    assert fat.fixed_props["LABEL_SOURCE"] == "SOURCE_SAME_LAYER_ONE_TO_ONE_TEXT"
+
+
+def test_indonesia_ignores_legend_placeholder_asset_identifier():
+    fat = _feature("4103011", Point(0, 0), "FAT", {"TYPE": "FAT"})
+    placeholder = CADPrimitive(
+        handle="200", entity_type="TEXT", layer="FAT",
+        geometry=Point(1, 0), text_content="MR.XXX.P001",
+        source_file="apd.dxf",
+    )
+    normalize_telecom_identifiers(
+        [fat], [placeholder], "IDN-GOR", drawing_profile="indonesia",
+    )
+    assert "CODE" not in fat.fixed_props
+
+
+def test_indonesia_pole_handle_adjacency_beats_nearer_wrong_label():
+    pole = _feature("4104011", Point(0, 0), "EXISTING POLE", {"TYPE": "APPUI"})
+    pole.handle = "13658"
+    correct = CADPrimitive(
+        handle="13659", entity_type="TEXT", layer="EXISTING POLE",
+        geometry=Point(-21.54, 0.84), text_content="EXT.MR.MF.LBB.S02.P057",
+        source_file="apd.dxf",
+    )
+    nearer_wrong = CADPrimitive(
+        handle="1365D", entity_type="TEXT", layer="EXISTING POLE",
+        geometry=Point(19.18, -7.9), text_content="EXT.MR.MF.LBB.S02.P058",
+        source_file="apd.dxf",
+    )
+    normalize_telecom_identifiers(
+        [pole], [correct, nearer_wrong], "IDN-GOR", drawing_profile="indonesia",
+    )
+    assert pole.fixed_props["CODE"] == "EXT.MR.MF.LBB.S02.P057"
+    assert pole.fixed_props["LABEL_SOURCE"] == "SOURCE_HANDLE_ADJACENT_TEXT"
+
+
+def test_indonesia_fdt_names_are_resolved_by_topology_layout_elimination():
+    fdt_01 = _feature(
+        "4103011", Point(0, 0), "FDT", {"TYPE": "FDT", "TOPOLOGY_LAYOUTS": "FDT-01 TOPOLOGY"},
+    )
+    fdt_02 = _feature(
+        "4103011", Point(10, 0), "FDT",
+        {"TYPE": "FDT", "TOPOLOGY_LAYOUTS": "FDT-01 TOPOLOGY|FDT-02 TOPOLOGY"},
+    )
+    normalize_telecom_identifiers(
+        [fdt_01, fdt_02], [], "IDN-GOR", drawing_profile="indonesia",
+    )
+    assert fdt_01.fixed_props["CODE"] == "FDT-01"
+    assert fdt_02.fixed_props["CODE"] == "FDT-02"
+    assert fdt_02.fixed_props["LABEL_SOURCE"] == "NAMED_TOPOLOGY_LAYOUT_MEMBERSHIP"
+
+
 def test_fdt_uses_symbol_footprint_and_preserves_multiple_ports():
     fdt = _feature("4103011", Point(1, 1), "FDT", {"TYPE": "FDT"}, "FDT01")
     fdt.block_attrs_json = json.dumps({"symbol_bounds": [0, 0, 2, 2]})
     line_a = _feature("4203011", LineString([(0, 0.5), (-5, 0.5)]), "CABLE", {"CAPACITE": 144})
     line_b = _feature("4203011", LineString([(2, 1.5), (7, 1.5)]), "CABLE", {"CAPACITE": 144})
     features = [fdt, line_a, line_b]
-    normalize_morocco_identifiers(features, [], "AGA-ALB")
+    normalize_telecom_identifiers(features, [], "AGA-ALB")
     stats = snap_network_topology(features, max_distance=8.0)
-    assert fdt.geometry.geom_type == "Polygon"
+    assert fdt.geometry.geom_type == "Point"
+    assert fdt.fixed_props["SOURCE_FOOTPRINT_ROLE"] == "AUDIT_AND_PORT_CONTACT_ONLY"
     assert list(line_a.geometry.coords)[0] == (0.0, 0.5)
     assert list(line_b.geometry.coords)[0] == (2.0, 1.5)
     assert stats["preserved_rack_ports"] == 2
@@ -158,10 +481,65 @@ def test_fdt_anchor_prefers_shared_source_cable_port():
         _feature("4203011", LineString([(2, 1.5), (7, 1.5)]), "CABLE"),
     ]
     features = [fdt, *lines]
-    normalize_morocco_identifiers(features, [], "TEST")
+    normalize_telecom_identifiers(features, [], "TEST")
     snap_network_topology(features)
     assert fdt.fixed_props["CONNECTED_CABLE_COUNT"] == 3
     assert fdt.fixed_props["TOPOLOGY_PORT_COUNT"] == 2
+    assert fdt.geometry.equals(Point(0.5, 0))
+    assert fdt.fixed_props["MOUNT_GEOMETRY_STATUS"] == "DOMINANT_SOURCE_PORT_ANCHOR"
+    assert fdt.fixed_props["TOPOLOGY_PORTS_WKT"].startswith("MULTIPOINT")
+
+
+def test_fdt_multiport_point_anchors_to_unique_nearest_source_contact():
+    fdt = _feature("4103011", Point(0.25, 0.25), "FDT", {"TYPE": "FDT"}, "FDT01")
+    fdt.block_attrs_json = json.dumps({"symbol_bounds": [0, 0, 4, 4]})
+    lines = [
+        _feature("4203011", LineString([(0, 0.5), (-5, 0.5)]), "CABLE"),
+        _feature("4203011", LineString([(4, 3.5), (9, 3.5)]), "CABLE"),
+    ]
+    snap_network_topology([fdt, *lines])
+    assert fdt.fixed_props["TOPOLOGY_PORT_COUNT"] == 2
+    assert fdt.geometry.equals(Point(0, 0.5))
+    assert (
+        fdt.fixed_props["MOUNT_GEOMETRY_STATUS"]
+        == "NEAREST_SOURCE_INSERTION_PORT_ANCHOR"
+    )
+    assert "ALL_PORTS_PRESERVED" in fdt.fixed_props["MOUNT_GEOMETRY_EVIDENCE"]
+    assert fdt.fixed_props["TOPOLOGY_PORTS_WKT"].startswith("MULTIPOINT")
+
+
+def test_network_snap_never_anchors_a_line_to_a_different_dmph_tree():
+    wrong = _feature(
+        "4103011", Point(0, 0), "FDT",
+        {"TYPE": "FDT", "CODE": "FDT-02", "TOPOLOGY_TREE_ROOT": "DMPH-2.011"},
+    )
+    correct = _feature(
+        "4103011", Point(0.4, 0), "FDT",
+        {"TYPE": "FDT", "CODE": "FDT-01", "TOPOLOGY_TREE_ROOT": "DMPH-1.010"},
+    )
+    line = _feature(
+        "4203011", LineString([(0.1, 0), (5, 0)]), "CABLE",
+        {"TOPOLOGY_TREE_ROOT": "DMPH-1.010"},
+    )
+    snap_network_topology([wrong, correct, line], max_distance=1.0)
+    assert list(line.geometry.coords)[0] == (0.4, 0.0)
+    assert line.fixed_props["ORIGINE"] == "FDT-01"
+
+
+def test_uncoded_fdt_uses_source_handle_only_as_topology_reference():
+    fdt = _feature("4103011", Point(1, 1), "FDT", {"TYPE": "FDT"}, "129BD")
+    fdt.handle = "129BD"
+    fdt.block_attrs_json = json.dumps({"symbol_bounds": [0, 0, 2, 2]})
+    cable = _feature("4203011", LineString([(0, 0.5), (-5, 0.5)]), "CABLE")
+    cable.handle = "4B64"
+    normalize_telecom_identifiers(
+        [fdt, cable], [], "IDN-GOR", drawing_profile="indonesia",
+    )
+    snap_network_topology([fdt, cable])
+    assert "CODE" not in fdt.fixed_props
+    assert fdt.fixed_props["TOPOLOGY_NODE_REF"] == "HANDLE:129BD"
+    assert fdt.fixed_props["CONNECTED_CABLE_HANDLES"] == "4B64"
+    assert cable.fixed_props["ORIGINE"] == "HANDLE:129BD"
 
 
 def test_nested_border_frames_are_not_service_zones():
@@ -231,18 +609,67 @@ def test_boundary_cluster_supports_coincident_template_zones():
     assert all(feature.geometry.equals(cluster.geometry) for feature in zones)
 
 
+def test_validated_boundary_can_be_promoted_as_audited_provisional_zone_pair():
+    cluster = CADPrimitive(
+        handle="cluster", entity_type="LWPOLYLINE", layer="BOUNDARY CLUSTER",
+        geometry=Polygon([(0, 0), (100, 0), (100, 80), (0, 80)]),
+        source_file="idn.dxf", block_attrs={"layout_role": "DETAIL_LAYOUT"},
+    )
+    features = [
+        _feature("4104011", Point(20, 20), "EXISTING POLE"),
+        _feature("4103011", Point(80, 60), "FAT", {"TYPE": "FAT"}),
+    ]
+    stats = derive_service_zones(
+        features, [cluster], "IDN-GOR", "idn.dxf", 3857,
+        minimum_area=1000, promote_validated_candidates=True,
+        complete_zone_pair=True, assign_internal_region_codes=True,
+    )
+    zones = [feature for feature in features if feature.layer in {"ZPM", "ZNRO"}]
+    assert stats["zpm"] == 1 and stats["znro"] == 1
+    assert {feature.layer for feature in zones} == {"ZPM", "ZNRO"}
+    assert all(feature.geometry.equals(cluster.geometry) for feature in zones)
+    assert all(feature.fixed_props["CODE"] == "IDN-GOR" for feature in zones)
+    assert all(feature.fixed_props["CODE_STATUS"] == "PENDING_BUSINESS_CONFIRMATION" for feature in zones)
+    assert all(feature.fixed_props["SEMANTIC_STATUS"] == "INFERRED_REVIEW" for feature in zones)
+
+
+def test_physical_zpm_can_gain_a_provisional_coincident_znro():
+    boundary = [
+        CADPrimitive(
+            handle=f"edge-{index}", entity_type="LINE", layer="outline",
+            geometry=LineString([start, end]), source_file="aga.dxf",
+        )
+        for index, (start, end) in enumerate([
+            ((0, 0), (100, 0)), ((100, 0), (100, 80)),
+            ((100, 80), (0, 80)), ((0, 80), (0, 0)),
+        ])
+    ]
+    features = [_feature("4103011", Point(50, 40), "BOITE", {"TYPE": "PBO"})]
+    stats = derive_service_zones(
+        features, boundary, "AGA-ALB", "aga.dxf", 26192,
+        minimum_area=1000, boundary_layer="outline",
+        complete_zone_pair=True, assign_internal_region_codes=True,
+    )
+    zones = {feature.layer: feature for feature in features if feature.layer in {"ZPM", "ZNRO"}}
+    assert stats["zpm"] == 1 and stats["znro"] == 1
+    assert zones["ZPM"].geometry.equals(zones["ZNRO"].geometry)
+    assert zones["ZPM"].fixed_props["SEMANTIC_STATUS"] == "SOURCE_CONFIRMED"
+    assert zones["ZNRO"].fixed_props["SEMANTIC_STATUS"] == "INFERRED_REVIEW"
+    assert zones["ZNRO"].fixed_props["ZONE_RELATION"] == "COINCIDENT_PROVISIONAL"
+
+
 def test_indonesia_unlabelled_ptech_uses_source_type_without_fabricated_identifier():
     pole = _feature("4104011", Point(1, 2), "EXISTING POLE")
-    stats = normalize_morocco_identifiers(
+    stats = normalize_telecom_identifiers(
         [pole], [], "IDN-GOR", drawing_profile="indonesia",
     )
     assert stats["ptech"] == 1
     assert "CODE" not in pole.fixed_props
-    assert pole.fixed_props["DISPLAY_LABEL"] == "Existing Pole"
+    assert "DISPLAY_LABEL" not in pole.fixed_props
     assert pole.fixed_props["TYPE"] == "APPUI"
     assert pole.fixed_props["SOURCE_TYPE_LABEL"] == "Existing Pole"
     assert pole.fixed_props["SEMANTIC_STATUS"] == "SOURCE_CONFIRMED_TYPE_ONLY"
-    assert pole.fixed_props["LABEL_SOURCE"] == "SOURCE_LAYER_TYPE"
+    assert pole.fixed_props["LABEL_SOURCE"] == "SOURCE_LAYER_TYPE_ONLY"
     assert pole.fixed_props["IDENTIFIER_STATUS"] == "SOURCE_NOT_PROVIDED"
 
 
@@ -258,6 +685,28 @@ def test_unique_coded_pole_is_written_to_boite_code_ptc():
     assert stats["linked"] == 1
 
 
+def test_indonesia_fat_mount_rule_colocates_every_uniquely_nearest_dmph_pole():
+    fats = [
+        _feature("4103011", Point(0, 0), "FAT", {"TYPE": "FAT", "CODE": "DMPH-1.010.A01"}),
+        _feature("4103011", Point(50, 0), "FAT", {"TYPE": "FAT", "CODE": "DMPH-1.010.A02"}),
+    ]
+    poles = [
+        _feature("4104011", Point(4.9, 0), "EXISTING POLE", {"TYPE": "APPUI", "CODE": "MR.DMPH.P001"}),
+        _feature("4104011", Point(61.5, 0), "NEW POLE", {"TYPE": "APPUI", "CODE": "MR.DMPH.P002"}),
+    ]
+    stats = link_boites_to_pole_supports(
+        [*fats, *poles], max_distance=1.0,
+        require_fat_pole_colocation=True, fat_max_distance=15.0,
+    )
+    assert stats["strict_fat_colocated"] == 2
+    assert [fat.fixed_props["CODE_PTC"] for fat in fats] == ["MR.DMPH.P001", "MR.DMPH.P002"]
+    assert all(fat.fixed_props["MOUNT_GEOMETRY_STATUS"] == "COLOCATED_ON_PTECH" for fat in fats)
+    assert all(fat.fixed_props["CAPACITE"] == 16 for fat in fats)
+    assert all(fat.fixed_props["MODE_POSE"] == "APPUI" for fat in fats)
+    assert fats[0].geometry.equals(poles[0].geometry)
+    assert fats[1].geometry.equals(poles[1].geometry)
+
+
 def test_ambiguous_poles_do_not_create_boite_support_link():
     boite = _feature("4103011", Point(0, 0), "FAT", {"TYPE": "FAT"})
     poles = [
@@ -268,6 +717,34 @@ def test_ambiguous_poles_do_not_create_boite_support_link():
     assert "CODE_PTC" not in boite.fixed_props
     assert boite.fixed_props["SUPPORT_LINK_STATUS"] == "AMBIGUOUS_POLES"
     assert stats["ambiguous"] == 1
+
+
+def test_source_symbol_contact_is_not_vetoed_by_topology_partition():
+    """Paper-space membership may break ties, not erase physical contact."""
+    pbo = _feature(
+        "4103011", Point(0, 0.2), "PBO",
+        {
+            "TYPE": "PBO",
+            "TOPOLOGY_TREE_ROOT": "TREE-A",
+        },
+    )
+    pbo.block_attrs_json = json.dumps({"symbol_bounds": [-0.5, -0.5, 0.5, 0.5]})
+    physically_touched = _feature(
+        "4203011", LineString([(-2, 0), (2, 0)]), "CABLE",
+        {"TOPOLOGY_TREE_ROOT": "TREE-B", "CODE": "PHYSICAL"},
+    )
+    framework_only = _feature(
+        "4203011", LineString([(-2, 1.0), (2, 1.0)]), "CABLE",
+        {"TOPOLOGY_TREE_ROOT": "TREE-A", "CODE": "FRAMEWORK"},
+    )
+
+    stats = align_pbos_to_cables(
+        [pbo, physically_touched, framework_only], max_distance=2.0,
+    )
+
+    assert stats["boundary_selected"] == 1
+    assert pbo.fixed_props["CONNECTED_CABLE"] == "PHYSICAL"
+    assert pbo.geometry.equals(Point(0, 0))
 
 
 def test_uncoded_pole_is_a_review_candidate_not_a_fabricated_link():
@@ -296,6 +773,68 @@ def test_non_pole_ptech_and_existing_code_ptc_are_preserved():
     assert "CODE_PTC" not in unlinked.fixed_props
     assert stats["preserved"] == 1
     assert stats["unresolved"] == 1
+
+
+def test_shared_fat_pole_symbol_emits_one_mounted_point():
+    cable = _feature(
+        "4203011", LineString([(-2, 0), (0.2, 0), (2, 0)]), "CABLE",
+        {"CAPACITE": 24},
+    )
+    cable.handle = "cable-source-handle"
+    boite = _feature(
+        "4103011", Point(0.2, 0), "FAT",
+        {"TYPE": "FAT", "CONNECTED_CABLE_HANDLE": cable.handle},
+    )
+    boite.block_attrs_json = json.dumps({"symbol_bounds": [-1, -1, 1, 1]})
+    pole = _feature(
+        "4104011", Point(0, 0), "EXISTING POLE",
+        {"TYPE": "APPUI", "CODE": "MR.DMPH.P104"},
+    )
+    stats = link_boites_to_pole_supports([cable, boite, pole])
+    assert boite.geometry.equals(pole.geometry)
+    assert cable.geometry.distance(boite.geometry) == 0
+    assert boite.fixed_props["SUPPORT_POLE"] == "MR.DMPH.P104"
+    assert boite.fixed_props["MOUNT_GEOMETRY_STATUS"] == "COLOCATED_ON_OPTICAL_CABLE"
+    assert stats["source_overlap"] == stats["colocated"] == 1
+
+
+def test_micro_gap_repair_requires_shared_framework_and_same_network():
+    left = _feature(
+        "4203011", LineString([(0, 0), (1, 0)]), "CABLE",
+        {"TOPOLOGY_FRAMEWORK_IDS": "FDT-01:branch-a"},
+    )
+    right = _feature(
+        "4203011", LineString([(1.03, 0), (2, 0)]), "CABLE",
+        {"TOPOLOGY_FRAMEWORK_IDS": "FDT-01:branch-a"},
+    )
+    sling = _feature(
+        "4203011", LineString([(1.02, 0), (1.02, 1)]), "CABLE",
+        {
+            "TOPOLOGY_FRAMEWORK_IDS": "FDT-01:branch-a",
+            "TYPE_CABLE": "SLING_WIRE",
+            "TOPOLOGY_ROLE": "NON_OPTICAL_SUPPORT",
+        },
+    )
+    stats = heal_network_micro_gaps([left, right, sling], tolerance=0.05)
+    assert stats["repaired_endpoints"] >= 1
+    assert Point(list(left.geometry.coords)[-1]).distance(right.geometry) == 0
+    assert sling.geometry.equals(LineString([(1.02, 0), (1.02, 1)]))
+
+
+def test_indonesia_sling_normalization_clears_capacity_and_nearby_pole_code():
+    sling = _feature(
+        "4203011", LineString([(0, 0), (2, 0)]), "SLING WIRE",
+        {"TYPE_CABLE": "SLING_WIRE", "CAPACITE": 48, "CODE": "P065"},
+        "P065",
+    )
+    normalize_telecom_identifiers(
+        [sling], [], "IDN-GOR", drawing_profile="indonesia",
+    )
+    assert sling.fixed_props["TOPOLOGY_ROLE"] == "NON_OPTICAL_SUPPORT"
+    assert sling.fixed_props["CAPACITY_STATUS"] == "NOT_APPLICABLE"
+    assert "CAPACITE" not in sling.fixed_props
+    assert "CODE" not in sling.fixed_props and sling.instance_id is None
+    assert sling.fixed_props["REJECTED_FALSE_CABLE_CODE"] == "P065"
 
 
 def test_cable_passing_through_boite_creates_review_segments_only():
@@ -383,7 +922,7 @@ def test_ptech_small_gap_is_noded_into_infrastructure_without_guessing_large_gap
 def test_ptech_preserves_explicit_operator_identifier():
     pole = _feature("4104011", Point(1, 2), "CHAMBER")
     pole.fixed_props["ORIGINAL_ID"] = "IAM-CHA-031"
-    normalize_morocco_identifiers([pole], [], "AGA-ALB")
+    normalize_telecom_identifiers([pole], [], "AGA-ALB")
     assert pole.fixed_props["CODE"] == "IAM-CHA-031"
     assert pole.fixed_props["DISPLAY_LABEL"] == "IAM-CHA-031"
     assert pole.fixed_props["SEMANTIC_STATUS"] == "SOURCE_CONFIRMED"

@@ -32,13 +32,14 @@ schemas, or QGIS styling.
    tolerances. Prefer source symbol boundary contact and source branch identity
    over centre-to-line distance. Multi-candidate or long-distance cases remain
    unresolved.
-7. Treat FDT/Rack as a multi-port device. Preserve the source footprint and
-   every source cable/infrastructure port. Never move all ports to a centroid,
-   select only one port, or turn parallel fan-out into radial lines.
-8. For strict BOITE Point Shape delivery, store the footprint centroid as the
-   record geometry and exact footprint WKT as provenance; reconstruct the
-   footprint in QGIS with a Geometry Generator. Do not use screen offsets to
-   fake topology.
+7. Map every source-identified FDT/Rack to SITE, regardless of drawing or
+   country. Preserve the source footprint and every source cable port as
+   provenance, but emit one logical SITE point and converge every owned
+   optical cable endpoint on it. Do not apply this to Sling Wire, Drop Duct or
+   Feeder Cable Route.
+8. Render FDT/SITE as a restrained fixed-size point marker. Never reconstruct
+   the source rack footprint as a giant filled QGIS business symbol; the
+   footprint remains contact/audit evidence in the rich delivery.
 9. Generate the template package: eight English-named Shapefile families with
    QML/QMD, GeoPackage, reports, preview and one portable QGZ. Keep
    INFRASTRUCTURE above CABLE. Raw CAD text/layout, schematic links, legends,

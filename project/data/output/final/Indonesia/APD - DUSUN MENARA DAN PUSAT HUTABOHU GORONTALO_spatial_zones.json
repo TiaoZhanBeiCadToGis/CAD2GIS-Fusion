@@ -556,22 +556,6 @@
       "zone_id": "LEGEND-01",
       "role": "LEGEND",
       "bbox": [
-        13687819.35511808,
-        69264.5623164823,
-        13687822.35511808,
-        69324.5623164823
-      ],
-      "confidence": 0.97,
-      "primitive_count": 7,
-      "annotation_count": 0,
-      "evidence": [
-        "legend_region"
-      ]
-    },
-    {
-      "zone_id": "LEGEND-02",
-      "role": "LEGEND",
-      "bbox": [
         13684657.35815382,
         70011.47525876587,
         13684751.07215992,
@@ -612,7 +596,7 @@
     },
     "LEGEND": {
       "status": "detected",
-      "count": 2
+      "count": 1
     },
     "MATERIAL_TABLE": {
       "status": "detected",
@@ -626,18 +610,18 @@
   "role_counts": {
     "PHYSICAL": 4825,
     "SCHEMATIC": 6537,
-    "LEGEND": 31,
+    "LEGEND": 24,
     "MATERIAL_TABLE": 114,
     "TITLE_BLOCK": 0
   },
   "canvas": {
     "xmin": 13681010.906545049,
     "ymin": 68591.81759635905,
-    "xmax": 13685052.75238086,
+    "xmax": 13685050.198120007,
     "ymax": 70645.99007808653,
-    "w": 4041.845835810527,
+    "w": 4039.291574958712,
     "h": 2054.1724817274808,
-    "diag": 4533.888214892967
+    "diag": 4531.611304185176
   },
   "cluster_eps": 71.89603686046183,
   "source_crs_note": "source CAD coordinates",

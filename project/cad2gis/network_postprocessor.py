@@ -13,12 +13,14 @@ from __future__ import annotations
 import json
 import re
 from collections import Counter, defaultdict
+from dataclasses import replace
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
-from shapely.geometry import LineString, Point, Polygon, box
+from shapely.geometry import LineString, MultiPoint, Point, Polygon, box
 from shapely.ops import polygonize, substring, unary_union
 
 from .models import CADPrimitive, GISFeature
+from .topology_tree import feature_topology_roots, topology_compatible
 
 
 BUSINESS_LAYER_BY_CODE = {
@@ -42,6 +44,15 @@ NON_PHYSICAL_ROLES = {
 _PB_RE = re.compile(r"\bP?B[O0]?[- _]?(\d{2,6})\b", re.I)
 _BJ_RE = re.compile(r"\bBJ[- _]?0*(\d{1,5})\b", re.I)
 _CAPACITY_RE = re.compile(r"\b(12|24|48|64|72|96|144)\s*(?:C|CL|FO)?\b", re.I)
+_INDONESIA_ASSET_RE = re.compile(
+    r"\b(?:EXT\.)?MR[.\-_ ]+[A-Z0-9.\-_]*P\d{2,4}\b"
+    r"|\bDMPH[-.\-_ ]*\d+[.\-_ ]*\d+[.\-_ ]*[A-Z]\d{2}\b",
+    re.I,
+)
+_INDONESIA_FAT_RE = re.compile(
+    r"\bDMPH[-.\-_ ]*\d+[.\-_ ]*\d+[.\-_ ]*[A-Z]\d{2}\b",
+    re.I,
+)
 
 
 def _role(item: CADPrimitive) -> str:
@@ -52,16 +63,348 @@ def physical_annotations(annotations: Iterable[CADPrimitive]) -> List[CADPrimiti
     return [a for a in annotations if _role(a) not in NON_PHYSICAL_ROLES]
 
 
+def _framework_ids(feature: GISFeature) -> set:
+    """Read stable topology-layout memberships from GIS fixed fields."""
+    value = (feature.fixed_props or {}).get("TOPOLOGY_FRAMEWORK_IDS")
+    if isinstance(value, (list, tuple, set)):
+        return {str(item) for item in value if str(item)}
+    return {item for item in str(value or "").split("|") if item}
+
+
+def _shared_framework_candidates(
+    anchor: GISFeature, candidates: Iterable[GISFeature]
+) -> List[GISFeature]:
+    anchor_ids = _framework_ids(anchor)
+    if not anchor_ids:
+        return []
+    return [candidate for candidate in candidates if anchor_ids & _framework_ids(candidate)]
+
+
+def _shared_tree_candidates(
+    anchor: GISFeature, candidates: Iterable[GISFeature]
+) -> List[GISFeature]:
+    """Prefer a DMPH rooted-tree match before paper-layout components."""
+    anchor_roots = feature_topology_roots(anchor)
+    if anchor_roots:
+        rooted = [
+            candidate for candidate in candidates
+            if anchor_roots & feature_topology_roots(candidate)
+        ]
+        if rooted:
+            return rooted
+    return _shared_framework_candidates(anchor, candidates)
+
+
+NON_OPTICAL_CABLE_TOPOLOGY_ROLES = {
+    "NON_ROUTING_SUPPORT",  # legacy value retained for old manifests
+    "NON_OPTICAL_SUPPORT",
+    "NON_OPTICAL_ROUTE",
+}
+
+
+def _is_optical_cable(feature: GISFeature) -> bool:
+    """Return true only for CABLE records allowed in the optical graph."""
+    if feature.standard_code != "4203011":
+        return False
+    role = str((feature.fixed_props or {}).get("TOPOLOGY_ROLE") or "").upper()
+    return role not in NON_OPTICAL_CABLE_TOPOLOGY_ROLES
+
+
+def collapse_retraced_network_routes(
+    features: List[GISFeature],
+    anchor_tolerance: float = 1.5,
+    retrace_tolerance: float = 2.0,
+) -> Dict[str, Any]:
+    """Turn CAD out-and-back route walks into a unique branched line graph.
+
+    Some Indonesia cable polylines encode a tree as a depth-first walk: a
+    branch is traced outwards, retraced about one metre to the side, and the
+    same polyline then continues along another branch.  Rendering that source
+    walk as a GIS line creates a false pair of parallel cables and any carrier
+    derived from it repeats the same error.
+
+    Source PTECH/BOITE/SITE points are the drawing's explicit graph anchors.
+    Consecutive anchor spans form undirected edges; a reversed duplicate keeps
+    the occurrence whose endpoints best coincide with the source anchors.
+    The resulting graph is emitted as maximal, non-backtracking LineStrings.
+    Source HANDLE and all semantic evidence remain on every derived part.
+    """
+
+    stats: Dict[str, Any] = {
+        "scanned_routes": 0,
+        "repaired_routes": 0,
+        "output_parts": 0,
+        "collapsed_duplicate_edges": 0,
+        "rejected_distant_retraces": 0,
+        "source_handles": [],
+    }
+    if anchor_tolerance <= 0 or retrace_tolerance <= 0:
+        return stats
+
+    anchors = [
+        feature for feature in features
+        if feature.standard_code in {"4102011", "4103011", "4104011", "4105011"}
+        and feature.geometry is not None
+        and feature.geometry.geom_type == "Point"
+        and not feature.geometry.is_empty
+    ]
+
+    def anchor_rank(feature: GISFeature) -> Tuple[int, str]:
+        props = feature.fixed_props or {}
+        subtype = str(props.get("TYPE") or "").upper()
+        priority = 0 if subtype == "FDT" else (
+            1 if feature.standard_code in {"4103011", "4105011"} else (
+                2 if feature.standard_code == "4102011" else 3
+            )
+        )
+        identity = str(
+            props.get("CODE")
+            or feature.instance_id
+            or (f"HANDLE:{feature.handle}" if feature.handle else "")
+        )
+        return priority, identity
+
+    def nearest_anchor(route: GISFeature, point: Point):
+        candidates = []
+        for anchor in anchors:
+            if not topology_compatible(route, anchor):
+                continue
+            distance = float(point.distance(anchor.geometry))
+            if distance <= anchor_tolerance:
+                priority, identity = anchor_rank(anchor)
+                candidates.append((distance, priority, identity, anchor))
+        if not candidates:
+            return None
+        _, _, identity, anchor = min(candidates, key=lambda item: item[:3])
+        # Co-located source objects share one graph node.  The selected
+        # identity is only the semantic endpoint label; geometry is authoritative.
+        key = (
+            round(float(anchor.geometry.x) / anchor_tolerance, 6),
+            round(float(anchor.geometry.y) / anchor_tolerance, 6),
+        )
+        return key, identity, anchor.geometry
+
+    rebuilt: List[GISFeature] = []
+    for route in features:
+        if not _is_optical_cable(route):
+            rebuilt.append(route)
+            continue
+        geometry = route.geometry
+        if geometry is None or geometry.is_empty or geometry.geom_type != "LineString":
+            rebuilt.append(route)
+            continue
+        stats["scanned_routes"] += 1
+        source_coords = list(geometry.coords)
+        if len(source_coords) < 4:
+            rebuilt.append(route)
+            continue
+
+        # One occurrence can cover two adjacent vertices around a block/pole
+        # symbol, but a later occurrence of the same node is a real return trip.
+        occurrences = []
+        for index, coordinate in enumerate(source_coords):
+            matched = nearest_anchor(route, Point(coordinate))
+            if matched is None:
+                continue
+            key, identity, anchor_point = matched
+            if (
+                occurrences
+                and occurrences[-1]["key"] == key
+                and index <= occurrences[-1]["end"] + 1
+            ):
+                occurrences[-1]["end"] = index
+                continue
+            occurrences.append({
+                "key": key,
+                "identity": identity,
+                "point": anchor_point,
+                "start": index,
+                "end": index,
+            })
+        if len(occurrences) < 3:
+            rebuilt.append(route)
+            continue
+
+        props = route.fixed_props if isinstance(route.fixed_props, dict) else {}
+        if occurrences[0]["start"] > 0:
+            occurrences.insert(0, {
+                "key": ("START", id(route)),
+                "identity": str(props.get("ORIGINE") or ""),
+                "point": Point(source_coords[0]),
+                "start": 0,
+                "end": 0,
+            })
+        if occurrences[-1]["end"] < len(source_coords) - 1:
+            occurrences.append({
+                "key": ("END", id(route)),
+                "identity": str(props.get("EXTREMITE") or ""),
+                "point": Point(source_coords[-1]),
+                "start": len(source_coords) - 1,
+                "end": len(source_coords) - 1,
+            })
+
+        edge_by_pair = {}
+        duplicate_edges = 0
+        rejected_distant = 0
+        for left, right in zip(occurrences, occurrences[1:]):
+            if left["key"] == right["key"]:
+                continue
+            span_coords = [tuple(left["point"].coords[0])]
+            span_coords.extend(source_coords[left["end"] + 1:right["start"]])
+            span_coords.append(tuple(right["point"].coords[0]))
+            clean_coords = [span_coords[0]]
+            for coordinate in span_coords[1:]:
+                if coordinate != clean_coords[-1]:
+                    clean_coords.append(coordinate)
+            if len(clean_coords) < 2:
+                continue
+            endpoint_error = (
+                Point(source_coords[left["end"]]).distance(left["point"])
+                + Point(source_coords[right["start"]]).distance(right["point"])
+            )
+            pair = frozenset((left["key"], right["key"]))
+            candidate = {
+                "a": left["key"], "b": right["key"],
+                "a_identity": left["identity"], "b_identity": right["identity"],
+                "coords": clean_coords,
+                "geometry": LineString(clean_coords),
+                "score": float(endpoint_error),
+            }
+            previous = edge_by_pair.get(pair)
+            if previous is None:
+                edge_by_pair[pair] = candidate
+            else:
+                # Repeated endpoints alone are insufficient: a real loop can
+                # leave and re-enter the same two assets via a distant street.
+                # APD's CAD tree walk is specifically an opposite-direction,
+                # narrow offset trace of the same corridor.
+                reversed_direction = (
+                    previous["a"] == candidate["b"]
+                    and previous["b"] == candidate["a"]
+                )
+                corridor_distance = previous["geometry"].hausdorff_distance(
+                    candidate["geometry"]
+                )
+                if not reversed_direction or corridor_distance > retrace_tolerance:
+                    rejected_distant += 1
+                    continue
+                duplicate_edges += 1
+                if candidate["score"] < previous["score"]:
+                    edge_by_pair[pair] = candidate
+        if rejected_distant:
+            stats["rejected_distant_retraces"] += rejected_distant
+            rebuilt.append(route)
+            continue
+        if duplicate_edges == 0:
+            rebuilt.append(route)
+            continue
+
+        edges = list(edge_by_pair.values())
+        adjacency = defaultdict(list)
+        identities = {}
+        for edge_index, edge in enumerate(edges):
+            adjacency[edge["a"]].append(edge_index)
+            adjacency[edge["b"]].append(edge_index)
+            identities.setdefault(edge["a"], edge["a_identity"])
+            identities.setdefault(edge["b"], edge["b_identity"])
+
+        visited = set()
+        paths = []
+
+        def walk(start_node, first_edge):
+            path_coords = []
+            current_node = start_node
+            edge_index = first_edge
+            while edge_index not in visited:
+                edge = edges[edge_index]
+                visited.add(edge_index)
+                if edge["a"] == current_node:
+                    oriented = edge["coords"]
+                    next_node = edge["b"]
+                else:
+                    oriented = list(reversed(edge["coords"]))
+                    next_node = edge["a"]
+                path_coords.extend(oriented if not path_coords else oriented[1:])
+                current_node = next_node
+                if len(adjacency[current_node]) != 2:
+                    break
+                remaining = [item for item in adjacency[current_node] if item not in visited]
+                if not remaining:
+                    break
+                edge_index = remaining[0]
+            return start_node, current_node, path_coords
+
+        for node in sorted(adjacency, key=str):
+            if len(adjacency[node]) == 2:
+                continue
+            for edge_index in adjacency[node]:
+                if edge_index not in visited:
+                    paths.append(walk(node, edge_index))
+        for edge_index, edge in enumerate(edges):
+            if edge_index not in visited:
+                paths.append(walk(edge["a"], edge_index))
+
+        valid_paths = [path for path in paths if len(path[2]) >= 2]
+        original_wkt = geometry.wkt
+        for part_index, (start_node, end_node, path_coords) in enumerate(valid_paths, 1):
+            part_props = dict(props)
+            part_props["SOURCE_ROUTE_HANDLE"] = str(route.handle or "")
+            part_props["SOURCE_ROUTE_PART"] = part_index
+            part_props["SOURCE_ROUTE_PART_COUNT"] = len(valid_paths)
+            part_props["GEOMETRY_REPAIR"] = "COLLAPSE_RETRACED_CORRIDOR_TO_TREE"
+            part_props["RETRACED_EDGE_COUNT"] = duplicate_edges
+            part_props["ORIGINAL_ROUTE_WKT"] = original_wkt
+            if identities.get(start_node):
+                part_props["ORIGINE"] = identities[start_node]
+            if identities.get(end_node):
+                part_props["EXTREMITE"] = identities[end_node]
+            part = replace(
+                route,
+                geometry=LineString(path_coords),
+                instance_id=(
+                    f"{route.instance_id}:R{part_index:02d}"
+                    if route.instance_id else f"{route.handle}:R{part_index:02d}"
+                ),
+                fixed_props=part_props,
+            )
+            rebuilt.append(part)
+
+        stats["repaired_routes"] += 1
+        stats["output_parts"] += len(valid_paths)
+        stats["collapsed_duplicate_edges"] += duplicate_edges
+        stats["source_handles"].append(str(route.handle or ""))
+
+    features[:] = rebuilt
+    return stats
+
+
+def _symbol_footprint(feature: GISFeature):
+    """Return the source symbol envelope without changing business geometry."""
+    attrs = _json_object(feature.block_attrs_json)
+    bounds = attrs.get("symbol_bounds")
+    if not isinstance(bounds, list) or len(bounds) != 4:
+        return None
+    try:
+        values = [float(value) for value in bounds]
+    except (TypeError, ValueError):
+        return None
+    if values[2] <= values[0] or values[3] <= values[1]:
+        return None
+    return box(*values)
+
+
 def derive_immeubles_from_annotations(
     features: List[GISFeature],
     annotations: Sequence[CADPrimitive],
     source_file: str,
     source_crs: Optional[int],
 ) -> Dict[str, Any]:
-    """Recover source-confirmed ``Imm NN`` building labels as IMB points.
+    """Legacy opt-in recovery of explicitly confirmed ``Imm NN`` buildings.
 
-    These labels are accepted only in physical space.  Duplicate numbers are
-    reported and skipped instead of silently creating duplicate business CODEs.
+    A room/grid caption is not sufficient evidence by itself; the main
+    pipeline therefore disables this routine unless a drawing profile has
+    explicitly established that these labels denote real building assets.
+    Duplicate numbers are reported and skipped.
     """
     pattern = re.compile(r"^\s*Imm\s*0*(\d{1,3})\s*$", re.I)
     existing = {
@@ -179,6 +522,22 @@ def _raw_identifier(feature: GISFeature) -> str:
     return ""
 
 
+def _all_identifier_evidence(feature: GISFeature) -> str:
+    """Return all source strings used for exact identifier extraction.
+
+    The first-value helper above is retained for backwards-compatible Morocco
+    parsing.  Indonesia often stores the useful code in a nearby label while
+    the first value is only a generic layer/type name, so exact matching must
+    inspect every source field without manufacturing a sequence number.
+    """
+    props = feature.fixed_props or {}
+    values = [
+        props.get("ORIGINAL_ID"), props.get("CODE"), feature.instance_id,
+        feature.layer, *(_labels(feature)),
+    ]
+    return " | ".join(str(value).strip() for value in values if str(value or "").strip())
+
+
 def _nearest_annotation_text(
     feature: GISFeature,
     annotations: Sequence[CADPrimitive],
@@ -206,15 +565,220 @@ def _set_code(
     source_confirmed: bool = True,
 ) -> None:
     props = feature.fixed_props if isinstance(feature.fixed_props, dict) else {}
+    prior_label_source = str(props.get("LABEL_SOURCE") or "")
     if original and original != code:
         props["ORIGINAL_ID"] = original
     props["CODE"] = code
     props["DISPLAY_LABEL"] = code
-    props["LABEL_SOURCE"] = "SOURCE_IDENTIFIER" if source_confirmed else "DETERMINISTIC_FALLBACK"
+    if prior_label_source.startswith(("SOURCE_HANDLE_", "SOURCE_SAME_LAYER_")):
+        props["LABEL_SOURCE"] = prior_label_source
+    else:
+        props["LABEL_SOURCE"] = "SOURCE_IDENTIFIER" if source_confirmed else "DETERMINISTIC_FALLBACK"
     props["LABEL_CONFIDENCE"] = 1.0 if source_confirmed else 0.55
     props["SEMANTIC_STATUS"] = "SOURCE_CONFIRMED" if source_confirmed else "INFERRED_REVIEW"
     feature.fixed_props = props
     feature.instance_id = code
+
+
+def _normalise_source_asset_code(value: str) -> str:
+    """Keep an operator identifier intact apart from harmless whitespace."""
+    return re.sub(r"\s+", "", str(value or "").strip().upper())
+
+
+def _hex_handle(value: Any) -> Optional[int]:
+    token = str(value or "").strip()
+    if not re.fullmatch(r"[0-9A-Fa-f]+", token):
+        return None
+    try:
+        return int(token, 16)
+    except ValueError:
+        return None
+
+
+def _source_layer(feature: GISFeature) -> str:
+    props = feature.fixed_props or {}
+    return str(props.get("SOURCE_LAYER") or feature.layer or "").strip().upper()
+
+
+def _canonical_source_layer(value: Any) -> str:
+    """Compare CAD source layers without losing the original layer value.
+
+    Some exports append the purely descriptive `` DWG`` suffix to assembled
+    source objects while their nearby source text stays on the unsuffixed
+    layer (for example ``FAT DWG`` versus ``FAT``).  This is not a semantic
+    layer difference.  Only this generic exporter suffix is ignored; arbitrary
+    drawing layers are never merged.
+    """
+    token = re.sub(r"\s+", " ", str(value or "").strip().upper())
+    return re.sub(r"\s+DWG$", "", token).strip()
+
+
+def _annotation_point(annotation: CADPrimitive) -> Optional[Point]:
+    geometry = annotation.geometry
+    if geometry is None or geometry.is_empty:
+        return None
+    return geometry if geometry.geom_type == "Point" else geometry.centroid
+
+
+def _assign_indonesia_source_identifiers(
+    features: Sequence[GISFeature],
+    annotations: Sequence[CADPrimitive],
+) -> Dict[str, int]:
+    """Attach displaced model-space IDs without cross-branch nearest swaps.
+
+    The APD deliberately places FAT and pole labels well away from their
+    symbols.  Matching therefore uses adjacent source HANDLE first, followed
+    by class-compatible, same-layer, one-to-one proximity.  No identifier is
+    generated when those source constraints do not produce a unique match.
+    """
+    source_annotations = []
+    for annotation in annotations:
+        text = str(annotation.text_content or "").strip()
+        # Legend examples use placeholders such as MR.XXX.P001.  They are a
+        # symbol/type codebook, never asset identifiers for the physical map.
+        if "XXX" in text.upper():
+            continue
+        match = _INDONESIA_ASSET_RE.search(text)
+        point = _annotation_point(annotation)
+        if not match or point is None:
+            continue
+        source_annotations.append({
+            "annotation": annotation,
+            "match": match.group(0),
+            "point": point,
+            "layer": str(annotation.layer or "").strip().upper(),
+            "handle": _hex_handle(annotation.handle),
+        })
+
+    targets = []
+    for feature in features:
+        props = feature.fixed_props or {}
+        subtype = str(props.get("TYPE") or props.get("NATURE") or "").upper()
+        if feature.geometry is None or feature.geometry.is_empty:
+            continue
+        if feature.standard_code in {"4103011", "4105011"} and subtype == "FAT":
+            kind, max_distance = "FAT", 18.0
+        elif feature.standard_code == "4104011" and re.search(
+            r"\bPOLE\b", _source_layer(feature), re.I
+        ):
+            kind, max_distance = "POLE", 30.0
+        else:
+            continue
+        targets.append({
+            "feature": feature,
+            "kind": kind,
+            "point": feature.geometry.centroid,
+            "layer": _source_layer(feature),
+            "handle": _hex_handle(feature.handle),
+            "max_distance": max_distance,
+        })
+
+    def compatible(target: Dict[str, Any], candidate: Dict[str, Any]) -> bool:
+        if (
+            target["layer"]
+            and _canonical_source_layer(candidate["layer"])
+            != _canonical_source_layer(target["layer"])
+        ):
+            return False
+        is_fat_text = bool(_INDONESIA_FAT_RE.search(candidate["match"]))
+        return is_fat_text if target["kind"] == "FAT" else not is_fat_text
+
+    assigned_features: set[int] = set()
+    assigned_annotations: set[int] = set()
+    stats = {"handle_adjacent": 0, "one_to_one_nearest": 0, "unresolved": 0}
+
+    def assign(target_index: int, annotation_index: int, evidence: str) -> None:
+        target = targets[target_index]
+        candidate = source_annotations[annotation_index]
+        feature = target["feature"]
+        code = _normalise_source_asset_code(candidate["match"])
+        _set_code(feature, code, candidate["match"], source_confirmed=True)
+        props = feature.fixed_props or {}
+        props["LABEL_SOURCE"] = evidence
+        props["LABEL_SOURCE_HANDLE"] = str(candidate["annotation"].handle or "")
+        props["LABEL_SOURCE_LAYER"] = str(candidate["annotation"].layer or "")
+        props["LABEL_DISTANCE"] = round(
+            float(target["point"].distance(candidate["point"])), 4
+        )
+        feature.fixed_props = props
+        assigned_features.add(target_index)
+        assigned_annotations.add(annotation_index)
+        key = "handle_adjacent" if evidence == "SOURCE_HANDLE_ADJACENT_TEXT" else "one_to_one_nearest"
+        stats[key] += 1
+
+    # AutoCAD commonly creates the label directly after its source block.
+    for target_index, target in enumerate(targets):
+        if target["handle"] is None:
+            continue
+        candidates = [
+            index for index, candidate in enumerate(source_annotations)
+            if compatible(target, candidate)
+            and candidate["handle"] == target["handle"] + 1
+            and target["point"].distance(candidate["point"]) <= target["max_distance"]
+        ]
+        if len(candidates) == 1:
+            assign(target_index, candidates[0], "SOURCE_HANDLE_ADJACENT_TEXT")
+
+    ranked = []
+    for target_index, target in enumerate(targets):
+        if target_index in assigned_features:
+            continue
+        for annotation_index, candidate in enumerate(source_annotations):
+            if annotation_index in assigned_annotations or not compatible(target, candidate):
+                continue
+            distance = float(target["point"].distance(candidate["point"]))
+            if distance <= target["max_distance"]:
+                ranked.append((distance, str(target["feature"].handle), target_index, annotation_index))
+    for _distance, _handle, target_index, annotation_index in sorted(ranked):
+        if target_index in assigned_features or annotation_index in assigned_annotations:
+            continue
+        assign(target_index, annotation_index, "SOURCE_SAME_LAYER_ONE_TO_ONE_TEXT")
+
+    stats["unresolved"] = len(targets) - len(assigned_features)
+    return stats
+
+
+def _assign_indonesia_fdt_layout_identifiers(
+    features: Sequence[GISFeature],
+) -> int:
+    """Resolve FDT names from named TOPOLOGY layout membership only."""
+    pending: Dict[int, Tuple[GISFeature, set[str]]] = {}
+    for index, feature in enumerate(features):
+        props = feature.fixed_props or {}
+        if feature.standard_code not in {"4103011", "4105011"}:
+            continue
+        if str(props.get("TYPE") or "").upper() != "FDT":
+            continue
+        layouts = str(props.get("TOPOLOGY_LAYOUTS") or "").split("|")
+        candidates = {
+            match.group(1).upper()
+            for layout in layouts
+            for match in [re.search(r"\b(FDT[-_ ]*\d+)\s+TOPOLOGY\b", layout, re.I)]
+            if match
+        }
+        if candidates:
+            pending[index] = (feature, candidates)
+
+    assigned_names: set[str] = set()
+    assigned_count = 0
+    changed = True
+    while changed:
+        changed = False
+        for index, (feature, candidates) in list(pending.items()):
+            remaining = candidates - assigned_names
+            if len(remaining) != 1:
+                continue
+            name = re.sub(r"[_ ]+", "-", next(iter(remaining)))
+            _set_code(feature, name, name, source_confirmed=True)
+            props = feature.fixed_props or {}
+            props["LABEL_SOURCE"] = "NAMED_TOPOLOGY_LAYOUT_MEMBERSHIP"
+            props["FDT_LAYOUT_CANDIDATES"] = "|".join(sorted(candidates))
+            feature.fixed_props = props
+            assigned_names.add(name)
+            assigned_count += 1
+            del pending[index]
+            changed = True
+    return assigned_count
 
 
 def _json_object(value: Any) -> Dict[str, Any]:
@@ -241,6 +805,31 @@ def _insert_vertex(line: LineString, point: Point, tolerance: float = 1e-8) -> L
             best_distance = distance
     coords.insert(best_index + 1, tuple(point.coords[0]))
     return LineString(coords)
+
+
+def _move_matching_vertex(
+    line: LineString,
+    old_point: Point,
+    new_point: Point,
+    tolerance: float = 1e-6,
+) -> LineString:
+    """Move only route vertices already coincident with a business point."""
+    if line is None or line.is_empty or line.geom_type != "LineString":
+        return line
+    coords = list(line.coords)
+    replacement = (float(new_point.x), float(new_point.y))
+    changed = False
+    for index, coord in enumerate(coords):
+        if Point(coord).distance(old_point) <= tolerance:
+            coords[index] = replacement
+            changed = True
+    if not changed:
+        return _insert_vertex(line, new_point)
+    compact = [coords[0]]
+    for coord in coords[1:]:
+        if coord != compact[-1]:
+            compact.append(coord)
+    return LineString(compact) if len(compact) >= 2 else line
 
 
 def _business_anchor_points(features: Sequence[GISFeature]) -> List[Point]:
@@ -300,6 +889,9 @@ def derive_service_zones(
     minimum_area: float = 1000.0,
     review_features: Optional[List[GISFeature]] = None,
     boundary_layer: Optional[str] = None,
+    promote_validated_candidates: bool = False,
+    complete_zone_pair: bool = False,
+    assign_internal_region_codes: bool = False,
 ) -> Dict[str, Any]:
     """Recover service zones from explicit semantics or a validated plan boundary.
 
@@ -555,12 +1147,79 @@ def derive_service_zones(
                         "ASSET_COVERAGE": coverage,
                     },
                 ))
+        if promote_validated_candidates:
+            for layer, source, polygon, coverage in candidate_targets:
+                append_zone(
+                    layer, source, polygon, source_confirmed=False,
+                    confidence=min(0.88, 0.68 + 0.18 * coverage),
+                )
         stats["zone_candidates"] = len(candidate_targets)
         stats["validated_boundary_candidates"] = len(qualified)
         stats["boundary_relation"] = "nested" if inner_choice else "coincident"
 
-    if candidates or physical_boundary_found:
+    formal_zones = [
+        feature for feature in features
+        if BUSINESS_LAYER_BY_CODE.get(feature.standard_code) in {"ZPM", "ZNRO"}
+    ]
+    present_layers = {
+        BUSINESS_LAYER_BY_CODE.get(feature.standard_code) for feature in formal_zones
+    }
+    if complete_zone_pair and len(present_layers) == 1:
+        source_zone = formal_zones[0]
+        missing_layer = next(iter({"ZPM", "ZNRO"} - present_layers))
+        source_props = source_zone.fixed_props or {}
+        companion_props = {
+            "TYPE": missing_layer,
+            "LABEL_SOURCE": "PROVISIONAL_COINCIDENT_SERVICE_ZONE",
+            "LABEL_CONFIDENCE": min(float(source_zone.confidence or 0.0), 0.72),
+            "SEMANTIC_STATUS": "INFERRED_REVIEW",
+            "REVIEW_STATUS": "PENDING",
+            "REVIEW_REASON": "MISSING_PARENT_OR_CHILD_ZONE_COMPLETED_FROM_EXISTING_SERVICE_BOUNDARY",
+            "ZONE_RELATION": "COINCIDENT_PROVISIONAL",
+            "SOURCE_HANDLE": source_props.get("SOURCE_HANDLE") or source_zone.handle,
+            "SOURCE_LAYER": source_props.get("SOURCE_LAYER") or source_zone.layer,
+        }
+        features.append(GISFeature(
+            handle=f"{missing_layer}-PROVISIONAL-{source_zone.handle}",
+            feature_type=missing_layer,
+            standard_code="4304011" if missing_layer == "ZPM" else "4305011",
+            ext_code=5,
+            geometry=source_zone.geometry,
+            layer=missing_layer,
+            source_file=source_file,
+            confidence=companion_props["LABEL_CONFIDENCE"],
+            category_type="stuff",
+            instance_id=None,
+            source_crs=source_crs,
+            fixed_props=companion_props,
+        ))
+        stats[missing_layer.lower()] += 1
+        stats["completed_zone_pair"] = True
+        formal_zones.append(features[-1])
+
+    if assign_internal_region_codes:
+        assigned = 0
+        for zone in formal_zones:
+            props = zone.fixed_props if isinstance(zone.fixed_props, dict) else {}
+            if not str(props.get("CODE") or "").strip():
+                props["CODE"] = region_code
+                props["DISPLAY_LABEL"] = region_code
+                props["CODE_SOURCE"] = "INTERNAL_PROJECT_REGION_CODE"
+                props["CODE_STATUS"] = "PENDING_BUSINESS_CONFIRMATION"
+                props["REVIEW_STATUS"] = "PENDING"
+                zone.instance_id = region_code
+                zone.fixed_props = props
+                assigned += 1
+        stats["internal_region_codes"] = assigned
+
+    inferred_formal = any(
+        str((feature.fixed_props or {}).get("SEMANTIC_STATUS") or "") == "INFERRED_REVIEW"
+        for feature in formal_zones
+    )
+    if (candidates or physical_boundary_found) and not inferred_formal:
         stats["status"] = "source_confirmed"
+    elif formal_zones and inferred_formal:
+        stats["status"] = "inferred_review"
     elif stats.get("zone_candidates"):
         stats["status"] = "pending_review"
     else:
@@ -569,7 +1228,8 @@ def derive_service_zones(
 
 
 def align_pbos_to_cables(
-    features: List[GISFeature], max_distance: float = 8.0
+    features: List[GISFeature],
+    max_distance: float = 8.0,
 ) -> Dict[str, Any]:
     """Project every resolvable distribution box onto its source branch.
 
@@ -583,10 +1243,14 @@ def align_pbos_to_cables(
     1. source block ``symbol_bounds`` touching a source cable;
     2. a unique branch already established by a schematic-supported PB family;
     3. point-to-line distance only as a final fallback.
+
+    Paper-space topology and rooted-tree membership may break a tie between
+    genuine source contacts or constrain a distance-only fallback.  They must
+    never veto a source symbol boundary contact.
     """
     cables = [
         feature for feature in features
-        if feature.standard_code == "4203011"
+        if _is_optical_cable(feature)
         and feature.geometry is not None and feature.geometry.geom_type == "LineString"
     ]
     pbos = [
@@ -599,22 +1263,10 @@ def align_pbos_to_cables(
     exact = 0
     boundary_selected = 0
     family_selected = 0
+    framework_selected = 0
     nearest_selected = 0
     unresolved: List[str] = []
     distances: List[float] = []
-
-    def footprint(feature: GISFeature):
-        attrs = _json_object(feature.block_attrs_json)
-        bounds = attrs.get("symbol_bounds")
-        if not isinstance(bounds, list) or len(bounds) != 4:
-            return None
-        try:
-            values = [float(value) for value in bounds]
-        except (TypeError, ValueError):
-            return None
-        if values[2] <= values[0] or values[3] <= values[1]:
-            return None
-        return box(*values)
 
     def family_token(feature: GISFeature) -> str:
         if not (feature.fixed_props or {}).get("SCHEMATIC_SUPPORTED"):
@@ -631,9 +1283,10 @@ def align_pbos_to_cables(
     family_votes: Dict[str, Counter] = defaultdict(Counter)
     cable_by_handle = {cable.handle: cable for cable in cables}
     for pbo in pbos:
-        symbol = footprint(pbo)
+        symbol = _symbol_footprint(pbo)
         candidates = [] if symbol is None else [
-            cable for cable in cables if symbol.distance(cable.geometry) <= 1e-8
+            cable for cable in cables
+            if symbol.distance(cable.geometry) <= 1e-8
         ]
         boundary_candidates[id(pbo)] = candidates
         token = family_token(pbo)
@@ -650,13 +1303,25 @@ def align_pbos_to_cables(
                 family_choice = cable_by_handle.get(ranked[0][0])
 
         if candidates:
+            # The source symbol footprint is physical evidence.  A paper-space
+            # topology framework may break a genuine tie, but must never remove
+            # a cable that the source symbol actually touches.
             if family_choice in candidates:
                 nearest = family_choice
             else:
-                nearest = min(
+                ranked_contacts = sorted(
                     candidates,
                     key=lambda cable: pbo.geometry.distance(cable.geometry),
                 )
+                best_distance = pbo.geometry.distance(ranked_contacts[0].geometry)
+                tied = [
+                    cable for cable in ranked_contacts
+                    if pbo.geometry.distance(cable.geometry) <= best_distance + 1e-8
+                ]
+                framework_tied = _shared_tree_candidates(pbo, tied)
+                nearest = framework_tied[0] if len(framework_tied) == 1 else ranked_contacts[0]
+                if len(framework_tied) == 1 and len(tied) > 1:
+                    framework_selected += 1
             selection = "SOURCE_SYMBOL_BOUNDARY_CONTACT"
             boundary_selected += 1
         elif (
@@ -667,13 +1332,33 @@ def align_pbos_to_cables(
             selection = "SCHEMATIC_FAMILY_BRANCH"
             family_selected += 1
         else:
-            nearest = min(
-                cables,
+            ranked = sorted(
+                [cable for cable in cables if topology_compatible(pbo, cable)],
                 key=lambda cable: pbo.geometry.distance(cable.geometry),
-                default=None,
             )
+            nearest = ranked[0] if ranked else None
             selection = "NEAREST_POINT_FALLBACK"
-            nearest_selected += 1
+            if nearest is not None:
+                best_distance = pbo.geometry.distance(nearest.geometry)
+                tie_tolerance = max(1e-8, min(0.25, max_distance * 0.05))
+                tied = [
+                    cable for cable in ranked
+                    if pbo.geometry.distance(cable.geometry)
+                    <= best_distance + tie_tolerance
+                ]
+                framework_tied = _shared_tree_candidates(pbo, tied)
+                if len(framework_tied) == 1:
+                    nearest = framework_tied[0]
+                    selection = "NEAR_EQUAL_PHYSICAL_TIE_BROKEN_BY_TOPOLOGY_LAYOUT"
+                    framework_selected += 1
+                elif len(tied) > 1:
+                    # At a dense crossing the nearest-distance result is not a
+                    # defensible branch identity.  Preserve the source point
+                    # and report it instead of silently crossing routes.
+                    nearest = None
+                    selection = "AMBIGUOUS_DENSE_JUNCTION"
+                else:
+                    nearest_selected += 1
         if nearest is None:
             unresolved.append(str((pbo.fixed_props or {}).get("CODE") or pbo.handle))
             continue
@@ -692,7 +1377,17 @@ def align_pbos_to_cables(
         else:
             exact += 1
         nearest.geometry = _insert_vertex(nearest.geometry, projected)
-        props["CONNECTED_CABLE"] = str((nearest.fixed_props or {}).get("CODE") or nearest.handle)
+        cable_props = nearest.fixed_props or {}
+        cable_code = str(cable_props.get("CODE") or "").strip()
+        props["CONNECTED_CABLE"] = cable_code or str(nearest.handle)
+        props["CONNECTED_CABLE_HANDLE"] = str(nearest.handle or "")
+        # CABLE_AMONT is a business cable reference, never a nearby pole code
+        # or a CAD handle.  Leave it null when the source drawing has no cable
+        # identifier rather than writing a convincing but false value.
+        if cable_code:
+            props["CABLE_AMONT"] = cable_code
+        elif re.fullmatch(r"(?:P\d+|(?:EXT\.)?MR[.\-_ A-Z0-9]*P\d+)", str(props.get("CABLE_AMONT") or ""), re.I):
+            props.pop("CABLE_AMONT", None)
         props["TOPOLOGY_STATUS"] = "ON_CABLE"
         props["TOPOLOGY_REPAIR"] = selection if distance > 1e-8 else "SOURCE_EXACT"
         props["TOPOLOGY_EVIDENCE"] = selection
@@ -703,6 +1398,7 @@ def align_pbos_to_cables(
         "already_exact": exact,
         "boundary_selected": boundary_selected,
         "family_selected": family_selected,
+        "framework_selected": framework_selected,
         "nearest_selected": nearest_selected,
         "unresolved": unresolved,
         "max_original_distance": max(distances) if distances else 0.0,
@@ -802,12 +1498,11 @@ def link_boites_to_pole_supports(
     features: Sequence[GISFeature],
     max_distance: float = 1.0,
     ambiguity_margin: float = 0.25,
+    mount_snap_distance: float = 8.0,
+    require_fat_pole_colocation: bool = False,
+    fat_max_distance: Optional[float] = None,
 ) -> Dict[str, int]:
-    """Fill ``BOITE.CODE_PTC`` only from one nearby source-coded pole.
-
-    An uncoded or ambiguous pole remains audit evidence; this function never
-    manufactures a pole identifier and never replaces an existing CODE_PTC.
-    """
+    """Link mounted BOITE/PTECH records and safely co-locate shared symbols."""
     poles = [
         feature for feature in features
         if _is_pole_support(feature)
@@ -821,36 +1516,119 @@ def link_boites_to_pole_supports(
     stats = {
         "boites": len(boites), "linked": 0, "preserved": 0,
         "ambiguous": 0, "uncoded": 0, "unresolved": 0,
+        "source_overlap": 0, "colocated": 0,
+        "strict_fat_colocated": 0,
+    }
+    optical_cables = [
+        feature for feature in features
+        if _is_optical_cable(feature)
+        and feature.geometry is not None
+        and feature.geometry.geom_type == "LineString"
+        and not feature.geometry.is_empty
+    ]
+    cables_by_handle = {str(feature.handle): feature for feature in optical_cables}
+    poles_by_code = {
+        str((pole.fixed_props or {}).get("CODE") or "").strip(): pole
+        for pole in poles
+        if str((pole.fixed_props or {}).get("CODE") or "").strip()
     }
     for boite in boites:
         props = boite.fixed_props if isinstance(boite.fixed_props, dict) else {}
-        if str(props.get("CODE_PTC") or "").strip():
-            stats["preserved"] += 1
-            continue
         point = (
             boite.geometry if boite.geometry.geom_type == "Point"
             else boite.geometry.representative_point()
         )
-        nearby = sorted(
-            (
-                (float(point.distance(pole.geometry)), pole)
-                for pole in poles
-                if point.distance(pole.geometry) <= max_distance
-            ),
-            key=lambda item: (item[0], item[1].handle),
+        existing_code = str(props.get("CODE_PTC") or "").strip()
+        strict_fat = (
+            require_fat_pole_colocation
+            and str(props.get("TYPE") or "").strip().upper() == "FAT"
         )
-        if not nearby:
-            props["SUPPORT_LINK_STATUS"] = "NO_POLE_WITHIN_TOLERANCE"
+        if strict_fat:
+            # The Indonesian source legend defines every DMPH [16] as a
+            # 16-port aerial FAT drawn inside its MR.DMPH pole symbol.
+            props["CAPACITE"] = 16
+            props["CAPACITY_SOURCE"] = "SOURCE_DMPH_16_SYMBOL"
+            props["MODE_POSE"] = "APPUI"
+            props["MODE_POSE_SOURCE"] = "SOURCE_FAT_INSIDE_MR_DMPH_POLE"
+        if existing_code and existing_code not in poles_by_code:
+            props["SUPPORT_LINK_STATUS"] = "PRESERVED_SOURCE_CODE_PTC"
             boite.fixed_props = props
-            stats["unresolved"] += 1
+            stats["preserved"] += 1
             continue
-        nearest_distance, nearest = nearby[0]
-        if len(nearby) > 1 and nearby[1][0] - nearest_distance <= ambiguity_margin:
-            props["SUPPORT_LINK_STATUS"] = "AMBIGUOUS_POLES"
-            props["SUPPORT_CANDIDATE_COUNT"] = len(nearby)
+        footprint = _symbol_footprint(boite)
+        overlap: List[Tuple[float, GISFeature]] = []
+        if footprint is not None:
+            for pole in poles:
+                pole_point = (
+                    pole.geometry if pole.geometry.geom_type == "Point"
+                    else pole.geometry.representative_point()
+                )
+                pole_footprint = _symbol_footprint(pole)
+                if (
+                    footprint.covers(pole_point)
+                    or (
+                        pole_footprint is not None
+                        and (
+                            pole_footprint.covers(point)
+                            or footprint.intersection(pole_footprint).area > 0
+                        )
+                    )
+                ):
+                    overlap.append((float(point.distance(pole_point)), pole))
+        overlap.sort(key=lambda item: (item[0], item[1].handle))
+
+        if existing_code and existing_code in poles_by_code:
+            nearest = poles_by_code[existing_code]
+            nearest_distance = float(point.distance(nearest.geometry))
+            evidence = "PRESERVED_SOURCE_CODE_PTC"
+            stats["preserved"] += 1
+        elif len(overlap) == 1:
+            nearest_distance, nearest = overlap[0]
+            evidence = "UNIQUE_SOURCE_SYMBOL_FOOTPRINT_OVERLAP"
+            stats["source_overlap"] += 1
+        elif len(overlap) > 1 and not (
+            strict_fat and overlap[1][0] - overlap[0][0] > ambiguity_margin
+        ):
+            props["SUPPORT_LINK_STATUS"] = "AMBIGUOUS_SOURCE_SYMBOL_POLES"
+            props["SUPPORT_CANDIDATE_COUNT"] = len(overlap)
             boite.fixed_props = props
             stats["ambiguous"] += 1
             continue
+        elif len(overlap) > 1:
+            nearest_distance, nearest = overlap[0]
+            evidence = "INDONESIA_DMPH_UNIQUE_SOURCE_OVERLAP"
+            stats["source_overlap"] += 1
+        else:
+            search_distance = (
+                float(fat_max_distance)
+                if strict_fat and fat_max_distance is not None
+                else max_distance
+            )
+            nearby = sorted(
+                (
+                    (float(point.distance(pole.geometry)), pole)
+                    for pole in poles
+                    if point.distance(pole.geometry) <= search_distance
+                ),
+                key=lambda item: (item[0], item[1].handle),
+            )
+            if not nearby:
+                props["SUPPORT_LINK_STATUS"] = "NO_POLE_WITHIN_TOLERANCE"
+                boite.fixed_props = props
+                stats["unresolved"] += 1
+                continue
+            nearest_distance, nearest = nearby[0]
+            if len(nearby) > 1 and nearby[1][0] - nearest_distance <= ambiguity_margin:
+                props["SUPPORT_LINK_STATUS"] = "AMBIGUOUS_POLES"
+                props["SUPPORT_CANDIDATE_COUNT"] = len(nearby)
+                boite.fixed_props = props
+                stats["ambiguous"] += 1
+                continue
+            evidence = (
+                "INDONESIA_DMPH_UNIQUE_NEAREST_POLE"
+                if strict_fat else "UNIQUE_NEAREST_POLE_WITHIN_TOLERANCE"
+            )
+
         pole_code = str((nearest.fixed_props or {}).get("CODE") or "").strip()
         props["SUPPORT_DISTANCE"] = nearest_distance
         if not pole_code:
@@ -860,11 +1638,98 @@ def link_boites_to_pole_supports(
             stats["uncoded"] += 1
             continue
         props["CODE_PTC"] = pole_code
+        props["SUPPORT_POLE"] = pole_code
         props["SUPPORT_LINK_STATUS"] = "SOURCE_CODED_POLE"
-        props["SUPPORT_LINK_EVIDENCE"] = "UNIQUE_NEAREST_POLE_WITHIN_TOLERANCE"
+        props["SUPPORT_LINK_EVIDENCE"] = evidence
+
+        # Geometry is moved only on strong source evidence.  The source cable
+        # HANDLE selects the route; a nearest arbitrary optical line is never
+        # substituted at a road junction.
+        if strict_fat:
+            pole_point = (
+                nearest.geometry if nearest.geometry.geom_type == "Point"
+                else nearest.geometry.representative_point()
+            )
+            if not point.equals(pole_point):
+                props.setdefault("ORIGINAL_X", float(point.x))
+                props.setdefault("ORIGINAL_Y", float(point.y))
+            boite.geometry = Point(float(pole_point.x), float(pole_point.y))
+            props["MOUNT_GEOMETRY_STATUS"] = "COLOCATED_ON_PTECH"
+            props["MOUNT_GEOMETRY_EVIDENCE"] = evidence
+            props["SUPPORT_LINK_STATUS"] = "SOURCE_CODED_POLE"
+            stats["strict_fat_colocated"] += 1
+            stats["colocated"] += 1
+        elif evidence != "UNIQUE_NEAREST_POLE_WITHIN_TOLERANCE":
+            cable = cables_by_handle.get(str(props.get("CONNECTED_CABLE_HANDLE") or ""))
+            pole_point = (
+                nearest.geometry if nearest.geometry.geom_type == "Point"
+                else nearest.geometry.representative_point()
+            )
+            if cable is not None and pole_point.distance(cable.geometry) <= mount_snap_distance:
+                mount_point = cable.geometry.interpolate(cable.geometry.project(pole_point))
+                cable.geometry = _move_matching_vertex(
+                    cable.geometry, point, mount_point,
+                    tolerance=max(1e-6, max_distance),
+                )
+                boite.geometry = mount_point
+                nearest.geometry = mount_point
+                props["MOUNT_GEOMETRY_STATUS"] = "COLOCATED_ON_OPTICAL_CABLE"
+                props["MOUNT_GEOMETRY_EVIDENCE"] = evidence
+                stats["colocated"] += 1
         boite.fixed_props = props
         stats["linked"] += 1
     return stats
+
+
+def heal_network_micro_gaps(
+    features: Sequence[GISFeature], tolerance: float = 0.05,
+) -> Dict[str, int]:
+    """Close tiny same-framework gaps without inventing road junctions."""
+    lines = [
+        feature for feature in features
+        if feature.standard_code == "4203011"
+        and feature.geometry is not None
+        and feature.geometry.geom_type == "LineString"
+        and not feature.geometry.is_empty
+    ]
+    moved = ambiguous = 0
+
+    def network_key(feature: GISFeature) -> str:
+        if _is_optical_cable(feature):
+            return "OPTICAL"
+        props = feature.fixed_props or {}
+        return str(props.get("TYPE_CABLE") or props.get("TYPE") or "NON_OPTICAL").upper()
+
+    for line in lines:
+        coords = list(line.geometry.coords)
+        for endpoint_index in (0, -1):
+            endpoint = Point(coords[endpoint_index])
+            candidates: List[Tuple[float, GISFeature, Point]] = []
+            for other in lines:
+                if other is line or network_key(other) != network_key(line):
+                    continue
+                if not (_framework_ids(line) & _framework_ids(other)):
+                    continue
+                distance = float(endpoint.distance(other.geometry))
+                if 1e-8 < distance <= tolerance:
+                    projected = other.geometry.interpolate(other.geometry.project(endpoint))
+                    candidates.append((distance, other, projected))
+            candidates.sort(key=lambda item: (item[0], item[1].handle))
+            if not candidates:
+                continue
+            if len(candidates) > 1 and candidates[1][0] - candidates[0][0] <= tolerance * 0.1:
+                ambiguous += 1
+                continue
+            _distance, other, projected = candidates[0]
+            coords[endpoint_index] = tuple(projected.coords[0])
+            line.geometry = LineString(coords)
+            other.geometry = _insert_vertex(other.geometry, projected)
+            props = line.fixed_props if isinstance(line.fixed_props, dict) else {}
+            props["MICRO_GAP_REPAIR"] = "SHARED_TOPOLOGY_FRAMEWORK_SAME_NETWORK"
+            props["MICRO_GAP_PEER_HANDLE"] = other.handle
+            line.fixed_props = props
+            moved += 1
+    return {"lines": len(lines), "repaired_endpoints": moved, "ambiguous": ambiguous}
 
 
 def derive_cable_split_review_candidates(
@@ -880,7 +1745,7 @@ def derive_cable_split_review_candidates(
     """
     cables = [
         feature for feature in features
-        if feature.standard_code == "4203011"
+        if _is_optical_cable(feature)
         and feature.geometry is not None
         and feature.geometry.geom_type == "LineString"
         and feature.geometry.length > 2 * tolerance
@@ -948,7 +1813,7 @@ def derive_cable_split_review_candidates(
     return result
 
 
-def normalize_morocco_identifiers(
+def normalize_telecom_identifiers(
     features: List[GISFeature],
     annotations: Sequence[CADPrimitive],
     region_code: str,
@@ -957,27 +1822,39 @@ def normalize_morocco_identifiers(
     drawing_profile: str = "morocco",
 ) -> Dict[str, int]:
     """Normalize source identifiers and types without manufacturing CODEs."""
-    annotations = physical_annotations(annotations)
+    all_annotations = list(annotations)
+    annotations = physical_annotations(all_annotations)
     indonesia = str(drawing_profile or "").lower() == "indonesia"
     hinted = {str(value).upper() for value in (schematic_hints or {}).get("codes", [])}
     stats = {"pbo": 0, "fat": 0, "bpe": 0, "fdt": 0, "ptech": 0, "cable": 0}
+
+    if indonesia:
+        # Exact Model-space identifiers may have been assigned an imperfect
+        # layout role by the spatial partitioner.  The matcher itself is
+        # deliberately strict (exact country pattern, source-layer identity,
+        # class compatibility and one-to-one assignment), so retain all text
+        # evidence here while explicitly excluding legend placeholders.
+        _assign_indonesia_source_identifiers(features, all_annotations)
 
     for feature in features:
         props = feature.fixed_props if isinstance(feature.fixed_props, dict) else {}
         if feature.standard_code in {"4103011", "4105011"}:
             raw = _raw_identifier(feature)
+            all_evidence = _all_identifier_evidence(feature)
+            indonesia_asset = _INDONESIA_ASSET_RE.search(all_evidence) if indonesia else None
             subtype = str(props.get("TYPE") or props.get("NATURE") or "").upper()
             is_fdt = subtype == "FDT" or "FDT" in raw.upper()
-            # Ordinary enclosures use their symbol centre.  FDT/rack symbols
-            # retain a polygon footprint so several original boundary ports do
-            # not collapse onto one artificial centre point.
+            # All BOITE records remain point business objects.  An FDT/rack
+            # source footprint is preserved as audit WKT and is used for port
+            # contact tests, but it must not become a giant black business
+            # polygon in QGIS.
             if is_fdt:
-                bounds = _json_object(feature.block_attrs_json).get("symbol_bounds")
-                if isinstance(bounds, list) and len(bounds) == 4:
-                    try:
-                        feature.geometry = box(*[float(value) for value in bounds])
-                    except (TypeError, ValueError):
-                        pass
+                footprint = _symbol_footprint(feature)
+                if footprint is not None:
+                    props["SOURCE_FOOTPRINT_WKT"] = footprint.wkt
+                    props["SOURCE_FOOTPRINT_ROLE"] = "AUDIT_AND_PORT_CONTACT_ONLY"
+                if feature.geometry is not None and feature.geometry.geom_type != "Point":
+                    feature.geometry = feature.geometry.representative_point()
             elif feature.geometry is not None and feature.geometry.geom_type != "Point":
                 feature.geometry = feature.geometry.centroid
             pb = _PB_RE.search(raw)
@@ -988,27 +1865,54 @@ def normalize_morocco_identifiers(
             if is_fdt:
                 props["TYPE"] = "FDT"
                 match = re.search(r"(?i)\b(?:FDT|RACK)[-_ ]*0*(\d+)\b", raw)
-                if match:
-                    _set_code(feature, f"FDT-{int(match.group(1)):02d}", raw, True)
+                if indonesia_asset:
+                    source_code = re.sub(r"[ _]+", "-", indonesia_asset.group(0).upper())
+                    _set_code(feature, source_code, indonesia_asset.group(0), True)
+                elif match and not indonesia:
+                    _set_code(
+                        feature,
+                        f"FDT-{region_code}-{int(match.group(1)):04d}",
+                        raw,
+                        True,
+                    )
                 else:
                     props.pop("CODE", None)
+                    props.pop("DISPLAY_LABEL", None)
                     feature.instance_id = None
                 stats["fdt"] += 1
             elif pb or subtype in {"SLIMBOX", "FAT", "PBO", "BLACKBOX"}:
                 local_type = "FAT" if indonesia and subtype == "FAT" else "PBO"
                 props["TYPE"] = local_type
-                if pb:
-                    _set_code(feature, re.sub(r"[_ ]+", "-", pb.group(0).upper()), raw, True)
+                if indonesia_asset:
+                    source_code = re.sub(r"[ _]+", "-", indonesia_asset.group(0).upper())
+                    _set_code(feature, source_code, indonesia_asset.group(0), True)
+                elif pb and not indonesia:
+                    _set_code(
+                        feature,
+                        f"PBO-{region_code}-{int(pb.group(1)):04d}",
+                        raw,
+                        True,
+                    )
                 else:
                     props.pop("CODE", None)
+                    props.pop("DISPLAY_LABEL", None)
                     feature.instance_id = None
                 stats[local_type.lower()] += 1
             elif bj or "CLOSURE" in subtype or subtype == "BPE":
                 props["TYPE"] = "BPE"
-                if bj:
-                    _set_code(feature, f"BJ-{int(bj.group(1)):02d}", raw, True)
+                if indonesia_asset:
+                    source_code = re.sub(r"[ _]+", "-", indonesia_asset.group(0).upper())
+                    _set_code(feature, source_code, indonesia_asset.group(0), True)
+                elif bj and not indonesia:
+                    _set_code(
+                        feature,
+                        f"BPE-{region_code}-{int(bj.group(1)):04d}",
+                        raw,
+                        True,
+                    )
                 else:
                     props.pop("CODE", None)
+                    props.pop("DISPLAY_LABEL", None)
                     feature.instance_id = None
                 stats["bpe"] += 1
             feature.fixed_props = props
@@ -1018,11 +1922,15 @@ def normalize_morocco_identifiers(
             # operator codes such as IAM-CHA/IAM-FAC when present, but never
             # manufacture PTECH-<region>-NNNN for unlabeled Indonesian poles.
             raw = _raw_identifier(feature)
-            source_layer = str(feature.layer or "").strip()
-            explicit = re.search(
-                r"\b(?:PTECH|IAM[-_ ]?(?:FAC|CHA)|INWI[-_ ]?(?:FAC|CHA))[-_ ]?\d+\b",
-                raw,
-                re.I,
+            source_layer = _source_layer(feature)
+            evidence = _all_identifier_evidence(feature)
+            explicit = (
+                _INDONESIA_ASSET_RE.search(evidence)
+                if indonesia else re.search(
+                    r"\b(?:PTECH|IAM[-_ ]?(?:FAC|CHA)|INWI[-_ ]?(?:FAC|CHA))[-_ ]?\d+\b",
+                    evidence,
+                    re.I,
+                )
             )
             source_type_label = (
                 source_layer.replace("_", " ").title()
@@ -1034,23 +1942,60 @@ def normalize_morocco_identifiers(
                 props["SOURCE_TYPE_LABEL"] = source_type_label
             props["SOURCE_LAYER"] = source_layer
             if explicit:
-                source_code = re.sub(r"[_ ]+", "-", explicit.group(0).upper())
+                source_code = re.sub(r"[ _]+", "-", explicit.group(0).upper())
                 _set_code(feature, source_code, explicit.group(0), source_confirmed=True)
             else:
-                for field in ("CODE", "ORIGINAL_ID"):
+                existing_code = str(props.get("CODE") or "").strip()
+                for field in (() if existing_code else ("CODE", "ORIGINAL_ID")):
                     props.pop(field, None)
-                # The CAD layer is valid equipment-type evidence even when no
-                # operator asset number is present.  Expose that source label
-                # without fabricating a PTECH-... identifier.
-                props["DISPLAY_LABEL"] = source_type_label
-                props["LABEL_SOURCE"] = "SOURCE_LAYER_TYPE"
-                props["LABEL_CONFIDENCE"] = 0.9
-                props["SEMANTIC_STATUS"] = "SOURCE_CONFIRMED_TYPE_ONLY"
-                props["IDENTIFIER_STATUS"] = "SOURCE_NOT_PROVIDED"
+                if not existing_code:
+                    # Preserve the type in attributes, but do not repeat a
+                    # generic "Existing Pole" label over the entire map.
+                    props.pop("DISPLAY_LABEL", None)
+                    props["LABEL_SOURCE"] = "SOURCE_LAYER_TYPE_ONLY"
+                    props["LABEL_CONFIDENCE"] = 0.0
+                    props["SEMANTIC_STATUS"] = "SOURCE_CONFIRMED_TYPE_ONLY"
+                    props["IDENTIFIER_STATUS"] = "SOURCE_NOT_PROVIDED"
             feature.fixed_props = props
             stats["ptech"] += 1
 
         elif feature.standard_code == "4203011":
+            topology_role = str(props.get("TOPOLOGY_ROLE") or "").upper()
+            cable_class = str(props.get("TYPE_CABLE") or "").upper()
+            if cable_class == "SLING_WIRE":
+                topology_role = "NON_OPTICAL_SUPPORT"
+                props["TOPOLOGY_ROLE"] = topology_role
+            elif cable_class in {"DROP_DUCT", "FEEDER_CABLE_ROUTE"}:
+                topology_role = "NON_OPTICAL_ROUTE"
+                props["TOPOLOGY_ROLE"] = topology_role
+
+            if indonesia:
+                existing_code = str(props.get("CODE") or "").strip()
+                # Pole labels sit directly beside cable-family polylines in
+                # APD. Pxxx/MR...Pxxx is a support identifier, never CABLE.CODE.
+                if re.fullmatch(
+                    r"P\d+|(?:EXT\.)?MR[.\-_ A-Z0-9]*P\d+",
+                    existing_code,
+                    re.I,
+                ):
+                    props["REJECTED_FALSE_CABLE_CODE"] = existing_code
+                    for field in ("CODE", "NOM", "ORIGINAL_ID"):
+                        props.pop(field, None)
+                    feature.instance_id = None
+            if topology_role in NON_OPTICAL_CABLE_TOPOLOGY_ROLES:
+                props.pop("CAPACITE", None)
+                props.pop("CAPACITY_SOURCE", None)
+                props["CAPACITY_STATUS"] = "NOT_APPLICABLE"
+                props["DISPLAY_LABEL"] = cable_class.replace("_", " ").title()
+                props["LABEL_SOURCE"] = "DRAWING_LOCAL_CABLE_TYPE_TABLE"
+                props["LABEL_CONFIDENCE"] = 1.0
+                props["SEMANTIC_STATUS"] = "SOURCE_CONFIRMED_NON_OPTICAL_CABLE_CLASS"
+                props.pop("ORIGINE", None)
+                props.pop("EXTREMITE", None)
+                feature.fixed_props = props
+                stats["cable"] += 1
+                continue
+
             capacity = props.get("CAPACITE")
             capacity_source = str(props.get("CAPACITY_SOURCE") or "")
             if capacity_source:
@@ -1095,6 +2040,8 @@ def normalize_morocco_identifiers(
         raw_upper = _raw_identifier(feature).upper()
         if hinted and any(token in raw_upper for token in hinted):
             feature.fixed_props["SCHEMATIC_SUPPORTED"] = True
+    if indonesia:
+        _assign_indonesia_fdt_layout_identifiers(features)
     return stats
 
 
@@ -1123,57 +2070,109 @@ def snap_network_topology(
     skipped_non_routing = sum(
         1 for feature in network_lines
         if str((feature.fixed_props or {}).get("TOPOLOGY_ROLE") or "").upper()
-        == "NON_ROUTING_SUPPORT"
+        in NON_OPTICAL_CABLE_TOPOLOGY_ROLES
     )
     lines = [
         feature for feature in network_lines
         if str((feature.fixed_props or {}).get("TOPOLOGY_ROLE") or "").upper()
-        != "NON_ROUTING_SUPPORT"
+        not in NON_OPTICAL_CABLE_TOPOLOGY_ROLES
     ]
     fdt_footprints = [
-        feature for feature in features
+        (feature, footprint) for feature in features
         if feature.standard_code in {"4103011", "4105011"}
         and str((feature.fixed_props or {}).get("TYPE") or "").upper() == "FDT"
-        and feature.geometry is not None and feature.geometry.geom_type in {"Polygon", "MultiPolygon"}
+        and (footprint := _symbol_footprint(feature)) is not None
     ]
     snapped = 0
+    source_contact_selected = 0
     preserved_ports = 0
     distances: List[float] = []
     remaining = 0
-    rack_ports: Dict[int, List[Tuple[Point, str]]] = defaultdict(list)
-    racks_by_id = {id(feature): feature for feature in fdt_footprints}
+    rack_ports: Dict[int, List[Tuple[Point, str, str]]] = defaultdict(list)
+    racks_by_id = {id(feature): feature for feature, _ in fdt_footprints}
     for line in lines:
         coords = list(line.geometry.coords)
         endpoint_codes: List[str] = []
         for index in (0, -1):
             endpoint = Point(coords[index])
-            rack = min(
-                fdt_footprints,
-                key=lambda item: endpoint.distance(item.geometry),
+            compatible_racks = [
+                item for item in fdt_footprints if topology_compatible(line, item[0])
+            ]
+            rack_entry = min(
+                compatible_racks,
+                key=lambda item: endpoint.distance(item[1]),
                 default=None,
             )
+            rack, rack_footprint = rack_entry if rack_entry is not None else (None, None)
             # A rack is an area with multiple physical ports.  Keep the source
             # endpoint wherever it meets/approaches that footprint and only
             # attach the semantic origin/destination reference.
             if (
                 line.standard_code == "4203011"
                 and rack is not None
-                and endpoint.distance(rack.geometry) <= 0.75
+                and endpoint.distance(rack_footprint) <= 0.75
             ):
-                endpoint_codes.append(str(
-                    (rack.fixed_props or {}).get("CODE") or rack.instance_id or ""
-                ))
-                rack_ports[id(rack)].append((endpoint, line.standard_code))
+                rack_props = rack.fixed_props if isinstance(rack.fixed_props, dict) else {}
+                node_ref = str(
+                    rack_props.get("CODE")
+                    or rack.instance_id
+                    or (f"HANDLE:{rack.handle}" if rack.handle else "")
+                )
+                # ``HANDLE:...`` is a source-derived topology reference only.
+                # It deliberately does not populate the business asset CODE.
+                if node_ref:
+                    rack_props["TOPOLOGY_NODE_REF"] = node_ref
+                    rack.fixed_props = rack_props
+                endpoint_codes.append(node_ref)
+                rack_ports[id(rack)].append(
+                    (endpoint, line.standard_code, str(line.handle or ""))
+                )
                 preserved_ports += 1
                 continue
             if line.standard_code == "4203011":
                 candidates = [
                     point for point in points
                     if point.standard_code in {"4101011", "4102011", "4103011", "4105011"}
+                    and topology_compatible(line, point)
                 ]
             else:
-                candidates = [point for point in points if point.standard_code == "4104011"]
-            nearest = min(candidates, key=lambda item: endpoint.distance(item.geometry), default=None)
+                candidates = [
+                    point for point in points
+                    if point.standard_code == "4104011" and topology_compatible(line, point)
+                ]
+            ranked = sorted(
+                candidates,
+                key=lambda item: endpoint.distance(item.geometry),
+            )
+            nearest = ranked[0] if ranked else None
+            if nearest is not None and len(ranked) > 1:
+                best_distance = endpoint.distance(nearest.geometry)
+                tie_tolerance = max(1e-8, min(0.25, max_distance * 0.05))
+                tied = [
+                    item for item in ranked
+                    if endpoint.distance(item.geometry)
+                    <= best_distance + tie_tolerance
+                ]
+                source_contacts = [
+                    item for item in tied
+                    if (
+                        (footprint := _symbol_footprint(item)) is not None
+                        and endpoint.distance(footprint) <= 1e-8
+                    )
+                ]
+                if len(source_contacts) == 1:
+                    # A block insertion point can be offset from the drawn
+                    # symbol.  The original symbol envelope touching the source
+                    # endpoint is stronger evidence than a near-equal point
+                    # distance and remains valid on unseen drawings.
+                    nearest = source_contacts[0]
+                    source_contact_selected += 1
+                else:
+                    framework_tied = _shared_tree_candidates(line, tied)
+                    if len(framework_tied) == 1:
+                        nearest = framework_tied[0]
+                    elif len(tied) > 1:
+                        nearest = None
             distance = float(endpoint.distance(nearest.geometry)) if nearest else float("inf")
             if nearest is not None and distance <= max_distance:
                 coords[index] = tuple(nearest.geometry.coords[0])
@@ -1198,19 +2197,83 @@ def snap_network_topology(
         # CABLE is the business network whose visual/topological membership the
         # BOITE marker must express.  INFRASTRUCTURE observations are a valid
         # fallback for drawings that contain only a carrier route.
-        cable_ports = [point for point, code in observations if code == "4203011"]
-        candidates = cable_ports or [point for point, _ in observations]
-        unique = {
+        cable_ports = [point for point, code, _ in observations if code == "4203011"]
+        candidates = cable_ports or [point for point, _, _ in observations]
+        coordinate_counts = Counter(
             (round(point.x, 12), round(point.y, 12)) for point in candidates
-        }
+        )
+        unique = set(coordinate_counts)
         props = rack.fixed_props if isinstance(rack.fixed_props, dict) else {}
         props["TOPOLOGY_PORT_COUNT"] = len(unique)
         props["CONNECTED_CABLE_COUNT"] = len(cable_ports)
+        connected_handles = sorted({
+            handle for _, code, handle in observations
+            if code == "4203011" and handle
+        })
+        if connected_handles:
+            props["CONNECTED_CABLE_HANDLES"] = ";".join(connected_handles)
+        if unique:
+            port_points = [Point(x, y) for x, y in sorted(unique)]
+            props["TOPOLOGY_PORTS_WKT"] = MultiPoint(port_points).wkt
+            props["TOPOLOGY_PORT_SOURCE"] = "SOURCE_CABLE_ENDPOINTS_AT_FDT_FOOTPRINT"
+            ranked_ports = sorted(
+                coordinate_counts.items(), key=lambda item: (-item[1], item[0])
+            )
+            dominant = ranked_ports[0]
+            has_unique_dominant = (
+                len(ranked_ports) == 1
+                or dominant[1] > ranked_ports[1][1]
+            )
+            anchor = None
+            anchor_status = ""
+            anchor_evidence = ""
+            if has_unique_dominant:
+                anchor = Point(*dominant[0])
+                anchor_status = "DOMINANT_SOURCE_PORT_ANCHOR"
+                anchor_evidence = (
+                    "UNIQUE_OR_STRICTLY_DOMINANT_FDT_PORT;ALL_PORTS_PRESERVED"
+                )
+            elif rack.geometry is not None and not rack.geometry.is_empty:
+                # A BOITE layer remains Point-compatible for the eight-layer
+                # delivery, but an FDT/rack can have several real boundary
+                # contacts.  When no port is topologically dominant, use the
+                # uniquely nearest *source contact* to the original block
+                # insertion as the display/graph anchor.  This is not a port
+                # deletion or a claim that the selected contact is the only
+                # physical port: TOPOLOGY_PORTS_WKT keeps the complete set.
+                by_source_insertion = sorted(
+                    (
+                        (float(rack.geometry.distance(point)), point)
+                        for point in port_points
+                    ),
+                    key=lambda item: (item[0], item[1].x, item[1].y),
+                )
+                nearest_distance, nearest_port = by_source_insertion[0]
+                second_distance = (
+                    by_source_insertion[1][0]
+                    if len(by_source_insertion) > 1 else float("inf")
+                )
+                distance_tolerance = max(1e-9, abs(nearest_distance) * 1e-9)
+                if second_distance - nearest_distance > distance_tolerance:
+                    anchor = nearest_port
+                    anchor_status = "NEAREST_SOURCE_INSERTION_PORT_ANCHOR"
+                    anchor_evidence = (
+                        "UNIQUE_NEAREST_FDT_PORT_TO_SOURCE_INSERTION;"
+                        "ALL_PORTS_PRESERVED"
+                    )
+            if anchor is not None:
+                if rack.geometry is not None and not rack.geometry.equals(anchor):
+                    props.setdefault("ORIGINAL_X", float(rack.geometry.x))
+                    props.setdefault("ORIGINAL_Y", float(rack.geometry.y))
+                    rack.geometry = anchor
+                props["TOPOLOGY_ANCHOR_WKT"] = anchor.wkt
+                props["MOUNT_GEOMETRY_STATUS"] = anchor_status
+                props["MOUNT_GEOMETRY_EVIDENCE"] = anchor_evidence
         props["TOPOLOGY_STATUS"] = "ON_CABLE" if cable_ports else "ON_INFRASTRUCTURE"
         props["TOPOLOGY_REPAIR"] = "PRESERVE_FOOTPRINT_AND_SOURCE_PORTS"
         props["TOPOLOGY_EVIDENCE"] = (
-            "SOURCE_CABLE_PORTS_TOUCH_FDT_FOOTPRINT"
-            if cable_ports else "SOURCE_INFRASTRUCTURE_PORTS_TOUCH_FDT_FOOTPRINT"
+            "SOURCE_CABLE_PORTS_TOUCH_DEVICE_FOOTPRINT"
+            if cable_ports else "SOURCE_INFRASTRUCTURE_PORTS_TOUCH_DEVICE_FOOTPRINT"
         )
         rack.fixed_props = props
         anchored_racks += 1
@@ -1218,6 +2281,7 @@ def snap_network_topology(
         "lines": len(lines),
         "skipped_non_routing": skipped_non_routing,
         "snapped_endpoints": snapped,
+        "source_symbol_contact_selected": source_contact_selected,
         "preserved_rack_ports": preserved_ports,
         "anchored_racks": anchored_racks,
         "remaining_endpoints": remaining,
@@ -1225,9 +2289,18 @@ def snap_network_topology(
     }
 
 
-def ensure_infrastructure_coverage(features: List[GISFeature]) -> int:
-    """Create a carrier line coincident with every cable if one is absent."""
-    cables = [feature for feature in features if feature.standard_code == "4203011"]
+def ensure_infrastructure_coverage(
+    features: List[GISFeature],
+    confirmed_encasement: bool = False,
+    confirmation_source: str = "",
+) -> int:
+    """Create missing carriers without using INF as an unknown-CABLE bucket.
+
+    Every derived carrier records its source cable.  When an external review
+    confirms encasement, the caller supplies that evidence token explicitly;
+    the algorithm itself does not recognize a project or country.
+    """
+    cables = [feature for feature in features if _is_optical_cable(feature)]
     infrastructure = [feature for feature in features if feature.standard_code == "4204011"]
     added = 0
     for cable in cables:
@@ -1243,9 +2316,38 @@ def ensure_infrastructure_coverage(features: List[GISFeature]) -> int:
             continue
         cprops = cable.fixed_props or {}
         family_text = " ".join([cable.layer, str(cprops.get("CABLE_FAMILY") or "")]).upper()
-        infra_type = "FACADE" if "FACADE" in family_text else (
-            "AERIAL" if "ADSS" in family_text or "AERIEN" in family_text else "UNDERGROUND"
+        explicit_mode = "FACADE" if "FACADE" in family_text else (
+            "AERIEN" if "ADSS" in family_text or "AERIEN" in family_text else None
         )
+        infra_type = explicit_mode or "UNDERGROUND"
+        derived_props = {
+            "SOURCE_CABLE": cprops.get("CODE"),
+            "SOURCE_CABLE_HANDLE": cable.handle,
+            "ORIGINE": cprops.get("ORIGINE"),
+            "EXTREMITE": cprops.get("EXTREMITE"),
+            "SEMANTIC_STATUS": "DERIVED_FROM_CABLE",
+            "TOPOLOGY_LAYOUTS": cprops.get("TOPOLOGY_LAYOUTS"),
+            "TOPOLOGY_LAYOUT_SOURCE": cprops.get("TOPOLOGY_LAYOUT_SOURCE"),
+            "TOPOLOGY_FRAMEWORK_IDS": cprops.get("TOPOLOGY_FRAMEWORK_IDS"),
+            "TOPOLOGY_FRAMEWORK_CONFIDENCE": cprops.get("TOPOLOGY_FRAMEWORK_CONFIDENCE"),
+        }
+        if confirmed_encasement and confirmation_source:
+            derived_props.update({
+                "SOURCE_CABLE_HANDLES": json.dumps([str(cable.handle)], ensure_ascii=False),
+                "SOURCE_CABLE_COUNT": 1,
+                "SEMANTIC_STATUS": "DERIVED_CONFIRMED_ENCASEMENT",
+                "ENCLOSURE_EVIDENCE": confirmation_source,
+                "DERIVATION_RULE_VERSION": "INF-CARRIER-v3-EVIDENCE-DRIVEN",
+            })
+            if explicit_mode:
+                derived_props["TYPE"] = explicit_mode
+                derived_props["TYPE_SOURCE"] = "EXPLICIT_CABLE_LAYER_MODE"
+            else:
+                derived_props["TYPE_NULL_REASON"] = (
+                    "CARRIER_CONFIRMED_INSTALLATION_MODE_UNPROVEN"
+                )
+        else:
+            derived_props["TYPE"] = infra_type
         feature = GISFeature(
             handle=f"INF-{cable.handle}",
             feature_type="INFRASTRUCTURE",
@@ -1257,14 +2359,7 @@ def ensure_infrastructure_coverage(features: List[GISFeature]) -> int:
             confidence=0.95,
             category_type="stuff",
             source_crs=cable.source_crs,
-            fixed_props={
-                "TYPE": infra_type,
-                "SOURCE_CABLE": cprops.get("CODE"),
-                "SOURCE_CABLE_HANDLE": cable.handle,
-                "ORIGINE": cprops.get("ORIGINE"),
-                "EXTREMITE": cprops.get("EXTREMITE"),
-                "SEMANTIC_STATUS": "DERIVED_FROM_CABLE",
-            },
+            fixed_props=derived_props,
         )
         features.append(feature)
         infrastructure.append(feature)

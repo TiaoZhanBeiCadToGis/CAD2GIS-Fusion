@@ -113,7 +113,71 @@ def test_safe_mode_does_not_generate_code():
     manifest, report = apply_project_profile([feature], None, {}, 26192)
     assert manifest == []
     assert "CODE" not in feature.fixed_props
+    assert feature.fixed_props["CODE_CANDIDATE"].startswith("BOI-CAND-")
+    assert feature.fixed_props["CODE_STATUS"] == "UNCONFIRMED_CANDIDATE"
     assert report["unassigned_code_count"] == 1
+
+
+def test_same_project_zone_code_is_legal_when_scoped_to_different_layers():
+    features = [
+        GISFeature(
+            handle="zpm", feature_type="ZPM", standard_code="4304011",
+            layer="ZPM", source_file="x.dxf",
+            geometry=Polygon([(0, 0), (1, 0), (1, 1), (0, 1)]),
+            fixed_props={"CODE": "IDN-GOR"}, instance_id="IDN-GOR",
+        ),
+        GISFeature(
+            handle="znro", feature_type="ZNRO", standard_code="4305011",
+            layer="ZNRO", source_file="x.dxf",
+            geometry=Polygon([(0, 0), (1, 0), (1, 1), (0, 1)]),
+            fixed_props={"CODE": "IDN-GOR"}, instance_id="IDN-GOR",
+        ),
+    ]
+    manifest, report = apply_project_profile(features, None, {}, 4326)
+    assert len(manifest) == 2
+    assert report["assigned_code_count"] == 2
+
+
+def test_geographic_line_length_is_filled_geodesically():
+    cable = GISFeature(
+        handle="cable", feature_type="CABLE", standard_code="4203011",
+        layer="CABLE", source_file="x.dxf",
+        geometry=LineString([(0, 0), (0, 0.001)]), fixed_props={},
+    )
+    apply_project_profile([cable], None, {}, 4326)
+    assert 110.0 < cable.fixed_props["LONGUEUR"] < 111.0
+    assert cable.fixed_props["LENGTH_SOURCE"] == "GEODESIC_WGS84"
+    assert cable.fixed_props["NOM_CANDIDATE"] == cable.fixed_props["CODE_CANDIDATE"]
+
+
+def test_provisional_zone_codes_create_membership_candidates_not_formal_refs():
+    zone_geometry = Polygon([(0, 0), (10, 0), (10, 10), (0, 10)])
+    zpm = GISFeature(
+        handle="zpm", feature_type="ZPM", standard_code="4304011",
+        layer="ZPM", source_file="x.dxf", geometry=zone_geometry,
+        fixed_props={"CODE": "IDN-GOR", "CODE_STATUS": "PENDING_BUSINESS_CONFIRMATION"},
+    )
+    znro = GISFeature(
+        handle="znro", feature_type="ZNRO", standard_code="4305011",
+        layer="ZNRO", source_file="x.dxf", geometry=zone_geometry,
+        fixed_props={"CODE": "IDN-GOR", "CODE_STATUS": "PENDING_BUSINESS_CONFIRMATION"},
+    )
+    box = _box("B", x=5)
+    box.geometry = Point(5, 5)
+    apply_project_profile([zpm, znro, box], None, {}, 4326)
+    assert "REF_PM" not in box.fixed_props and "REF_NRO" not in box.fixed_props
+    assert box.fixed_props["REF_PM_CANDIDATE"] == "IDN-GOR"
+    assert box.fixed_props["REF_NRO_CANDIDATE"] == "IDN-GOR"
+    assert box.fixed_props["ZONE_MEMBERSHIP_STATUS"] == "PROVISIONAL_GEOMETRY_COVERAGE"
+
+
+def test_safe_mode_preserves_confirmed_dotted_operator_identifier():
+    feature = _box("A", code="EXT.MR.MF.LBB.S02.P057")
+    manifest, report = apply_project_profile([feature], None, {}, 3857)
+    assert feature.fixed_props["CODE"] == "EXT.MR.MF.LBB.S02.P057"
+    assert feature.instance_id == "EXT.MR.MF.LBB.S02.P057"
+    assert len(manifest) == 1
+    assert report["assigned_code_count"] == 1
 
 
 def test_nom_equals_code_only_when_confirmed_rule_exists():
@@ -131,6 +195,23 @@ def test_nom_equals_code_only_when_confirmed_rule_exists():
     )
     apply_project_profile([cable], profile, {}, 26192)
     assert cable.fixed_props["NOM"] == "CDI-SOURCE-01"
+
+
+def test_safe_mode_preserves_verified_handle_topology_without_inventing_code():
+    fdt = GISFeature(
+        handle="129BD", feature_type="BOITE", standard_code="4103011",
+        layer="BOITE", source_file="idn.dxf", geometry=Point(0, 0),
+        fixed_props={"TYPE": "FDT", "SOURCE_HANDLE": "129BD"},
+    )
+    cable = GISFeature(
+        handle="13549", feature_type="CABLE", standard_code="4203011",
+        layer="CABLE", source_file="idn.dxf",
+        geometry=LineString([(0, 0), (1, 0)]),
+        fixed_props={"ORIGINE": "HANDLE:129BD"},
+    )
+    apply_project_profile([fdt, cable], None, {}, 3857)
+    assert "CODE" not in fdt.fixed_props
+    assert cable.fixed_props["ORIGINE"] == "HANDLE:129BD"
 
 
 def test_zpm_ref_sro_and_ref_pm_are_synchronized_aliases():

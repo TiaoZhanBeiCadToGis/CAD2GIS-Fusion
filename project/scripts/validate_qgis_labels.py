@@ -139,12 +139,32 @@ def main() -> int:
 
         results = job.takeLabelingResults()
         positions = results.allLabels() if results is not None else []
+        # Use PAL's exact rotated label polygons, not axis-aligned text boxes.
+        # Touching boundaries are allowed; only positive-area intersections
+        # indicate a real semantic-label collision.
+        overlap_pairs = []
+        placed = [position for position in positions if not position.isUnplaced]
+        for left_index, left in enumerate(placed):
+            left_geometry = left.labelGeometry
+            if left_geometry is None or left_geometry.isEmpty():
+                continue
+            for right in placed[left_index + 1:]:
+                right_geometry = right.labelGeometry
+                if right_geometry is None or right_geometry.isEmpty():
+                    continue
+                if not left_geometry.boundingBoxIntersects(right_geometry):
+                    continue
+                intersection = left_geometry.intersection(right_geometry)
+                if not intersection.isEmpty() and intersection.area() > 1e-12:
+                    overlap_pairs.append((left.labelText, right.labelText))
         layer_names = {layer.id(): layer.name() for layer in vector_layers}
         counts = Counter(layer_names.get(pos.layerID, pos.layerID) for pos in positions)
         print({
             "target_scale": target,
             "actual_scale": settings.scale(),
             "label_count": len(positions),
+            "label_overlap_count": len(overlap_pairs),
+            "label_overlap_examples": overlap_pairs[:5],
             "render_seconds": round(elapsed, 3),
             "render_layers": [layer.name() for layer in layers],
             "by_layer": dict(sorted(counts.items())),

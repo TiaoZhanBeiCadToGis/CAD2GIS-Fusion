@@ -1,0 +1,80 @@
+# 构建与验收手册
+
+## 1. 环境
+
+在仓库根执行：
+
+```powershell
+python --version
+$env:PYTHONPATH = "$PWD\project"
+python -c "import cad2gis; print(cad2gis.__file__)"
+```
+
+要求 Python 3.10+。DWG 输入还需 AutoCAD accoreconsole、ODA File Converter 或 LibreDWG；QGZ 构建需 QGIS Python。普通 Anaconda Python 无法直接导入 `qgis` 是正常现象。
+
+## 2. 构建
+
+```powershell
+python project/scripts/build_template_delivery.py `
+  "<输入 DWG 或 DXF>" `
+  "project/data/output/final/<数据集>" `
+  --project-name "<稳定项目名>" `
+  --profile auto `
+  --basemap auto
+```
+
+只有在证据已经冻结时才显式传 `--semantic-profile project/config/semantic_profiles/<profile>.yaml`。新图先用 `auto`，不要复制旧图专用代码。
+
+## 3. 自动验收
+
+```powershell
+python project/scripts/validate_current_deliveries.py
+python -m pytest project/tests -q
+```
+
+图例验证必须使用 QGIS 自带 Python，并显式传入 QGZ：
+
+```powershell
+$qgisPython = "<QGIS安装目录>\bin\python-qgis-ltr.bat"
+& $qgisPython project/scripts/validate_qgis_legends.py `
+  "project/data/output/final/Morocco/Shape/AGA_Morocco.qgz" `
+  "project/data/output/final/Indonesia/Shape/Gorontalo_Indonesia.qgz"
+```
+
+本机 2026-08-28 验证使用 `D:\QGIS 3.44.12\bin\python-qgis-ltr.bat`；其他电脑按实际安装目录替换，不把该绝对路径写入配置或业务代码。
+
+验收至少包含：
+
+- 八层文件存在、CRS 与数量符合回归契约；
+- FDT 全部在 SITE，所属光学 CABLE 全接入；
+- Indonesia 43 个 FAT/PTECH 共点，容量 16；
+- 0 数量图例项不显示；
+- 无证据字段仍为 NULL/candidate；
+- 测试运行后真实反馈日志未被污染。
+
+## 4. QGIS 人工验收
+
+分别打开：
+
+- `project/data/output/final/Morocco/Shape/AGA_Morocco.qgz`
+- `project/data/output/final/Indonesia/Shape/Gorontalo_Indonesia.qgz`
+
+检查：
+
+1. 图层树仍是八层，开启 OSM 前后不增删业务图层。
+2. 在 1:100、1:250、1:500、1:1500 等比例尺缩放，标签动态避让且无大面积重叠。
+3. 开启 OSM 后标签刷新不等待瓦片下载完成。
+4. Morocco SITE 连接 7 条光缆；Indonesia 两个 SITE 各连接 3 条。
+5. FDT 不显示大黑箱，源 footprint 只在审计数据中查看。
+6. 路口无 DFS 回走形成的伪平行双线，分叉保持通信树语义。
+7. 属性表中的 NULL 有来源说明，不以推测值填满。
+
+## 5. 临时输出
+
+调试产物只能进入：
+
+- `project/data/output/staging/`
+- `project/data/output/validation/`
+- `project/data/output/label_validation_final/`
+
+这些目录已被 Git 忽略，可删除并重新生成。正式结果进入 `final/`，人工抽检进入 `inspection/`。

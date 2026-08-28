@@ -85,6 +85,8 @@ def main(argv=None) -> int:
                         help="保留图例区符号（默认过滤图框内线型样本和点符号）")
     parser.add_argument("--config-dir", default=None,
                         help="配置目录（默认项目 config/）")
+    parser.add_argument("--semantic-profile", default=None,
+                        help="图纸级语义证据 YAML（深度覆盖通用配置）")
     parser.add_argument("--project-profile", default=None,
                         help="人工确认的项目字段回填模板.xlsx")
     parser.add_argument("--code-manifest", default=None,
@@ -99,6 +101,8 @@ def main(argv=None) -> int:
 
     # 加载配置
     config = AppConfig(config_dir=args.config_dir).load()
+    if args.semantic_profile:
+        config.apply_semantic_profile(args.semantic_profile)
     if args.source_epsg is not None:
         config._raw["source_epsg"] = args.source_epsg
     if args.target_epsg is not None:

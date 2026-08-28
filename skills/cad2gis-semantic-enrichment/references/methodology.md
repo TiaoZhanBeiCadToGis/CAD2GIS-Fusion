@@ -4,11 +4,11 @@
 
 | Layer | Geometry | Meaning |
 |---|---|---|
-| SITE | Point | NRO, PM, OLT or other site |
-| BOITE | Point/footprint | FDT/Rack, FAT, PBO, BPE, closure, ODF |
+| SITE | Point | FDT/Rack, NRO, PM, OLT or other site |
+| BOITE | Point | FAT, PBO, BPE, closure, ODF |
 | PTECH | Point | Chamber, pole, facade anchor, support point |
 | IMB | Point | Building/business premise |
-| CABLE | LineString | Optical cable; capacity/role only when evidenced |
+| CABLE | LineString | Drawing-declared cable family: optical cable plus explicitly named non-optical cable/support routes; fibre capacity only when evidenced |
 | INFRASTRUCTURE | LineString | Underground, aerial, facade or in-building carrier |
 | ZPM | Polygon | PM/SRO service zone |
 | ZNRO | Polygon | NRO service zone |
@@ -34,6 +34,33 @@ topological relation; geometry-only inference. Preserve the chosen source,
 confidence and unparsed original. A rule learned from one drawing's colour or
 linetype is scoped to that drawing/profile unless independently validated.
 
+A drawing-local legend/table is a soft codebook, not a global colour standard.
+For example, Morocco may state `48FO`, while an Indonesia cable table states
+`FIBER 48C/4T`: parse both as explicit capacity evidence and preserve the tube
+count when present. Apply a legend row to physical geometry only when its CAD
+layer, colour, line type and geometry signature match uniquely inside the same
+drawing. In the current Indonesia project profile, the source `CABLE TYPE`
+table explicitly declares `SLING WIRE`, `DROP DUCT` and
+`FEEDER CABLE ROUTE` as CABLE classes. Preserve them in CABLE with a
+non-optical topology role; they must not receive fibre capacity or optical
+ORIGINE/EXTREMITE merely because the table groups them under cable.
+
+The explicit legend crosswalk used by the implementation is:
+
+| Legend family | Eight-layer target | Important constraint |
+|---|---|---|
+| OLT/FTTS/HUB, confirmed Telkom cable house | SITE | A site is not inferred from a generic rectangle. |
+| FDT/Rack | SITE | Preserve source footprint/ports as evidence and connect every owned optical cable to the logical SITE point. |
+| FAT/PBO/BPE/OTB/closure/splitter/blackbox | BOITE | Preserve the source subtype. |
+| Pole, handhole/manhole/chamber, pedestal | PTECH | This is a support/technical point, not an optical splice. |
+| ONT-RES/ONT-MDU or confirmed premise | IMB | Generic room/grid labels alone do not create IMB. |
+| Numeric `FO` or `C/T` cable, loose/existing optical cable | CABLE | Optical topology; capacity is null when the row gives none. |
+| Drawing-declared `SLING WIRE`, `DROP DUCT`, `FEEDER CABLE ROUTE` | CABLE | Preserve source subtype; mark non-optical support/route, with null fibre capacity and no optical endpoints. |
+| Duct/GC/facade/adduction/pipe/boring/trenching/riser/guy | INFRASTRUCTURE | Requires explicit carrier evidence. INFRASTRUCTURE is never a fallback for an unrecognized CABLE. |
+| Explicit ZPM/ZONE PM | ZPM | Never substitute an arbitrary drawing frame. |
+| Explicit ZNRO/ZONE NRO | ZNRO | Never substitute an arbitrary drawing frame. |
+| Power context, spare coil, label sample, curve/detail sample | none (evidence only) | Keep for interpretation; do not manufacture business geometry. |
+
 Recognize source families such as `IAM-CHA-031`, `IAM-FAC-439`,
 `PBO-JAD-MAR-0040`, `BPE-JAD-MAR-1033`, `JAD-MAR-BAT-0009`, `PB242`,
 `BJ01` and `Rack 01`. Country/profile formatting may normalize a confirmed
@@ -49,19 +76,40 @@ Topology is a graph invariant, not a visual styling trick.
 - Preserve source branch identity when parallel routes are close. Nearest
   centre distance is only a fallback and must not merge distinct branch
   families.
+- Detect explicitly named `TOPOLOGY`/`TOPOLOGI` layouts before physical
+  snapping. Build stable framework components from their source HANDLEs and
+  use shared framework membership to constrain branch candidates. Modelspace
+  remains the GIS-coordinate source; diagram coordinates never replace the
+  physical layout.
+- When multiple topology sheets describe left/right halves, retain the layout
+  name in the framework identity. Link them only through explicit shared
+  identifiers, ports or source evidence; spatial proximity between paper
+  layouts is not a network edge.
+- When a drawing supplies rooted identifiers such as ``DMPH-1.010.A01``, use
+  the unsuffixed ``DMPH-1.010`` parent as a stronger tree partition than
+  paper-space viewport membership.  A HANDLE visible in two viewports remains
+  shared drawing evidence; it does not join the two rooted optical trees.
 - PBO/BOITE points must land on their intended network branch. PTECH aligns to
   compatible INFRASTRUCTURE, not arbitrarily to CABLE.
 - Deterministic, unique, small gaps may be repaired automatically with a repair
-  code, distance and original geometry. Similar candidates, conflicting
-  schematic evidence or long gaps remain unresolved.
-- FDT/Rack is multi-port. Keep every unique source port and source footprint.
-  Never collapse all route endpoints to the centroid.
+  code, distance and original geometry. Require the same named TOPOLOGY
+  framework and semantic network; similar candidates, conflicting schematic
+  evidence or long gaps remain unresolved.
+- For an aerially mounted BOITE and pole, retain separate BOITE and PTECH
+  records linked by `SUPPORT_POLE`/`CODE_PTC`, but emit one shared point when
+  source block envelopes uniquely overlap. Never allow a pole identifier to
+  become `CABLE.CODE`.
+- FDT/Rack is a SITE identity on every drawing. Keep every unique source port
+  and source footprint as provenance, then collapse all source-owned optical
+  route endpoints to one logical SITE point. This deliberately prioritizes the
+  communication graph over a parallel/radial depiction of the rack fan-out.
+  Non-optical CABLE classes are excluded.
 
-Strict BOITE Point Shapefile cannot encode a rectangular device footprint as
-geometry. The compatibility pattern is: record point = footprint centroid;
-provenance = exact footprint WKT; QGIS renderer = Geometry Generator from WKT.
-This keeps schema compatibility and map-coordinate invariance. A future DDL may
-replace it with a formal footprint field or related polygon layer.
+The SITE record point is the source device point or an evidence-resolved point
+inside the footprint; provenance retains exact source footprint WKT/bounds and
+all original ports. QGIS uses a fixed screen-size SITE marker. A CAD block
+envelope is contact/audit evidence and must never become a giant filled
+business polygon.
 
 ## Labels and QGIS
 
@@ -90,7 +138,8 @@ not proof that conversion lost the text.
 - QGZ reopens with zero invalid business layers.
 - Physical objects have populated attribute rows; schema existence alone is not
   field extraction success.
-- FDT source ports and footprint contacts are preserved.
+- Every FDT/Rack is in SITE, every owned optical cable meets its SITE point,
+  and source ports/footprint contacts remain preserved as provenance.
 - PTECH and PBO network invariants pass exact-distance validation.
 - Region boundaries/confidences and semantic evidence are present in audit
   output, while non-physical regions are absent from business geometry.

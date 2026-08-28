@@ -1,6 +1,46 @@
 # 开发进度追踪
 
 > 每次开发会话结束后更新本文档。最新状态在最上方。
+> 2026-08-28 起，以根目录 `README.md`、`docs/progress/HANDOFF.md`、`ISSUES.md` 和 `RUNBOOK.md` 为现行口径；以下旧条目只记录当时事实，不再覆盖后续规则。
+
+---
+
+## 2026-08-28
+
+### 已完成
+
+| # | 模块 | 说明 | 验证 |
+|---|---|---|---|
+| 89 | 团队成果通用化吸收 | 对照团队版 `c270943`，把 IMB 接触关系、FDT 汇聚、纸空间 TOPOLOGY 和来源治理吸收到通用模块与语义 profile；未建立以 AGA/Gorontalo 命名的一次性流水线 | 两国继续走同一主流水线；地区差异只由配置和证据驱动 |
+| 90 | 通信树与八层口径统一 | 所有 FDT/Rack 归入 SITE；FDT 源块外框及端口仅作证据，逻辑 SITE 为汇聚点；印尼以 DMPH 父级为首要分区键；Sling Wire、Drop Duct、Feeder Cable Route 保留为 CABLE 非光学子类，INF 不再作识别失败兜底 | 摩洛哥 SITE 接入 7 条 CABLE 并保留 7 个源端口；印尼 2 个 SITE 各接入 3 条 CABLE；43 个 FAT 与 PTECH 精确共点且容量为 16 |
+| 91 | 两国正式交付更新 | 重新生成可在 QGIS 检查的 QGZ、Shapefile、GPKG、样式、报告及复核材料；恢复 ZPM/ZNRO，字段和 CODE 仅按证据填充 | 摩洛哥 116 个要素；印尼 277 个要素；详细计数见 `HANDOFF.md` |
+| 92 | 仓库清理与文档收口 | 唯一 GIS 证据迁入 `docs/gis/**/source`，历史进展材料移入 `docs/progress/archive`；删除可再生 validation/staging/label-validation 和临时截图，并补充忽略规则、运行手册与 Git 同步指南 | 活跃文档统一指向现行八层、证据和拓扑口径；远端目标分支已 fetch，未替用户 commit/rebase/push |
+
+### 仍需人工或多图复核
+
+- 目前只有两张代表性图纸，尚无跨更多国家/设计院的完整真值集；“通用”表示代码入口和约束可配置，不表示业务准确率已获普遍证明。
+- 摩洛哥 17 个 IMB 中仍有 16 个为证据充分的候选命名，尚待 GIS 双人签字。
+- 两国 ZPM/ZNRO 边界当前为候选服务区，不能被解释为官方行政或运营边界。
+- 在线底图时标签钩子已与瓦片刷新解耦，但网络瓦片本身的首次加载延迟不属于本地交付可消除范围。
+
+---
+
+## 2026-08-25
+
+### 已完成
+
+| # | 模块 | 说明 | 验证 |
+|---|---|---|---|
+| 85 | 印尼 CABLE/INF 归属纠偏 | 按源 `CABLE TYPE` 表将 `SLING WIRE`、`DROP DUCT`、`FEEDER CABLE ROUTE` 保留在 CABLE；分别标记非光学支撑/路由，无容量、无光学端点。INF 仅接收明确承载设施，不再作为未识别 CABLE 兜底 | 印尼正式重跑：CABLE=34（Sling 25 + 光学 9）、INF=9；25 条 Sling 容量/CODE 全空；光学 CABLE 无杆号污染 |
+| 86 | 路口细粒度与挂杆共点 | 印尼优先使用源 HANDLE、块外框接触和命名 TOPOLOGY 框架；仅同框架同网络修复 0.05m 内微断口。BOITE/PTECH 保留双记录，源块唯一重合时输出同一点并写 `SUPPORT_POLE/CODE_PTC` | 27 组 BOITE/PTECH 共点距离为 0；PTECH 127/167 明确落 INF，其余 40 保留未决，不做长距离强吸附 |
+| 87 | FDT 业务几何修复 | FDT 统一输出 Point；源块外框只作为端口接触/审计证据，不再由 QGIS Geometry Generator 渲染巨型黑面 | 印尼 2 个 FDT、摩洛哥 1 个 FDT 均为 Point；摩洛哥 7 条关联 CABLE 仍保留 7 个独立端口 |
+| 88 | 两国正式重跑与 Skill 同步 | 重跑两国固定 `final/Morocco`、`final/Indonesia`，同步仓库 Skill 方法论、GIS 印尼文档、验收脚本与测试 | 印尼 345.1s；摩洛哥 10.5s；全量 504 passed、1 skipped；两套 QGZ 均零失效图层 |
+
+### 仍需 GIS 人工复核
+
+- 自动结构验收不能代替两人独立复核。印尼尚有 40 个 PTECH 没有足够 INF 证据，程序保留未决而没有长距离强吸附。
+- 印尼 FDT 的物理侧多条线在源图共享同一入口点；未依据纸面端口表强行拆成虚构的 Model 空间端口。
+- 大型印尼图断线合并仍需约 4 分钟，尚无中间 DXF/空间索引指纹缓存。
 
 ---
 

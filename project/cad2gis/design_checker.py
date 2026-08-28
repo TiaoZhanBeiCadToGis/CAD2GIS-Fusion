@@ -18,10 +18,12 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
+from pyproj import CRS
 from shapely.geometry import Point
 from shapely.strtree import STRtree
 
@@ -153,6 +155,19 @@ class DesignChecker:
         """
         self.items = []
         self._endpoint_tolerance = float(endpoint_tolerance)
+        # Stage 6 runs after reprojection.  ``endpoint_tolerance`` is defined
+        # in source metres, so geographic delivery coordinates (normally
+        # EPSG:4326) need a local metre-to-degree conversion before Shapely
+        # distance/equality checks.  Otherwise a millimetre-scale reprojection
+        # residue can be reported as an isolated enclosure, while passing the
+        # raw value ``1.0`` to ``equals_exact`` would incorrectly mean 1 degree.
+        geometry_epsg = expected_epsg if expected_epsg is not None else source_epsg
+        try:
+            self._geometry_crs_is_geographic = bool(
+                geometry_epsg is not None and CRS.from_epsg(geometry_epsg).is_geographic
+            )
+        except Exception:
+            self._geometry_crs_is_geographic = False
 
         self._check_layer_completeness(features_by_layer)
         self._check_coordinate_consistency(features_by_layer, source_epsg, expected_epsg)
@@ -165,6 +180,34 @@ class DesignChecker:
 
         report = self._build_report(features_by_layer)
         return report, self.items
+
+    def _geometry_tolerance(self, geometry: Any) -> float:
+        """Return the configured metre tolerance in current geometry units."""
+        tolerance = float(getattr(self, "_endpoint_tolerance", 0.001))
+        if not getattr(self, "_geometry_crs_is_geographic", False):
+            return tolerance
+        if geometry is None or geometry.is_empty:
+            return tolerance / 111_320.0
+        point = geometry if geometry.geom_type == "Point" else geometry.representative_point()
+        latitude = max(-89.999999, min(89.999999, float(point.y)))
+        radians = math.radians(latitude)
+        metres_per_degree_latitude = (
+            111_132.92
+            - 559.82 * math.cos(2.0 * radians)
+            + 1.175 * math.cos(4.0 * radians)
+        )
+        metres_per_degree_longitude = max(
+            1.0,
+            111_412.84 * math.cos(radians)
+            - 93.5 * math.cos(3.0 * radians),
+        )
+        # Shapely uses an isotropic coordinate-space radius.  Dividing by the
+        # smaller local metres-per-degree value conservatively includes every
+        # displacement that is within the configured metric tolerance.
+        return tolerance / min(
+            metres_per_degree_latitude,
+            metres_per_degree_longitude,
+        )
 
     # ── 1. 文件完整性检查 ──
 
@@ -353,7 +396,11 @@ class DesignChecker:
             geometry = feat.geometry
             if geometry is None or geometry.is_empty:
                 continue
-            if any(geometry.distance(line) <= 1e-8 for line in cable_geometries):
+            incidence_tolerance = self._geometry_tolerance(geometry)
+            if any(
+                geometry.distance(line) <= incidence_tolerance
+                for line in cable_geometries
+            ):
                 connected_asset_codes.add(code)
 
         # 收集每个PM对应的PBO
@@ -626,7 +673,6 @@ class DesignChecker:
             if code and sf.geometry and sf.geometry.geom_type == "Point":
                 site_pm_code_coord[code] = sf.geometry
 
-        tolerance = getattr(self, "_endpoint_tolerance", 0.001)
         for feat in cable_features:
             cable_type = self._get_prop(feat, "TYPE_CABLE")
             if cable_type != "DISTRIBUTION":
@@ -657,6 +703,7 @@ class DesignChecker:
             if orig:
                 device_pt = boite_code_coord.get(orig) or site_pm_code_coord.get(orig)
                 if device_pt is not None:
+                    tolerance = self._geometry_tolerance(device_pt)
                     if not device_pt.equals_exact(start_pt, tolerance) and \
                        not device_pt.equals_exact(end_pt, tolerance):
                         self.items.append(ValidationItem(
@@ -672,6 +719,7 @@ class DesignChecker:
             if extre:
                 device_pt = boite_code_coord.get(extre) or site_pm_code_coord.get(extre)
                 if device_pt is not None:
+                    tolerance = self._geometry_tolerance(device_pt)
                     if not device_pt.equals_exact(start_pt, tolerance) and \
                        not device_pt.equals_exact(end_pt, tolerance):
                         self.items.append(ValidationItem(

@@ -83,6 +83,13 @@ def build_gis_feature(
 
     # 语义属性 → fixed_props
     feat.fixed_props = dict(sem_result.attributes) if sem_result.attributes else {}
+    # ``feat.layer`` is normally the eight-layer OUTPUT_LAYER.  Keep the
+    # drawing's real CAD layer separately before that semantic projection so
+    # later evidence matching can still require FAT text to match FAT blocks,
+    # pole identifiers to match pole symbols, etc.  Losing this distinction
+    # previously made otherwise valid Indonesian model-space labels
+    # impossible to recover.
+    feat.fixed_props.setdefault("SOURCE_LAYER", prim.layer)
 
     # JSON 兜底字段 [STD-10]
     feat.cad_xdata_json = _safe_json(prim.xdata)
@@ -220,37 +227,6 @@ def _apply_morocco_template_schema(gdf, layer_name: Optional[str]):
         # CAD handles or row order into convincing-looking business values.
 
         if "COMMENT" in gdf.columns:
-            # BOITE is a point Shapefile in the reference contract, whereas an
-            # FDT/rack is an oriented area with several distinct cable ports.
-            # Preserve its exact delivery-CRS footprint in COMMENT so QGIS can
-            # render the CAD-sized rack while retaining a template-valid point
-            # business geometry. Three decimals keep this below DBF's 254 chars.
-            from shapely import wkt
-
-            fdt_polygons = gdf.geometry.geom_type.isin([])
-            if "TYPE" in gdf.columns:
-                fdt_polygons = (
-                    gdf["TYPE"].astype(str).str.upper().eq("FDT")
-                    & gdf.geometry.geom_type.isin(["Polygon", "MultiPolygon"])
-                )
-            if fdt_polygons.any():
-                # Geographic delivery coordinates require nanodegree precision
-                # (millimetre/centimetre scale); projected metric CRSs only need
-                # millimetres. Using 3 decimals for EPSG:4326 would collapse the
-                # entire rack polygon to a single coordinate.
-                rounding_precision = (
-                    9 if gdf.crs is not None and gdf.crs.is_geographic else 3
-                )
-                gdf.loc[fdt_polygons, "COMMENT"] = gdf.loc[
-                    fdt_polygons, "geometry"
-                ].apply(
-                    lambda geometry: "FDT_WKT=" + wkt.dumps(
-                        geometry,
-                        rounding_precision=rounding_precision,
-                        trim=True,
-                    )
-                )
-
             def evidence_comment(row) -> str:
                 parts = []
                 for field, label in (
@@ -500,9 +476,8 @@ def write_shapefile_by_layer(
     带完整业务字段和正确几何类型，因此 QGIS 中“0 条记录”不会被误解为
     丢层。Shapefile 只保留模板业务字段；完整 CAD 证据保留在 GeoPackage。
 
-    参考模板的 BOITE 是点层。源图中的面状 FDT 在 Shape 交付中以面内代表
-    点表示，原面几何仍原样保存在 GPKG，避免生成模板之外的
-    ``BOITE_point``/``BOITE_polygon`` 文件。
+    FDT/Rack 已在上游统一映射为 SITE Point；原足迹和端口只保存在丰富的
+    GPKG 证据字段中，不通过 COMMENT 或 QGIS Geometry Generator 还原大箱体。
 
     Args:
         out_dir: 输出目录（固定命名为 Shape/）

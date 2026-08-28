@@ -26,6 +26,7 @@ import json
 import logging
 import os
 import re
+from pathlib import Path
 from typing import Dict, List, Optional
 
 from .active_learning import select_active_samples
@@ -49,6 +50,9 @@ from .legend_recognizer import (
 )
 from .llm_engine import LLMEngine
 from .models import CADPrimitive, Evidence, GISFeature, SemanticResult
+from .multidimensional_classifier import (
+    classify_multidimensional, load_classification_contract,
+)
 from .object_assembler import assemble_objects
 from .output_writer import (
     build_gis_feature, write_gpkg_by_layer, write_output, write_output_by_layer,
@@ -62,27 +66,105 @@ from .network_postprocessor import (
     align_pbos_to_cables,
     align_ptech_to_infrastructure,
     clean_business_features,
+    collapse_retraced_network_routes,
     derive_cable_split_review_candidates,
     derive_immeubles_from_annotations,
     derive_ptech_review_candidates,
     derive_service_zones,
     ensure_infrastructure_coverage,
     extract_schematic_hints,
+    heal_network_micro_gaps,
     link_boites_to_pole_supports,
-    normalize_morocco_identifiers,
+    normalize_telecom_identifiers,
     physical_annotations,
     remove_degenerate_network_edges,
     snap_network_topology,
 )
+from .building_service_resolver import derive_building_service_imbs
+from .rooted_network_delivery import (
+    connect_fdt_sites_to_owned_cables,
+    promote_fdt_devices_to_sites,
+    quarantine_unresolved_rooted_features,
+    complete_rooted_infrastructure,
+    root_device_ownership_geometry,
+)
 from .project_profile import (
-    ProjectProfile, apply_project_profile, load_code_manifest,
-    load_project_profile, write_profile_artifacts,
+    ManifestRecord, ProjectProfile, apply_project_profile, load_code_manifest,
+    load_project_profile, stable_feature_key, write_profile_artifacts,
 )
 from .spatial_zone import detect_stacked_schematic_zone, finalize_spatial_partition
 from .topology_builder import TopologyBuilder
+from .topology_layout import build_topology_layout_framework
+from .topology_tree import apply_dmph_tree_constraints
+from shapely import wkt as shapely_wkt
 from shapely.affinity import affine_transform
 
 logger = logging.getLogger(__name__)
+
+
+_DELIVERY_EVIDENCE_WKT_FIELDS = {
+    "SOURCE_FOOTPRINT_WKT": "DELIVERY_FOOTPRINT_WKT",
+    "TOPOLOGY_PORTS_WKT": "DELIVERY_PORTS_WKT",
+    "TOPOLOGY_ANCHOR_WKT": "DELIVERY_ANCHOR_WKT",
+}
+
+
+def _prepare_delivery_evidence_wkts(
+    features: List[GISFeature],
+    affine_matrix: Optional[List[float]] = None,
+) -> None:
+    """Copy source/topology evidence WKT into the current delivery CRS.
+
+    ``GISFeature.geometry`` is transformed in layer 4, but FDT's footprint and
+    physical port set deliberately live in auditable attributes because BOITE
+    must remain a Point in the Morocco template. Transform these evidence
+    geometries in lockstep while preserving the original WKT unchanged.
+    """
+    for feature in features:
+        props = feature.fixed_props if isinstance(feature.fixed_props, dict) else {}
+        for source_field, delivery_field in _DELIVERY_EVIDENCE_WKT_FIELDS.items():
+            value = props.get(source_field)
+            if not value:
+                continue
+            try:
+                geometry = shapely_wkt.loads(str(value))
+                if affine_matrix is not None:
+                    geometry = affine_transform(geometry, affine_matrix)
+                props[delivery_field] = geometry.wkt
+            except Exception as ex:
+                logger.warning(
+                    "FDT证据几何解析/仿射失败 handle=%s field=%s: %s",
+                    feature.handle, source_field, ex,
+                )
+        feature.fixed_props = props
+
+
+def _reproject_delivery_evidence_wkts(
+    features: List[GISFeature], src_epsg: int, tgt_epsg: int,
+) -> None:
+    """Reproject delivery-only FDT evidence WKT without mutating raw evidence."""
+    from pyproj import Transformer
+    from shapely.ops import transform as shapely_transform
+
+    transformer = Transformer.from_crs(
+        f"EPSG:{src_epsg}", f"EPSG:{tgt_epsg}", always_xy=True,
+    )
+    delivery_fields = tuple(_DELIVERY_EVIDENCE_WKT_FIELDS.values())
+    for feature in features:
+        props = feature.fixed_props if isinstance(feature.fixed_props, dict) else {}
+        for field in delivery_fields:
+            value = props.get(field)
+            if not value:
+                continue
+            try:
+                geometry = shapely_wkt.loads(str(value))
+                props[field] = shapely_transform(transformer.transform, geometry).wkt
+            except Exception as ex:
+                logger.warning(
+                    "FDT证据几何重投影失败 handle=%s field=%s: %s",
+                    feature.handle, field, ex,
+                )
+        feature.fixed_props = props
 
 
 class Pipeline:
@@ -149,6 +231,7 @@ class Pipeline:
             self._stage2b_link_codes(ctx)
             self._stage2d_legend(ctx)
             self._stage2e_spatial_partition(ctx)
+            self._stage2f_topology_layout_framework(ctx)
             self._stage3_semantic_map(ctx)
             self._stage5_build_features(ctx)
             self._stage3b_annotation(ctx)
@@ -159,6 +242,7 @@ class Pipeline:
             self._stage3d_llm_candidates(ctx)
             self._stage4_reproject(ctx)
             self._stage4b_project_field_fill(ctx, resolved_profile, previous_manifest)
+            self._stage4c_multidimensional_classification(ctx)
             self._stage5b_write(ctx, output_path)
             self._stage6_design_check(ctx)
             self._stage7_report(ctx, output_path)
@@ -212,7 +296,7 @@ class Pipeline:
             ctx.stats["crs_detection"] = parse_stats["crs_detection"]
             detected = parse_stats["crs_detection"]
             embedded = detected.get("embedded_geodata") or {}
-            settings = self.config.get("morocco_delivery", {}) or {}
+            settings = self.config.get("telecom_delivery", {}) or {}
             if embedded.get("epsg") and settings.get("auto_use_embedded_crs", True):
                 ctx.source_epsg = int(embedded["epsg"])
                 if settings.get("auto_reproject_embedded_crs", True):
@@ -233,6 +317,14 @@ class Pipeline:
         profile_rules = (cfg.get("drawing_profiles") or {}).get(profile, {})
         if not isinstance(profile_rules, dict):
             profile_rules = {}
+        legend_cfg = (cfg.rules or {}).get("legend", {}) or {}
+        detected_legend_regions = detect_legend_regions(
+            ctx.primitives,
+            ctx.annotations,
+            cell=float(legend_cfg.get("cell", 15.0)),
+            min_layers=int(legend_cfg.get("min_layers", 5)),
+            min_symbols=int(legend_cfg.get("min_symbols", 5)),
+        )
         # do_reproject=False：坐标转换推迟到层4（semantic_map 之后），
         # 保证层2 闭合线→面阈值与层3 rule_engine 的 area_min/area>50 按源投影坐标系米²比较 [STD-16]
         cleaned, precheck = preprocess(
@@ -245,6 +337,10 @@ class Pipeline:
             closed_to_polygon_area_threshold=closed_rules.get("area_threshold", 50.0),
             do_reproject=False,
             keep_legend=self.keep_legend,
+            legend_bboxes=[
+                (region.xmin, region.ymin, region.xmax, region.ymax)
+                for region in detected_legend_regions
+            ],
             profile=profile,
             detail_layout_layers=profile_rules.get("detail_layout_layers"),
             polygon_layout_layers=profile_rules.get("polygon_layout_layers"),
@@ -267,7 +363,7 @@ class Pipeline:
 
     def _stage2a_stacked_schematic(self, ctx: PipelineContext) -> None:
         """Mine and quarantine the lower rack/fibre schematic."""
-        settings = self.config.get("morocco_delivery", {}) or {}
+        settings = self.config.get("telecom_delivery", {}) or {}
         if not settings.get("schematic_detection", True):
             return
         report = detect_stacked_schematic_zone(
@@ -354,7 +450,7 @@ class Pipeline:
         """
         ctx.report_progress("[层2.5] 图例感知")
         legend_cfg = (self.config.rules or {}).get("legend", {}) or {}
-        # 图例符号是设计师手绘样本，层2 的硬编码图例过滤(_AGA_LEGEND_BBOX)会删掉
+        # 图例符号是设计师手绘样本；预处理阶段只应标记证据区，不应删业务图元。
         # 大部分符号，导致 cleaned_primitives 里图例区残缺。因此图例感知基于
         # 层1 parse 的原始完整图元，保证识别质量；layer_hints/designer_labels
         # 仅按图层名索引，preprocess 不改图层名，可安全引用原始数据。
@@ -419,6 +515,22 @@ class Pipeline:
         ctx.report_progress(
             f"[层2.6] 分区完成: {len(report.get('regions', []))} 个边界, "
             f"已检出 {','.join(detected) or '无'}"
+        )
+
+    def _stage2f_topology_layout_framework(self, ctx: PipelineContext) -> None:
+        """Build named-layout topology evidence before GIS extraction."""
+        settings = self.config.get("topology_layout_framework", {}) or {}
+        ctx.report_progress("[层2.7] TOPOLOGY布局框架")
+        stats = build_topology_layout_framework(
+            [*ctx.cleaned_primitives, *ctx.annotations],
+            line_join_tolerance=float(settings.get("line_join_tolerance", 0.05)),
+            device_join_distance=float(settings.get("device_join_distance", 8.0)),
+        )
+        ctx.stats["topology_layout_framework"] = stats
+        ctx.report_progress(
+            "[层2.7] TOPOLOGY布局框架: "
+            f"{stats['layout_count']} 布局, {stats['framework_components']} 组件, "
+            f"{stats['assigned_devices']} 设备获框架证据"
         )
 
     # ── 层3：语义映射 ──
@@ -596,6 +708,7 @@ class Pipeline:
         引用了源坐标的不可变几何对象、未跟随转换，导致输出声明 WGS84 实为源坐标。
         """
         embedded = (ctx.stats.get("crs_detection") or {}).get("embedded_geodata") or {}
+        evidence_affine_matrix = None
         if embedded.get("requires_local_grid_transform"):
             design = embedded.get("design_point")
             reference = embedded.get("reference_point")
@@ -612,6 +725,7 @@ class Pipeline:
                 xoff = float(reference[0]) - a * float(design[0]) - b * float(design[1])
                 yoff = float(reference[1]) - d * float(design[0]) - e * float(design[1])
                 matrix = [a, b, d, e, xoff, yoff]
+                evidence_affine_matrix = matrix
                 for item in [
                     *ctx.gis_features, *ctx.auxiliary_features, *ctx.review_features,
                     *ctx.network_nodes, *ctx.network_edges,
@@ -630,6 +744,11 @@ class Pipeline:
                     f"[层4] 已应用 DXF GEODATA 本地网格→EPSG:{ctx.source_epsg} 变换"
                 )
 
+        # FDT is delivered as a SITE Point, while its source footprint and all
+        # physical ports remain evidence attributes. They follow the same
+        # affine/reprojection path so contact provenance stays spatially valid.
+        _prepare_delivery_evidence_wkts(ctx.gis_features, evidence_affine_matrix)
+
         if ctx.target_epsg is None or ctx.target_epsg == ctx.source_epsg:
             return
         ctx.report_progress(
@@ -638,6 +757,9 @@ class Pipeline:
         reproject_geometries(ctx.gis_features, ctx.source_epsg, ctx.target_epsg)
         reproject_geometries(ctx.auxiliary_features, ctx.source_epsg, ctx.target_epsg)
         reproject_geometries(ctx.review_features, ctx.source_epsg, ctx.target_epsg)
+        _reproject_delivery_evidence_wkts(
+            ctx.gis_features, ctx.source_epsg, ctx.target_epsg,
+        )
         if ctx.network_nodes:
             reproject_geometries(ctx.network_nodes, ctx.source_epsg, ctx.target_epsg)
         if ctx.network_edges:
@@ -660,15 +782,93 @@ class Pipeline:
     ) -> None:
         """Apply auditable source/geometry/project/topology/manual field fills."""
         ctx.report_progress("[层4b] 项目字段回填与稳定 CODE 分配")
+        settings = self.config.get("telecom_delivery", {}) or {}
+        rooted_delivery = settings.get("rooted_delivery", {}) or {}
         manifest, report = apply_project_profile(
             ctx.gis_features, profile, previous_manifest,
             ctx.target_epsg or ctx.source_epsg,
+            rooted_delivery_config=rooted_delivery,
         )
+        if (
+            rooted_delivery.get("project_code")
+            and (ctx.stats.get("fdt_site_mapping") or {}).get("status") == "PROMOTED"
+        ):
+            report["quarantined_unresolved"] = quarantine_unresolved_rooted_features(
+                ctx.gis_features, ctx.review_features,
+                allowed_pending_original_ids=(
+                    rooted_delivery.get("allowed_pending_boite_original_ids") or []
+                ),
+            )
+            report["infrastructure_post_quarantine"] = complete_rooted_infrastructure(
+                ctx.gis_features,
+                project_code=str(rooted_delivery.get("project_code") or ""),
+                confirmation_source=str(
+                    rooted_delivery.get("encasement_confirmation_source") or ""
+                ),
+            )
+            original_source = str(Path(ctx.input_path).resolve())
+            for item in [*ctx.gis_features, *ctx.review_features]:
+                item.source_file = original_source
+            manifest = [
+                ManifestRecord(
+                    stable_key=stable_feature_key(item),
+                    source_file=original_source,
+                    layer=BUSINESS_LAYER_BY_CODE.get(item.standard_code, item.layer),
+                    source_handle=str((item.fixed_props or {}).get("SOURCE_HANDLE") or item.handle),
+                    code=str((item.fixed_props or {}).get("CODE") or ""),
+                    rule_id=str(
+                        (item.fixed_props or {}).get("CODE_SOURCE")
+                        or "ROOTED_NETWORK_FINALIZER"
+                    ),
+                    sequence=None,
+                )
+                for item in ctx.gis_features
+                if str((item.fixed_props or {}).get("CODE") or "").strip()
+            ]
+            report["formal_feature_count"] = len(ctx.gis_features)
+            report["assigned_code_count"] = len(manifest)
+            report["unassigned_code_count"] = sum(
+                not str((item.fixed_props or {}).get("CODE") or "").strip()
+                for item in ctx.gis_features
+            )
         ctx.stats["resolved_project_profile"] = profile.resolved_dict()
         ctx.stats["code_assignment_manifest"] = manifest
         ctx.stats["field_fill_report"] = report
         ctx.report_progress(
             f"[层4b] 字段回填完成: CODE {len(manifest)}/{len(ctx.gis_features)}"
+        )
+
+    def _stage4c_multidimensional_classification(self, ctx: PipelineContext) -> None:
+        """Populate only evidence-backed semantic dimensions after final CODEs."""
+        profile = str(ctx.stats.get("drawing_profile") or "").lower()
+        if profile != "morocco":
+            ctx.stats["multidimensional_classification"] = {
+                "status": "DISABLED_NON_MOROCCO",
+            }
+            return
+        settings = self.config.get("multidimensional_classification", {}) or {}
+        if not bool(settings.get("enabled", True)):
+            ctx.stats["multidimensional_classification"] = {"status": "DISABLED_CONFIG"}
+            return
+        configured = str(
+            settings.get("contract") or "config/multidimensional_classification.yaml"
+        )
+        contract_path = Path(configured)
+        if not contract_path.is_absolute():
+            project_root = Path(__file__).resolve().parents[1]
+            contract_path = project_root / configured.removeprefix("config/")
+            if not contract_path.exists():
+                contract_path = project_root / configured
+        contract = load_classification_contract(contract_path)
+        report = classify_multidimensional(ctx.gis_features, contract)
+        report["status"] = "APPLIED"
+        ctx.stats["multidimensional_classification"] = report
+        layer_reports = report.get("layers", {})
+        ctx.report_progress(
+            f"[层4c] 多维分类: SITE根 "
+            f"{layer_reports.get('SITE', {}).get('classified_root_sites', 0)}, "
+            f"IMB类型 {layer_reports.get('IMB', {}).get('standardized_building_types', 0)}, "
+            f"CABLE角色 {layer_reports.get('CABLE', {}).get('derived_roles', 0)}"
         )
 
     # ── 层5a：构建 GIS 要素 ──
@@ -698,7 +898,7 @@ class Pipeline:
                 continue
             gis_features.append(build_gis_feature(prim, sem, source_crs=ctx.source_epsg))
         ctx.gis_features = gis_features
-        clean_delivery = bool((self.config.get("morocco_delivery", {}) or {}).get(
+        clean_delivery = bool((self.config.get("telecom_delivery", {}) or {}).get(
             "clean_eight_layer_output", True
         ))
         ctx.auxiliary_features = [] if clean_delivery else self._build_auxiliary_features(ctx)
@@ -880,18 +1080,12 @@ class Pipeline:
 
     def _stage3f_network_finalize(self, ctx: PipelineContext) -> None:
         """Normalise IDs, repair topology, and enforce the clean eight layers."""
-        settings = self.config.get("morocco_delivery", {}) or {}
+        settings = self.config.get("telecom_delivery", {}) or {}
         profile = str(ctx.stats.get("drawing_profile") or "").lower()
+        rooted_delivery = settings.get("rooted_delivery", {}) or {}
         configured_region = str(settings.get("region_code") or "").upper()
-        # The shared eight-layer model must not stamp Morocco project codes on
-        # Indonesia assets.  Keep the configured Morocco default for AGA and a
-        # deterministic country/locality code for the Gorontalo profile.
-        region = (
-            "IDN-GOR"
-            if profile == "indonesia" and configured_region in {"", "AGA-ALB"}
-            else configured_region or "AGA-ALB"
-        )
-        id_stats = normalize_morocco_identifiers(
+        region = str(configured_region or "UNSPECIFIED").upper()
+        id_stats = normalize_telecom_identifiers(
             ctx.gis_features,
             ctx.annotations,
             region,
@@ -899,9 +1093,23 @@ class Pipeline:
             annotation_distance=float(settings.get("identifier_annotation_distance", 8.0)),
             drawing_profile=profile,
         )
+        tree_stats = apply_dmph_tree_constraints(
+            ctx.gis_features,
+            ctx.stats.get("topology_layout_framework"),
+            contact_tolerance=float(settings.get("topology_tree_contact_tolerance", 0.05)),
+        )
+        # Generic room/grid captions such as "Imm 01" describe drawing
+        # partitions, not standalone buildings.  Keep the legacy recovery
+        # routine opt-in for a drawing profile with explicit evidence only.
+        derive_imb = bool(settings.get("derive_immeubles_from_text", False))
         imb_stats = derive_immeubles_from_annotations(
             ctx.gis_features, ctx.annotations, ctx.input_path, ctx.source_epsg,
-        ) if profile != "indonesia" else {"matched_labels": 0, "added": 0, "duplicates": []}
+        ) if profile != "indonesia" and derive_imb else {
+            "matched_labels": 0,
+            "added": 0,
+            "duplicates": [],
+            "status": "disabled_without_explicit_building_evidence",
+        }
         zone_stats = derive_service_zones(
             ctx.gis_features,
             ctx.cleaned_primitives,
@@ -912,18 +1120,97 @@ class Pipeline:
             minimum_area=float(settings.get("zone_frame_minimum_area", 1000.0)),
             review_features=ctx.review_features,
             boundary_layer=settings.get("service_boundary_layer"),
+            promote_validated_candidates=bool(
+                settings.get("promote_validated_service_zones", False)
+            ),
+            complete_zone_pair=bool(settings.get("complete_service_zone_pair", False)),
+            assign_internal_region_codes=bool(
+                settings.get("assign_internal_zone_region_codes", False)
+            ),
         )
         ctx.gis_features = clean_business_features(ctx.gis_features)
+        retrace_stats = (
+            collapse_retraced_network_routes(
+                ctx.gis_features,
+                anchor_tolerance=float(
+                    settings.get("network_retrace_anchor_tolerance", 1.5)
+                ),
+                retrace_tolerance=float(
+                    settings.get("network_retrace_corridor_tolerance", 2.0)
+                ),
+            )
+            if profile == "indonesia"
+            else {
+                "scanned_routes": 0, "repaired_routes": 0,
+                "output_parts": 0, "collapsed_duplicate_edges": 0,
+                "rejected_distant_retraces": 0,
+                "source_handles": [],
+            }
+        )
         pbo_stats = align_pbos_to_cables(
             ctx.gis_features,
             max_distance=float(settings.get("pbo_to_cable_distance", 8.0)),
+        )
+        gap_stats = heal_network_micro_gaps(
+            ctx.gis_features,
+            tolerance=float(settings.get("network_micro_gap_tolerance", 0.05)),
         )
         snap_stats = snap_network_topology(
             ctx.gis_features,
             max_distance=float(settings.get("topology_snap_distance", 8.0)),
         )
+        # FDT is a SITE identity in the unified telecom schema.  The prior snap
+        # pass records footprint ownership and every source cable port; now all
+        # owned optical endpoints converge on the logical SITE point.  This is
+        # intentionally global and contains no country/project/handle branch.
+        fdt_site_stats = promote_fdt_devices_to_sites(ctx.gis_features)
+        fdt_connection_stats = connect_fdt_sites_to_owned_cables(
+            ctx.gis_features,
+            contact_tolerance=float(settings.get("fdt_port_contact_tolerance", 0.75)),
+            point_tolerance=float(settings.get("topology_snap_distance", 8.0)),
+        )
+        ctx.stats["fdt_site_mapping"] = fdt_site_stats
+        ctx.stats["fdt_site_connections"] = fdt_connection_stats
+        if (
+            fdt_site_stats.get("status") == "PROMOTED"
+            and rooted_delivery.get("project_code")
+        ):
+            root_candidates = [
+                item for item in ctx.gis_features
+                if item.standard_code == "4102011"
+                and item.geometry is not None and not item.geometry.is_empty
+            ]
+            imb_stats = derive_building_service_imbs(
+                ctx.gis_features, ctx.annotations, ctx.cleaned_primitives,
+                ctx.input_path, ctx.source_epsg,
+                review_features=ctx.review_features,
+                boundary_layers=[str(settings.get("building_boundary_layer") or "outline")],
+                boundary_precision_grid=float(settings.get("building_boundary_precision_grid", 0.6)),
+                boite_route_tolerance=float(settings.get("building_boite_route_tolerance", 0.25)),
+                terminal_margin=float(settings.get("building_terminal_margin", 0.5)),
+                service_boite_types=settings.get("building_service_boite_types") or ["PBO"],
+                network_root_geometry=(
+                    root_device_ownership_geometry(root_candidates[0])
+                    if len(root_candidates) == 1 else None
+                ),
+                root_connection_tolerance=float(settings.get("building_root_connection_tolerance", 0.75)),
+                label_boundary_tolerance=float(settings.get("building_label_boundary_tolerance", 0.6)),
+                human_verified_assignments=(
+                    settings.get("building_human_verified_assignments") or {}
+                ),
+            )
         removed_degenerate = remove_degenerate_network_edges(ctx.gis_features)
-        added_infra = ensure_infrastructure_coverage(ctx.gis_features)
+        added_infra = ensure_infrastructure_coverage(
+            ctx.gis_features,
+            confirmed_encasement=(
+                fdt_site_stats.get("status") == "PROMOTED"
+                and bool(rooted_delivery.get("confirmed_encasement", False))
+            ),
+            confirmation_source=(
+                str(rooted_delivery.get("encasement_confirmation_source") or "")
+                if fdt_site_stats.get("status") == "PROMOTED" else ""
+            ),
+        )
         # PTECH alignment must run after every cable has a carrier.  Running it
         # earlier falsely reports poles on derived infrastructure as detached.
         ptech_stats = align_ptech_to_infrastructure(
@@ -934,6 +1221,12 @@ class Pipeline:
             ctx.gis_features,
             max_distance=float(settings.get("boite_to_pole_distance", 1.0)),
             ambiguity_margin=float(settings.get("pole_support_ambiguity_margin", 0.25)),
+            mount_snap_distance=float(settings.get("boite_pole_mount_snap_distance", 8.0)),
+            require_fat_pole_colocation=(
+                profile == "indonesia"
+                and bool(settings.get("indonesia_require_fat_ptech_colocation", True))
+            ),
+            fat_max_distance=float(settings.get("indonesia_fat_ptech_distance", 15.0)),
         )
         split_candidates = derive_cable_split_review_candidates(
             ctx.gis_features,
@@ -949,15 +1242,20 @@ class Pipeline:
                 )
             )
         ctx.auxiliary_features = []
-        ctx.stats["morocco_delivery"] = {
+        ctx.stats["telecom_delivery"] = {
             "region_code": region,
             "added_immeubles": imb_stats["added"],
             "immeubles": imb_stats,
             "identifiers": id_stats,
+            "dmph_tree": tree_stats,
+            "fdt_site_mapping": fdt_site_stats,
+            "fdt_site_connections": fdt_connection_stats,
             "service_zones": zone_stats,
             "pbo_alignment": pbo_stats,
             "ptech_alignment": ptech_stats,
             "boite_pole_support": support_stats,
+            "network_micro_gaps": gap_stats,
+            "retraced_route_repair": retrace_stats,
             "cable_split_review_candidates": len(split_candidates),
             "topology": snap_stats,
             "removed_degenerate_edges": removed_degenerate,

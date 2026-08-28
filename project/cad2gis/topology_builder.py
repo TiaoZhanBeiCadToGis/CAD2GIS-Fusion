@@ -32,6 +32,7 @@ from shapely.geometry import Point
 from shapely.strtree import STRtree
 
 from .models import GISFeature, NetworkEdge, NetworkNode
+from .topology_tree import feature_topology_roots, topology_compatible
 
 logger = logging.getLogger(__name__)
 
@@ -42,6 +43,13 @@ ENDPOINT_DEVICE_CODES_BY_LINE = {
     "4204011": frozenset({"4104011"}),
 }
 ENDPOINT_DEVICE_CODES = frozenset().union(*ENDPOINT_DEVICE_CODES_BY_LINE.values())
+
+
+def _framework_ids(feature: GISFeature) -> set:
+    value = (feature.fixed_props or {}).get("TOPOLOGY_FRAMEWORK_IDS")
+    if isinstance(value, (list, tuple, set)):
+        return {str(item) for item in value if str(item)}
+    return {item for item in str(value or "").split("|") if item}
 
 
 # ──────────────────────────────────────────────────────────────
@@ -322,6 +330,7 @@ def link_endpoints_to_devices(
             except Exception:
                 raw_candidates = tree.query(endpoint.buffer(search_radius))
             ranked = []
+            line_frameworks = _framework_ids(feat)
             for raw_candidate in raw_candidates:
                 ci = int(raw_candidate)
                 dev_pt = dev_geoms[ci]
@@ -336,8 +345,15 @@ def link_endpoints_to_devices(
                 dev = features[dev_indices[ci]]
                 if dev.standard_code not in device_codes:
                     continue
+                if not topology_compatible(feat, dev):
+                    continue
                 confidence = max(0.0, min(1.0, float(dev.confidence or 0.0)))
                 compatibility = 1.0
+                dev_frameworks = _framework_ids(dev)
+                framework_match = bool(line_frameworks & dev_frameworks)
+                tree_match = bool(
+                    feature_topology_roots(feat) & feature_topology_roots(dev)
+                )
                 distance_score = (
                     1.0 if distance <= tolerance
                     else 1.0 - distance / search_radius
@@ -347,8 +363,13 @@ def link_endpoints_to_devices(
                     + 0.25 * max(0.0, min(1.0, endpoint_projection))
                     + 0.15 * confidence
                     + 0.10 * compatibility
+                    # Paper-space topology is corroborating evidence only.  A
+                    # large bonus previously allowed a distant device on the
+                    # same layout framework to beat a physically touching one.
+                    + (0.08 if tree_match else 0.0)
+                    + (0.03 if framework_match else 0.0)
                 )
-                ranked.append((score, distance, dev.handle, ci))
+                ranked.append((score, distance, dev.handle, ci, framework_match))
             ranked.sort(key=lambda item: (-item[0], item[1], item[2]))
             stats["endpoint_candidates"] += len(ranked)
             if not ranked:

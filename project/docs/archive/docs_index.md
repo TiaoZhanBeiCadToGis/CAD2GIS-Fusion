@@ -95,7 +95,7 @@
 |------|------|
 | `reference_output_analysis.md` | 赛方 4 份成品 GIS 解读（评估基准来源） |
 | `xlsx-analysis.md` | 赛方字段说明 xlsx 分析 |
-| `layer_mapping_guess_aga.md` | 摩洛哥 AGA 图层映射推断 |
+| `plans/layer_mapping_guess_aga_legacy.md` | 2026-07-22 摩洛哥 AGA 图层映射猜测；FDT→BOITE 等结论已被现行规则取代 |
 | `schema_distribution_compare.md` | 输出与成品 schema 分布对照 |
 | `code_extraction_analysis.md` | CODE 提取分析 |
 | `algorithm-extraction.md` | 算法提取参考 |
