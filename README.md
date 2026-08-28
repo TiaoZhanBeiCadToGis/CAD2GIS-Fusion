@@ -8,7 +8,7 @@
 
 | 数据集 | SITE | BOITE | PTECH | IMB | CABLE | INFRASTRUCTURE（文中简称 INF） | ZPM | ZNRO | 合计 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Morocco / AGA-ALB-TR2 | 1 | 46 | 0 | 17 | 25 | 25 | 1 | 1 | 116 |
+| Morocco / AGA-ALB-TR2 | 1 | 46 | 0 | 17 | 25 | 34 | 1 | 1 | 125 |
 | Indonesia / Gorontalo | 2 | 43 | 167 | 0 | 44 | 19 | 1 | 1 | 277 |
 
 权威成品：
@@ -16,7 +16,7 @@
 - `project/data/output/final/Morocco/Shape/AGA_Morocco.qgz`
 - `project/data/output/final/Indonesia/Shape/Gorontalo_Indonesia.qgz`
 
-每个数据集同时保留八层 Shapefile 文件族、QML/QMD、GeoPackage、QGIS 工程、报告、字段填充报告、CODE 分配清单和解析后的项目 profile。空业务层仍创建文件，但 QGIS 图例不显示数量为 0 的分类项。
+每个数据集同时保留八层 Shapefile 文件族、QML/QMD、GeoPackage、QGIS 工程、报告、字段填充报告、CODE 分配清单和解析后的项目 profile。QGIS 图层树统一显示 `图层名 [实际数量]`；标准细分类及其符号完整保留并显示 `[0]`，但不会为了填满图例而制造业务要素。
 
 ## 不可破坏的语义契约
 
@@ -27,6 +27,8 @@
 5. 有 `TOPOLOGY` 布局时先解析纸空间拓扑，再用模型空间图层和几何微调。印尼以 DMPH 父级为首要分区键，不能只按视口或共享 HANDLE 归属。
 6. 不虚构 CODE、CRS、容量、ZPM/ZNRO 边界或业务字段。自动确认、候选推断、人工确认和未知值必须可区分、可追溯。
 7. QGIS 地图钩子只负责标签刷新、去重和动态避让，不改业务图层。远程 OSM/Google 瓦片变慢时，标签计算不得等待瓦片完成。
+8. QGIS 图例计数是展示信息，不是语义推断。八个父图层和标准子类均显示实际数量；数量为 0 的子类保留符号目录，但对应数据仍为空。
+9. `IMB.BPE_CODE` 只表达待核验的服务关系，不能反推 `BOITE.MODE_POSE=IMMEUBLE`。BOITE 安装方式只接受对象自身的显式源值；标注碰撞时 IMB 优先于 BOITE，符号和属性仍全部保留。
 
 更完整的方法论见 `skills/cad2gis-semantic-enrichment/SKILL.md`。
 
@@ -76,15 +78,15 @@ DWG 需要 AutoCAD accoreconsole、ODA File Converter 或 LibreDWG；生成完�
 
 ## 当前验证
 
-- 交付回归契约：Morocco 116、Indonesia 277，八层数量与 EPSG:4326 输出一致。
+- 交付回归契约：Morocco 125、Indonesia 277，八层数量与 EPSG:4326 输出一致。
 - FDT/SITE：Morocco 1 个 SITE 连接 7 条光缆并保留 7 个源端口；Indonesia 2 个 SITE 各连接 3 条光缆。
 - 印尼 FAT/PTECH：43/43 几何完全重合，43/43 容量为 16。
-- 测试基线：537 passed、1 skipped；这证明代码回归通过，不等于整张图纸人工正确率。
+- 测试基线：556 passed、1 skipped；这证明代码回归通过，不等于整张图纸人工正确率。
 
 ## 已知不足
 
 - 两国尚无覆盖整图的 GIS 人工 ground truth，不能宣称 “转换准确率 100%”。
-- 摩洛哥 17 个 IMB 中仅 1 个有明确人工确认，其余仍是证据候选；IMM 文本必须保留。
+- 摩洛哥 17 个 `Imm xx` 均按源文字保留。共享边界文字先保留全部候选面，再仅在全体 `Imm` 标签与可服务建筑面存在唯一完整一一匹配时消歧；因此 `Imm 08` 可由图结构唯一落到 `PBO-AGA-ALB-TR2-241`，二者精确共点。该规则不依赖工程名、编号、HANDLE 或坐标。当前没有任何 BOITE 因 IMB 关联而被定型为 `MODE_POSE=IMMEUBLE`。
 - 印尼 43 个 DMPH/PTECH 是 FAT 共点锚点，不应为了“必须落在 INF 上”而移动。
 - 两国 ZPM/ZNRO 当前各 1 个，属于现有规则生成的待复核服务区，不得冒充运营商权威边界。
 - 大量业务属性在 CAD 和现有参考中没有证据，NULL 是正确结果；候选值必须写入 candidate/provenance 字段。

@@ -17,7 +17,3 @@ telecom_delivery:
       - "PB322"
       - "PB331"
       - "PB332"
-  building_human_verified_assignments:
-    IMM-08:
-      service_boite_source_handle: "100707DE"
-      confirmation_source: "USER_CONFIRMED_20260823"

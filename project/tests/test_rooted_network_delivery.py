@@ -7,6 +7,7 @@ from cad2gis.rooted_network_delivery import (
     connect_fdt_sites_to_owned_cables,
     finalize_rooted_network_delivery,
     promote_fdt_devices_to_sites,
+    quarantine_unresolved_rooted_features,
     root_device_ownership_geometry,
 )
 
@@ -144,3 +145,26 @@ def test_rooted_delivery_writes_ref_pm_only_for_explicit_pm_site():
 
     assert pbo.fixed_props["REF_PM"] == "UNSEEN-NETWORK"
     assert cable.fixed_props["REF_PM"] == "UNSEEN-NETWORK"
+
+
+def test_source_imm_identity_survives_an_unresolved_service_relation():
+    imb = _feature(
+        "IMB", "IMB-SOURCE", Point(1, 2),
+        {
+            "CODE": "IMM-08",
+            "TYPE_BATIMENT": "IMMEUBLE",
+            "LABEL_SOURCE": "SOURCE_TEXT_IMM",
+            "SEMANTIC_STATUS": "SOURCE_LABEL_RELATION_UNRESOLVED",
+        },
+    )
+    formal = [imb]
+    review = []
+
+    counts = quarantine_unresolved_rooted_features(formal, review)
+
+    assert counts["IMB"] == 0
+    assert formal == [imb]
+    assert not review
+    assert "BPE_CODE" not in imb.fixed_props
+    assert imb.fixed_props["REVIEW_STATUS"] == "PENDING"
+    assert imb.fixed_props["REVIEW_REASON"] == "NO_VALID_SERVICE_BOITE_REFERENCE"

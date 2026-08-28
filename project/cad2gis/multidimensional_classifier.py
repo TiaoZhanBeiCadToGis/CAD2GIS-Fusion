@@ -329,7 +329,6 @@ def classify_boites(
         if proven_face and verified:
             boite_props["FUNCTION_ROLE"] = "BUILDING_ACCESS_BOX"
             boite_props["FUNCTION_ROLE_STATUS"] = "VERIFIED"
-            boite_props.setdefault("MODE_POSE", "IMMEUBLE")
             boite_props["CLASSIFICATION_RULE_VERSION"] = version
             _append_evidence(boite_props, {
                 "field": "FUNCTION_ROLE",
@@ -341,7 +340,6 @@ def classify_boites(
             report["verified_building_access_boxes"] += 1
         elif proven_face:
             boite_props.setdefault("FUNCTION_ROLE_CANDIDATE", "BUILDING_ACCESS_BOX")
-            boite_props.setdefault("MODE_POSE_CANDIDATE", "IMMEUBLE")
             boite_props["FUNCTION_ROLE_STATUS"] = "PENDING_IMB_VERIFICATION"
             report["candidate_building_access_boxes"] += 1
 
@@ -349,4 +347,9 @@ def classify_boites(
         props = boite.fixed_props
         if not _text(props.get("FUNCTION_ROLE")) and not _text(props.get("FUNCTION_ROLE_CANDIDATE")):
             props.setdefault("FUNCTION_NULL_REASON", "NO_UNIQUE_FUNCTION_EVIDENCE")
+        if not _text(props.get("MODE_POSE")):
+            props.setdefault(
+                "MODE_POSE_NULL_REASON",
+                "NO_EXPLICIT_SOURCE_INSTALLATION_EVIDENCE",
+            )
     return report

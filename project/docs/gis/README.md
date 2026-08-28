@@ -18,6 +18,18 @@
 
 FDT 的源矩形、端口或块边界是拓扑证据，不是最终的大箱体业务几何。最终 FDT 一律进入 SITE。
 
+## QGIS 图层树与图例
+
+- 八个父图层使用 QGIS 原生计数显示为 `图层名 [实际数量]`，不把数字写死到数据源名称中。
+- 每层的通用标准细分类和符号均保留；当前图纸没有该类要素时显示 `[0]`，不再从图例中删除。
+- 子类计数由规则渲染器根据实际字段计算。0 数量仅表示当前数据未匹配，不会创建占位图元，也不会回填无证据属性。
+- CABLE 根据已有语义证据选择角色视图或容量视图；Sling Wire、Drop Duct、Feeder Cable Route 始终作为 CABLE 子类保留。
+- 点标注使用统一目录中的碰撞优先级：`IMB > SITE > BOITE > PTECH`。只有在同一位置无法同时放置时才隐藏较低优先级文字；图元、属性、符号及全局地图钩子均不改变。
+
+`IMB.BPE_CODE` 是跨层服务关系，不是 BOITE 安装方式证据。即使服务关系已确认，也不得据此填写 `BOITE.MODE_POSE=IMMEUBLE`；该字段只接受 BOITE 自身块属性、明确复合类型或同等强度的源证据。
+
+当 `Imm` 文字位于两栋建筑的共墙附近时，不能只按文字插入点所在面或最近 PBO 决定。系统先建立“源标签—候选服务面”二部图；仅当全部参与标签与服务面存在唯一完整一一匹配时才自动消歧，并把 IMB 精确落到该面的末端 PBO。存在第二套完整匹配时继续留空关系并进入复核。
+
 ## 证据优先级
 
 1. 可复现的 DWG/DXF HANDLE、块属性、模型/纸空间对象和真实几何接触；
@@ -33,7 +45,7 @@ FDT 的源矩形、端口或块边界是拓扑证据，不是最终的大箱体�
 
 | 地区 | 当前交付 | 现行说明 |
 |---|---:|---|
-| Morocco / AGA-ALB-TR2 | 116 | [morocco/README.md](./morocco/README.md) |
+| Morocco / AGA-ALB-TR2 | 125 | [morocco/README.md](./morocco/README.md) |
 | Indonesia / Gorontalo | 277 | [indonesia/README.md](./indonesia/README.md) |
 
 新图纸必须经过 `profile=auto` 探测；区域特殊事实只能进入配置覆盖层。不得把 AGA、Gorontalo 的项目名、坐标或 HANDLE 写进通用算法。

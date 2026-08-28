@@ -17,7 +17,7 @@ from dataclasses import replace
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 from shapely.geometry import LineString, MultiPoint, Point, Polygon, box
-from shapely.ops import polygonize, substring, unary_union
+from shapely.ops import linemerge, polygonize, substring, unary_union
 
 from .models import CADPrimitive, GISFeature
 from .topology_tree import feature_topology_roots, topology_compatible
@@ -2302,6 +2302,117 @@ def ensure_infrastructure_coverage(
     """
     cables = [feature for feature in features if _is_optical_cable(feature)]
     infrastructure = [feature for feature in features if feature.standard_code == "4204011"]
+
+    # A confirmed carrier is a network, not a one-record shadow of each cable.
+    # Node and dissolve its uncovered cable linework so every emitted feature
+    # is a stable link between junctions.  This is intentionally evidence-
+    # gated: a cable alone still does not prove a duct/aerial/facade carrier.
+    if confirmed_encasement and confirmation_source:
+        explicit_infrastructure = [
+            feature for feature in infrastructure
+            if str((feature.fixed_props or {}).get("SEMANTIC_STATUS") or "")
+            != "DERIVED_CONFIRMED_ENCASEMENT"
+        ]
+        explicit_union = unary_union([
+            feature.geometry for feature in explicit_infrastructure
+            if feature.geometry is not None and not feature.geometry.is_empty
+        ]) if explicit_infrastructure else None
+        uncovered = []
+        for cable in cables:
+            if cable.geometry is None or cable.geometry.is_empty:
+                continue
+            tolerance = 1e-10 if cable.source_crs == 4326 else 0.001
+            if (
+                explicit_union is not None
+                and not explicit_union.is_empty
+                and cable.geometry.difference(explicit_union.buffer(tolerance)).length
+                <= tolerance
+            ):
+                continue
+            uncovered.append(cable)
+        if not uncovered:
+            return 0
+
+        noded = unary_union([feature.geometry for feature in uncovered])
+        network = linemerge(noded) if noded.geom_type == "MultiLineString" else noded
+        segments = list(network.geoms) if network.geom_type == "MultiLineString" else [network]
+        added = 0
+        for index, geometry in enumerate(segments, 1):
+            if geometry.is_empty or geometry.geom_type != "LineString" or geometry.length <= 1e-12:
+                continue
+            sources = [
+                cable for cable in uncovered
+                if geometry.intersection(cable.geometry).length > 1e-12
+            ]
+            if not sources:
+                # Numeric fallback only when exact attribution failed.  A
+                # buffered point crossing must not make every incident cable
+                # look like the owner of the whole carrier link.
+                overlap_tolerance = (
+                    1e-10 if any(item.source_crs == 4326 for item in uncovered) else 0.001
+                )
+                sources = [
+                    cable for cable in uncovered
+                    if geometry.intersection(
+                        cable.geometry.buffer(overlap_tolerance)
+                    ).length >= geometry.length * 0.5
+                ]
+            if not sources:
+                continue
+            source_handles = sorted(str(item.handle) for item in sources)
+            family_text = " ".join(
+                " ".join([
+                    item.layer,
+                    str((item.fixed_props or {}).get("CABLE_FAMILY") or ""),
+                ])
+                for item in sources
+            ).upper()
+            explicit_mode = "FACADE" if "FACADE" in family_text else (
+                "AERIEN" if "ADSS" in family_text or "AERIEN" in family_text else None
+            )
+            derived_props = {
+                "SOURCE_CABLE_HANDLES": json.dumps(source_handles, ensure_ascii=False),
+                "SOURCE_CABLE_COUNT": len(source_handles),
+                "SEMANTIC_STATUS": "DERIVED_CONFIRMED_ENCASEMENT",
+                "ENCLOSURE_EVIDENCE": confirmation_source,
+                "DERIVATION_RULE_VERSION": "INF-CARRIER-v4-NODED-NETWORK",
+            }
+            if len(sources) == 1:
+                source_props = sources[0].fixed_props or {}
+                derived_props.update({
+                    "SOURCE_CABLE": source_props.get("CODE"),
+                    "SOURCE_CABLE_HANDLE": sources[0].handle,
+                    "TOPOLOGY_LAYOUTS": source_props.get("TOPOLOGY_LAYOUTS"),
+                    "TOPOLOGY_LAYOUT_SOURCE": source_props.get("TOPOLOGY_LAYOUT_SOURCE"),
+                    "TOPOLOGY_FRAMEWORK_IDS": source_props.get("TOPOLOGY_FRAMEWORK_IDS"),
+                    "TOPOLOGY_FRAMEWORK_CONFIDENCE": source_props.get(
+                        "TOPOLOGY_FRAMEWORK_CONFIDENCE"
+                    ),
+                })
+            if explicit_mode:
+                derived_props["TYPE"] = explicit_mode
+                derived_props["TYPE_SOURCE"] = "EXPLICIT_CABLE_LAYER_MODE"
+            else:
+                derived_props["TYPE_NULL_REASON"] = (
+                    "CARRIER_CONFIRMED_INSTALLATION_MODE_UNPROVEN"
+                )
+            feature = GISFeature(
+                handle=f"INF-NODED-{index:04d}-{'-'.join(source_handles)[:48]}",
+                feature_type="INFRASTRUCTURE",
+                standard_code="4204011",
+                ext_code=3,
+                geometry=LineString(geometry.coords),
+                layer="INFRASTRUCTURE",
+                source_file=sources[0].source_file,
+                confidence=0.95,
+                category_type="stuff",
+                source_crs=sources[0].source_crs,
+                fixed_props=derived_props,
+            )
+            features.append(feature)
+            added += 1
+        return added
+
     added = 0
     for cable in cables:
         if cable.geometry is None or cable.geometry.is_empty:

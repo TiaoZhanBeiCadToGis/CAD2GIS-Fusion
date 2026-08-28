@@ -39,6 +39,63 @@ def _point_members(geometry: Any) -> List[Point]:
     return []
 
 
+def _unique_complete_face_matching(
+    candidate_faces: Dict[int, set[int]],
+    available_faces: set[int],
+) -> Optional[Dict[int, int]]:
+    """Return the sole complete label-to-face matching, if one exists.
+
+    Shared-wall text anchors are common CAD artefacts.  A point-in-polygon
+    decision can therefore give one label two adjacent candidate faces even
+    though the drawing as a whole still has an unambiguous one-label-per-face
+    solution.  We accept that solution only when every available service face
+    participates and removing any selected edge destroys completeness.  This
+    is a graph invariant; it does not depend on a drawing name, IMM number,
+    source HANDLE or coordinate.
+    """
+    if not candidate_faces or len(candidate_faces) != len(available_faces):
+        return None
+    normalized = {
+        label: set(faces) & available_faces
+        for label, faces in candidate_faces.items()
+    }
+    if any(not faces for faces in normalized.values()):
+        return None
+    if set().union(*normalized.values()) != available_faces:
+        return None
+
+    def perfect_matching(
+        forbidden: Optional[Tuple[int, int]] = None,
+    ) -> Optional[Dict[int, int]]:
+        face_to_label: Dict[int, int] = {}
+
+        def augment(label: int, visited: set[int]) -> bool:
+            for face in sorted(normalized[label]):
+                if forbidden == (label, face) or face in visited:
+                    continue
+                visited.add(face)
+                owner = face_to_label.get(face)
+                if owner is None or augment(owner, visited):
+                    face_to_label[face] = label
+                    return True
+            return False
+
+        for label in sorted(normalized, key=lambda item: (len(normalized[item]), item)):
+            if not augment(label, set()):
+                return None
+        return {label: face for face, label in face_to_label.items()}
+
+    selected = perfect_matching()
+    if selected is None or len(selected) != len(normalized):
+        return None
+    # A second complete solution after excluding any selected edge means the
+    # relation is genuinely ambiguous and must stay in review.
+    for edge in selected.items():
+        if perfect_matching(edge) is not None:
+            return None
+    return selected
+
+
 def _rooted_route_metric(
     cables: Sequence[GISFeature], root_geometry: Any, tolerance: float,
 ):
@@ -123,12 +180,15 @@ def derive_building_service_imbs(
     The algorithm is drawing-independent.  Drawing profiles supply only the
     boundary-layer names and calibrated tolerances.  Service evidence is
     evaluated face-first: a face needs a uniquely ordered terminal BOITE, then
-    ``Imm NN`` labels must identify one face without one-to-one elimination.
-    Shared-wall labels remain review candidates unless a drawing-scoped human
-    verification selects one PBO that is already present in the automatic
-    candidate-face set.  The formal IMB is a Point exactly coincident with the
-    selected terminal PBO; its building footprint and source relation are
-    retained as evidence.
+    ``Imm NN`` labels must identify one face.  A shared-wall label may be
+    resolved by the complete label↔service-face graph only when that graph has
+    exactly one bijection; multiple complete matchings remain ambiguous.  A
+    drawing-scoped human verification may also select one PBO already present
+    in the automatic candidate-face set.  A uniquely resolved IMB is a Point
+    exactly coincident with the selected terminal PBO.  An explicit ``Imm NN``
+    source label is never discarded merely because its face or service
+    relation is ambiguous: it remains an IMB at the source text anchor, without
+    a fabricated BPE_CODE, while all candidate faces are retained for review.
     """
     pattern = re.compile(r"^\s*Imm\s*0*(\d{1,3})\s*$", re.I)
     layer_keys = {str(value).casefold() for value in boundary_layers}
@@ -325,6 +385,7 @@ def derive_building_service_imbs(
     # label consumes one of its candidate faces.
     assignments: Dict[int, int] = {}
     verified_assignments: Dict[int, Dict[str, str]] = {}
+    assignment_evidence: Dict[int, str] = {}
     invalid_verified_labels: set[int] = set()
     for label_index, (number, _annotation, _text_point) in enumerate(pending_labels):
         rule = verified_rules.get(number)
@@ -341,9 +402,30 @@ def derive_building_service_imbs(
         if len(matching_faces) == 1 and rule["confirmation_source"]:
             assignments[label_index] = matching_faces[0]
             verified_assignments[label_index] = rule
+            assignment_evidence[label_index] = "HUMAN_VERIFIED_CANDIDATE_FACE"
         else:
             invalid_verified_labels.add(label_index)
             invalid_human_verified_assignments.append(f"IMM-{number:02d}")
+
+    unassigned_labels = {
+        label_index: set(candidates.get(label_index, set()))
+        for label_index in range(len(pending_labels))
+        if label_index not in assignments and label_index not in invalid_verified_labels
+    }
+    available_faces = set(service_faces) - set(assignments.values())
+    complete_matching = _unique_complete_face_matching(
+        unassigned_labels, available_faces,
+    )
+    if complete_matching is not None:
+        assignments.update(complete_matching)
+        assignment_evidence.update({
+            label_index: (
+                "SOURCE_LABEL_UNIQUE_FACE"
+                if len(unassigned_labels[label_index]) == 1
+                else "GLOBAL_UNIQUE_LABEL_FACE_MATCHING"
+            )
+            for label_index in complete_matching
+        })
 
     singleton_claims: Dict[int, List[int]] = {}
     for label_index, face_set in candidates.items():
@@ -352,6 +434,7 @@ def derive_building_service_imbs(
     for face_index, label_indices in singleton_claims.items():
         if len(label_indices) == 1:
             assignments[label_indices[0]] = face_index
+            assignment_evidence[label_indices[0]] = "SOURCE_LABEL_UNIQUE_FACE"
 
     for label_index, (number, annotation, text_point) in enumerate(pending_labels):
         face_index = assignments.get(label_index)
@@ -373,6 +456,50 @@ def derive_building_service_imbs(
                     for candidate_index in sorted(available)
                 ],
             )
+            candidate_face_evidence = [
+                {
+                    "face_index": candidate_index,
+                    "wkt": service_faces[candidate_index][0].wkt,
+                }
+                for candidate_index in sorted(available)
+            ]
+            # ``Imm NN`` is itself source evidence for a building record, but
+            # not for which PBO serves it and not for that PBO's installation
+            # mode.  Preserve the object at the text anchor and leave those
+            # cross-layer fields empty until the ambiguity is resolved.
+            features.append(GISFeature(
+                handle=f"IMB-{annotation.handle}", feature_type="IMB",
+                standard_code="4101011", ext_code=1, geometry=text_point,
+                layer="IMB", source_file=source_file, confidence=0.70,
+                category_type="thing", instance_id=f"IMM-{number:02d}",
+                source_crs=source_crs,
+                fixed_props={
+                    "CODE": f"IMM-{number:02d}",
+                    "ORIGINAL_ID": f"IMM-{number:02d}",
+                    "NOM_BATIMENT": f"Imm {number:02d}",
+                    "TYPE_BATIMENT": "IMMEUBLE",
+                    "BUILDING_TYPE_STATUS": "SOURCE_TEXT",
+                    "DISPLAY_LABEL": f"IMM-{number:02d}",
+                    "LABEL_SOURCE": "SOURCE_TEXT_IMM",
+                    "LABEL_CONFIDENCE": 0.99,
+                    "SEMANTIC_STATUS": "SOURCE_LABEL_RELATION_UNRESOLVED",
+                    "SOURCE_HANDLE": annotation.handle,
+                    "SOURCE_LAYER": annotation.layer,
+                    "TEXT_X": float(text_point.x),
+                    "TEXT_Y": float(text_point.y),
+                    "BUILDING_RELATION_STATUS": "PENDING_REVIEW",
+                    "BUILDING_RELATION_REASON": reason,
+                    "CANDIDATE_FACE_INDICES": json.dumps(
+                        [item["face_index"] for item in candidate_face_evidence],
+                        ensure_ascii=False,
+                    ),
+                    "CANDIDATE_BUILDING_FOOTPRINTS": json.dumps(
+                        candidate_face_evidence, ensure_ascii=False,
+                    ),
+                },
+            ))
+            added += 1
+            existing.add(number)
             continue
 
         face, score, cable_handle, service_boite = service_faces[face_index]
@@ -414,6 +541,9 @@ def derive_building_service_imbs(
                 "ACCESS_CABLE_HANDLE": cable_handle,
                 "ACCESS_DISTANCE": round(score, 6),
                 "ACCESS_EVIDENCE": "BUILDING_FACE_LAST_BOITE",
+                "BUILDING_ASSIGNMENT_EVIDENCE": assignment_evidence.get(
+                    label_index, "SOURCE_LABEL_UNIQUE_FACE",
+                ),
                 "HUMAN_VERIFICATION_SOURCE": (
                     verification["confirmation_source"] if verification is not None else ""
                 ),
@@ -440,6 +570,9 @@ def derive_building_service_imbs(
                 "HUMAN_VERIFIED" if verification is not None
                 else "CANDIDATE_PENDING_HUMAN_VERIFICATION"
             ),
+            "assignment_evidence": assignment_evidence.get(
+                label_index, "SOURCE_LABEL_UNIQUE_FACE",
+            ),
         }
         if verification is not None:
             accepted_assignment["confirmation_source"] = verification["confirmation_source"]
@@ -459,6 +592,10 @@ def derive_building_service_imbs(
         "label_boundary_tolerance": tolerance,
         "service_face_count": len(service_faces),
         "human_verified": human_verified_count,
+        "global_unique_assignments": sum(
+            evidence == "GLOBAL_UNIQUE_LABEL_FACE_MATCHING"
+            for evidence in assignment_evidence.values()
+        ),
         "invalid_human_verified_assignments": sorted(invalid_human_verified_assignments),
         "accepted_assignments": accepted_assignments,
         "service_faces": [

@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 from pathlib import Path
 import sys
 
@@ -18,14 +17,17 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from cad2gis.drawing_semantics import CABLE_LEGEND_LABELS
+from cad2gis.qgis_style_catalog import (
+    load_legend_catalog,
+    observed_legend_entries,
+    resolve_qgis_filter_expression,
+)
 
 from qgis.PyQt.QtCore import QSize
 from qgis.PyQt.QtGui import QColor, QFont, QImage, QPainter
 from qgis.core import (
     Qgis,
     QgsApplication,
-    QgsCategorizedSymbolRenderer,
     QgsCoordinateReferenceSystem,
     QgsCoordinateTransform,
     QgsFillSymbol,
@@ -39,15 +41,22 @@ from qgis.core import (
     QgsProject,
     QgsRasterLayer,
     QgsReferencedRectangle,
-    QgsRendererCategory,
     QgsRuleBasedRenderer,
     QgsSimpleLineCallout,
-    QgsSingleSymbolRenderer,
     QgsTextBufferSettings,
     QgsTextFormat,
     QgsVectorLayer,
     QgsVectorLayerSimpleLabeling,
 )
+
+
+LEGEND_CATALOG = load_legend_catalog()
+FIELD_NAME_ALIASES = json.loads(
+    (PROJECT_ROOT / "config" / "field_truncation_aliases.json").read_text(
+        encoding="utf-8"
+    )
+)
+FIELD_NAME_ALIASES.pop("_meta", None)
 
 
 # QGIS layer-tree order is top to bottom.  Infrastructure deliberately sits
@@ -59,6 +68,12 @@ FIELD_ALIASES = {
     "DISPLAY_LABEL": "Map Label",
     "TYPE": "Asset Type",
     "TYPE_CABLE": "Cable Role",
+    "MODE_POSE": "Installation / Mounting",
+    "TYPE_BATIMENT": "Building Type",
+    "SITE_ROLE": "Site Role",
+    "FUNCTION_ROLE": "Enclosure Function",
+    "FACILITY_ROLE": "Facility Role",
+    "BOUNDARY_STATUS": "Boundary Evidence",
     "CAPACITE": "Capacity (FO)",
     "ORIGINE": "From Asset",
     "EXTREMITE": "To Asset",
@@ -77,7 +92,9 @@ FIELD_ALIASES = {
 }
 
 ATTRIBUTE_ORDER = [
-    "CODE", "DISPLAY_LABEL", "TYPE", "TYPE_CABLE", "CAPACITE",
+    "CODE", "DISPLAY_LABEL", "TYPE", "TYPE_CABLE", "MODE_POSE",
+    "TYPE_BATIMENT", "SITE_ROLE", "FUNCTION_ROLE", "FACILITY_ROLE",
+    "BOUNDARY_STATUS", "CAPACITE",
     "ORIGINE", "EXTREMITE", "CONNECTED_CABLE", "SOURCE_CABLE",
     "ORIGINAL_ID", "SEMANTIC_STATUS", "LABEL_SOURCE", "LABEL_CONFIDENCE",
     "CONFIDENCE", "FEATURE_TYPE", "STANDARD_CODE", "HANDLE", "LAYER",
@@ -309,218 +326,149 @@ def _label(
     layer.setMaximumScale(0.0)
 
 
-def _line_style(layer: QgsVectorLayer) -> None:
-    if layer.name() == "CABLE" and layer.fields().indexOf("CAPACITE") >= 0:
-        records = list(layer.getFeatures())
-        cable_type_index = layer.fields().indexOf("TYPE_CABLE")
-        capacity_index = layer.fields().indexOf("CAPACITE")
-
-        def feature_cable_type(feature) -> str:
-            if cable_type_index < 0:
-                return ""
-            return str(feature[cable_type_index] or "").strip().upper()
-
-        def capacity(feature):
+def _plain_records(layer: QgsVectorLayer) -> list[dict[str, object]]:
+    names = [field.name() for field in layer.fields()]
+    records = []
+    for feature in layer.getFeatures():
+        row = {}
+        comment_fields = set()
+        for name in names:
+            value = feature[name]
             try:
-                value = float(feature[capacity_index])
-                return None if math.isnan(value) else int(round(value))
-            except (TypeError, ValueError):
-                return None
-
-        colors = {144: "#1746D1", 72: "#E53935", 64: "#6A1B9A", 48: "#20B848", 24: "#D94FD5", 12: "#F57C00"}
-        root = QgsRuleBasedRenderer.Rule(None)
-        non_optical = "'SLING_WIRE','DROP_DUCT','FEEDER_CABLE_ROUTE'"
-        special = {
-            "SLING_WIRE": ("#00C7D9", "solid", CABLE_LEGEND_LABELS["SLING_WIRE"]),
-            "DROP_DUCT": ("#1746D1", "dash", CABLE_LEGEND_LABELS["DROP_DUCT"]),
-            "FEEDER_CABLE_ROUTE": (
-                "#111111", "solid", CABLE_LEGEND_LABELS["FEEDER_CABLE_ROUTE"],
-            ),
-        }
-        for cable_class, (color, style, label) in special.items():
-            if not any(feature_cable_type(record) == cable_class for record in records):
+                if value is None or value.isNull():
+                    value = None
+            except AttributeError:
+                pass
+            row[name] = value
+            canonical = FIELD_NAME_ALIASES.get(name)
+            if canonical and canonical not in row:
+                row[canonical] = value
+        # Shapefile cannot carry the rich extension schema.  output_writer
+        # therefore preserves selected provenance as KEY=VALUE pairs in
+        # COMMENT.  Rehydrate those presentation keys for generic legend
+        # selection; the underlying business table remains untouched.
+        for token in str(row.get("COMMENT") or "").split(";"):
+            if "=" not in token:
                 continue
-            symbol = QgsLineSymbol.createSimple({
-                "color": color, "width": "0.90", "line_style": style,
-            })
-            root.appendChild(QgsRuleBasedRenderer.Rule(
-                symbol, filterExp=f'"TYPE_CABLE"=\'{cable_class}\'', label=label,
-            ))
-        for value, color in colors.items():
-            if not any(
-                feature_cable_type(record) not in special and capacity(record) == value
-                for record in records
-            ):
-                continue
-            symbol = QgsLineSymbol.createSimple({"color": color, "width": "0.85"})
-            root.appendChild(QgsRuleBasedRenderer.Rule(
-                symbol,
-                filterExp=(
-                    f'coalesce("TYPE_CABLE",\'\') NOT IN ({non_optical}) '
-                    f'AND "CAPACITE"={value}'
-                ),
-                label=f"{value} FO",
-            ))
-        if any(
-            feature_cable_type(record) not in special and capacity(record) is None
-            for record in records
-        ):
-            root.appendChild(QgsRuleBasedRenderer.Rule(
-                QgsLineSymbol.createSimple({"color": "#607D8B", "width": "0.70"}),
-                filterExp=(
-                    f'coalesce("TYPE_CABLE",\'\') NOT IN ({non_optical}) '
-                    'AND "CAPACITE" IS NULL'
-                ),
-                label="Optical capacity unknown",
-            ))
-        layer.setRenderer(QgsRuleBasedRenderer(root))
-        # Fibre count is already encoded by the categorized legend. Repeating
-        # it on every route adds clutter and increases PAL placement work.
-        layer.setLabelsEnabled(False)
-    elif layer.name() == "INFRASTRUCTURE":
-        type_index = layer.fields().indexOf("TYPE")
-        present = {
-            str(feature[type_index] or "").strip().upper()
-            for feature in layer.getFeatures()
-        } if type_index >= 0 else set()
-        definitions = [
-            ("UNDERGROUND", {"color": "#6A1B9A", "width": "0.95"}, "Underground"),
-            ("AERIAL", {"color": "#0288D1", "width": "0.95", "line_style": "dash"}, "Aerial"),
-            ("FACADE", {"color": "#EF6C00", "width": "0.95", "line_style": "dash"}, "Facade"),
-            ("BUILDING", {"color": "#20B848", "width": "0.95", "line_style": "dash"}, "Building"),
-        ]
-        categories = [
-            QgsRendererCategory(value, QgsLineSymbol.createSimple(symbol), label)
-            for value, symbol, label in definitions
-            if value in present
-        ]
-        if present - {item[0] for item in definitions}:
-            categories.append(QgsRendererCategory(
-                None,
-                QgsLineSymbol.createSimple({"color": "#78909C", "width": "0.85"}),
-                "Other",
-            ))
-        layer.setRenderer(QgsCategorizedSymbolRenderer(
-            "TYPE", categories,
-        ))
+            key, value = (part.strip() for part in token.split("=", 1))
+            if key and value and not row.get(key):
+                row[key] = value
+                comment_fields.add(key)
+        row["__COMMENT_FIELDS__"] = comment_fields
+        records.append(row)
+    return records
 
 
-def _mixed_boite_style(layer: QgsVectorLayer) -> None:
-    root = QgsRuleBasedRenderer.Rule(None)
-    records = list(layer.getFeatures())
-    type_index = layer.fields().indexOf("TYPE")
+def _catalog_symbol(layer: QgsVectorLayer, spec: dict[str, object]):
+    color = str(spec.get("color") or "#78909C")
+    line_style = str(spec.get("line_style") or "solid").replace("_", " ")
+    if layer.geometryType() == Qgis.GeometryType.Line:
+        symbol = QgsLineSymbol.createSimple({
+            "color": color,
+            "width": str(spec.get("width") or 0.90),
+            "line_style": line_style,
+        })
+        symbol.setOpacity(float(spec.get("opacity") or 1.0))
+        return symbol
+    if layer.geometryType() == Qgis.GeometryType.Polygon:
+        symbol = QgsFillSymbol.createSimple({
+            "color": color,
+            "style": "solid",
+            "outline_color": str(spec.get("outline_color") or color),
+            "outline_width": str(spec.get("outline_width") or 1.10),
+            "outline_style": line_style,
+        })
+        symbol.setOpacity(float(spec.get("fill_opacity") or spec.get("opacity") or 0.10))
+        return symbol
+    return QgsMarkerSymbol.createSimple({
+        "name": str(spec.get("shape") or "circle"),
+        "color": color,
+        "outline_color": str(spec.get("outline_color") or "#FFFFFF"),
+        "outline_width": str(spec.get("outline_width") or 0.45),
+        "size": str(spec.get("size") or (5.2 if layer.name() == "BOITE" else 4.8)),
+    })
 
-    def feature_subtype(feature) -> str:
-        return str(feature[type_index] or "").strip().upper() if type_index >= 0 else ""
 
-    present_types = {feature_subtype(feature) for feature in records}
-    point_colors = {
-        "FAT": "#20C953", "PBO": "#20C953", "BPE": "#FFB300",
-    }
-    point_shapes = {"FAT": "circle", "PBO": "circle", "BPE": "diamond"}
-    for boite_type, color in point_colors.items():
-        if boite_type not in present_types:
-            continue
-        symbol = QgsMarkerSymbol.createSimple({"name": point_shapes[boite_type], "color": color, "outline_color": "#7A0018", "outline_width": "0.45", "size": "5.2"})
-        label = boite_type
-        root.appendChild(QgsRuleBasedRenderer.Rule(symbol, filterExp=f"geometry_type($geometry)='Point' AND \"TYPE\"='{boite_type}'", label=label))
-    if present_types - set(point_colors):
-        other = QgsMarkerSymbol.createSimple({"name": "diamond", "color": "#546E7A", "outline_color": "#FFFFFF", "size": "5.0"})
-        root.appendChild(QgsRuleBasedRenderer.Rule(other, filterExp="geometry_type($geometry)='Point' AND coalesce(\"TYPE\",'') NOT IN ('FAT','PBO','BPE')", label="Other enclosure"))
-    layer.setRenderer(QgsRuleBasedRenderer(root))
-    # Morocco templates place BOITE identifiers outside the device symbol in
-    # a strong blue italic label.  Cartographic placement gives QGIS eight
-    # candidate positions and respects the symbol as an obstacle.
-    label_field = "DISPLAY_LABEL" if layer.fields().indexOf("DISPLAY_LABEL") >= 0 else "CODE"
-    _label(
-        layer, label_field, size=7.9, color="#084BC4",
-        outside=True, bold=True, italic=False, priority=10,
-        # No scale gate: confirmed business identifiers must remain available
-        # from the project overview down to engineering-detail zoom levels.
-        show_expression=f'coalesce("{label_field}",\'\') <> \'\'', max_labels=0,
+def _catalog_renderer(layer: QgsVectorLayer) -> list[dict[str, object]]:
+    records = _plain_records(layer)
+    entries = observed_legend_entries(
+        layer.name(),
+        records,
+        LEGEND_CATALOG,
+        include_empty=bool(
+            LEGEND_CATALOG["display"]["retain_zero_count_categories"]
+        ),
     )
+    available_fields = {field.name() for field in layer.fields()}
+    comment_fields = {
+        field
+        for record in records
+        for field in record.get("__COMMENT_FIELDS__", set())
+    }
+    root = QgsRuleBasedRenderer.Rule(None)
+    for entry in entries:
+        expression = resolve_qgis_filter_expression(
+            str(entry["filter_expression"]),
+            available_fields,
+            FIELD_NAME_ALIASES,
+            comment_fields,
+        )
+        root.appendChild(QgsRuleBasedRenderer.Rule(
+            _catalog_symbol(layer, dict(entry["spec"])),
+            filterExp=expression,
+            label=str(entry["label"]),
+        ))
+    layer.setRenderer(QgsRuleBasedRenderer(root))
+    return entries
 
 
 def _default_style(layer: QgsVectorLayer) -> None:
+    """Apply the shared eight-layer legend without drawing-name branches."""
+    _catalog_renderer(layer)
+    if layer.name() in {"CABLE", "INFRASTRUCTURE", "ZPM", "ZNRO"}:
+        layer.setLabelsEnabled(False)
+        return
+    label_field = (
+        "DISPLAY_LABEL"
+        if layer.fields().indexOf("DISPLAY_LABEL") >= 0
+        else "CODE"
+    )
+    point_priorities = LEGEND_CATALOG["display"]["point_label_priorities"]
     if layer.name() == "BOITE":
-        _mixed_boite_style(layer)
-        return
-    if layer.geometryType() == Qgis.GeometryType.Line:
-        _line_style(layer)
-        return
-    if layer.geometryType() == Qgis.GeometryType.Point:
-        colors = {"PTECH": "#D7193F", "SITE": "#8D5524", "IMB": "#111111"}
-        shapes = {"PTECH": "diamond", "SITE": "hexagon", "IMB": "square"}
-        layer.setRenderer(QgsSingleSymbolRenderer(QgsMarkerSymbol.createSimple({
-            "name": shapes.get(layer.name(), "circle"),
-            "color": colors.get(layer.name(), "#1565C0"),
-            "outline_color": "#FFFFFF",
-            "outline_width": "0.45",
-            "size": "4.8",
-        })))
-        if layer.name() == "SITE" and layer.fields().indexOf("TYPE") >= 0:
-            present_types = {
-                str(feature["TYPE"] or "").strip().upper()
-                for feature in layer.getFeatures()
-            }
-            if "FDT" in present_types:
-                categories = [QgsRendererCategory(
-                    "FDT",
-                    QgsMarkerSymbol.createSimple({
-                        "name": "square", "color": "#8D5524",
-                        "outline_color": "#FFFFFF", "outline_width": "0.45",
-                        "size": "4.8",
-                    }),
-                    "FDT / Site",
-                )]
-                if present_types - {"FDT"}:
-                    categories.append(QgsRendererCategory(
-                        None,
-                        QgsMarkerSymbol.createSimple({
-                            "name": "hexagon", "color": "#8D5524",
-                            "outline_color": "#FFFFFF", "outline_width": "0.45",
-                            "size": "4.8",
-                        }),
-                        "Other site",
-                    ))
-                layer.setRenderer(QgsCategorizedSymbolRenderer("TYPE", categories))
-        if layer.name() == "PTECH":
-            label_field = "DISPLAY_LABEL" if layer.fields().indexOf("DISPLAY_LABEL") >= 0 else "CODE"
-            _label(
-                layer, label_field, size=8.0, color="#30343B",
-                outside=True, italic=True, priority=6,
-                show_expression=f'coalesce("{label_field}",\'\') <> \'\'',
-                max_labels=0,
-            )
-        elif layer.name() == "SITE":
-            label_field = "DISPLAY_LABEL" if layer.fields().indexOf("DISPLAY_LABEL") >= 0 else "CODE"
-            _label(
-                layer, label_field, size=8.4, color="#8A1018",
-                outside=True, bold=True, priority=9,
-                show_expression=f'coalesce("{label_field}",\'\') <> \'\'', max_labels=0,
-            )
-        else:
-            label_field = "DISPLAY_LABEL" if layer.fields().indexOf("DISPLAY_LABEL") >= 0 else "CODE"
-            _label(
-                layer, label_field, size=7.4, color="#30343B",
-                outside=True, priority=4,
-                show_expression=f'coalesce("{label_field}",\'\') <> \'\'', max_labels=0,
-            )
-        return
-    if layer.geometryType() == Qgis.GeometryType.Polygon:
-        if layer.name() == "ZPM":
-            symbol = QgsFillSymbol.createSimple({
-                "color": "#2F8EDB", "style": "solid",
-                "outline_color": "#2F8EDB", "outline_width": "0.7",
-            })
-            symbol.setOpacity(0.055)
-        else:
-            symbol = QgsFillSymbol.createSimple({
-                "color": "#D45A2A", "style": "solid",
-                "outline_color": "#D32F2F", "outline_width": "0.8",
-            })
-            symbol.setOpacity(0.045)
-        layer.setRenderer(QgsSingleSymbolRenderer(symbol))
+        _label(
+            layer, label_field, size=7.9, color="#084BC4",
+            outside=True, bold=True, priority=point_priorities["BOITE"],
+            show_expression=f'coalesce("{label_field}",\'\') <> \'\'',
+            max_labels=0,
+        )
+    elif layer.name() == "SITE":
+        _label(
+            layer, label_field, size=8.4, color="#8A1018",
+            outside=True, bold=True, priority=point_priorities["SITE"],
+            show_expression=f'coalesce("{label_field}",\'\') <> \'\'',
+            max_labels=0,
+        )
+    elif layer.name() == "PTECH":
+        _label(
+            layer, label_field, size=8.0, color="#30343B",
+            outside=True, italic=True, priority=point_priorities["PTECH"],
+            show_expression=f'coalesce("{label_field}",\'\') <> \'\'',
+            max_labels=0,
+        )
+    elif layer.name() == "IMB":
+        _label(
+            layer, label_field, size=7.4, color="#30343B",
+            outside=True, priority=point_priorities["IMB"],
+            show_expression=f'coalesce("{label_field}",\'\') <> \'\'',
+            max_labels=0,
+        )
+    else:
+        _label(
+            layer, label_field, size=7.4, color="#30343B",
+            outside=True, priority=4,
+            show_expression=f'coalesce("{label_field}",\'\') <> \'\'',
+            max_labels=0,
+        )
 
 
 def _add_layer(
@@ -539,6 +487,10 @@ def _add_layer(
     project.addMapLayer(layer, False)
     node = group.addLayer(layer)
     node.setItemVisibilityChecked(visible)
+    node.setCustomProperty(
+        "showFeatureCount",
+        bool(LEGEND_CATALOG["display"]["show_feature_counts"]),
+    )
     return layer
 
 

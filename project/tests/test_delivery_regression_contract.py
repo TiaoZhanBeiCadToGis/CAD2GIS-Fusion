@@ -23,7 +23,7 @@ def test_delivery_regression_contract_is_complete_and_consistent():
         "ZPM",
         "ZNRO",
     ]
-    for country, expected_total in (("Indonesia", 277), ("Morocco", 116)):
+    for country, expected_total in (("Indonesia", 277), ("Morocco", 125)):
         profile = contract["countries"][country]
         assert set(profile["layer_counts"]) == set(contract["layers"])
         assert sum(profile["layer_counts"].values()) == expected_total

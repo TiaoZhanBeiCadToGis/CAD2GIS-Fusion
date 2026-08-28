@@ -91,6 +91,11 @@ Topology is a graph invariant, not a visual styling trick.
   shared drawing evidence; it does not join the two rooted optical trees.
 - PBO/BOITE points must land on their intended network branch. PTECH aligns to
   compatible INFRASTRUCTURE, not arbitrarily to CABLE.
+- When source or reviewed evidence confirms a carrier network, node and
+  dissolve its accepted optical linework into links between junctions. Retain
+  every contributing source CABLE handle on each derived INFRASTRUCTURE link;
+  do not interpret the resulting link count as a count of independently
+  observed ducts, and do not run this derivation without carrier evidence.
 - Deterministic, unique, small gaps may be repaired automatically with a repair
   code, distance and original geometry. Require the same named TOPOLOGY
   framework and semantic network; similar candidates, conflicting schematic
