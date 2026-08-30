@@ -106,6 +106,45 @@ def test_root_ownership_uses_preserved_source_footprint_not_display_point():
     assert geometry.bounds == (0.0, 0.0, 2.0, 2.0)
 
 
+def test_existing_type_cable_without_unique_root_is_not_role_evidence():
+    roots = [
+        _feature("SITE", "S1", Point(0, 0), {"CODE": "S1"}),
+        _feature("SITE", "S2", Point(0, 1), {"CODE": "S2"}),
+    ]
+    cable = _feature(
+        "CABLE", "C1", LineString([(0, 0), (10, 0)]),
+        {"TYPE_CABLE": "TRANSPORT", "CODE": "STALE"},
+    )
+    boite = _feature(
+        "BOITE", "B1", Point(10, 0), {"TYPE": "PBO", "CODE": "B1"},
+    )
+
+    result = finalize_rooted_network_delivery([*roots, boite, cable], "TEST")
+
+    assert result["unresolved_cables"] == ["C1"]
+    assert "CODE" not in cable.fixed_props
+    assert "ORIGINE" not in cable.fixed_props
+    assert "EXTREMITE" not in cable.fixed_props
+
+
+def test_pbo_to_colocated_imb_does_not_manufacture_zero_length_drop():
+    site = _feature("SITE", "S1", Point(0, 0), {"CODE": "S1"})
+    pbo = _feature(
+        "BOITE", "B1", Point(10, 0), {"TYPE": "PBO", "CODE": "B1"},
+    )
+    imb = _feature("IMB", "I1", Point(10, 0), {"ORIGINAL_ID": "IMM-1"})
+    cable = _feature("CABLE", "C1", LineString([(0, 0), (10, 0)]))
+    features = [site, pbo, imb, cable]
+
+    finalize_rooted_network_delivery(features, "TEST")
+
+    delivered_cables = [
+        item for item in features if item.standard_code == "4203011"
+    ]
+    assert delivered_cables == [cable]
+    assert cable.geometry.length == 10.0
+
+
 def test_rooted_delivery_accepts_arbitrary_project_code_and_preserves_imm():
     site = _feature("SITE", "ROOT", Point(0, 0), {"CODE": "Source rack"})
     bpe = _feature("BOITE", "BPE", Point(10, 0), {"CODE": "BJ-01", "TYPE": "BPE"})
