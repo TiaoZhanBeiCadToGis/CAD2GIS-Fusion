@@ -41,7 +41,12 @@ from .context_inference import ContextInferenceEngine, UNCLASSIFIED_CODES, detec
 from .context import PipelineContext
 from .design_checker import DesignChecker
 from .exceptions import CAD2GISError
-from .fusion_audit import run_relation_audit
+from .field_dependency_audit import snapshot_formal_fields
+from .fusion_audit import (
+    run_code_dependency_audit,
+    run_field_decision_audit,
+    run_relation_audit,
+)
 from .input_parser import parse_cad
 from .legend_recognizer import (
     apply_legend_technical_hints,
@@ -784,6 +789,12 @@ class Pipeline:
     ) -> None:
         """Apply auditable source/geometry/project/topology/manual field fills."""
         ctx.report_progress("[层4b] 项目字段回填与稳定 CODE 分配")
+        fusion_enabled = bool(
+            (self.config.get("fusion_audit", {}) or {}).get("enabled", False)
+        )
+        fields_before = (
+            snapshot_formal_fields(ctx.gis_features) if fusion_enabled else None
+        )
         settings = self.config.get("telecom_delivery", {}) or {}
         rooted_delivery = settings.get("rooted_delivery", {}) or {}
         manifest, report = apply_project_profile(
@@ -791,6 +802,8 @@ class Pipeline:
             ctx.target_epsg or ctx.source_epsg,
             rooted_delivery_config=rooted_delivery,
         )
+        if fields_before is not None:
+            run_field_decision_audit(ctx, fields_before, report.get("events", []))
         if (
             rooted_delivery.get("project_code")
             and (ctx.stats.get("fdt_site_mapping") or {}).get("status") == "PROMOTED"
@@ -833,6 +846,8 @@ class Pipeline:
                 not str((item.fixed_props or {}).get("CODE") or "").strip()
                 for item in ctx.gis_features
             )
+        if fusion_enabled:
+            run_code_dependency_audit(ctx)
         ctx.stats["resolved_project_profile"] = profile.resolved_dict()
         ctx.stats["code_assignment_manifest"] = manifest
         ctx.stats["field_fill_report"] = report

@@ -7,6 +7,10 @@ from typing import Iterable
 
 from .context import PipelineContext
 from .exceptions import CAD2GISError
+from .field_dependency_audit import (
+    audit_code_dependencies,
+    audit_field_decisions,
+)
 from .models import GISFeature
 from .relation_audit import audit_network_relations
 
@@ -48,3 +52,27 @@ def run_relation_audit(
     stats = result.to_stats()
     ctx.stats.setdefault("fusion_audit", {})["relations"] = stats
     return stats
+
+
+def run_field_decision_audit(
+    ctx: PipelineContext,
+    before: dict[str, dict[str, object]],
+    events: Iterable[dict[str, object]],
+) -> list[dict[str, object]]:
+    """Record field-event reconciliation while enforcing audit read-onlyness."""
+    business_before = snapshot_business_state(ctx.gis_features)
+    decisions = audit_field_decisions(before, ctx.gis_features, events)
+    if snapshot_business_state(ctx.gis_features) != business_before:
+        raise CAD2GISError("融合字段决策审计违反只读约束：正式要素发生变化")
+    ctx.stats.setdefault("fusion_audit", {})["field_decisions"] = decisions
+    return decisions
+
+
+def run_code_dependency_audit(ctx: PipelineContext) -> dict[str, object]:
+    """Record CODE dependency issues while enforcing audit read-onlyness."""
+    business_before = snapshot_business_state(ctx.gis_features)
+    result = audit_code_dependencies(ctx.gis_features)
+    if snapshot_business_state(ctx.gis_features) != business_before:
+        raise CAD2GISError("融合 CODE 依赖审计违反只读约束：正式要素发生变化")
+    ctx.stats.setdefault("fusion_audit", {})["code_dependencies"] = result
+    return result
