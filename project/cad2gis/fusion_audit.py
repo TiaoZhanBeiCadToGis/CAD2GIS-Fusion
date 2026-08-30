@@ -11,6 +11,7 @@ from .field_dependency_audit import (
     audit_code_dependencies,
     audit_field_decisions,
 )
+from .fibre_allocation_audit import audit_fibre_allocations
 from .models import GISFeature
 from .relation_audit import audit_network_relations
 
@@ -75,4 +76,14 @@ def run_code_dependency_audit(ctx: PipelineContext) -> dict[str, object]:
     if snapshot_business_state(ctx.gis_features) != business_before:
         raise CAD2GISError("融合 CODE 依赖审计违反只读约束：正式要素发生变化")
     ctx.stats.setdefault("fusion_audit", {})["code_dependencies"] = result
+    return result
+
+
+def run_fibre_allocation_audit(ctx: PipelineContext) -> dict[str, object]:
+    """Record CODE-first fibre candidates while enforcing read-onlyness."""
+    business_before = snapshot_business_state(ctx.gis_features)
+    result = audit_fibre_allocations(ctx.annotations, ctx.gis_features)
+    if snapshot_business_state(ctx.gis_features) != business_before:
+        raise CAD2GISError("融合纤芯审计违反只读约束：正式要素发生变化")
+    ctx.stats.setdefault("fusion_audit", {})["fibre_allocations"] = result
     return result
