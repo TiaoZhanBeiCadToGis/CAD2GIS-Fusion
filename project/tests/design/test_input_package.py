@@ -13,6 +13,8 @@ import pyogrio
 import pytest
 import yaml
 from shapely.geometry import LineString, Point, Polygon
+
+import cad2gis.design as design_api
 from cad2gis.design.input_package import DesignInputError, load_design_input
 from scripts.freeze_design_input import (
     BUSINESS_LAYERS,
@@ -577,6 +579,47 @@ def _write_loader_package(tmp_path: Path, **gpkg_options) -> Path:
         json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     return manifest_path
+
+
+def test_design_public_api_exports_input_package_contract():
+    assert design_api.DesignInputPackage.__name__ == "DesignInputPackage"
+    assert design_api.load_design_input is load_design_input
+
+
+def test_loader_prefers_nearest_relative_reference_in_linked_worktree_layout(
+    tmp_path,
+):
+    main_evidence = tmp_path / "project" / "config" / "evidence.json"
+    linked_root = tmp_path / ".worktrees" / "feature"
+    linked_evidence = linked_root / "project" / "config" / "evidence.json"
+    package_dir = linked_root / "project" / "data" / "output" / "design_inputs" / "sample"
+    package_dir.mkdir(parents=True)
+    main_evidence.parent.mkdir(parents=True)
+    linked_evidence.parent.mkdir(parents=True)
+    evidence_content = '{"kind":"shared-repository-evidence"}'
+    main_evidence.write_text(evidence_content, encoding="utf-8")
+    linked_evidence.write_text(evidence_content, encoding="utf-8")
+
+    manifest_path = _write_loader_package(package_dir)
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    reference = "project/config/evidence.json"
+    for frozen_file in manifest["files"]:
+        if frozen_file["role"] == "FUTURE_EVIDENCE_ROLE":
+            frozen_file["path"] = reference
+            frozen_file["sha256"] = _sha256(linked_evidence)
+            frozen_file["size_bytes"] = linked_evidence.stat().st_size
+    manifest["evidence_package_ref"] = [
+        reference if item == "evidence.json" else item
+        for item in manifest["evidence_package_ref"]
+    ]
+    manifest_path.write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+
+    package = load_design_input(manifest_path)
+
+    frozen_file = package.evidence_index.by_role["FUTURE_EVIDENCE_ROLE"][0]
+    assert frozen_file.path == linked_evidence.resolve()
 
 
 def test_loader_preserves_all_layers_empty_layers_and_source_hash(tmp_path):

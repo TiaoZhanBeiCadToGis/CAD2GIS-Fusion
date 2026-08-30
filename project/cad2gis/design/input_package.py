@@ -170,26 +170,16 @@ def _resolve_reference(reference: str, manifest_path: Path) -> Path:
         )
 
     bases = [manifest_path.parent, *manifest_path.parents]
-    matches: list[Path] = []
     seen: set[str] = set()
     for base in bases:
         candidate = (base / raw).resolve()
         key = str(candidate).casefold()
         if key not in seen and candidate.is_file():
-            matches.append(candidate)
-            seen.add(key)
-    if not matches:
-        raise DesignInputError(
-            "FILE_NOT_FOUND", "manifest file does not exist", reference=reference
-        )
-    if len(matches) > 1:
-        raise DesignInputError(
-            "AMBIGUOUS_FILE_REFERENCE",
-            "relative manifest reference resolves to more than one file",
-            reference=reference,
-            matches=[str(item) for item in matches],
-        )
-    return matches[0]
+            return candidate
+        seen.add(key)
+    raise DesignInputError(
+        "FILE_NOT_FOUND", "manifest file does not exist", reference=reference
+    )
 
 
 def _read_manifest_dict(manifest_path: Path) -> dict[str, Any]:

@@ -20,6 +20,16 @@ from .models import (
     ScoreBreakdown,
     SpatialStatus,
 )
+from .input_package import (
+    DesignInputError,
+    DesignInputManifest,
+    DesignInputPackage,
+    EvidenceIndex,
+    FrozenInputFile,
+    InputRelation,
+    InputValidationIssue,
+    load_design_input,
+)
 
 __all__ = [
     "MODEL_SCHEMA_VERSION",
@@ -29,11 +39,19 @@ __all__ = [
     "ConstraintResult",
     "ConstraintStatus",
     "ConversionFeedback",
+    "DesignInputError",
+    "DesignInputManifest",
+    "DesignInputPackage",
     "DesignMode",
     "DesignStatus",
+    "EvidenceIndex",
+    "FrozenInputFile",
+    "InputRelation",
+    "InputValidationIssue",
     "PublicationRecord",
     "ReviewDecision",
     "Scenario",
     "ScoreBreakdown",
     "SpatialStatus",
+    "load_design_input",
 ]
