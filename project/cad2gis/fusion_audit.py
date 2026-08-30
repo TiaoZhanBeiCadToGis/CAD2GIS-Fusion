@@ -17,7 +17,7 @@ from .relation_audit import audit_network_relations
 
 
 def snapshot_business_state(features: Iterable[GISFeature]) -> tuple[tuple[str, ...], ...]:
-    """Return a deterministic snapshot of fields and geometry guarded by audits."""
+    """Return a deterministic snapshot of every exported field and geometry."""
     rows: list[tuple[str, ...]] = []
     for feature in features:
         geometry = feature.geometry
@@ -26,7 +26,7 @@ def snapshot_business_state(features: Iterable[GISFeature]) -> tuple[tuple[str, 
             str(feature.handle or ""),
             geometry.wkb_hex if geometry is not None else "",
             json.dumps(
-                feature.fixed_props or {},
+                feature.to_geojson_properties(),
                 ensure_ascii=False,
                 sort_keys=True,
                 default=str,

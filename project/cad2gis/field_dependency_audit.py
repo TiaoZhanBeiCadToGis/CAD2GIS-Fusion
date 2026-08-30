@@ -57,22 +57,34 @@ def audit_field_decisions(
 ) -> list[dict[str, Any]]:
     """Reconcile project-profile events with observed formal field changes."""
     after = snapshot_formal_fields(features)
+    source_events = [dict(event) for event in events]
+    last_event_index: dict[tuple[str, str], int] = {}
+    for index, event in enumerate(source_events):
+        key = _text(event.get("stable_key"))
+        field = _text(event.get("field"))
+        if key and field:
+            last_event_index[(key, field)] = index
     event_rows: list[dict[str, Any]] = []
     recorded: set[tuple[str, str]] = set()
-    for event in events:
+    running_values: dict[tuple[str, str], Any] = {}
+    for index, event in enumerate(source_events):
         key = _text(event.get("stable_key"))
         field = _text(event.get("field"))
         if not key or not field:
             continue
-        recorded.add((key, field))
-        actual_old = before.get(key, {}).get(field)
-        actual_new = after.get(key, {}).get(field)
+        pair = (key, field)
+        recorded.add(pair)
+        actual_old = running_values.get(pair, before.get(key, {}).get(field))
         expected_old = event.get("old_value")
         expected_new = event.get("new_value")
-        if actual_old == expected_old and actual_new == expected_new:
+        is_last = last_event_index[pair] == index
+        actual_new = after.get(key, {}).get(field) if is_last else expected_new
+        if actual_old == expected_old and (
+            not is_last or actual_new == expected_new
+        ):
             status = (
                 "RECORDED_CHANGE"
-                if actual_old != actual_new
+                if expected_old != expected_new
                 else "RECORDED_NO_CHANGE"
             )
         else:
@@ -88,6 +100,7 @@ def audit_field_decisions(
             "actual_new_value": actual_new,
             "status": status,
         })
+        running_values[pair] = expected_new
 
     all_keys = sorted(set(before) | set(after))
     for key in all_keys:
@@ -109,10 +122,7 @@ def audit_field_decisions(
                 "actual_new_value": new_value,
                 "status": "UNRECORDED_CHANGE",
             })
-    return sorted(
-        event_rows,
-        key=lambda item: (item["stable_key"], item["field"], item["rule_id"]),
-    )
+    return event_rows
 
 
 def _reference_values(value: Any) -> list[str]:

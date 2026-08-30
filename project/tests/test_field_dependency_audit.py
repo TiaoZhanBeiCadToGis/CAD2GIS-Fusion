@@ -70,3 +70,30 @@ def test_field_decision_audit_reports_change_without_event():
 
     assert decisions[0]["field"] == "CAPACITE"
     assert decisions[0]["status"] == "UNRECORDED_CHANGE"
+
+
+def test_field_decision_audit_accepts_a_traceable_multi_event_chain():
+    cable = feature(
+        "CABLE", "C1", LineString([(0, 0), (1, 0)]),
+        {"TYPE_CABLE": "RAW"},
+    )
+    before = snapshot_formal_fields([cable])
+    cable.fixed_props["TYPE_CABLE"] = "DISTRIBUTION"
+    key = stable_feature_key(cable)
+    events = [
+        {
+            "stable_key": key, "field": "TYPE_CABLE", "source": "SOURCE",
+            "rule_id": "VALUE_MAP", "old_value": "RAW", "new_value": "OPTICAL",
+        },
+        {
+            "stable_key": key, "field": "TYPE_CABLE", "source": "MANUAL",
+            "rule_id": "MANUAL_OVERRIDE", "old_value": "OPTICAL",
+            "new_value": "DISTRIBUTION",
+        },
+    ]
+
+    decisions = audit_field_decisions(before, [cable], events)
+
+    assert [item["status"] for item in decisions] == [
+        "RECORDED_CHANGE", "RECORDED_CHANGE",
+    ]

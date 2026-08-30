@@ -15,6 +15,7 @@ review_queue / health_report / gis_features / primitives)。
 from __future__ import annotations
 
 import html
+import json
 import logging
 import os
 from collections import Counter
@@ -207,11 +208,13 @@ class ReportWriter:
             "coordinate_transform": ctx.stats.get("geodata_transform", {}),
             "telecom_delivery": ctx.stats.get("telecom_delivery", {}),
             "endpoint_linking": ctx.stats.get("endpoint_linking", {}),
-            "fusion_audit": ctx.stats.get("fusion_audit", {}),
             "context_inference": ctx.stats.get("context_inference", {}),
             "llm_context": ctx.stats.get("llm_context", {}),
             "empty_fields_explanation": self._build_empty_fields_doc(ctx),
         }
+        fusion_audit = ctx.stats.get("fusion_audit")
+        if fusion_audit:
+            report["fusion_audit"] = fusion_audit
         return report
 
     @staticmethod
@@ -374,6 +377,20 @@ class ReportWriter:
         endpoint_linking = report.get("endpoint_linking", {}) or {}
         context_inference = report.get("context_inference", {}) or {}
         llm_context = report.get("llm_context", {}) or {}
+        fusion_audit = report.get("fusion_audit", {}) or {}
+        fusion_audit_block = ""
+        if fusion_audit:
+            fusion_audit_block = (
+                "<details><summary>Fusion 融合审计（只读）</summary><pre>"
+                + html.escape(json.dumps(
+                    fusion_audit,
+                    ensure_ascii=False,
+                    indent=2,
+                    sort_keys=True,
+                    default=str,
+                ))
+                + "</pre></details>"
+            )
 
         # 坐标系检测结果 HTML(检测到投影米/地理/Web Mercator 时展示,unknown 不显示)
         det = crs.get("detected") or {}
@@ -493,6 +510,7 @@ code {{ background: #f4f4f4; padding: 1px 4px; border-radius: 3px; }}
     'llm_context': llm_context,
 }))}</pre>
 </details>
+{fusion_audit_block}
 
 <h2>2. CAD 图元清单</h2>
 <table><tr><th>类型</th><th>数量</th></tr>{all_rows}</table>
