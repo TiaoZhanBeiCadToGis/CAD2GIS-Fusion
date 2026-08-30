@@ -207,6 +207,7 @@ class ReportWriter:
             "coordinate_transform": ctx.stats.get("geodata_transform", {}),
             "telecom_delivery": ctx.stats.get("telecom_delivery", {}),
             "endpoint_linking": ctx.stats.get("endpoint_linking", {}),
+            "fusion_audit": ctx.stats.get("fusion_audit", {}),
             "context_inference": ctx.stats.get("context_inference", {}),
             "llm_context": ctx.stats.get("llm_context", {}),
             "empty_fields_explanation": self._build_empty_fields_doc(ctx),
