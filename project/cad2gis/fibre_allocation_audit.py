@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import math
 import re
 from collections import Counter
 from typing import Any, Iterable, Optional
@@ -47,10 +48,15 @@ def _contains_exact_code(text: str, code: str) -> bool:
 
 def _positive_capacity(feature: GISFeature) -> Optional[int]:
     value = (feature.fixed_props or {}).get("CAPACITE")
+    if isinstance(value, bool):
+        return None
     try:
-        number = int(value)
+        numeric = float(value)
     except (TypeError, ValueError):
         return None
+    if not math.isfinite(numeric) or not numeric.is_integer():
+        return None
+    number = int(numeric)
     return number if number > 0 else None
 
 

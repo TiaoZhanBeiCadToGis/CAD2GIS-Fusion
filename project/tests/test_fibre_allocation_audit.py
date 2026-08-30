@@ -59,3 +59,16 @@ def test_allocation_rejects_range_above_confirmed_capacity(make_text):
 
     assert result["candidates"] == []
     assert result["unresolved"][0]["reason"] == "RANGE_EXCEEDS_CAPACITY"
+
+
+def test_allocation_does_not_truncate_fractional_capacity(make_text):
+    cable = feature("CABLE", "C1", LineString([(0, 0), (1, 0)]), {
+        "CODE": "CAB-001", "CAPACITE": 12.5,
+    })
+    boite = feature("BOITE", "B1", Point(1, 0), {"CODE": "PBO-001"})
+    record = make_text("T1", "TABLE", "CAB-001 PBO-001 FO 1-12", 0, 0)
+
+    result = audit_fibre_allocations([record], [cable, boite])
+
+    assert result["candidates"] == []
+    assert result["unresolved"][0]["reason"] == "MISSING_CABLE_CAPACITY"
