@@ -10,11 +10,11 @@
 
 import json
 import os
-import sqlite3
 from pathlib import Path
 
 import pytest
 import geopandas as gpd
+from shapely import wkt
 from shapely.geometry import LineString, Point, Polygon
 
 from cad2gis.exceptions import OutputError
@@ -57,6 +57,7 @@ class TestBuildGisFeature:
     def test_attributes_to_fixed_props(self, make_point):
         feat = _feat(make_point)
         assert feat.fixed_props["CAPACITE"] == "24"
+        assert feat.fixed_props["SOURCE_LAYER"] == "IMB"
 
     def test_json_fallback_fields(self, make_point):
         feat = _feat(make_point)
@@ -207,13 +208,16 @@ class TestWriteShapefileByLayer:
         assert len(result) == 2
         assert set(result.geom_type) == {"Point"}
 
-    def test_fdt_delivery_keeps_footprint_and_distinct_source_ports(self, tmp_path):
-        """Shape FDT 位于面中心，QGIS 可从 COMMENT 复原原始机架面。"""
+    def test_fdt_delivery_uses_site_point_without_rendering_source_box(self, tmp_path):
+        """FDT 的交付几何是 SITE 点，源足迹不塞进 COMMENT 重新绘制。"""
         footprint = Polygon([(0, 0), (4, 0), (4, 2), (0, 2)])
         fdt = GISFeature(
-            handle="rack-1", feature_type="箱体", standard_code="4103011",
-            layer="BOITE", geometry=footprint,
-            fixed_props={"TYPE": "FDT", "CODE": "FDT-TEST-0001"},
+            handle="rack-1", feature_type="站点", standard_code="4102011",
+            layer="SITE", geometry=footprint.centroid,
+            fixed_props={
+                "TYPE": "FDT", "EQUIPMENT_TYPE": "FDT",
+                "CODE": "FDT-TEST-0001", "SOURCE_FOOTPRINT_WKT": footprint.wkt,
+            },
         )
         cable_a = GISFeature(
             handle="cable-1", feature_type="光缆", standard_code="4203011",
@@ -228,51 +232,40 @@ class TestWriteShapefileByLayer:
         shp_dir = str(tmp_path / "Shape")
         write_shapefile_by_layer([fdt, cable_a, cable_b], shp_dir, crs=4326)
 
-        boite_out = gpd.read_file(os.path.join(shp_dir, "BOITE.shp"))
+        site_out = gpd.read_file(os.path.join(shp_dir, "SITE.shp"))
         cable_out = gpd.read_file(os.path.join(shp_dir, "CABLE.shp"))
-        assert boite_out.geometry.iloc[0].geom_type == "Point"
-        assert boite_out.geometry.iloc[0].equals(footprint.centroid)
-        assert boite_out.iloc[0]["COMMENT"].startswith("FDT_WKT=POLYGON")
+        assert site_out.geometry.iloc[0].geom_type == "Point"
+        assert site_out.geometry.iloc[0].equals(footprint.centroid)
+        assert not str(site_out.iloc[0]["COMMENT"] or "").startswith("FDT_WKT=")
         first_vertices = [tuple(geometry.coords[0]) for geometry in cable_out.geometry]
         assert set(first_vertices) == {(0.0, 0.5), (4.0, 1.5)}
         assert len(set(first_vertices)) == 2
-        assert fdt.geometry.equals(footprint)
+        assert fdt.geometry.equals(footprint.centroid)
 
-    def test_site_reclassified_from_fdt_keeps_rack_footprint_in_comment(self, tmp_path):
-        footprint = Polygon([(0, 0), (4, 0), (4, 2), (0, 2)])
-        site = GISFeature(
-            handle="rack-site", feature_type="SITE", standard_code="4102011",
-            layer="SITE", geometry=footprint,
+    def test_point_fdt_keeps_footprint_out_of_cartographic_comment(self, tmp_path):
+        """源足迹留在丰富证据字段，不驱动便携 Shape/QGIS 画大箱体。"""
+        footprint = Polygon([
+            (-9.558020000, 30.437010000),
+            (-9.557995000, 30.437010000),
+            (-9.557995000, 30.437030000),
+            (-9.558020000, 30.437030000),
+        ])
+        fdt = GISFeature(
+            handle="rack-point-1", feature_type="站点", standard_code="4102011",
+            layer="SITE", geometry=Point(-9.5580075, 30.4370200),
             fixed_props={
-                "TYPE": None,
-                "ORIGINAL_TYPE": "FDT",
-                "CODE": "AGA-ALB-TR2",
+                "TYPE": "FDT",
+                "CODE": "FDT-TEST-0002",
+                "SOURCE_FOOTPRINT_WKT": "POLYGON ((0 0, 4 0, 4 2, 0 2, 0 0))",
+                "DELIVERY_FOOTPRINT_WKT": footprint.wkt,
             },
         )
         shp_dir = str(tmp_path / "Shape")
-        write_shapefile_by_layer([site], shp_dir, crs=4326)
+        write_shapefile_by_layer([fdt], shp_dir, crs=4326)
 
-        result = gpd.read_file(os.path.join(shp_dir, "SITE.shp"))
-        assert result.geometry.iloc[0].geom_type == "Point"
-        assert result.iloc[0]["COMMENT"].startswith("FDT_WKT=POLYGON")
-
-    def test_imb_point_keeps_building_footprint_in_comment(self, tmp_path):
-        footprint = Polygon([(0, 0), (10, 0), (10, 8), (0, 8)])
-        imb = GISFeature(
-            handle="imb-1", feature_type="IMB", standard_code="4101011",
-            layer="IMB", geometry=footprint.representative_point(),
-            fixed_props={
-                "CODE": "AGA-ALB-TR2-BAT-0001",
-                "BUILDING_FOOTPRINT_WKT": footprint.wkt,
-            },
-        )
-        shp_dir = str(tmp_path / "Shape")
-        write_shapefile_by_layer([imb], shp_dir, crs=4326)
-
-        result = gpd.read_file(os.path.join(shp_dir, "IMB.shp"))
-        assert result.geometry.iloc[0].geom_type == "Point"
-        assert result.iloc[0]["COMMENT"].startswith("IMB_WKT=POLYGON")
-        assert len(result.iloc[0]["COMMENT"]) <= 254
+        site_out = gpd.read_file(os.path.join(shp_dir, "SITE.shp"))
+        assert site_out.geometry.iloc[0].equals(fdt.geometry)
+        assert not str(site_out.iloc[0]["COMMENT"] or "").startswith("FDT_WKT=")
 
     def test_single_geom_type_no_split(self, tmp_path):
         """单一几何类型不触发拆分"""
@@ -296,44 +289,6 @@ class TestWriteShapefileByLayer:
 
 
 class TestWriteGpkgByLayerMap:
-    def test_empty_standard_layers_keep_declared_gpkg_geometry_types(self, tmp_path):
-        features = _two_layer_feats()
-        layer_map = {
-            "4102011": "SITE",
-            "4103011": "BOITE",
-            "4104011": "PTECH",
-            "4101011": "IMB",
-            "4203011": "CABLE",
-            "4202011": "INFRASTRUCTURE",
-            "4304011": "ZPM",
-            "4303011": "ZNRO",
-        }
-        path = str(tmp_path / "typed-empty.gpkg")
-
-        write_gpkg_by_layer(features, path, crs=4326, layer_map=layer_map)
-
-        with sqlite3.connect(path) as connection:
-            geometry_types = dict(connection.execute(
-                "SELECT table_name, geometry_type_name FROM gpkg_geometry_columns"
-            ))
-            content_types = dict(connection.execute(
-                "SELECT table_name, data_type FROM gpkg_contents"
-            ))
-        assert geometry_types == {
-            "SITE": "POINT",
-            "BOITE": "POINT",
-            "PTECH": "POINT",
-            "IMB": "POINT",
-            "CABLE": "LINESTRING",
-            "INFRASTRUCTURE": "LINESTRING",
-            "ZPM": "POLYGON",
-            "ZNRO": "POLYGON",
-        }
-        assert set(content_types) == set(geometry_types)
-        assert set(content_types.values()) == {"features"}
-        assert len(gpd.read_file(path, layer="PTECH")) == 0
-        assert len(gpd.read_file(path, layer="ZNRO")) == 0
-
     def test_standard_layer_uses_morocco_template_fields(self, tmp_path):
         feature = GISFeature(
             handle="c1", feature_type="光缆", standard_code="4203011",
@@ -429,55 +384,3 @@ class TestWriteOutputByLayer:
         assert os.path.exists(gpkg_path)
         layers = gpd.list_layers(gpkg_path)
         assert len(layers) >= 2
-
-    def test_separates_strict_official_delivery_from_internal_audit(self, tmp_path):
-        feature = GISFeature(
-            handle="c1",
-            feature_type="光缆",
-            standard_code="4203011",
-            layer="CABLE",
-            geometry=LineString([(0, 0), (1, 1)]),
-        )
-        feature.fixed_props = {
-            "CODE": "CDI-AGA-ALB-TR2-0001",
-            "ORIGINE": "AGA-ALB-TR2",
-            "EXTREMITE": "PBO-AGA-ALB-TR2-111",
-            "TYPE_CABLE": "DISTRIBUTION",
-            "CAPACITE": 48,
-            "NB_FIBRES_UTILISEES": 24,
-            "NB_FIBRES_DISPONIBLES": 24,
-            "TYPE_PROPRIETE": "CONSTRUCTION",
-            "FIELD_PROVENANCE": '{"TYPE_CABLE":"TOPOLOGY"}',
-            "CLASSIFICATION_EVIDENCE": "topology",
-        }
-        out_dir = str(tmp_path / "AGA")
-
-        write_output_by_layer(
-            [feature],
-            out_dir,
-            layer_map={"4203011": "CABLE"},
-            base_name="AGA",
-        )
-
-        delivery = Path(out_dir, "gpkg", "AGA.gpkg")
-        audit = Path(out_dir, "audit", "AGA-audit.gpkg")
-        assert delivery.exists()
-        assert audit.exists()
-
-        official = gpd.read_file(delivery, layer="CABLE")
-        assert list(official.columns) == [
-            "CODE", "NOM", "REF_PLAQUE", "REF_NRO", "REF_PM", "CODE_INFRA",
-            "ORIGINE", "EXTREMITE", "TYPE_CABLE", "DIAMETRE", "MODE_POSE",
-            "CAPACITE", "MODULO", "FABRIQUANT", "REF_PRODUIT", "TYPE_FIBRE",
-            "NB_FIBRE_UTIL", "NB_FIBRE_DISP", "STATUT", "PROPRIETAIRE",
-            "GESTIONNAIRE", "TYPE_PROP", "LONGUEUR", "COMMENT", "geometry",
-        ]
-        assert official.iloc[0]["NB_FIBRE_UTIL"] == 24
-        assert official.iloc[0]["NB_FIBRE_DISP"] == 24
-        assert official.iloc[0]["TYPE_PROP"] == "CONSTRUCTION"
-        assert "FIELD_PROVENANCE" not in official.columns
-        assert "CLASSIFICATION_EVIDENCE" not in official.columns
-
-        internal = gpd.read_file(audit, layer="CABLE")
-        assert internal.iloc[0]["FIELD_PROVENANCE"] == '{"TYPE_CABLE":"TOPOLOGY"}'
-        assert internal.iloc[0]["CLASSIFICATION_EVIDENCE"] == "topology"

@@ -1,0 +1,5 @@
+# Drawing-specific identity for the validated Gorontalo DMPH delivery.
+# DMPH tree ownership remains a generic Indonesia-dialect rule; this overlay
+# supplies only the confirmed internal project region code.
+telecom_delivery:
+  region_code: "IDN-GOR"

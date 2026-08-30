@@ -8,6 +8,8 @@
   - Handle 非空、source_file 溯源 [STD-01][STD-04]
 """
 
+import shutil
+
 import pytest
 
 from cad2gis.input_parser import parse_dxf, parse_cad
@@ -86,6 +88,28 @@ class TestParseCad:
         from cad2gis.exceptions import CAD2GISError
         with pytest.raises(CAD2GISError):
             parse_cad("nonexistent_file.dxf")
+
+    def test_dwg_conversion_preserves_original_source_file(
+        self, small_dxf, tmp_path, monkeypatch
+    ):
+        """Temporary DXF is a read transport, not the source evidence [STD-04]."""
+        from cad2gis import input_parser
+
+        original_dwg = tmp_path / "source.dwg"
+        original_dwg.write_bytes(b"placeholder")
+        converted_dir = tmp_path / "converted"
+        converted_dir.mkdir()
+        converted_dxf = converted_dir / "source.dxf"
+        shutil.copy2(small_dxf, converted_dxf)
+        monkeypatch.setattr(
+            input_parser, "dwg_to_dxf", lambda *args, **kwargs: str(converted_dxf)
+        )
+
+        primitives, annotations = input_parser.parse_cad(str(original_dwg))
+
+        expected = str(original_dwg.resolve())
+        assert primitives and annotations
+        assert {item.source_file for item in primitives + annotations} == {expected}
 
 
 class TestEntityInventory:

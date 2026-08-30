@@ -48,34 +48,13 @@ PROFILE_SHEETS = {
         "LAYER", "FIELD", "RAW_VALUE", "STANDARD_VALUE", "STATUS", "SOURCE", "NOTES",
     ),
 }
-OPTIONAL_PROFILE_SHEETS = {
-    "13_对象分类覆盖": (
-        "SOURCE_HANDLE", "CURRENT_LAYER", "TARGET_LAYER", "TARGET_TYPE",
-        "STATUS", "SOURCE", "NOTES",
-    ),
-}
 TEMPLATE_FIELDS = {"PREFIX", "PROJECT_CODE", "PROJECT_SEGMENT", "SEQ"}
-CODE_VALUE_RE = re.compile(r"^[A-Za-z0-9]+(?:[-_/][A-Za-z0-9]+)*$")
-STANDARD_CODE_BY_LAYER = {
-    "IMB": "4101011",
-    "SITE": "4102011",
-    "BOITE": "4103011",
-    "PTECH": "4104011",
-    "CABLE": "4203011",
-    "INFRASTRUCTURE": "4204011",
-    "ZPM": "4304011",
-    "ZNRO": "4305011",
-}
-GEOMETRY_FAMILIES_BY_LAYER = {
-    "IMB": {"Point", "MultiPoint", "Polygon", "MultiPolygon"},
-    "SITE": {"Point", "MultiPoint", "Polygon", "MultiPolygon"},
-    "BOITE": {"Point", "MultiPoint", "Polygon", "MultiPolygon"},
-    "PTECH": {"Point", "MultiPoint", "Polygon", "MultiPolygon"},
-    "CABLE": {"LineString", "MultiLineString"},
-    "INFRASTRUCTURE": {"LineString", "MultiLineString"},
-    "ZPM": {"Polygon", "MultiPolygon"},
-    "ZNRO": {"Polygon", "MultiPolygon"},
-}
+# Operator asset identifiers are source evidence, not filenames.  Indonesia
+# uses dotted identifiers such as ``EXT.MR.MF.LBB.S02.P057`` and
+# ``DMPH-2.011.B03``; rejecting ``.`` here silently erased valid labels in the
+# final project-profile stage.  Keep the alphabet deliberately narrow while
+# accepting the four separators observed in confirmed source documents.
+CODE_VALUE_RE = re.compile(r"^[A-Za-z0-9]+(?:[-_/.][A-Za-z0-9]+)*$")
 
 
 def _field_registry() -> Dict[str, Dict[str, List[str]]]:
@@ -136,16 +115,6 @@ class ValueMap:
     standard_value: Any
 
 
-@dataclass(frozen=True)
-class ClassificationOverride:
-    source_handle: str
-    current_layer: str
-    target_layer: str
-    target_type: str
-    source: str
-    notes: str
-
-
 @dataclass
 class ProjectProfile:
     source_path: str
@@ -154,7 +123,6 @@ class ProjectProfile:
     constants: List[ConstantRule] = field(default_factory=list)
     overrides: List[OverrideRule] = field(default_factory=list)
     value_maps: List[ValueMap] = field(default_factory=list)
-    classification_overrides: List[ClassificationOverride] = field(default_factory=list)
     ignored_rows: List[Dict[str, Any]] = field(default_factory=list)
 
     def resolved_dict(self) -> Dict[str, Any]:
@@ -165,7 +133,6 @@ class ProjectProfile:
             "constants": [asdict(item) for item in self.constants],
             "overrides": [asdict(item) for item in self.overrides],
             "value_maps": [asdict(item) for item in self.value_maps],
-            "classification_overrides": [asdict(item) for item in self.classification_overrides],
             "ignored_rows": self.ignored_rows,
         }
 
@@ -184,18 +151,6 @@ class ManifestRecord:
 
 def _text(value: Any) -> str:
     return "" if value is None else str(value).strip()
-
-
-def resolve_delivery_basename(profile: ProjectProfile, input_path: str) -> str:
-    """Choose a stable delivery filename from confirmed project evidence."""
-    project_code = _text((profile.parameters or {}).get("PROJECT_CODE"))
-    if not project_code:
-        return Path(input_path).stem
-    if re.search(r'[<>:"/\\|?*]', project_code) or project_code in {".", ".."}:
-        raise ProjectProfileError(
-            f"PROJECT_CODE={project_code!r} 不能安全用作交付文件名"
-        )
-    return project_code
 
 
 def _truthy(value: Any) -> bool:
@@ -232,7 +187,7 @@ def _status(row: Dict[str, Any], sheet: str) -> str:
 
 
 def load_project_profile(path: str) -> ProjectProfile:
-    """Load and validate the project profile workbook and optional extensions."""
+    """Load and validate the five-sheet project profile workbook."""
     try:
         from openpyxl import load_workbook
     except ImportError as ex:  # pragma: no cover - dependency is explicit
@@ -347,32 +302,6 @@ def load_project_profile(path: str) -> ProjectProfile:
         profile.value_maps.append(ValueMap(key[0], key[1], _text(row["RAW_VALUE"]), row["STANDARD_VALUE"]))
         seen_maps.add(key)
 
-    sheet_name = "13_对象分类覆盖"
-    if sheet_name in wb.sheetnames:
-        rows = _sheet_rows(wb[sheet_name], OPTIONAL_PROFILE_SHEETS[sheet_name])
-        seen_classifications: set[str] = set()
-        for row in rows:
-            status = _status(row, sheet_name)
-            if status != "CONFIRMED":
-                profile.ignored_rows.append({"sheet": sheet_name, "row": row["_row"], "status": status})
-                continue
-            source_handle = _text(row["SOURCE_HANDLE"])
-            current_layer = _text(row["CURRENT_LAYER"]).upper()
-            target_layer = _text(row["TARGET_LAYER"]).upper()
-            if not source_handle or source_handle in seen_classifications:
-                raise ProjectProfileError(f"对象分类覆盖 HANDLE 为空或重复: {source_handle or '<空>'}")
-            if current_layer not in BUSINESS_LAYERS or target_layer not in BUSINESS_LAYERS:
-                raise ProjectProfileError(
-                    f"对象分类覆盖 {source_handle} 图层非法: {current_layer}->{target_layer}"
-                )
-            if current_layer == target_layer:
-                raise ProjectProfileError(f"对象分类覆盖 {source_handle} 未改变图层: {current_layer}")
-            profile.classification_overrides.append(ClassificationOverride(
-                source_handle, current_layer, target_layer,
-                _text(row["TARGET_TYPE"]).upper(), _text(row["SOURCE"]), _text(row["NOTES"]),
-            ))
-            seen_classifications.add(source_handle)
-
     _validate_rule_parameter_references(profile)
     return profile
 
@@ -400,7 +329,7 @@ def load_code_manifest(path: Optional[str]) -> Dict[str, ManifestRecord]:
     if not source.is_file():
         raise ProjectProfileError(f"上一版本 CODE 清单不存在: {source}")
     result: Dict[str, ManifestRecord] = {}
-    codes: Dict[str, str] = {}
+    codes: set[str] = set()
     with source.open("r", encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)
         required = {"stable_key", "source_file", "layer", "source_handle", "code", "rule_id", "sequence", "status"}
@@ -408,16 +337,14 @@ def load_code_manifest(path: Optional[str]) -> Dict[str, ManifestRecord]:
             raise ProjectProfileError("CODE 清单字段不完整")
         for row in reader:
             key, code = _text(row["stable_key"]), _text(row["code"])
-            layer = _text(row["layer"]).upper()
-            shared_site_zone_key = code in codes and {codes[code], layer} == {"SITE", "ZPM"}
-            if not key or not code or key in result or (code in codes and not shared_site_zone_key):
+            if not key or not code or key in result or code in codes:
                 raise ProjectProfileError(f"CODE 清单存在空值或重复: {key}/{code}")
             sequence = int(row["sequence"]) if _text(row["sequence"]) else None
             result[key] = ManifestRecord(
                 key, row["source_file"], row["layer"], row["source_handle"],
                 code, row["rule_id"], sequence, row.get("status") or "FROZEN",
             )
-            codes[code] = layer
+            codes.add(code)
     return result
 
 
@@ -481,15 +408,14 @@ def apply_project_profile(
     profile: Optional[ProjectProfile],
     previous_manifest: Optional[Dict[str, ManifestRecord]],
     geometry_epsg: Optional[int],
+    rooted_delivery_config: Optional[Dict[str, Any]] = None,
 ) -> Tuple[List[ManifestRecord], Dict[str, Any]]:
     """Apply safe fills and return manifest plus a field-level audit report."""
     previous_manifest = previous_manifest or {}
     profile = profile or ProjectProfile(source_path="")
     events: List[Dict[str, Any]] = []
     manifest: List[ManifestRecord] = []
-    used_codes: Dict[str, Tuple[str, str]] = {}
-
-    _apply_classification_overrides(features, profile, events)
+    used_codes: Dict[Tuple[str, str], str] = {}
     override_map = {(item.source_handle, item.layer, item.field_name): item for item in profile.overrides}
 
     # 1 SOURCE / 2 value-domain normalization.
@@ -503,10 +429,18 @@ def apply_project_profile(
                 props[mapping.field_name] = mapping.standard_value
                 events.append(_event(feature, mapping.field_name, "SOURCE", "VALUE_MAP", old, mapping.standard_value))
 
-    aga_report = None
-    if _text(profile.parameters.get("PROJECT_CODE")) == "AGA-ALB-TR2":
-        from .aga_delivery import finalize_aga_delivery
-        aga_report = finalize_aga_delivery(features, "AGA-ALB-TR2")
+    rooted_report = None
+    rooted_delivery_config = rooted_delivery_config or {}
+    rooted_project_code = _text(rooted_delivery_config.get("project_code"))
+    if rooted_project_code and any(
+        feature_layer(item) == "SITE"
+        and _text((item.fixed_props or {}).get("ROOT_PROMOTION_RULE_ID"))
+        for item in features
+    ):
+        from .rooted_network_delivery import finalize_rooted_network_delivery
+        rooted_report = finalize_rooted_network_delivery(
+            features, rooted_project_code,
+        )
 
     # 3 GEOMETRY. X/Y are always WGS84; length is metric only when provable.
     _fill_geometry(features, geometry_epsg, profile, events)
@@ -518,7 +452,7 @@ def apply_project_profile(
             sequences[old.rule_id] = max(sequences.get(old.rule_id, -1), old.sequence)
 
     ordered = sorted(features, key=lambda item: (feature_layer(item), stable_feature_key(item)))
-    reserved_codes: Dict[str, Tuple[str, str]] = {}
+    reserved_codes: Dict[Tuple[str, str], str] = {}
     for feature in ordered:
         key = stable_feature_key(feature)
         source_handle = _text((feature.fixed_props or {}).get("SOURCE_HANDLE") or feature.handle)
@@ -530,11 +464,10 @@ def apply_project_profile(
         if not reserved and key in previous_manifest:
             reserved = previous_manifest[key].code
         if reserved:
-            previous = reserved_codes.get(reserved)
-            shared_site_zone_key = previous and {previous[1], layer} == {"SITE", "ZPM"}
-            if previous and previous[0] != key and not shared_site_zone_key:
+            scoped_code = (layer, reserved)
+            if scoped_code in reserved_codes and reserved_codes[scoped_code] != key:
                 raise ProjectProfileError(f"正式成果 CODE 重复: {reserved}")
-            reserved_codes[reserved] = (key, layer)
+            reserved_codes[scoped_code] = key
     for feature in ordered:
         layer, props = feature_layer(feature), feature.fixed_props
         source_handle = _text(props.get("SOURCE_HANDLE") or feature.handle)
@@ -552,7 +485,7 @@ def apply_project_profile(
             if rule:
                 sequence = max(sequences.get(rule.rule_id, rule.start_number - 1) + 1, rule.start_number)
                 code = _format_code(rule, profile, sequence)
-                while code in reserved_codes or code in used_codes:
+                while (layer, code) in reserved_codes or (layer, code) in used_codes:
                     sequence += 1
                     code = _format_code(rule, profile, sequence)
                 sequences[rule.rule_id] = sequence
@@ -560,14 +493,16 @@ def apply_project_profile(
         if code:
             if not CODE_VALUE_RE.fullmatch(code):
                 raise ProjectProfileError(f"对象 {source_handle} 的 CODE 非法: {code}")
-            previous = used_codes.get(code)
-            shared_site_zone_key = previous and {previous[1], layer} == {"SITE", "ZPM"}
-            if previous and previous[0] != stable_key and not shared_site_zone_key:
+            scoped_code = (layer, code)
+            if scoped_code in used_codes and used_codes[scoped_code] != stable_key:
                 raise ProjectProfileError(f"正式成果 CODE 重复: {code}")
-            used_codes[code] = (stable_key, layer)
+            used_codes[scoped_code] = stable_key
             if props.get("CODE") != code:
                 events.append(_event(feature, "CODE", source_kind, rule_id, props.get("CODE"), code))
             props["CODE"] = code
+            props.pop("CODE_CANDIDATE", None)
+            props.setdefault("CODE_SOURCE", source_kind)
+            props.setdefault("CODE_STATUS", "CONFIRMED")
             feature.instance_id = code
             manifest.append(ManifestRecord(
                 stable_key, Path(feature.source_file).name, layer, source_handle,
@@ -576,6 +511,20 @@ def apply_project_profile(
         else:
             props.pop("CODE", None)
             feature.instance_id = None
+            prefix = {
+                "BOITE": "BOI", "CABLE": "CAB", "INFRASTRUCTURE": "INF",
+                "PTECH": "PTE", "SITE": "SIT", "IMB": "IMB",
+                "ZPM": "ZPM", "ZNRO": "ZNR",
+            }.get(layer, "OBJ")
+            candidate = f"{prefix}-CAND-{stable_key[:12].upper()}"
+            props["CODE_CANDIDATE"] = candidate
+            props["CODE_SOURCE"] = "ASSISTED_STABLE_KEY"
+            props["CODE_STATUS"] = "UNCONFIRMED_CANDIDATE"
+            props["CODE_RULE_VERSION"] = "STABLE_SOURCE_GEOMETRY_KEY_V1"
+            events.append(_event(
+                feature, "CODE_CANDIDATE", "UNAVAILABLE",
+                "STABLE_SOURCE_GEOMETRY_KEY_V1", None, candidate,
+            ))
             events.append(_event(feature, "CODE", "UNAVAILABLE", "NO_CONFIRMED_RULE", None, None))
 
     # 5 PROJECT constants; only explicit confirmed rules run.
@@ -595,6 +544,11 @@ def apply_project_profile(
 
     # 6 TOPOLOGY references become legal only after final CODE assignment.
     _fill_topology(features, events)
+
+    # 6b ASSISTED values are deliberately separate from formal business
+    # fields.  They make the GIS team's next review actionable without
+    # laundering an internal stable key or provisional zone into operator data.
+    _fill_assisted_candidates(features, events)
 
     # 7 MANUAL object-level fields are last and auditable.
     for feature in features:
@@ -629,12 +583,13 @@ def apply_project_profile(
                         feature, field_name, "PROJECT", "ZPM_REF_ALIAS", old, value,
                     ))
 
-    if aga_report is not None:
-        # Manual rows were prepared before rooted cable roles were available.
-        # Run the AGA-only finalizer last so an old DISTRIBUTION override cannot
-        # overwrite a geometrically proven RACCORDEMENT edge.
-        from .aga_delivery import finalize_aga_delivery
-        aga_report = finalize_aga_delivery(features, "AGA-ALB-TR2")
+    if rooted_report is not None:
+        # Rooted topology overrides stale manual role rows, while source IDs
+        # and all field provenance remain intact.
+        from .rooted_network_delivery import finalize_rooted_network_delivery
+        rooted_report = finalize_rooted_network_delivery(
+            features, rooted_project_code,
+        )
 
     nulls = _collect_null_reasons(features)
     for feature in features:
@@ -649,62 +604,10 @@ def apply_project_profile(
         "unassigned_code_count": sum(not _existing_code(feature) for feature in features),
         "events": events,
         "null_summary": nulls,
-        "aga_delivery_finalization": aga_report,
+        "field_null_summary": _collect_field_null_summary(features),
+        "rooted_delivery_finalization": rooted_report,
     }
     return manifest, report
-
-
-def _apply_classification_overrides(
-    features: List[GISFeature], profile: ProjectProfile, events: List[Dict[str, Any]],
-) -> None:
-    """Apply confirmed HANDLE-level layer changes without altering source geometry."""
-    if not profile.classification_overrides:
-        return
-    by_handle: Dict[str, List[GISFeature]] = {}
-    for feature in features:
-        handle = _text((feature.fixed_props or {}).get("SOURCE_HANDLE") or feature.handle)
-        by_handle.setdefault(handle, []).append(feature)
-    for rule in profile.classification_overrides:
-        candidates = [
-            item for item in by_handle.get(rule.source_handle, [])
-            if feature_layer(item) == rule.current_layer
-        ]
-        if len(candidates) != 1:
-            raise ProjectProfileError(
-                f"对象分类覆盖 {rule.source_handle} 应唯一命中 {rule.current_layer}，实际 {len(candidates)} 个"
-            )
-        feature = candidates[0]
-        geometry_type = feature.geometry.geom_type if feature.geometry is not None else ""
-        if geometry_type not in GEOMETRY_FAMILIES_BY_LAYER[rule.target_layer]:
-            raise ProjectProfileError(
-                f"对象分类覆盖 {rule.source_handle} 几何类型不兼容: {geometry_type}->{rule.target_layer}"
-            )
-        props = feature.fixed_props if isinstance(feature.fixed_props, dict) else {}
-        feature.fixed_props = props
-        original_code = _existing_code(feature)
-        original_type = _text(props.get("TYPE"))
-        props.setdefault("ORIGINAL_STANDARD_CODE", str(feature.standard_code))
-        props.setdefault("ORIGINAL_BUSINESS_LAYER", rule.current_layer)
-        if original_code:
-            props.setdefault("ORIGINAL_ID", original_code)
-            props.pop("CODE", None)
-            feature.instance_id = None
-        if original_type:
-            props.setdefault("ORIGINAL_TYPE", original_type)
-            props.setdefault("EQUIPMENT_TYPE", original_type)
-        if rule.target_type:
-            props["TYPE"] = rule.target_type
-        else:
-            props.pop("TYPE", None)
-        props["CLASSIFICATION_SOURCE"] = rule.source
-        props["CLASSIFICATION_NOTES"] = rule.notes
-        feature.standard_code = STANDARD_CODE_BY_LAYER[rule.target_layer]
-        feature.feature_type = rule.target_layer
-        feature.layer = rule.target_layer
-        events.append(_event(
-            feature, "BUSINESS_LAYER", "MANUAL", "CLASSIFICATION_OVERRIDE",
-            rule.current_layer, rule.target_layer,
-        ))
 
 
 def _event(feature: GISFeature, field_name: str, source: str, rule_id: str, old: Any, new: Any) -> Dict[str, Any]:
@@ -730,7 +633,9 @@ def _fill_geometry(features: Iterable[GISFeature], epsg: Optional[int], profile:
             length_transformer = Transformer.from_crs(epsg, int(length_epsg), always_xy=True)
         except Exception as ex:
             raise ProjectProfileError(f"LENGTH_EPSG 非法: {length_epsg}: {ex}") from ex
-    is_projected = bool(epsg and CRS.from_epsg(epsg).is_projected)
+    source_crs = CRS.from_epsg(epsg) if epsg else None
+    is_projected = bool(source_crs and source_crs.is_projected)
+    geod = source_crs.get_geod() if source_crs and source_crs.is_geographic else None
     for feature in features:
         geometry, props = feature.geometry, feature.fixed_props
         if geometry is None or geometry.is_empty:
@@ -746,12 +651,20 @@ def _fill_geometry(features: Iterable[GISFeature], epsg: Optional[int], profile:
             metric_geometry = geometry
             if length_transformer:
                 metric_geometry = transform(length_transformer.transform, geometry)
+                length_source = f"PROJECTED_EPSG_{length_epsg}"
+                value = round(float(metric_geometry.length), 3)
+            elif geod is not None:
+                length_source = "GEODESIC_WGS84" if int(epsg or 0) == 4326 else "GEODESIC_SOURCE_CRS"
+                value = round(abs(float(geod.geometry_length(geometry))), 3)
             elif not is_projected:
                 continue
-            value = round(float(metric_geometry.length), 3)
+            else:
+                length_source = f"PROJECTED_EPSG_{epsg}"
+                value = round(float(metric_geometry.length), 3)
             if props.get("LONGUEUR") != value:
                 events.append(_event(feature, "LONGUEUR", "GEOMETRY", "METRIC_LENGTH", props.get("LONGUEUR"), value))
                 props["LONGUEUR"] = value
+            props["LENGTH_SOURCE"] = length_source
 
 
 def _fill_topology(features: List[GISFeature], events: List[Dict[str, Any]]) -> None:
@@ -760,14 +673,36 @@ def _fill_topology(features: List[GISFeature], events: List[Dict[str, Any]]) -> 
 
     def resolve(value: Any, allowed: set[str]) -> str:
         raw = _text(value)
-        target = by_code.get(raw) or by_handle.get(raw)
-        return _existing_code(target) if target and feature_layer(target) in allowed else ""
+        handle_ref = raw[7:] if raw.upper().startswith("HANDLE:") else ""
+        target = by_code.get(raw) or by_handle.get(handle_ref or raw)
+        if not target or feature_layer(target) not in allowed:
+            return ""
+        business_code = _existing_code(target)
+        if business_code:
+            return business_code
+        # An uncoded source object may still participate in a verified physical
+        # topology.  Preserve the explicit source-handle reference rather than
+        # manufacturing a business CODE or silently deleting the connection.
+        return f"HANDLE:{handle_ref}" if handle_ref else ""
 
-    infra = [item for item in features if feature_layer(item) == "INFRASTRUCTURE" and _existing_code(item)]
+    all_infra = [item for item in features if feature_layer(item) == "INFRASTRUCTURE"]
+    infra = [item for item in all_infra if _existing_code(item)]
     cables = [item for item in features if feature_layer(item) == "CABLE"]
     ptech = [item for item in features if feature_layer(item) == "PTECH" and _existing_code(item)]
     for cable in cables:
         props = cable.fixed_props
+        carrier_candidates = [
+            item for item in all_infra
+            if item.geometry is not None and cable.geometry is not None
+            and item.geometry.hausdorff_distance(cable.geometry) <= 1e-6
+        ]
+        if len(carrier_candidates) == 1 and not _text(props.get("MODE_POSE")):
+            carrier_type = _text((carrier_candidates[0].fixed_props or {}).get("TYPE")).upper()
+            if carrier_type in {"SOUTERRAIN", "AERIEN", "FACADE", "IMMEUBLE"}:
+                props["MODE_POSE"] = carrier_type
+                events.append(_event(
+                    cable, "MODE_POSE", "TOPOLOGY", "UNIQUE_CARRIER_TYPE", None, carrier_type,
+                ))
         candidates = [item for item in infra if item.geometry is not None and cable.geometry is not None and item.geometry.hausdorff_distance(cable.geometry) <= 1e-6]
         if len(candidates) == 1:
             value = _existing_code(candidates[0])
@@ -809,6 +744,75 @@ def _fill_topology(features: List[GISFeature], events: List[Dict[str, Any]]) -> 
         pole.fixed_props["NB_BOITIERS"] = count
 
 
+def _fill_assisted_candidates(features: List[GISFeature], events: List[Dict[str, Any]]) -> None:
+    """Populate review helpers while keeping unconfirmed official fields NULL."""
+    for feature in features:
+        layer, props = feature_layer(feature), feature.fixed_props
+        if layer in {"PTECH", "CABLE", "INFRASTRUCTURE"} and not _text(props.get("NOM")):
+            candidate = _text(props.get("CODE") or props.get("CODE_CANDIDATE"))
+            if candidate:
+                props["NOM_CANDIDATE"] = candidate
+                props["NOM_STATUS"] = "ASSISTED_CODE_FALLBACK"
+                events.append(_event(
+                    feature, "NOM_CANDIDATE", "UNAVAILABLE",
+                    "GIS_TEAM_CODE_FALLBACK_CANDIDATE", None, candidate,
+                ))
+
+    zones_by_layer = {
+        layer: [
+            feature for feature in features
+            if feature_layer(feature) == layer
+            and feature.geometry is not None and not feature.geometry.is_empty
+            and _existing_code(feature)
+        ]
+        for layer in ("ZPM", "ZNRO")
+    }
+    for feature in features:
+        layer, props = feature_layer(feature), feature.fixed_props
+        if layer in {"ZPM", "ZNRO"} or feature.geometry is None or feature.geometry.is_empty:
+            continue
+        point = (
+            feature.geometry if feature.geometry.geom_type == "Point"
+            else feature.geometry.representative_point()
+        )
+        for zone_layer, field_name in (("ZPM", "REF_PM"), ("ZNRO", "REF_NRO")):
+            matches = [zone for zone in zones_by_layer[zone_layer] if zone.geometry.covers(point)]
+            if len(matches) != 1:
+                continue
+            zone = matches[0]
+            zone_props = zone.fixed_props or {}
+            zone_code = _existing_code(zone)
+            if zone_props.get("CODE_STATUS") == "PENDING_BUSINESS_CONFIRMATION":
+                candidate_field = f"{field_name}_CANDIDATE"
+                props[candidate_field] = zone_code
+                props["ZONE_MEMBERSHIP_STATUS"] = "PROVISIONAL_GEOMETRY_COVERAGE"
+                events.append(_event(
+                    feature, candidate_field, "UNAVAILABLE",
+                    "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP", None, zone_code,
+                ))
+
+
+def _collect_field_null_summary(features: Iterable[GISFeature]) -> Dict[str, Dict[str, Any]]:
+    """Report missing official workbook fields by layer and evidence reason."""
+    grouped: Dict[str, List[GISFeature]] = {}
+    for feature in features:
+        grouped.setdefault(feature_layer(feature), []).append(feature)
+    registry = _field_registry()
+    summary: Dict[str, Dict[str, Any]] = {}
+    for layer, layer_features in grouped.items():
+        fields = registry.get(layer) or {}
+        missing = {
+            field_name: sum(not _text((feature.fixed_props or {}).get(field_name)) for feature in layer_features)
+            for field_name in fields
+        }
+        summary[layer] = {
+            "features": len(layer_features),
+            "missing": {name: count for name, count in missing.items() if count},
+            "reason": "NO_SOURCE_OR_CONFIRMED_PROJECT_DATA",
+        }
+    return summary
+
+
 def _collect_null_reasons(features: Iterable[GISFeature]) -> Dict[str, int]:
     result: Dict[str, int] = {}
     for feature in features:
@@ -840,11 +844,19 @@ def write_profile_artifacts(
         f"<tr><td>{html.escape(str(k))}</td><td>{html.escape(str(v))}</td></tr>"
         for k, v in report.get("null_summary", {}).items()
     )
+    field_rows = "".join(
+        f"<tr><td>{html.escape(str(layer))}</td>"
+        f"<td>{html.escape(str(data.get('features', 0)))}</td>"
+        f"<td><code>{html.escape(json.dumps(data.get('missing', {}), ensure_ascii=False))}</code></td>"
+        f"<td>{html.escape(str(data.get('reason', '')))}</td></tr>"
+        for layer, data in report.get("field_null_summary", {}).items()
+    )
     report_html.write_text(
         "<!doctype html><meta charset='utf-8'><title>字段回填报告</title>"
         "<style>body{font-family:system-ui;margin:2rem;max-width:980px}table{border-collapse:collapse}td,th{border:1px solid #bbb;padding:.45rem}</style>"
         f"<h1>字段回填报告</h1><p>正式要素：{report.get('formal_feature_count', 0)}；已分配 CODE：{report.get('assigned_code_count', 0)}；未分配：{report.get('unassigned_code_count', 0)}</p>"
-        f"<h2>NULL 原因汇总</h2><table><tr><th>原因</th><th>数量</th></tr>{rows}</table>",
+        f"<h2>NULL 原因汇总</h2><table><tr><th>原因</th><th>数量</th></tr>{rows}</table>"
+        f"<h2>逐层字段缺失</h2><table><tr><th>图层</th><th>要素数</th><th>缺失字段及数量</th><th>原因</th></tr>{field_rows}</table>",
         encoding="utf-8",
     )
     return {"resolved_profile": str(resolved), "code_manifest": str(manifest_path), "field_fill_json": str(report_json), "field_fill_html": str(report_html)}

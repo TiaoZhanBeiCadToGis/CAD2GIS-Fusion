@@ -21,7 +21,7 @@ logger = logging.getLogger(__name__)
 # ──────────────────────────────────────────────────────────────
 # 已知 FTTH 实例编号前缀白名单。旧正则 [A-Za-z]{2,4}\d{2,} 太宽,
 # 会误收英文单词(Distribution-1/2 假码),#42→2026-07-24 改白名单。
-# 摩洛哥 AGA 实测:PBO(Slimbox 箱体 74 次)+ PB0(PB01-1 变体 2 次)。
+# 这组缺省值只覆盖常见 FTTH 前缀；项目差异应通过配置扩展。
 # 换数据前缀不同时改 config/default_config.yaml 的 code_prefixes,不改代码。
 DEFAULT_CODE_PREFIXES: Tuple[str, ...] = (
     "PBO", "PB0", "PM", "BPE", "BPI", "PTO", "CDI", "CDR", "CRA", "CTR",
@@ -422,7 +422,7 @@ def detect_crs(doc) -> Dict[str, Any]:
             note = "检测到地理坐标(经纬度,疑似 EPSG:4326)"
         elif abs_max > _WEBMERC_ABS_LIMIT:
             # easting/northing 绝对值超 1e7 → 疑似 Web Mercator(3857)
-            # (印尼 GORONTALO 实测 easting≈1368万 走这条;UTM 正常 <83.4万)
+            # 全球墨卡托绝对 easting 可超 1e7；UTM easting 通常不超过 83.4 万。
             coord_type = "web_mercator_likely"
             note = "检测到 Web Mercator 量级坐标(疑似 EPSG:3857·全球墨卡托米·需人工确认)"
         elif (abs(cx) <= _UTM_EAST_MAX and 1.0e5 <= abs_max <= _WEBMERC_ABS_LIMIT

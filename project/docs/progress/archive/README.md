@@ -1,11 +1,13 @@
-# Archive
+# Progress archive
 
-> 2026-07-30 重构：docs/progress/ 从 8 文件收为 3 文件（HANDOFF/ISSUES/CHANGELOG）。以下 5 个文件归档保留历史参考。
+> 2026-08-28 收口：本目录只保存已经被现行文档取代的状态快照、一次性计划、旧运行手册和国家样例知识库。历史文档中的数量、FDT 分类和模块命名只代表当时实现，不得直接作为生产规则。
 
-| 文件 | 归档原因 | 内容去哪了 |
-|---|---|---|
-| `project_status.md` | 与被 HANDOFF（数字）+ ISSUES（卡点+待办）完全覆盖 | HANDOFF + ISSUES |
-| `DEEP_ISSUES_ANALYSIS.md` | 新发现的 10 项问题（H1-H10）已合并进 ISSUES | ISSUES §新识别 + §优先级 |
-| `NEXT-STEPS.md` | 描述的任务 1-10 全部完成（#20-#35），已 2 个月未更新 | 不需要了 |
-| `inspection_round1_retrospective.md` | 一次性分析，第 1 轮复盘结论已吸收进 CHANGELOG #58 | CHANGELOG #58 |
-| `inspection_sample_aga_IS_CORRECT_2原因分析.md` | 重复副本已删除；历史原件统一保留在 `docs/archive/inspection/` | CHANGELOG #59 |
+现行入口：
+
+- `../HANDOFF.md`：当前交付、精确计数和已验证事实；
+- `../ISSUES.md`：当前不足、风险和待办；
+- `../RUNBOOK.md`：统一构建与验收命令；
+- `../GIT_SYNC_GUIDE.md`：安全同步到目标分支；
+- `../CHANGELOG.md`：按日期保留实现演进。
+
+归档范围包括：早期 Morocco/Indonesia 专用知识库、旧迁移报告、旧开发计划、旧发布说明、旧字段回填手册、旧实验手册和一次性周报。需要追溯历史判断时可以引用它们，但任何回迁都必须重新取得源 HANDLE/属性/布局证据并通过两国回归。

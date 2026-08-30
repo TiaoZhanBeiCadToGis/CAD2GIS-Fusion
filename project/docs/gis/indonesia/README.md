@@ -1,28 +1,38 @@
-# 印尼 Gorontalo GIS 资料与开发交接
+# 印尼 Gorontalo GIS 资料与现行规则
 
-> 适用源图：`APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg`  
-> 当前范围：Gorontalo 单图适配，不代表全部印尼项目  
-> 当前状态：原始资料已归档；语义冲突和人工抽检待闭环
+> 适用源图：`APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg`。
+> 当前规则只代表这张锁定图纸的证据，不外推到全部印尼项目。
 
-## 阅读顺序
+## 当前交付
 
-1. [原始资料清单](./source/SOURCE_MANIFEST.md)：先确认资料版本和来源。
-2. [三份资料使用说明与问题清单](./01_三份资料使用说明与问题清单.md)：理解能用什么、不能直接采用什么。
-3. [图层语义确认与映射建议](./02_图层语义确认与映射建议.md)：开发人员查看规则候选、状态和落点。
-4. [人工复核与开发交接清单](./03_人工复核与开发交接清单.md)：GIS 组登记裁决，开发组回填实现与测试。
-5. [当前实现知识库](../../progress/INDONESIA_RULE_KNOWLEDGE.md)：核对 v6 已实现行为和真实回归数据。
+| SITE | BOITE | PTECH | IMB | CABLE | INF | ZPM | ZNRO | 合计 |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 43 | 167 | 0 | 44 | 19 | 1 | 1 | 277 |
 
-## 使用边界
+QGIS：`data/output/final/Indonesia/Shape/Gorontalo_Indonesia.qgz`。
 
-- `source/` 中的文件是证据副本，不是机器可执行配置。
-- `CONFIRMED` 才能直接进入 Indonesia profile。
-- `CONDITIONAL` 必须同时实现其空间、布局、块名或几何条件。
-- `PENDING` 只能进入人工复核，不能为了提高自动率强制分类。
-- 同一图层在业务区和详图区可能表示不同对象，图层名不是唯一判断依据。
+## 已实现规则
 
-## 当前最重要的结论
+- 2 个 FDT 一律进入 SITE；每个 SITE 连接 3 条所属光学 CABLE。源 footprint 和端口仍保留为证据，不输出巨型 FDT 面。
+- 43 个 FAT/DMPH 进入 BOITE，并与 43 个 PTECH 几何完全重合；容量 43/43 为 16。
+- `TOPOLOGY` 布局优先。`DMPH-1.010` 与 `DMPH-2.011` 是两棵父树，父级是首要分区键；共享 HANDLE 或共同视口不能使对象同时归属两棵树。
+- 对“出去—回走—再分叉”的 CAD 深度优先轨迹，按 PTECH/SITE 锚点折叠反向重复边，在分叉节点输出无回走树边，避免伪并行光缆。
+- CABLE 分类包括光缆、Sling Wire、Drop Duct、Feeder Cable Route。Sling Wire 图例名称不加括号；INF 不是未知 CABLE 的兜底。
+- `DESIGN SUMMARY`、图例、端口表和纸空间布局只提供容量/类型/拓扑证据，不作为业务几何。
+- QGIS 标签使用远程底图无关的动态钩子；缩放后立即调度标签避让，不等待 OSM 瓦片完成，也不修改图层。
 
-- XLSX 列出 111 个唯一图层，命名规律 DOCX 写 109 个，必须以锁定 DXF 的 `doc.layers` 统计消除差异。
-- DOCX 称 `FO n CORE` 有 7 个，XLSX 实际列出 8 个芯数层。
-- `Service Core`、`Expansion Core`、`Line`、`FDT STRUCTURE` 的业务语义与当前整层详图过滤存在冲突，必须用正反样本建立条件规则。
-- EPSG 未知、块是否炸开未确认、反馈人和日期未填写，当前反馈尚不能视为签字冻结真值。
+## 仍需人工确认
+
+- ZPM/ZNRO 各 1 个是现有规则下的待复核服务区，不是权威运营边界。
+- IMB 为 0：当前源证据不足，不能从地块或建筑底图臆造。
+- 167 个 PTECH 中，43 个是 DMPH/FAT 共点锚点；它们不应被强制移动到 INF 上。
+- 全图正确率尚无人工 ground truth；277 只是当前正式要素数。
+
+## 证据阅读顺序
+
+1. [源资料清单](./source/SOURCE_MANIFEST.md)
+2. [资料使用与问题清单](./01_三份资料使用说明与问题清单.md)
+3. [图层语义确认](./02_图层语义确认与映射建议.md)
+4. [人工复核交接](./03_人工复核与开发交接清单.md)
+
+后三份文档保存细粒度调查过程；若其中旧的 FDT→BOITE 或 v6 数字与本页冲突，以本页和仓库 Skill 为准。

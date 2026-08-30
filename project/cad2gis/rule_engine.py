@@ -30,6 +30,7 @@ from .models import (
     LayerMappingRow,
     RuleMatch,
 )
+from .drawing_semantics import TARGET_CODE_BY_LAYER
 
 logger = logging.getLogger(__name__)
 
@@ -620,6 +621,7 @@ _R_BY_TYPE = {
     "xdata_pattern": 0.80,
     "geometry_pattern": 0.70,
     "text_pattern": 0.65,
+    "legend_local": 0.78,
     "none": 0.0,
 }
 

@@ -29,13 +29,9 @@ __pycache__/
 /project/docs/presentations/*/
 /project/outputs/**/*_preview.png
 
-# Local regression/test workspaces and generated candidate deliveries.
+# Local test and linked-worktree state.
 /.tmp/
-/project/.tmp/
-/project/data/output/regression/
-/project/outputs/
-/acad.err
+/.worktrees/
 
-# Office lock files and local CAD working copies.
-~$*
-/project/data/cad_input/*_工作副本_*.dwg
+# 本地 GIS 收件箱已迁入 project/docs/gis/**/source/，避免再次提交重复副本。
+/work/

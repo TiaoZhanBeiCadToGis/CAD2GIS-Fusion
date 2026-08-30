@@ -79,7 +79,7 @@ def _set_classification(
 def _classify_site(features: List[GISFeature], rules: Dict[str, Any], version: str) -> Dict[str, int]:
     sites = _layer_features(features, "SITE")
     report = {"objects": len(sites), "classified_root_sites": 0}
-    gate = rules.get("aga_root_evidence") or {}
+    gate = rules.get("root_site_evidence") or {}
     for site in sites:
         props = _props(site)
         try:
@@ -172,15 +172,15 @@ def _classify_infrastructure(features: List[GISFeature], rules: Dict[str, Any], 
     for feature in items:
         props = _props(feature)
         proven = all((
-            _text(props.get("ENCLOSURE_EVIDENCE")).upper() == _text(rules.get("aga_carrier_evidence")).upper(),
-            _text(props.get("SEMANTIC_STATUS")).upper() == _text(rules.get("aga_semantic_status")).upper(),
+            _text(props.get("ENCLOSURE_EVIDENCE")).upper() == _text(rules.get("carrier_evidence")).upper(),
+            _text(props.get("SEMANTIC_STATUS")).upper() == _text(rules.get("carrier_semantic_status")).upper(),
             bool(_text(props.get("SOURCE_CABLE_HANDLES"))),
         ))
         if proven:
             _set_classification(
                 props, field="FACILITY_ROLE", value="CARRIER",
                 status_field="FACILITY_ROLE_STATUS", status="DERIVED",
-                evidence_type="AGA_CONFIRMED_CABLE_ENCASEMENT",
+                evidence_type="CONFIRMED_CABLE_ENCASEMENT",
                 evidence_ref=_text(props.get("SOURCE_CABLE_HANDLES")), rule_version=version,
             )
             props["DERIVATION_TYPE"] = "CABLE_CENTERLINE_CARRIER"
@@ -193,7 +193,7 @@ def _classify_infrastructure(features: List[GISFeature], rules: Dict[str, Any], 
 def _classify_zpm(features: List[GISFeature], rules: Dict[str, Any], version: str) -> Dict[str, int]:
     zpms = _layer_features(features, "ZPM")
     report = {"objects": len(zpms), "verified_boundaries": 0, "traceability_reviews": 0}
-    gate = rules.get("aga_boundary") or {}
+    gate = rules.get("source_boundary") or {}
     expected = {_text(value).upper() for value in gate.get("expected_handles") or []}
     for zpm in zpms:
         props = _props(zpm)
@@ -329,7 +329,6 @@ def classify_boites(
         if proven_face and verified:
             boite_props["FUNCTION_ROLE"] = "BUILDING_ACCESS_BOX"
             boite_props["FUNCTION_ROLE_STATUS"] = "VERIFIED"
-            boite_props.setdefault("MODE_POSE", "IMMEUBLE")
             boite_props["CLASSIFICATION_RULE_VERSION"] = version
             _append_evidence(boite_props, {
                 "field": "FUNCTION_ROLE",
@@ -341,7 +340,6 @@ def classify_boites(
             report["verified_building_access_boxes"] += 1
         elif proven_face:
             boite_props.setdefault("FUNCTION_ROLE_CANDIDATE", "BUILDING_ACCESS_BOX")
-            boite_props.setdefault("MODE_POSE_CANDIDATE", "IMMEUBLE")
             boite_props["FUNCTION_ROLE_STATUS"] = "PENDING_IMB_VERIFICATION"
             report["candidate_building_access_boxes"] += 1
 
@@ -349,4 +347,9 @@ def classify_boites(
         props = boite.fixed_props
         if not _text(props.get("FUNCTION_ROLE")) and not _text(props.get("FUNCTION_ROLE_CANDIDATE")):
             props.setdefault("FUNCTION_NULL_REASON", "NO_UNIQUE_FUNCTION_EVIDENCE")
+        if not _text(props.get("MODE_POSE")):
+            props.setdefault(
+                "MODE_POSE_NULL_REASON",
+                "NO_EXPLICIT_SOURCE_INSTALLATION_EVIDENCE",
+            )
     return report

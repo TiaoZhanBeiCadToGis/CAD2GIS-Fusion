@@ -2,6 +2,8 @@
 
 > 2026-07-22。对着 4 份摩洛哥相似成品(EJA02-MRJ02/HCA02/HCA03/Plan_de_récolement)做图层组织 + schema 字段 + 分布对照。**不是精度评估**(官方口径:相似参考非配对真值,见 `docs/progress/ISSUES.md` §已厘清),是 schema 合理性 + 分类分布的横向佐证。
 
+> **历史参考：** 本文中的 AGA_guess 数量和缺层描述已经过期，只能作为早期 schema 调查。现行八层数量、FDT→SITE 和验证结论以 `docs/progress/HANDOFF.md` 为准。
+
 ## 1. 图层组织对照
 
 ### 1.1 golden 4 成品每层要素数
@@ -37,7 +39,7 @@ AGA_guess 总要素: **739**
 ### 1.3 图层组织差异要点
 
 - golden 统一 **8 标准层**(IMB/SITE/BOITE/CABLE/PTECH/INFRASTRUCTURE/ZNRO/ZPM),我们 AGA_guess 只产出 5 层(BOITE/CABLE/PTECH/INFRASTRUCTURE/SITE)+ UNCLASSIFIED_point/line/polygon。
-- **缺层**: ['IMB', 'ZNRO', 'ZPM'](IMB/ZNRO/ZPM)— 因 AGA DWG 无对应 CAD 图层或猜测映射未覆盖,非输出逻辑 bug。
+- **缺层**：`IMB / ZNRO / ZPM`——该条是历史 AGA_guess 观察；现行正式交付已输出八层，详见 `docs/progress/HANDOFF.md`。
 - 我们 AGA 原始输出(未猜测)是 **40 个原始 CAD 层名** shp(总 549 要素),经猜测映射收敛到 5+UNCLASSIFIED。
 - UNCLASSIFIED 541 个(73%)语义不明硬归会错,保留待对照(golden 无此层,因 golden 已全分类)。
 

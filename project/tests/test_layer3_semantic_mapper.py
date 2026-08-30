@@ -224,7 +224,7 @@ class TestIndonesiaSupportAttributes:
         assert res.attributes["TYPE"] == "APPUI"
         assert res.attributes["TOPOLOGY_ROLE"] == "PHYSICAL_SUPPORT"
 
-    def test_indonesia_sling_wire_is_non_routing_aerial_infrastructure(
+    def test_indonesia_sling_wire_is_non_optical_cable_support(
         self, app_config, make_line,
     ):
         mapper = SemanticMapper(app_config)
@@ -233,10 +233,10 @@ class TestIndonesiaSupportAttributes:
 
         res = mapper.map_one(prim)
 
-        assert res.standard_code == "4204011"
-        assert res.attributes["TYPE"] == "AERIEN"
-        assert res.attributes["COMPOSITION"] == "SLING_WIRE"
-        assert res.attributes["TOPOLOGY_ROLE"] == "NON_ROUTING_SUPPORT"
+        assert res.standard_code == "4203011"
+        assert res.attributes["TYPE_CABLE"] == "SLING_WIRE"
+        assert res.attributes["TOPOLOGY_ROLE"] == "NON_OPTICAL_SUPPORT"
+        assert "CAPACITE" not in res.attributes
 
 
 # ── 口径改动 #51:语义命中→自动接受,几何兜底/未命中/冲突→复核 ──

@@ -1,6 +1,32 @@
 # 开发进度追踪
 
 > 每次开发会话结束后更新本文档。最新状态在最上方。
+> 2026-08-28 起，以根目录 `README.md`、`docs/progress/HANDOFF.md`、`ISSUES.md` 和 `RUNBOOK.md` 为现行口径；以下旧条目只记录当时事实，不再覆盖后续规则。
+
+---
+
+## 2026-08-28
+
+### 已完成
+
+| # | 模块 | 说明 | 验证 |
+|---|---|---|---|
+| 89 | 团队成果通用化吸收 | 对照团队版 `c270943`，把 IMB 接触关系、FDT 汇聚、纸空间 TOPOLOGY 和来源治理吸收到通用模块与语义 profile；未建立以 AGA/Gorontalo 命名的一次性流水线 | 两国继续走同一主流水线；地区差异只由配置和证据驱动 |
+| 90 | 通信树与八层口径统一 | 所有 FDT/Rack 归入 SITE；FDT 源块外框及端口仅作证据，逻辑 SITE 为汇聚点；印尼以 DMPH 父级为首要分区键；Sling Wire、Drop Duct、Feeder Cable Route 保留为 CABLE 非光学子类，INF 不再作识别失败兜底 | 摩洛哥 SITE 接入 7 条 CABLE 并保留 7 个源端口；印尼 2 个 SITE 各接入 3 条 CABLE；43 个 FAT 与 PTECH 精确共点且容量为 16 |
+| 91 | 两国正式交付更新 | 重新生成可在 QGIS 检查的 QGZ、Shapefile、GPKG、样式、报告及复核材料；恢复 ZPM/ZNRO，字段和 CODE 仅按证据填充 | 摩洛哥 116 个要素；印尼 277 个要素；详细计数见 `HANDOFF.md` |
+| 92 | 仓库清理与文档收口 | 唯一 GIS 证据迁入 `docs/gis/**/source`，历史进展材料移入 `docs/progress/archive`；删除可再生 validation/staging/label-validation 和临时截图，并补充忽略规则、运行手册与 Git 同步指南 | 活跃文档统一指向现行八层、证据和拓扑口径；远端目标分支已 fetch，未替用户 commit/rebase/push |
+| 93 | 八层细分类与符号目录通用化 | 吸收团队版可泛化的细分类和符号语义，将 QGIS 构建从手写样式改为统一目录按实际字段证据生成：FDT 仍归 SITE；BOITE 综合 `TYPE`/`MODE_POSE`；CABLE 兼容角色、容量和非光学子类；INF 兼容多语言类型及证据状态。支持 Shapefile 截断字段别名和 `COMMENT` 证据恢复，不新增国家或图纸专用流水线 | 两国 QGZ 均仅显示有实际要素的图例项；印尼 Sling Wire、24/36/48/144/288 FO 和摩洛哥 Transport/Distribution 均按证据细分；空层不再保留数量为 0 的图例 |
+| 94 | QGIS 完整分类目录与动态计数 | 按最新展示要求保留八层全部标准细分类及符号，启用 QGIS 原生 `showFeatureCount`；父图层与子类均显示实际数量，0 数量子类不再过滤。计数不写入业务字段，也不生成占位要素 | 两国 QGZ 重建后父层显示 `[实际数量]`；规则计数总和等于各层要素总数；空 PTECH/IMB 仍显示完整 `[0]` 子类目录 |
+| 95 | IMB 证据边界与标注碰撞修复 | 删除 AGA profile 中缺少源安装证据的 `IMM-08→PBO` 人工绑定；通用分类器禁止 IMB 服务关系反推 `BOITE.MODE_POSE`。源 `Imm xx` 即使服务面歧义也保留正式 IMB，关系字段留空并待复核。QGIS 点标注优先级移入通用目录，设为 `IMB > SITE > BOITE > PTECH`，不改全局地图钩子 | Morocco 保持 116 要素/17 IMB；PBO IMMEUBLE=0、人工确认 IMB=0；`Imm 08` 正式保留且 `BPE_CODE=NULL`；QML/QGZ 中 IMB/BOITE 优先级为 10/7 |
+| 96 | 共墙 IMB 的唯一完整图匹配 | 为通用建筑服务解析器增加标签—候选服务面二部图校验；只有完整一一匹配存在且唯一时才消解共墙文字，第二套匹配存在即维持复核。规则不读取工程名、IMM/PBO 特定编号、HANDLE 或坐标 | `Imm 08` 从面 `[2,11]` 唯一解析至面 11 的末端 `PBO-AGA-ALB-TR2-241`，几何距离 0；17 个 IMB 全部落入通信结构，人工确认计数仍为 0 |
+| 97 | SITE/IMB 符号收敛与确认承载网节点化 | SITE 所有子类统一使用六边形，FDT 与黑色方形 IMB 明确区分；IMB 保留源 `TYPE_BATIMENT` 但图例收敛为单一 `Building / premise`。对有明确承载确认的图纸，将光学 CABLE 线网 noding/dissolve 为 node-to-node INF，并逐段保留源 CABLE HANDLE；无确认项目不套用该分段结论 | 两国 QGZ 已重建；摩洛哥 CABLE 25、INF 34、总数 125，34/34 使用 `INF-CARRIER-v4-NODED-NETWORK`；印尼仍为 277 个要素 |
+
+### 仍需人工或多图复核
+
+- 目前只有两张代表性图纸，尚无跨更多国家/设计院的完整真值集；“通用”表示代码入口和约束可配置，不表示业务准确率已获普遍证明。
+- 摩洛哥 17 个 IMB 的源命名均保留并由图约束获得唯一服务关系；这些自动关系仍待 GIS 双人签字。
+- 两国 ZPM/ZNRO 边界当前为候选服务区，不能被解释为官方行政或运营边界。
+- 在线底图时标签钩子已与瓦片刷新解耦，但网络瓦片本身的首次加载延迟不属于本地交付可消除范围。
 
 ---
 
@@ -10,28 +36,18 @@
 
 | # | 模块 | 说明 | 验证 |
 |---|---|---|---|
-| 86 | 摩洛哥 AGA 全面审计与拓扑纠正 | 恢复 10 个有源证据但被拓扑门禁误隔离的 BOITE；分离对象身份与网络引用；修正 SITE、IMB、CABLE、INFRASTRUCTURE、CODE/引用字段及多维业务分类；正式字段与内部证据分库 | 完整 DWG 重跑：124 个八层对象，设计检查 0 ERROR；Morocco GT 28 PASS / 0 REGRESSION / 0 DATA_ERROR |
-| 87 | `AGA-ALB-TR2` 正式交付收口 | GPKG、八层 Shape/QML/QMD、QGZ、报告、预览和审计包统一使用项目短码；QGZ 使用相对路径，PTECH/ZNRO 即使 0 要素仍保留分类图例 | 严格交付校验全部通过；QGIS 3.44 从 `final/Morocco` 原位重载成功并生成正式预览 |
-| 88 | 回归与质量门禁扩展 | 新增项目名解析、官方字段架构、锁定样本、多维分类、QGIS 工程契约、质量报告和交付验证测试；回归临时产物纳入忽略规则；当前成品校验器将摩洛哥委托给唯一严格门禁，避免旧“正式字段=审计字段”假设 | **583 passed、75 warnings**；反馈日志测试前后 SHA-256 一致；`validate_current_deliveries.py` 与摩洛哥严格校验均通过；`git diff --check` 无空白错误 |
+| 85 | 印尼 CABLE/INF 归属纠偏 | 按源 `CABLE TYPE` 表将 `SLING WIRE`、`DROP DUCT`、`FEEDER CABLE ROUTE` 保留在 CABLE；分别标记非光学支撑/路由，无容量、无光学端点。INF 仅接收明确承载设施，不再作为未识别 CABLE 兜底 | 印尼正式重跑：CABLE=34（Sling 25 + 光学 9）、INF=9；25 条 Sling 容量/CODE 全空；光学 CABLE 无杆号污染 |
+| 86 | 路口细粒度与挂杆共点 | 印尼优先使用源 HANDLE、块外框接触和命名 TOPOLOGY 框架；仅同框架同网络修复 0.05m 内微断口。BOITE/PTECH 保留双记录，源块唯一重合时输出同一点并写 `SUPPORT_POLE/CODE_PTC` | 27 组 BOITE/PTECH 共点距离为 0；PTECH 127/167 明确落 INF，其余 40 保留未决，不做长距离强吸附 |
+| 87 | FDT 业务几何修复 | FDT 统一输出 Point；源块外框只作为端口接触/审计证据，不再由 QGIS Geometry Generator 渲染巨型黑面 | 印尼 2 个 FDT、摩洛哥 1 个 FDT 均为 Point；摩洛哥 7 条关联 CABLE 仍保留 7 个独立端口 |
+| 88 | 两国正式重跑与 Skill 同步 | 重跑两国固定 `final/Morocco`、`final/Indonesia`，同步仓库 Skill 方法论、GIS 印尼文档、验收脚本与测试 | 印尼 345.1s；摩洛哥 10.5s；全量 504 passed、1 skipped；两套 QGZ 均零失效图层 |
 
-### 当前交付口径
+### 仍需 GIS 人工复核
 
-- 摩洛哥权威入口：`data/output/final/Morocco/gpkg/AGA-ALB-TR2.gpkg` 和 `data/output/final/Morocco/Shape/AGA-ALB-TR2.qgz`。
-- `audit/AGA-ALB-TR2-audit.gpkg` 保存来源、置信度和规则证据；不得把内部审计字段重新混入赛方正式属性表。
-- 印尼仍处于拓扑延期状态，本轮未更新其属性或正式成果。
+- 自动结构验收不能代替两人独立复核。印尼尚有 40 个 PTECH 没有足够 INF 证据，程序保留未决而没有长距离强吸附。
+- 印尼 FDT 的物理侧多条线在源图共享同一入口点；未依据纸面端口表强行拆成虚构的 Model 空间端口。
+- 大型印尼图断线合并仍需约 4 分钟，尚无中间 DXF/空间索引指纹缓存。
 
-## 2026-08-22
-
-### 已完成
-
-| # | 模块 | 说明 | 验证 |
-|---|---|---|---|
-| 85 | 摩洛哥锁定样本回归门禁 | 将 GIS 二次校对锁定表编译为版本化 JSONL/manifest；增加 HANDLE 稳定对齐、图层/标准码/CODE 比较、机器与 Markdown 报告、快速模式和 DWG 完整重跑模式。HANDLE `10070803` 采用带来源的 SITE 覆盖。印尼按负责人决定延期，仅可显式诊断且不阻断 | 单元测试 14 passed；快速门禁与完整 DWG 重跑均为 Morocco 28 PASS、0 REGRESSION、0 DATA_ERROR；完整重跑 115 个八层要素、设计检查 0 ERROR |
-
-### 当前范围
-
-- 只对摩洛哥进行属性字段填写和发布阻断。
-- 印尼拓扑解决前不做属性字段填写、不自动写入候选区域对象；现有 `v1` 只用于保存诊断证据。
+---
 
 ## 2026-08-21
 

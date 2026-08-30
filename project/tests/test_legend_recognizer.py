@@ -15,16 +15,17 @@
 """
 
 import pytest
-from shapely.geometry import Point, Polygon
+from shapely.geometry import LineString, Point, Polygon
 
 from cad2gis.legend_recognizer import (
     LegendDictionary,
     LegendRegion,
+    apply_legend_technical_hints,
     build_legend_dictionary,
     detect_legend_regions,
     legend_contains,
 )
-from cad2gis.models import CADPrimitive
+from cad2gis.models import CADPrimitive, LegendEntry
 from cad2gis.rule_engine import RuleEngine
 
 
@@ -155,6 +156,27 @@ class TestBuildLegendDictionary:
         # 无 near_text → layer_hints 为空
         assert legend.layer_hints == {}
         assert all(e.near_text == "" for e in legend.entries)
+
+    def test_indonesia_cable_table_fills_capacity_and_tube_count_by_exact_style(self):
+        legend = LegendDictionary(entries=[LegendEntry(
+            layer="LEG-CABLE", entity_type="LINE", near_text="FIBER 48C/4T",
+            color=6, linetype="CONTINUOUS", geometry_type="LineString",
+            handle="legend-48", target_layer="CABLE", subtype="FIBER",
+            mapping_confidence=0.98,
+            technical_attributes={
+                "CAPACITE": 48, "TUBE_COUNT": 4, "CABLE_SPEC": "FIBER 48C/4T",
+            },
+            mapping_rule="LEGEND_EXPLICIT_CABLE_SPEC",
+        )])
+        physical = CADPrimitive(
+            handle="model-48", entity_type="LINE", layer="LEG-CABLE",
+            geometry=LineString([(0, 0), (10, 0)]),
+            color=6, linetype="Continuous",
+        )
+        assert apply_legend_technical_hints([physical], legend) == 1
+        assert physical.attributes["_legend_capacity"] == 48
+        assert physical.attributes["_legend_tube_count"] == 4
+        assert physical.attributes["_legend_capacity_source_handles"] == ["legend-48"]
 
 
 # ── legend_contains ───────────────────────────────────

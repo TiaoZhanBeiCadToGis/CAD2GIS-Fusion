@@ -35,6 +35,7 @@ from .models import (
 )
 from .rule_engine import RuleEngine, extract_subtype
 from .llm_engine import LLMEngine
+from .drawing_semantics import parse_cable_specification
 from .utils import _CODE_VALUE_RE, extract_instance_code
 
 logger = logging.getLogger(__name__)
@@ -51,6 +52,7 @@ SEMANTIC_HIT_MATCH_TYPES = frozenset({
     "layer_keyword",    # R=0.80 图层名关键词
     "xdata_pattern",    # R=0.80 XData 应用名
     "text_pattern",     # R=0.65 文字模式
+    "legend_local",     # drawing-local legend exact visual match
 })
 
 
@@ -68,9 +70,6 @@ def _should_review(rule_match: RuleMatch, has_conflict: bool = False) -> bool:
 
 
 # ── 技术字段提取(方案1+2:层名/块名芯数 + 块属性→标准字段) ──
-
-# 从图层名/块名提取芯数: "MICRO CABLE 48FO" → 48, "Slimbox 12fo" → 12
-_FIBER_COUNT_RE = re.compile(r'(\d+)\s*(?:FO|fo)\b')
 
 # 从块属性 tag/value 提取容量: att_12C / "12C"
 _CAPACITY_TAG_RE = re.compile(r'^(\d+)C$')
@@ -122,23 +121,31 @@ def _fill_technical_fields(
                 break
 
     # 2) 图层名: "MICRO CABLE 48FO" → 48
+    tube_count: Optional[int] = None
+    cable_spec = ""
     if capacity is None:
-        m = _FIBER_COUNT_RE.search(layer_name)
-        if m:
-            capacity = int(m.group(1))
+        spec = parse_cable_specification(layer_name)
+        if spec:
+            capacity = spec.capacity
+            tube_count = spec.tube_count
+            cable_spec = spec.raw_text
             capacity_source = "CAD_LAYER"
 
     # 3) 块名: "Slimbox 24fo" → 24
     if capacity is None and block_name:
-        m = _FIBER_COUNT_RE.search(block_name)
-        if m:
-            capacity = int(m.group(1))
+        spec = parse_cable_specification(block_name)
+        if spec:
+            capacity = spec.capacity
+            tube_count = spec.tube_count
+            cable_spec = spec.raw_text
             capacity_source = "CAD_BLOCK_NAME"
 
     if capacity is None and semantic_text:
-        m = _FIBER_COUNT_RE.search(semantic_text)
-        if m:
-            capacity = int(m.group(1))
+        spec = parse_cable_specification(semantic_text)
+        if spec:
+            capacity = spec.capacity
+            tube_count = spec.tube_count
+            cable_spec = spec.raw_text
             capacity_source = "OBJECT_LINKED_TEXT"
 
     if capacity is None:
@@ -147,12 +154,23 @@ def _fill_technical_fields(
             if legend_capacity not in (None, ""):
                 capacity = int(legend_capacity)
                 capacity_source = "LEGEND_SYMBOL_UNIQUE_MATCH"
+                tube_value = (getattr(prim, "attributes", {}) or {}).get(
+                    "_legend_tube_count"
+                )
+                tube_count = int(tube_value) if tube_value not in (None, "") else None
+                cable_spec = str(
+                    (getattr(prim, "attributes", {}) or {}).get("_legend_cable_spec") or ""
+                )
         except (TypeError, ValueError):
             pass
 
     if capacity is not None and "CAPACITE" not in result.attributes:
         result.attributes["CAPACITE"] = capacity
         result.attributes.setdefault("CAPACITY_SOURCE", capacity_source)
+        if tube_count is not None:
+            result.attributes.setdefault("TUBE_COUNT", tube_count)
+        if cable_spec:
+            result.attributes.setdefault("CABLE_SPEC", cable_spec)
         result.evidence.append(
             Evidence("capacity_inference", str(capacity), "capacity_rule", (prim.handle,))
         )
@@ -433,16 +451,54 @@ def _fill_profile_support_attributes(
             "profile_support_semantics", layer,
             "indonesia_pole_physical_support_v1", (prim.handle,),
         ))
-    elif (
-        result.standard_code == "4204011"
-        and re.fullmatch(r"SLING\s+WIRE", layer)
-    ):
-        result.attributes.setdefault("TYPE", "AERIEN")
-        result.attributes.setdefault("COMPOSITION", "SLING_WIRE")
-        result.attributes.setdefault("TOPOLOGY_ROLE", "NON_ROUTING_SUPPORT")
+    elif result.standard_code == "4203011" and layer in {
+        "SLING WIRE", "DROP DUCT", "FEEDER CABLE ROUTE",
+    }:
+        subtype = layer.replace(" ", "_")
+        result.attributes.setdefault("TYPE_CABLE", subtype)
+        result.attributes.setdefault(
+            "TOPOLOGY_ROLE",
+            "NON_OPTICAL_SUPPORT" if subtype == "SLING_WIRE" else "NON_OPTICAL_ROUTE",
+        )
+        result.attributes.setdefault("CAPACITY_STATUS", "NOT_APPLICABLE")
         result.evidence.append(Evidence(
             "profile_support_semantics", layer,
-            "indonesia_sling_wire_non_routing_v1", (prim.handle,),
+            "indonesia_cable_table_non_optical_class_v2", (prim.handle,),
+        ))
+
+
+def _fill_topology_layout_attributes(
+    result: SemanticResult, prim: CADPrimitive,
+) -> None:
+    """Expose topology-layout evidence as auditable GIS attributes."""
+    attrs = prim.attributes if isinstance(prim.attributes, dict) else {}
+    layouts = attrs.get("_topology_layouts") or []
+    frameworks = attrs.get("_topology_framework_ids") or []
+    source_handles = attrs.get("_topology_framework_source_handles") or []
+    if layouts:
+        result.attributes.setdefault("TOPOLOGY_LAYOUTS", "|".join(map(str, layouts)))
+        result.attributes.setdefault(
+            "TOPOLOGY_LAYOUT_SOURCE",
+            str(attrs.get("_topology_layout_source") or "PAPER_LAYOUT_VIEWPORT"),
+        )
+    if frameworks:
+        result.attributes.setdefault(
+            "TOPOLOGY_FRAMEWORK_IDS", "|".join(map(str, frameworks))
+        )
+        result.attributes.setdefault(
+            "TOPOLOGY_FRAMEWORK_CONFIDENCE",
+            float(attrs.get("_topology_framework_confidence") or 0.0),
+        )
+        if source_handles:
+            result.attributes.setdefault(
+                "TOPOLOGY_FRAMEWORK_SOURCE_HANDLES",
+                "|".join(map(str, source_handles)),
+            )
+        result.evidence.append(Evidence(
+            "topology_layout_framework",
+            result.attributes["TOPOLOGY_FRAMEWORK_IDS"],
+            str(attrs.get("_topology_framework_rule") or "named_topology_layout"),
+            (prim.handle,),
         ))
 
 
@@ -586,6 +642,7 @@ class SemanticMapper:
             subtype_rules=subtype_rules,
         )
         _fill_profile_support_attributes(result, prim)
+        _fill_topology_layout_attributes(result, prim)
         return result
 
     def map_all(

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Render a close FDT view and verify the rack footprint survives in QGIS."""
+"""Render a close FDT view and verify SITE/cable connectivity in QGIS."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ from pathlib import Path
 from qgis.PyQt.QtCore import QSize
 from qgis.PyQt.QtGui import QImage, QPainter
 from qgis.core import (
+    Qgis,
     QgsApplication,
     QgsCoordinateTransform,
     QgsMapRendererCustomPainterJob,
@@ -31,12 +32,25 @@ def main() -> int:
     project = QgsProject.instance()
     if not project.read(str(args.project.resolve())):
         raise RuntimeError(f"Cannot read {args.project}")
-    boite = next(layer for layer in project.mapLayers().values() if layer.name() == "BOITE")
-    fdt = next(feature for feature in boite.getFeatures() if str(feature["TYPE"]).upper() == "FDT")
-    if not str(fdt["COMMENT"]).startswith("FDT_WKT=POLYGON"):
-        raise RuntimeError("FDT footprint WKT is missing")
+    site = next(layer for layer in project.mapLayers().values() if layer.name() == "SITE")
+    cable = next(layer for layer in project.mapLayers().values() if layer.name() == "CABLE")
+    fdt = next(feature for feature in site.getFeatures() if str(feature["TYPE"]).upper() == "FDT")
+    if fdt.geometry().type() != Qgis.GeometryType.Point:
+        raise RuntimeError("FDT must be delivered as a SITE point")
+    node_ref = str(fdt["CODE"] or "").strip()
+    linked = [
+        feature for feature in cable.getFeatures()
+        if node_ref and node_ref in {str(feature["ORIGINE"] or ""), str(feature["EXTREMITE"] or "")}
+    ]
+    if not linked:
+        raise RuntimeError("FDT SITE has no linked optical cable")
+    site_point = fdt.geometry().asPoint()
+    for feature in linked:
+        vertices = list(feature.geometry().vertices())
+        if not vertices or min(vertex.distance(site_point) for vertex in (vertices[0], vertices[-1])) > 1e-8:
+            raise RuntimeError("Linked cable does not meet the FDT SITE point")
 
-    transform = QgsCoordinateTransform(boite.crs(), project.crs(), project.transformContext())
+    transform = QgsCoordinateTransform(site.crs(), project.crs(), project.transformContext())
     centre = transform.transform(fdt.geometry().asPoint())
     radius = args.radius
     settings = QgsMapSettings()
@@ -61,7 +75,7 @@ def main() -> int:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     if not image.save(str(args.output.resolve())):
         raise RuntimeError(f"Cannot write {args.output}")
-    print({"fdt": str(fdt["CODE"]), "output": str(args.output.resolve()), "errors": len(job.errors())})
+    print({"fdt": str(fdt["CODE"]), "linked_cables": len(linked), "output": str(args.output.resolve()), "errors": len(job.errors())})
     app.exitQgis()
     return 0 if not job.errors() else 2
 

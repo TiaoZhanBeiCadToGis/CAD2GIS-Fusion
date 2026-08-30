@@ -227,7 +227,7 @@ class TestReproject:
 
 # ── 图例符号过滤 ───────────────────────────────
 
-# AGA 图例区 bbox（与 preprocessor._AGA_LEGEND_BBOX 一致）
+# 任意测试图例区；生产代码由图例识别器提供坐标，不保存图纸坐标。
 _TEST_LEGEND_BBOX = (617888, 3706850, 617906, 3706910)
 
 
@@ -365,6 +365,18 @@ class TestFilterLegend:
                                      keep_legend=True)
         assert len(cleaned) >= 1
         assert report.legend_filtered == 0
+
+    def test_preprocess_filters_detector_bbox_at_unseen_coordinates(self, make_point):
+        """预处理只消费检测结果，不依赖某张样图的固定坐标。"""
+        prim = make_point("new-drawing-symbol", "UNKNOWN-SYMBOL", 912345, 123456)
+
+        cleaned, report = preprocess(
+            [prim], do_reproject=False,
+            legend_bboxes=[(912340, 123450, 912350, 123460)],
+        )
+
+        assert cleaned == []
+        assert report.legend_filtered == 1
 
 
 class TestTableLayoutDetection:

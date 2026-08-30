@@ -8,10 +8,10 @@ layers:
     extension_domains:
       SITE_ROLE: [ROOT, AGGREGATION, ACCESS_AGGREGATION]
       SITE_ENV: [EQUIPMENT_ROOM, STREET_CABINET, BUILDING, OUTDOOR]
-    aga_root_evidence:
+    root_site_evidence:
       equipment_type: FDT
       semantic_status: SOURCE_CONFIRMED
-      topology_evidence: SOURCE_CABLE_PORTS_TOUCH_FDT_FOOTPRINT
+      topology_evidence: SOURCE_CABLE_PORTS_TOUCH_DEVICE_FOOTPRINT
       minimum_source_ports: 2
     forbidden_inferences: [TYPE, MODE_POSE, STATUT, PORT_CAPACITY]
 
@@ -101,8 +101,8 @@ layers:
       INSTALL_ENV: [UNDERGROUND, AERIAL, FACADE, BUILDING]
       FACILITY_TYPE: [DUCT, MICRODUCT, DIRECT_BURIED, RISER, FACADE_PATH, AERIAL_SUPPORT]
       FACILITY_ROLE: [CARRIER]
-    aga_carrier_evidence: AGA_CONFIRMED_ENCASEMENT_20260822
-    aga_semantic_status: DERIVED_CONFIRMED_ENCASEMENT
+    carrier_evidence: GIS_TEAM_CONFIRMED_ENCASEMENT_20260822
+    carrier_semantic_status: DERIVED_CONFIRMED_ENCASEMENT
     forbidden_inferences: [TYPE, TYPE_LOG, INSTALL_ENV, FACILITY_TYPE, STATUT]
 
   ZPM:
@@ -111,10 +111,9 @@ layers:
       STATUT: [DEPLOYE, "EN PROJET", "EN COURS DE DEPLOIEMENT"]
     extension_domains:
       BOUNDARY_STATUS: [AUTHORITATIVE, SOURCE_CONFIRMED, GIS_VERIFIED, ALGORITHM_CANDIDATE, UNRESOLVED]
-    aga_boundary:
+    source_boundary:
       label_source: PHYSICAL_BOUNDARY_QUADRILATERAL
       semantic_status: SOURCE_CONFIRMED
-      expected_handles: [10071200, 10071201, 100711FF, 100711FE]
       verification_source: PROJECT_OWNER_GIS_SECOND_REVIEW_20260820
     forbidden_inferences: [REF_NRO, NB_PRISES, STATUT]
 

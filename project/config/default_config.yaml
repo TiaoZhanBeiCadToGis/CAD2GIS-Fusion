@@ -12,6 +12,11 @@ target_epsg: null
 # ── 预处理 ──
 merge_tolerance: 0.01       # 断线连接的端点距离阈值（图层单位）
 topology_tolerance: 0.01    # 拓扑构建的端点聚类阈值
+
+# 可选融合审计：只生成统计/报告/预览，不修改正式业务要素。
+fusion_audit:
+  enabled: false
+  relation_tolerance: 0.01
 # 线端点→设备点 CODE 匹配容差 + 6.6 端点重合检查容差（共用，自洽不误报）
 # 赛方成品理想 0.001（端点精确重合），CAD 输入绘制误差大默认 1.0 米；精确输入可调回 0.001
 endpoint_link_tolerance: 1.0
@@ -19,6 +24,13 @@ endpoint_link_tolerance: 1.0
 # 线 buffer 搜索设备半径(#62):沿整条线搜设备 CODE,解决 CAD 制图误差。
 # 独立于 endpoint_link_tolerance,不牵连 design_checker 6.6 容差。
 device_search_radius: 25.0
+
+# Named TOPOLOGY paper layouts define logical network membership. Physical
+# coordinates are still read from Modelspace; distance remains the last
+# fallback after layout/component, source-handle and block-boundary evidence.
+topology_layout_framework:
+  line_join_tolerance: 0.05
+  device_join_distance: 8.0
 
 # ── 内部审计阈值（不会写入最终八层 GPKG/QGIS）──
 # Morocco clean-delivery 会对可唯一解析的符号边界偏差直接修复；这些参数
@@ -95,9 +107,10 @@ drawing_profiles:
       - layer: "FO 48 CORE"
         target_code: "4203011"
         target_name: "CABLE"
-    # 真实物理区的杆和吊线。图例几何仍由 layout_role/图例过滤器先排除。
-    # 电杆属于 PTECH 物理支撑点，但不是 CABLE 光网络端点；SLING WIRE
-    # 是架空承力钢索，不是管道或光缆，后续以 NON_ROUTING_SUPPORT 排除拓扑。
+    # 真实物理区的杆与 CABLE TYPE 表中的非光学线类。图例几何仍由
+    # layout_role/图例过滤器先排除。杆属于 PTECH 物理支撑点；SLING
+    # WIRE / DROP DUCT / FEEDER CABLE ROUTE 留在 CABLE 体系，但以
+    # NON_OPTICAL_* 明确禁止参加光纤 ORIGINE/EXTREMITE 拓扑。
     confirmed_layer_pattern_rules:
       - pattern: "^(?:NEW|EXISTING|EXT)\\s+POLE(?:\\s+.*)?$"
         geometry_type: "Point"
@@ -105,8 +118,16 @@ drawing_profiles:
         target_name: "PTECH"
       - pattern: "^SLING\\s+WIRE$"
         geometry_type: "LineString"
-        target_code: "4204011"
-        target_name: "INFRASTRUCTURE"
+        target_code: "4203011"
+        target_name: "CABLE"
+      - pattern: "^DROP\\s+DUCT$"
+        geometry_type: "LineString"
+        target_code: "4203011"
+        target_name: "CABLE"
+      - pattern: "^FEEDER\\s+CABLE\\s+ROUTE$"
+        geometry_type: "LineString"
+        target_code: "4203011"
+        target_name: "CABLE"
 
 # ── 语义映射 ──
 confidence_threshold: 0.6   # 低置信度阈值，低于此值触发LLM [STD-15]
@@ -136,53 +157,63 @@ llm_cache_path: "config/llm_cache.json"
 # ── 输出 ──
 output_format: "geojson"    # geojson / gpkg / shapefile
 
-# Morocco FTTH clean-delivery profile.  The lower rack/fibre schematic is
-# mined for evidence and excluded from GIS; final output is exactly 8 layers.
-morocco_delivery:
+# Generic telecom clean-delivery settings. Drawing identity, project code and
+# human confirmations belong in explicit semantic profile overlays; FDT→SITE
+# is a global telecom identity rule and must not depend on a sample drawing.
+telecom_delivery:
   schematic_detection: true
   schematic_title_padding_ratio: 0.03
   clean_eight_layer_output: true
-  region_code: "AGA-ALB"
+  region_code: ""
   topology_snap_distance: 8.0
+  # Source cable endpoints touching an FDT footprint belong to that SITE.
+  # Preserve the original ports as evidence, then converge the optical graph
+  # on one logical SITE point for network analysis and QGIS display.
+  fdt_port_contact_tolerance: 0.75
   pbo_to_cable_distance: 8.0
   ptech_to_infrastructure_distance: 1.5
+  # 仅修复同一命名 TOPOLOGY 框架、同一语义网络中的 CAD 微小断口。
+  network_micro_gap_tolerance: 0.05
+  network_retrace_anchor_tolerance: 1.5
+  network_retrace_corridor_tolerance: 2.0
   # BOITE.CODE_PTC 仅由唯一近邻且带源编号的电杆回填；无编号/歧义只留审计状态。
   boite_to_pole_distance: 1.0
   pole_support_ambiguity_margin: 0.25
+  # 源块外框明确重合时，允许 BOITE/PTECH 在已关联光缆上收敛为同一点。
+  boite_pole_mount_snap_distance: 8.0
+  # 印尼图例的 [16] DMPH/FAT 符号绘在 MR.DMPH 电杆符号内部；这是图纸级
+  # 不变量，不适用于 FDT、摩洛哥 PBO/BPE 或普通最近邻箱体。
+  indonesia_require_fat_ptech_colocation: true
+  indonesia_fat_ptech_distance: 15.0
   # 光缆穿过 BOITE 时只输出复核拆分候选，不直接改写正式 CABLE。
   cable_split_review_tolerance: 0.05
   zone_frame_minimum_area: 1000.0
   # 物理服务区边界层：单张 TR 图纸仅绘制自身 SRO 足迹（闭合线环，如 "outline"），
   # 组装成 ZPM 面；父级 NRO 不在本图，不再从图框/图例框强行推断。
   service_boundary_layer: "outline"
+  # 当前两份交付按 GIS 组既定“单项目区码 + 服务边界”规则恢复 ZPM/ZNRO。
+  # 通用边框必须先通过 >=80% 业务锚点覆盖校验；推导面、补齐的父/子面及
+  # 内部区码均保留 PENDING/INFERRED_REVIEW，不冒充运营商已确认边界。
+  promote_validated_service_zones: true
+  complete_service_zone_pair: true
+  assign_internal_zone_region_codes: true
   identifier_annotation_distance: 8.0
-  # 通用楼栋拓扑引擎的输入参数。AGA 已由源图确认 outline 为楼栋网格；
-  # 0.6m precision grid 只用于闭合该图的制图小断口，不是跨项目默认事实。
+  # IMM 文字必须与建筑边界面及该面最后一个服务 PBO 同时匹配。
+  # 原始 IMM 编号保存在 ORIGINAL_ID，正式 IMB CODE 另行标准化。
   building_boundary_layer: "outline"
   building_boundary_precision_grid: 0.6
   building_boite_route_tolerance: 0.25
   building_terminal_margin: 0.5
   building_root_connection_tolerance: 0.75
-  # 与本图 outline 闭合网格一致：文字插入点可能跨共享墙线落在相邻面；
-  # 仅用于一对一约束匹配，不能凭最近距离把标签强行分配给任意楼栋。
   building_label_boundary_tolerance: 0.6
-  # AGA 的 BJ/BPE 是上游接续盒；楼栋业务终端只从 PBO 中选择。
   building_service_boite_types: ["PBO"]
-  # AGA-AL Baraka TR2 图纸级人工确认。仅在指定 PBO 本来就是共享墙候选
-  # 服务面的末端盒时生效；HANDLE 不属于候选集合则拒绝回填并保留复核项。
-  building_human_verified_assignments:
-    IMM-08:
-      service_boite_source_handle: "100707DE"
-      confirmation_source: "USER_CONFIRMED_20260823"
-  # 非 AGA 图纸的兼容策略：Imm 文字本身不是几何；仅唯一邻近的物理
-  # CABLE 端点可作为候选，尚未升级为楼栋面自动验收。
-  imb_endpoint_distance: 8.0
-  imb_endpoint_ambiguity_margin: 0.25
+  # 未满足建筑面/服务终端证据的图纸仍不把 Imm 文字中心当建筑几何。
+  derive_immeubles_from_text: false
   auto_use_embedded_crs: true
   auto_reproject_embedded_crs: true
   basemap_target_epsg: 4326
 
-# 第一批多维分类仅对摩洛哥启用；正式 Shape schema 不扩展，开发字段保留在 GPKG/审计。
+# 多维分类只补充有来源或根树证据支持的字段，不改变身份和几何。
 multidimensional_classification:
   enabled: true
   contract: "config/multidimensional_classification.yaml"

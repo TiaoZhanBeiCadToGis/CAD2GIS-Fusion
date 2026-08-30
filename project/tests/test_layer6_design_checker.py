@@ -225,6 +225,41 @@ class TestEndpointTolerance:
                         if it.rule_id == "6.60" and "不重合" in it.message]
         assert len(not_coincide) >= 1
 
+    def test_wgs84_interior_incidence_uses_meter_tolerance(self):
+        """重投影后，米制拓扑容差必须换算为经纬度单位。
+
+        摩洛哥 BPE 符号锚点与光缆中心线仅有约 7e-8 度的浮点偏差，
+        明显小于 1 米；不能继续用硬编码 1e-8 度把它误判为孤立箱体。
+        """
+        boite = _dev_point("bpe", -9.557871408, 30.436742797,
+                           "BPE-AGA-ALB-0002", btype="BPE")
+        cable = GISFeature(
+            handle="cable",
+            feature_type="光缆",
+            standard_code="4203011",
+            layer="CABLE",
+            instance_id="CDI-001",
+            geometry=LineString([
+                (-9.5581, 30.436742728),
+                (-9.5576, 30.436742728),
+            ]),
+            fixed_props={"TYPE_CABLE": "DISTRIBUTION"},
+        )
+
+        checker = DesignChecker()
+        _, items = checker.check_all(
+            {"BOITE": [boite], "CABLE": [cable]},
+            source_epsg=26192,
+            expected_epsg=4326,
+            endpoint_tolerance=1.0,
+        )
+
+        isolated = [
+            item for item in items
+            if item.rule_id == "5.40" and "孤立无效箱体" in item.message
+        ]
+        assert isolated == []
+
 
 # ── dtype 校准(layer_fields.json 字段类型/命名对齐 4 份成品)──
 

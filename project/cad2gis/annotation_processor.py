@@ -43,7 +43,7 @@ def link_semantic_annotations_to_primitives(
     DXF 的 TEXT/MTEXT 常常是独立实体，不能等到业务要素生成后才使用；
     否则默认层上的 ODF 面只能落入 Polygon 几何兜底。这里把命中的文字
     写入 ``prim.attributes['_semantic_text']``，原始内容仍由 CAD_TEXT 证据层
-    完整输出。该机制可由配置正则扩展，不依赖 AGA 坐标。
+    完整输出。该机制可由配置正则扩展，不依赖任何样图坐标。
     """
     if not annotations or not primitives or not patterns:
         return 0

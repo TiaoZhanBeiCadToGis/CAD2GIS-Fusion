@@ -25,6 +25,11 @@ from collections import defaultdict
 from typing import Any, Dict, List, Optional, Tuple
 
 from .models import CADPrimitive, LegendDictionary, LegendEntry, LegendRegion
+from .drawing_semantics import (
+    CableSpecification,
+    map_legend_text,
+    parse_cable_specification,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -34,7 +39,6 @@ _DEFAULT_MIN_LAYERS = 5       # 图例区最少业务图层数（图层多样性
 _DEFAULT_MIN_SYMBOLS = 5      # 图例区最少符号数
 _DEFAULT_TEXT_RADIUS = 3.0    # 符号关联最近 TEXT 的搜索半径（米）
 _LEGEND_TITLE_RE = ("LEGEND", "LEGENDE", "图例", "SYMBOL", "LEGENDES")
-_FIBER_COUNT_RE = re.compile(r"(?i)\b(12|24|48|64|72|96|144)\s*FO\b")
 
 
 def _symbol_point(prim: CADPrimitive) -> Optional[Tuple[float, float]]:
@@ -230,6 +234,7 @@ def _merge_entries(legend: LegendDictionary,
                 best_text = (ann.text_content or "").strip()
         if not best_text or best_dist > text_radius:
             best_text = ""  # 无相邻标注则留空
+        mapping = map_legend_text(best_text)
         legend.entries.append(LegendEntry(
             layer=prim.layer,
             entity_type=prim.entity_type,
@@ -238,6 +243,11 @@ def _merge_entries(legend: LegendDictionary,
             linetype=prim.linetype,
             geometry_type=prim.geometry_type_name,
             handle=prim.handle,
+            target_layer=mapping.target_layer,
+            subtype=mapping.subtype,
+            mapping_confidence=mapping.confidence,
+            technical_attributes=dict(mapping.attributes),
+            mapping_rule=mapping.evidence_rule,
         ))
 
 
@@ -264,16 +274,24 @@ def apply_legend_technical_hints(
     deliberately ignored; the material/legend text remains evidence but does
     not become a feature attribute.
     """
-    candidates: Dict[Tuple[str, Optional[int], Optional[str], str], List[Tuple[int, str]]] = defaultdict(list)
+    cable_candidates: Dict[
+        Tuple[str, Optional[int], Optional[str], str],
+        List[Tuple[CableSpecification, str]],
+    ] = defaultdict(list)
+    semantic_candidates: Dict[
+        Tuple[str, Optional[int], Optional[str], str],
+        List[LegendEntry],
+    ] = defaultdict(list)
     for entry in legend.entries:
-        match = _FIBER_COUNT_RE.search(entry.near_text or "")
-        if not match:
-            continue
         key = (
             str(entry.layer or "").upper(), entry.color,
             str(entry.linetype or "").upper(), entry.geometry_type,
         )
-        candidates[key].append((int(match.group(1)), entry.handle))
+        if entry.target_layer:
+            semantic_candidates[key].append(entry)
+        spec = parse_cable_specification(entry.near_text or "")
+        if spec and entry.target_layer == "CABLE":
+            cable_candidates[key].append((spec, entry.handle))
 
     applied = 0
     for primitive in primitives:
@@ -283,12 +301,47 @@ def apply_legend_technical_hints(
             str(primitive.layer or "").upper(), primitive.color,
             str(primitive.linetype or "").upper(), primitive.geometry_type_name,
         )
-        values = candidates.get(key, [])
-        unique = {capacity for capacity, _ in values}
-        if len(unique) != 1:
-            continue
         attrs = primitive.attributes if isinstance(primitive.attributes, dict) else {}
-        attrs["_legend_capacity"] = unique.pop()
+
+        # A drawing-local legend may classify an otherwise unknown CAD layer.
+        # Apply this only when every exact visual match agrees on one target;
+        # ambiguous colours/line types remain evidence, never a classification.
+        semantic_values = semantic_candidates.get(key, [])
+        unique_semantics = {
+            (entry.target_layer, entry.subtype, entry.mapping_rule)
+            for entry in semantic_values
+        }
+        if len(unique_semantics) == 1:
+            target_layer, subtype, mapping_rule = next(iter(unique_semantics))
+            attrs["_legend_target_layer"] = target_layer
+            if subtype:
+                attrs["_legend_subtype"] = subtype
+            attrs["_legend_mapping_rule"] = mapping_rule
+            attrs["_legend_mapping_confidence"] = min(
+                entry.mapping_confidence for entry in semantic_values
+            )
+            attrs["_legend_semantic_source_handles"] = sorted(
+                {entry.handle for entry in semantic_values}
+            )
+            for entry in semantic_values:
+                for field_name, field_value in entry.technical_attributes.items():
+                    attrs.setdefault(f"_legend_{field_name.lower()}", field_value)
+
+        values = cable_candidates.get(key, [])
+        unique = {
+            (spec.capacity, spec.tube_count, spec.raw_text)
+            for spec, _ in values
+        }
+        if len(unique) != 1:
+            primitive.attributes = attrs
+            continue
+        capacity, tube_count, raw_text = unique.pop()
+        attrs["_legend_capacity"] = capacity
+        if tube_count is not None:
+            attrs["_legend_tube_count"] = tube_count
+        attrs["_legend_cable_spec"] = raw_text
+        attrs["_legend_target_layer"] = "CABLE"
+        attrs["_legend_mapping_rule"] = "LEGEND_EXPLICIT_CABLE_SPEC"
         attrs["_legend_capacity_source_handles"] = sorted({handle for _, handle in values})
         primitive.attributes = attrs
         applied += 1

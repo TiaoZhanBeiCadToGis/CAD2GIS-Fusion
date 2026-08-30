@@ -11,81 +11,9 @@
 
 import os
 
-from shapely.geometry import Point
 
 from cad2gis.config import AppConfig
-from cad2gis.context import PipelineContext
-from cad2gis.models import GISFeature
 from cad2gis.pipeline import Pipeline
-
-
-def test_multidimensional_stage_is_morocco_only_and_preserves_identity_geometry():
-    config = AppConfig().load()
-    pipe = Pipeline(config, enable_llm=False)
-    boite = GISFeature(
-        handle="H-1", feature_type="BOITE", standard_code="4103011", ext_code=1,
-        geometry=Point(1, 2), layer="BOITE", source_file="x.dxf",
-        confidence=1.0, category_type="thing", instance_id="PBO-X-1",
-        fixed_props={"CODE": "PBO-X-1", "TYPE": "PBO_IMMEUBLE"},
-    )
-    before_wkb = boite.geometry.wkb
-    site = GISFeature(
-        handle="S-1", feature_type="SITE", standard_code="4102011", ext_code=1,
-        geometry=Point(0, 0), layer="SITE", source_file="x.dxf",
-        confidence=1.0, category_type="thing", instance_id="AGA-ALB-TR2",
-        fixed_props={
-            "CODE": "AGA-ALB-TR2", "EQUIPMENT_TYPE": "FDT",
-            "SEMANTIC_STATUS": "SOURCE_CONFIRMED",
-            "TOPOLOGY_EVIDENCE": "SOURCE_CABLE_PORTS_TOUCH_FDT_FOOTPRINT",
-            "SITE_SOURCE_PORT_COUNT": 7,
-            "SITE_SOURCE_FOOTPRINT_WKT": "POLYGON ((0 0,1 0,1 1,0 1,0 0))",
-        },
-    )
-    ctx = PipelineContext(gis_features=[boite, site], stats={"drawing_profile": "morocco"})
-    pipe._stage4c_multidimensional_classification(ctx)
-    report = ctx.stats["multidimensional_classification"]
-    assert report["rule_version"] == "TELECOM-MULTIDIM-2.0.0"
-    assert report["layers"]["BOITE"]["normalized_mixed_values"] == 1
-    assert report["layers"]["SITE"]["classified_root_sites"] == 1
-    assert site.fixed_props["SITE_ROLE"] == "ROOT"
-    assert boite.handle == "H-1" and boite.fixed_props["CODE"] == "PBO-X-1"
-    assert boite.geometry.wkb == before_wkb
-
-    indonesia = GISFeature(
-        handle="ID-1", feature_type="BOITE", standard_code="4103011", ext_code=1,
-        geometry=Point(3, 4), layer="BOITE", source_file="id.dxf",
-        confidence=1.0, category_type="thing", instance_id="FAT-1",
-        fixed_props={"CODE": "FAT-1", "TYPE": "PBO_IMMEUBLE"},
-    )
-    id_ctx = PipelineContext(gis_features=[indonesia], stats={"drawing_profile": "indonesia"})
-    pipe._stage4c_multidimensional_classification(id_ctx)
-    assert indonesia.fixed_props["TYPE"] == "PBO_IMMEUBLE"
-    assert id_ctx.stats["multidimensional_classification"]["status"] == "DISABLED_NON_MOROCCO"
-
-
-def test_layered_delivery_uses_resolved_project_basename(monkeypatch, tmp_path):
-    config = AppConfig().load()
-    pipe = Pipeline(config, enable_llm=False)
-    ctx = PipelineContext(
-        input_path="D:/drawings/AGA-Al Baraka TR2-含坐标系.dwg",
-        output_format="gpkg",
-        gis_features=[],
-        stats={"delivery_basename": "AGA-ALB-TR2"},
-    )
-    captured = {}
-
-    monkeypatch.setattr(
-        "cad2gis.pipeline.write_output_by_layer",
-        lambda *args, **kwargs: captured.update(kwargs),
-    )
-    monkeypatch.setattr(
-        "cad2gis.pipeline.write_profile_artifacts",
-        lambda *args, **kwargs: {},
-    )
-
-    pipe._stage5b_write(ctx, str(tmp_path))
-
-    assert captured["base_name"] == "AGA-ALB-TR2"
 
 
 class TestPipelineE2E:
@@ -156,7 +84,7 @@ class TestPipelineE2E:
         assert all(f.source_crs == 4326 for f in ctx.gis_features)
 
     def test_annotations_not_in_gis_features(self, small_dxf, tmp_path):
-        """TEXT 标注不进入业务要素；普通图纸不得机械复制光缆生成设施。"""
+        """TEXT 标注不进入业务要素；承载设施可由光缆确定性派生。"""
         config = AppConfig().load()
         config._raw["source_epsg"] = 4547
         config._raw["target_epsg"] = 4326
@@ -166,7 +94,7 @@ class TestPipelineE2E:
         assert not annotation_handles.intersection(
             feature.handle for feature in ctx.gis_features
         )
-        assert sum(f.standard_code == "4204011" for f in ctx.gis_features) == 0
+        assert sum(f.standard_code == "4204011" for f in ctx.gis_features) == 1
 
     def test_output_geojson_readback(self, small_dxf, tmp_path):
         import json

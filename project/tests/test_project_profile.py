@@ -8,7 +8,7 @@ from cad2gis.exceptions import ProjectProfileError
 from cad2gis.models import GISFeature
 from cad2gis.project_profile import (
     CodeRule, ConstantRule, ProjectProfile, apply_project_profile,
-    load_project_profile, resolve_delivery_basename,
+    load_project_profile,
 )
 
 
@@ -28,10 +28,6 @@ HEADERS = {
     ),
     "05_值域映射": (
         "LAYER", "FIELD", "RAW_VALUE", "STANDARD_VALUE", "STATUS", "SOURCE", "NOTES",
-    ),
-    "13_对象分类覆盖": (
-        "SOURCE_HANDLE", "CURRENT_LAYER", "TARGET_LAYER", "TARGET_TYPE",
-        "STATUS", "SOURCE", "NOTES",
     ),
 }
 
@@ -77,82 +73,6 @@ def test_loader_only_activates_confirmed_rows(tmp_path):
     assert profile.ignored_rows == [{"sheet": "01_项目参数", "row": 3, "status": "PENDING"}]
 
 
-def test_loader_only_activates_confirmed_classification_overrides(tmp_path):
-    path = tmp_path / "classification.xlsx"
-    _workbook(path, {
-        "13_对象分类覆盖": [
-            ("FDT1", "BOITE", "SITE", "", "CONFIRMED", "GIS", "唯一根节点"),
-            ("FAT2", "BOITE", "SITE", "", "PENDING", "GIS", "普通 FAT 待确认"),
-        ],
-    })
-
-    profile = load_project_profile(str(path))
-
-    assert len(profile.classification_overrides) == 1
-    assert profile.classification_overrides[0].source_handle == "FDT1"
-    assert profile.classification_overrides[0].target_layer == "SITE"
-    assert {item["sheet"] for item in profile.ignored_rows} == {"13_对象分类覆盖"}
-
-
-def test_confirmed_classification_override_preserves_footprint_and_runs_site_override(tmp_path):
-    path = tmp_path / "classification.xlsx"
-    _workbook(path, {
-        "04_对象覆盖": [
-            ("FDT1", "SITE", "CODE", "AGA-ALB-TR2", "CONFIRMED", "MANUAL", "内部暂行根节点 CODE"),
-        ],
-        "13_对象分类覆盖": [
-            ("FDT1", "BOITE", "SITE", "", "CONFIRMED", "GIS", "唯一根节点；保留七端口"),
-        ],
-    })
-    profile = load_project_profile(str(path))
-    footprint = Polygon([(0, 0), (2, 0), (2, 1), (0, 1)])
-    feature = GISFeature(
-        handle="FDT1", feature_type="BOITE", standard_code="4103011",
-        layer="BOITE", source_file="aga.dxf", geometry=footprint,
-        fixed_props={
-            "SOURCE_HANDLE": "FDT1", "TYPE": "FDT", "CODE": "FDT-01",
-            "EQUIPMENT_PORT_COUNT": 7, "FDT_FOOTPRINT_WKT": footprint.wkt,
-        }, instance_id="FDT-01",
-    )
-
-    manifest, report = apply_project_profile([feature], profile, {}, 26192)
-
-    assert feature.standard_code == "4102011"
-    assert feature.feature_type == "SITE"
-    assert feature.layer == "SITE"
-    assert feature.geometry.equals(footprint)
-    assert feature.fixed_props["CODE"] == "AGA-ALB-TR2"
-    assert feature.fixed_props["ORIGINAL_STANDARD_CODE"] == "4103011"
-    assert feature.fixed_props["ORIGINAL_BUSINESS_LAYER"] == "BOITE"
-    assert feature.fixed_props["ORIGINAL_TYPE"] == "FDT"
-    assert feature.fixed_props["ORIGINAL_ID"] == "FDT-01"
-    assert feature.fixed_props["EQUIPMENT_TYPE"] == "FDT"
-    assert "TYPE" not in feature.fixed_props
-    assert feature.fixed_props["EQUIPMENT_PORT_COUNT"] == 7
-    assert feature.fixed_props["FDT_FOOTPRINT_WKT"] == footprint.wkt
-    assert manifest[0].layer == "SITE"
-    assert any(event["rule_id"] == "CLASSIFICATION_OVERRIDE" for event in report["events"])
-
-
-def test_classification_override_rejects_non_point_business_geometry(tmp_path):
-    path = tmp_path / "classification.xlsx"
-    _workbook(path, {
-        "13_对象分类覆盖": [
-            ("C1", "CABLE", "SITE", "", "CONFIRMED", "GIS", "非法测试"),
-        ],
-    })
-    profile = load_project_profile(str(path))
-    cable = GISFeature(
-        handle="C1", feature_type="CABLE", standard_code="4203011",
-        layer="CABLE", source_file="aga.dxf",
-        geometry=LineString([(0, 0), (1, 0)]),
-        fixed_props={"SOURCE_HANDLE": "C1"},
-    )
-
-    with pytest.raises(ProjectProfileError, match="几何类型不兼容"):
-        apply_project_profile([cable], profile, {}, 26192)
-
-
 def test_loader_rejects_project_constant_for_object_specific_field(tmp_path):
     path = tmp_path / "bad.xlsx"
     _workbook(path, {
@@ -193,7 +113,71 @@ def test_safe_mode_does_not_generate_code():
     manifest, report = apply_project_profile([feature], None, {}, 26192)
     assert manifest == []
     assert "CODE" not in feature.fixed_props
+    assert feature.fixed_props["CODE_CANDIDATE"].startswith("BOI-CAND-")
+    assert feature.fixed_props["CODE_STATUS"] == "UNCONFIRMED_CANDIDATE"
     assert report["unassigned_code_count"] == 1
+
+
+def test_same_project_zone_code_is_legal_when_scoped_to_different_layers():
+    features = [
+        GISFeature(
+            handle="zpm", feature_type="ZPM", standard_code="4304011",
+            layer="ZPM", source_file="x.dxf",
+            geometry=Polygon([(0, 0), (1, 0), (1, 1), (0, 1)]),
+            fixed_props={"CODE": "IDN-GOR"}, instance_id="IDN-GOR",
+        ),
+        GISFeature(
+            handle="znro", feature_type="ZNRO", standard_code="4305011",
+            layer="ZNRO", source_file="x.dxf",
+            geometry=Polygon([(0, 0), (1, 0), (1, 1), (0, 1)]),
+            fixed_props={"CODE": "IDN-GOR"}, instance_id="IDN-GOR",
+        ),
+    ]
+    manifest, report = apply_project_profile(features, None, {}, 4326)
+    assert len(manifest) == 2
+    assert report["assigned_code_count"] == 2
+
+
+def test_geographic_line_length_is_filled_geodesically():
+    cable = GISFeature(
+        handle="cable", feature_type="CABLE", standard_code="4203011",
+        layer="CABLE", source_file="x.dxf",
+        geometry=LineString([(0, 0), (0, 0.001)]), fixed_props={},
+    )
+    apply_project_profile([cable], None, {}, 4326)
+    assert 110.0 < cable.fixed_props["LONGUEUR"] < 111.0
+    assert cable.fixed_props["LENGTH_SOURCE"] == "GEODESIC_WGS84"
+    assert cable.fixed_props["NOM_CANDIDATE"] == cable.fixed_props["CODE_CANDIDATE"]
+
+
+def test_provisional_zone_codes_create_membership_candidates_not_formal_refs():
+    zone_geometry = Polygon([(0, 0), (10, 0), (10, 10), (0, 10)])
+    zpm = GISFeature(
+        handle="zpm", feature_type="ZPM", standard_code="4304011",
+        layer="ZPM", source_file="x.dxf", geometry=zone_geometry,
+        fixed_props={"CODE": "IDN-GOR", "CODE_STATUS": "PENDING_BUSINESS_CONFIRMATION"},
+    )
+    znro = GISFeature(
+        handle="znro", feature_type="ZNRO", standard_code="4305011",
+        layer="ZNRO", source_file="x.dxf", geometry=zone_geometry,
+        fixed_props={"CODE": "IDN-GOR", "CODE_STATUS": "PENDING_BUSINESS_CONFIRMATION"},
+    )
+    box = _box("B", x=5)
+    box.geometry = Point(5, 5)
+    apply_project_profile([zpm, znro, box], None, {}, 4326)
+    assert "REF_PM" not in box.fixed_props and "REF_NRO" not in box.fixed_props
+    assert box.fixed_props["REF_PM_CANDIDATE"] == "IDN-GOR"
+    assert box.fixed_props["REF_NRO_CANDIDATE"] == "IDN-GOR"
+    assert box.fixed_props["ZONE_MEMBERSHIP_STATUS"] == "PROVISIONAL_GEOMETRY_COVERAGE"
+
+
+def test_safe_mode_preserves_confirmed_dotted_operator_identifier():
+    feature = _box("A", code="EXT.MR.MF.LBB.S02.P057")
+    manifest, report = apply_project_profile([feature], None, {}, 3857)
+    assert feature.fixed_props["CODE"] == "EXT.MR.MF.LBB.S02.P057"
+    assert feature.instance_id == "EXT.MR.MF.LBB.S02.P057"
+    assert len(manifest) == 1
+    assert report["assigned_code_count"] == 1
 
 
 def test_nom_equals_code_only_when_confirmed_rule_exists():
@@ -213,6 +197,23 @@ def test_nom_equals_code_only_when_confirmed_rule_exists():
     assert cable.fixed_props["NOM"] == "CDI-SOURCE-01"
 
 
+def test_safe_mode_preserves_verified_handle_topology_without_inventing_code():
+    fdt = GISFeature(
+        handle="129BD", feature_type="BOITE", standard_code="4103011",
+        layer="BOITE", source_file="idn.dxf", geometry=Point(0, 0),
+        fixed_props={"TYPE": "FDT", "SOURCE_HANDLE": "129BD"},
+    )
+    cable = GISFeature(
+        handle="13549", feature_type="CABLE", standard_code="4203011",
+        layer="CABLE", source_file="idn.dxf",
+        geometry=LineString([(0, 0), (1, 0)]),
+        fixed_props={"ORIGINE": "HANDLE:129BD"},
+    )
+    apply_project_profile([fdt, cable], None, {}, 3857)
+    assert "CODE" not in fdt.fixed_props
+    assert cable.fixed_props["ORIGINE"] == "HANDLE:129BD"
+
+
 def test_zpm_ref_sro_and_ref_pm_are_synchronized_aliases():
     zone = GISFeature(
         handle="Z1", feature_type="ZPM", standard_code="4304011",
@@ -227,30 +228,3 @@ def test_zpm_ref_sro_and_ref_pm_are_synchronized_aliases():
     zone.fixed_props["REF_PM"] = "PM-OTHER"
     with pytest.raises(ProjectProfileError, match="REF_SRO=.*与 REF_PM=.*冲突"):
         apply_project_profile([zone], None, {}, 26192)
-
-
-def test_confirmed_project_code_controls_delivery_basename():
-    profile = ProjectProfile(
-        source_path="profile.xlsx",
-        parameters={"PROJECT_CODE": "AGA-ALB-TR2"},
-    )
-
-    assert resolve_delivery_basename(
-        profile, "D:/drawings/AGA-Al Baraka TR2-含坐标系.dwg",
-    ) == "AGA-ALB-TR2"
-
-
-def test_delivery_basename_falls_back_to_source_stem_without_project_code():
-    assert resolve_delivery_basename(
-        ProjectProfile(source_path=""), "D:/drawings/source-plan.dwg",
-    ) == "source-plan"
-
-
-def test_delivery_basename_rejects_path_characters_in_project_code():
-    profile = ProjectProfile(
-        source_path="profile.xlsx",
-        parameters={"PROJECT_CODE": "AGA/ALB"},
-    )
-
-    with pytest.raises(ProjectProfileError, match="PROJECT_CODE.*文件名"):
-        resolve_delivery_basename(profile, "D:/drawings/source-plan.dwg")

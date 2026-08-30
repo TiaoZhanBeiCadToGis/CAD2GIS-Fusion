@@ -1,0 +1,19 @@
+# Drawing-specific confirmations for AGA-Al Baraka TR2.
+# The generic engine does not load this file unless the caller passes it.
+telecom_delivery:
+  region_code: "AGA-ALB"
+  rooted_delivery:
+    project_code: "AGA-ALB-TR2"
+    confirmed_encasement: true
+    encasement_confirmation_source: "GIS_TEAM_CONFIRMED_ENCASEMENT_20260822"
+    allowed_pending_boite_original_ids:
+      - "BJ05"
+      - "BJ07"
+      - "PB251"
+      - "PB252"
+      - "PB311"
+      - "PB312"
+      - "PB321"
+      - "PB322"
+      - "PB331"
+      - "PB332"
