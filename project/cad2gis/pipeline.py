@@ -45,6 +45,7 @@ from .field_dependency_audit import snapshot_formal_fields
 from .fusion_audit import (
     run_code_dependency_audit,
     run_field_decision_audit,
+    run_fibre_allocation_audit,
     run_relation_audit,
 )
 from .input_parser import parse_cad
@@ -250,6 +251,7 @@ class Pipeline:
             self._stage4_reproject(ctx)
             self._stage4b_project_field_fill(ctx, resolved_profile, previous_manifest)
             self._stage4c_multidimensional_classification(ctx)
+            self._stage4d_fusion_fibre_audit(ctx)
             self._stage5b_write(ctx, output_path)
             self._stage6_design_check(ctx)
             self._stage7_report(ctx, output_path)
@@ -886,6 +888,19 @@ class Pipeline:
             f"{layer_reports.get('SITE', {}).get('classified_root_sites', 0)}, "
             f"IMB类型 {layer_reports.get('IMB', {}).get('standardized_building_types', 0)}, "
             f"CABLE角色 {layer_reports.get('CABLE', {}).get('derived_roles', 0)}"
+        )
+
+    def _stage4d_fusion_fibre_audit(self, ctx: PipelineContext) -> None:
+        """Run opt-in CODE-first allocation candidate extraction."""
+        settings = self.config.get("fusion_audit", {}) or {}
+        if not bool(settings.get("enabled", False)):
+            return
+        ctx.report_progress("[融合审计] CODE-first 纤芯候选")
+        result = run_fibre_allocation_audit(ctx)
+        ctx.report_progress(
+            "[融合审计] 纤芯候选完成: "
+            f"候选 {len(result['candidates'])}, "
+            f"未解析 {len(result['unresolved'])}"
         )
 
     # ── 层5a：构建 GIS 要素 ──
