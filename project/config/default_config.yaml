@@ -12,6 +12,11 @@ target_epsg: null
 # ── 预处理 ──
 merge_tolerance: 0.01       # 断线连接的端点距离阈值（图层单位）
 topology_tolerance: 0.01    # 拓扑构建的端点聚类阈值
+
+# 可选融合审计：只生成统计/报告/预览，不修改正式业务要素。
+fusion_audit:
+  enabled: false
+  relation_tolerance: 0.01
 # 线端点→设备点 CODE 匹配容差 + 6.6 端点重合检查容差（共用，自洽不误报）
 # 赛方成品理想 0.001（端点精确重合），CAD 输入绘制误差大默认 1.0 米；精确输入可调回 0.001
 endpoint_link_tolerance: 1.0

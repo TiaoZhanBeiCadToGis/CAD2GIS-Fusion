@@ -1,0 +1,50 @@
+"""Read-only fusion audits attached to the current delivery pipeline."""
+
+from __future__ import annotations
+
+import json
+from typing import Iterable
+
+from .context import PipelineContext
+from .exceptions import CAD2GISError
+from .models import GISFeature
+from .relation_audit import audit_network_relations
+
+
+def snapshot_business_state(features: Iterable[GISFeature]) -> tuple[tuple[str, ...], ...]:
+    """Return a deterministic snapshot of fields and geometry guarded by audits."""
+    rows: list[tuple[str, ...]] = []
+    for feature in features:
+        geometry = feature.geometry
+        rows.append((
+            str(feature.standard_code or ""),
+            str(feature.handle or ""),
+            geometry.wkb_hex if geometry is not None else "",
+            json.dumps(
+                feature.fixed_props or {},
+                ensure_ascii=False,
+                sort_keys=True,
+                default=str,
+            ),
+        ))
+    return tuple(sorted(rows))
+
+
+def run_relation_audit(
+    ctx: PipelineContext,
+    tolerance: float,
+) -> dict[str, object]:
+    """Audit current network relations and fail if any formal feature changed."""
+    before = snapshot_business_state(ctx.gis_features)
+    result = audit_network_relations(
+        ctx.gis_features,
+        ctx.network_edges,
+        tolerance=tolerance,
+    )
+    after = snapshot_business_state(ctx.gis_features)
+    if after != before:
+        raise CAD2GISError("融合关系审计违反只读约束：正式要素发生变化")
+
+    stats = result.to_stats()
+    ctx.stats.setdefault("fusion_audit", {})["relations"] = stats
+    return stats

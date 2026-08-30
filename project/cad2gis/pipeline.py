@@ -41,6 +41,7 @@ from .context_inference import ContextInferenceEngine, UNCLASSIFIED_CODES, detec
 from .context import PipelineContext
 from .design_checker import DesignChecker
 from .exceptions import CAD2GISError
+from .fusion_audit import run_relation_audit
 from .input_parser import parse_cad
 from .legend_recognizer import (
     apply_legend_technical_hints,
@@ -238,6 +239,7 @@ class Pipeline:
             self._stage3e_semantic_enrich(ctx)
             self._stage3f_network_finalize(ctx)
             self._stage5c_topology(ctx)
+            self._stage5d_fusion_relation_audit(ctx)
             self._stage3c_context_refine(ctx)
             self._stage3d_llm_candidates(ctx)
             self._stage4_reproject(ctx)
@@ -1063,6 +1065,23 @@ class Pipeline:
         ctx.report_progress(
             f"[层5c] 拓扑完成: {len(nodes)} 节点, {len(edges)} 边, "
             f"端点引用 {n_ep}"
+        )
+
+    def _stage5d_fusion_relation_audit(self, ctx: PipelineContext) -> None:
+        """Run the opt-in, read-only relationship audit."""
+        settings = self.config.get("fusion_audit", {}) or {}
+        if not bool(settings.get("enabled", False)):
+            return
+        tolerance = float(
+            settings.get("relation_tolerance", self.config.topology_tolerance)
+        )
+        ctx.report_progress("[融合审计] 网络关系只读审计")
+        stats = run_relation_audit(ctx, tolerance=tolerance)
+        ctx.report_progress(
+            "[融合审计] 关系完成: "
+            f"物理缆 {len(stats['physical_cables'])}, "
+            f"承载关系 {len(stats['carriers'])}, "
+            f"重合候选 {len(stats['coincidences'])}"
         )
 
     # ── 层3e：语义显示标签 ──

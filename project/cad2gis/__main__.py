@@ -91,6 +91,8 @@ def main(argv=None) -> int:
                         help="人工确认的项目字段回填模板.xlsx")
     parser.add_argument("--code-manifest", default=None,
                         help="上一版本 code_assignment_manifest.csv（稳定续号）")
+    parser.add_argument("--fusion-audit", action="store_true",
+                        help="启用只读融合审计（不改正式字段和几何）")
     parser.add_argument("--batch", action="store_true",
                         help="批量模式（input 为目录）")
     parser.add_argument("-v", "--verbose", action="store_true",
@@ -107,6 +109,8 @@ def main(argv=None) -> int:
         config._raw["source_epsg"] = args.source_epsg
     if args.target_epsg is not None:
         config._raw["target_epsg"] = args.target_epsg
+    if args.fusion_audit:
+        config._raw.setdefault("fusion_audit", {})["enabled"] = True
 
     def _progress(msg: str) -> None:
         print(msg)
