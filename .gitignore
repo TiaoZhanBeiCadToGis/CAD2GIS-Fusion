@@ -29,5 +29,9 @@ __pycache__/
 /project/docs/presentations/*/
 /project/outputs/**/*_preview.png
 
+# Local test and linked-worktree state.
+/.tmp/
+/.worktrees/
+
 # 本地 GIS 收件箱已迁入 project/docs/gis/**/source/，避免再次提交重复副本。
 /work/
