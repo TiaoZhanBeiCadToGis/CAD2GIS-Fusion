@@ -1034,3 +1034,30 @@ def test_physical_boundary_without_anchors_falls_back_to_largest_face():
     )
     assert stats["zpm"] == 1 and stats["znro"] == 0
     assert stats["physical_boundary"] is True
+
+
+def test_generic_frame_without_zone_semantics_is_not_promoted():
+    frame = CADPrimitive(
+        handle="FRAME-1", entity_type="LWPOLYLINE", layer="FRAME",
+        geometry=Polygon([(0, 0), (100, 0), (100, 100), (0, 100)]),
+        is_closed=True, source_file="test.dxf",
+    )
+    site = _feature(
+        "4102011", Point(50, 50), "SITE", {"CODE": "SITE-1"},
+    )
+    features = [site]
+    reviews = []
+
+    stats = derive_service_zones(
+        features, [frame], "TEST", "test.dxf", None,
+        minimum_area=1000.0,
+        review_features=reviews,
+        promote_validated_candidates=False,
+    )
+
+    assert stats["status"] == "not_detected"
+    assert all(
+        item.standard_code not in {"4304011", "4305011"}
+        for item in features
+    )
+    assert reviews == []
