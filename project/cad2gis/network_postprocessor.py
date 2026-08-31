@@ -600,6 +600,26 @@ def _source_layer(feature: GISFeature) -> str:
     return str(props.get("SOURCE_LAYER") or feature.layer or "").strip().upper()
 
 
+def _confirmed_existing_code(props: Dict[str, Any]) -> str:
+    """Return a formal existing CODE only when its provenance is explicit.
+
+    A bare CODE may be an intermediate label or a classifier guess, so the
+    identifier normalizer must keep rejecting it.  CODE_SOURCE plus a confirmed
+    CODE_STATUS is the project-wide evidence contract used by project profiles
+    and manual overrides for an already-approved identifier.
+    """
+    code = str(props.get("CODE") or "").strip()
+    source = str(props.get("CODE_SOURCE") or "").strip().upper()
+    status = str(props.get("CODE_STATUS") or "").strip().upper()
+    if (
+        code
+        and source not in {"", "UNAVAILABLE", "ASSISTED_STABLE_KEY"}
+        and status in {"CONFIRMED", "SOURCE_CONFIRMED"}
+    ):
+        return code
+    return ""
+
+
 def _canonical_source_layer(value: Any) -> str:
     """Compare CAD source layers without losing the original layer value.
 
@@ -1881,7 +1901,10 @@ def normalize_telecom_identifiers(
                     feature.instance_id = None
                 stats["fdt"] += 1
             elif pb or subtype in {"SLIMBOX", "FAT", "PBO", "BLACKBOX"}:
-                local_type = "FAT" if indonesia and subtype == "FAT" else "PBO"
+                # FAT is a source equipment subtype, not an Indonesia-only
+                # classification.  Country profiles may supply identifier
+                # dialects, but they must not rewrite an explicit subtype.
+                local_type = "FAT" if subtype == "FAT" else "PBO"
                 props["TYPE"] = local_type
                 if indonesia_asset:
                     source_code = re.sub(r"[ _]+", "-", indonesia_asset.group(0).upper())
@@ -1893,6 +1916,12 @@ def normalize_telecom_identifiers(
                         raw,
                         True,
                     )
+                elif confirmed_code := _confirmed_existing_code(props):
+                    props.setdefault("DISPLAY_LABEL", confirmed_code)
+                    props.setdefault("LABEL_SOURCE", "CONFIRMED_EXISTING_CODE")
+                    props.setdefault("LABEL_CONFIDENCE", 1.0)
+                    props.setdefault("SEMANTIC_STATUS", "SOURCE_CONFIRMED")
+                    feature.instance_id = confirmed_code
                 else:
                     props.pop("CODE", None)
                     props.pop("DISPLAY_LABEL", None)

@@ -87,7 +87,8 @@ from .network_postprocessor import (
     remove_degenerate_network_edges,
     snap_network_topology,
 )
-from .building_service_resolver import derive_building_service_imbs
+from .service_strategy import resolve_service_relationships
+from .homepass_service_resolver import backfill_service_relation_codes
 from .rooted_network_delivery import (
     connect_fdt_sites_to_owned_cables,
     promote_fdt_devices_to_sites,
@@ -848,6 +849,11 @@ class Pipeline:
                 not str((item.fixed_props or {}).get("CODE") or "").strip()
                 for item in ctx.gis_features
             )
+        relation_code_stats = backfill_service_relation_codes(ctx.gis_features)
+        report["service_relation_code_backfill"] = relation_code_stats
+        telecom_stats = ctx.stats.get("telecom_delivery")
+        if isinstance(telecom_stats, dict):
+            telecom_stats["service_relation_code_backfill"] = relation_code_stats
         if fusion_enabled:
             run_code_dependency_audit(ctx)
         ctx.stats["resolved_project_profile"] = profile.resolved_dict()
@@ -1151,7 +1157,7 @@ class Pipeline:
         # partitions, not standalone buildings.  Keep the legacy recovery
         # routine opt-in for a drawing profile with explicit evidence only.
         derive_imb = bool(settings.get("derive_immeubles_from_text", False))
-        imb_stats = derive_immeubles_from_annotations(
+        legacy_imb_stats = derive_immeubles_from_annotations(
             ctx.gis_features, ctx.annotations, ctx.input_path, ctx.source_epsg,
         ) if profile != "indonesia" and derive_imb else {
             "matched_labels": 0,
@@ -1220,34 +1226,6 @@ class Pipeline:
         )
         ctx.stats["fdt_site_mapping"] = fdt_site_stats
         ctx.stats["fdt_site_connections"] = fdt_connection_stats
-        if (
-            fdt_site_stats.get("status") == "PROMOTED"
-            and rooted_delivery.get("project_code")
-        ):
-            root_candidates = [
-                item for item in ctx.gis_features
-                if item.standard_code == "4102011"
-                and item.geometry is not None and not item.geometry.is_empty
-            ]
-            imb_stats = derive_building_service_imbs(
-                ctx.gis_features, ctx.annotations, ctx.cleaned_primitives,
-                ctx.input_path, ctx.source_epsg,
-                review_features=ctx.review_features,
-                boundary_layers=[str(settings.get("building_boundary_layer") or "outline")],
-                boundary_precision_grid=float(settings.get("building_boundary_precision_grid", 0.6)),
-                boite_route_tolerance=float(settings.get("building_boite_route_tolerance", 0.25)),
-                terminal_margin=float(settings.get("building_terminal_margin", 0.5)),
-                service_boite_types=settings.get("building_service_boite_types") or ["PBO"],
-                network_root_geometry=(
-                    root_device_ownership_geometry(root_candidates[0])
-                    if len(root_candidates) == 1 else None
-                ),
-                root_connection_tolerance=float(settings.get("building_root_connection_tolerance", 0.75)),
-                label_boundary_tolerance=float(settings.get("building_label_boundary_tolerance", 0.6)),
-                human_verified_assignments=(
-                    settings.get("building_human_verified_assignments") or {}
-                ),
-            )
         removed_degenerate = remove_degenerate_network_edges(ctx.gis_features)
         added_infra = ensure_infrastructure_coverage(
             ctx.gis_features,
@@ -1277,6 +1255,39 @@ class Pipeline:
             ),
             fat_max_distance=float(settings.get("indonesia_fat_ptech_distance", 15.0)),
         )
+        # Service equipment geometry is authoritative only after cable/support
+        # colocation.  Resolving FAT areas earlier creates avoidable near-ties
+        # on dense drawings even when the final 43×43 relation is unique.
+        root_candidates = [
+            item for item in ctx.gis_features
+            if item.standard_code == "4102011"
+            and item.geometry is not None and not item.geometry.is_empty
+        ]
+        service_relationship_stats = resolve_service_relationships(
+            ctx.gis_features,
+            ctx.annotations,
+            ctx.primitives,
+            ctx.input_path,
+            ctx.source_epsg,
+            review_features=ctx.review_features,
+            settings=settings,
+            network_root_geometry=(
+                root_device_ownership_geometry(root_candidates[0])
+                if len(root_candidates) == 1 else None
+            ),
+        )
+        imb_stats = {
+            **service_relationship_stats,
+            "legacy": legacy_imb_stats,
+            "matched_labels": (
+                int((service_relationship_stats.get("building") or {}).get("matched_labels", 0))
+                + int((service_relationship_stats.get("homepass") or {}).get("matched_homepasses", 0))
+            ),
+            "added": (
+                int(legacy_imb_stats.get("added", 0))
+                + int(service_relationship_stats.get("added", 0))
+            ),
+        }
         split_candidates = derive_cable_split_review_candidates(
             ctx.gis_features,
             ctx.input_path,
@@ -1295,6 +1306,7 @@ class Pipeline:
             "region_code": region,
             "added_immeubles": imb_stats["added"],
             "immeubles": imb_stats,
+            "service_relationships": service_relationship_stats,
             "identifiers": id_stats,
             "dmph_tree": tree_stats,
             "fdt_site_mapping": fdt_site_stats,

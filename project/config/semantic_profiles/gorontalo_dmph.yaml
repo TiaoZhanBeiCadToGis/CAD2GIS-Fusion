@@ -3,3 +3,12 @@
 # supplies only the confirmed internal project region code.
 telecom_delivery:
   region_code: "IDN-GOR"
+  service_resolution_strategy: "homepass_fat_area"
+  homepass_annotation_layers: ["Home Number"]
+  homepass_area_layers: ["FAT AREA FDT 1"]
+  homepass_service_boite_types: ["FAT"]
+  homepass_area_boite_tolerance: 8.0
+  # 原图 43 个区域中 11 个未带 CAD closed flag；已验证按源顶点顺序闭合后
+  # 全部形成有效面，且 682 个 Home Number 各自只落入一个服务区。
+  homepass_allow_ordered_open_area_closure: true
+  homepass_code_prefix: "IDN-GOR-BAT"

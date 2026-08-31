@@ -90,6 +90,94 @@ def validate_delivery_contract(country: str, gpkg: Path, contract: dict) -> dict
     return {"total_features": total, "layer_counts": counts, "crs": expected["crs"]}
 
 
+def validate_indonesia_homepass(gpkg: Path, expected: dict) -> dict:
+    """Validate the source Home Number → service area → formal FAT contract."""
+
+    imbs = gpd.read_file(gpkg, layer="IMB")
+    boites = gpd.read_file(gpkg, layer="BOITE")
+    required = {
+        "CODE", "BPE_CODE", "SOURCE_HANDLE", "SOURCE_LAYER",
+        "SOURCE_PREMISE_LABEL", "SERVICE_AREA_SOURCE_HANDLE",
+        "SERVICE_BOITE_SOURCE_HANDLE", "SERVICE_RELATION_STATUS",
+        "AREA_BOITE_MATCHING_EVIDENCE", "PREMISE_GEOMETRY_EVIDENCE",
+    }
+    missing = required - set(imbs.columns)
+    if missing:
+        raise AssertionError(
+            "Indonesia Homepass evidence fields missing: " + ", ".join(sorted(missing))
+        )
+    if len(imbs) != expected["homepass_count"]:
+        raise AssertionError(
+            f"Indonesia Homepass count changed: {len(imbs)}"
+        )
+
+    labels = imbs["SOURCE_PREMISE_LABEL"].fillna("").astype(str).str.strip()
+    numeric_mask = labels.str.fullmatch(r"\d+")
+    named_mask = ~numeric_mask
+    codes = imbs["CODE"].fillna("").astype(str).str.strip()
+    bpe_codes = imbs["BPE_CODE"].fillna("").astype(str).str.strip()
+    source_handles = imbs["SOURCE_HANDLE"].fillna("").astype(str).str.strip()
+    area_handles = (
+        imbs["SERVICE_AREA_SOURCE_HANDLE"].fillna("").astype(str).str.strip()
+    )
+    boite_handles = (
+        imbs["SERVICE_BOITE_SOURCE_HANDLE"].fillna("").astype(str).str.strip()
+    )
+
+    if int(numeric_mask.sum()) != expected["homepass_numeric_count"]:
+        raise AssertionError("Indonesia numeric Homepass count changed")
+    if int(named_mask.sum()) != expected["homepass_named_count"]:
+        raise AssertionError("Indonesia named Homepass count changed")
+    if set(labels[named_mask]) != set(expected["homepass_named_labels"]):
+        raise AssertionError("Indonesia named premise source labels changed")
+    if codes[numeric_mask].eq("").any() or not codes[numeric_mask].str.fullmatch(
+        r"IDN-GOR-BAT-\d{9}"
+    ).all():
+        raise AssertionError("Indonesia numeric Homepass formal CODE is incomplete")
+    if codes[named_mask].ne("").any():
+        raise AssertionError("Indonesia named premise received an invented formal CODE")
+    if int(codes.ne("").sum()) != expected["homepass_formal_code_count"]:
+        raise AssertionError("Indonesia Homepass formal CODE count changed")
+    if source_handles.eq("").any() or source_handles.nunique() != len(imbs):
+        raise AssertionError("Indonesia Homepass source handles are not one-to-one")
+    if area_handles.eq("").any() or area_handles.nunique() != expected[
+        "homepass_service_area_count"
+    ]:
+        raise AssertionError("Indonesia Homepass service-area assignment is incomplete")
+    if boite_handles.eq("").any() or boite_handles.nunique() != expected[
+        "homepass_service_boite_count"
+    ]:
+        raise AssertionError("Indonesia Homepass FAT assignment is incomplete")
+    if not imbs["SERVICE_RELATION_STATUS"].fillna("").eq("UNIQUE_CANDIDATE").all():
+        raise AssertionError("Indonesia Homepass contains a pending service relation")
+    if not imbs["AREA_BOITE_MATCHING_EVIDENCE"].fillna("").eq(
+        "UNIQUE_COMPLETE_AREA_BOITE_MATCHING"
+    ).all():
+        raise AssertionError("Indonesia area/FAT relation is not globally unique")
+    if not imbs["PREMISE_GEOMETRY_EVIDENCE"].fillna("").eq(
+        "SOURCE_HOME_NUMBER_TEXT_ANCHOR"
+    ).all():
+        raise AssertionError("Indonesia IMB geometry is not source-text anchored")
+
+    fats = boites[boites["TYPE"].fillna("").str.upper().eq("FAT")]
+    formal_fat_codes = set(fats["CODE"].fillna("").astype(str).str.strip()) - {""}
+    if bpe_codes.eq("").any() or len(bpe_codes) != expected["homepass_bpe_code_count"]:
+        raise AssertionError("Indonesia Homepass BPE_CODE backfill is incomplete")
+    if not set(bpe_codes).issubset(formal_fat_codes):
+        raise AssertionError("Indonesia Homepass references a non-formal FAT CODE")
+    if set(boite_handles) != set(fats["HANDLE"].fillna("").astype(str).str.strip()):
+        raise AssertionError("Indonesia Homepass source-handle relation lost a FAT")
+
+    return {
+        "homepasses": len(imbs),
+        "numeric_formal_codes": int(codes[numeric_mask].ne("").sum()),
+        "named_without_invented_code": int(codes[named_mask].eq("").sum()),
+        "service_areas": int(area_handles.nunique()),
+        "service_boites": int(boite_handles.nunique()),
+        "bpe_codes": int(bpe_codes.ne("").sum()),
+    }
+
+
 def main() -> None:
     contract = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
     if contract.get("schema_version") != 1:
@@ -208,6 +296,10 @@ def main() -> None:
 
     boite, morocco_fdts = validate_fdts("Morocco", morocco, mshape)
     _iboite, indonesia_fdts = validate_fdts("Indonesia", indonesia, ishape)
+    indonesia_homepass = validate_indonesia_homepass(
+        indonesia,
+        contract["countries"]["Indonesia"]["invariants"],
+    )
     morocco_imb = gpd.read_file(morocco, layer="IMB")
     if len(morocco_imb) != 17:
         raise AssertionError(
@@ -371,6 +463,7 @@ def main() -> None:
             "service_zones": zone_counts["morocco"],
         },
         "indonesia": {
+            "homepass_service_relationships": indonesia_homepass,
             "ptech_total": len(ptech),
             "ptech_on_infrastructure": sum(distance <= 1e-8 for distance in distances),
             "ptech_unresolved": len(ptech) - len(resolved),
