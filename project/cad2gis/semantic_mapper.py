@@ -25,6 +25,12 @@ import logging
 import re
 from typing import Any, Dict, List, Optional, Tuple
 
+from .drawing_semantics import (
+    TARGET_CODE_BY_LAYER,
+    map_legend_text,
+    parse_cable_specification,
+)
+from .llm_engine import LLMEngine
 from .models import (
     CADPrimitive,
     ConfidenceFramework,
@@ -34,8 +40,6 @@ from .models import (
     SemanticResult,
 )
 from .rule_engine import RuleEngine, extract_subtype
-from .llm_engine import LLMEngine
-from .drawing_semantics import parse_cable_specification
 from .utils import _CODE_VALUE_RE, extract_instance_code
 
 logger = logging.getLogger(__name__)
@@ -74,6 +78,18 @@ def _should_review(rule_match: RuleMatch, has_conflict: bool = False) -> bool:
 # 从块属性 tag/value 提取容量: att_12C / "12C"
 _CAPACITY_TAG_RE = re.compile(r'^(\d+)C$')
 
+# Only drawing-legend fields with an explicit, reviewed meaning may cross the
+# primitive/result boundary.  Keeping this allowlist narrow prevents arbitrary
+# legend text or future parser metadata from leaking into delivery attributes.
+_LEGEND_TECHNICAL_FIELD_MAP = {
+    "_legend_statut": "STATUT",
+    "_legend_source_status_label": "SOURCE_STATUS_LABEL",
+    "_legend_status_source": "STATUS_SOURCE",
+    "_legend_condition_status": "CONDITION_STATUS",
+    "_legend_comment": "COMMENT",
+    "_legend_operator_label": "OPERATOR_LABEL",
+}
+
 
 def _fill_technical_fields(
     result: SemanticResult,
@@ -86,6 +102,7 @@ def _fill_technical_fields(
     覆盖 CAD 制图图纸实际自带的业务数据:箱体编码(PB242)、芯数(12C/48FO)。
     """
     block_attrs: Dict[str, Any] = getattr(prim, "block_attrs", {}) or {}
+    primitive_attrs: Dict[str, Any] = getattr(prim, "attributes", {}) or {}
     layer_name: str = prim.layer or ""
     block_name: str = getattr(prim, "block_name", "") or ""
     linked_text = (getattr(prim, "attributes", {}) or {}).get(
@@ -98,6 +115,60 @@ def _fill_technical_fields(
         value for value in (layer_name, block_name, prim.text_content or "", semantic_text)
         if value
     )
+
+    promoted_legend_fields: List[str] = []
+    for source_field, target_field in _LEGEND_TECHNICAL_FIELD_MAP.items():
+        value = primitive_attrs.get(source_field)
+        if value in (None, "") or target_field in result.attributes:
+            continue
+        result.attributes[target_field] = value
+        promoted_legend_fields.append(target_field)
+    if promoted_legend_fields:
+        handles = primitive_attrs.get("_legend_semantic_source_handles") or []
+        if not isinstance(handles, list):
+            handles = [handles]
+        result.attributes.setdefault("LEGEND_SOURCE_HANDLES", handles)
+        result.attributes.setdefault(
+            "LEGEND_MAPPING_RULE", primitive_attrs.get("_legend_mapping_rule") or ""
+        )
+        confidence = primitive_attrs.get("_legend_mapping_confidence")
+        if confidence not in (None, ""):
+            result.attributes.setdefault("LEGEND_MAPPING_CONFIDENCE", confidence)
+        result.evidence.append(Evidence(
+            "legend_technical_field",
+            ",".join(promoted_legend_fields),
+            primitive_attrs.get("_legend_mapping_rule") or "legend_exact_visual_match",
+            tuple(str(handle) for handle in handles if handle),
+        ))
+
+    # An object's own CAD layer is stronger evidence than a visual legend
+    # association.  Promote only the same reviewed technical allowlist, and
+    # only when the layer text maps to the already-selected business class.
+    # This handles drawings where a legend sample is BYLAYER-coloured while
+    # physical instances override the colour (for example EXISTING POLE).
+    layer_mapping = map_legend_text(layer_name)
+    expected_code = TARGET_CODE_BY_LAYER.get(layer_mapping.target_layer)
+    if expected_code and expected_code == result.standard_code:
+        layer_attrs = dict(layer_mapping.attributes)
+        if layer_attrs.get("STATUS_SOURCE") == "LEGEND_EXPLICIT_STATUS":
+            layer_attrs["STATUS_SOURCE"] = "CAD_LAYER_EXPLICIT_STATUS"
+        promoted_layer_fields: List[str] = []
+        for target_field in _LEGEND_TECHNICAL_FIELD_MAP.values():
+            value = layer_attrs.get(target_field)
+            if value in (None, "") or target_field in result.attributes:
+                continue
+            result.attributes[target_field] = value
+            promoted_layer_fields.append(target_field)
+        if promoted_layer_fields:
+            result.attributes.setdefault(
+                "LAYER_TECHNICAL_MAPPING_RULE", layer_mapping.evidence_rule
+            )
+            result.evidence.append(Evidence(
+                "cad_layer_technical_field",
+                ",".join(promoted_layer_fields),
+                layer_mapping.evidence_rule,
+                (prim.handle,),
+            ))
 
     # ── CAPACITE: 芯数/容量 ──
     capacity: Optional[int] = None

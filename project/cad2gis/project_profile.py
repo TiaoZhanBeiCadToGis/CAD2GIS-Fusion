@@ -749,7 +749,16 @@ def _fill_assisted_candidates(features: List[GISFeature], events: List[Dict[str,
     for feature in features:
         layer, props = feature_layer(feature), feature.fixed_props
         if layer in {"PTECH", "CABLE", "INFRASTRUCTURE"} and not _text(props.get("NOM")):
-            candidate = _text(props.get("CODE") or props.get("CODE_CANDIDATE"))
+            code = _text(props.get("CODE"))
+            if code:
+                props["NOM"] = code
+                props["NOM_STATUS"] = "CODE_FALLBACK"
+                events.append(_event(
+                    feature, "NOM", "FORMAL_CODE",
+                    "GIS_TEAM_CODE_FALLBACK", None, code,
+                ))
+                continue
+            candidate = _text(props.get("CODE_CANDIDATE"))
             if candidate:
                 props["NOM_CANDIDATE"] = candidate
                 props["NOM_STATUS"] = "ASSISTED_CODE_FALLBACK"

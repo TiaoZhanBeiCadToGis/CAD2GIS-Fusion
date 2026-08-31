@@ -22,6 +22,7 @@ QGIS：`data/output/final/Indonesia/Shape/Gorontalo_Indonesia.qgz`。
 - CABLE 分类包括光缆、Sling Wire、Drop Duct、Feeder Cable Route。Sling Wire 图例名称不加括号；INF 不是未知 CABLE 的兜底。
 - `DESIGN SUMMARY`、图例、端口表和纸空间布局只提供容量/类型/拓扑证据，不作为业务几何。
 - QGIS 标签使用远程底图无关的动态钩子；缩放后立即调度标签避让，不等待 OSM 瓦片完成，也不修改图层。
+- 密集 IMB 不删除、不聚合：总览比例尺大于 1:2500 时隐藏 IMB 标签并保留小型点符号，放大到 1:2500 及更近时显示短源门牌/名称；完整 CODE 与 BPE_CODE 始终保留在属性表。
 
 ## 仍需人工确认
 

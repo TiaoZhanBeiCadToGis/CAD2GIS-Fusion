@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import math
 from pathlib import Path
+import sys
 
 import geopandas as gpd
 import pandas as pd
@@ -179,6 +180,8 @@ def validate_indonesia_homepass(gpkg: Path, expected: dict) -> dict:
 
 
 def main() -> None:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     contract = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
     if contract.get("schema_version") != 1:
         raise AssertionError("Unsupported delivery regression contract schema")
@@ -305,10 +308,37 @@ def main() -> None:
         raise AssertionError(
             f"Morocco source Imm label count changed: {len(morocco_imb)}"
         )
-    if boite["MODE_POSE"].fillna("").str.upper().eq("IMMEUBLE").any():
+    building_boxes = boite[
+        boite["MODE_POSE"].fillna("").str.upper().eq("IMMEUBLE")
+    ]
+    if len(building_boxes) != 17:
         raise AssertionError(
-            "Morocco BOITE.MODE_POSE=IMMEUBLE lacks explicit source installation evidence"
+            f"Morocco confirmed PBO IMMEUBLE count changed: {len(building_boxes)}"
         )
+    for _, building_box in building_boxes.iterrows():
+        if (
+            str(building_box.get("MODE_POSE_SOURCE") or "")
+            != "PROJECT_OWNER_CONFIRMATION_20260830"
+            or str(building_box.get("MODE_POSE_STATUS") or "")
+            != "PROJECT_OWNER_CONFIRMED"
+            or str(building_box.get("FUNCTION_ROLE") or "")
+            != "BUILDING_ACCESS_BOX"
+            or "UNIQUE_COLOCATED_IMB_SERVICE_RELATION" not in str(
+                building_box.get("CLASSIFICATION_EVIDENCE") or ""
+            )
+        ):
+            raise AssertionError(
+                "Morocco PBO IMMEUBLE lacks the approved exact-relation evidence"
+            )
+        linked_imbs = morocco_imb[
+            morocco_imb["BPE_CODE"].fillna("").eq(building_box["CODE"])
+        ]
+        if len(linked_imbs) != 1 or not linked_imbs.iloc[0].geometry.equals(
+            building_box.geometry
+        ):
+            raise AssertionError(
+                f"Morocco {building_box['CODE']} is not uniquely co-located with its IMB"
+            )
     if morocco_imb["SEMANTIC_STATUS"].fillna("").str.upper().eq("HUMAN_VERIFIED").any():
         raise AssertionError("Morocco IMB contains a stale drawing-profile verification")
     unresolved_imbs = morocco_imb[

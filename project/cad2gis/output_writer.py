@@ -26,6 +26,7 @@ from typing import Any, Dict, List, Optional
 
 from .exceptions import OutputError
 from .models import CADPrimitive, GISFeature, SemanticResult
+from .qgis_style_catalog import IMB_REVIEW_COMMENT_TOKEN, imb_requires_review
 
 logger = logging.getLogger(__name__)
 
@@ -168,6 +169,43 @@ def _load_morocco_template_schema() -> Dict[str, Dict[str, List[Any]]]:
 
 _MOROCCO_TEMPLATE_SCHEMA = _load_morocco_template_schema()
 
+
+def _load_shapefile_field_names() -> Dict[str, str]:
+    """Return the canonical-to-DBF field-name contract used by references."""
+    path = Path(__file__).resolve().parents[1] / "config" / "field_truncation_aliases.json"
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as ex:
+        logger.warning("Shapefile field aliases unavailable: %s", ex)
+        return {}
+    raw.pop("_meta", None)
+    reverse: Dict[str, str] = {}
+    for short_name, canonical_name in raw.items():
+        reverse.setdefault(str(canonical_name), str(short_name))
+    # Some historic inputs contain more than one spelling for the same field.
+    # The selected names are the stable names shared by the supplied outputs.
+    reverse.update({
+        "NB_CASSETTES_MAX": "NB_CASSETT",
+        "COMPLEMENT_VOIE": "COMPL_VOIE",
+        "RACCORDEMENT": "RACCORDEME",
+    })
+    return reverse
+
+
+_SHAPEFILE_FIELD_NAMES = _load_shapefile_field_names()
+
+
+def _shapefile_field_name(canonical_name: str) -> str:
+    """Resolve one standard field to a deterministic <=10-character DBF name."""
+    if len(canonical_name) <= 10:
+        return canonical_name
+    short_name = _SHAPEFILE_FIELD_NAMES.get(canonical_name)
+    if not short_name or len(short_name) > 10:
+        raise OutputError(
+            f"Missing explicit Shapefile field mapping for {canonical_name}"
+        )
+    return short_name
+
 # The four supplied Morocco deliveries agree on this physical contract.  It is
 # deliberately kept separate from the richer GeoPackage model: Shapefile is the
 # portable/client-facing package, while GPKG retains CAD evidence and provenance.
@@ -241,6 +279,25 @@ def _apply_morocco_template_schema(gdf, layer_name: Optional[str]):
             comments = gdf.apply(evidence_comment, axis=1)
             missing = gdf["COMMENT"].isna() | (gdf["COMMENT"].astype(str).str.strip() == "")
             gdf.loc[missing, "COMMENT"] = comments.loc[missing]
+            if layer == "IMB":
+                for index, row in gdf.iterrows():
+                    if not imb_requires_review(row):
+                        continue
+                    current = row.get("COMMENT")
+                    current_text = "" if current is None else str(current).strip()
+                    if current_text in {"nan", "<NA>"}:
+                        current_text = ""
+                    if IMB_REVIEW_COMMENT_TOKEN in current_text:
+                        continue
+                    candidate = (
+                        f"{current_text}; {IMB_REVIEW_COMMENT_TOKEN}"
+                        if current_text else IMB_REVIEW_COMMENT_TOKEN
+                    )
+                    # Never truncate source/user evidence merely to carry a
+                    # presentation token.  The rich GPKG and review layer keep
+                    # the full status even when a full DBF COMMENT has no room.
+                    if len(candidate) <= 254:
+                        gdf.at[index, "COMMENT"] = candidate
 
     # The attribute table now opens in the same business-first order as the
     # references, with CAD evidence following rather than obscuring it.
@@ -612,9 +669,9 @@ def _write_template_shapefile(
         gdf.geometry = gdf.apply(normalise, axis=1)
         gdf = gdf[gdf.geometry.notna()].copy()
 
-    # The supplied Shape DBFs contain operational fields only.  Long source
-    # names are intentionally laundered to the standard <=10 character DBF
-    # names by OGR, just like the references (e.g. REF_PRODUIT -> REF_PRODUI).
+    # The supplied Shape DBFs contain operational fields only.  Resolve every
+    # long name explicitly so OGR cannot silently invent a different DBF name
+    # or disconnect a populated canonical column from an empty template field.
     business_fields = [
         field for field in _MOROCCO_TEMPLATE_SCHEMA[layer_name]
         if field in gdf.columns
@@ -624,6 +681,15 @@ def _write_template_shapefile(
         geometry=gdf.geometry,
         crs=gdf.crs,
     )
+    shape_names = {
+        field: _shapefile_field_name(field)
+        for field in business_fields
+    }
+    if len(set(shape_names.values())) != len(shape_names):
+        raise OutputError(
+            f"Duplicate Shapefile field names for {layer_name}: {shape_names}"
+        )
+    gdf = gdf.rename(columns=shape_names)
     shp_path.parent.mkdir(parents=True, exist_ok=True)
     try:
         pyogrio.write_dataframe(

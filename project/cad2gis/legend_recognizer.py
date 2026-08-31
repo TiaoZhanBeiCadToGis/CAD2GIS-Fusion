@@ -19,17 +19,17 @@ legend_recognizer.py — 图例感知层（层2.5）[STD-31]
 
 from __future__ import annotations
 
+import json
 import logging
-import re
 from collections import defaultdict
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
-from .models import CADPrimitive, LegendDictionary, LegendEntry, LegendRegion
 from .drawing_semantics import (
     CableSpecification,
     map_legend_text,
     parse_cable_specification,
 )
+from .models import CADPrimitive, LegendDictionary, LegendEntry, LegendRegion
 
 logger = logging.getLogger(__name__)
 
@@ -267,7 +267,7 @@ def apply_legend_technical_hints(
     primitives: List[CADPrimitive],
     legend: LegendDictionary,
 ) -> int:
-    """Attach a fibre count only when one legend symbol uniquely matches.
+    """Attach technical semantics only when one legend symbol uniquely matches.
 
     Matching requires the physical primitive and legend sample to share CAD
     layer, colour, line type and geometry type.  A non-unique visual mapping is
@@ -302,17 +302,29 @@ def apply_legend_technical_hints(
             str(primitive.linetype or "").upper(), primitive.geometry_type_name,
         )
         attrs = primitive.attributes if isinstance(primitive.attributes, dict) else {}
+        matched_technical_hint = False
 
         # A drawing-local legend may classify an otherwise unknown CAD layer.
         # Apply this only when every exact visual match agrees on one target;
         # ambiguous colours/line types remain evidence, never a classification.
         semantic_values = semantic_candidates.get(key, [])
         unique_semantics = {
-            (entry.target_layer, entry.subtype, entry.mapping_rule)
+            (
+                entry.target_layer,
+                entry.subtype,
+                entry.mapping_rule,
+                json.dumps(
+                    entry.technical_attributes,
+                    ensure_ascii=True,
+                    sort_keys=True,
+                    separators=(",", ":"),
+                    default=str,
+                ),
+            )
             for entry in semantic_values
         }
         if len(unique_semantics) == 1:
-            target_layer, subtype, mapping_rule = next(iter(unique_semantics))
+            target_layer, subtype, mapping_rule, _ = next(iter(unique_semantics))
             attrs["_legend_target_layer"] = target_layer
             if subtype:
                 attrs["_legend_subtype"] = subtype
@@ -326,23 +338,26 @@ def apply_legend_technical_hints(
             for entry in semantic_values:
                 for field_name, field_value in entry.technical_attributes.items():
                     attrs.setdefault(f"_legend_{field_name.lower()}", field_value)
+            matched_technical_hint = True
 
         values = cable_candidates.get(key, [])
         unique = {
             (spec.capacity, spec.tube_count, spec.raw_text)
             for spec, _ in values
         }
-        if len(unique) != 1:
-            primitive.attributes = attrs
-            continue
-        capacity, tube_count, raw_text = unique.pop()
-        attrs["_legend_capacity"] = capacity
-        if tube_count is not None:
-            attrs["_legend_tube_count"] = tube_count
-        attrs["_legend_cable_spec"] = raw_text
-        attrs["_legend_target_layer"] = "CABLE"
-        attrs["_legend_mapping_rule"] = "LEGEND_EXPLICIT_CABLE_SPEC"
-        attrs["_legend_capacity_source_handles"] = sorted({handle for _, handle in values})
+        if len(unique) == 1:
+            capacity, tube_count, raw_text = unique.pop()
+            attrs["_legend_capacity"] = capacity
+            if tube_count is not None:
+                attrs["_legend_tube_count"] = tube_count
+            attrs["_legend_cable_spec"] = raw_text
+            attrs["_legend_target_layer"] = "CABLE"
+            attrs["_legend_mapping_rule"] = "LEGEND_EXPLICIT_CABLE_SPEC"
+            attrs["_legend_capacity_source_handles"] = sorted(
+                {handle for _, handle in values}
+            )
+            matched_technical_hint = True
         primitive.attributes = attrs
-        applied += 1
+        if matched_technical_hint:
+            applied += 1
     return applied

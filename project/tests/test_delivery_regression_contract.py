@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import xml.etree.ElementTree as ET
 
 
 def test_delivery_regression_contract_is_complete_and_consistent():
@@ -55,3 +56,25 @@ def test_contract_rejects_known_conflicting_upstream_assumptions():
     assert "ZNRO" in rejected
     assert "IMM" in rejected and "unique building face" in rejected
     assert "Home Number" in rejected and "annotation-only" in rejected
+
+
+def test_final_business_qml_uses_standard_field_names_without_display_aliases():
+    """正式交付属性表必须显示标准字段名，而不是英文展示别名。"""
+    project = Path(__file__).resolve().parents[1]
+    shape_dir = project / "data" / "output" / "final" / "Morocco" / "Shape"
+    qml_paths = sorted(shape_dir.glob("*.qml"))
+
+    assert {path.stem for path in qml_paths} == {
+        "SITE", "BOITE", "PTECH", "IMB", "CABLE",
+        "INFRASTRUCTURE", "ZPM", "ZNRO",
+    }
+    nonempty_aliases = []
+    for qml_path in qml_paths:
+        root = ET.parse(qml_path).getroot()
+        for alias in root.findall(".//aliases/alias"):
+            if (alias.get("name") or "").strip():
+                nonempty_aliases.append(
+                    (qml_path.stem, alias.get("field"), alias.get("name"))
+                )
+
+    assert nonempty_aliases == []

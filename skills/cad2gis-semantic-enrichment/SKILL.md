@@ -21,30 +21,37 @@ schemas, or QGIS styling.
 3. Assemble physical objects and map only to SITE, BOITE, PTECH, IMB, CABLE,
    INFRASTRUCTURE, ZPM, or ZNRO. Never invent an object merely to make a layer
    non-empty.
-4. Apply the evidence hierarchy: block/table data, object-owned text, unique
+4. Select premise/service resolution from complete structural evidence, not a
+   country name. `Imm + building boundary + terminal PBO` selects the building
+   route; `Home Number + service area + FAT` selects the Homepass route; both
+   complete contracts may run as hybrid. Incomplete evidence stays
+   conservative. Resolve service areas only after BOITE cable/support
+   colocation, and require a unique relation rather than nearest-distance
+   guessing.
+5. Apply the evidence hierarchy: block/table data, object-owned text, unique
    nearby text, explicit layer, drawing-local legend, schematic/topology, then
    geometry-only inference. Store provenance and confidence.
-5. Normalize identifiers only from source evidence. Preserve `ORIGINAL_ID`,
+6. Normalize identifiers only from source evidence. Preserve `ORIGINAL_ID`,
    CAD handle, layer, XDATA, block attributes and nearby text. If cable
    capacity/role, CRS, ZPM/ZNRO boundary, or asset code is incomplete, leave it
    empty rather than fabricate it.
-6. Repair deterministic CAD representation offsets with drawing-calibrated
+7. Repair deterministic CAD representation offsets with drawing-calibrated
    tolerances. Prefer source symbol boundary contact and source branch identity
    over centre-to-line distance. Multi-candidate or long-distance cases remain
    unresolved.
-7. Map every source-identified FDT/Rack to SITE, regardless of drawing or
+8. Map every source-identified FDT/Rack to SITE, regardless of drawing or
    country. Preserve the source footprint and every source cable port as
    provenance, but emit one logical SITE point and converge every owned
    optical cable endpoint on it. Do not apply this to Sling Wire, Drop Duct or
    Feeder Cable Route.
-8. Render FDT/SITE as a restrained fixed-size point marker. Never reconstruct
+9. Render FDT/SITE as a restrained fixed-size point marker. Never reconstruct
    the source rack footprint as a giant filled QGIS business symbol; the
    footprint remains contact/audit evidence in the rich delivery.
-9. Generate the template package: eight English-named Shapefile families with
+10. Generate the template package: eight English-named Shapefile families with
    QML/QMD, GeoPackage, reports, preview and one portable QGZ. Keep
    INFRASTRUCTURE above CABLE. Raw CAD text/layout, schematic links, legends,
    tables and gap layers stay outside the delivery tree.
-10. Run focused tests, `python -m pytest project/tests -q`,
+11. Run focused tests, `python -m pytest project/tests -q`,
     `python project/scripts/validate_current_deliveries.py`, PyQGIS reload and
     visual checks of both fixed projects before claiming completion.
 

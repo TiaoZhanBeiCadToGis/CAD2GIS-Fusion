@@ -14,9 +14,6 @@
   - legend_local 回退：全局规则未命中但图例字典命中 → 兜底分类(必须 review)
 """
 
-import pytest
-from shapely.geometry import LineString, Point, Polygon
-
 from cad2gis.legend_recognizer import (
     LegendDictionary,
     LegendRegion,
@@ -27,6 +24,7 @@ from cad2gis.legend_recognizer import (
 )
 from cad2gis.models import CADPrimitive, LegendEntry
 from cad2gis.rule_engine import RuleEngine
+from shapely.geometry import LineString, Point, Polygon
 
 
 def _symbols(n, layer_prefix="MICRO", color=1, linetype="Continuous"):
@@ -177,6 +175,62 @@ class TestBuildLegendDictionary:
         assert physical.attributes["_legend_capacity"] == 48
         assert physical.attributes["_legend_tube_count"] == 4
         assert physical.attributes["_legend_capacity_source_handles"] == ["legend-48"]
+
+    def test_exact_unique_visual_match_carries_explicit_status_and_provenance(self):
+        legend = LegendDictionary(entries=[LegendEntry(
+            layer="LEG-STATUS", entity_type="LINE", near_text="Cable Existing",
+            color=8, linetype="DASHED", geometry_type="LineString",
+            handle="legend-existing", target_layer="CABLE", subtype="EXISTING_FIBER",
+            mapping_confidence=0.98,
+            technical_attributes={
+                "STATUT": "DEPLOYE",
+                "SOURCE_STATUS_LABEL": "Existing",
+                "STATUS_SOURCE": "LEGEND_EXPLICIT_STATUS",
+            },
+            mapping_rule="LEGEND_EXPLICIT_CABLE_WITHOUT_CAPACITY",
+        )])
+        physical = CADPrimitive(
+            handle="model-existing", entity_type="LINE", layer="LEG-STATUS",
+            geometry=LineString([(0, 0), (10, 0)]),
+            color=8, linetype="Dashed",
+        )
+
+        applied = apply_legend_technical_hints([physical], legend)
+
+        assert applied == 1
+        assert physical.attributes["_legend_statut"] == "DEPLOYE"
+        assert physical.attributes["_legend_source_status_label"] == "Existing"
+        assert physical.attributes["_legend_status_source"] == "LEGEND_EXPLICIT_STATUS"
+        assert physical.attributes["_legend_semantic_source_handles"] == ["legend-existing"]
+
+    def test_conflicting_technical_meanings_with_same_visual_signature_are_not_applied(self):
+        common = {
+            "layer": "LEG-STATUS", "entity_type": "LINE", "color": 8,
+            "linetype": "DASHED", "geometry_type": "LineString",
+            "target_layer": "CABLE", "subtype": "EXISTING_FIBER",
+            "mapping_confidence": 0.98,
+            "mapping_rule": "LEGEND_EXPLICIT_CABLE_WITHOUT_CAPACITY",
+        }
+        legend = LegendDictionary(entries=[
+            LegendEntry(
+                near_text="Cable Existing", handle="legend-deployed",
+                technical_attributes={"STATUT": "DEPLOYE"}, **common,
+            ),
+            LegendEntry(
+                near_text="Cable Planned", handle="legend-planned",
+                technical_attributes={"STATUT": "EN PROJET"}, **common,
+            ),
+        ])
+        physical = CADPrimitive(
+            handle="model-ambiguous", entity_type="LINE", layer="LEG-STATUS",
+            geometry=LineString([(0, 0), (10, 0)]),
+            color=8, linetype="Dashed",
+        )
+
+        apply_legend_technical_hints([physical], legend)
+
+        assert "_legend_target_layer" not in physical.attributes
+        assert "_legend_statut" not in physical.attributes
 
 
 # ── legend_contains ───────────────────────────────────

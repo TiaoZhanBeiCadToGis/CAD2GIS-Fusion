@@ -587,6 +587,11 @@ def _build_rooted_cable_tree(
 def _cable_role(upstream: GISFeature, downstream: GISFeature) -> Optional[str]:
     up_layer, down_layer = _layer(upstream), _layer(downstream)
     if up_layer == "SITE" and down_layer == "BOITE":
+        site_type = _text(
+            _props(upstream).get("EQUIPMENT_TYPE") or _props(upstream).get("TYPE")
+        ).upper()
+        if site_type in {"FDT", "RACK"}:
+            return "DISTRIBUTION"
         return "TRANSPORT"
     if up_layer == "BOITE" and down_layer == "BOITE":
         if _text(_props(downstream).get("TYPE")).upper() == "PBO":

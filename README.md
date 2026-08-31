@@ -2,14 +2,14 @@
 
 面向通信工程 DWG/DXF 的证据驱动 CAD→GIS 转换系统。系统从图层、块、文字、图例、材料表、纸空间 TOPOLOGY、几何接触和网络上下文中提取语义，输出可在 QGIS 中直接核验的八图层交付包。
 
-> 当前口径日期：2026-08-28。历史文档和历史产物不能覆盖本页、`project/docs/progress/HANDOFF.md` 与仓库 Skill 的现行规则。
+> 当前口径日期：2026-08-31。历史文档和历史产物不能覆盖本页、`project/docs/progress/HANDOFF.md` 与仓库 Skill 的现行规则。
 
 ## 当前可交付基线
 
 | 数据集 | SITE | BOITE | PTECH | IMB | CABLE | INFRASTRUCTURE（文中简称 INF） | ZPM | ZNRO | 合计 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Morocco / AGA-ALB-TR2 | 1 | 46 | 0 | 17 | 25 | 34 | 1 | 1 | 125 |
-| Indonesia / Gorontalo | 2 | 43 | 167 | 0 | 44 | 19 | 1 | 1 | 277 |
+| Indonesia / Gorontalo | 2 | 43 | 167 | 682 | 44 | 19 | 1 | 1 | 959 |
 
 权威成品：
 
@@ -28,7 +28,8 @@
 6. 不虚构 CODE、CRS、容量、ZPM/ZNRO 边界或业务字段。自动确认、候选推断、人工确认和未知值必须可区分、可追溯。
 7. QGIS 地图钩子只负责标签刷新、去重和动态避让，不改业务图层。远程 OSM/Google 瓦片变慢时，标签计算不得等待瓦片完成。
 8. QGIS 图例计数是展示信息，不是语义推断。八个父图层和标准子类均显示实际数量；数量为 0 的子类保留符号目录，但对应数据仍为空。
-9. `IMB.BPE_CODE` 只表达待核验的服务关系，不能反推 `BOITE.MODE_POSE=IMMEUBLE`。BOITE 安装方式只接受对象自身的显式源值；标注碰撞时 IMB 优先于 BOITE，符号和属性仍全部保留。
+9. `IMB.BPE_CODE` 表达可追溯的服务关系；当 IMB 与其唯一引用的 PBO 精确共点、建筑面和末端网络证据完整时，可据项目负责人确认写入 `BOITE.MODE_POSE=IMMEUBLE` 与建筑接入角色。普通邻近、多候选或未解析关系不得反推；标注碰撞时 IMB 优先于 BOITE，符号和属性仍全部保留。
+10. 新图纸的服务关系由结构证据选择策略：`Imm + 建筑边界 + PBO` 走终端建筑关系，`Home Number + FAT AREA + FAT` 走 Homepass 区域关系，两套证据同时完整才走混合策略；证据不完整时保持保守，不按国家名强行套路线。
 
 更完整的方法论见 `skills/cad2gis-semantic-enrichment/SKILL.md`。
 
@@ -51,7 +52,7 @@ skills/
 └─ cad2gis-semantic-enrichment/
 ```
 
-`drawing_semantics.py`、`topology_tree.py`、`rooted_network_delivery.py` 等模块是通用能力；摩洛哥、印尼的特殊事实进入 `config/semantic_profiles/*.yaml`，不得复制成 `aga_*` 或 `gorontalo_*` 的一次性流水线。
+`drawing_semantics.py`、`topology_tree.py`、`service_strategy.py`、`homepass_service_resolver.py`、`rooted_network_delivery.py` 等模块是通用能力；摩洛哥、印尼的特殊事实进入 `config/semantic_profiles/*.yaml`，不得复制成 `aga_*` 或 `gorontalo_*` 的一次性流水线。
 
 ## 快速运行
 
@@ -78,15 +79,18 @@ DWG 需要 AutoCAD accoreconsole、ODA File Converter 或 LibreDWG；生成完�
 
 ## 当前验证
 
-- 交付回归契约：Morocco 125、Indonesia 277，八层数量与 EPSG:4326 输出一致。
+- 交付回归契约：Morocco 125、Indonesia 959，八层数量与 EPSG:4326 输出一致。
 - FDT/SITE：Morocco 1 个 SITE 连接 7 条光缆并保留 7 个源端口；Indonesia 2 个 SITE 各连接 3 条光缆。
 - 印尼 FAT/PTECH：43/43 几何完全重合，43/43 容量为 16。
-- 测试基线：556 passed、1 skipped；这证明代码回归通过，不等于整张图纸人工正确率。
+- 印尼 Homepass：682 条源文字各自落入一个服务区，43 个区域与 43 个 FAT 形成唯一完整一一匹配；679 个数字门牌生成来源派生 CODE，3 个具名学校不编造 CODE，682 条均填写可追溯 `BPE_CODE`。
+- QGIS：两国完整 `[0]` 图例目录计数验证通过；印尼密集 IMB 在 1:5000 概览隐藏文字，1:1500/1:500 显示源短门牌/名称，三档标注碰撞均为 0。
+- 代码回归：631 passed、0 skipped；真实 Morocco DXF 回归测试使用相对测试文件定位，不再因运行目录不同而假跳过。
+- 自动结构回归通过不等于整张图纸人工正确率；最终测试数以本轮 `CHANGELOG.md` 记录为准。
 
 ## 已知不足
 
 - 两国尚无覆盖整图的 GIS 人工 ground truth，不能宣称 “转换准确率 100%”。
-- 摩洛哥 17 个 `Imm xx` 均按源文字保留。共享边界文字先保留全部候选面，再仅在全体 `Imm` 标签与可服务建筑面存在唯一完整一一匹配时消歧；因此 `Imm 08` 可由图结构唯一落到 `PBO-AGA-ALB-TR2-241`，二者精确共点。该规则不依赖工程名、编号、HANDLE 或坐标。当前没有任何 BOITE 因 IMB 关联而被定型为 `MODE_POSE=IMMEUBLE`。
+- 摩洛哥 17 个 `Imm xx` 均按源文字保留。共享边界文字先保留全部候选面，再仅在全体 `Imm` 标签与可服务建筑面存在唯一完整一一匹配时消歧；因此 `Imm 08` 可由图结构唯一落到 `PBO-AGA-ALB-TR2-241`，二者精确共点。该规则不依赖工程名、编号、HANDLE 或坐标。17 个唯一引用且精确共点的 PBO 按项目负责人确认写入 `MODE_POSE=IMMEUBLE`。
 - 印尼 43 个 DMPH/PTECH 是 FAT 共点锚点，不应为了“必须落在 INF 上”而移动。
 - 两国 ZPM/ZNRO 当前各 1 个，属于现有规则生成的待复核服务区，不得冒充运营商权威边界。
 - 大量业务属性在 CAD 和现有参考中没有证据，NULL 是正确结果；候选值必须写入 candidate/provenance 字段。

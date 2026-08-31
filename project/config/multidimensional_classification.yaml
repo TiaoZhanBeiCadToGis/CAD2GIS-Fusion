@@ -63,6 +63,10 @@ layers:
         MODE_POSE: CHAMBRE
     verified_semantic_statuses: [HUMAN_VERIFIED, GIS_VERIFIED, VERIFIED]
     service_access_evidence: [BUILDING_FACE_LAST_BOITE]
+    coincident_imb_service_confirmation:
+      enabled: true
+      maximum_distance: 0.0
+      verification_source: PROJECT_OWNER_CONFIRMATION_20260830
 
   PTECH:
     formal_domains:

@@ -141,8 +141,13 @@ def resolve_service_relationships(
     review_features: Optional[List[GISFeature]] = None,
     settings: Optional[Mapping[str, Any]] = None,
     network_root_geometry: Any = None,
+    building_primitives: Optional[Sequence[CADPrimitive]] = None,
 ) -> Dict[str, Any]:
-    """Select and run service resolvers while preserving audit statistics."""
+    """Select and run service resolvers while preserving audit statistics.
+
+    Homepass areas use source-ordered primitives, while polygonized building
+    faces use the preprocessed primitive stream when the caller provides it.
+    """
 
     config = dict(settings or {})
     homepass_layers = config.get("homepass_annotation_layers") or ["Home Number"]
@@ -211,7 +216,7 @@ def resolve_service_relationships(
         building_stats = derive_building_service_imbs(
             features,
             annotations,
-            primitives,
+            primitives if building_primitives is None else building_primitives,
             source_file,
             source_crs,
             review_features=reviews,

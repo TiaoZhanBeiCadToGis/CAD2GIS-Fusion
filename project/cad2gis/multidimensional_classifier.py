@@ -271,6 +271,10 @@ def classify_boites(
     service_evidence = {
         _text(value).upper() for value in rules.get("service_access_evidence") or []
     }
+    coincident_confirmation = rules.get("coincident_imb_service_confirmation") or {}
+    confirm_coincident = bool(coincident_confirmation.get("enabled", False))
+    maximum_distance = float(coincident_confirmation.get("maximum_distance", 0.0))
+    verification_source = _text(coincident_confirmation.get("verification_source"))
     boites = [feature for feature in features if _layer(feature) == "BOITE"]
     by_code: Dict[str, List[GISFeature]] = {}
     for boite in boites:
@@ -286,6 +290,7 @@ def classify_boites(
         "normalized_mixed_values": 0,
         "invalid_domain_values": 0,
         "verified_building_access_boxes": 0,
+        "confirmed_colocated_building_access_boxes": 0,
         "candidate_building_access_boxes": 0,
         "unresolved_service_references": 0,
     }
@@ -326,7 +331,30 @@ def classify_boites(
             continue
         proven_face = _text(props.get("ACCESS_EVIDENCE")).upper() in service_evidence
         verified = _text(props.get("SEMANTIC_STATUS")).upper() in verified_statuses
-        if proven_face and verified:
+        coincident = all((
+            matches[0].geometry is not None,
+            imb.geometry is not None,
+            not matches[0].geometry.is_empty,
+            not imb.geometry.is_empty,
+            float(matches[0].geometry.distance(imb.geometry)) <= maximum_distance + 1e-12,
+        ))
+        if proven_face and confirm_coincident and coincident:
+            _set_classification(
+                boite_props, field="FUNCTION_ROLE", value="BUILDING_ACCESS_BOX",
+                status_field="FUNCTION_ROLE_STATUS", status="PROJECT_OWNER_CONFIRMED",
+                evidence_type="UNIQUE_COLOCATED_IMB_SERVICE_RELATION",
+                evidence_ref=_text(props.get("CODE")), rule_version=version,
+            )
+            _set_classification(
+                boite_props, field="MODE_POSE", value="IMMEUBLE",
+                status_field="MODE_POSE_STATUS", status="PROJECT_OWNER_CONFIRMED",
+                evidence_type="UNIQUE_COLOCATED_IMB_SERVICE_RELATION",
+                evidence_ref=_text(props.get("CODE")), rule_version=version,
+            )
+            boite_props["MODE_POSE_SOURCE"] = verification_source
+            boite_props.pop("MODE_POSE_NULL_REASON", None)
+            report["confirmed_colocated_building_access_boxes"] += 1
+        elif proven_face and verified:
             boite_props["FUNCTION_ROLE"] = "BUILDING_ACCESS_BOX"
             boite_props["FUNCTION_ROLE_STATUS"] = "VERIFIED"
             boite_props["CLASSIFICATION_RULE_VERSION"] = version
