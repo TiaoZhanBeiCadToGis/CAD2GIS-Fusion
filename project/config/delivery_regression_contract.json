@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "baseline_date": "2026-08-28",
+  "baseline_date": "2026-08-31",
   "purpose": "Protect evidence-bounded semantics while allowing unseen drawings to use the generic engine",
   "source_of_truth": "Current locally verified final packages plus project-specific semantic evidence",
   "layers": [
@@ -15,13 +15,13 @@
   ],
   "countries": {
     "Indonesia": {
-      "total_features": 277,
+      "total_features": 959,
       "crs": "EPSG:4326",
       "layer_counts": {
         "SITE": 2,
         "BOITE": 43,
         "PTECH": 167,
-        "IMB": 0,
+        "IMB": 682,
         "CABLE": 44,
         "INFRASTRUCTURE": 19,
         "ZPM": 1,
@@ -34,7 +34,19 @@
         "fdt_business_layer": "SITE",
         "fdt_count": 2,
         "fdt_all_optical_cables_connected": true,
-        "service_zone_count_each": 1
+        "service_zone_count_each": 1,
+        "homepass_count": 682,
+        "homepass_numeric_count": 679,
+        "homepass_named_count": 3,
+        "homepass_service_area_count": 43,
+        "homepass_service_boite_count": 43,
+        "homepass_formal_code_count": 679,
+        "homepass_bpe_code_count": 682,
+        "homepass_named_labels": [
+          "SDN 10 LIMBOTO BARAT",
+          "SDN 9 LIMBOTO BARAT PUNYA CILU",
+          "SMPN 4 LIMBOTO BARAT"
+        ]
       }
     },
     "Morocco": {
@@ -68,6 +80,6 @@
     "FDT/Rack remains BOITE or requires a drawing-specific unique-root switch before it can become SITE",
     "Morocco ZNRO is unconditionally empty",
     "IMM text centres are automatically IMB without a unique building face and service route",
-    "Indonesia regression is deferred despite the current repaired delivery"
+    "Indonesia Home Number remains annotation-only despite unique source area and FAT evidence"
   ]
 }

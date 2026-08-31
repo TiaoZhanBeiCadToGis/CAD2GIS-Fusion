@@ -36,3 +36,23 @@ def test_default_config_contains_no_project_specific_rooted_delivery() -> None:
     assert "building_human_verified_assignments" not in delivery
     assert delivery.get("region_code") in (None, "")
     assert "profile_region_codes" not in delivery
+    assert delivery["service_resolution_strategy"] == "auto"
+    assert delivery["homepass_allow_ordered_open_area_closure"] is False
+    assert delivery["homepass_code_prefix"] == ""
+
+
+def test_gorontalo_profile_enables_validated_homepass_area_contract() -> None:
+    root = Path(__file__).resolve().parents[1]
+
+    config = AppConfig().load().apply_semantic_profile(
+        root / "config" / "semantic_profiles" / "gorontalo_dmph.yaml"
+    )
+
+    delivery = config.get("telecom_delivery")
+    assert delivery["service_resolution_strategy"] == "homepass_fat_area"
+    assert delivery["homepass_annotation_layers"] == ["Home Number"]
+    assert delivery["homepass_area_layers"] == ["FAT AREA FDT 1"]
+    assert delivery["homepass_service_boite_types"] == ["FAT"]
+    assert delivery["homepass_area_boite_tolerance"] == 8.0
+    assert delivery["homepass_allow_ordered_open_area_closure"] is True
+    assert delivery["homepass_code_prefix"] == "IDN-GOR-BAT"

@@ -398,6 +398,57 @@ def test_indonesia_fat_keeps_local_subtype_code_and_topology_invariant():
     assert fat.geometry.equals(Point(5, 0))
 
 
+def test_generic_profile_preserves_explicit_fat_subtype_without_country_gate():
+    fat = _feature("4103011", Point(5, 1), "FAT", {"TYPE": "FAT"})
+
+    stats = normalize_telecom_identifiers(
+        [fat], [], "GENERIC", drawing_profile="generic",
+    )
+
+    assert stats["fat"] == 1
+    assert fat.fixed_props["TYPE"] == "FAT"
+    assert "CODE" not in fat.fixed_props
+
+
+def test_generic_profile_preserves_source_confirmed_fat_code():
+    fat = _feature(
+        "4103011",
+        Point(5, 1),
+        "FAT",
+        {
+            "TYPE": "FAT",
+            "CODE": "FAT-SOURCE-01",
+            "CODE_SOURCE": "SOURCE",
+            "CODE_STATUS": "CONFIRMED",
+        },
+        "FAT-SOURCE-01",
+    )
+
+    normalize_telecom_identifiers(
+        [fat], [], "GENERIC", drawing_profile="generic",
+    )
+
+    assert fat.fixed_props["TYPE"] == "FAT"
+    assert fat.fixed_props["CODE"] == "FAT-SOURCE-01"
+    assert fat.instance_id == "FAT-SOURCE-01"
+
+
+def test_generic_profile_rejects_unproven_fat_code():
+    fat = _feature(
+        "4103011", Point(5, 1), "FAT",
+        {"TYPE": "FAT", "CODE": "FAT-UNPROVEN-01"},
+        "FAT-UNPROVEN-01",
+    )
+
+    normalize_telecom_identifiers(
+        [fat], [], "GENERIC", drawing_profile="generic",
+    )
+
+    assert fat.fixed_props["TYPE"] == "FAT"
+    assert "CODE" not in fat.fixed_props
+    assert fat.instance_id is None
+
+
 def test_indonesia_recovers_displaced_fat_label_on_same_source_layer():
     fat = _feature("4103011", Point(0, 0), "FAT", {"TYPE": "FAT"})
     fat.handle = "12CBA"
