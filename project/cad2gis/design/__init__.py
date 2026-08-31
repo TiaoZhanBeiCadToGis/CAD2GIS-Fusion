@@ -30,6 +30,8 @@ from .input_package import (
     InputValidationIssue,
     load_design_input,
 )
+from .constraints import evaluate_structural_constraints
+from .scoring import score_scenario
 
 __all__ = [
     "MODEL_SCHEMA_VERSION",
@@ -54,4 +56,6 @@ __all__ = [
     "ScoreBreakdown",
     "SpatialStatus",
     "load_design_input",
+    "evaluate_structural_constraints",
+    "score_scenario",
 ]
