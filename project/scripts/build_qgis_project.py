@@ -241,6 +241,18 @@ def _configure_attribute_table(layer: QgsVectorLayer) -> None:
     layer.setCustomProperty("cad2gis/record_count", layer.featureCount())
 
 
+def _clear_display_aliases(layer: QgsVectorLayer) -> None:
+    """Keep canonical delivery field names visible in QML and QGZ.
+
+    Loading a Shapefile can automatically apply its existing sidecar QML.
+    Without an explicit reset, legacy aliases such as ``From Asset`` are then
+    serialized back into every rebuilt style and project.
+    """
+    for index in range(len(layer.fields())):
+        if str(layer.attributeAlias(index) or "").strip():
+            layer.setFieldAlias(index, "")
+
+
 def _label(
     layer: QgsVectorLayer,
     expression: str,
@@ -664,6 +676,7 @@ def build(
         )
         if layer:
             _default_style(layer)
+            _clear_display_aliases(layer)
             _configure_attribute_table(layer)
             visible_layers.append(layer)
     data_crs = next(
