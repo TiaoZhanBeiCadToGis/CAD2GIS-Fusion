@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import xml.etree.ElementTree as ET
+import zipfile
 
 
 def test_delivery_regression_contract_is_complete_and_consistent():
@@ -59,22 +60,42 @@ def test_contract_rejects_known_conflicting_upstream_assumptions():
 
 
 def test_final_business_qml_uses_standard_field_names_without_display_aliases():
-    """正式交付属性表必须显示标准字段名，而不是英文展示别名。"""
+    """两国正式 QML/QGZ 都必须显示标准字段名，不得继承英文别名。"""
     project = Path(__file__).resolve().parents[1]
-    shape_dir = project / "data" / "output" / "final" / "Morocco" / "Shape"
-    qml_paths = sorted(shape_dir.glob("*.qml"))
-
-    assert {path.stem for path in qml_paths} == {
+    business_layers = {
         "SITE", "BOITE", "PTECH", "IMB", "CABLE",
         "INFRASTRUCTURE", "ZPM", "ZNRO",
     }
     nonempty_aliases = []
-    for qml_path in qml_paths:
-        root = ET.parse(qml_path).getroot()
-        for alias in root.findall(".//aliases/alias"):
-            if (alias.get("name") or "").strip():
-                nonempty_aliases.append(
-                    (qml_path.stem, alias.get("field"), alias.get("name"))
-                )
+    for country in ("Morocco", "Indonesia"):
+        shape_dir = project / "data" / "output" / "final" / country / "Shape"
+        qml_paths = sorted(shape_dir.glob("*.qml"))
+        assert {path.stem for path in qml_paths} == business_layers
+
+        for qml_path in qml_paths:
+            root = ET.parse(qml_path).getroot()
+            for alias in root.findall(".//aliases/alias"):
+                if (alias.get("name") or "").strip():
+                    nonempty_aliases.append(
+                        (country, "QML", qml_path.stem,
+                         alias.get("field"), alias.get("name"))
+                    )
+
+        qgz_paths = sorted(shape_dir.glob("*.qgz"))
+        assert len(qgz_paths) == 1
+        with zipfile.ZipFile(qgz_paths[0]) as archive:
+            qgs_names = [name for name in archive.namelist() if name.endswith(".qgs")]
+            assert len(qgs_names) == 1
+            root = ET.fromstring(archive.read(qgs_names[0]))
+        for maplayer in root.findall(".//projectlayers/maplayer"):
+            layer_name = (maplayer.findtext("layername") or "").strip()
+            if layer_name not in business_layers:
+                continue
+            for alias in maplayer.findall(".//aliases/alias"):
+                if (alias.get("name") or "").strip():
+                    nonempty_aliases.append(
+                        (country, "QGZ", layer_name,
+                         alias.get("field"), alias.get("name"))
+                    )
 
     assert nonempty_aliases == []
