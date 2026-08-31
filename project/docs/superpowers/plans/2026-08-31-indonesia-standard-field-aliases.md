@@ -73,4 +73,4 @@
 - [x] **Step 1: Run the two-country QML/QGZ alias regression.**
 - [x] **Step 2: Run `project/scripts/validate_current_deliveries.py`.**
 - [x] **Step 3: Run the complete pytest suite.**
-- [ ] **Step 4: Inspect the staged diff, commit as `刘欣澜 <17338767697@163.com>`, push, and verify 0/0 ahead/behind.**
+- [x] **Step 4: Inspect the staged diff, commit as `刘欣澜 <17338767697@163.com>`, push, and verify 0/0 ahead/behind.**
