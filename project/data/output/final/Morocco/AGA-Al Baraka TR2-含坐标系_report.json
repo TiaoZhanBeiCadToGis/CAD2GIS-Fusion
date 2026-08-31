@@ -1,6 +1,6 @@
 {
-  "input_file": "D:\\Avid\\CAD2GIS\\CAD2GIS-Fusion\\project\\data\\cad_input\\AGA-Al Baraka TR2-含坐标系.dwg",
-  "output_path": "D:\\Avid\\CAD2GIS\\CAD2GIS-Fusion\\project\\data\\output\\final\\Morocco",
+  "input_file": "D:\\挑战杯\\2026年挑战杯\\CAD2GIS\\project\\data\\cad_input\\AGA-Al Baraka TR2-含坐标系.dwg",
+  "output_path": "D:\\挑战杯\\2026年挑战杯\\CAD2GIS\\project\\data\\output\\final\\Morocco",
   "crs": {
     "source_epsg": 26192,
     "target_epsg": 4326,
@@ -32,16 +32,16 @@
         "coordinate_type": 1,
         "coordinate_type_name": "local_grid",
         "design_point": [
-          617929.2285855717,
+          617929.2285855716,
           3706847.691615907
         ],
         "reference_point": [
-          100661.7017526545,
-          389201.1906961427
+          100661.7017526546,
+          389201.1906961426
         ],
         "north_direction": [
           -0.87510972645033,
-          -0.4839245464656951
+          -0.483924546465695
         ],
         "horizontal_unit_scale": 1.0,
         "geo_rss": "<georss:point>30.4378 -9.5577</georss:point>",
@@ -96,8 +96,8 @@
     "unclassified_features": 0,
     "candidate_review_objects": 0,
     "candidate_coverage_rate": 0.0,
-    "validation_errors": 0,
-    "validation_warnings": 1755,
+    "validation_errors": 7,
+    "validation_warnings": 1688,
     "ignored_layout_features": 585,
     "legend_filtered": 73,
     "table_filtered": 306,
@@ -124,8 +124,8 @@
   },
   "health": {
     "available": true,
-    "score": 0.75,
-    "structural_score": 1.0,
+    "score": 0.4,
+    "structural_score": 0.65,
     "attribute_completeness_score": 1.0,
     "mapping_rate": 1.0,
     "total_entities": 125,
@@ -140,13 +140,13 @@
       "accuracy": {
         "position_error": 0,
         "geometry_type_error": 0,
-        "semantic_error": 0,
+        "semantic_error": 7,
         "attribute_value_error": 0
       },
       "consistency": {
         "topology_error": 0
       },
-      "total_errors": 0
+      "total_errors": 7
     },
     "topology_issues": [],
     "unmapped_entities": [],
@@ -192,7 +192,224 @@
       "目标业务字段 REF_NRO 在 CAD 证据中为空",
       "目标业务字段 REF_PM 在 CAD 证据中为空",
       "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
+      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
+      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
+      "目标业务字段 REF_BPE 在 CAD 证据中为空",
+      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
+      "目标业务字段 STATUT 在 CAD 证据中为空",
+      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
+      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
+      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
+      "目标业务字段 VILLE 在 CAD 证据中为空",
+      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
+      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
+      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
+      "目标业务字段 REF_NRO 在 CAD 证据中为空",
+      "目标业务字段 REF_PM 在 CAD 证据中为空",
+      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
+      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
+      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
+      "目标业务字段 REF_BPE 在 CAD 证据中为空",
+      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
+      "目标业务字段 STATUT 在 CAD 证据中为空",
+      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
+      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
+      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
+      "目标业务字段 VILLE 在 CAD 证据中为空",
+      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
+      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
+      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
+      "目标业务字段 REF_NRO 在 CAD 证据中为空",
+      "目标业务字段 REF_PM 在 CAD 证据中为空",
+      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
       "目标业务字段 MODE_POSE 在 CAD 证据中为空",
+      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
+      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
+      "目标业务字段 REF_BPE 在 CAD 证据中为空",
+      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
+      "目标业务字段 STATUT 在 CAD 证据中为空",
+      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
+      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
+      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
+      "目标业务字段 VILLE 在 CAD 证据中为空",
+      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
+      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
+      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
+      "目标业务字段 REF_NRO 在 CAD 证据中为空",
+      "目标业务字段 REF_PM 在 CAD 证据中为空",
+      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
+      "目标业务字段 MODE_POSE 在 CAD 证据中为空",
+      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
+      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
+      "目标业务字段 REF_BPE 在 CAD 证据中为空",
+      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
+      "目标业务字段 STATUT 在 CAD 证据中为空",
+      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
+      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
+      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
+      "目标业务字段 VILLE 在 CAD 证据中为空",
+      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
+      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
+      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
+      "目标业务字段 REF_NRO 在 CAD 证据中为空",
+      "目标业务字段 REF_PM 在 CAD 证据中为空",
+      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
+      "目标业务字段 MODE_POSE 在 CAD 证据中为空",
+      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
+      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
+      "目标业务字段 REF_BPE 在 CAD 证据中为空",
+      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
+      "目标业务字段 STATUT 在 CAD 证据中为空",
+      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
+      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
+      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
+      "目标业务字段 VILLE 在 CAD 证据中为空",
+      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
+      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
+      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
+      "目标业务字段 REF_NRO 在 CAD 证据中为空",
+      "目标业务字段 REF_PM 在 CAD 证据中为空",
+      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
+      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
+      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
+      "目标业务字段 REF_BPE 在 CAD 证据中为空",
+      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
+      "目标业务字段 STATUT 在 CAD 证据中为空",
+      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
+      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
+      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
+      "目标业务字段 VILLE 在 CAD 证据中为空",
+      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
+      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
+      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
+      "目标业务字段 REF_NRO 在 CAD 证据中为空",
+      "目标业务字段 REF_PM 在 CAD 证据中为空",
+      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
+      "目标业务字段 MODE_POSE 在 CAD 证据中为空",
+      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
+      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
+      "目标业务字段 REF_BPE 在 CAD 证据中为空",
+      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
+      "目标业务字段 STATUT 在 CAD 证据中为空",
+      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
+      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
+      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
+      "目标业务字段 VILLE 在 CAD 证据中为空",
+      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
+      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
+      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
+      "目标业务字段 REF_NRO 在 CAD 证据中为空",
+      "目标业务字段 REF_PM 在 CAD 证据中为空",
+      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
+      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
+      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
+      "目标业务字段 REF_BPE 在 CAD 证据中为空",
+      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
+      "目标业务字段 STATUT 在 CAD 证据中为空",
+      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
+      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
+      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
+      "目标业务字段 VILLE 在 CAD 证据中为空",
+      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
+      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
+      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
+      "目标业务字段 REF_NRO 在 CAD 证据中为空",
+      "目标业务字段 REF_PM 在 CAD 证据中为空",
+      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
+      "目标业务字段 MODE_POSE 在 CAD 证据中为空",
+      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
+      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
+      "目标业务字段 REF_BPE 在 CAD 证据中为空",
+      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
+      "目标业务字段 STATUT 在 CAD 证据中为空",
+      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
+      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
+      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
+      "目标业务字段 VILLE 在 CAD 证据中为空",
+      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
+      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
+      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
+      "目标业务字段 REF_NRO 在 CAD 证据中为空",
+      "目标业务字段 REF_PM 在 CAD 证据中为空",
+      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
+      "目标业务字段 MODE_POSE 在 CAD 证据中为空",
+      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
+      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
+      "目标业务字段 REF_BPE 在 CAD 证据中为空",
+      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
+      "目标业务字段 STATUT 在 CAD 证据中为空",
+      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
+      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
+      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
+      "目标业务字段 VILLE 在 CAD 证据中为空",
+      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
+      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
+      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
+      "目标业务字段 REF_NRO 在 CAD 证据中为空",
+      "目标业务字段 REF_PM 在 CAD 证据中为空",
+      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
+      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
+      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
+      "目标业务字段 REF_BPE 在 CAD 证据中为空",
+      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
+      "目标业务字段 STATUT 在 CAD 证据中为空",
+      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
+      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
+      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
+      "目标业务字段 VILLE 在 CAD 证据中为空",
+      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
+      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
+      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
+      "目标业务字段 REF_NRO 在 CAD 证据中为空",
+      "目标业务字段 REF_PM 在 CAD 证据中为空",
+      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
+      "目标业务字段 MODE_POSE 在 CAD 证据中为空",
+      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
+      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
+      "目标业务字段 REF_BPE 在 CAD 证据中为空",
+      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
+      "目标业务字段 STATUT 在 CAD 证据中为空",
+      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
+      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
+      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
+      "目标业务字段 VILLE 在 CAD 证据中为空",
+      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
+      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
+      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
+      "目标业务字段 REF_NRO 在 CAD 证据中为空",
+      "目标业务字段 REF_PM 在 CAD 证据中为空",
+      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
+      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
+      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
+      "目标业务字段 REF_BPE 在 CAD 证据中为空",
+      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
+      "目标业务字段 STATUT 在 CAD 证据中为空",
+      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
+      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
+      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
+      "目标业务字段 VILLE 在 CAD 证据中为空",
+      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
+      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
+      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
+      "目标业务字段 REF_NRO 在 CAD 证据中为空",
+      "目标业务字段 REF_PM 在 CAD 证据中为空",
+      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
+      "目标业务字段 MODE_POSE 在 CAD 证据中为空",
+      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
+      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
+      "目标业务字段 REF_BPE 在 CAD 证据中为空",
+      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
+      "目标业务字段 STATUT 在 CAD 证据中为空",
+      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
+      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
+      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
+      "目标业务字段 VILLE 在 CAD 证据中为空",
+      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
+      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
+      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
+      "目标业务字段 REF_NRO 在 CAD 证据中为空",
+      "目标业务字段 REF_PM 在 CAD 证据中为空",
+      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
       "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
       "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
       "目标业务字段 REF_BPE 在 CAD 证据中为空",
@@ -272,7 +489,99 @@
       "目标业务字段 REF_NRO 在 CAD 证据中为空",
       "目标业务字段 REF_PM 在 CAD 证据中为空",
       "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
+      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
+      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
+      "目标业务字段 REF_BPE 在 CAD 证据中为空",
+      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
+      "目标业务字段 STATUT 在 CAD 证据中为空",
+      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
+      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
+      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
+      "目标业务字段 VILLE 在 CAD 证据中为空",
+      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
+      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
+      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
+      "目标业务字段 REF_NRO 在 CAD 证据中为空",
+      "目标业务字段 REF_PM 在 CAD 证据中为空",
+      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
       "目标业务字段 MODE_POSE 在 CAD 证据中为空",
+      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
+      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
+      "目标业务字段 REF_BPE 在 CAD 证据中为空",
+      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
+      "目标业务字段 STATUT 在 CAD 证据中为空",
+      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
+      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
+      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
+      "目标业务字段 VILLE 在 CAD 证据中为空",
+      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
+      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
+      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
+      "目标业务字段 REF_NRO 在 CAD 证据中为空",
+      "目标业务字段 REF_PM 在 CAD 证据中为空",
+      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
+      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
+      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
+      "目标业务字段 REF_BPE 在 CAD 证据中为空",
+      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
+      "目标业务字段 STATUT 在 CAD 证据中为空",
+      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
+      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
+      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
+      "目标业务字段 VILLE 在 CAD 证据中为空",
+      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
+      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
+      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
+      "目标业务字段 REF_NRO 在 CAD 证据中为空",
+      "目标业务字段 REF_PM 在 CAD 证据中为空",
+      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
+      "目标业务字段 MODE_POSE 在 CAD 证据中为空",
+      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
+      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
+      "目标业务字段 REF_BPE 在 CAD 证据中为空",
+      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
+      "目标业务字段 STATUT 在 CAD 证据中为空",
+      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
+      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
+      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
+      "目标业务字段 VILLE 在 CAD 证据中为空",
+      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
+      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
+      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
+      "目标业务字段 REF_NRO 在 CAD 证据中为空",
+      "目标业务字段 REF_PM 在 CAD 证据中为空",
+      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
+      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
+      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
+      "目标业务字段 REF_BPE 在 CAD 证据中为空",
+      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
+      "目标业务字段 STATUT 在 CAD 证据中为空",
+      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
+      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
+      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
+      "目标业务字段 VILLE 在 CAD 证据中为空",
+      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
+      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
+      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
+      "目标业务字段 REF_NRO 在 CAD 证据中为空",
+      "目标业务字段 REF_PM 在 CAD 证据中为空",
+      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
+      "目标业务字段 MODE_POSE 在 CAD 证据中为空",
+      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
+      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
+      "目标业务字段 REF_BPE 在 CAD 证据中为空",
+      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
+      "目标业务字段 STATUT 在 CAD 证据中为空",
+      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
+      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
+      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
+      "目标业务字段 VILLE 在 CAD 证据中为空",
+      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
+      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
+      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
+      "目标业务字段 REF_NRO 在 CAD 证据中为空",
+      "目标业务字段 REF_PM 在 CAD 证据中为空",
+      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
       "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
       "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
       "目标业务字段 REF_BPE 在 CAD 证据中为空",
@@ -320,7 +629,6 @@
       "目标业务字段 REF_NRO 在 CAD 证据中为空",
       "目标业务字段 REF_PM 在 CAD 证据中为空",
       "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "目标业务字段 MODE_POSE 在 CAD 证据中为空",
       "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
       "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
       "目标业务字段 REF_BPE 在 CAD 证据中为空",
@@ -352,7 +660,6 @@
       "目标业务字段 REF_NRO 在 CAD 证据中为空",
       "目标业务字段 REF_PM 在 CAD 证据中为空",
       "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "目标业务字段 MODE_POSE 在 CAD 证据中为空",
       "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
       "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
       "目标业务字段 REF_BPE 在 CAD 证据中为空",
@@ -384,7 +691,6 @@
       "目标业务字段 REF_NRO 在 CAD 证据中为空",
       "目标业务字段 REF_PM 在 CAD 证据中为空",
       "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "目标业务字段 MODE_POSE 在 CAD 证据中为空",
       "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
       "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
       "目标业务字段 REF_BPE 在 CAD 证据中为空",
@@ -416,7 +722,6 @@
       "目标业务字段 REF_NRO 在 CAD 证据中为空",
       "目标业务字段 REF_PM 在 CAD 证据中为空",
       "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "目标业务字段 MODE_POSE 在 CAD 证据中为空",
       "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
       "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
       "目标业务字段 REF_BPE 在 CAD 证据中为空",
@@ -448,7 +753,6 @@
       "目标业务字段 REF_NRO 在 CAD 证据中为空",
       "目标业务字段 REF_PM 在 CAD 证据中为空",
       "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "目标业务字段 MODE_POSE 在 CAD 证据中为空",
       "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
       "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
       "目标业务字段 REF_BPE 在 CAD 证据中为空",
@@ -464,327 +768,6 @@
       "目标业务字段 REF_NRO 在 CAD 证据中为空",
       "目标业务字段 REF_PM 在 CAD 证据中为空",
       "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
-      "目标业务字段 REF_BPE 在 CAD 证据中为空",
-      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
-      "目标业务字段 STATUT 在 CAD 证据中为空",
-      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
-      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
-      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
-      "目标业务字段 VILLE 在 CAD 证据中为空",
-      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
-      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
-      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
-      "目标业务字段 REF_NRO 在 CAD 证据中为空",
-      "目标业务字段 REF_PM 在 CAD 证据中为空",
-      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
-      "目标业务字段 REF_BPE 在 CAD 证据中为空",
-      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
-      "目标业务字段 STATUT 在 CAD 证据中为空",
-      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
-      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
-      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
-      "目标业务字段 VILLE 在 CAD 证据中为空",
-      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
-      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
-      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
-      "目标业务字段 REF_NRO 在 CAD 证据中为空",
-      "目标业务字段 REF_PM 在 CAD 证据中为空",
-      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
-      "目标业务字段 REF_BPE 在 CAD 证据中为空",
-      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
-      "目标业务字段 STATUT 在 CAD 证据中为空",
-      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
-      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
-      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
-      "目标业务字段 VILLE 在 CAD 证据中为空",
-      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
-      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
-      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
-      "目标业务字段 REF_NRO 在 CAD 证据中为空",
-      "目标业务字段 REF_PM 在 CAD 证据中为空",
-      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
-      "目标业务字段 REF_BPE 在 CAD 证据中为空",
-      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
-      "目标业务字段 STATUT 在 CAD 证据中为空",
-      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
-      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
-      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
-      "目标业务字段 VILLE 在 CAD 证据中为空",
-      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
-      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
-      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
-      "目标业务字段 REF_NRO 在 CAD 证据中为空",
-      "目标业务字段 REF_PM 在 CAD 证据中为空",
-      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
-      "目标业务字段 REF_BPE 在 CAD 证据中为空",
-      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
-      "目标业务字段 STATUT 在 CAD 证据中为空",
-      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
-      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
-      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
-      "目标业务字段 VILLE 在 CAD 证据中为空",
-      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
-      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
-      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
-      "目标业务字段 REF_NRO 在 CAD 证据中为空",
-      "目标业务字段 REF_PM 在 CAD 证据中为空",
-      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
-      "目标业务字段 REF_BPE 在 CAD 证据中为空",
-      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
-      "目标业务字段 STATUT 在 CAD 证据中为空",
-      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
-      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
-      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
-      "目标业务字段 VILLE 在 CAD 证据中为空",
-      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
-      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
-      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
-      "目标业务字段 REF_NRO 在 CAD 证据中为空",
-      "目标业务字段 REF_PM 在 CAD 证据中为空",
-      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
-      "目标业务字段 REF_BPE 在 CAD 证据中为空",
-      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
-      "目标业务字段 STATUT 在 CAD 证据中为空",
-      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
-      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
-      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
-      "目标业务字段 VILLE 在 CAD 证据中为空",
-      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
-      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
-      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
-      "目标业务字段 REF_NRO 在 CAD 证据中为空",
-      "目标业务字段 REF_PM 在 CAD 证据中为空",
-      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
-      "目标业务字段 REF_BPE 在 CAD 证据中为空",
-      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
-      "目标业务字段 STATUT 在 CAD 证据中为空",
-      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
-      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
-      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
-      "目标业务字段 VILLE 在 CAD 证据中为空",
-      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
-      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
-      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
-      "目标业务字段 REF_NRO 在 CAD 证据中为空",
-      "目标业务字段 REF_PM 在 CAD 证据中为空",
-      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
-      "目标业务字段 REF_BPE 在 CAD 证据中为空",
-      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
-      "目标业务字段 STATUT 在 CAD 证据中为空",
-      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
-      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
-      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
-      "目标业务字段 VILLE 在 CAD 证据中为空",
-      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
-      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
-      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
-      "目标业务字段 REF_NRO 在 CAD 证据中为空",
-      "目标业务字段 REF_PM 在 CAD 证据中为空",
-      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
-      "目标业务字段 REF_BPE 在 CAD 证据中为空",
-      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
-      "目标业务字段 STATUT 在 CAD 证据中为空",
-      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
-      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
-      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
-      "目标业务字段 VILLE 在 CAD 证据中为空",
-      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
-      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
-      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
-      "目标业务字段 REF_NRO 在 CAD 证据中为空",
-      "目标业务字段 REF_PM 在 CAD 证据中为空",
-      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
-      "目标业务字段 REF_BPE 在 CAD 证据中为空",
-      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
-      "目标业务字段 STATUT 在 CAD 证据中为空",
-      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
-      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
-      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
-      "目标业务字段 VILLE 在 CAD 证据中为空",
-      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
-      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
-      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
-      "目标业务字段 REF_NRO 在 CAD 证据中为空",
-      "目标业务字段 REF_PM 在 CAD 证据中为空",
-      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
-      "目标业务字段 REF_BPE 在 CAD 证据中为空",
-      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
-      "目标业务字段 STATUT 在 CAD 证据中为空",
-      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
-      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
-      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
-      "目标业务字段 VILLE 在 CAD 证据中为空",
-      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
-      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
-      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
-      "目标业务字段 REF_NRO 在 CAD 证据中为空",
-      "目标业务字段 REF_PM 在 CAD 证据中为空",
-      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
-      "目标业务字段 REF_BPE 在 CAD 证据中为空",
-      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
-      "目标业务字段 STATUT 在 CAD 证据中为空",
-      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
-      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
-      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
-      "目标业务字段 VILLE 在 CAD 证据中为空",
-      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
-      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
-      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
-      "目标业务字段 REF_NRO 在 CAD 证据中为空",
-      "目标业务字段 REF_PM 在 CAD 证据中为空",
-      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
-      "目标业务字段 REF_BPE 在 CAD 证据中为空",
-      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
-      "目标业务字段 STATUT 在 CAD 证据中为空",
-      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
-      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
-      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
-      "目标业务字段 VILLE 在 CAD 证据中为空",
-      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
-      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
-      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
-      "目标业务字段 REF_NRO 在 CAD 证据中为空",
-      "目标业务字段 REF_PM 在 CAD 证据中为空",
-      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
-      "目标业务字段 REF_BPE 在 CAD 证据中为空",
-      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
-      "目标业务字段 STATUT 在 CAD 证据中为空",
-      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
-      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
-      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
-      "目标业务字段 VILLE 在 CAD 证据中为空",
-      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
-      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
-      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
-      "目标业务字段 REF_NRO 在 CAD 证据中为空",
-      "目标业务字段 REF_PM 在 CAD 证据中为空",
-      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
-      "目标业务字段 REF_BPE 在 CAD 证据中为空",
-      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
-      "目标业务字段 STATUT 在 CAD 证据中为空",
-      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
-      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
-      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
-      "目标业务字段 VILLE 在 CAD 证据中为空",
-      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
-      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
-      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
-      "目标业务字段 REF_NRO 在 CAD 证据中为空",
-      "目标业务字段 REF_PM 在 CAD 证据中为空",
-      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
-      "目标业务字段 REF_BPE 在 CAD 证据中为空",
-      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
-      "目标业务字段 STATUT 在 CAD 证据中为空",
-      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
-      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
-      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
-      "目标业务字段 VILLE 在 CAD 证据中为空",
-      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
-      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
-      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
-      "目标业务字段 REF_NRO 在 CAD 证据中为空",
-      "目标业务字段 REF_PM 在 CAD 证据中为空",
-      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
-      "目标业务字段 REF_BPE 在 CAD 证据中为空",
-      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
-      "目标业务字段 STATUT 在 CAD 证据中为空",
-      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
-      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
-      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
-      "目标业务字段 VILLE 在 CAD 证据中为空",
-      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
-      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
-      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
-      "目标业务字段 REF_NRO 在 CAD 证据中为空",
-      "目标业务字段 REF_PM 在 CAD 证据中为空",
-      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
-      "目标业务字段 REF_BPE 在 CAD 证据中为空",
-      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
-      "目标业务字段 STATUT 在 CAD 证据中为空",
-      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
-      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
-      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
-      "目标业务字段 VILLE 在 CAD 证据中为空",
-      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
-      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
-      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
-      "目标业务字段 REF_NRO 在 CAD 证据中为空",
-      "目标业务字段 REF_PM 在 CAD 证据中为空",
-      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
-      "目标业务字段 REF_BPE 在 CAD 证据中为空",
-      "目标业务字段 NB_CASSETTES_MAX 在 CAD 证据中为空",
-      "目标业务字段 STATUT 在 CAD 证据中为空",
-      "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
-      "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
-      "目标业务字段 ADRESSSE 在 CAD 证据中为空",
-      "目标业务字段 VILLE 在 CAD 证据中为空",
-      "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
-      "目标业务字段 CODE_PTC 在 CAD 证据中为空",
-      "目标业务字段 REF_PLAQUE 在 CAD 证据中为空",
-      "目标业务字段 REF_NRO 在 CAD 证据中为空",
-      "目标业务字段 REF_PM 在 CAD 证据中为空",
-      "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "目标业务字段 MODE_POSE 在 CAD 证据中为空",
       "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
       "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
       "目标业务字段 REF_BPE 在 CAD 证据中为空",
@@ -909,8 +892,6 @@
       "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
       "目标业务字段 REF_PRODUIT 在 CAD 证据中为空",
       "目标业务字段 TYPE_FIBRE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
       "目标业务字段 STATUT 在 CAD 证据中为空",
       "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
       "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
@@ -923,8 +904,6 @@
       "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
       "目标业务字段 REF_PRODUIT 在 CAD 证据中为空",
       "目标业务字段 TYPE_FIBRE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
       "目标业务字段 STATUT 在 CAD 证据中为空",
       "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
       "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
@@ -937,8 +916,6 @@
       "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
       "目标业务字段 REF_PRODUIT 在 CAD 证据中为空",
       "目标业务字段 TYPE_FIBRE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
       "目标业务字段 STATUT 在 CAD 证据中为空",
       "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
       "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
@@ -951,8 +928,6 @@
       "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
       "目标业务字段 REF_PRODUIT 在 CAD 证据中为空",
       "目标业务字段 TYPE_FIBRE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
       "目标业务字段 STATUT 在 CAD 证据中为空",
       "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
       "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
@@ -965,8 +940,6 @@
       "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
       "目标业务字段 REF_PRODUIT 在 CAD 证据中为空",
       "目标业务字段 TYPE_FIBRE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
       "目标业务字段 STATUT 在 CAD 证据中为空",
       "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
       "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
@@ -979,8 +952,6 @@
       "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
       "目标业务字段 REF_PRODUIT 在 CAD 证据中为空",
       "目标业务字段 TYPE_FIBRE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
       "目标业务字段 STATUT 在 CAD 证据中为空",
       "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
       "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
@@ -993,8 +964,6 @@
       "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
       "目标业务字段 REF_PRODUIT 在 CAD 证据中为空",
       "目标业务字段 TYPE_FIBRE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
       "目标业务字段 STATUT 在 CAD 证据中为空",
       "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
       "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
@@ -1007,8 +976,6 @@
       "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
       "目标业务字段 REF_PRODUIT 在 CAD 证据中为空",
       "目标业务字段 TYPE_FIBRE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
       "目标业务字段 STATUT 在 CAD 证据中为空",
       "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
       "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
@@ -1021,8 +988,6 @@
       "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
       "目标业务字段 REF_PRODUIT 在 CAD 证据中为空",
       "目标业务字段 TYPE_FIBRE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
       "目标业务字段 STATUT 在 CAD 证据中为空",
       "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
       "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
@@ -1035,8 +1000,6 @@
       "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
       "目标业务字段 REF_PRODUIT 在 CAD 证据中为空",
       "目标业务字段 TYPE_FIBRE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
       "目标业务字段 STATUT 在 CAD 证据中为空",
       "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
       "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
@@ -1049,8 +1012,6 @@
       "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
       "目标业务字段 REF_PRODUIT 在 CAD 证据中为空",
       "目标业务字段 TYPE_FIBRE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
       "目标业务字段 STATUT 在 CAD 证据中为空",
       "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
       "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
@@ -1063,8 +1024,6 @@
       "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
       "目标业务字段 REF_PRODUIT 在 CAD 证据中为空",
       "目标业务字段 TYPE_FIBRE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
       "目标业务字段 STATUT 在 CAD 证据中为空",
       "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
       "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
@@ -1077,8 +1036,6 @@
       "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
       "目标业务字段 REF_PRODUIT 在 CAD 证据中为空",
       "目标业务字段 TYPE_FIBRE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
       "目标业务字段 STATUT 在 CAD 证据中为空",
       "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
       "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
@@ -1091,8 +1048,6 @@
       "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
       "目标业务字段 REF_PRODUIT 在 CAD 证据中为空",
       "目标业务字段 TYPE_FIBRE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
       "目标业务字段 STATUT 在 CAD 证据中为空",
       "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
       "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
@@ -1105,8 +1060,6 @@
       "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
       "目标业务字段 REF_PRODUIT 在 CAD 证据中为空",
       "目标业务字段 TYPE_FIBRE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
       "目标业务字段 STATUT 在 CAD 证据中为空",
       "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
       "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
@@ -1119,8 +1072,6 @@
       "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
       "目标业务字段 REF_PRODUIT 在 CAD 证据中为空",
       "目标业务字段 TYPE_FIBRE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
       "目标业务字段 STATUT 在 CAD 证据中为空",
       "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
       "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
@@ -1133,8 +1084,6 @@
       "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
       "目标业务字段 REF_PRODUIT 在 CAD 证据中为空",
       "目标业务字段 TYPE_FIBRE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
       "目标业务字段 STATUT 在 CAD 证据中为空",
       "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
       "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
@@ -1147,8 +1096,6 @@
       "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
       "目标业务字段 REF_PRODUIT 在 CAD 证据中为空",
       "目标业务字段 TYPE_FIBRE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
       "目标业务字段 STATUT 在 CAD 证据中为空",
       "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
       "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
@@ -1161,8 +1108,6 @@
       "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
       "目标业务字段 REF_PRODUIT 在 CAD 证据中为空",
       "目标业务字段 TYPE_FIBRE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
       "目标业务字段 STATUT 在 CAD 证据中为空",
       "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
       "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
@@ -1175,8 +1120,6 @@
       "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
       "目标业务字段 REF_PRODUIT 在 CAD 证据中为空",
       "目标业务字段 TYPE_FIBRE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
       "目标业务字段 STATUT 在 CAD 证据中为空",
       "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
       "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
@@ -1189,8 +1132,6 @@
       "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
       "目标业务字段 REF_PRODUIT 在 CAD 证据中为空",
       "目标业务字段 TYPE_FIBRE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
       "目标业务字段 STATUT 在 CAD 证据中为空",
       "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
       "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
@@ -1203,8 +1144,6 @@
       "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
       "目标业务字段 REF_PRODUIT 在 CAD 证据中为空",
       "目标业务字段 TYPE_FIBRE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
       "目标业务字段 STATUT 在 CAD 证据中为空",
       "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
       "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
@@ -1217,8 +1156,6 @@
       "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
       "目标业务字段 REF_PRODUIT 在 CAD 证据中为空",
       "目标业务字段 TYPE_FIBRE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
       "目标业务字段 STATUT 在 CAD 证据中为空",
       "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
       "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
@@ -1231,8 +1168,6 @@
       "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
       "目标业务字段 REF_PRODUIT 在 CAD 证据中为空",
       "目标业务字段 TYPE_FIBRE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
       "目标业务字段 STATUT 在 CAD 证据中为空",
       "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
       "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
@@ -1245,8 +1180,6 @@
       "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
       "目标业务字段 REF_PRODUIT 在 CAD 证据中为空",
       "目标业务字段 TYPE_FIBRE 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
       "目标业务字段 STATUT 在 CAD 证据中为空",
       "目标业务字段 PROPRIETAIRE 在 CAD 证据中为空",
       "目标业务字段 GESTIONNAIRE 在 CAD 证据中为空",
@@ -1910,7 +1843,7 @@
       "ZPM AGA-ALB-TR2 在SITE图层中无对应PM；源图未检出可证实PM，不自动虚构设备"
     ],
     "suggestions": [
-      "修复0个错误, 1755个警告"
+      "修复7个错误, 1688个警告"
     ]
   },
   "findings": [
@@ -2231,14 +2164,6 @@
       "category": "字段检查",
       "layer": "BOITE",
       "severity": "WARNING",
-      "message": "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "handle": "100707DE"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "BOITE",
-      "severity": "WARNING",
       "message": "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
       "handle": "100707DE"
     },
@@ -2352,14 +2277,6 @@
       "layer": "BOITE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "handle": "100707EE"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "BOITE",
-      "severity": "WARNING",
-      "message": "目标业务字段 MODE_POSE 在 CAD 证据中为空",
       "handle": "100707EE"
     },
     {
@@ -2864,14 +2781,6 @@
       "layer": "BOITE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "handle": "10070841"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "BOITE",
-      "severity": "WARNING",
-      "message": "目标业务字段 MODE_POSE 在 CAD 证据中为空",
       "handle": "10070841"
     },
     {
@@ -3120,14 +3029,6 @@
       "layer": "BOITE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "handle": "1007085B"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "BOITE",
-      "severity": "WARNING",
-      "message": "目标业务字段 MODE_POSE 在 CAD 证据中为空",
       "handle": "1007085B"
     },
     {
@@ -3504,14 +3405,6 @@
       "layer": "BOITE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "handle": "1007087F"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "BOITE",
-      "severity": "WARNING",
-      "message": "目标业务字段 MODE_POSE 在 CAD 证据中为空",
       "handle": "1007087F"
     },
     {
@@ -3760,14 +3653,6 @@
       "layer": "BOITE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "handle": "10070899"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "BOITE",
-      "severity": "WARNING",
-      "message": "目标业务字段 MODE_POSE 在 CAD 证据中为空",
       "handle": "10070899"
     },
     {
@@ -4016,14 +3901,6 @@
       "layer": "BOITE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "handle": "100708BA"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "BOITE",
-      "severity": "WARNING",
-      "message": "目标业务字段 MODE_POSE 在 CAD 证据中为空",
       "handle": "100708BA"
     },
     {
@@ -4656,14 +4533,6 @@
       "layer": "BOITE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "handle": "100712BB"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "BOITE",
-      "severity": "WARNING",
-      "message": "目标业务字段 MODE_POSE 在 CAD 证据中为空",
       "handle": "100712BB"
     },
     {
@@ -4912,14 +4781,6 @@
       "layer": "BOITE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "handle": "100712D5"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "BOITE",
-      "severity": "WARNING",
-      "message": "目标业务字段 MODE_POSE 在 CAD 证据中为空",
       "handle": "100712D5"
     },
     {
@@ -5168,14 +5029,6 @@
       "layer": "BOITE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "handle": "100712EF"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "BOITE",
-      "severity": "WARNING",
-      "message": "目标业务字段 MODE_POSE 在 CAD 证据中为空",
       "handle": "100712EF"
     },
     {
@@ -5424,14 +5277,6 @@
       "layer": "BOITE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "handle": "10071309"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "BOITE",
-      "severity": "WARNING",
-      "message": "目标业务字段 MODE_POSE 在 CAD 证据中为空",
       "handle": "10071309"
     },
     {
@@ -5808,14 +5653,6 @@
       "layer": "BOITE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "handle": "1007132D"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "BOITE",
-      "severity": "WARNING",
-      "message": "目标业务字段 MODE_POSE 在 CAD 证据中为空",
       "handle": "1007132D"
     },
     {
@@ -6064,14 +5901,6 @@
       "layer": "BOITE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "handle": "10071347"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "BOITE",
-      "severity": "WARNING",
-      "message": "目标业务字段 MODE_POSE 在 CAD 证据中为空",
       "handle": "10071347"
     },
     {
@@ -6320,14 +6149,6 @@
       "layer": "BOITE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "handle": "10071361"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "BOITE",
-      "severity": "WARNING",
-      "message": "目标业务字段 MODE_POSE 在 CAD 证据中为空",
       "handle": "10071361"
     },
     {
@@ -6576,14 +6397,6 @@
       "layer": "BOITE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "handle": "10071382"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "BOITE",
-      "severity": "WARNING",
-      "message": "目标业务字段 MODE_POSE 在 CAD 证据中为空",
       "handle": "10071382"
     },
     {
@@ -6832,14 +6645,6 @@
       "layer": "BOITE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "handle": "1007139C"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "BOITE",
-      "severity": "WARNING",
-      "message": "目标业务字段 MODE_POSE 在 CAD 证据中为空",
       "handle": "1007139C"
     },
     {
@@ -6960,14 +6765,6 @@
       "layer": "BOITE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE_STRUCTURE 在 CAD 证据中为空",
-      "handle": "100713B1"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "BOITE",
-      "severity": "WARNING",
-      "message": "目标业务字段 MODE_POSE 在 CAD 证据中为空",
       "handle": "100713B1"
     },
     {
@@ -7967,22 +7764,6 @@
       "category": "字段检查",
       "layer": "CABLE",
       "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "handle": "100708EA"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
-      "handle": "100708EA"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
       "message": "目标业务字段 STATUT 在 CAD 证据中为空",
       "handle": "100708EA"
     },
@@ -8079,22 +7860,6 @@
       "category": "字段检查",
       "layer": "CABLE",
       "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "handle": "100708EC"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
-      "handle": "100708EC"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
       "message": "目标业务字段 STATUT 在 CAD 证据中为空",
       "handle": "100708EC"
     },
@@ -8191,22 +7956,6 @@
       "category": "字段检查",
       "layer": "CABLE",
       "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "handle": "100708ED"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
-      "handle": "100708ED"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
       "message": "目标业务字段 STATUT 在 CAD 证据中为空",
       "handle": "100708ED"
     },
@@ -8303,22 +8052,6 @@
       "category": "字段检查",
       "layer": "CABLE",
       "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "handle": "100708EE"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
-      "handle": "100708EE"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
       "message": "目标业务字段 STATUT 在 CAD 证据中为空",
       "handle": "100708EE"
     },
@@ -8415,22 +8148,6 @@
       "category": "字段检查",
       "layer": "CABLE",
       "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "handle": "100708F2"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
-      "handle": "100708F2"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
       "message": "目标业务字段 STATUT 在 CAD 证据中为空",
       "handle": "100708F2"
     },
@@ -8527,22 +8244,6 @@
       "category": "字段检查",
       "layer": "CABLE",
       "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "handle": "100708F3"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
-      "handle": "100708F3"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
       "message": "目标业务字段 STATUT 在 CAD 证据中为空",
       "handle": "100708F3"
     },
@@ -8639,22 +8340,6 @@
       "category": "字段检查",
       "layer": "CABLE",
       "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "handle": "100708F4"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
-      "handle": "100708F4"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
       "message": "目标业务字段 STATUT 在 CAD 证据中为空",
       "handle": "100708F4"
     },
@@ -8751,22 +8436,6 @@
       "category": "字段检查",
       "layer": "CABLE",
       "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "handle": "100708F5"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
-      "handle": "100708F5"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
       "message": "目标业务字段 STATUT 在 CAD 证据中为空",
       "handle": "100708F5"
     },
@@ -8863,22 +8532,6 @@
       "category": "字段检查",
       "layer": "CABLE",
       "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "handle": "100708F6"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
-      "handle": "100708F6"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
       "message": "目标业务字段 STATUT 在 CAD 证据中为空",
       "handle": "100708F6"
     },
@@ -8975,22 +8628,6 @@
       "category": "字段检查",
       "layer": "CABLE",
       "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "handle": "100708F7"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
-      "handle": "100708F7"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
       "message": "目标业务字段 STATUT 在 CAD 证据中为空",
       "handle": "100708F7"
     },
@@ -9087,22 +8724,6 @@
       "category": "字段检查",
       "layer": "CABLE",
       "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "handle": "10070910"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
-      "handle": "10070910"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
       "message": "目标业务字段 STATUT 在 CAD 证据中为空",
       "handle": "10070910"
     },
@@ -9199,22 +8820,6 @@
       "category": "字段检查",
       "layer": "CABLE",
       "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "handle": "10070911"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
-      "handle": "10070911"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
       "message": "目标业务字段 STATUT 在 CAD 证据中为空",
       "handle": "10070911"
     },
@@ -9311,22 +8916,6 @@
       "category": "字段检查",
       "layer": "CABLE",
       "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "handle": "100713E2"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
-      "handle": "100713E2"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
       "message": "目标业务字段 STATUT 在 CAD 证据中为空",
       "handle": "100713E2"
     },
@@ -9423,22 +9012,6 @@
       "category": "字段检查",
       "layer": "CABLE",
       "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "handle": "100713FB"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
-      "handle": "100713FB"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
       "message": "目标业务字段 STATUT 在 CAD 证据中为空",
       "handle": "100713FB"
     },
@@ -9535,22 +9108,6 @@
       "category": "字段检查",
       "layer": "CABLE",
       "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "handle": "10071414"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
-      "handle": "10071414"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
       "message": "目标业务字段 STATUT 在 CAD 证据中为空",
       "handle": "10071414"
     },
@@ -9647,22 +9204,6 @@
       "category": "字段检查",
       "layer": "CABLE",
       "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "handle": "1007148A"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
-      "handle": "1007148A"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
       "message": "目标业务字段 STATUT 在 CAD 证据中为空",
       "handle": "1007148A"
     },
@@ -9759,22 +9300,6 @@
       "category": "字段检查",
       "layer": "CABLE",
       "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "handle": "1007148B"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
-      "handle": "1007148B"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
       "message": "目标业务字段 STATUT 在 CAD 证据中为空",
       "handle": "1007148B"
     },
@@ -9871,22 +9396,6 @@
       "category": "字段检查",
       "layer": "CABLE",
       "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "handle": "100714AC"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
-      "handle": "100714AC"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
       "message": "目标业务字段 STATUT 在 CAD 证据中为空",
       "handle": "100714AC"
     },
@@ -9983,22 +9492,6 @@
       "category": "字段检查",
       "layer": "CABLE",
       "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "handle": "100714AD"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
-      "handle": "100714AD"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
       "message": "目标业务字段 STATUT 在 CAD 证据中为空",
       "handle": "100714AD"
     },
@@ -10088,22 +9581,6 @@
       "layer": "CABLE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE_FIBRE 在 CAD 证据中为空",
-      "handle": "100714C2"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "handle": "100714C2"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
       "handle": "100714C2"
     },
     {
@@ -10207,22 +9684,6 @@
       "category": "字段检查",
       "layer": "CABLE",
       "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "handle": "100714C3"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
-      "handle": "100714C3"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
       "message": "目标业务字段 STATUT 在 CAD 证据中为空",
       "handle": "100714C3"
     },
@@ -10312,22 +9773,6 @@
       "layer": "CABLE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE_FIBRE 在 CAD 证据中为空",
-      "handle": "100714D8"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "handle": "100714D8"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
       "handle": "100714D8"
     },
     {
@@ -10431,22 +9876,6 @@
       "category": "字段检查",
       "layer": "CABLE",
       "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "handle": "100714F8"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
-      "handle": "100714F8"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
       "message": "目标业务字段 STATUT 在 CAD 证据中为空",
       "handle": "100714F8"
     },
@@ -10543,22 +9972,6 @@
       "category": "字段检查",
       "layer": "CABLE",
       "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "handle": "100714F9"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
-      "handle": "100714F9"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
       "message": "目标业务字段 STATUT 在 CAD 证据中为空",
       "handle": "100714F9"
     },
@@ -10648,22 +10061,6 @@
       "layer": "CABLE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE_FIBRE 在 CAD 证据中为空",
-      "handle": "1007151C"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_UTIL 在 CAD 证据中为空",
-      "handle": "1007151C"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 NB_FIBRE_DISP 在 CAD 证据中为空",
       "handle": "1007151C"
     },
     {
@@ -15953,6 +15350,62 @@
       "severity": "WARNING",
       "message": "ZPM AGA-ALB-TR2 在SITE图层中无对应PM；源图未检出可证实PM，不自动虚构设备",
       "handle": "ZPM-PHYSICAL-BOUNDARY"
+    },
+    {
+      "rule_id": "5.40",
+      "category": "孤立性检查",
+      "layer": "CABLE/BOITE/SITE",
+      "severity": "ERROR",
+      "message": "CABLE CDI-AGA-ALB-TR2-0001 的ORIGINE=AGA-ALB-TR2 在BOITE和SITE中均未找到(光缆端点悬空)",
+      "handle": "100708EA"
+    },
+    {
+      "rule_id": "5.40",
+      "category": "孤立性检查",
+      "layer": "CABLE/BOITE/SITE",
+      "severity": "ERROR",
+      "message": "CABLE CDI-AGA-ALB-TR2-0002 的ORIGINE=AGA-ALB-TR2 在BOITE和SITE中均未找到(光缆端点悬空)",
+      "handle": "100708EC"
+    },
+    {
+      "rule_id": "5.40",
+      "category": "孤立性检查",
+      "layer": "CABLE/BOITE/SITE",
+      "severity": "ERROR",
+      "message": "CABLE CDI-AGA-ALB-TR2-0003 的ORIGINE=AGA-ALB-TR2 在BOITE和SITE中均未找到(光缆端点悬空)",
+      "handle": "100708ED"
+    },
+    {
+      "rule_id": "5.40",
+      "category": "孤立性检查",
+      "layer": "CABLE/BOITE/SITE",
+      "severity": "ERROR",
+      "message": "CABLE CDI-AGA-ALB-TR2-0004 的ORIGINE=AGA-ALB-TR2 在BOITE和SITE中均未找到(光缆端点悬空)",
+      "handle": "100708EE"
+    },
+    {
+      "rule_id": "5.40",
+      "category": "孤立性检查",
+      "layer": "CABLE/BOITE/SITE",
+      "severity": "ERROR",
+      "message": "CABLE CDI-AGA-ALB-TR2-0013 的ORIGINE=AGA-ALB-TR2 在BOITE和SITE中均未找到(光缆端点悬空)",
+      "handle": "100713E2"
+    },
+    {
+      "rule_id": "5.40",
+      "category": "孤立性检查",
+      "layer": "CABLE/BOITE/SITE",
+      "severity": "ERROR",
+      "message": "CABLE CDI-AGA-ALB-TR2-0014 的ORIGINE=AGA-ALB-TR2 在BOITE和SITE中均未找到(光缆端点悬空)",
+      "handle": "100713FB"
+    },
+    {
+      "rule_id": "5.40",
+      "category": "孤立性检查",
+      "layer": "CABLE/BOITE/SITE",
+      "severity": "ERROR",
+      "message": "CABLE CDI-AGA-ALB-TR2-0015 的ORIGINE=AGA-ALB-TR2 在BOITE和SITE中均未找到(光缆端点悬空)",
+      "handle": "10071414"
     }
   ],
   "review_queue": [],
@@ -16036,7 +15489,7 @@
         "bbox": [
           617898.7197091982,
           3656788.77723754,
-          720668.5855577477,
+          720668.5855577476,
           3706557.88449046
         ],
         "confidence": 0.96,
@@ -16075,7 +15528,7 @@
         "bbox": [
           617892.9886718024,
           3706840.434549031,
-          617906.1074507916,
+          617906.1074507915,
           3706871.468075648
         ],
         "confidence": 0.94,
@@ -16096,7 +15549,7 @@
         "zone_id": "MATERIAL_TABLE-02",
         "role": "MATERIAL_TABLE",
         "bbox": [
-          618259.8884000793,
+          618259.8884000792,
           3706403.907349799,
           618321.4112989008,
           3706474.956859264
@@ -16114,7 +15567,7 @@
         "bbox": [
           618388.3725815853,
           3706207.70790231,
-          618449.895480407,
+          618449.8954804069,
           3706278.757411775
         ],
         "confidence": 0.9,
@@ -16176,7 +15629,7 @@
         "zone_id": "MATERIAL_TABLE-07",
         "role": "MATERIAL_TABLE",
         "bbox": [
-          618376.9120578745,
+          618376.9120578744,
           3705326.416263365,
           618438.434956696,
           3705397.46577283
@@ -16208,10 +15661,10 @@
         "zone_id": "MATERIAL_TABLE-09",
         "role": "MATERIAL_TABLE",
         "bbox": [
-          618521.6230606235,
-          3705552.454127807,
+          618521.6230606234,
+          3705552.454127806,
           618583.145959445,
-          3705623.503637271
+          3705623.503637272
         ],
         "confidence": 0.9,
         "primitive_count": 19,
@@ -16286,15 +15739,15 @@
       "TITLE_BLOCK": 3
     },
     "canvas": {
-      "xmin": 617891.0180192164,
+      "xmin": 617891.0180192163,
       "ymin": 3705116.954591473,
       "xmax": 618601.2888654147,
       "ymax": 3706931.2395332493,
-      "w": 710.2708461983129,
+      "w": 710.2708461984294,
       "h": 1814.28494177619,
-      "diag": 1948.3620107452055
+      "diag": 1948.362010745248
     },
-    "cluster_eps": 24.859479616940956,
+    "cluster_eps": 24.85947961694503,
     "source_crs_note": "source CAD coordinates",
     "preliminary_cluster_detection": {
       "total": 739,
@@ -16302,12 +15755,12 @@
         "xmin": 617891.0387120652,
         "ymin": 3705191.765836536,
         "xmax": 618554.504252565,
-        "ymax": 3706919.677808079,
+        "ymax": 3706919.67780808,
         "w": 663.4655404997757,
-        "h": 1727.9119715429842,
-        "diag": 1850.9095885083696
+        "h": 1727.9119715439156,
+        "diag": 1850.909588509239
       },
-      "eps": 86.39559857714922,
+      "eps": 86.39559857719578,
       "eps_mode": "max",
       "cluster_count": 7,
       "noise_count": 14,
@@ -16343,12 +15796,12 @@
     "applied": true,
     "source_epsg": 26192,
     "matrix": [
-      -0.4839245464656951,
+      -0.483924546465695,
       0.87510972645033,
       -0.87510972645033,
-      -0.4839245464656951,
+      -0.483924546465695,
       -2844205.6459592097,
-      2723791.6568719624
+      2723791.656871962
     ],
     "method": "DXF_GEODATA_LOCAL_GRID"
   },
@@ -16356,421 +15809,903 @@
     "region_code": "AGA-ALB",
     "added_immeubles": 17,
     "immeubles": {
-      "matched_labels": 17,
-      "building_faces": 20,
+      "selected": "terminal_pbo_building",
+      "strategy": {
+        "selected": "terminal_pbo_building",
+        "configured": "auto",
+        "selection_source": "STRUCTURAL_EVIDENCE",
+        "reason": "TERMINAL_PBO_BUILDING_EVIDENCE_CONTRACT_COMPLETE",
+        "evidence": {
+          "homepass_annotations": 0,
+          "fat_area_primitives": 0,
+          "fat_boites": 0,
+          "building_labels": 17,
+          "building_boundary_primitives": 18,
+          "service_pbos": 37
+        }
+      },
+      "homepass": {
+        "matched_homepasses": 0,
+        "service_areas": 0,
+        "service_boites": 0,
+        "added": 0,
+        "review": 0,
+        "status": "not_selected"
+      },
+      "building": {
+        "matched_labels": 17,
+        "building_faces": 20,
+        "added": 17,
+        "review": 0,
+        "boundary_layers": [
+          "outline"
+        ],
+        "boundary_precision_grid": 0.6,
+        "service_boite_types": [
+          "PBO"
+        ],
+        "rooted_network_order": true,
+        "label_boundary_tolerance": 0.6,
+        "service_face_count": 17,
+        "human_verified": 0,
+        "global_unique_assignments": 1,
+        "invalid_human_verified_assignments": [],
+        "accepted_assignments": [
+          {
+            "imm": "Imm 01",
+            "label_source_handle": "1007128F",
+            "face_index": 15,
+            "service_boite_source_handle": "10071382",
+            "access_cable_handle": "1007151C",
+            "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
+            "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
+            "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
+          },
+          {
+            "imm": "Imm 02",
+            "label_source_handle": "10071287",
+            "face_index": 4,
+            "service_boite_source_handle": "1007139C",
+            "access_cable_handle": "100714F9",
+            "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
+            "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
+            "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
+          },
+          {
+            "imm": "Imm 03",
+            "label_source_handle": "1007127F",
+            "face_index": 3,
+            "service_boite_source_handle": "100713B1",
+            "access_cable_handle": "100714F8",
+            "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
+            "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
+            "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
+          },
+          {
+            "imm": "Imm 04",
+            "label_source_handle": "10071277",
+            "face_index": 5,
+            "service_boite_source_handle": "10070899",
+            "access_cable_handle": "100708F7",
+            "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
+            "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
+            "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
+          },
+          {
+            "imm": "Imm 05",
+            "label_source_handle": "1007126F",
+            "face_index": 14,
+            "service_boite_source_handle": "1007087F",
+            "access_cable_handle": "100708F6",
+            "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
+            "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
+            "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
+          },
+          {
+            "imm": "Imm 06",
+            "label_source_handle": "10071267",
+            "face_index": 13,
+            "service_boite_source_handle": "10070841",
+            "access_cable_handle": "100708F2",
+            "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
+            "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
+            "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
+          },
+          {
+            "imm": "Imm 07",
+            "label_source_handle": "10071217",
+            "face_index": 12,
+            "service_boite_source_handle": "100707EE",
+            "access_cable_handle": "10070911",
+            "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
+            "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
+            "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
+          },
+          {
+            "imm": "Imm 08",
+            "label_source_handle": "10071297",
+            "face_index": 11,
+            "service_boite_source_handle": "100707DE",
+            "access_cable_handle": "10070910",
+            "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
+            "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
+            "assignment_evidence": "GLOBAL_UNIQUE_LABEL_FACE_MATCHING"
+          },
+          {
+            "imm": "Imm 09",
+            "label_source_handle": "1007121F",
+            "face_index": 2,
+            "service_boite_source_handle": "100712BB",
+            "access_cable_handle": "1007148A",
+            "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
+            "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
+            "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
+          },
+          {
+            "imm": "Imm 10",
+            "label_source_handle": "10071227",
+            "face_index": 1,
+            "service_boite_source_handle": "100712D5",
+            "access_cable_handle": "1007148B",
+            "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
+            "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
+            "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
+          },
+          {
+            "imm": "Imm 11",
+            "label_source_handle": "1007122F",
+            "face_index": 0,
+            "service_boite_source_handle": "100712EF",
+            "access_cable_handle": "100714C2",
+            "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
+            "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
+            "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
+          },
+          {
+            "imm": "Imm 12",
+            "label_source_handle": "10071237",
+            "face_index": 10,
+            "service_boite_source_handle": "10071309",
+            "access_cable_handle": "100714C3",
+            "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
+            "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
+            "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
+          },
+          {
+            "imm": "Imm 13",
+            "label_source_handle": "1007123F",
+            "face_index": 16,
+            "service_boite_source_handle": "1007132D",
+            "access_cable_handle": "100714D8",
+            "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
+            "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
+            "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
+          },
+          {
+            "imm": "Imm 14",
+            "label_source_handle": "10071247",
+            "face_index": 6,
+            "service_boite_source_handle": "10071347",
+            "access_cable_handle": "100714AD",
+            "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
+            "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
+            "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
+          },
+          {
+            "imm": "Imm 15",
+            "label_source_handle": "1007124F",
+            "face_index": 7,
+            "service_boite_source_handle": "10071361",
+            "access_cable_handle": "100714AC",
+            "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
+            "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
+            "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
+          },
+          {
+            "imm": "Imm 16",
+            "label_source_handle": "1007125F",
+            "face_index": 8,
+            "service_boite_source_handle": "1007085B",
+            "access_cable_handle": "100708F3",
+            "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
+            "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
+            "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
+          },
+          {
+            "imm": "Imm 17",
+            "label_source_handle": "10071257",
+            "face_index": 9,
+            "service_boite_source_handle": "100708BA",
+            "access_cable_handle": "100708F4",
+            "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
+            "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
+            "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
+          }
+        ],
+        "service_faces": [
+          {
+            "face_index": 0,
+            "bounds": [
+              617959.2,
+              3706857.0,
+              617980.2,
+              3706877.4
+            ],
+            "service_boite_source_handle": "100712EF"
+          },
+          {
+            "face_index": 1,
+            "bounds": [
+              617980.2,
+              3706857.0,
+              618000.0,
+              3706876.8
+            ],
+            "service_boite_source_handle": "100712D5"
+          },
+          {
+            "face_index": 2,
+            "bounds": [
+              618000.0,
+              3706857.0,
+              618019.8,
+              3706876.8
+            ],
+            "service_boite_source_handle": "100712BB"
+          },
+          {
+            "face_index": 3,
+            "bounds": [
+              617981.4,
+              3706915.2,
+              618010.2,
+              3706931.4
+            ],
+            "service_boite_source_handle": "100713B1"
+          },
+          {
+            "face_index": 4,
+            "bounds": [
+              617960.4,
+              3706914.6,
+              617981.4,
+              3706931.4
+            ],
+            "service_boite_source_handle": "1007139C"
+          },
+          {
+            "face_index": 5,
+            "bounds": [
+              618010.2,
+              3706915.2,
+              618034.8,
+              3706931.4
+            ],
+            "service_boite_source_handle": "10070899"
+          },
+          {
+            "face_index": 6,
+            "bounds": [
+              617972.4,
+              3706876.8,
+              617989.8,
+              3706896.0
+            ],
+            "service_boite_source_handle": "10071347"
+          },
+          {
+            "face_index": 7,
+            "bounds": [
+              617972.4,
+              3706896.0,
+              617989.2,
+              3706915.2
+            ],
+            "service_boite_source_handle": "10071361"
+          },
+          {
+            "face_index": 8,
+            "bounds": [
+              618002.4,
+              3706876.2,
+              618019.2,
+              3706896.0
+            ],
+            "service_boite_source_handle": "1007085B"
+          },
+          {
+            "face_index": 9,
+            "bounds": [
+              618003.0,
+              3706896.0,
+              618019.2,
+              3706915.2
+            ],
+            "service_boite_source_handle": "100708BA"
+          },
+          {
+            "face_index": 10,
+            "bounds": [
+              617938.2,
+              3706857.0,
+              617959.8,
+              3706877.4
+            ],
+            "service_boite_source_handle": "10071309"
+          },
+          {
+            "face_index": 11,
+            "bounds": [
+              618019.2,
+              3706857.0,
+              618034.8,
+              3706876.2
+            ],
+            "service_boite_source_handle": "100707DE"
+          },
+          {
+            "face_index": 12,
+            "bounds": [
+              618034.8,
+              3706857.0,
+              618052.8,
+              3706876.2
+            ],
+            "service_boite_source_handle": "100707EE"
+          },
+          {
+            "face_index": 13,
+            "bounds": [
+              618034.8,
+              3706876.2,
+              618053.4,
+              3706915.8
+            ],
+            "service_boite_source_handle": "10070841"
+          },
+          {
+            "face_index": 14,
+            "bounds": [
+              618034.8,
+              3706915.8,
+              618053.4,
+              3706931.4
+            ],
+            "service_boite_source_handle": "1007087F"
+          },
+          {
+            "face_index": 15,
+            "bounds": [
+              617939.4,
+              3706914.6,
+              617960.4,
+              3706931.4
+            ],
+            "service_boite_source_handle": "10071382"
+          },
+          {
+            "face_index": 16,
+            "bounds": [
+              617938.8,
+              3706877.4,
+              617960.4,
+              3706914.6
+            ],
+            "service_boite_source_handle": "1007132D"
+          }
+        ],
+        "label_face_candidates": {
+          "IMM-01": [
+            15
+          ],
+          "IMM-02": [
+            4
+          ],
+          "IMM-03": [
+            3
+          ],
+          "IMM-04": [
+            5
+          ],
+          "IMM-05": [
+            14
+          ],
+          "IMM-06": [
+            13
+          ],
+          "IMM-07": [
+            12
+          ],
+          "IMM-08": [
+            2,
+            11
+          ],
+          "IMM-09": [
+            2
+          ],
+          "IMM-10": [
+            1
+          ],
+          "IMM-11": [
+            0
+          ],
+          "IMM-12": [
+            10
+          ],
+          "IMM-13": [
+            16
+          ],
+          "IMM-14": [
+            6
+          ],
+          "IMM-15": [
+            7
+          ],
+          "IMM-16": [
+            8
+          ],
+          "IMM-17": [
+            9
+          ]
+        },
+        "status": "resolved"
+      },
       "added": 17,
       "review": 0,
-      "boundary_layers": [
-        "outline"
-      ],
-      "boundary_precision_grid": 0.6,
-      "service_boite_types": [
-        "PBO"
-      ],
-      "rooted_network_order": true,
-      "label_boundary_tolerance": 0.6,
-      "service_face_count": 17,
-      "human_verified": 0,
-      "global_unique_assignments": 1,
-      "invalid_human_verified_assignments": [],
-      "accepted_assignments": [
-        {
-          "imm": "Imm 01",
-          "label_source_handle": "1007128F",
-          "face_index": 15,
-          "service_boite_source_handle": "10071382",
-          "access_cable_handle": "1007151C",
-          "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
-          "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
-          "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
-        },
-        {
-          "imm": "Imm 02",
-          "label_source_handle": "10071287",
-          "face_index": 4,
-          "service_boite_source_handle": "1007139C",
-          "access_cable_handle": "100714F9",
-          "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
-          "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
-          "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
-        },
-        {
-          "imm": "Imm 03",
-          "label_source_handle": "1007127F",
-          "face_index": 3,
-          "service_boite_source_handle": "100713B1",
-          "access_cable_handle": "100714F8",
-          "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
-          "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
-          "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
-        },
-        {
-          "imm": "Imm 04",
-          "label_source_handle": "10071277",
-          "face_index": 5,
-          "service_boite_source_handle": "10070899",
-          "access_cable_handle": "100708F7",
-          "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
-          "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
-          "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
-        },
-        {
-          "imm": "Imm 05",
-          "label_source_handle": "1007126F",
-          "face_index": 14,
-          "service_boite_source_handle": "1007087F",
-          "access_cable_handle": "100708F6",
-          "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
-          "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
-          "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
-        },
-        {
-          "imm": "Imm 06",
-          "label_source_handle": "10071267",
-          "face_index": 13,
-          "service_boite_source_handle": "10070841",
-          "access_cable_handle": "100708F2",
-          "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
-          "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
-          "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
-        },
-        {
-          "imm": "Imm 07",
-          "label_source_handle": "10071217",
-          "face_index": 12,
-          "service_boite_source_handle": "100707EE",
-          "access_cable_handle": "10070911",
-          "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
-          "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
-          "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
-        },
-        {
-          "imm": "Imm 08",
-          "label_source_handle": "10071297",
-          "face_index": 11,
-          "service_boite_source_handle": "100707DE",
-          "access_cable_handle": "10070910",
-          "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
-          "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
-          "assignment_evidence": "GLOBAL_UNIQUE_LABEL_FACE_MATCHING"
-        },
-        {
-          "imm": "Imm 09",
-          "label_source_handle": "1007121F",
-          "face_index": 2,
-          "service_boite_source_handle": "100712BB",
-          "access_cable_handle": "1007148A",
-          "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
-          "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
-          "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
-        },
-        {
-          "imm": "Imm 10",
-          "label_source_handle": "10071227",
-          "face_index": 1,
-          "service_boite_source_handle": "100712D5",
-          "access_cable_handle": "1007148B",
-          "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
-          "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
-          "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
-        },
-        {
-          "imm": "Imm 11",
-          "label_source_handle": "1007122F",
-          "face_index": 0,
-          "service_boite_source_handle": "100712EF",
-          "access_cable_handle": "100714C2",
-          "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
-          "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
-          "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
-        },
-        {
-          "imm": "Imm 12",
-          "label_source_handle": "10071237",
-          "face_index": 10,
-          "service_boite_source_handle": "10071309",
-          "access_cable_handle": "100714C3",
-          "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
-          "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
-          "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
-        },
-        {
-          "imm": "Imm 13",
-          "label_source_handle": "1007123F",
-          "face_index": 16,
-          "service_boite_source_handle": "1007132D",
-          "access_cable_handle": "100714D8",
-          "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
-          "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
-          "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
-        },
-        {
-          "imm": "Imm 14",
-          "label_source_handle": "10071247",
-          "face_index": 6,
-          "service_boite_source_handle": "10071347",
-          "access_cable_handle": "100714AD",
-          "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
-          "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
-          "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
-        },
-        {
-          "imm": "Imm 15",
-          "label_source_handle": "1007124F",
-          "face_index": 7,
-          "service_boite_source_handle": "10071361",
-          "access_cable_handle": "100714AC",
-          "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
-          "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
-          "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
-        },
-        {
-          "imm": "Imm 16",
-          "label_source_handle": "1007125F",
-          "face_index": 8,
-          "service_boite_source_handle": "1007085B",
-          "access_cable_handle": "100708F3",
-          "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
-          "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
-          "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
-        },
-        {
-          "imm": "Imm 17",
-          "label_source_handle": "10071257",
-          "face_index": 9,
-          "service_boite_source_handle": "100708BA",
-          "access_cable_handle": "100708F4",
-          "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
-          "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
-          "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
+      "deduplicated_imbs": 0,
+      "legacy": {
+        "matched_labels": 0,
+        "added": 0,
+        "duplicates": [],
+        "status": "disabled_without_explicit_building_evidence"
+      },
+      "matched_labels": 17
+    },
+    "service_relationships": {
+      "selected": "terminal_pbo_building",
+      "strategy": {
+        "selected": "terminal_pbo_building",
+        "configured": "auto",
+        "selection_source": "STRUCTURAL_EVIDENCE",
+        "reason": "TERMINAL_PBO_BUILDING_EVIDENCE_CONTRACT_COMPLETE",
+        "evidence": {
+          "homepass_annotations": 0,
+          "fat_area_primitives": 0,
+          "fat_boites": 0,
+          "building_labels": 17,
+          "building_boundary_primitives": 18,
+          "service_pbos": 37
         }
-      ],
-      "service_faces": [
-        {
-          "face_index": 0,
-          "bounds": [
-            617959.2,
-            3706857.0,
-            617980.2,
-            3706877.4
-          ],
-          "service_boite_source_handle": "100712EF"
-        },
-        {
-          "face_index": 1,
-          "bounds": [
-            617980.2,
-            3706857.0,
-            618000.0,
-            3706876.8
-          ],
-          "service_boite_source_handle": "100712D5"
-        },
-        {
-          "face_index": 2,
-          "bounds": [
-            618000.0,
-            3706857.0,
-            618019.8,
-            3706876.8
-          ],
-          "service_boite_source_handle": "100712BB"
-        },
-        {
-          "face_index": 3,
-          "bounds": [
-            617981.4,
-            3706915.2,
-            618010.2,
-            3706931.4
-          ],
-          "service_boite_source_handle": "100713B1"
-        },
-        {
-          "face_index": 4,
-          "bounds": [
-            617960.4,
-            3706914.6,
-            617981.4,
-            3706931.4
-          ],
-          "service_boite_source_handle": "1007139C"
-        },
-        {
-          "face_index": 5,
-          "bounds": [
-            618010.2,
-            3706915.2,
-            618034.8,
-            3706931.4
-          ],
-          "service_boite_source_handle": "10070899"
-        },
-        {
-          "face_index": 6,
-          "bounds": [
-            617972.4,
-            3706876.8,
-            617989.8,
-            3706896.0
-          ],
-          "service_boite_source_handle": "10071347"
-        },
-        {
-          "face_index": 7,
-          "bounds": [
-            617972.4,
-            3706896.0,
-            617989.2,
-            3706915.2
-          ],
-          "service_boite_source_handle": "10071361"
-        },
-        {
-          "face_index": 8,
-          "bounds": [
-            618002.4,
-            3706876.2,
-            618019.2,
-            3706896.0
-          ],
-          "service_boite_source_handle": "1007085B"
-        },
-        {
-          "face_index": 9,
-          "bounds": [
-            618003.0,
-            3706896.0,
-            618019.2,
-            3706915.2
-          ],
-          "service_boite_source_handle": "100708BA"
-        },
-        {
-          "face_index": 10,
-          "bounds": [
-            617938.2,
-            3706857.0,
-            617959.8,
-            3706877.4
-          ],
-          "service_boite_source_handle": "10071309"
-        },
-        {
-          "face_index": 11,
-          "bounds": [
-            618019.2,
-            3706857.0,
-            618034.8,
-            3706876.2
-          ],
-          "service_boite_source_handle": "100707DE"
-        },
-        {
-          "face_index": 12,
-          "bounds": [
-            618034.8,
-            3706857.0,
-            618052.8,
-            3706876.2
-          ],
-          "service_boite_source_handle": "100707EE"
-        },
-        {
-          "face_index": 13,
-          "bounds": [
-            618034.8,
-            3706876.2,
-            618053.4,
-            3706915.8
-          ],
-          "service_boite_source_handle": "10070841"
-        },
-        {
-          "face_index": 14,
-          "bounds": [
-            618034.8,
-            3706915.8,
-            618053.4,
-            3706931.4
-          ],
-          "service_boite_source_handle": "1007087F"
-        },
-        {
-          "face_index": 15,
-          "bounds": [
-            617939.4,
-            3706914.6,
-            617960.4,
-            3706931.4
-          ],
-          "service_boite_source_handle": "10071382"
-        },
-        {
-          "face_index": 16,
-          "bounds": [
-            617938.8,
-            3706877.4,
-            617960.4,
-            3706914.6
-          ],
-          "service_boite_source_handle": "1007132D"
-        }
-      ],
-      "label_face_candidates": {
-        "IMM-01": [
-          15
+      },
+      "homepass": {
+        "matched_homepasses": 0,
+        "service_areas": 0,
+        "service_boites": 0,
+        "added": 0,
+        "review": 0,
+        "status": "not_selected"
+      },
+      "building": {
+        "matched_labels": 17,
+        "building_faces": 20,
+        "added": 17,
+        "review": 0,
+        "boundary_layers": [
+          "outline"
         ],
-        "IMM-02": [
-          4
+        "boundary_precision_grid": 0.6,
+        "service_boite_types": [
+          "PBO"
         ],
-        "IMM-03": [
-          3
+        "rooted_network_order": true,
+        "label_boundary_tolerance": 0.6,
+        "service_face_count": 17,
+        "human_verified": 0,
+        "global_unique_assignments": 1,
+        "invalid_human_verified_assignments": [],
+        "accepted_assignments": [
+          {
+            "imm": "Imm 01",
+            "label_source_handle": "1007128F",
+            "face_index": 15,
+            "service_boite_source_handle": "10071382",
+            "access_cable_handle": "1007151C",
+            "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
+            "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
+            "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
+          },
+          {
+            "imm": "Imm 02",
+            "label_source_handle": "10071287",
+            "face_index": 4,
+            "service_boite_source_handle": "1007139C",
+            "access_cable_handle": "100714F9",
+            "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
+            "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
+            "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
+          },
+          {
+            "imm": "Imm 03",
+            "label_source_handle": "1007127F",
+            "face_index": 3,
+            "service_boite_source_handle": "100713B1",
+            "access_cable_handle": "100714F8",
+            "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
+            "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
+            "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
+          },
+          {
+            "imm": "Imm 04",
+            "label_source_handle": "10071277",
+            "face_index": 5,
+            "service_boite_source_handle": "10070899",
+            "access_cable_handle": "100708F7",
+            "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
+            "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
+            "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
+          },
+          {
+            "imm": "Imm 05",
+            "label_source_handle": "1007126F",
+            "face_index": 14,
+            "service_boite_source_handle": "1007087F",
+            "access_cable_handle": "100708F6",
+            "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
+            "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
+            "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
+          },
+          {
+            "imm": "Imm 06",
+            "label_source_handle": "10071267",
+            "face_index": 13,
+            "service_boite_source_handle": "10070841",
+            "access_cable_handle": "100708F2",
+            "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
+            "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
+            "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
+          },
+          {
+            "imm": "Imm 07",
+            "label_source_handle": "10071217",
+            "face_index": 12,
+            "service_boite_source_handle": "100707EE",
+            "access_cable_handle": "10070911",
+            "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
+            "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
+            "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
+          },
+          {
+            "imm": "Imm 08",
+            "label_source_handle": "10071297",
+            "face_index": 11,
+            "service_boite_source_handle": "100707DE",
+            "access_cable_handle": "10070910",
+            "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
+            "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
+            "assignment_evidence": "GLOBAL_UNIQUE_LABEL_FACE_MATCHING"
+          },
+          {
+            "imm": "Imm 09",
+            "label_source_handle": "1007121F",
+            "face_index": 2,
+            "service_boite_source_handle": "100712BB",
+            "access_cable_handle": "1007148A",
+            "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
+            "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
+            "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
+          },
+          {
+            "imm": "Imm 10",
+            "label_source_handle": "10071227",
+            "face_index": 1,
+            "service_boite_source_handle": "100712D5",
+            "access_cable_handle": "1007148B",
+            "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
+            "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
+            "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
+          },
+          {
+            "imm": "Imm 11",
+            "label_source_handle": "1007122F",
+            "face_index": 0,
+            "service_boite_source_handle": "100712EF",
+            "access_cable_handle": "100714C2",
+            "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
+            "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
+            "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
+          },
+          {
+            "imm": "Imm 12",
+            "label_source_handle": "10071237",
+            "face_index": 10,
+            "service_boite_source_handle": "10071309",
+            "access_cable_handle": "100714C3",
+            "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
+            "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
+            "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
+          },
+          {
+            "imm": "Imm 13",
+            "label_source_handle": "1007123F",
+            "face_index": 16,
+            "service_boite_source_handle": "1007132D",
+            "access_cable_handle": "100714D8",
+            "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
+            "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
+            "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
+          },
+          {
+            "imm": "Imm 14",
+            "label_source_handle": "10071247",
+            "face_index": 6,
+            "service_boite_source_handle": "10071347",
+            "access_cable_handle": "100714AD",
+            "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
+            "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
+            "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
+          },
+          {
+            "imm": "Imm 15",
+            "label_source_handle": "1007124F",
+            "face_index": 7,
+            "service_boite_source_handle": "10071361",
+            "access_cable_handle": "100714AC",
+            "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
+            "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
+            "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
+          },
+          {
+            "imm": "Imm 16",
+            "label_source_handle": "1007125F",
+            "face_index": 8,
+            "service_boite_source_handle": "1007085B",
+            "access_cable_handle": "100708F3",
+            "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
+            "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
+            "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
+          },
+          {
+            "imm": "Imm 17",
+            "label_source_handle": "10071257",
+            "face_index": 9,
+            "service_boite_source_handle": "100708BA",
+            "access_cable_handle": "100708F4",
+            "terminal_order_evidence": "SHORTEST_PATH_FROM_NETWORK_ROOT",
+            "review_status": "CANDIDATE_PENDING_HUMAN_VERIFICATION",
+            "assignment_evidence": "SOURCE_LABEL_UNIQUE_FACE"
+          }
         ],
-        "IMM-04": [
-          5
+        "service_faces": [
+          {
+            "face_index": 0,
+            "bounds": [
+              617959.2,
+              3706857.0,
+              617980.2,
+              3706877.4
+            ],
+            "service_boite_source_handle": "100712EF"
+          },
+          {
+            "face_index": 1,
+            "bounds": [
+              617980.2,
+              3706857.0,
+              618000.0,
+              3706876.8
+            ],
+            "service_boite_source_handle": "100712D5"
+          },
+          {
+            "face_index": 2,
+            "bounds": [
+              618000.0,
+              3706857.0,
+              618019.8,
+              3706876.8
+            ],
+            "service_boite_source_handle": "100712BB"
+          },
+          {
+            "face_index": 3,
+            "bounds": [
+              617981.4,
+              3706915.2,
+              618010.2,
+              3706931.4
+            ],
+            "service_boite_source_handle": "100713B1"
+          },
+          {
+            "face_index": 4,
+            "bounds": [
+              617960.4,
+              3706914.6,
+              617981.4,
+              3706931.4
+            ],
+            "service_boite_source_handle": "1007139C"
+          },
+          {
+            "face_index": 5,
+            "bounds": [
+              618010.2,
+              3706915.2,
+              618034.8,
+              3706931.4
+            ],
+            "service_boite_source_handle": "10070899"
+          },
+          {
+            "face_index": 6,
+            "bounds": [
+              617972.4,
+              3706876.8,
+              617989.8,
+              3706896.0
+            ],
+            "service_boite_source_handle": "10071347"
+          },
+          {
+            "face_index": 7,
+            "bounds": [
+              617972.4,
+              3706896.0,
+              617989.2,
+              3706915.2
+            ],
+            "service_boite_source_handle": "10071361"
+          },
+          {
+            "face_index": 8,
+            "bounds": [
+              618002.4,
+              3706876.2,
+              618019.2,
+              3706896.0
+            ],
+            "service_boite_source_handle": "1007085B"
+          },
+          {
+            "face_index": 9,
+            "bounds": [
+              618003.0,
+              3706896.0,
+              618019.2,
+              3706915.2
+            ],
+            "service_boite_source_handle": "100708BA"
+          },
+          {
+            "face_index": 10,
+            "bounds": [
+              617938.2,
+              3706857.0,
+              617959.8,
+              3706877.4
+            ],
+            "service_boite_source_handle": "10071309"
+          },
+          {
+            "face_index": 11,
+            "bounds": [
+              618019.2,
+              3706857.0,
+              618034.8,
+              3706876.2
+            ],
+            "service_boite_source_handle": "100707DE"
+          },
+          {
+            "face_index": 12,
+            "bounds": [
+              618034.8,
+              3706857.0,
+              618052.8,
+              3706876.2
+            ],
+            "service_boite_source_handle": "100707EE"
+          },
+          {
+            "face_index": 13,
+            "bounds": [
+              618034.8,
+              3706876.2,
+              618053.4,
+              3706915.8
+            ],
+            "service_boite_source_handle": "10070841"
+          },
+          {
+            "face_index": 14,
+            "bounds": [
+              618034.8,
+              3706915.8,
+              618053.4,
+              3706931.4
+            ],
+            "service_boite_source_handle": "1007087F"
+          },
+          {
+            "face_index": 15,
+            "bounds": [
+              617939.4,
+              3706914.6,
+              617960.4,
+              3706931.4
+            ],
+            "service_boite_source_handle": "10071382"
+          },
+          {
+            "face_index": 16,
+            "bounds": [
+              617938.8,
+              3706877.4,
+              617960.4,
+              3706914.6
+            ],
+            "service_boite_source_handle": "1007132D"
+          }
         ],
-        "IMM-05": [
-          14
-        ],
-        "IMM-06": [
-          13
-        ],
-        "IMM-07": [
-          12
-        ],
-        "IMM-08": [
-          2,
-          11
-        ],
-        "IMM-09": [
-          2
-        ],
-        "IMM-10": [
-          1
-        ],
-        "IMM-11": [
-          0
-        ],
-        "IMM-12": [
-          10
-        ],
-        "IMM-13": [
-          16
-        ],
-        "IMM-14": [
-          6
-        ],
-        "IMM-15": [
-          7
-        ],
-        "IMM-16": [
-          8
-        ],
-        "IMM-17": [
-          9
-        ]
-      }
+        "label_face_candidates": {
+          "IMM-01": [
+            15
+          ],
+          "IMM-02": [
+            4
+          ],
+          "IMM-03": [
+            3
+          ],
+          "IMM-04": [
+            5
+          ],
+          "IMM-05": [
+            14
+          ],
+          "IMM-06": [
+            13
+          ],
+          "IMM-07": [
+            12
+          ],
+          "IMM-08": [
+            2,
+            11
+          ],
+          "IMM-09": [
+            2
+          ],
+          "IMM-10": [
+            1
+          ],
+          "IMM-11": [
+            0
+          ],
+          "IMM-12": [
+            10
+          ],
+          "IMM-13": [
+            16
+          ],
+          "IMM-14": [
+            6
+          ],
+          "IMM-15": [
+            7
+          ],
+          "IMM-16": [
+            8
+          ],
+          "IMM-17": [
+            9
+          ]
+        },
+        "status": "resolved"
+      },
+      "added": 17,
+      "review": 0,
+      "deduplicated_imbs": 0
     },
     "identifiers": {
       "pbo": 37,
@@ -16834,7 +16769,7 @@
       "framework_selected": 0,
       "nearest_selected": 0,
       "unresolved": [],
-      "max_original_distance": 4.397947762997381
+      "max_original_distance": 4.397947762941587
     },
     "ptech_alignment": {
       "ptech": 0,
@@ -16881,7 +16816,13 @@
     "removed_degenerate_edges": 0,
     "derived_infrastructure": 34,
     "business_features": 125,
-    "review_features": 86
+    "review_features": 86,
+    "service_relation_code_backfill": {
+      "linked": 0,
+      "unchanged": 17,
+      "conflicts": 0,
+      "unresolved": 0
+    }
   },
   "endpoint_linking": {
     "endpoint_candidates": 598,

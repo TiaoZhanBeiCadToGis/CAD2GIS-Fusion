@@ -1,38 +1,47 @@
 # 当前问题与验收缺口
 
-> 更新时间：2026-08-28。只保留仍影响验收的问题；已完成和历史问题见 `CHANGELOG.md` 与 `archive/`。
+> 更新时间：2026-08-31。只列仍未解决或仍需外部确认的问题；历史项见 `CHANGELOG.md` 与 `archive/`。
 
-## P0：必须在正式验收前解决
+## P0：正式验收前
 
-1. **缺少整图人工 ground truth**
-   当前回归只能证明数量、结构、字段契约和指定拓扑断言稳定，不能证明全量要素正确率。需要按两国分别冻结源图哈希、对象清单、人工裁决和容差。
+1. **整图人工 ground truth 尚未冻结**：自动回归能证明数量、字段契约和指定关系稳定，不能替代逐对象人工正确率。Morocco/Indonesia 都需冻结源图哈希、对象清单、裁决和容差。
+2. **新图泛化样本不足**：至少再用一张未参与规则开发的图验证未知层、区域分区、拓扑优先级和八层空层行为。
+3. **本轮工作树尚未提交**：提交前需复核变更范围、产物哈希及远端分支状态。
 
-2. **Git 更新尚未提交**
-   当前安全分支与远端 `develop/0-basic-environment` 的基提交均为 `a0ee133`，本轮代码、文档和两国交付仍在工作树。按 `GIT_SYNC_GUIDE.md` 先提交，再 fetch 核对；远端未前进时可按团队授权直接推送目标分支。
+## P1：Morocco 仍待处理
 
-3. **新图泛化验收不足**
-   现有自动回归集中在 Morocco/Indonesia 两张图。需要至少一张未参与规则开发的新图，检查未知层、区域划分、TOPOLOGY 优先级和八层空层行为。
+1. **ZNRO 没有权威边界**：当前 ZNRO 与 ZPM 几何完全重合，状态为 `COINCIDENT_PROVISIONAL`。本轮仅用更宽、更深的 ZNRO 外轮廓实现“视觉上略大”，未改正式几何；真正扩大边界需运营商/GIS 边界证据。
+2. **原理图有 3 组无实体线路证据**：BPE05、BPE07 对应的 144FO 主缆，以及 PBO342/PBO343 对应的 48FO 分配组，在当前 25 条实体 CABLE 中没有唯一对象。保留未解析记录，不自动新增线路。
+3. **设计检查器有 7 条假阳性**：7 条主干的 `ORIGINE=AGA-ALB-TR2` 实际能解析到 FDT SITE，但旧检查只把 `TYPE=PM` 计入端点索引，未把 `TYPE=FDT` 视为合法 SITE。数据和拓扑未悬空，检查规则仍需修正。
+4. **外部台账字段仍为空**：运营商、地址、产品、产权、状态等没有来源；保持 NULL，不用邻近值或项目名推填。
 
-## P1：语义和业务数据缺口
+## P1：Indonesia 仍待处理
 
-1. **Morocco IMB 服务关系**：17 个源 `Imm xx` 对象全部保留并具有自动派生的服务关系；`Imm 08` 的局部两面歧义已由全局唯一一一匹配消解至 `PBO-AGA-ALB-TR2-241`。这些关系仍待 GIS 人工签字；对象身份不能被误当成 BOITE 的 `MODE_POSE=IMMEUBLE` 证据。
-2. **服务区边界**：两国 ZPM/ZNRO 各 1 个是规则生成候选，不是运营商权威边界。
-3. **业务字段 NULL**：运营商、地址、产品、状态、规格等字段缺少来源。保持 NULL 是正确行为；不得用项目名或邻近对象伪填。
-4. **Indonesia DMPH 锚点**：43 个 FAT/PTECH 共点属于业务语义，不应被“所有 PTECH 必须落在 INF”类通用检查误报或移动。
-5. **跨布局冲突**：共享 HANDLE 被多个视口显示时，仍需继续扩充 DMPH 父树和 TOPOLOGY 正反样本。
+1. **DMPH 共点语义**：43 个 FAT/PTECH 共点不得被通用“PTECH 必须落在 INF”规则移动或误报。
+2. **跨布局共享 HANDLE**：仍需扩充父树和 TOPOLOGY 正反样本，防止同一对象在多个视口重复归属。
+3. **Homepass 关系尚未人工签字**：682 条均有源文字、唯一区域和唯一 FAT 关系，自动结构门禁已通过，但 `HUMAN_VERIFICATION_STATUS` 仍为 `NOT_VERIFIED`。需按 43 个服务区分层抽检，特别覆盖 11 个 profile 授权闭合区域、3 个具名学校和边界附近门牌。
 
-## P2：工程与交互技术债
+## P2：工程技术债
 
-1. **远程底图延迟**：标签钩子已与瓦片渲染解耦，但 OSM/Google 下载和 QGIS 主线程绘制仍受网络影响，需要弱网性能基线。
-2. **Shapefile 字段限制**：字段名截断、字符编码和 Point/footprint 双重表达依赖 QMD/QML/证据字段；GPKG 是更完整的审计载体。
-3. **候选值模型**：`CODE_CANDIDATE`、服务区 candidate 和 provenance 已存在，但尚未统一成跨八层的正式状态机。
-4. **增量构建**：大型 DWG 重跑仍以全量流水线为主，缺少基于源文件哈希和阶段缓存的增量复用。
-5. **QGIS Python 环境**：普通 Python 无法导入 `qgis`；生成/验收 QGZ 必须使用 QGIS Python，文档和 CI 仍需自动发现环境。
+1. 远程底图在弱网下仍会拖慢 QGIS 主线程绘制。
+2. Shapefile 有 10 字符字段名和编码限制；完整审计以 GPKG 为准。
+3. 候选值/provenance 尚未统一为跨八层状态机。
+4. 大型 DWG 仍以全量重跑为主，缺少阶段缓存。
 
-## 已关闭的争议
+## 本轮已解决（2026-08-31）
 
-- FDT/Rack 不再归 BOITE，一律归 SITE。
-- FDT 最终不显示大黑箱；源 footprint/端口只作证据。
-- Sling Wire、Drop Duct、Feeder Cable Route 属 CABLE 的明确子类，INF 不作未知 CABLE 兜底。
-- 有 TOPOLOGY 布局时先识别拓扑，再用后续图层微调。
-- 自动接受率不再作为人工正确率表述。
+- 新图纸服务路线不再按国家名二选一：结构证据完整时自动选择 `terminal_pbo_building`、`homepass_fat_area` 或 `hybrid`，证据不足进入 `conservative`。
+- Gorontalo 原始 DWG/DXF 已验证 682 条 `Home Number` 各自唯一落入 43 个服务区；设备完成光缆/电杆共点后，43 个区域与 43 个 FAT 构成唯一完整一一匹配，关系复核为 0。
+- 679 个数字门牌按图纸批准前缀生成正式来源派生 CODE；3 个学校名称保留原文且不编造 CODE；682 条 `BPE_CODE` 均可解析到正式 FAT CODE。
+- `FAT` 子类型不再被通用 profile 错改成 `PBO`；只有带明确 `CODE_SOURCE` 与确认状态的既有 CODE 才保留，无证据 CODE 仍会清除。
+- 开放服务区多段线闭合保持全局禁用，只由 Gorontalo 图纸 profile 对已验证的源图层授权；区域面仅作为关系证据，不冒充 IMB 几何或 ZPM/ZNRO 边界。
+- 密集 IMB QGZ 已按结构字段显示源短门牌/名称，不再因 Shapefile 缺少扩展 `DISPLAY_LABEL` 而回退到长资产 CODE；1:5000、1:1500、1:500 三档渲染均无标注碰撞。
+
+## 本轮已解决（2026-08-30）
+
+- CABLE：恢复确认规则 `0 Transport / 25 Distribution / 0 Raccordement`；25/25 条已回填 `NB_FIBRE_UTIL/NB_FIBRE_DISP`，两者之和均等于容量。
+- BOITE/IMB：17/17 个与 IMB 精确共点且被 `IMB.BPE_CODE` 唯一引用的 PBO，已写入 `MODE_POSE=IMMEUBLE` 和 `FUNCTION_ROLE=BUILDING_ACCESS_BOX`。
+- BOITE 图例：保留完整 `[0]` 标准目录，并参照 CABLE 改为父类—小分类结构。当前为 `PBO [37] → IMMEUBLE [17] / CHAMBRE [0] / FACADE [0] / APPUI [0] / NICHE [0] / Placement pending [20]`，`BPE [9]`，`FAT [0] → Pole-mounted [0] / Placement pending [0]`，`Unknown BOITE type [0]`。
+- ZPM/ZNRO：提高填充可见度，ZNRO 使用更宽外轮廓；正式边界没有被虚构或移动。
+- CAD 图例/图层状态：已支持唯一视觉签名或对象自身图层明文的状态证据；`Existing→DEPLOYE`，`Blockage→CONDITION_STATUS/COMMENT`，`Manhole INWI→OPERATOR_LABEL`。Indonesia 当前 49 个 `EXISTING POLE` 已回填，118 个 `NEW POLE` 保持空值；冲突签名和 `NEW` 仍不自动定值。
+- Morocco 状态图例：源 DXF 已识别 1 个矢量图例区、33 个条目；`Manhole Existing`、`Cable Existing`、`GC Existing` 的状态规则均可解析。对应图层在图例区外没有物理几何，故当前成品不回填 `STATUT`；`Blockage` 仅作工况，`Manhole INWI` 仅保留运营商标签。

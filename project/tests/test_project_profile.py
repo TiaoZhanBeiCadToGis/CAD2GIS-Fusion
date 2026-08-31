@@ -180,7 +180,7 @@ def test_safe_mode_preserves_confirmed_dotted_operator_identifier():
     assert report["assigned_code_count"] == 1
 
 
-def test_nom_equals_code_only_when_confirmed_rule_exists():
+def test_empty_nom_is_filled_from_confirmed_code_without_a_profile_rule():
     cable = GISFeature(
         handle="C1", feature_type="CABLE", standard_code="4203011",
         layer="CABLE", source_file="aga.dxf",
@@ -188,13 +188,20 @@ def test_nom_equals_code_only_when_confirmed_rule_exists():
         fixed_props={"CODE": "CDI-SOURCE-01"}, instance_id="CDI-SOURCE-01",
     )
     apply_project_profile([cable], None, {}, 26192)
-    assert "NOM" not in cable.fixed_props
-    profile = ProjectProfile(
-        source_path="profile.xlsx",
-        constants=[ConstantRule("CABLE-NOM", "CABLE", "NOM", "$CODE")],
-    )
-    apply_project_profile([cable], profile, {}, 26192)
     assert cable.fixed_props["NOM"] == "CDI-SOURCE-01"
+    assert cable.fixed_props["NOM_STATUS"] == "CODE_FALLBACK"
+
+
+def test_source_nom_is_preserved_when_it_already_exists():
+    cable = GISFeature(
+        handle="C1", feature_type="CABLE", standard_code="4203011",
+        layer="CABLE", source_file="aga.dxf",
+        geometry=LineString([(0, 0), (1, 0)]),
+        fixed_props={"CODE": "CDI-SOURCE-01", "NOM": "Terrain cable 01"},
+        instance_id="CDI-SOURCE-01",
+    )
+    apply_project_profile([cable], None, {}, 26192)
+    assert cable.fixed_props["NOM"] == "Terrain cable 01"
 
 
 def test_safe_mode_preserves_verified_handle_topology_without_inventing_code():

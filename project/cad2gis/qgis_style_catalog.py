@@ -26,6 +26,180 @@ CAPACITY_VALUES = (1, 4, 8, 12, 16, 24, 36, 48, 64, 72, 96, 144, 288)
 EXPECTED_VIEWS = ("business_network", "capacity_audit")
 POINT_LABEL_LAYERS = ("IMB", "SITE", "BOITE", "PTECH")
 _HEX_COLOR = re.compile(r"^#[0-9A-Fa-f]{6}$")
+IMB_REVIEW_COMMENT_TOKEN = "IMB_REVIEW=PENDING"
+
+
+def _review_text(value: object) -> str:
+    if value is None:
+        return ""
+    text = str(value).strip().upper()
+    if text in {"", "NULL", "NONE", "NAN", "<NA>"}:
+        return ""
+    return re.sub(r"[\s-]+", "_", text)
+
+
+def imb_requires_review(record: Mapping[str, object]) -> bool:
+    """Return whether an IMB needs exception emphasis on the map.
+
+    ``NOT_VERIFIED`` and ``DERIVED_CANDIDATE`` are normal provenance states,
+    not visual anomalies.  Only an unresolved/pending relation, an explicit
+    review reason, or a missing service-device reference triggers emphasis.
+    """
+
+    for field in (
+        "REVIEW_STATUS",
+        "SERVICE_RELATION_STATUS",
+        "BUILDING_RELATION_STATUS",
+        "SEMANTIC_STATUS",
+    ):
+        status = _review_text(record.get(field))
+        if any(marker in status for marker in ("PENDING", "UNRESOLVED", "AMBIGUOUS")):
+            return True
+    if _review_text(record.get("REVIEW_REASON")):
+        return True
+    return "BPE_CODE" in record and not _review_text(record.get("BPE_CODE"))
+
+
+def imb_review_filter_expression(
+    available_fields: set[str],
+    aliases: Mapping[str, str] | None = None,
+) -> str:
+    """Build the portable QGIS predicate for exception-only IMB emphasis."""
+
+    fields = {str(field) for field in available_fields}
+    alias_map = dict(aliases or {})
+
+    def actual(canonical: str) -> str | None:
+        if canonical in fields:
+            return canonical
+        return next(
+            (
+                alias
+                for alias, target in alias_map.items()
+                if target == canonical and alias in fields
+            ),
+            None,
+        )
+
+    clauses: list[str] = []
+    comment = actual("COMMENT")
+    if comment:
+        clauses.append(f'"{comment}" LIKE \'%{IMB_REVIEW_COMMENT_TOKEN}%\'')
+    bpe_code = actual("BPE_CODE")
+    if bpe_code:
+        clauses.append(
+            f'coalesce(trim(to_string("{bpe_code}")),\'\')=\'\''
+        )
+    return "(" + " OR ".join(clauses) + ")" if clauses else "FALSE"
+
+
+def imb_anomaly_symbol_properties(
+    review_expression: str,
+    base_style: Mapping[str, object],
+    anomaly_style: Mapping[str, object],
+) -> dict[str, str]:
+    """Return data-defined marker properties without creating a legend class."""
+
+    condition = f"({str(review_expression).strip() or 'FALSE'})"
+
+    def number(style: Mapping[str, object], key: str, default: float) -> str:
+        return f"{float(style.get(key, default)):g}"
+
+    normal_color = str(base_style.get("outline_color") or "#FFFFFF").replace("'", "''")
+    review_color = str(anomaly_style.get("outline_color") or "#E53935").replace("'", "''")
+    return {
+        "size": (
+            f"if({condition},{number(anomaly_style, 'size', 3.6)},"
+            f"{number(base_style, 'size', 2.4)})"
+        ),
+        "outline_color": (
+            f"if({condition},'{review_color}','{normal_color}')"
+        ),
+        "outline_width": (
+            f"if({condition},{number(anomaly_style, 'outline_width', 0.9)},"
+            f"{number(base_style, 'outline_width', 0.45)})"
+        ),
+    }
+
+
+def point_label_expression(
+    layer_name: str,
+    feature_count: int,
+    available_fields: set[str],
+    aliases: Mapping[str, str] | None = None,
+) -> str:
+    """Choose a portable point label without falling back to long asset IDs.
+
+    The delivery QGZ references Shapefiles, whose strict field schema does not
+    carry the richer ``DISPLAY_LABEL`` extension.  On a dense IMB layer, use
+    the source house number or source premise name retained by that schema.
+    The choice is structural (density + fields), never country-name based.
+    """
+
+    fields = {str(field) for field in available_fields}
+    alias_map = dict(aliases or {})
+
+    def actual(canonical: str) -> str | None:
+        if canonical in fields:
+            return canonical
+        return next(
+            (
+                alias
+                for alias, target in alias_map.items()
+                if target == canonical and alias in fields
+            ),
+            None,
+        )
+
+    display = actual("DISPLAY_LABEL")
+    if display:
+        return display
+
+    code = actual("CODE")
+    if str(layer_name).upper() != "IMB" or int(feature_count) <= 200:
+        return code or ""
+
+    number = actual("NUMERO_VOIE")
+    name = actual("NOM_BATIMENT")
+    branches: list[str] = []
+    if number:
+        branches.append(
+            f'WHEN "{number}" IS NOT NULL '
+            f'AND trim(to_string("{number}")) <> \'\' '
+            f'THEN regexp_replace(trim(to_string("{number}")), \'\\\\.0+$\', \'\')'
+        )
+    if name:
+        branches.append(
+            f'WHEN coalesce("{name}",\'\') <> \'\' THEN "{name}"'
+        )
+    if not branches:
+        return code or ""
+    fallback = f'"{code}"' if code else "''"
+    return f"CASE {' '.join(branches)} ELSE {fallback} END"
+
+
+def point_label_show_expression(
+    layer_name: str,
+    feature_count: int,
+    label_field: str,
+) -> str:
+    """Keep dense premise labels inspectable without flooding overview maps."""
+
+    label_text = str(label_field).strip()
+    if label_text.upper().startswith("CASE"):
+        nonempty = f"coalesce(({label_text}),'') <> ''"
+    else:
+        escaped_field = label_text.replace('"', '""')
+        nonempty = f'coalesce("{escaped_field}",\'\') <> \'\''
+    return nonempty
+
+
+def point_label_minimum_scale(layer_name: str, feature_count: int) -> float:
+    """Return the most zoomed-out scale for labels on a dense point layer."""
+
+    if str(layer_name).upper() == "IMB" and int(feature_count) > 200:
+        return 2500.0
+    return 0.0
 
 
 def _default_catalog_path() -> Path:
@@ -110,6 +284,15 @@ def validate_legend_catalog(catalog: Mapping[str, object]) -> None:
         raise ValueError("PTECH must retain six zero-feature categories")
     if len(layers["ZNRO"]["categories"]) != 3:
         raise ValueError("ZNRO must retain three zero-feature categories")
+    imb_categories = layers["IMB"]["categories"]
+    if len(imb_categories) != 1 or imb_categories[0].get("match_all") is not True:
+        raise ValueError("IMB must use one match-all cartographic class")
+    imb_anomaly = layers["IMB"].get("anomaly_style")
+    if not isinstance(imb_anomaly, Mapping):
+        raise ValueError("IMB must declare an anomaly_style mapping")
+    for key in ("outline_color", "outline_width", "size"):
+        if key not in imb_anomaly:
+            raise ValueError(f"IMB anomaly_style must declare {key}")
 
     for location, color in _walk_colors(catalog):
         if not isinstance(color, str) or not _HEX_COLOR.fullmatch(color):
@@ -384,6 +567,7 @@ def observed_legend_entries(
         )
 
     categories = list(definition["categories"])
+    retain_empty = bool(include_empty)
     unknown = next(
         (spec for spec in categories if spec.get("value") == "__UNKNOWN__"),
         None,
@@ -412,15 +596,18 @@ def observed_legend_entries(
                 + ")"
             )
         raw_expressions.append(raw_expression)
-        if not group and not include_empty:
+        if not group and not retain_empty:
             continue
-        entries.append({
+        entry = {
             "label": str(spec["label"]),
             "matching_count": len(group),
             "filter_expression": expression,
             "spec": dict(spec),
-        })
-    if unknown is not None and (unknown_records or include_empty):
+        }
+        if spec.get("parent_label"):
+            entry["parent_label"] = str(spec["parent_label"])
+        entries.append(entry)
+    if unknown is not None and (unknown_records or retain_empty):
         unknown_filter = (
             "NOT (" + " OR ".join(raw_expressions) + ")"
             if raw_expressions else "TRUE"

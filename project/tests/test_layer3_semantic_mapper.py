@@ -430,6 +430,67 @@ class TestTechnicalFieldFill:
         assert res.attributes["CODE"] == "MYCODE"
         assert res.attributes["CAPACITE"] == 99
 
+    def test_promotes_allowlisted_legend_fields_with_source_handles(self):
+        from cad2gis.models import CADPrimitive, RuleMatch
+        from cad2gis.semantic_mapper import _fill_technical_fields
+        from shapely.geometry import LineString
+        prim = CADPrimitive(
+            handle="model-existing", entity_type="LINE", layer="LEG-STATUS",
+            geometry=LineString([(0, 0), (10, 0)]), source_file="test.dxf",
+            attributes={
+                "_legend_statut": "DEPLOYE",
+                "_legend_source_status_label": "Existing",
+                "_legend_status_source": "LEGEND_EXPLICIT_STATUS",
+                "_legend_condition_status": "BLOCKED",
+                "_legend_comment": "BLOCKAGE",
+                "_legend_operator_label": "INWI",
+                "_legend_mapping_rule": "LEGEND_EXPLICIT_INFRASTRUCTURE",
+                "_legend_mapping_confidence": 0.96,
+                "_legend_semantic_source_handles": ["legend-status"],
+                "_legend_untrusted_field": "must-not-leak",
+            },
+        )
+        rm = RuleMatch(matched=True, match_type="legend_local", target_code="4204011")
+        res = SemanticResult(
+            handle="model-existing", feature_type="基础设施",
+            standard_code="4204011", source="RULE",
+        )
+
+        _fill_technical_fields(res, prim, rm)
+
+        assert res.attributes["STATUT"] == "DEPLOYE"
+        assert res.attributes["SOURCE_STATUS_LABEL"] == "Existing"
+        assert res.attributes["STATUS_SOURCE"] == "LEGEND_EXPLICIT_STATUS"
+        assert res.attributes["CONDITION_STATUS"] == "BLOCKED"
+        assert res.attributes["COMMENT"] == "BLOCKAGE"
+        assert res.attributes["OPERATOR_LABEL"] == "INWI"
+        assert res.attributes["LEGEND_SOURCE_HANDLES"] == ["legend-status"]
+        assert res.attributes["LEGEND_MAPPING_RULE"] == "LEGEND_EXPLICIT_INFRASTRUCTURE"
+        assert "UNTRUSTED_FIELD" not in res.attributes
+        assert any(e.kind == "legend_technical_field" for e in res.evidence)
+
+    def test_promotes_explicit_object_layer_status_without_visual_legend_match(self):
+        from cad2gis.models import CADPrimitive, RuleMatch
+        from cad2gis.semantic_mapper import _fill_technical_fields
+        from shapely.geometry import Point
+        prim = CADPrimitive(
+            handle="existing-pole", entity_type="INSERT", layer="EXISTING POLE",
+            geometry=Point(1, 2), source_file="test.dxf",
+        )
+        rm = RuleMatch(matched=True, match_type="layer_keyword", target_code="4104011")
+        res = SemanticResult(
+            handle="existing-pole", feature_type="技术点",
+            standard_code="4104011", source="RULE",
+        )
+
+        _fill_technical_fields(res, prim, rm)
+
+        assert res.attributes["STATUT"] == "DEPLOYE"
+        assert res.attributes["SOURCE_STATUS_LABEL"] == "Existing"
+        assert res.attributes["STATUS_SOURCE"] == "CAD_LAYER_EXPLICIT_STATUS"
+        assert res.attributes["LAYER_TECHNICAL_MAPPING_RULE"] == "LEGEND_EXPLICIT_SUPPORT_POINT"
+        assert any(e.kind == "cad_layer_technical_field" for e in res.evidence)
+
     # ── 非 INSERT 原语 ──
 
     def test_capacity_on_non_insert_primitive(self, app_config, make_line):

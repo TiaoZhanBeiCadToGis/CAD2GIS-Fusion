@@ -5,6 +5,38 @@
 
 ---
 
+## 2026-08-31
+
+### 已完成
+
+| # | 模块 | 说明 | 验证 |
+|---|---|---|---|
+| 103 | CAD 图例/图层状态证据映射 | 图例明确写 `Existing` 时回填 `STATUT=DEPLOYE` 并保留原始状态来源；`Blockage` 只写工况与 `COMMENT`，不冒充部署状态；`Manhole INWI` 只保留运营商标签，不推断产权。视觉图例仅在 CAD 图层、颜色、线型、几何类型及技术含义均唯一时应用；若对象自身图层已明写状态，则优先采用图层证据。冲突留待复核，`NEW` 暂不强映射 | Indonesia 正式重建后 49/167 个 `EXISTING POLE` 的 `STATUT=DEPLOYE`，其余 118 个 `NEW POLE` 保持空值。Morocco 源 DXF 的矢量图例识别为 1 区/33 项，三条 `Existing` 均可解析，但对应图层在图例外无物理几何，成品保持空值。相关回归 71 passed；全量 600 passed、1 skipped；`validate_current_deliveries.py` 通过 |
+| 104 | 证据驱动服务策略与 Indonesia Homepass 关系 | 新增通用策略路由器，按 `Imm+建筑边界+PBO`、`Home Number+FAT AREA+FAT` 的结构证据选择建筑、Homepass、混合或保守策略，不按国家名硬分支。Homepass 以源文字点生成 IMB，区域只作关系证据；设备完成共点后用唯一完整二部匹配关联 FAT。通用默认禁止开放线闭合和 CODE 前缀，Gorontalo profile 单图授权 11 个源开放多段线并提供批准前缀。`FAT` 子型不再被 generic profile 改成 PBO，正式关系 CODE 可在字段最终化后按源 HANDLE 回填。密集 IMB 使用 2.4 mm 小符号，1:2500 以外隐藏标签；Shapefile QGZ 缺少扩展字段时按结构使用源门牌/名称，不退回长 CODE | 正式 DWG 重建为 959 要素；682/682 Homepass 唯一区域、43/43 区域—FAT 唯一完整匹配、关系复核 0；679 个数字 CODE、3 个具名无虚构 CODE、682 个有效 BPE_CODE。Morocco/Indonesia 交付合同与完整 `[0]` 图例验证通过；1:5000/1500/500 标签渲染均 0 重叠，近景已视觉确认短门牌。全量 625 passed、1 skipped（可选大型 Morocco DXF 不在仓库） |
+| 105 | 服务策略证据流隔离与 Morocco 回归修复 | Homepass 区域解析继续使用保留源顶点顺序的原始图元；终端楼栋/PBO 解析恢复使用预处理后的 `cleaned_primitives`。修复 Indonesia Homepass 调度接入后误把原始图元传给 Morocco 建筑解析、导致正式重建从 17 条关系退化为 3 条的问题，不改变两套匹配算法 | Morocco 正式重建恢复 17/17 IMB—PBO 唯一关系、复核 0、17 个 PBO `MODE_POSE=IMMEUBLE`；两国交付验证与 QGIS 图例验证通过；全量 631 passed、0 skipped |
+
+---
+
+## 2026-08-30
+
+### 已完成
+
+| # | 模块 | 说明 | 验证 |
+|---|---|---|---|
+| 98 | 原理表纤芯回填 | 以表头/行列版式识别 9 张纤芯分配表，按 PBO 分组与 CABLE `ORIGINE/EXTREMITE` 唯一拓扑连接回填，不用大模型猜容量或编号 | Morocco 25/25 条 CABLE 的 `NB_FIBRE_UTIL + NB_FIBRE_DISP = CAPACITE`；3 组无实体线路证据保持未解析 |
+| 99 | CABLE 与 BOITE 分类确认 | 恢复项目负责人确认的 `0 Transport / 25 Distribution / 0 Raccordement`；17 个被 IMB 唯一引用且精确共点的 PBO 写入 `MODE_POSE=IMMEUBLE` 与建筑接入角色 | 当前交付 17/17 IMB 的 `BPE_CODE` 均指向相应 PBO；门禁要求确认来源、唯一引用和精确共点同时成立 |
+| 100 | QGIS 图例与服务区可见性（初版，BOITE 后由 #102 修订） | 初版曾隐藏 BOITE 零数量项并按 PBO 父组组织；ZPM/ZNRO 提高可见度，ZNRO 用更宽、更深外轮廓形成视觉外环，正式几何不变 | ZPM/ZNRO 几何仍完全重合，ZNRO 保持 `COINCIDENT_PROVISIONAL` |
+| 101 | 正式 Morocco 重建 | 修复 Windows QGIS DLL 启动与 `D:/Tools/QGIS *` 自动发现，重建 GPKG、Shape、QML/QMD、QGZ、报告和预览 | 590 passed、1 skipped；`validate_current_deliveries.py` 通过；QGIS 图例验证返回 0，正式包 125 要素 |
+| 102 | BOITE 完整分层图例 | 按项目负责人确认恢复 BOITE `[0]` 项，参照 CABLE 采用父类—小分类：PBO 下分安装环境，FAT 下分杆装/待定，BPE 与 Unknown 保持顶层；只改 QGIS 图例，不改业务要素 | 正式 QGZ 图例树为 `PBO → 6` 个叶子、`FAT → 2` 个叶子；计数 `17/0/0/0/0/20 + 9 + 0/0 + 0 = 46`，图例验证退出码 0 |
+
+### 仍需外部证据
+
+- ZNRO 真正扩大必须有权威边界；当前仅改变视觉轮廓。
+- 原理图中 BPE05/BPE07 主缆及 PBO342/PBO343 分配组没有唯一实体 CABLE，不自动生成。
+- 旧设计检查器仍把 FDT SITE 排除在端点索引外，产生 7 条假阳性；详见 `ISSUES.md`。
+
+---
+
 ## 2026-08-28
 
 ### 已完成

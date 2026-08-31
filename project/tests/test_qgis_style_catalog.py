@@ -1,8 +1,13 @@
 from pathlib import Path
 
+import cad2gis.qgis_style_catalog as style_catalog
+
 from cad2gis.qgis_style_catalog import (
     load_legend_catalog,
     observed_legend_entries,
+    point_label_expression,
+    point_label_minimum_scale,
+    point_label_show_expression,
     resolve_qgis_filter_expression,
 )
 
@@ -47,6 +52,108 @@ def test_imb_uses_one_cartographic_class_without_erasing_source_subtype():
         {"TYPE_BATIMENT": None},
     ]
     assert _labels("IMB", records) == [("Building / premise", 3)]
+    catalog = load_legend_catalog()
+    assert catalog["layers"]["IMB"]["categories"][0]["size"] <= 2.5
+
+
+def test_imb_review_gate_does_not_treat_all_unverified_candidates_as_anomalies():
+    normal_candidate = {
+        "BPE_CODE": "PBO-IDN-001",
+        "SEMANTIC_STATUS": "DERIVED_CANDIDATE",
+        "HUMAN_VERIFICATION_STATUS": "NOT_VERIFIED",
+        "SERVICE_RELATION_STATUS": "UNIQUE_CANDIDATE",
+    }
+
+    assert not style_catalog.imb_requires_review(normal_candidate)
+    assert style_catalog.imb_requires_review({
+        **normal_candidate,
+        "SERVICE_RELATION_STATUS": "PENDING_REVIEW",
+    })
+    assert style_catalog.imb_requires_review({
+        **normal_candidate,
+        "BUILDING_RELATION_STATUS": "PENDING_REVIEW",
+    })
+    assert style_catalog.imb_requires_review({
+        **normal_candidate,
+        "SEMANTIC_STATUS": "SOURCE_LABEL_RELATION_UNRESOLVED",
+    })
+    assert style_catalog.imb_requires_review({
+        **normal_candidate,
+        "REVIEW_STATUS": "PENDING",
+    })
+    assert style_catalog.imb_requires_review({
+        **normal_candidate,
+        "BPE_CODE": "",
+    })
+
+
+def test_imb_review_expression_uses_one_compact_comment_token_and_bpe_fallback():
+    expression = style_catalog.imb_review_filter_expression(
+        {"BPE_CODE", "COMMENT"},
+    )
+
+    assert '"COMMENT" LIKE \'%IMB_REVIEW=PENDING%\'' in expression
+    assert 'coalesce(trim(to_string("BPE_CODE")),\'\')=\'\'' in expression
+    assert "HUMAN_VERIFICATION_STATUS" not in expression
+
+
+def test_imb_anomaly_symbol_properties_keep_one_base_symbol_and_emphasize_only_review():
+    properties = style_catalog.imb_anomaly_symbol_properties(
+        '("COMMENT" LIKE \'%IMB_REVIEW=PENDING%\')',
+        {
+            "size": 2.4,
+            "outline_color": "#FFFFFF",
+            "outline_width": 0.45,
+        },
+        {
+            "size": 3.6,
+            "outline_color": "#E53935",
+            "outline_width": 0.90,
+        },
+    )
+
+    assert properties == {
+        "size": (
+            'if((("COMMENT" LIKE \'%IMB_REVIEW=PENDING%\')),3.6,2.4)'
+        ),
+        "outline_color": (
+            'if((("COMMENT" LIKE \'%IMB_REVIEW=PENDING%\')),'
+            "'#E53935','#FFFFFF')"
+        ),
+        "outline_width": (
+            'if((("COMMENT" LIKE \'%IMB_REVIEW=PENDING%\')),0.9,0.45)'
+        ),
+    }
+
+
+def test_dense_imb_labels_are_scale_gated_without_hiding_sparse_projects():
+    sparse = point_label_show_expression("IMB", 17, "DISPLAY_LABEL")
+    dense = point_label_show_expression("IMB", 682, "DISPLAY_LABEL")
+
+    assert "@map_scale" not in sparse
+    assert 'coalesce("DISPLAY_LABEL",\'\') <> \'\'' in dense
+    assert point_label_minimum_scale("IMB", 17) == 0.0
+    assert point_label_minimum_scale("IMB", 682) == 2500.0
+    assert point_label_minimum_scale("BOITE", 682) == 0.0
+
+
+def test_dense_shapefile_imb_labels_fall_back_to_short_source_premise_fields():
+    expression = point_label_expression(
+        "IMB",
+        682,
+        {"CODE", "NUMERO_VOI", "NOM_BATIME"},
+        {
+            "NUMERO_VOI": "NUMERO_VOIE",
+            "NOM_BATIME": "NOM_BATIMENT",
+        },
+    )
+
+    assert expression.startswith("CASE")
+    assert 'to_string("NUMERO_VOI")' in expression
+    assert '"NOM_BATIME"' in expression
+    assert expression.endswith('ELSE "CODE" END')
+    show = point_label_show_expression("IMB", 682, expression)
+    assert "coalesce((CASE" in show
 
 
 def test_boite_uses_type_and_installation_environment_without_guessing():
@@ -59,12 +166,40 @@ def test_boite_uses_type_and_installation_environment_without_guessing():
         {"TYPE": "FAT", "MODE_POSE": "APPUI"},
     ]
     assert _labels("BOITE", records) == [
-        ("PBO IMMEUBLE", 1),
-        ("PBO CHAMBRE", 1),
-        ("PBO FACADE", 1),
-        ("PBO", 1),
+        ("IMMEUBLE", 1),
+        ("CHAMBRE", 1),
+        ("FACADE", 1),
+        ("Placement pending", 1),
         ("BPE", 1),
-        ("FAT / pole-mounted", 1),
+        ("Pole-mounted", 1),
+    ]
+
+
+def test_boite_full_catalog_keeps_zero_count_children_in_nested_groups():
+    entries = observed_legend_entries(
+        "BOITE",
+        [
+            {"TYPE": "PBO", "MODE_POSE": "IMMEUBLE"},
+            {"TYPE": "PBO", "MODE_POSE": None},
+            {"TYPE": "BPE", "MODE_POSE": None},
+        ],
+        include_empty=True,
+    )
+
+    assert [
+        (entry["label"], entry["matching_count"], entry.get("parent_label"))
+        for entry in entries
+    ] == [
+        ("IMMEUBLE", 1, "PBO"),
+        ("CHAMBRE", 0, "PBO"),
+        ("FACADE", 0, "PBO"),
+        ("APPUI", 0, "PBO"),
+        ("NICHE", 0, "PBO"),
+        ("Placement pending", 1, "PBO"),
+        ("BPE", 1, None),
+        ("Pole-mounted", 0, "FAT"),
+        ("Placement pending", 0, "FAT"),
+        ("Unknown BOITE type", 0, None),
     ]
 
 
@@ -159,6 +294,16 @@ def test_unknown_filters_are_null_safe_for_qgis_three_valued_logic():
     assert entries[-1]["matching_count"] == 1
     assert entries[-1]["filter_expression"].startswith("NOT (")
     assert "coalesce(" in entries[-1]["filter_expression"]
+
+
+def test_pending_zone_styles_remain_distinct_and_readable():
+    catalog = load_legend_catalog()
+    zpm = catalog["layers"]["ZPM"]["categories"][-1]
+    znro = catalog["layers"]["ZNRO"]["categories"][-1]
+
+    assert zpm["fill_opacity"] >= 0.20
+    assert znro["fill_opacity"] >= 0.12
+    assert znro["outline_width"] > zpm["outline_width"]
 
 
 def test_shapefile_field_alias_and_comment_evidence_resolve_for_qgis():

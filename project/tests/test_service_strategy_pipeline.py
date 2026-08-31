@@ -122,3 +122,52 @@ def test_service_resolution_runs_after_boite_support_colocation(monkeypatch):
     pipeline._stage3f_network_finalize(ctx)
 
     assert calls == ["support_colocation", "service_resolution"]
+
+
+def test_network_finalize_routes_cleaned_primitives_to_building_resolver(monkeypatch):
+    config = AppConfig().load()
+    pipeline = Pipeline(config)
+    raw = CADPrimitive(
+        handle="RAW-OUTLINE",
+        entity_type="LINE",
+        layer="outline",
+        geometry=Point(0, 0),
+        source_file="sample.dxf",
+    )
+    cleaned = CADPrimitive(
+        handle="CLEANED-OUTLINE",
+        entity_type="LINE",
+        layer="outline",
+        geometry=Point(1, 1),
+        source_file="sample.dxf",
+    )
+    ctx = PipelineContext(
+        input_path="sample.dxf",
+        primitives=[raw],
+        cleaned_primitives=[cleaned],
+        annotations=[],
+        gis_features=[],
+        source_epsg=26192,
+    )
+    captured = {}
+
+    def fake_service(*args, **kwargs):
+        captured["raw"] = args[2]
+        captured["building"] = kwargs.get("building_primitives")
+        return {
+            "selected": "conservative",
+            "homepass": {"matched_homepasses": 0},
+            "building": {"matched_labels": 0},
+            "added": 0,
+            "review": 0,
+            "deduplicated_imbs": 0,
+        }
+
+    monkeypatch.setattr(
+        pipeline_module, "resolve_service_relationships", fake_service,
+    )
+
+    pipeline._stage3f_network_finalize(ctx)
+
+    assert captured["raw"] == [raw]
+    assert captured["building"] == [cleaned]

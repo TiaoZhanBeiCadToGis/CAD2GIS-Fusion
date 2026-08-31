@@ -74,6 +74,7 @@ data/output/*_accuracy_recheck.json
 
 # Recoverable local archives and converted DXF intermediates.
 data/archive/output_cleanup_*/
+data/archive/final_snapshots/
 data/temp/*.dxf
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€

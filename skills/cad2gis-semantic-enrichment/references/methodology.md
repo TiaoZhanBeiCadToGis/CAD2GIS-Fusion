@@ -66,6 +66,38 @@ Recognize source families such as `IAM-CHA-031`, `IAM-FAC-439`,
 `BJ01` and `Rack 01`. Country/profile formatting may normalize a confirmed
 source token, but may not invent a missing token.
 
+## Premise and service-relationship policy
+
+Choose a resolver from source structure, never from a country/profile label:
+
+- `Imm` source labels, polygonizable building boundaries and service PBOs form
+  the terminal-building contract.
+- `Home Number` source labels, an exact service-area layer and FAT/BOITE points
+  form the Homepass-area contract.
+- When both contracts are complete, run both and de-duplicate only immutable
+  repeated source handles. When neither is complete, create no premise merely
+  to fill IMB.
+
+A Homepass IMB point is anchored at the source text point. Its service-area
+polygon is relationship evidence only: do not use the polygon centroid as IMB
+geometry and do not promote it to ZPM/ZNRO. Closed source polygons/rings may be
+used directly. Ordered closure of an open source polyline is globally disabled
+and requires a drawing-scoped profile backed by validation of every candidate
+polygon.
+
+Resolve area-to-BOITE assignment after cable and pole/support colocation, when
+the delivered device point is final. Prefer a unique complete bipartite
+matching across the whole drawing. If no complete matching exists, accept only
+locally intrinsic one-to-one pairs; ambiguous areas and their premises remain
+review candidates. Do not break ties with nearest distance or a country rule.
+
+Generate a formal premise CODE only from an explicit approved drawing prefix
+and an unambiguous numeric source token. Preserve named premises as names
+without inventing numeric codes. `BPE_CODE` may be filled only from the formal
+CODE of the uniquely related BOITE; bridge late code assignment through the
+immutable BOITE source handle. Automatic service relations remain distinct
+from human verification and must carry provenance/status fields.
+
 ## Topology policy
 
 Topology is a graph invariant, not a visual styling trick.

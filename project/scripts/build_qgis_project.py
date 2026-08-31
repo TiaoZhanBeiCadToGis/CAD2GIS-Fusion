@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 import sys
 
@@ -18,10 +19,38 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from cad2gis.qgis_style_catalog import (
+    imb_anomaly_symbol_properties,
+    imb_review_filter_expression,
     load_legend_catalog,
     observed_legend_entries,
+    point_label_expression,
+    point_label_minimum_scale,
+    point_label_show_expression,
     resolve_qgis_filter_expression,
 )
+
+# Python 3.8+ no longer searches PATH for dependent DLLs of extension
+# modules.  Some OSGeo/QGIS batch launchers therefore locate Python itself
+# but still fail while importing PyQt5.QtCore.  Register the installation
+# DLL directories before importing qgis/PyQt and keep the handles alive.
+_QGIS_DLL_HANDLES = []
+if os.name == "nt" and hasattr(os, "add_dll_directory"):
+    qgis_root = os.environ.get("OSGEO4W_ROOT")
+    qgis_prefix = os.environ.get("QGIS_PREFIX_PATH")
+    if not qgis_root and qgis_prefix:
+        prefix_path = Path(qgis_prefix)
+        if len(prefix_path.parents) >= 2:
+            qgis_root = str(prefix_path.parents[1])
+    if qgis_root:
+        root_path = Path(qgis_root)
+        for dll_dir in (
+            root_path / "bin",
+            root_path / "apps" / "qt5" / "bin",
+            root_path / "apps" / "qgis-ltr" / "bin",
+            root_path / "apps" / "Python312",
+        ):
+            if dll_dir.is_dir():
+                _QGIS_DLL_HANDLES.append(os.add_dll_directory(str(dll_dir)))
 
 from qgis.PyQt.QtCore import QSize
 from qgis.PyQt.QtGui import QColor, QFont, QImage, QPainter
@@ -43,6 +72,7 @@ from qgis.core import (
     QgsReferencedRectangle,
     QgsRuleBasedRenderer,
     QgsSimpleLineCallout,
+    QgsSymbolLayer,
     QgsTextBufferSettings,
     QgsTextFormat,
     QgsVectorLayer,
@@ -63,7 +93,7 @@ FIELD_NAME_ALIASES.pop("_meta", None)
 # above cable, matching all four supplied Morocco reference projects.
 BUSINESS_ORDER = ["PTECH", "SITE", "IMB", "BOITE", "INFRASTRUCTURE", "CABLE", "ZPM", "ZNRO"]
 
-FIELD_ALIASES = {
+FIELD_COMMENTS = {
     "CODE": "Asset ID",
     "DISPLAY_LABEL": "Map Label",
     "TYPE": "Asset Type",
@@ -160,7 +190,7 @@ def _apply_gpkg_field_definitions(gpkg: Path) -> None:
             continue
         for name, (kind, width, precision) in fields.items():
             index = layer.GetLayerDefn().GetFieldIndex(name)
-            comment = FIELD_ALIASES.get(name, name.replace("_", " ").title())
+            comment = FIELD_COMMENTS.get(name, name.replace("_", " ").title())
             if index < 0:
                 definition = ogr.FieldDefn(name, type_map[kind])
                 definition.SetWidth(int(width))
@@ -184,10 +214,6 @@ def _apply_gpkg_field_definitions(gpkg: Path) -> None:
 
 def _configure_attribute_table(layer: QgsVectorLayer) -> None:
     """Expose business values first and keep raw evidence available but quiet."""
-    for field_name, alias in FIELD_ALIASES.items():
-        index = layer.fields().indexOf(field_name)
-        if index >= 0:
-            layer.setFieldAlias(index, alias)
     if layer.fields().indexOf("DISPLAY_LABEL") >= 0:
         layer.setDisplayExpression('coalesce("DISPLAY_LABEL", "CODE", "HANDLE")')
     elif layer.fields().indexOf("CODE") >= 0:
@@ -227,6 +253,7 @@ def _label(
     priority: int = 7,
     show_expression: str = "TRUE",
     max_labels: int = 0,
+    minimum_scale: float = 0.0,
 ) -> None:
     if layer.fields().indexOf(expression) < 0 and not expression.lstrip().upper().startswith("CASE"):
         return
@@ -235,8 +262,8 @@ def _label(
     settings.isExpression = expression.lstrip().upper().startswith("CASE")
     # Labels use a paper/screen unit, never map units.  Their visual size thus
     # remains stable while zooming instead of scaling with geographic degrees.
-    settings.scaleVisibility = False
-    settings.minimumScale = 0.0
+    settings.scaleVisibility = minimum_scale > 0
+    settings.minimumScale = minimum_scale
     settings.maximumScale = 0.0
     settings.fontLimitPixelSize = False
     settings.fontMinPixelSize = 0
@@ -359,7 +386,11 @@ def _plain_records(layer: QgsVectorLayer) -> list[dict[str, object]]:
     return records
 
 
-def _catalog_symbol(layer: QgsVectorLayer, spec: dict[str, object]):
+def _catalog_symbol(
+    layer: QgsVectorLayer,
+    spec: dict[str, object],
+    imb_review_expression: str = "",
+):
     color = str(spec.get("color") or "#78909C")
     line_style = str(spec.get("line_style") or "solid").replace("_", " ")
     if layer.geometryType() == Qgis.GeometryType.Line:
@@ -380,13 +411,32 @@ def _catalog_symbol(layer: QgsVectorLayer, spec: dict[str, object]):
         })
         symbol.setOpacity(float(spec.get("fill_opacity") or spec.get("opacity") or 0.10))
         return symbol
-    return QgsMarkerSymbol.createSimple({
+    symbol = QgsMarkerSymbol.createSimple({
         "name": str(spec.get("shape") or "circle"),
         "color": color,
         "outline_color": str(spec.get("outline_color") or "#FFFFFF"),
         "outline_width": str(spec.get("outline_width") or 0.45),
         "size": str(spec.get("size") or (5.2 if layer.name() == "BOITE" else 4.8)),
     })
+    if layer.name() == "IMB" and imb_review_expression:
+        anomaly_style = LEGEND_CATALOG["layers"]["IMB"]["anomaly_style"]
+        properties = imb_anomaly_symbol_properties(
+            imb_review_expression, spec, anomaly_style,
+        )
+        symbol_layer = symbol.symbolLayer(0)
+        symbol_layer.setDataDefinedProperty(
+            QgsSymbolLayer.PropertySize,
+            QgsProperty.fromExpression(properties["size"]),
+        )
+        symbol_layer.setDataDefinedProperty(
+            QgsSymbolLayer.PropertyStrokeColor,
+            QgsProperty.fromExpression(properties["outline_color"]),
+        )
+        symbol_layer.setDataDefinedProperty(
+            QgsSymbolLayer.PropertyStrokeWidth,
+            QgsProperty.fromExpression(properties["outline_width"]),
+        )
+    return symbol
 
 
 def _catalog_renderer(layer: QgsVectorLayer) -> list[dict[str, object]]:
@@ -405,7 +455,12 @@ def _catalog_renderer(layer: QgsVectorLayer) -> list[dict[str, object]]:
         for record in records
         for field in record.get("__COMMENT_FIELDS__", set())
     }
+    imb_review_expression = (
+        imb_review_filter_expression(available_fields, FIELD_NAME_ALIASES)
+        if layer.name() == "IMB" else ""
+    )
     root = QgsRuleBasedRenderer.Rule(None)
+    parents = {}
     for entry in entries:
         expression = resolve_qgis_filter_expression(
             str(entry["filter_expression"]),
@@ -413,8 +468,21 @@ def _catalog_renderer(layer: QgsVectorLayer) -> list[dict[str, object]]:
             FIELD_NAME_ALIASES,
             comment_fields,
         )
-        root.appendChild(QgsRuleBasedRenderer.Rule(
-            _catalog_symbol(layer, dict(entry["spec"])),
+        target = root
+        parent_label = str(entry.get("parent_label") or "")
+        if parent_label:
+            if parent_label not in parents:
+                parents[parent_label] = QgsRuleBasedRenderer.Rule(
+                    None, filterExp="TRUE", label=parent_label,
+                )
+                root.appendChild(parents[parent_label])
+            target = parents[parent_label]
+        target.appendChild(QgsRuleBasedRenderer.Rule(
+            _catalog_symbol(
+                layer,
+                dict(entry["spec"]),
+                imb_review_expression=imb_review_expression,
+            ),
             filterExp=expression,
             label=str(entry["label"]),
         ))
@@ -428,46 +496,58 @@ def _default_style(layer: QgsVectorLayer) -> None:
     if layer.name() in {"CABLE", "INFRASTRUCTURE", "ZPM", "ZNRO"}:
         layer.setLabelsEnabled(False)
         return
-    label_field = (
-        "DISPLAY_LABEL"
-        if layer.fields().indexOf("DISPLAY_LABEL") >= 0
-        else "CODE"
+    label_field = point_label_expression(
+        layer.name(),
+        layer.featureCount(),
+        {field.name() for field in layer.fields()},
+        FIELD_NAME_ALIASES,
     )
     point_priorities = LEGEND_CATALOG["display"]["point_label_priorities"]
+    show_expression = point_label_show_expression(
+        layer.name(), layer.featureCount(), label_field,
+    )
+    minimum_label_scale = point_label_minimum_scale(
+        layer.name(), layer.featureCount(),
+    )
     if layer.name() == "BOITE":
         _label(
             layer, label_field, size=7.9, color="#084BC4",
             outside=True, bold=True, priority=point_priorities["BOITE"],
-            show_expression=f'coalesce("{label_field}",\'\') <> \'\'',
+            show_expression=show_expression,
             max_labels=0,
+            minimum_scale=minimum_label_scale,
         )
     elif layer.name() == "SITE":
         _label(
             layer, label_field, size=8.4, color="#8A1018",
             outside=True, bold=True, priority=point_priorities["SITE"],
-            show_expression=f'coalesce("{label_field}",\'\') <> \'\'',
+            show_expression=show_expression,
             max_labels=0,
+            minimum_scale=minimum_label_scale,
         )
     elif layer.name() == "PTECH":
         _label(
             layer, label_field, size=8.0, color="#30343B",
             outside=True, italic=True, priority=point_priorities["PTECH"],
-            show_expression=f'coalesce("{label_field}",\'\') <> \'\'',
+            show_expression=show_expression,
             max_labels=0,
+            minimum_scale=minimum_label_scale,
         )
     elif layer.name() == "IMB":
         _label(
             layer, label_field, size=7.4, color="#30343B",
             outside=True, priority=point_priorities["IMB"],
-            show_expression=f'coalesce("{label_field}",\'\') <> \'\'',
+            show_expression=show_expression,
             max_labels=0,
+            minimum_scale=minimum_label_scale,
         )
     else:
         _label(
             layer, label_field, size=7.4, color="#30343B",
             outside=True, priority=4,
-            show_expression=f'coalesce("{label_field}",\'\') <> \'\'',
+            show_expression=show_expression,
             max_labels=0,
+            minimum_scale=minimum_label_scale,
         )
 
 

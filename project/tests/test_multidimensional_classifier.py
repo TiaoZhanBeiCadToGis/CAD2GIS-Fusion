@@ -1,13 +1,15 @@
+from shapely.geometry import Point
+
 from cad2gis.models import GISFeature
 from cad2gis.multidimensional_classifier import classify_boites
 
 
-def _feature(layer: str, code: str, **props) -> GISFeature:
+def _feature(layer: str, code: str, geometry=None, **props) -> GISFeature:
     return GISFeature(
         handle=f"H-{code}",
         feature_type=layer,
         standard_code="4103011" if layer == "BOITE" else "4101011",
-        layer=layer,
+        layer=layer, geometry=geometry,
         fixed_props={"CODE": code, **props},
     )
 
@@ -26,28 +28,44 @@ def _contract() -> dict:
                 },
                 "verified_semantic_statuses": ["HUMAN_VERIFIED"],
                 "service_access_evidence": ["BUILDING_FACE_LAST_BOITE"],
+                "coincident_imb_service_confirmation": {
+                    "enabled": True,
+                    "maximum_distance": 0.0,
+                    "verification_source": "PROJECT_OWNER_CONFIRMATION_20260830",
+                },
             }
         },
     }
 
 
-def test_imb_service_relation_does_not_invent_boite_installation_mode():
-    boite = _feature("BOITE", "PBO-1", TYPE="PBO")
+def test_confirmed_colocated_imb_service_relation_sets_pbo_immeuble_fields():
+    boite = _feature("BOITE", "PBO-1", Point(1, 2), TYPE="PBO")
     imb = _feature(
-        "IMB", "IMM-1", BPE_CODE="PBO-1",
+        "IMB", "IMM-1", Point(1, 2), BPE_CODE="PBO-1",
         ACCESS_EVIDENCE="BUILDING_FACE_LAST_BOITE",
-        SEMANTIC_STATUS="HUMAN_VERIFIED",
+        SEMANTIC_STATUS="DERIVED_CANDIDATE",
     )
 
     report = classify_boites([boite, imb], _contract())
 
-    assert report["verified_building_access_boxes"] == 1
+    assert report["confirmed_colocated_building_access_boxes"] == 1
     assert boite.fixed_props["FUNCTION_ROLE"] == "BUILDING_ACCESS_BOX"
-    assert "MODE_POSE" not in boite.fixed_props
-    assert "MODE_POSE_CANDIDATE" not in boite.fixed_props
-    assert boite.fixed_props["MODE_POSE_NULL_REASON"] == (
-        "NO_EXPLICIT_SOURCE_INSTALLATION_EVIDENCE"
+    assert boite.fixed_props["MODE_POSE"] == "IMMEUBLE"
+    assert boite.fixed_props["MODE_POSE_SOURCE"] == (
+        "PROJECT_OWNER_CONFIRMATION_20260830"
     )
+
+
+def test_non_colocated_imb_service_relation_does_not_set_installation_mode():
+    boite = _feature("BOITE", "PBO-1", Point(1, 2), TYPE="PBO")
+    imb = _feature(
+        "IMB", "IMM-1", Point(1.1, 2), BPE_CODE="PBO-1",
+        ACCESS_EVIDENCE="BUILDING_FACE_LAST_BOITE",
+    )
+
+    classify_boites([boite, imb], _contract())
+
+    assert "MODE_POSE" not in boite.fixed_props
 
 
 def test_explicit_source_composite_boite_type_keeps_installation_mode():

@@ -14,6 +14,10 @@ python -c "import cad2gis; print(cad2gis.__file__)"
 
 ## 2. 构建
 
+覆盖正式成品前，必须先归档当前 `final/<数据集>`。归档统一放在
+`project/data/archive/final_snapshots/<时间>_<数据集>_<基线提交>/`（也可压缩为同名 ZIP），
+确认快照可读后才能执行覆盖。该目录仅用于本地恢复，不提交远端；远端只保留最新正式成品。
+
 ```powershell
 python project/scripts/build_template_delivery.py `
   "<输入 DWG 或 DXF>" `
@@ -48,6 +52,7 @@ $qgisPython = "<QGIS安装目录>\bin\python-qgis-ltr.bat"
 - 八层文件存在、CRS 与数量符合回归契约；
 - FDT 全部在 SITE，所属光学 CABLE 全接入；
 - Indonesia 43 个 FAT/PTECH 共点，容量 16；
+- Indonesia 682 个 Homepass IMB：682 个源 HANDLE 唯一、43 个服务区与 43 个 FAT 为唯一完整匹配、679 个数字 CODE、3 个具名对象不造 CODE、682 个 BPE_CODE 均可解析；
 - 八个父图层显示 `图层名 [实际数量]`，标准子类保留并正确显示 `[0]`；
 - 无证据字段仍为 NULL/candidate；
 - 测试运行后真实反馈日志未被污染。
@@ -78,3 +83,4 @@ $qgisPython = "<QGIS安装目录>\bin\python-qgis-ltr.bat"
 - `project/data/output/label_validation_final/`
 
 这些目录已被 Git 忽略，可删除并重新生成。正式结果进入 `final/`，人工抽检进入 `inspection/`。
+`project/data/archive/final_snapshots/` 是正式成品覆盖前的可恢复快照，不属于可随意删除的临时输出。

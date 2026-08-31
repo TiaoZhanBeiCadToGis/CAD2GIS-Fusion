@@ -66,6 +66,7 @@ from .output_writer import (
 )
 from .preprocessor import preprocess, reproject_geometries
 from .semantic_enricher import backfill_semantic_fields, enrich_semantic_labels
+from .fibre_allocation_audit import apply_schematic_fibre_fields
 from .semantic_mapper import SemanticMapper
 from .network_postprocessor import (
     BUSINESS_LAYER_BY_CODE,
@@ -897,7 +898,16 @@ class Pipeline:
         )
 
     def _stage4d_fusion_fibre_audit(self, ctx: PipelineContext) -> None:
-        """Run opt-in CODE-first allocation candidate extraction."""
+        """Apply unique schematic allocations, then run optional audit."""
+        profile = str(ctx.stats.get("drawing_profile") or "").lower()
+        if profile == "morocco":
+            result = apply_schematic_fibre_fields(ctx.annotations, ctx.gis_features)
+            ctx.stats["schematic_fibre_field_fill"] = result
+            ctx.report_progress(
+                "[层4d] 原理表纤芯回填: "
+                f"表 {result['tables']}, 写入 {result['applied']}, "
+                f"未解析 {len(result['unresolved'])}"
+            )
         settings = self.config.get("fusion_audit", {}) or {}
         if not bool(settings.get("enabled", False)):
             return
@@ -1275,6 +1285,7 @@ class Pipeline:
                 root_device_ownership_geometry(root_candidates[0])
                 if len(root_candidates) == 1 else None
             ),
+            building_primitives=ctx.cleaned_primitives,
         )
         imb_stats = {
             **service_relationship_stats,

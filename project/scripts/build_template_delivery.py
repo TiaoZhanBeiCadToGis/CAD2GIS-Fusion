@@ -37,6 +37,7 @@ def _find_qgis_python(explicit: Path | None) -> Path:
     if discovered:
         candidates.append(Path(discovered))
     candidates.extend(Path("D:/").glob("QGIS */bin/python-qgis-ltr.bat"))
+    candidates.extend(Path("D:/Tools").glob("QGIS */bin/python-qgis-ltr.bat"))
     candidates.extend(Path("C:/Program Files").glob("QGIS */bin/python-qgis-ltr.bat"))
     for candidate in candidates:
         if candidate and candidate.is_file():
