@@ -32,6 +32,12 @@ from .input_package import (
 )
 from .constraints import evaluate_structural_constraints
 from .scoring import score_scenario
+from .qgis_adapter import (
+    QGIS_INTERFACE_ACTIONS,
+    DesignQgisAdapter,
+    QgisReviewAction,
+    QgisReviewRequest,
+)
 
 __all__ = [
     "MODEL_SCHEMA_VERSION",
@@ -41,6 +47,7 @@ __all__ = [
     "ConstraintResult",
     "ConstraintStatus",
     "ConversionFeedback",
+    "DesignQgisAdapter",
     "DesignInputError",
     "DesignInputManifest",
     "DesignInputPackage",
@@ -51,6 +58,9 @@ __all__ = [
     "InputRelation",
     "InputValidationIssue",
     "PublicationRecord",
+    "QGIS_INTERFACE_ACTIONS",
+    "QgisReviewAction",
+    "QgisReviewRequest",
     "ReviewDecision",
     "Scenario",
     "ScoreBreakdown",
