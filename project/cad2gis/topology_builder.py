@@ -43,6 +43,27 @@ ENDPOINT_DEVICE_CODES_BY_LINE = {
     "4204011": frozenset({"4104011"}),
 }
 ENDPOINT_DEVICE_CODES = frozenset().union(*ENDPOINT_DEVICE_CODES_BY_LINE.values())
+NON_ROUTING_TOPOLOGY_ROLES = frozenset({
+    "NON_ROUTING_SUPPORT", "NON_OPTICAL_SUPPORT", "NON_OPTICAL_ROUTE",
+})
+NON_OPTICAL_CABLE_TYPES = frozenset({
+    "SLING_WIRE", "DROP_DUCT", "FEEDER_CABLE_ROUTE",
+})
+
+
+def _is_non_routing_line(feature: GISFeature) -> bool:
+    props = feature.fixed_props or {}
+    topology_role = str(props.get("TOPOLOGY_ROLE") or "").strip().upper()
+    cable_type = str(
+        props.get("TYPE_CABLE") or props.get("SOURCE_SUBTYPE") or ""
+    ).strip().upper().replace(" ", "_")
+    return (
+        topology_role in NON_ROUTING_TOPOLOGY_ROLES
+        or (
+            str(feature.standard_code) == "4203011"
+            and cable_type in NON_OPTICAL_CABLE_TYPES
+        )
+    )
 
 
 def _framework_ids(feature: GISFeature) -> set:
@@ -302,7 +323,7 @@ def link_endpoints_to_devices(
             continue
         if g.geom_type not in ("LineString", "MultiLineString"):
             continue
-        if (feat.fixed_props or {}).get("TOPOLOGY_ROLE") == "NON_ROUTING_SUPPORT":
+        if _is_non_routing_line(feat):
             stats["skipped_non_routing"] += 1
             continue
         allowed_device_codes = ENDPOINT_DEVICE_CODES_BY_LINE.get(feat.standard_code)
