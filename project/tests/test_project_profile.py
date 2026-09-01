@@ -221,6 +221,50 @@ def test_safe_mode_preserves_verified_handle_topology_without_inventing_code():
     assert cable.fixed_props["ORIGINE"] == "HANDLE:129BD"
 
 
+def test_project_profile_reserves_multi_root_topology_derived_cable_code():
+    root = GISFeature(
+        handle="ROOT", feature_type="SITE", standard_code="4102011",
+        layer="SITE", source_file="idn.dxf", geometry=Point(0, 0),
+        fixed_props={"CODE": "FDT-01", "TYPE": "FDT"}, instance_id="FDT-01",
+    )
+    fat = GISFeature(
+        handle="FAT", feature_type="BOITE", standard_code="4103011",
+        layer="BOITE", source_file="idn.dxf", geometry=Point(10, 0),
+        fixed_props={"CODE": "DMPH-1.010.A01", "TYPE": "FAT"},
+        instance_id="DMPH-1.010.A01",
+    )
+    cable = GISFeature(
+        handle="ASM", feature_type="CABLE", standard_code="4203011",
+        layer="CABLE", source_file="idn.dxf",
+        geometry=LineString([(0, 0), (10, 0)]),
+        fixed_props={
+            "ASSEMBLY_RULE_ID": "DEVICE_TO_DEVICE_PATH_V1",
+            "ENDPOINT_A_HANDLE": "ROOT",
+            "ENDPOINT_B_HANDLE": "FAT",
+        },
+    )
+    delivery = {
+        "strategy": "multi_root_downstream_code",
+        "project_code": "IDN-GOR",
+        "root_bindings": {"DMPH-1.010": "FDT-01"},
+        "role_prefixes": {
+            "TRANSPORT": "CTR", "DISTRIBUTION": "CDI", "RACCORDEMENT": "CDR",
+        },
+    }
+
+    manifest, report = apply_project_profile(
+        [root, fat, cable], None, {}, 3857,
+        cable_delivery_config=delivery,
+    )
+
+    assert cable.fixed_props["CODE"] == "CDI-IDN-GOR-DMPH-1.010.A01"
+    assert cable.fixed_props["ORIGINE"] == "FDT-01"
+    assert cable.fixed_props["EXTREMITE"] == "DMPH-1.010.A01"
+    assert cable.fixed_props["TYPE_CABLE"] == "DISTRIBUTION"
+    assert any(item.code == cable.fixed_props["CODE"] for item in manifest)
+    assert report["multi_root_cable_finalization"]["assigned_assets"] == 1
+
+
 def test_zpm_ref_sro_and_ref_pm_are_synchronized_aliases():
     zone = GISFeature(
         handle="Z1", feature_type="ZPM", standard_code="4304011",

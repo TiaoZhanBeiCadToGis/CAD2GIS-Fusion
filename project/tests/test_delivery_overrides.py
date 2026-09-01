@@ -92,3 +92,14 @@ def test_override_does_not_reclassify_wrong_source_layer() -> None:
     assert infrastructure.standard_code == "4204011"
     assert infrastructure.layer == "INFRASTRUCTURE"
     assert report["matched"] == 0
+
+
+def test_override_uses_standard_code_when_feature_layer_is_still_source_cad_layer() -> None:
+    sling = _line("SL-02", {"TYPE_CABLE": "SLING_WIRE"})
+    sling.layer = "GRT.100.SLING WIRE - AE"
+
+    report = apply_delivery_class_overrides([sling], SLING_OVERRIDE)
+
+    assert sling.standard_code == "4204011"
+    assert sling.layer == "INFRASTRUCTURE"
+    assert report["matched"] == 1

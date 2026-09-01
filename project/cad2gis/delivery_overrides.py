@@ -26,6 +26,11 @@ _CABLE_ONLY_FIELDS = {
     "EXTREMITE",
     "CABLE_ROLE",
 }
+_BUSINESS_LAYER_BY_CODE = {
+    "4101011": "IMB", "4102011": "SITE", "4103011": "BOITE",
+    "4104011": "PTECH", "4203011": "CABLE", "4204011": "INFRASTRUCTURE",
+    "4304011": "ZPM", "4305011": "ZNRO",
+}
 
 
 def _text(value: Any) -> str:
@@ -61,7 +66,10 @@ def apply_delivery_class_overrides(
         if not rule:
             continue
         from_layer = _text(rule.get("from_layer")).upper()
-        current_layer = _text(feature.layer).upper()
+        source_layer = _text(feature.layer)
+        current_layer = _BUSINESS_LAYER_BY_CODE.get(
+            str(feature.standard_code), source_layer.upper(),
+        )
         if from_layer and current_layer != from_layer:
             continue
 
@@ -74,6 +82,8 @@ def apply_delivery_class_overrides(
 
         props.setdefault("ORIGINAL_STANDARD_CODE", str(feature.standard_code))
         props.setdefault("ORIGINAL_BUSINESS_LAYER", current_layer)
+        if source_layer and source_layer.upper() != current_layer:
+            props.setdefault("SOURCE_LAYER", source_layer)
         props.setdefault("SOURCE_SUBTYPE", semantic_key)
         rejected = {
             field: props[field]
