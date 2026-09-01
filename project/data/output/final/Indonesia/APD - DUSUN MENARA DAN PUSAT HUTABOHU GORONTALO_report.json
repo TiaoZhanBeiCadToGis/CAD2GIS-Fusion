@@ -148673,7 +148673,8 @@
       "unresolved": 0,
       "source_overlap": 27,
       "colocated": 43,
-      "strict_fat_colocated": 43
+      "strict_fat_colocated": 43,
+      "optical_tail_colocated": 11
     },
     "network_micro_gaps": {
       "lines": 16,
@@ -148695,8 +148696,8 @@
     },
     "multi_root_cable_assembly": {
       "source_optical_features": 16,
-      "assembled_assets": 30,
-      "unresolved_paths": 18,
+      "assembled_assets": 33,
+      "unresolved_paths": 15,
       "capacity_conflicts": 0,
       "ambiguous_device_nodes": 0
     },
@@ -148713,8 +148714,8 @@
     },
     "removed_degenerate_edges": 0,
     "derived_infrastructure": 16,
-    "business_features": 967,
-    "review_features": 20,
+    "business_features": 970,
+    "review_features": 17,
     "service_relation_code_backfill": {
       "linked": 0,
       "unchanged": 682,
@@ -148723,13 +148724,13 @@
     }
   },
   "endpoint_linking": {
-    "endpoint_candidates": 251,
-    "accepted": 60,
+    "endpoint_candidates": 268,
+    "accepted": 66,
     "rejected_low_score": 0,
     "rejected_ambiguous": 0,
     "rejected_same_device": 0,
     "skipped_non_routing": 0,
-    "lines": 71
+    "lines": 74
   },
   "context_inference": {
     "profile": "indonesia",

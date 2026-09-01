@@ -180,6 +180,104 @@ def validate_indonesia_cable_frames(
     }
 
 
+def _source_cable_handles(row: pd.Series) -> set[str]:
+    """Collect source route handles from formal and quarantined cable rows."""
+
+    handles: set[str] = set()
+    for field in ("SOURCE_CABLE_HANDLES", "SOURCE_ROUTE_HANDLE", "HANDLE"):
+        raw = row.get(field)
+        if raw is None or (not isinstance(raw, (list, tuple, set)) and pd.isna(raw)):
+            continue
+        if isinstance(raw, (list, tuple, set)):
+            values = raw
+        else:
+            text = str(raw).strip()
+            if not text:
+                continue
+            try:
+                decoded = json.loads(text)
+                values = decoded if isinstance(decoded, list) else [decoded]
+            except (TypeError, ValueError, json.JSONDecodeError):
+                values = text.replace(";", ",").split(",")
+        handles.update(
+            str(value).strip().strip("[]\"'")
+            for value in values
+            if str(value).strip().strip("[]\"'")
+        )
+    return handles
+
+
+def validate_indonesia_fat_cable_evidence(
+    boite: pd.DataFrame,
+    cable: pd.DataFrame,
+    assembly_review: pd.DataFrame,
+    delivery_review: pd.DataFrame,
+    expected: dict,
+) -> dict:
+    """Require every FAT to meet its source-recorded optical route exactly.
+
+    A route can legitimately remain in either cable review layer.  Those
+    geometries are evidence quarantine, so excluding them would incorrectly
+    report the C branches as detached merely because they are not yet formal
+    business CABLE records.
+    """
+
+    fats = boite[
+        boite["TYPE"].fillna("").astype(str).str.upper().eq("FAT")
+    ]
+    if len(fats) != expected["fat_count"]:
+        raise AssertionError(f"Indonesia FAT source count changed: {len(fats)}")
+
+    route_geometries: dict[str, list] = {}
+    for frame in (cable, assembly_review, delivery_review):
+        for _, route in frame.iterrows():
+            geometry = route.get("geometry")
+            if geometry is None or geometry.is_empty:
+                continue
+            for handle in _source_cable_handles(route):
+                route_geometries.setdefault(handle, []).append(geometry)
+
+    detached: list[str] = []
+    exact = 0
+    for _, fat in fats.iterrows():
+        code = str(fat.get("CODE") or "").strip()
+        handle = str(fat.get("CONNECTED_CABLE_HANDLE") or "").strip()
+        matches = route_geometries.get(handle, [])
+        if not handle or not matches:
+            detached.append(f"{code or '<uncoded>'}:{handle or '<missing-handle>'}")
+            continue
+        distance = min(fat.geometry.distance(geometry) for geometry in matches)
+        if distance > 1e-8:
+            detached.append(f"{code or '<uncoded>'}:{handle}:distance={distance}")
+            continue
+        exact += 1
+    if detached or exact != expected["fat_recorded_cable_exact"]:
+        raise AssertionError(
+            "Indonesia FAT is detached from its recorded optical cable: "
+            + ", ".join(detached)
+        )
+
+    moved = fats[
+        fats["MOUNT_CABLE_STATUS"].fillna("").astype(str).eq(
+            "EVIDENCED_TAIL_COLOCATED"
+        )
+    ]
+    if len(moved) != expected["optical_tail_colocated"]:
+        raise AssertionError(
+            "Indonesia evidenced optical-tail repair count changed: "
+            f"{len(moved)}"
+        )
+    if not moved["MOUNT_CABLE_EVIDENCE"].fillna("").astype(str).eq(
+        "CONNECTED_CABLE_HANDLE_AND_UNIQUE_ENDPOINT"
+    ).all():
+        raise AssertionError("Indonesia optical-tail repair lost source evidence")
+
+    return {
+        "fat_recorded_cable_exact": exact,
+        "optical_tail_colocated": len(moved),
+    }
+
+
 def validate_indonesia_homepass(gpkg: Path, expected: dict) -> dict:
     """Validate the source Home Number → service area → formal FAT contract."""
 
@@ -533,6 +631,13 @@ def main() -> None:
         "REVIEW_UNREACHABLE_FROM_CONFIGURED_ROOT"
     ).all():
         raise AssertionError("Indonesia CABLE delivery review reason changed")
+    fat_cable_evidence = validate_indonesia_fat_cable_evidence(
+        iboite,
+        cable,
+        assembly_review,
+        delivery_review,
+        contract["countries"]["Indonesia"]["invariants"],
+    )
 
     mounted = iboite[
         iboite["MOUNT_GEOMETRY_STATUS"].fillna("").isin(
@@ -620,6 +725,7 @@ def main() -> None:
             "cable_total": len(cable),
             "cable_delivery": indonesia_cable_delivery,
             "cable_review": actual_review,
+            "fat_cable_evidence": fat_cable_evidence,
             "colocated_boite_ptech": len(mount_distances),
             "fat_ptech_exact": len(fat_distances),
             "fat_capacity_16": int(fats["CAPACITE"].eq(16).sum()),
