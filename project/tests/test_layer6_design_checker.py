@@ -174,6 +174,38 @@ class TestDeviceCode:
                          if it.rule_id == "5.40"]
         assert isolation_540 == []  # 既不报悬空也不报箱体无光缆
 
+    def test_fdt_site_is_a_valid_distribution_root_and_endpoint(self):
+        """FDT 已统一进入 SITE，也必须能承载 REF_PM 和光缆端点引用。"""
+        site = GISFeature(
+            handle="s1", feature_type="站点", standard_code="4102011",
+            layer="SITE", instance_id="FDT-01", geometry=Point(0, 0),
+            fixed_props={"CODE": "FDT-01", "TYPE": "FDT"},
+        )
+        fat = GISFeature(
+            handle="b1", feature_type="箱体", standard_code="4103011",
+            layer="BOITE", instance_id="DMPH-1.010.A01", geometry=Point(10, 0),
+            fixed_props={"CODE": "DMPH-1.010.A01", "TYPE": "FAT"},
+        )
+        cable = GISFeature(
+            handle="c1", feature_type="光缆", standard_code="4203011",
+            layer="CABLE", instance_id="CDI-IDN-GOR-DMPH-1.010.A01",
+            geometry=LineString([(0, 0), (10, 0)]),
+            fixed_props={
+                "CODE": "CDI-IDN-GOR-DMPH-1.010.A01",
+                "TYPE_CABLE": "DISTRIBUTION",
+                "REF_PM": "FDT-01",
+                "ORIGINE": "FDT-01",
+                "EXTREMITE": "DMPH-1.010.A01",
+            },
+        )
+
+        checker = DesignChecker()
+        _, items = checker.check_all(
+            {"SITE": [site], "BOITE": [fat], "CABLE": [cable]}
+        )
+
+        assert [item for item in items if item.rule_id in {"5.30", "5.40"}] == []
+
 
 # ── 6.6 端点重合检查容差(与 link_endpoints 共用)──
 

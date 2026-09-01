@@ -1,13 +1,15 @@
 # 当前开发交接
 
-> 状态日期：2026-08-31。本文替代旧 v4/v6、173/173、253/253、277 要素和旧 tests 口径。
+> 状态日期：2026-09-01。本文替代旧 v4/v6、173/173、253/253、277/959 要素和旧 tests 口径。
 
 ## 已完成
 
 - 核心系统保持通用模块 + 语义 profile 架构，没有为两张图纸复制专用流水线。
 - 团队版摩洛哥思路已抽象为通用的 building/service resolver、图纸语义、树形拓扑、rooted delivery 和 QGIS 样式目录。
-- FDT/Rack 全局映射为 SITE；Morocco 1 个 SITE 接 7 条光学 CABLE，Indonesia 2 个 SITE 各接 3 条。
-- Indonesia DMPH 父树约束、跨视口 HANDLE 去污染、回走轨迹折叠、FAT/PTECH 共点和非光学 CABLE 分类已落地。
+- FDT/Rack 全局映射为 SITE；Morocco 1 个 SITE 接 7 条光学 CABLE；Indonesia 组装后的 2 个 SITE 各直接接 2 条正式 CABLE，3 个源端口仍保留为证据。
+- Indonesia DMPH 父树约束、跨视口 HANDLE 去污染、回走轨迹折叠、FAT/PTECH 共点、Sling Wire→INF/AERIEN 和双根 CABLE 定向/CODE 已落地。
+- Indonesia 正式 CABLE 为 26 条 Distribution；全部填写标准 `CODE/NOM/ORIGINE/EXTREMITE/TYPE_CABLE/REF_PM`，CODE 按下游设备稳定派生，`REF_PM` 引用 FDT SITE。未发现可证实的 Transport 或 Raccordement，不按容量猜角色。
+- 25 条 Sling Wire 进入 INFRASTRUCTURE，另有 16 条派生承载设施；18 条无设备分叉/悬端和 4 条根不可达线路进入专用复核层，不污染正式 CABLE。
 - 服务关系策略按结构证据自动选择，不依赖国家名。Indonesia 682 条 Home Number 以源文字点生成 IMB，43 个区域与最终共点 FAT 做唯一完整匹配；679 个数字门牌按批准前缀生成 CODE，3 个具名学校不编造 CODE，682 个 BPE_CODE 均可解析。
 - Morocco 17 个 IMB 均保留源 `Imm xx` 名称并落在服务 PBO 上；共享墙附近的 `Imm 08` 通过唯一完整标签—服务面匹配落到 `PBO-AGA-ALB-TR2-241`，精确共点。17 个唯一引用且精确共点的 PBO 按项目负责人确认写入 `MODE_POSE=IMMEUBLE` 与建筑接入角色；普通邻近或多候选不得反推。
 - QGIS 点标注冲突采用 `IMB > SITE > BOITE > PTECH`，解决 BOITE 文字遮住 IMB；SITE 全部使用六边形，IMB 使用单一方形 `Building / premise`，全局地图钩子未改。
@@ -23,7 +25,7 @@
 | 数据集 | 总数 | SITE | BOITE | PTECH | IMB | CABLE | INF | ZPM | ZNRO |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Morocco | 125 | 1 | 46 | 0 | 17 | 25 | 34 | 1 | 1 |
-| Indonesia | 959 | 2 | 43 | 167 | 682 | 44 | 19 | 1 | 1 |
+| Indonesia | 963 | 2 | 43 | 167 | 682 | 26 | 41 | 1 | 1 |
 
 验证入口：
 
@@ -33,7 +35,7 @@ python project/scripts/validate_current_deliveries.py
 python -m pytest project/tests -q
 ```
 
-最后一次完整测试为 **631 passed、0 skipped**；真实 Morocco DXF 回归测试已改为相对测试文件定位。测试通过不等于 GIS 人工正确率。
+本轮完成后的测试与正式成品校验结果见 `CHANGELOG.md` 最新条目。测试通过不等于 GIS 人工正确率。
 
 ## Git 同步状态
 

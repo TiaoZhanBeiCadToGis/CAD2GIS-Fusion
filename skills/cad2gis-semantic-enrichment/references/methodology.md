@@ -8,7 +8,7 @@
 | BOITE | Point | FAT, PBO, BPE, closure, ODF |
 | PTECH | Point | Chamber, pole, facade anchor, support point |
 | IMB | Point | Building/business premise |
-| CABLE | LineString | Drawing-declared cable family: optical cable plus explicitly named non-optical cable/support routes; fibre capacity only when evidenced |
+| CABLE | LineString | Optical cable, plus a non-optical cable product only when the target model explicitly requires it; fibre capacity only when evidenced |
 | INFRASTRUCTURE | LineString | Underground, aerial, facade or in-building carrier |
 | ZPM | Polygon | PM/SRO service zone |
 | ZNRO | Polygon | NRO service zone |
@@ -39,11 +39,14 @@ For example, Morocco may state `48FO`, while an Indonesia cable table states
 `FIBER 48C/4T`: parse both as explicit capacity evidence and preserve the tube
 count when present. Apply a legend row to physical geometry only when its CAD
 layer, colour, line type and geometry signature match uniquely inside the same
-drawing. In the current Indonesia project profile, the source `CABLE TYPE`
-table explicitly declares `SLING WIRE`, `DROP DUCT` and
-`FEEDER CABLE ROUTE` as CABLE classes. Preserve them in CABLE with a
-non-optical topology role; they must not receive fibre capacity or optical
-ORIGINE/EXTREMITE merely because the table groups them under cable.
+drawing. A source `CABLE TYPE` table may group optical cable, physical support
+and duct examples together for drafting convenience. That grouping is
+vocabulary evidence, not an eight-layer classification rule. In the locked
+Gorontalo profile, project review confirms `SLING WIRE` as an aerial physical
+support, so it is delivered as `INFRASTRUCTURE/AERIEN` with
+`TOPOLOGY_ROLE=PHYSICAL_SUPPORT`; fibre capacity, optical endpoints and CODE
+remain empty. Other drawings and other non-optical rows require their own
+engineering evidence.
 
 The explicit legend crosswalk used by the implementation is:
 
@@ -55,7 +58,8 @@ The explicit legend crosswalk used by the implementation is:
 | Pole, handhole/manhole/chamber, pedestal | PTECH | This is a support/technical point, not an optical splice. |
 | ONT-RES/ONT-MDU or confirmed premise | IMB | Generic room/grid labels alone do not create IMB. |
 | Numeric `FO` or `C/T` cable, loose/existing optical cable | CABLE | Optical topology; capacity is null when the row gives none. |
-| Drawing-declared `SLING WIRE`, `DROP DUCT`, `FEEDER CABLE ROUTE` | CABLE | Preserve source subtype; mark non-optical support/route, with null fibre capacity and no optical endpoints. |
+| Confirmed physical support such as Gorontalo `SLING WIRE` | INFRASTRUCTURE | Preserve source subtype; set the evidenced carrier type/role, with null fibre capacity, optical endpoints and CODE. Scope the override to the drawing profile. |
+| `DROP DUCT`, `FEEDER CABLE ROUTE` or other non-optical legend rows | profile-dependent | The legend family alone is insufficient; decide from engineering semantics and the target schema, otherwise retain as evidence/review. |
 | Duct/GC/facade/adduction/pipe/boring/trenching/riser/guy | INFRASTRUCTURE | Requires explicit carrier evidence. INFRASTRUCTURE is never a fallback for an unrecognized CABLE. |
 | Explicit ZPM/ZONE PM | ZPM | Never substitute an arbitrary drawing frame. |
 | Explicit ZNRO/ZONE NRO | ZNRO | Never substitute an arbitrary drawing frame. |

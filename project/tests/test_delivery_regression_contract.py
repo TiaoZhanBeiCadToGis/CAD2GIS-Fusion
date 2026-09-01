@@ -5,6 +5,11 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 import zipfile
 
+import pandas as pd
+import pytest
+
+from scripts.validate_current_deliveries import validate_indonesia_cable_frames
+
 
 def test_delivery_regression_contract_is_complete_and_consistent():
     project = Path(__file__).resolve().parents[1]
@@ -25,7 +30,7 @@ def test_delivery_regression_contract_is_complete_and_consistent():
         "ZPM",
         "ZNRO",
     ]
-    for country, expected_total in (("Indonesia", 959), ("Morocco", 125)):
+    for country, expected_total in (("Indonesia", 963), ("Morocco", 125)):
         profile = contract["countries"][country]
         assert set(profile["layer_counts"]) == set(contract["layers"])
         assert sum(profile["layer_counts"].values()) == expected_total
@@ -33,6 +38,17 @@ def test_delivery_regression_contract_is_complete_and_consistent():
     assert contract["countries"]["Indonesia"]["invariants"]["fdt_business_layer"] == "SITE"
     indonesia = contract["countries"]["Indonesia"]
     assert indonesia["layer_counts"]["IMB"] == 682
+    assert indonesia["layer_counts"]["CABLE"] == 26
+    assert indonesia["layer_counts"]["INFRASTRUCTURE"] == 41
+    assert indonesia["invariants"]["formal_optical_cable_count"] == 26
+    assert indonesia["invariants"]["formal_cable_role_counts"] == {
+        "DISTRIBUTION": 26,
+    }
+    assert indonesia["invariants"]["sling_wire_infrastructure_count"] == 25
+    assert indonesia["invariants"]["cable_review_counts"] == {
+        "assembly": 18,
+        "delivery": 4,
+    }
     assert indonesia["invariants"]["homepass_numeric_count"] == 679
     assert indonesia["invariants"]["homepass_named_count"] == 3
     assert indonesia["invariants"]["homepass_service_area_count"] == 43
@@ -57,6 +73,53 @@ def test_contract_rejects_known_conflicting_upstream_assumptions():
     assert "ZNRO" in rejected
     assert "IMM" in rejected and "unique building face" in rejected
     assert "Home Number" in rejected and "annotation-only" in rejected
+
+
+def test_indonesia_cable_validator_requires_formal_optical_assets_and_sling_in_infrastructure():
+    cable = pd.DataFrame(
+        [{
+            "CODE": "CDI-IDN-GOR-DMPH-1.010.A01",
+            "NOM": "CDI-IDN-GOR-DMPH-1.010.A01",
+            "ORIGINE": "FDT-01",
+            "EXTREMITE": "DMPH-1.010.A01",
+            "TYPE_CABLE": "DISTRIBUTION",
+            "REF_PM": "FDT-01",
+            "CAPACITE": 48,
+            "NB_FIBRE_UTIL": None,
+            "NB_FIBRE_DISP": None,
+            "SOURCE_CABLE_HANDLES": '["13546"]',
+        }]
+    )
+    infrastructure = pd.DataFrame(
+        [{
+            "CODE": None,
+            "NOM": None,
+            "TYPE": "AERIEN",
+            "SOURCE_SUBTYPE": "SLING_WIRE",
+            "TOPOLOGY_ROLE": "PHYSICAL_SUPPORT",
+        }]
+    )
+    site = pd.DataFrame([{"CODE": "FDT-01"}])
+    boite = pd.DataFrame([{"CODE": "DMPH-1.010.A01"}])
+    imb = pd.DataFrame(columns=["CODE"])
+    expected = {
+        "formal_optical_cable_count": 1,
+        "formal_cable_role_counts": {"DISTRIBUTION": 1},
+        "sling_wire_infrastructure_count": 1,
+    }
+
+    result = validate_indonesia_cable_frames(
+        cable, infrastructure, site, boite, imb, expected
+    )
+    assert result["formal_optical_cable"] == 1
+    assert result["sling_wire_infrastructure"] == 1
+
+    bad = cable.copy()
+    bad.loc[0, "REF_PM"] = "DMPH-1.010"
+    with pytest.raises(AssertionError, match="REF_PM"):
+        validate_indonesia_cable_frames(
+            bad, infrastructure, site, boite, imb, expected
+        )
 
 
 def test_final_business_qml_uses_standard_field_names_without_display_aliases():

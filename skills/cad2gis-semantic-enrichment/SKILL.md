@@ -44,14 +44,19 @@ schemas, or QGIS styling.
    provenance, but emit one logical SITE point and converge every owned
    optical cable endpoint on it. Do not apply this to Sling Wire, Drop Duct or
    Feeder Cable Route.
-9. Render FDT/SITE as a restrained fixed-size point marker. Never reconstruct
+9. Treat a CAD legend/table family as source vocabulary, not as the final
+   eight-layer class. A drawing profile may move a confirmed physical support
+   such as Gorontalo `SLING WIRE` to `INFRASTRUCTURE/AERIEN`; clear optical
+   capacity/endpoints/CODE and preserve rejected source fields as audit
+   evidence. Never apply that drawing-scoped decision globally.
+10. Render FDT/SITE as a restrained fixed-size point marker. Never reconstruct
    the source rack footprint as a giant filled QGIS business symbol; the
    footprint remains contact/audit evidence in the rich delivery.
-10. Generate the template package: eight English-named Shapefile families with
+11. Generate the template package: eight English-named Shapefile families with
    QML/QMD, GeoPackage, reports, preview and one portable QGZ. Keep
    INFRASTRUCTURE above CABLE. Raw CAD text/layout, schematic links, legends,
    tables and gap layers stay outside the delivery tree.
-11. Run focused tests, `python -m pytest project/tests -q`,
+12. Run focused tests, `python -m pytest project/tests -q`,
     `python project/scripts/validate_current_deliveries.py`, PyQGIS reload and
     visual checks of both fixed projects before claiming completion.
 

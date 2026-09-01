@@ -1,6 +1,6 @@
 # 当前问题与验收缺口
 
-> 更新时间：2026-08-31。只列仍未解决或仍需外部确认的问题；历史项见 `CHANGELOG.md` 与 `archive/`。
+> 更新时间：2026-09-01。只列仍未解决或仍需外部确认的问题；历史项见 `CHANGELOG.md` 与 `archive/`。
 
 ## P0：正式验收前
 
@@ -19,7 +19,7 @@
 1. **DMPH 共点语义**：43 个 FAT/PTECH 共点不得被通用“PTECH 必须落在 INF”规则移动或误报。
 2. **跨布局共享 HANDLE**：仍需扩充父树和 TOPOLOGY 正反样本，防止同一对象在多个视口重复归属。
 3. **Homepass 关系尚未人工签字**：682 条均有源文字、唯一区域和唯一 FAT 关系，自动结构门禁已通过，但 `HUMAN_VERIFICATION_STATUS` 仍为 `NOT_VERIFIED`。需按 43 个服务区分层抽检，特别覆盖 11 个 profile 授权闭合区域、3 个具名学校和边界附近门牌。
-4. **CABLE CODE 编号口径尚未批准**：当前 Indonesia CABLE 的标准 `CODE` 字段仍为空；需先确认编号来源或格式，不能仅按顺序自动编造。本轮只修复 QGIS 展示名，不把该事项伪装成已解决。
+4. **22 条光缆路径仍需人工复核**：18 条组装路径停在非设备分叉或悬端，另有 4 条逻辑线路不能从配置的 FDT 根到达。它们已分别进入 `CABLE_ASSEMBLY_REVIEW` 和 `CABLE_DELIVERY_REVIEW`，没有混入正式 26 条 CABLE；需回看源图决定是缺失设备、绘图回走还是应删除的辅助线。
 
 ## P2：工程技术债
 
@@ -27,8 +27,12 @@
 2. Shapefile 有 10 字符字段名和编码限制；完整审计以 GPKG 为准。
 3. 候选值/provenance 尚未统一为跨八层状态机。
 4. 大型 DWG 仍以全量重跑为主，缺少阶段缓存。
+5. Indonesia 报告虽为 0 个结构/语义错误，但约 1.5 万条“CAD 无外部业务字段”和旧值域告警仍会把综合健康分压为 0；需把证据缺失、值域兼容与真正结构风险拆成独立指标，不能仅看单一总分。
 
 ## 本轮已解决（2026-08-31）
+
+- 2026-09-01：Indonesia 正式光缆从 CAD 碎线重组为 26 条双根可达资产，标准 `CODE/NOM/ORIGINE/EXTREMITE/TYPE_CABLE/REF_PM` 已填；当前证据只支持 26 条 Distribution，不制造 Transport/Raccordement。CODE 由下游设备 CODE 稳定派生，`REF_PM` 引用 FDT SITE。
+- 2026-09-01：25 条 Sling Wire 已按确认工程语义移入 `INFRASTRUCTURE/AERIEN`，无容量、光学端点或虚构 CODE；三条 25 m 光缆图例样线通过通用图例区域算法排除。
 
 - Indonesia QGIS 字段展示名已恢复为竞赛标准字段：八层 QML 与 QGZ 内嵌工程均不再使用 `Asset ID`、`From Asset`、`To Asset`、`Cable Role` 等替代别名；DBF/GPKG 字段名和值未改。构建器和双国回归门禁已同步修复，防止下次重建回归。
 - 新图纸服务路线不再按国家名二选一：结构证据完整时自动选择 `terminal_pbo_building`、`homepass_fat_area` 或 `hybrid`，证据不足进入 `conservative`。

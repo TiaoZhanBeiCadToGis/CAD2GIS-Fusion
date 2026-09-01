@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "baseline_date": "2026-08-31",
+  "baseline_date": "2026-09-01",
   "purpose": "Protect evidence-bounded semantics while allowing unseen drawings to use the generic engine",
   "source_of_truth": "Current locally verified final packages plus project-specific semantic evidence",
   "layers": [
@@ -15,15 +15,15 @@
   ],
   "countries": {
     "Indonesia": {
-      "total_features": 959,
+      "total_features": 963,
       "crs": "EPSG:4326",
       "layer_counts": {
         "SITE": 2,
         "BOITE": 43,
         "PTECH": 167,
         "IMB": 682,
-        "CABLE": 44,
-        "INFRASTRUCTURE": 19,
+        "CABLE": 26,
+        "INFRASTRUCTURE": 41,
         "ZPM": 1,
         "ZNRO": 1
       },
@@ -42,6 +42,15 @@
         "homepass_service_boite_count": 43,
         "homepass_formal_code_count": 679,
         "homepass_bpe_code_count": 682,
+        "formal_optical_cable_count": 26,
+        "formal_cable_role_counts": {
+          "DISTRIBUTION": 26
+        },
+        "sling_wire_infrastructure_count": 25,
+        "cable_review_counts": {
+          "assembly": 18,
+          "delivery": 4
+        },
         "homepass_named_labels": [
           "SDN 10 LIMBOTO BARAT",
           "SDN 9 LIMBOTO BARAT PUNYA CILU",

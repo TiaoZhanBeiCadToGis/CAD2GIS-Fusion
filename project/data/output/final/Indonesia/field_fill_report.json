@@ -1,39 +1,9 @@
 {
   "profile": null,
-  "formal_feature_count": 959,
-  "assigned_code_count": 893,
-  "unassigned_code_count": 66,
+  "formal_feature_count": 963,
+  "assigned_code_count": 919,
+  "unassigned_code_count": 44,
   "events": [
-    {
-      "stable_key": "b35f1f5395dde0fa3da1adb2",
-      "layer": "CABLE",
-      "handle": "4B64",
-      "field": "LONGUEUR",
-      "source": "GEOMETRY",
-      "rule_id": "METRIC_LENGTH",
-      "old_value": null,
-      "new_value": 24.999
-    },
-    {
-      "stable_key": "82051414f242c91a30e8ab7c",
-      "layer": "CABLE",
-      "handle": "4B65",
-      "field": "LONGUEUR",
-      "source": "GEOMETRY",
-      "rule_id": "METRIC_LENGTH",
-      "old_value": null,
-      "new_value": 24.999
-    },
-    {
-      "stable_key": "065b185f4d288507ae75bebb",
-      "layer": "CABLE",
-      "handle": "4B67",
-      "field": "LONGUEUR",
-      "source": "GEOMETRY",
-      "rule_id": "METRIC_LENGTH",
-      "old_value": null,
-      "new_value": 24.999
-    },
     {
       "stable_key": "a35c6fc6ec6f84fa99d7244f",
       "layer": "SITE",
@@ -102,7 +72,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": 122.91685722273893
+      "new_value": 122.916853912175
     },
     {
       "stable_key": "a62931b11341cd305d9f8276",
@@ -112,7 +82,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": 0.6153968014612909
+      "new_value": 0.6153988974800912
     },
     {
       "stable_key": "4abe0e7e6cdafe8ae90c15ff",
@@ -322,7 +292,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": 122.91774932213758
+      "new_value": 122.91774383785302
     },
     {
       "stable_key": "afc77a7637d7a3253cbd2ad6",
@@ -332,7 +302,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": 0.6209023423864917
+      "new_value": 0.6209063401835992
     },
     {
       "stable_key": "fd2cf0104e958820a0a59d97",
@@ -682,7 +652,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": 122.91463285226362
+      "new_value": 122.91463240000003
     },
     {
       "stable_key": "a650ef8f47e197c87ab9cbeb",
@@ -692,7 +662,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": 0.6171534966260723
+      "new_value": 0.6171517999999744
     },
     {
       "stable_key": "770d86421ea9f22e7605bb23",
@@ -935,168 +905,8 @@
       "new_value": 0.6306794857779083
     },
     {
-      "stable_key": "9a07ddb0a86c2f0b319b794e",
-      "layer": "CABLE",
-      "handle": "13542",
-      "field": "LONGUEUR",
-      "source": "GEOMETRY",
-      "rule_id": "METRIC_LENGTH",
-      "old_value": null,
-      "new_value": 328.805
-    },
-    {
-      "stable_key": "2da4eebd6f8901537622eee0",
-      "layer": "CABLE",
-      "handle": "13546",
-      "field": "LONGUEUR",
-      "source": "GEOMETRY",
-      "rule_id": "METRIC_LENGTH",
-      "old_value": null,
-      "new_value": 760.599
-    },
-    {
-      "stable_key": "2da4eebd6f8901537622eee0",
-      "layer": "CABLE",
-      "handle": "13546",
-      "field": "LONGUEUR",
-      "source": "GEOMETRY",
-      "rule_id": "METRIC_LENGTH",
-      "old_value": null,
-      "new_value": 37.769
-    },
-    {
-      "stable_key": "2da4eebd6f8901537622eee0",
-      "layer": "CABLE",
-      "handle": "13546",
-      "field": "LONGUEUR",
-      "source": "GEOMETRY",
-      "rule_id": "METRIC_LENGTH",
-      "old_value": null,
-      "new_value": 549.699
-    },
-    {
-      "stable_key": "2da4eebd6f8901537622eee0",
-      "layer": "CABLE",
-      "handle": "13546",
-      "field": "LONGUEUR",
-      "source": "GEOMETRY",
-      "rule_id": "METRIC_LENGTH",
-      "old_value": null,
-      "new_value": 9.897
-    },
-    {
-      "stable_key": "2da4eebd6f8901537622eee0",
-      "layer": "CABLE",
-      "handle": "13546",
-      "field": "LONGUEUR",
-      "source": "GEOMETRY",
-      "rule_id": "METRIC_LENGTH",
-      "old_value": null,
-      "new_value": 123.877
-    },
-    {
-      "stable_key": "743a2337f98ccc70f9e16748",
-      "layer": "CABLE",
-      "handle": "13549",
-      "field": "LONGUEUR",
-      "source": "GEOMETRY",
-      "rule_id": "METRIC_LENGTH",
-      "old_value": null,
-      "new_value": 331.324
-    },
-    {
-      "stable_key": "f35eb37cbaceefcd0898fa6a",
-      "layer": "CABLE",
-      "handle": "1354C",
-      "field": "LONGUEUR",
-      "source": "GEOMETRY",
-      "rule_id": "METRIC_LENGTH",
-      "old_value": null,
-      "new_value": 29.019
-    },
-    {
-      "stable_key": "f35eb37cbaceefcd0898fa6a",
-      "layer": "CABLE",
-      "handle": "1354C",
-      "field": "LONGUEUR",
-      "source": "GEOMETRY",
-      "rule_id": "METRIC_LENGTH",
-      "old_value": null,
-      "new_value": 548.789
-    },
-    {
-      "stable_key": "f35eb37cbaceefcd0898fa6a",
-      "layer": "CABLE",
-      "handle": "1354C",
-      "field": "LONGUEUR",
-      "source": "GEOMETRY",
-      "rule_id": "METRIC_LENGTH",
-      "old_value": null,
-      "new_value": 83.281
-    },
-    {
-      "stable_key": "faa0807b2e9cd031cf10775d",
-      "layer": "CABLE",
-      "handle": "1354F",
-      "field": "LONGUEUR",
-      "source": "GEOMETRY",
-      "rule_id": "METRIC_LENGTH",
-      "old_value": null,
-      "new_value": 217.264
-    },
-    {
-      "stable_key": "faa0807b2e9cd031cf10775d",
-      "layer": "CABLE",
-      "handle": "1354F",
-      "field": "LONGUEUR",
-      "source": "GEOMETRY",
-      "rule_id": "METRIC_LENGTH",
-      "old_value": null,
-      "new_value": 10.568
-    },
-    {
-      "stable_key": "faa0807b2e9cd031cf10775d",
-      "layer": "CABLE",
-      "handle": "1354F",
-      "field": "LONGUEUR",
-      "source": "GEOMETRY",
-      "rule_id": "METRIC_LENGTH",
-      "old_value": null,
-      "new_value": 135.198
-    },
-    {
-      "stable_key": "86b5f2137ffb9db69a6e3014",
-      "layer": "CABLE",
-      "handle": "13552",
-      "field": "LONGUEUR",
-      "source": "GEOMETRY",
-      "rule_id": "METRIC_LENGTH",
-      "old_value": null,
-      "new_value": 1813.187
-    },
-    {
-      "stable_key": "86b5f2137ffb9db69a6e3014",
-      "layer": "CABLE",
-      "handle": "13552",
-      "field": "LONGUEUR",
-      "source": "GEOMETRY",
-      "rule_id": "METRIC_LENGTH",
-      "old_value": null,
-      "new_value": 40.805
-    },
-    {
-      "stable_key": "86b5f2137ffb9db69a6e3014",
-      "layer": "CABLE",
-      "handle": "13552",
-      "field": "LONGUEUR",
-      "source": "GEOMETRY",
-      "rule_id": "METRIC_LENGTH",
-      "old_value": null,
-      "new_value": 45.729
-    },
-    {
-      "stable_key": "74981eeef1091b50148da608",
-      "layer": "CABLE",
+      "stable_key": "c5ccd0c710abf2321297e98d",
+      "layer": "INFRASTRUCTURE",
       "handle": "13559",
       "field": "LONGUEUR",
       "source": "GEOMETRY",
@@ -1105,8 +915,8 @@
       "new_value": 41.299
     },
     {
-      "stable_key": "8e890061342fb235c2772079",
-      "layer": "CABLE",
+      "stable_key": "d2de346f8d4b8391ff4c317a",
+      "layer": "INFRASTRUCTURE",
       "handle": "1355C",
       "field": "LONGUEUR",
       "source": "GEOMETRY",
@@ -1115,8 +925,8 @@
       "new_value": 49.15
     },
     {
-      "stable_key": "12745d720000447626216936",
-      "layer": "CABLE",
+      "stable_key": "02964992ac2e9604355536a3",
+      "layer": "INFRASTRUCTURE",
       "handle": "1355F",
       "field": "LONGUEUR",
       "source": "GEOMETRY",
@@ -1125,8 +935,8 @@
       "new_value": 56.364
     },
     {
-      "stable_key": "2bba5ce6fb822afd657f4c6f",
-      "layer": "CABLE",
+      "stable_key": "286da6695cb20753a78c148a",
+      "layer": "INFRASTRUCTURE",
       "handle": "13562",
       "field": "LONGUEUR",
       "source": "GEOMETRY",
@@ -1135,8 +945,8 @@
       "new_value": 56.929
     },
     {
-      "stable_key": "613d67419dcabe3783c24a79",
-      "layer": "CABLE",
+      "stable_key": "3189bb1be642f6ce8b8a6743",
+      "layer": "INFRASTRUCTURE",
       "handle": "13565",
       "field": "LONGUEUR",
       "source": "GEOMETRY",
@@ -1145,8 +955,8 @@
       "new_value": 92.697
     },
     {
-      "stable_key": "968e878386e18d8f0cec88a4",
-      "layer": "CABLE",
+      "stable_key": "4f4e5ca98ef3cf8319a23ff0",
+      "layer": "INFRASTRUCTURE",
       "handle": "13568",
       "field": "LONGUEUR",
       "source": "GEOMETRY",
@@ -1155,8 +965,8 @@
       "new_value": 94.623
     },
     {
-      "stable_key": "02d9ad892eb3bd04368b21b5",
-      "layer": "CABLE",
+      "stable_key": "1c2fd56cdac119995732344f",
+      "layer": "INFRASTRUCTURE",
       "handle": "1356B",
       "field": "LONGUEUR",
       "source": "GEOMETRY",
@@ -1165,8 +975,8 @@
       "new_value": 51.28
     },
     {
-      "stable_key": "1ca36420328bfff7bfbe369d",
-      "layer": "CABLE",
+      "stable_key": "c72003b83624c2e08ff8af34",
+      "layer": "INFRASTRUCTURE",
       "handle": "1356E",
       "field": "LONGUEUR",
       "source": "GEOMETRY",
@@ -1175,8 +985,8 @@
       "new_value": 54.962
     },
     {
-      "stable_key": "de889db0d8d704816f0188d1",
-      "layer": "CABLE",
+      "stable_key": "4541820a7b7f973495e44a0a",
+      "layer": "INFRASTRUCTURE",
       "handle": "13571",
       "field": "LONGUEUR",
       "source": "GEOMETRY",
@@ -1185,8 +995,8 @@
       "new_value": 78.583
     },
     {
-      "stable_key": "a80f76c4714a08a12ea3559e",
-      "layer": "CABLE",
+      "stable_key": "9a55b382c32da43acf899eee",
+      "layer": "INFRASTRUCTURE",
       "handle": "13574",
       "field": "LONGUEUR",
       "source": "GEOMETRY",
@@ -1195,8 +1005,8 @@
       "new_value": 108.356
     },
     {
-      "stable_key": "0254f8f0b5af394675d4a7e2",
-      "layer": "CABLE",
+      "stable_key": "b3fda07e9891a9826e0341a4",
+      "layer": "INFRASTRUCTURE",
       "handle": "13577",
       "field": "LONGUEUR",
       "source": "GEOMETRY",
@@ -1205,8 +1015,8 @@
       "new_value": 52.878
     },
     {
-      "stable_key": "1cce8b978583fd74b24f22f0",
-      "layer": "CABLE",
+      "stable_key": "8c7c0c4c0b175306c5d8128f",
+      "layer": "INFRASTRUCTURE",
       "handle": "1357A",
       "field": "LONGUEUR",
       "source": "GEOMETRY",
@@ -1215,8 +1025,8 @@
       "new_value": 58.719
     },
     {
-      "stable_key": "ceb77f337a6b650143c9932f",
-      "layer": "CABLE",
+      "stable_key": "e1c643f04125e7b6a3b4b36b",
+      "layer": "INFRASTRUCTURE",
       "handle": "1357D",
       "field": "LONGUEUR",
       "source": "GEOMETRY",
@@ -1225,8 +1035,8 @@
       "new_value": 65.839
     },
     {
-      "stable_key": "25095a603879d900a3001600",
-      "layer": "CABLE",
+      "stable_key": "5980ba009ffaf878ed55341d",
+      "layer": "INFRASTRUCTURE",
       "handle": "13580",
       "field": "LONGUEUR",
       "source": "GEOMETRY",
@@ -1235,8 +1045,8 @@
       "new_value": 113.934
     },
     {
-      "stable_key": "981c8d089f33b1c090504ac9",
-      "layer": "CABLE",
+      "stable_key": "1bd7a38def45de896504ba90",
+      "layer": "INFRASTRUCTURE",
       "handle": "13583",
       "field": "LONGUEUR",
       "source": "GEOMETRY",
@@ -1245,8 +1055,8 @@
       "new_value": 128.763
     },
     {
-      "stable_key": "1430087622f55d99227eacb7",
-      "layer": "CABLE",
+      "stable_key": "164feecdb48f0865c4cad7c2",
+      "layer": "INFRASTRUCTURE",
       "handle": "13586",
       "field": "LONGUEUR",
       "source": "GEOMETRY",
@@ -1255,8 +1065,8 @@
       "new_value": 148.958
     },
     {
-      "stable_key": "8a0010df04caa4cc3ea6ce05",
-      "layer": "CABLE",
+      "stable_key": "acc2a079e680be9f62dad903",
+      "layer": "INFRASTRUCTURE",
       "handle": "13589",
       "field": "LONGUEUR",
       "source": "GEOMETRY",
@@ -1265,8 +1075,8 @@
       "new_value": 156.128
     },
     {
-      "stable_key": "131087f72610f9a60a177d6d",
-      "layer": "CABLE",
+      "stable_key": "cf04c3ffd83fe262c9f62be8",
+      "layer": "INFRASTRUCTURE",
       "handle": "1358C",
       "field": "LONGUEUR",
       "source": "GEOMETRY",
@@ -1275,8 +1085,8 @@
       "new_value": 34.695
     },
     {
-      "stable_key": "1232e5f5ef727dc324032df7",
-      "layer": "CABLE",
+      "stable_key": "00dc940225d0615f3287388e",
+      "layer": "INFRASTRUCTURE",
       "handle": "1358F",
       "field": "LONGUEUR",
       "source": "GEOMETRY",
@@ -1285,8 +1095,8 @@
       "new_value": 48.686
     },
     {
-      "stable_key": "1ab8a4ad0dbc5f1fac74a99b",
-      "layer": "CABLE",
+      "stable_key": "a097d751b81d0dbba551bc8b",
+      "layer": "INFRASTRUCTURE",
       "handle": "13592",
       "field": "LONGUEUR",
       "source": "GEOMETRY",
@@ -1295,8 +1105,8 @@
       "new_value": 31.414
     },
     {
-      "stable_key": "a13a1c36ea4e0d534fbcbcfd",
-      "layer": "CABLE",
+      "stable_key": "6c0fea76cde9273b93732395",
+      "layer": "INFRASTRUCTURE",
       "handle": "13595",
       "field": "LONGUEUR",
       "source": "GEOMETRY",
@@ -1305,8 +1115,8 @@
       "new_value": 71.858
     },
     {
-      "stable_key": "60662f4441187031ea3c154d",
-      "layer": "CABLE",
+      "stable_key": "1f69d45a8befe4fec104a5d5",
+      "layer": "INFRASTRUCTURE",
       "handle": "13598",
       "field": "LONGUEUR",
       "source": "GEOMETRY",
@@ -1315,8 +1125,8 @@
       "new_value": 23.531
     },
     {
-      "stable_key": "2df68651d54765cca6098496",
-      "layer": "CABLE",
+      "stable_key": "6144120278d4a3fe135403fe",
+      "layer": "INFRASTRUCTURE",
       "handle": "1359B",
       "field": "LONGUEUR",
       "source": "GEOMETRY",
@@ -1325,8 +1135,8 @@
       "new_value": 50.586
     },
     {
-      "stable_key": "415d97ba5e933a280e1856e3",
-      "layer": "CABLE",
+      "stable_key": "c54d5d24325dd63d360c9414",
+      "layer": "INFRASTRUCTURE",
       "handle": "1359E",
       "field": "LONGUEUR",
       "source": "GEOMETRY",
@@ -1335,8 +1145,8 @@
       "new_value": 94.66
     },
     {
-      "stable_key": "0fff2cf8ba84a50bb83517f4",
-      "layer": "CABLE",
+      "stable_key": "51b9a46b81cc97b9bfa045e2",
+      "layer": "INFRASTRUCTURE",
       "handle": "135A1",
       "field": "LONGUEUR",
       "source": "GEOMETRY",
@@ -1532,7 +1342,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": 122.91463285226362
+      "new_value": 122.91463240000003
     },
     {
       "stable_key": "1068b3c7d1c3b424cbe20e0e",
@@ -1542,7 +1352,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": 0.6171534966260723
+      "new_value": 0.6171517999999744
     },
     {
       "stable_key": "25ae97f7eb596092d10788d3",
@@ -4432,7 +4242,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": 122.91685722273893
+      "new_value": 122.916853912175
     },
     {
       "stable_key": "b9fc0cc2d287a4c070e68fa5",
@@ -4442,7 +4252,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": 0.6153968014612909
+      "new_value": 0.6153988974800912
     },
     {
       "stable_key": "554e07e895cdeef7b0e36a8b",
@@ -4532,7 +4342,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": 122.91774932213758
+      "new_value": 122.91774383785302
     },
     {
       "stable_key": "5720ae4abbb455ef20e77b31",
@@ -4542,7 +4352,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": 0.6209023423864917
+      "new_value": 0.6209063401835992
     },
     {
       "stable_key": "7bccdd0eb548f570a2773420",
@@ -4683,36 +4493,6 @@
       "rule_id": "WGS84_XY",
       "old_value": null,
       "new_value": 0.6203788945764616
-    },
-    {
-      "stable_key": "12699047f8f307b8441a3990",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-4B64",
-      "field": "LONGUEUR",
-      "source": "GEOMETRY",
-      "rule_id": "METRIC_LENGTH",
-      "old_value": null,
-      "new_value": 24.999
-    },
-    {
-      "stable_key": "77c883d23237f1c2bc5e8aa3",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-4B65",
-      "field": "LONGUEUR",
-      "source": "GEOMETRY",
-      "rule_id": "METRIC_LENGTH",
-      "old_value": null,
-      "new_value": 24.999
-    },
-    {
-      "stable_key": "411ab5b38a708229986761de",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-4B67",
-      "field": "LONGUEUR",
-      "source": "GEOMETRY",
-      "rule_id": "METRIC_LENGTH",
-      "old_value": null,
-      "new_value": 24.999
     },
     {
       "stable_key": "1c8762a48339b5d0d706be40",
@@ -18515,884 +18295,264 @@
       "new_value": 0.6256665392187097
     },
     {
-      "stable_key": "0254f8f0b5af394675d4a7e2",
+      "stable_key": "1bc00e1053bb0794861798e5",
       "layer": "CABLE",
-      "handle": "13577",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
+      "handle": "CABLE-ASM-2FFB8F13E38E324E",
+      "field": "LONGUEUR",
+      "source": "GEOMETRY",
+      "rule_id": "METRIC_LENGTH",
       "old_value": null,
-      "new_value": "CAB-CAND-0254F8F0B5AF"
+      "new_value": 118.82
     },
     {
-      "stable_key": "0254f8f0b5af394675d4a7e2",
+      "stable_key": "d83e392029c9775c9dec9c5d",
       "layer": "CABLE",
-      "handle": "13577",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
+      "handle": "CABLE-ASM-34D2B6B122AC45B8",
+      "field": "LONGUEUR",
+      "source": "GEOMETRY",
+      "rule_id": "METRIC_LENGTH",
       "old_value": null,
-      "new_value": null
+      "new_value": 156.67
     },
     {
-      "stable_key": "02d9ad892eb3bd04368b21b5",
+      "stable_key": "4ce1e2e8ad34605d34173141",
       "layer": "CABLE",
-      "handle": "1356B",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
+      "handle": "CABLE-ASM-98EB8FCB553D9BCA",
+      "field": "LONGUEUR",
+      "source": "GEOMETRY",
+      "rule_id": "METRIC_LENGTH",
       "old_value": null,
-      "new_value": "CAB-CAND-02D9AD892EB3"
+      "new_value": 41.633
     },
     {
-      "stable_key": "02d9ad892eb3bd04368b21b5",
+      "stable_key": "8ea6955f55633b92d03da92f",
       "layer": "CABLE",
-      "handle": "1356B",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
+      "handle": "CABLE-ASM-86088DCF0827C7CB",
+      "field": "LONGUEUR",
+      "source": "GEOMETRY",
+      "rule_id": "METRIC_LENGTH",
       "old_value": null,
-      "new_value": null
+      "new_value": 34.951
     },
     {
-      "stable_key": "065b185f4d288507ae75bebb",
+      "stable_key": "9697e010d110db0e25d8100e",
       "layer": "CABLE",
-      "handle": "4B67",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
+      "handle": "CABLE-ASM-A4F912B2031EA2DC",
+      "field": "LONGUEUR",
+      "source": "GEOMETRY",
+      "rule_id": "METRIC_LENGTH",
       "old_value": null,
-      "new_value": "CAB-CAND-065B185F4D28"
+      "new_value": 92.002
     },
     {
-      "stable_key": "065b185f4d288507ae75bebb",
+      "stable_key": "9e469c4b013cc1cdd47468cd",
       "layer": "CABLE",
-      "handle": "4B67",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
+      "handle": "CABLE-ASM-2E1951057BBE1A66",
+      "field": "LONGUEUR",
+      "source": "GEOMETRY",
+      "rule_id": "METRIC_LENGTH",
       "old_value": null,
-      "new_value": null
+      "new_value": 86.293
     },
     {
-      "stable_key": "0fff2cf8ba84a50bb83517f4",
+      "stable_key": "fb4b0db6a6a4be86299ac9c6",
       "layer": "CABLE",
-      "handle": "135A1",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
+      "handle": "CABLE-ASM-CE52391454DD510C",
+      "field": "LONGUEUR",
+      "source": "GEOMETRY",
+      "rule_id": "METRIC_LENGTH",
       "old_value": null,
-      "new_value": "CAB-CAND-0FFF2CF8BA84"
+      "new_value": 53.315
     },
     {
-      "stable_key": "0fff2cf8ba84a50bb83517f4",
+      "stable_key": "257263b9851c6f0cd268dc56",
       "layer": "CABLE",
-      "handle": "135A1",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
+      "handle": "CABLE-ASM-6BA8DFD3AB1F70FD",
+      "field": "LONGUEUR",
+      "source": "GEOMETRY",
+      "rule_id": "METRIC_LENGTH",
       "old_value": null,
-      "new_value": null
+      "new_value": 207.901
     },
     {
-      "stable_key": "1232e5f5ef727dc324032df7",
+      "stable_key": "83589c2ccda635a346fefbfb",
       "layer": "CABLE",
-      "handle": "1358F",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
+      "handle": "CABLE-ASM-0DBCCADF969FE22B",
+      "field": "LONGUEUR",
+      "source": "GEOMETRY",
+      "rule_id": "METRIC_LENGTH",
       "old_value": null,
-      "new_value": "CAB-CAND-1232E5F5EF72"
+      "new_value": 95.717
     },
     {
-      "stable_key": "1232e5f5ef727dc324032df7",
+      "stable_key": "7e812677f6d0ba690c1c4a05",
       "layer": "CABLE",
-      "handle": "1358F",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
+      "handle": "CABLE-ASM-8E39EAF87D8889E7",
+      "field": "LONGUEUR",
+      "source": "GEOMETRY",
+      "rule_id": "METRIC_LENGTH",
       "old_value": null,
-      "new_value": null
+      "new_value": 93.888
     },
     {
-      "stable_key": "12745d720000447626216936",
+      "stable_key": "e5ce931b4a6d614a51acdfb2",
       "layer": "CABLE",
-      "handle": "1355F",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
+      "handle": "CABLE-ASM-CE398038EB3E8C97",
+      "field": "LONGUEUR",
+      "source": "GEOMETRY",
+      "rule_id": "METRIC_LENGTH",
       "old_value": null,
-      "new_value": "CAB-CAND-12745D720000"
+      "new_value": 191.654
     },
     {
-      "stable_key": "12745d720000447626216936",
+      "stable_key": "d3886ac6079e768e76a69a68",
       "layer": "CABLE",
-      "handle": "1355F",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
+      "handle": "CABLE-ASM-DFDADDE24D015459",
+      "field": "LONGUEUR",
+      "source": "GEOMETRY",
+      "rule_id": "METRIC_LENGTH",
       "old_value": null,
-      "new_value": null
+      "new_value": 108.919
     },
     {
-      "stable_key": "131087f72610f9a60a177d6d",
+      "stable_key": "f8cb4ea2099f43fc34e212bd",
       "layer": "CABLE",
-      "handle": "1358C",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
+      "handle": "CABLE-ASM-059CC1DC10008B13",
+      "field": "LONGUEUR",
+      "source": "GEOMETRY",
+      "rule_id": "METRIC_LENGTH",
       "old_value": null,
-      "new_value": "CAB-CAND-131087F72610"
+      "new_value": 142.68
     },
     {
-      "stable_key": "131087f72610f9a60a177d6d",
+      "stable_key": "df18b0cf1fbd3a56fdc68bd0",
       "layer": "CABLE",
-      "handle": "1358C",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
+      "handle": "CABLE-ASM-B6E1911D3349A18E",
+      "field": "LONGUEUR",
+      "source": "GEOMETRY",
+      "rule_id": "METRIC_LENGTH",
       "old_value": null,
-      "new_value": null
+      "new_value": 146.776
     },
     {
-      "stable_key": "1430087622f55d99227eacb7",
+      "stable_key": "64c41c9bde388a350801c6a6",
       "layer": "CABLE",
-      "handle": "13586",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
+      "handle": "CABLE-ASM-186EE9BCDBFD6180",
+      "field": "LONGUEUR",
+      "source": "GEOMETRY",
+      "rule_id": "METRIC_LENGTH",
       "old_value": null,
-      "new_value": "CAB-CAND-1430087622F5"
+      "new_value": 120.915
     },
     {
-      "stable_key": "1430087622f55d99227eacb7",
+      "stable_key": "1285ad68b685f12c402aa5ec",
       "layer": "CABLE",
-      "handle": "13586",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
+      "handle": "CABLE-ASM-CB8A58300501BA50",
+      "field": "LONGUEUR",
+      "source": "GEOMETRY",
+      "rule_id": "METRIC_LENGTH",
       "old_value": null,
-      "new_value": null
+      "new_value": 96.474
     },
     {
-      "stable_key": "1ab8a4ad0dbc5f1fac74a99b",
+      "stable_key": "d521a601ad5918e28c70f8d4",
       "layer": "CABLE",
-      "handle": "13592",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
+      "handle": "CABLE-ASM-08CF6AA5F3BD2D3C",
+      "field": "LONGUEUR",
+      "source": "GEOMETRY",
+      "rule_id": "METRIC_LENGTH",
       "old_value": null,
-      "new_value": "CAB-CAND-1AB8A4AD0DBC"
+      "new_value": 80.432
     },
     {
-      "stable_key": "1ab8a4ad0dbc5f1fac74a99b",
+      "stable_key": "46c974dac04bc74f31d18aec",
       "layer": "CABLE",
-      "handle": "13592",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
+      "handle": "CABLE-ASM-DC7592ABC40FC1A7",
+      "field": "LONGUEUR",
+      "source": "GEOMETRY",
+      "rule_id": "METRIC_LENGTH",
       "old_value": null,
-      "new_value": null
+      "new_value": 85.504
     },
     {
-      "stable_key": "1ca36420328bfff7bfbe369d",
+      "stable_key": "0324cdf7cdf45df1cf58990c",
       "layer": "CABLE",
-      "handle": "1356E",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
+      "handle": "CABLE-ASM-D738775F6DE03B73",
+      "field": "LONGUEUR",
+      "source": "GEOMETRY",
+      "rule_id": "METRIC_LENGTH",
       "old_value": null,
-      "new_value": "CAB-CAND-1CA36420328B"
+      "new_value": 50.034
     },
     {
-      "stable_key": "1ca36420328bfff7bfbe369d",
+      "stable_key": "f54be8c878830778fff64874",
       "layer": "CABLE",
-      "handle": "1356E",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
+      "handle": "CABLE-ASM-DF25F6E00357718D",
+      "field": "LONGUEUR",
+      "source": "GEOMETRY",
+      "rule_id": "METRIC_LENGTH",
       "old_value": null,
-      "new_value": null
+      "new_value": 89.031
     },
     {
-      "stable_key": "1cce8b978583fd74b24f22f0",
+      "stable_key": "b5c9fc3ff06940c09940a255",
       "layer": "CABLE",
-      "handle": "1357A",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
+      "handle": "CABLE-ASM-CCF29A94D5482158",
+      "field": "LONGUEUR",
+      "source": "GEOMETRY",
+      "rule_id": "METRIC_LENGTH",
       "old_value": null,
-      "new_value": "CAB-CAND-1CCE8B978583"
+      "new_value": 83.786
     },
     {
-      "stable_key": "1cce8b978583fd74b24f22f0",
+      "stable_key": "6c90c1452b2709b870428ba6",
       "layer": "CABLE",
-      "handle": "1357A",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
+      "handle": "CABLE-ASM-F605411B45322D79",
+      "field": "LONGUEUR",
+      "source": "GEOMETRY",
+      "rule_id": "METRIC_LENGTH",
       "old_value": null,
-      "new_value": null
+      "new_value": 88.602
     },
     {
-      "stable_key": "25095a603879d900a3001600",
+      "stable_key": "b6df786046a910216fe4ce1c",
       "layer": "CABLE",
-      "handle": "13580",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
+      "handle": "CABLE-ASM-D30B95DEEE3AFEB9",
+      "field": "LONGUEUR",
+      "source": "GEOMETRY",
+      "rule_id": "METRIC_LENGTH",
       "old_value": null,
-      "new_value": "CAB-CAND-25095A603879"
+      "new_value": 146.177
     },
     {
-      "stable_key": "25095a603879d900a3001600",
+      "stable_key": "8f5d2b70c47c74fe15ed8fb9",
       "layer": "CABLE",
-      "handle": "13580",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
+      "handle": "CABLE-ASM-147E5B97E4799931",
+      "field": "LONGUEUR",
+      "source": "GEOMETRY",
+      "rule_id": "METRIC_LENGTH",
       "old_value": null,
-      "new_value": null
+      "new_value": 148.986
     },
     {
-      "stable_key": "2bba5ce6fb822afd657f4c6f",
+      "stable_key": "c93e1ed11d0ec2b8a2aadac0",
       "layer": "CABLE",
-      "handle": "13562",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
+      "handle": "CABLE-ASM-8232C967C0EE0831",
+      "field": "LONGUEUR",
+      "source": "GEOMETRY",
+      "rule_id": "METRIC_LENGTH",
       "old_value": null,
-      "new_value": "CAB-CAND-2BBA5CE6FB82"
+      "new_value": 82.113
     },
     {
-      "stable_key": "2bba5ce6fb822afd657f4c6f",
+      "stable_key": "1f1c252c7e784815cc265a82",
       "layer": "CABLE",
-      "handle": "13562",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
+      "handle": "CABLE-ASM-F70DC613F3C66F8D",
+      "field": "LONGUEUR",
+      "source": "GEOMETRY",
+      "rule_id": "METRIC_LENGTH",
       "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "2da4eebd6f8901537622eee0",
-      "layer": "CABLE",
-      "handle": "13546",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "CAB-CAND-2DA4EEBD6F89"
-    },
-    {
-      "stable_key": "2da4eebd6f8901537622eee0",
-      "layer": "CABLE",
-      "handle": "13546",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "2da4eebd6f8901537622eee0",
-      "layer": "CABLE",
-      "handle": "13546",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "CAB-CAND-2DA4EEBD6F89"
-    },
-    {
-      "stable_key": "2da4eebd6f8901537622eee0",
-      "layer": "CABLE",
-      "handle": "13546",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "2da4eebd6f8901537622eee0",
-      "layer": "CABLE",
-      "handle": "13546",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "CAB-CAND-2DA4EEBD6F89"
-    },
-    {
-      "stable_key": "2da4eebd6f8901537622eee0",
-      "layer": "CABLE",
-      "handle": "13546",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "2da4eebd6f8901537622eee0",
-      "layer": "CABLE",
-      "handle": "13546",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "CAB-CAND-2DA4EEBD6F89"
-    },
-    {
-      "stable_key": "2da4eebd6f8901537622eee0",
-      "layer": "CABLE",
-      "handle": "13546",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "2da4eebd6f8901537622eee0",
-      "layer": "CABLE",
-      "handle": "13546",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "CAB-CAND-2DA4EEBD6F89"
-    },
-    {
-      "stable_key": "2da4eebd6f8901537622eee0",
-      "layer": "CABLE",
-      "handle": "13546",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "2df68651d54765cca6098496",
-      "layer": "CABLE",
-      "handle": "1359B",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "CAB-CAND-2DF68651D547"
-    },
-    {
-      "stable_key": "2df68651d54765cca6098496",
-      "layer": "CABLE",
-      "handle": "1359B",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "415d97ba5e933a280e1856e3",
-      "layer": "CABLE",
-      "handle": "1359E",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "CAB-CAND-415D97BA5E93"
-    },
-    {
-      "stable_key": "415d97ba5e933a280e1856e3",
-      "layer": "CABLE",
-      "handle": "1359E",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "60662f4441187031ea3c154d",
-      "layer": "CABLE",
-      "handle": "13598",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "CAB-CAND-60662F444118"
-    },
-    {
-      "stable_key": "60662f4441187031ea3c154d",
-      "layer": "CABLE",
-      "handle": "13598",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "613d67419dcabe3783c24a79",
-      "layer": "CABLE",
-      "handle": "13565",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "CAB-CAND-613D67419DCA"
-    },
-    {
-      "stable_key": "613d67419dcabe3783c24a79",
-      "layer": "CABLE",
-      "handle": "13565",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "743a2337f98ccc70f9e16748",
-      "layer": "CABLE",
-      "handle": "13549",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "CAB-CAND-743A2337F98C"
-    },
-    {
-      "stable_key": "743a2337f98ccc70f9e16748",
-      "layer": "CABLE",
-      "handle": "13549",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "74981eeef1091b50148da608",
-      "layer": "CABLE",
-      "handle": "13559",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "CAB-CAND-74981EEEF109"
-    },
-    {
-      "stable_key": "74981eeef1091b50148da608",
-      "layer": "CABLE",
-      "handle": "13559",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "82051414f242c91a30e8ab7c",
-      "layer": "CABLE",
-      "handle": "4B65",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "CAB-CAND-82051414F242"
-    },
-    {
-      "stable_key": "82051414f242c91a30e8ab7c",
-      "layer": "CABLE",
-      "handle": "4B65",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "86b5f2137ffb9db69a6e3014",
-      "layer": "CABLE",
-      "handle": "13552",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "CAB-CAND-86B5F2137FFB"
-    },
-    {
-      "stable_key": "86b5f2137ffb9db69a6e3014",
-      "layer": "CABLE",
-      "handle": "13552",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "86b5f2137ffb9db69a6e3014",
-      "layer": "CABLE",
-      "handle": "13552",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "CAB-CAND-86B5F2137FFB"
-    },
-    {
-      "stable_key": "86b5f2137ffb9db69a6e3014",
-      "layer": "CABLE",
-      "handle": "13552",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "86b5f2137ffb9db69a6e3014",
-      "layer": "CABLE",
-      "handle": "13552",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "CAB-CAND-86B5F2137FFB"
-    },
-    {
-      "stable_key": "86b5f2137ffb9db69a6e3014",
-      "layer": "CABLE",
-      "handle": "13552",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "8a0010df04caa4cc3ea6ce05",
-      "layer": "CABLE",
-      "handle": "13589",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "CAB-CAND-8A0010DF04CA"
-    },
-    {
-      "stable_key": "8a0010df04caa4cc3ea6ce05",
-      "layer": "CABLE",
-      "handle": "13589",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "8e890061342fb235c2772079",
-      "layer": "CABLE",
-      "handle": "1355C",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "CAB-CAND-8E890061342F"
-    },
-    {
-      "stable_key": "8e890061342fb235c2772079",
-      "layer": "CABLE",
-      "handle": "1355C",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "968e878386e18d8f0cec88a4",
-      "layer": "CABLE",
-      "handle": "13568",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "CAB-CAND-968E878386E1"
-    },
-    {
-      "stable_key": "968e878386e18d8f0cec88a4",
-      "layer": "CABLE",
-      "handle": "13568",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "981c8d089f33b1c090504ac9",
-      "layer": "CABLE",
-      "handle": "13583",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "CAB-CAND-981C8D089F33"
-    },
-    {
-      "stable_key": "981c8d089f33b1c090504ac9",
-      "layer": "CABLE",
-      "handle": "13583",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "9a07ddb0a86c2f0b319b794e",
-      "layer": "CABLE",
-      "handle": "13542",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "CAB-CAND-9A07DDB0A86C"
-    },
-    {
-      "stable_key": "9a07ddb0a86c2f0b319b794e",
-      "layer": "CABLE",
-      "handle": "13542",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "a13a1c36ea4e0d534fbcbcfd",
-      "layer": "CABLE",
-      "handle": "13595",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "CAB-CAND-A13A1C36EA4E"
-    },
-    {
-      "stable_key": "a13a1c36ea4e0d534fbcbcfd",
-      "layer": "CABLE",
-      "handle": "13595",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "a80f76c4714a08a12ea3559e",
-      "layer": "CABLE",
-      "handle": "13574",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "CAB-CAND-A80F76C4714A"
-    },
-    {
-      "stable_key": "a80f76c4714a08a12ea3559e",
-      "layer": "CABLE",
-      "handle": "13574",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "b35f1f5395dde0fa3da1adb2",
-      "layer": "CABLE",
-      "handle": "4B64",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "CAB-CAND-B35F1F5395DD"
-    },
-    {
-      "stable_key": "b35f1f5395dde0fa3da1adb2",
-      "layer": "CABLE",
-      "handle": "4B64",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "ceb77f337a6b650143c9932f",
-      "layer": "CABLE",
-      "handle": "1357D",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "CAB-CAND-CEB77F337A6B"
-    },
-    {
-      "stable_key": "ceb77f337a6b650143c9932f",
-      "layer": "CABLE",
-      "handle": "1357D",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "de889db0d8d704816f0188d1",
-      "layer": "CABLE",
-      "handle": "13571",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "CAB-CAND-DE889DB0D8D7"
-    },
-    {
-      "stable_key": "de889db0d8d704816f0188d1",
-      "layer": "CABLE",
-      "handle": "13571",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "f35eb37cbaceefcd0898fa6a",
-      "layer": "CABLE",
-      "handle": "1354C",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "CAB-CAND-F35EB37CBACE"
-    },
-    {
-      "stable_key": "f35eb37cbaceefcd0898fa6a",
-      "layer": "CABLE",
-      "handle": "1354C",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "f35eb37cbaceefcd0898fa6a",
-      "layer": "CABLE",
-      "handle": "1354C",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "CAB-CAND-F35EB37CBACE"
-    },
-    {
-      "stable_key": "f35eb37cbaceefcd0898fa6a",
-      "layer": "CABLE",
-      "handle": "1354C",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "f35eb37cbaceefcd0898fa6a",
-      "layer": "CABLE",
-      "handle": "1354C",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "CAB-CAND-F35EB37CBACE"
-    },
-    {
-      "stable_key": "f35eb37cbaceefcd0898fa6a",
-      "layer": "CABLE",
-      "handle": "1354C",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "faa0807b2e9cd031cf10775d",
-      "layer": "CABLE",
-      "handle": "1354F",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "CAB-CAND-FAA0807B2E9C"
-    },
-    {
-      "stable_key": "faa0807b2e9cd031cf10775d",
-      "layer": "CABLE",
-      "handle": "1354F",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "faa0807b2e9cd031cf10775d",
-      "layer": "CABLE",
-      "handle": "1354F",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "CAB-CAND-FAA0807B2E9C"
-    },
-    {
-      "stable_key": "faa0807b2e9cd031cf10775d",
-      "layer": "CABLE",
-      "handle": "1354F",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "faa0807b2e9cd031cf10775d",
-      "layer": "CABLE",
-      "handle": "1354F",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "CAB-CAND-FAA0807B2E9C"
-    },
-    {
-      "stable_key": "faa0807b2e9cd031cf10775d",
-      "layer": "CABLE",
-      "handle": "1354F",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
+      "new_value": 127.967
     },
     {
       "stable_key": "0fa11ac92d49efc3261aa327",
@@ -19455,19 +18615,99 @@
       "new_value": null
     },
     {
-      "stable_key": "12699047f8f307b8441a3990",
+      "stable_key": "00dc940225d0615f3287388e",
       "layer": "INFRASTRUCTURE",
-      "handle": "INF-4B64",
+      "handle": "1358F",
       "field": "CODE_CANDIDATE",
       "source": "UNAVAILABLE",
       "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
       "old_value": null,
-      "new_value": "INF-CAND-12699047F8F3"
+      "new_value": "INF-CAND-00DC940225D0"
     },
     {
-      "stable_key": "12699047f8f307b8441a3990",
+      "stable_key": "00dc940225d0615f3287388e",
       "layer": "INFRASTRUCTURE",
-      "handle": "INF-4B64",
+      "handle": "1358F",
+      "field": "CODE",
+      "source": "UNAVAILABLE",
+      "rule_id": "NO_CONFIRMED_RULE",
+      "old_value": null,
+      "new_value": null
+    },
+    {
+      "stable_key": "02964992ac2e9604355536a3",
+      "layer": "INFRASTRUCTURE",
+      "handle": "1355F",
+      "field": "CODE_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
+      "old_value": null,
+      "new_value": "INF-CAND-02964992AC2E"
+    },
+    {
+      "stable_key": "02964992ac2e9604355536a3",
+      "layer": "INFRASTRUCTURE",
+      "handle": "1355F",
+      "field": "CODE",
+      "source": "UNAVAILABLE",
+      "rule_id": "NO_CONFIRMED_RULE",
+      "old_value": null,
+      "new_value": null
+    },
+    {
+      "stable_key": "164feecdb48f0865c4cad7c2",
+      "layer": "INFRASTRUCTURE",
+      "handle": "13586",
+      "field": "CODE_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
+      "old_value": null,
+      "new_value": "INF-CAND-164FEECDB48F"
+    },
+    {
+      "stable_key": "164feecdb48f0865c4cad7c2",
+      "layer": "INFRASTRUCTURE",
+      "handle": "13586",
+      "field": "CODE",
+      "source": "UNAVAILABLE",
+      "rule_id": "NO_CONFIRMED_RULE",
+      "old_value": null,
+      "new_value": null
+    },
+    {
+      "stable_key": "1bd7a38def45de896504ba90",
+      "layer": "INFRASTRUCTURE",
+      "handle": "13583",
+      "field": "CODE_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
+      "old_value": null,
+      "new_value": "INF-CAND-1BD7A38DEF45"
+    },
+    {
+      "stable_key": "1bd7a38def45de896504ba90",
+      "layer": "INFRASTRUCTURE",
+      "handle": "13583",
+      "field": "CODE",
+      "source": "UNAVAILABLE",
+      "rule_id": "NO_CONFIRMED_RULE",
+      "old_value": null,
+      "new_value": null
+    },
+    {
+      "stable_key": "1c2fd56cdac119995732344f",
+      "layer": "INFRASTRUCTURE",
+      "handle": "1356B",
+      "field": "CODE_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
+      "old_value": null,
+      "new_value": "INF-CAND-1C2FD56CDAC1"
+    },
+    {
+      "stable_key": "1c2fd56cdac119995732344f",
+      "layer": "INFRASTRUCTURE",
+      "handle": "1356B",
       "field": "CODE",
       "source": "UNAVAILABLE",
       "rule_id": "NO_CONFIRMED_RULE",
@@ -19495,19 +18735,19 @@
       "new_value": null
     },
     {
-      "stable_key": "2435d0396a2fec09c7053d09",
+      "stable_key": "1f69d45a8befe4fec104a5d5",
       "layer": "INFRASTRUCTURE",
-      "handle": "INF-13552",
+      "handle": "13598",
       "field": "CODE_CANDIDATE",
       "source": "UNAVAILABLE",
       "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
       "old_value": null,
-      "new_value": "INF-CAND-2435D0396A2F"
+      "new_value": "INF-CAND-1F69D45A8BEF"
     },
     {
-      "stable_key": "2435d0396a2fec09c7053d09",
+      "stable_key": "1f69d45a8befe4fec104a5d5",
       "layer": "INFRASTRUCTURE",
-      "handle": "INF-13552",
+      "handle": "13598",
       "field": "CODE",
       "source": "UNAVAILABLE",
       "rule_id": "NO_CONFIRMED_RULE",
@@ -19555,19 +18795,19 @@
       "new_value": null
     },
     {
-      "stable_key": "411ab5b38a708229986761de",
+      "stable_key": "2435d0396a2fec09c7053d09",
       "layer": "INFRASTRUCTURE",
-      "handle": "INF-4B67",
+      "handle": "INF-13552",
       "field": "CODE_CANDIDATE",
       "source": "UNAVAILABLE",
       "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
       "old_value": null,
-      "new_value": "INF-CAND-411AB5B38A70"
+      "new_value": "INF-CAND-2435D0396A2F"
     },
     {
-      "stable_key": "411ab5b38a708229986761de",
+      "stable_key": "2435d0396a2fec09c7053d09",
       "layer": "INFRASTRUCTURE",
-      "handle": "INF-4B67",
+      "handle": "INF-13552",
       "field": "CODE",
       "source": "UNAVAILABLE",
       "rule_id": "NO_CONFIRMED_RULE",
@@ -19575,19 +18815,159 @@
       "new_value": null
     },
     {
-      "stable_key": "77c883d23237f1c2bc5e8aa3",
+      "stable_key": "286da6695cb20753a78c148a",
       "layer": "INFRASTRUCTURE",
-      "handle": "INF-4B65",
+      "handle": "13562",
       "field": "CODE_CANDIDATE",
       "source": "UNAVAILABLE",
       "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
       "old_value": null,
-      "new_value": "INF-CAND-77C883D23237"
+      "new_value": "INF-CAND-286DA6695CB2"
     },
     {
-      "stable_key": "77c883d23237f1c2bc5e8aa3",
+      "stable_key": "286da6695cb20753a78c148a",
       "layer": "INFRASTRUCTURE",
-      "handle": "INF-4B65",
+      "handle": "13562",
+      "field": "CODE",
+      "source": "UNAVAILABLE",
+      "rule_id": "NO_CONFIRMED_RULE",
+      "old_value": null,
+      "new_value": null
+    },
+    {
+      "stable_key": "3189bb1be642f6ce8b8a6743",
+      "layer": "INFRASTRUCTURE",
+      "handle": "13565",
+      "field": "CODE_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
+      "old_value": null,
+      "new_value": "INF-CAND-3189BB1BE642"
+    },
+    {
+      "stable_key": "3189bb1be642f6ce8b8a6743",
+      "layer": "INFRASTRUCTURE",
+      "handle": "13565",
+      "field": "CODE",
+      "source": "UNAVAILABLE",
+      "rule_id": "NO_CONFIRMED_RULE",
+      "old_value": null,
+      "new_value": null
+    },
+    {
+      "stable_key": "4541820a7b7f973495e44a0a",
+      "layer": "INFRASTRUCTURE",
+      "handle": "13571",
+      "field": "CODE_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
+      "old_value": null,
+      "new_value": "INF-CAND-4541820A7B7F"
+    },
+    {
+      "stable_key": "4541820a7b7f973495e44a0a",
+      "layer": "INFRASTRUCTURE",
+      "handle": "13571",
+      "field": "CODE",
+      "source": "UNAVAILABLE",
+      "rule_id": "NO_CONFIRMED_RULE",
+      "old_value": null,
+      "new_value": null
+    },
+    {
+      "stable_key": "4f4e5ca98ef3cf8319a23ff0",
+      "layer": "INFRASTRUCTURE",
+      "handle": "13568",
+      "field": "CODE_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
+      "old_value": null,
+      "new_value": "INF-CAND-4F4E5CA98EF3"
+    },
+    {
+      "stable_key": "4f4e5ca98ef3cf8319a23ff0",
+      "layer": "INFRASTRUCTURE",
+      "handle": "13568",
+      "field": "CODE",
+      "source": "UNAVAILABLE",
+      "rule_id": "NO_CONFIRMED_RULE",
+      "old_value": null,
+      "new_value": null
+    },
+    {
+      "stable_key": "51b9a46b81cc97b9bfa045e2",
+      "layer": "INFRASTRUCTURE",
+      "handle": "135A1",
+      "field": "CODE_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
+      "old_value": null,
+      "new_value": "INF-CAND-51B9A46B81CC"
+    },
+    {
+      "stable_key": "51b9a46b81cc97b9bfa045e2",
+      "layer": "INFRASTRUCTURE",
+      "handle": "135A1",
+      "field": "CODE",
+      "source": "UNAVAILABLE",
+      "rule_id": "NO_CONFIRMED_RULE",
+      "old_value": null,
+      "new_value": null
+    },
+    {
+      "stable_key": "5980ba009ffaf878ed55341d",
+      "layer": "INFRASTRUCTURE",
+      "handle": "13580",
+      "field": "CODE_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
+      "old_value": null,
+      "new_value": "INF-CAND-5980BA009FFA"
+    },
+    {
+      "stable_key": "5980ba009ffaf878ed55341d",
+      "layer": "INFRASTRUCTURE",
+      "handle": "13580",
+      "field": "CODE",
+      "source": "UNAVAILABLE",
+      "rule_id": "NO_CONFIRMED_RULE",
+      "old_value": null,
+      "new_value": null
+    },
+    {
+      "stable_key": "6144120278d4a3fe135403fe",
+      "layer": "INFRASTRUCTURE",
+      "handle": "1359B",
+      "field": "CODE_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
+      "old_value": null,
+      "new_value": "INF-CAND-6144120278D4"
+    },
+    {
+      "stable_key": "6144120278d4a3fe135403fe",
+      "layer": "INFRASTRUCTURE",
+      "handle": "1359B",
+      "field": "CODE",
+      "source": "UNAVAILABLE",
+      "rule_id": "NO_CONFIRMED_RULE",
+      "old_value": null,
+      "new_value": null
+    },
+    {
+      "stable_key": "6c0fea76cde9273b93732395",
+      "layer": "INFRASTRUCTURE",
+      "handle": "13595",
+      "field": "CODE_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
+      "old_value": null,
+      "new_value": "INF-CAND-6C0FEA76CDE9"
+    },
+    {
+      "stable_key": "6c0fea76cde9273b93732395",
+      "layer": "INFRASTRUCTURE",
+      "handle": "13595",
       "field": "CODE",
       "source": "UNAVAILABLE",
       "rule_id": "NO_CONFIRMED_RULE",
@@ -19615,19 +18995,99 @@
       "new_value": null
     },
     {
-      "stable_key": "bda3e1e46d9ba3148933e0be",
+      "stable_key": "8c7c0c4c0b175306c5d8128f",
       "layer": "INFRASTRUCTURE",
-      "handle": "INF-1354C",
+      "handle": "1357A",
       "field": "CODE_CANDIDATE",
       "source": "UNAVAILABLE",
       "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
       "old_value": null,
-      "new_value": "INF-CAND-BDA3E1E46D9B"
+      "new_value": "INF-CAND-8C7C0C4C0B17"
     },
     {
-      "stable_key": "bda3e1e46d9ba3148933e0be",
+      "stable_key": "8c7c0c4c0b175306c5d8128f",
       "layer": "INFRASTRUCTURE",
-      "handle": "INF-1354C",
+      "handle": "1357A",
+      "field": "CODE",
+      "source": "UNAVAILABLE",
+      "rule_id": "NO_CONFIRMED_RULE",
+      "old_value": null,
+      "new_value": null
+    },
+    {
+      "stable_key": "9a55b382c32da43acf899eee",
+      "layer": "INFRASTRUCTURE",
+      "handle": "13574",
+      "field": "CODE_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
+      "old_value": null,
+      "new_value": "INF-CAND-9A55B382C32D"
+    },
+    {
+      "stable_key": "9a55b382c32da43acf899eee",
+      "layer": "INFRASTRUCTURE",
+      "handle": "13574",
+      "field": "CODE",
+      "source": "UNAVAILABLE",
+      "rule_id": "NO_CONFIRMED_RULE",
+      "old_value": null,
+      "new_value": null
+    },
+    {
+      "stable_key": "a097d751b81d0dbba551bc8b",
+      "layer": "INFRASTRUCTURE",
+      "handle": "13592",
+      "field": "CODE_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
+      "old_value": null,
+      "new_value": "INF-CAND-A097D751B81D"
+    },
+    {
+      "stable_key": "a097d751b81d0dbba551bc8b",
+      "layer": "INFRASTRUCTURE",
+      "handle": "13592",
+      "field": "CODE",
+      "source": "UNAVAILABLE",
+      "rule_id": "NO_CONFIRMED_RULE",
+      "old_value": null,
+      "new_value": null
+    },
+    {
+      "stable_key": "acc2a079e680be9f62dad903",
+      "layer": "INFRASTRUCTURE",
+      "handle": "13589",
+      "field": "CODE_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
+      "old_value": null,
+      "new_value": "INF-CAND-ACC2A079E680"
+    },
+    {
+      "stable_key": "acc2a079e680be9f62dad903",
+      "layer": "INFRASTRUCTURE",
+      "handle": "13589",
+      "field": "CODE",
+      "source": "UNAVAILABLE",
+      "rule_id": "NO_CONFIRMED_RULE",
+      "old_value": null,
+      "new_value": null
+    },
+    {
+      "stable_key": "b3fda07e9891a9826e0341a4",
+      "layer": "INFRASTRUCTURE",
+      "handle": "13577",
+      "field": "CODE_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
+      "old_value": null,
+      "new_value": "INF-CAND-B3FDA07E9891"
+    },
+    {
+      "stable_key": "b3fda07e9891a9826e0341a4",
+      "layer": "INFRASTRUCTURE",
+      "handle": "13577",
       "field": "CODE",
       "source": "UNAVAILABLE",
       "rule_id": "NO_CONFIRMED_RULE",
@@ -19675,19 +19135,99 @@
       "new_value": null
     },
     {
-      "stable_key": "d23826e8e795421cd52ebdf6",
+      "stable_key": "bda3e1e46d9ba3148933e0be",
       "layer": "INFRASTRUCTURE",
-      "handle": "INF-13546",
+      "handle": "INF-1354C",
       "field": "CODE_CANDIDATE",
       "source": "UNAVAILABLE",
       "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
       "old_value": null,
-      "new_value": "INF-CAND-D23826E8E795"
+      "new_value": "INF-CAND-BDA3E1E46D9B"
     },
     {
-      "stable_key": "d23826e8e795421cd52ebdf6",
+      "stable_key": "bda3e1e46d9ba3148933e0be",
       "layer": "INFRASTRUCTURE",
-      "handle": "INF-13546",
+      "handle": "INF-1354C",
+      "field": "CODE",
+      "source": "UNAVAILABLE",
+      "rule_id": "NO_CONFIRMED_RULE",
+      "old_value": null,
+      "new_value": null
+    },
+    {
+      "stable_key": "c54d5d24325dd63d360c9414",
+      "layer": "INFRASTRUCTURE",
+      "handle": "1359E",
+      "field": "CODE_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
+      "old_value": null,
+      "new_value": "INF-CAND-C54D5D24325D"
+    },
+    {
+      "stable_key": "c54d5d24325dd63d360c9414",
+      "layer": "INFRASTRUCTURE",
+      "handle": "1359E",
+      "field": "CODE",
+      "source": "UNAVAILABLE",
+      "rule_id": "NO_CONFIRMED_RULE",
+      "old_value": null,
+      "new_value": null
+    },
+    {
+      "stable_key": "c5ccd0c710abf2321297e98d",
+      "layer": "INFRASTRUCTURE",
+      "handle": "13559",
+      "field": "CODE_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
+      "old_value": null,
+      "new_value": "INF-CAND-C5CCD0C710AB"
+    },
+    {
+      "stable_key": "c5ccd0c710abf2321297e98d",
+      "layer": "INFRASTRUCTURE",
+      "handle": "13559",
+      "field": "CODE",
+      "source": "UNAVAILABLE",
+      "rule_id": "NO_CONFIRMED_RULE",
+      "old_value": null,
+      "new_value": null
+    },
+    {
+      "stable_key": "c72003b83624c2e08ff8af34",
+      "layer": "INFRASTRUCTURE",
+      "handle": "1356E",
+      "field": "CODE_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
+      "old_value": null,
+      "new_value": "INF-CAND-C72003B83624"
+    },
+    {
+      "stable_key": "c72003b83624c2e08ff8af34",
+      "layer": "INFRASTRUCTURE",
+      "handle": "1356E",
+      "field": "CODE",
+      "source": "UNAVAILABLE",
+      "rule_id": "NO_CONFIRMED_RULE",
+      "old_value": null,
+      "new_value": null
+    },
+    {
+      "stable_key": "cf04c3ffd83fe262c9f62be8",
+      "layer": "INFRASTRUCTURE",
+      "handle": "1358C",
+      "field": "CODE_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
+      "old_value": null,
+      "new_value": "INF-CAND-CF04C3FFD83F"
+    },
+    {
+      "stable_key": "cf04c3ffd83fe262c9f62be8",
+      "layer": "INFRASTRUCTURE",
+      "handle": "1358C",
       "field": "CODE",
       "source": "UNAVAILABLE",
       "rule_id": "NO_CONFIRMED_RULE",
@@ -19768,6 +19308,66 @@
       "stable_key": "d23826e8e795421cd52ebdf6",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-13546",
+      "field": "CODE",
+      "source": "UNAVAILABLE",
+      "rule_id": "NO_CONFIRMED_RULE",
+      "old_value": null,
+      "new_value": null
+    },
+    {
+      "stable_key": "d23826e8e795421cd52ebdf6",
+      "layer": "INFRASTRUCTURE",
+      "handle": "INF-13546",
+      "field": "CODE_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
+      "old_value": null,
+      "new_value": "INF-CAND-D23826E8E795"
+    },
+    {
+      "stable_key": "d23826e8e795421cd52ebdf6",
+      "layer": "INFRASTRUCTURE",
+      "handle": "INF-13546",
+      "field": "CODE",
+      "source": "UNAVAILABLE",
+      "rule_id": "NO_CONFIRMED_RULE",
+      "old_value": null,
+      "new_value": null
+    },
+    {
+      "stable_key": "d2de346f8d4b8391ff4c317a",
+      "layer": "INFRASTRUCTURE",
+      "handle": "1355C",
+      "field": "CODE_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
+      "old_value": null,
+      "new_value": "INF-CAND-D2DE346F8D4B"
+    },
+    {
+      "stable_key": "d2de346f8d4b8391ff4c317a",
+      "layer": "INFRASTRUCTURE",
+      "handle": "1355C",
+      "field": "CODE",
+      "source": "UNAVAILABLE",
+      "rule_id": "NO_CONFIRMED_RULE",
+      "old_value": null,
+      "new_value": null
+    },
+    {
+      "stable_key": "e1c643f04125e7b6a3b4b36b",
+      "layer": "INFRASTRUCTURE",
+      "handle": "1357D",
+      "field": "CODE_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
+      "old_value": null,
+      "new_value": "INF-CAND-E1C643F04125"
+    },
+    {
+      "stable_key": "e1c643f04125e7b6a3b4b36b",
+      "layer": "INFRASTRUCTURE",
+      "handle": "1357D",
       "field": "CODE",
       "source": "UNAVAILABLE",
       "rule_id": "NO_CONFIRMED_RULE",
@@ -19835,444 +19435,254 @@
       "new_value": null
     },
     {
-      "stable_key": "b35f1f5395dde0fa3da1adb2",
-      "layer": "CABLE",
-      "handle": "4B64",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "CAB-CAND-B35F1F5395DD"
-    },
-    {
-      "stable_key": "82051414f242c91a30e8ab7c",
-      "layer": "CABLE",
-      "handle": "4B65",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "CAB-CAND-82051414F242"
-    },
-    {
-      "stable_key": "065b185f4d288507ae75bebb",
-      "layer": "CABLE",
-      "handle": "4B67",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "CAB-CAND-065B185F4D28"
-    },
-    {
-      "stable_key": "9a07ddb0a86c2f0b319b794e",
-      "layer": "CABLE",
-      "handle": "13542",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "CAB-CAND-9A07DDB0A86C"
-    },
-    {
-      "stable_key": "2da4eebd6f8901537622eee0",
-      "layer": "CABLE",
-      "handle": "13546",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "CAB-CAND-2DA4EEBD6F89"
-    },
-    {
-      "stable_key": "2da4eebd6f8901537622eee0",
-      "layer": "CABLE",
-      "handle": "13546",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "CAB-CAND-2DA4EEBD6F89"
-    },
-    {
-      "stable_key": "2da4eebd6f8901537622eee0",
-      "layer": "CABLE",
-      "handle": "13546",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "CAB-CAND-2DA4EEBD6F89"
-    },
-    {
-      "stable_key": "2da4eebd6f8901537622eee0",
-      "layer": "CABLE",
-      "handle": "13546",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "CAB-CAND-2DA4EEBD6F89"
-    },
-    {
-      "stable_key": "2da4eebd6f8901537622eee0",
-      "layer": "CABLE",
-      "handle": "13546",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "CAB-CAND-2DA4EEBD6F89"
-    },
-    {
-      "stable_key": "743a2337f98ccc70f9e16748",
-      "layer": "CABLE",
-      "handle": "13549",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "CAB-CAND-743A2337F98C"
-    },
-    {
-      "stable_key": "f35eb37cbaceefcd0898fa6a",
-      "layer": "CABLE",
-      "handle": "1354C",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "CAB-CAND-F35EB37CBACE"
-    },
-    {
-      "stable_key": "f35eb37cbaceefcd0898fa6a",
-      "layer": "CABLE",
-      "handle": "1354C",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "CAB-CAND-F35EB37CBACE"
-    },
-    {
-      "stable_key": "f35eb37cbaceefcd0898fa6a",
-      "layer": "CABLE",
-      "handle": "1354C",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "CAB-CAND-F35EB37CBACE"
-    },
-    {
-      "stable_key": "faa0807b2e9cd031cf10775d",
-      "layer": "CABLE",
-      "handle": "1354F",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "CAB-CAND-FAA0807B2E9C"
-    },
-    {
-      "stable_key": "faa0807b2e9cd031cf10775d",
-      "layer": "CABLE",
-      "handle": "1354F",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "CAB-CAND-FAA0807B2E9C"
-    },
-    {
-      "stable_key": "faa0807b2e9cd031cf10775d",
-      "layer": "CABLE",
-      "handle": "1354F",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "CAB-CAND-FAA0807B2E9C"
-    },
-    {
-      "stable_key": "86b5f2137ffb9db69a6e3014",
-      "layer": "CABLE",
-      "handle": "13552",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "CAB-CAND-86B5F2137FFB"
-    },
-    {
-      "stable_key": "86b5f2137ffb9db69a6e3014",
-      "layer": "CABLE",
-      "handle": "13552",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "CAB-CAND-86B5F2137FFB"
-    },
-    {
-      "stable_key": "86b5f2137ffb9db69a6e3014",
-      "layer": "CABLE",
-      "handle": "13552",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "CAB-CAND-86B5F2137FFB"
-    },
-    {
-      "stable_key": "74981eeef1091b50148da608",
-      "layer": "CABLE",
+      "stable_key": "c5ccd0c710abf2321297e98d",
+      "layer": "INFRASTRUCTURE",
       "handle": "13559",
       "field": "NOM_CANDIDATE",
       "source": "UNAVAILABLE",
       "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
       "old_value": null,
-      "new_value": "CAB-CAND-74981EEEF109"
+      "new_value": "INF-CAND-C5CCD0C710AB"
     },
     {
-      "stable_key": "8e890061342fb235c2772079",
-      "layer": "CABLE",
+      "stable_key": "d2de346f8d4b8391ff4c317a",
+      "layer": "INFRASTRUCTURE",
       "handle": "1355C",
       "field": "NOM_CANDIDATE",
       "source": "UNAVAILABLE",
       "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
       "old_value": null,
-      "new_value": "CAB-CAND-8E890061342F"
+      "new_value": "INF-CAND-D2DE346F8D4B"
     },
     {
-      "stable_key": "12745d720000447626216936",
-      "layer": "CABLE",
+      "stable_key": "02964992ac2e9604355536a3",
+      "layer": "INFRASTRUCTURE",
       "handle": "1355F",
       "field": "NOM_CANDIDATE",
       "source": "UNAVAILABLE",
       "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
       "old_value": null,
-      "new_value": "CAB-CAND-12745D720000"
+      "new_value": "INF-CAND-02964992AC2E"
     },
     {
-      "stable_key": "2bba5ce6fb822afd657f4c6f",
-      "layer": "CABLE",
+      "stable_key": "286da6695cb20753a78c148a",
+      "layer": "INFRASTRUCTURE",
       "handle": "13562",
       "field": "NOM_CANDIDATE",
       "source": "UNAVAILABLE",
       "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
       "old_value": null,
-      "new_value": "CAB-CAND-2BBA5CE6FB82"
+      "new_value": "INF-CAND-286DA6695CB2"
     },
     {
-      "stable_key": "613d67419dcabe3783c24a79",
-      "layer": "CABLE",
+      "stable_key": "3189bb1be642f6ce8b8a6743",
+      "layer": "INFRASTRUCTURE",
       "handle": "13565",
       "field": "NOM_CANDIDATE",
       "source": "UNAVAILABLE",
       "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
       "old_value": null,
-      "new_value": "CAB-CAND-613D67419DCA"
+      "new_value": "INF-CAND-3189BB1BE642"
     },
     {
-      "stable_key": "968e878386e18d8f0cec88a4",
-      "layer": "CABLE",
+      "stable_key": "4f4e5ca98ef3cf8319a23ff0",
+      "layer": "INFRASTRUCTURE",
       "handle": "13568",
       "field": "NOM_CANDIDATE",
       "source": "UNAVAILABLE",
       "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
       "old_value": null,
-      "new_value": "CAB-CAND-968E878386E1"
+      "new_value": "INF-CAND-4F4E5CA98EF3"
     },
     {
-      "stable_key": "02d9ad892eb3bd04368b21b5",
-      "layer": "CABLE",
+      "stable_key": "1c2fd56cdac119995732344f",
+      "layer": "INFRASTRUCTURE",
       "handle": "1356B",
       "field": "NOM_CANDIDATE",
       "source": "UNAVAILABLE",
       "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
       "old_value": null,
-      "new_value": "CAB-CAND-02D9AD892EB3"
+      "new_value": "INF-CAND-1C2FD56CDAC1"
     },
     {
-      "stable_key": "1ca36420328bfff7bfbe369d",
-      "layer": "CABLE",
+      "stable_key": "c72003b83624c2e08ff8af34",
+      "layer": "INFRASTRUCTURE",
       "handle": "1356E",
       "field": "NOM_CANDIDATE",
       "source": "UNAVAILABLE",
       "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
       "old_value": null,
-      "new_value": "CAB-CAND-1CA36420328B"
+      "new_value": "INF-CAND-C72003B83624"
     },
     {
-      "stable_key": "de889db0d8d704816f0188d1",
-      "layer": "CABLE",
+      "stable_key": "4541820a7b7f973495e44a0a",
+      "layer": "INFRASTRUCTURE",
       "handle": "13571",
       "field": "NOM_CANDIDATE",
       "source": "UNAVAILABLE",
       "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
       "old_value": null,
-      "new_value": "CAB-CAND-DE889DB0D8D7"
+      "new_value": "INF-CAND-4541820A7B7F"
     },
     {
-      "stable_key": "a80f76c4714a08a12ea3559e",
-      "layer": "CABLE",
+      "stable_key": "9a55b382c32da43acf899eee",
+      "layer": "INFRASTRUCTURE",
       "handle": "13574",
       "field": "NOM_CANDIDATE",
       "source": "UNAVAILABLE",
       "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
       "old_value": null,
-      "new_value": "CAB-CAND-A80F76C4714A"
+      "new_value": "INF-CAND-9A55B382C32D"
     },
     {
-      "stable_key": "0254f8f0b5af394675d4a7e2",
-      "layer": "CABLE",
+      "stable_key": "b3fda07e9891a9826e0341a4",
+      "layer": "INFRASTRUCTURE",
       "handle": "13577",
       "field": "NOM_CANDIDATE",
       "source": "UNAVAILABLE",
       "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
       "old_value": null,
-      "new_value": "CAB-CAND-0254F8F0B5AF"
+      "new_value": "INF-CAND-B3FDA07E9891"
     },
     {
-      "stable_key": "1cce8b978583fd74b24f22f0",
-      "layer": "CABLE",
+      "stable_key": "8c7c0c4c0b175306c5d8128f",
+      "layer": "INFRASTRUCTURE",
       "handle": "1357A",
       "field": "NOM_CANDIDATE",
       "source": "UNAVAILABLE",
       "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
       "old_value": null,
-      "new_value": "CAB-CAND-1CCE8B978583"
+      "new_value": "INF-CAND-8C7C0C4C0B17"
     },
     {
-      "stable_key": "ceb77f337a6b650143c9932f",
-      "layer": "CABLE",
+      "stable_key": "e1c643f04125e7b6a3b4b36b",
+      "layer": "INFRASTRUCTURE",
       "handle": "1357D",
       "field": "NOM_CANDIDATE",
       "source": "UNAVAILABLE",
       "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
       "old_value": null,
-      "new_value": "CAB-CAND-CEB77F337A6B"
+      "new_value": "INF-CAND-E1C643F04125"
     },
     {
-      "stable_key": "25095a603879d900a3001600",
-      "layer": "CABLE",
+      "stable_key": "5980ba009ffaf878ed55341d",
+      "layer": "INFRASTRUCTURE",
       "handle": "13580",
       "field": "NOM_CANDIDATE",
       "source": "UNAVAILABLE",
       "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
       "old_value": null,
-      "new_value": "CAB-CAND-25095A603879"
+      "new_value": "INF-CAND-5980BA009FFA"
     },
     {
-      "stable_key": "981c8d089f33b1c090504ac9",
-      "layer": "CABLE",
+      "stable_key": "1bd7a38def45de896504ba90",
+      "layer": "INFRASTRUCTURE",
       "handle": "13583",
       "field": "NOM_CANDIDATE",
       "source": "UNAVAILABLE",
       "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
       "old_value": null,
-      "new_value": "CAB-CAND-981C8D089F33"
+      "new_value": "INF-CAND-1BD7A38DEF45"
     },
     {
-      "stable_key": "1430087622f55d99227eacb7",
-      "layer": "CABLE",
+      "stable_key": "164feecdb48f0865c4cad7c2",
+      "layer": "INFRASTRUCTURE",
       "handle": "13586",
       "field": "NOM_CANDIDATE",
       "source": "UNAVAILABLE",
       "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
       "old_value": null,
-      "new_value": "CAB-CAND-1430087622F5"
+      "new_value": "INF-CAND-164FEECDB48F"
     },
     {
-      "stable_key": "8a0010df04caa4cc3ea6ce05",
-      "layer": "CABLE",
+      "stable_key": "acc2a079e680be9f62dad903",
+      "layer": "INFRASTRUCTURE",
       "handle": "13589",
       "field": "NOM_CANDIDATE",
       "source": "UNAVAILABLE",
       "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
       "old_value": null,
-      "new_value": "CAB-CAND-8A0010DF04CA"
+      "new_value": "INF-CAND-ACC2A079E680"
     },
     {
-      "stable_key": "131087f72610f9a60a177d6d",
-      "layer": "CABLE",
+      "stable_key": "cf04c3ffd83fe262c9f62be8",
+      "layer": "INFRASTRUCTURE",
       "handle": "1358C",
       "field": "NOM_CANDIDATE",
       "source": "UNAVAILABLE",
       "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
       "old_value": null,
-      "new_value": "CAB-CAND-131087F72610"
+      "new_value": "INF-CAND-CF04C3FFD83F"
     },
     {
-      "stable_key": "1232e5f5ef727dc324032df7",
-      "layer": "CABLE",
+      "stable_key": "00dc940225d0615f3287388e",
+      "layer": "INFRASTRUCTURE",
       "handle": "1358F",
       "field": "NOM_CANDIDATE",
       "source": "UNAVAILABLE",
       "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
       "old_value": null,
-      "new_value": "CAB-CAND-1232E5F5EF72"
+      "new_value": "INF-CAND-00DC940225D0"
     },
     {
-      "stable_key": "1ab8a4ad0dbc5f1fac74a99b",
-      "layer": "CABLE",
+      "stable_key": "a097d751b81d0dbba551bc8b",
+      "layer": "INFRASTRUCTURE",
       "handle": "13592",
       "field": "NOM_CANDIDATE",
       "source": "UNAVAILABLE",
       "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
       "old_value": null,
-      "new_value": "CAB-CAND-1AB8A4AD0DBC"
+      "new_value": "INF-CAND-A097D751B81D"
     },
     {
-      "stable_key": "a13a1c36ea4e0d534fbcbcfd",
-      "layer": "CABLE",
+      "stable_key": "6c0fea76cde9273b93732395",
+      "layer": "INFRASTRUCTURE",
       "handle": "13595",
       "field": "NOM_CANDIDATE",
       "source": "UNAVAILABLE",
       "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
       "old_value": null,
-      "new_value": "CAB-CAND-A13A1C36EA4E"
+      "new_value": "INF-CAND-6C0FEA76CDE9"
     },
     {
-      "stable_key": "60662f4441187031ea3c154d",
-      "layer": "CABLE",
+      "stable_key": "1f69d45a8befe4fec104a5d5",
+      "layer": "INFRASTRUCTURE",
       "handle": "13598",
       "field": "NOM_CANDIDATE",
       "source": "UNAVAILABLE",
       "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
       "old_value": null,
-      "new_value": "CAB-CAND-60662F444118"
+      "new_value": "INF-CAND-1F69D45A8BEF"
     },
     {
-      "stable_key": "2df68651d54765cca6098496",
-      "layer": "CABLE",
+      "stable_key": "6144120278d4a3fe135403fe",
+      "layer": "INFRASTRUCTURE",
       "handle": "1359B",
       "field": "NOM_CANDIDATE",
       "source": "UNAVAILABLE",
       "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
       "old_value": null,
-      "new_value": "CAB-CAND-2DF68651D547"
+      "new_value": "INF-CAND-6144120278D4"
     },
     {
-      "stable_key": "415d97ba5e933a280e1856e3",
-      "layer": "CABLE",
+      "stable_key": "c54d5d24325dd63d360c9414",
+      "layer": "INFRASTRUCTURE",
       "handle": "1359E",
       "field": "NOM_CANDIDATE",
       "source": "UNAVAILABLE",
       "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
       "old_value": null,
-      "new_value": "CAB-CAND-415D97BA5E93"
+      "new_value": "INF-CAND-C54D5D24325D"
     },
     {
-      "stable_key": "0fff2cf8ba84a50bb83517f4",
-      "layer": "CABLE",
+      "stable_key": "51b9a46b81cc97b9bfa045e2",
+      "layer": "INFRASTRUCTURE",
       "handle": "135A1",
       "field": "NOM_CANDIDATE",
       "source": "UNAVAILABLE",
       "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
       "old_value": null,
-      "new_value": "CAB-CAND-0FFF2CF8BA84"
+      "new_value": "INF-CAND-51B9A46B81CC"
     },
     {
       "stable_key": "6ec85d544a1271a48cd8fa8c",
@@ -21945,36 +21355,6 @@
       "new_value": "MR.DMPH.P114"
     },
     {
-      "stable_key": "12699047f8f307b8441a3990",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-4B64",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-12699047F8F3"
-    },
-    {
-      "stable_key": "77c883d23237f1c2bc5e8aa3",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-4B65",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-77C883D23237"
-    },
-    {
-      "stable_key": "411ab5b38a708229986761de",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-4B67",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-411AB5B38A70"
-    },
-    {
       "stable_key": "1c8762a48339b5d0d706be40",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-13542",
@@ -23035,328 +22415,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "9a07ddb0a86c2f0b319b794e",
-      "layer": "CABLE",
-      "handle": "13542",
-      "field": "REF_PM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "IDN-GOR"
-    },
-    {
-      "stable_key": "9a07ddb0a86c2f0b319b794e",
-      "layer": "CABLE",
-      "handle": "13542",
-      "field": "REF_NRO_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "IDN-GOR"
-    },
-    {
-      "stable_key": "2da4eebd6f8901537622eee0",
-      "layer": "CABLE",
-      "handle": "13546",
-      "field": "REF_PM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "IDN-GOR"
-    },
-    {
-      "stable_key": "2da4eebd6f8901537622eee0",
-      "layer": "CABLE",
-      "handle": "13546",
-      "field": "REF_NRO_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "IDN-GOR"
-    },
-    {
-      "stable_key": "2da4eebd6f8901537622eee0",
-      "layer": "CABLE",
-      "handle": "13546",
-      "field": "REF_PM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "IDN-GOR"
-    },
-    {
-      "stable_key": "2da4eebd6f8901537622eee0",
-      "layer": "CABLE",
-      "handle": "13546",
-      "field": "REF_NRO_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "IDN-GOR"
-    },
-    {
-      "stable_key": "2da4eebd6f8901537622eee0",
-      "layer": "CABLE",
-      "handle": "13546",
-      "field": "REF_PM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "IDN-GOR"
-    },
-    {
-      "stable_key": "2da4eebd6f8901537622eee0",
-      "layer": "CABLE",
-      "handle": "13546",
-      "field": "REF_NRO_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "IDN-GOR"
-    },
-    {
-      "stable_key": "2da4eebd6f8901537622eee0",
-      "layer": "CABLE",
-      "handle": "13546",
-      "field": "REF_PM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "IDN-GOR"
-    },
-    {
-      "stable_key": "2da4eebd6f8901537622eee0",
-      "layer": "CABLE",
-      "handle": "13546",
-      "field": "REF_NRO_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "IDN-GOR"
-    },
-    {
-      "stable_key": "2da4eebd6f8901537622eee0",
-      "layer": "CABLE",
-      "handle": "13546",
-      "field": "REF_PM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "IDN-GOR"
-    },
-    {
-      "stable_key": "2da4eebd6f8901537622eee0",
-      "layer": "CABLE",
-      "handle": "13546",
-      "field": "REF_NRO_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "IDN-GOR"
-    },
-    {
-      "stable_key": "743a2337f98ccc70f9e16748",
-      "layer": "CABLE",
-      "handle": "13549",
-      "field": "REF_PM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "IDN-GOR"
-    },
-    {
-      "stable_key": "743a2337f98ccc70f9e16748",
-      "layer": "CABLE",
-      "handle": "13549",
-      "field": "REF_NRO_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "IDN-GOR"
-    },
-    {
-      "stable_key": "f35eb37cbaceefcd0898fa6a",
-      "layer": "CABLE",
-      "handle": "1354C",
-      "field": "REF_PM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "IDN-GOR"
-    },
-    {
-      "stable_key": "f35eb37cbaceefcd0898fa6a",
-      "layer": "CABLE",
-      "handle": "1354C",
-      "field": "REF_NRO_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "IDN-GOR"
-    },
-    {
-      "stable_key": "f35eb37cbaceefcd0898fa6a",
-      "layer": "CABLE",
-      "handle": "1354C",
-      "field": "REF_PM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "IDN-GOR"
-    },
-    {
-      "stable_key": "f35eb37cbaceefcd0898fa6a",
-      "layer": "CABLE",
-      "handle": "1354C",
-      "field": "REF_NRO_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "IDN-GOR"
-    },
-    {
-      "stable_key": "f35eb37cbaceefcd0898fa6a",
-      "layer": "CABLE",
-      "handle": "1354C",
-      "field": "REF_PM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "IDN-GOR"
-    },
-    {
-      "stable_key": "f35eb37cbaceefcd0898fa6a",
-      "layer": "CABLE",
-      "handle": "1354C",
-      "field": "REF_NRO_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "IDN-GOR"
-    },
-    {
-      "stable_key": "faa0807b2e9cd031cf10775d",
-      "layer": "CABLE",
-      "handle": "1354F",
-      "field": "REF_PM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "IDN-GOR"
-    },
-    {
-      "stable_key": "faa0807b2e9cd031cf10775d",
-      "layer": "CABLE",
-      "handle": "1354F",
-      "field": "REF_NRO_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "IDN-GOR"
-    },
-    {
-      "stable_key": "faa0807b2e9cd031cf10775d",
-      "layer": "CABLE",
-      "handle": "1354F",
-      "field": "REF_PM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "IDN-GOR"
-    },
-    {
-      "stable_key": "faa0807b2e9cd031cf10775d",
-      "layer": "CABLE",
-      "handle": "1354F",
-      "field": "REF_NRO_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "IDN-GOR"
-    },
-    {
-      "stable_key": "faa0807b2e9cd031cf10775d",
-      "layer": "CABLE",
-      "handle": "1354F",
-      "field": "REF_PM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "IDN-GOR"
-    },
-    {
-      "stable_key": "faa0807b2e9cd031cf10775d",
-      "layer": "CABLE",
-      "handle": "1354F",
-      "field": "REF_NRO_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "IDN-GOR"
-    },
-    {
-      "stable_key": "86b5f2137ffb9db69a6e3014",
-      "layer": "CABLE",
-      "handle": "13552",
-      "field": "REF_PM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "IDN-GOR"
-    },
-    {
-      "stable_key": "86b5f2137ffb9db69a6e3014",
-      "layer": "CABLE",
-      "handle": "13552",
-      "field": "REF_NRO_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "IDN-GOR"
-    },
-    {
-      "stable_key": "86b5f2137ffb9db69a6e3014",
-      "layer": "CABLE",
-      "handle": "13552",
-      "field": "REF_PM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "IDN-GOR"
-    },
-    {
-      "stable_key": "86b5f2137ffb9db69a6e3014",
-      "layer": "CABLE",
-      "handle": "13552",
-      "field": "REF_NRO_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "IDN-GOR"
-    },
-    {
-      "stable_key": "86b5f2137ffb9db69a6e3014",
-      "layer": "CABLE",
-      "handle": "13552",
-      "field": "REF_PM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "IDN-GOR"
-    },
-    {
-      "stable_key": "86b5f2137ffb9db69a6e3014",
-      "layer": "CABLE",
-      "handle": "13552",
-      "field": "REF_NRO_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "IDN-GOR"
-    },
-    {
-      "stable_key": "74981eeef1091b50148da608",
-      "layer": "CABLE",
+      "stable_key": "c5ccd0c710abf2321297e98d",
+      "layer": "INFRASTRUCTURE",
       "handle": "13559",
       "field": "REF_PM_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23365,8 +22425,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "74981eeef1091b50148da608",
-      "layer": "CABLE",
+      "stable_key": "c5ccd0c710abf2321297e98d",
+      "layer": "INFRASTRUCTURE",
       "handle": "13559",
       "field": "REF_NRO_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23375,8 +22435,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "8e890061342fb235c2772079",
-      "layer": "CABLE",
+      "stable_key": "d2de346f8d4b8391ff4c317a",
+      "layer": "INFRASTRUCTURE",
       "handle": "1355C",
       "field": "REF_PM_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23385,8 +22445,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "8e890061342fb235c2772079",
-      "layer": "CABLE",
+      "stable_key": "d2de346f8d4b8391ff4c317a",
+      "layer": "INFRASTRUCTURE",
       "handle": "1355C",
       "field": "REF_NRO_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23395,8 +22455,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "12745d720000447626216936",
-      "layer": "CABLE",
+      "stable_key": "02964992ac2e9604355536a3",
+      "layer": "INFRASTRUCTURE",
       "handle": "1355F",
       "field": "REF_PM_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23405,8 +22465,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "12745d720000447626216936",
-      "layer": "CABLE",
+      "stable_key": "02964992ac2e9604355536a3",
+      "layer": "INFRASTRUCTURE",
       "handle": "1355F",
       "field": "REF_NRO_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23415,8 +22475,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "2bba5ce6fb822afd657f4c6f",
-      "layer": "CABLE",
+      "stable_key": "286da6695cb20753a78c148a",
+      "layer": "INFRASTRUCTURE",
       "handle": "13562",
       "field": "REF_PM_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23425,8 +22485,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "2bba5ce6fb822afd657f4c6f",
-      "layer": "CABLE",
+      "stable_key": "286da6695cb20753a78c148a",
+      "layer": "INFRASTRUCTURE",
       "handle": "13562",
       "field": "REF_NRO_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23435,8 +22495,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "613d67419dcabe3783c24a79",
-      "layer": "CABLE",
+      "stable_key": "3189bb1be642f6ce8b8a6743",
+      "layer": "INFRASTRUCTURE",
       "handle": "13565",
       "field": "REF_PM_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23445,8 +22505,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "613d67419dcabe3783c24a79",
-      "layer": "CABLE",
+      "stable_key": "3189bb1be642f6ce8b8a6743",
+      "layer": "INFRASTRUCTURE",
       "handle": "13565",
       "field": "REF_NRO_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23455,8 +22515,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "968e878386e18d8f0cec88a4",
-      "layer": "CABLE",
+      "stable_key": "4f4e5ca98ef3cf8319a23ff0",
+      "layer": "INFRASTRUCTURE",
       "handle": "13568",
       "field": "REF_PM_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23465,8 +22525,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "968e878386e18d8f0cec88a4",
-      "layer": "CABLE",
+      "stable_key": "4f4e5ca98ef3cf8319a23ff0",
+      "layer": "INFRASTRUCTURE",
       "handle": "13568",
       "field": "REF_NRO_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23475,8 +22535,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "02d9ad892eb3bd04368b21b5",
-      "layer": "CABLE",
+      "stable_key": "1c2fd56cdac119995732344f",
+      "layer": "INFRASTRUCTURE",
       "handle": "1356B",
       "field": "REF_PM_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23485,8 +22545,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "02d9ad892eb3bd04368b21b5",
-      "layer": "CABLE",
+      "stable_key": "1c2fd56cdac119995732344f",
+      "layer": "INFRASTRUCTURE",
       "handle": "1356B",
       "field": "REF_NRO_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23495,8 +22555,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "1ca36420328bfff7bfbe369d",
-      "layer": "CABLE",
+      "stable_key": "c72003b83624c2e08ff8af34",
+      "layer": "INFRASTRUCTURE",
       "handle": "1356E",
       "field": "REF_PM_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23505,8 +22565,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "1ca36420328bfff7bfbe369d",
-      "layer": "CABLE",
+      "stable_key": "c72003b83624c2e08ff8af34",
+      "layer": "INFRASTRUCTURE",
       "handle": "1356E",
       "field": "REF_NRO_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23515,8 +22575,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "de889db0d8d704816f0188d1",
-      "layer": "CABLE",
+      "stable_key": "4541820a7b7f973495e44a0a",
+      "layer": "INFRASTRUCTURE",
       "handle": "13571",
       "field": "REF_PM_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23525,8 +22585,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "de889db0d8d704816f0188d1",
-      "layer": "CABLE",
+      "stable_key": "4541820a7b7f973495e44a0a",
+      "layer": "INFRASTRUCTURE",
       "handle": "13571",
       "field": "REF_NRO_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23535,8 +22595,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "a80f76c4714a08a12ea3559e",
-      "layer": "CABLE",
+      "stable_key": "9a55b382c32da43acf899eee",
+      "layer": "INFRASTRUCTURE",
       "handle": "13574",
       "field": "REF_PM_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23545,8 +22605,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "a80f76c4714a08a12ea3559e",
-      "layer": "CABLE",
+      "stable_key": "9a55b382c32da43acf899eee",
+      "layer": "INFRASTRUCTURE",
       "handle": "13574",
       "field": "REF_NRO_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23555,8 +22615,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "0254f8f0b5af394675d4a7e2",
-      "layer": "CABLE",
+      "stable_key": "b3fda07e9891a9826e0341a4",
+      "layer": "INFRASTRUCTURE",
       "handle": "13577",
       "field": "REF_PM_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23565,8 +22625,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "0254f8f0b5af394675d4a7e2",
-      "layer": "CABLE",
+      "stable_key": "b3fda07e9891a9826e0341a4",
+      "layer": "INFRASTRUCTURE",
       "handle": "13577",
       "field": "REF_NRO_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23575,8 +22635,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "1cce8b978583fd74b24f22f0",
-      "layer": "CABLE",
+      "stable_key": "8c7c0c4c0b175306c5d8128f",
+      "layer": "INFRASTRUCTURE",
       "handle": "1357A",
       "field": "REF_PM_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23585,8 +22645,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "1cce8b978583fd74b24f22f0",
-      "layer": "CABLE",
+      "stable_key": "8c7c0c4c0b175306c5d8128f",
+      "layer": "INFRASTRUCTURE",
       "handle": "1357A",
       "field": "REF_NRO_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23595,8 +22655,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "ceb77f337a6b650143c9932f",
-      "layer": "CABLE",
+      "stable_key": "e1c643f04125e7b6a3b4b36b",
+      "layer": "INFRASTRUCTURE",
       "handle": "1357D",
       "field": "REF_PM_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23605,8 +22665,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "ceb77f337a6b650143c9932f",
-      "layer": "CABLE",
+      "stable_key": "e1c643f04125e7b6a3b4b36b",
+      "layer": "INFRASTRUCTURE",
       "handle": "1357D",
       "field": "REF_NRO_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23615,8 +22675,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "25095a603879d900a3001600",
-      "layer": "CABLE",
+      "stable_key": "5980ba009ffaf878ed55341d",
+      "layer": "INFRASTRUCTURE",
       "handle": "13580",
       "field": "REF_PM_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23625,8 +22685,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "25095a603879d900a3001600",
-      "layer": "CABLE",
+      "stable_key": "5980ba009ffaf878ed55341d",
+      "layer": "INFRASTRUCTURE",
       "handle": "13580",
       "field": "REF_NRO_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23635,8 +22695,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "981c8d089f33b1c090504ac9",
-      "layer": "CABLE",
+      "stable_key": "1bd7a38def45de896504ba90",
+      "layer": "INFRASTRUCTURE",
       "handle": "13583",
       "field": "REF_PM_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23645,8 +22705,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "981c8d089f33b1c090504ac9",
-      "layer": "CABLE",
+      "stable_key": "1bd7a38def45de896504ba90",
+      "layer": "INFRASTRUCTURE",
       "handle": "13583",
       "field": "REF_NRO_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23655,8 +22715,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "1430087622f55d99227eacb7",
-      "layer": "CABLE",
+      "stable_key": "164feecdb48f0865c4cad7c2",
+      "layer": "INFRASTRUCTURE",
       "handle": "13586",
       "field": "REF_PM_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23665,8 +22725,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "1430087622f55d99227eacb7",
-      "layer": "CABLE",
+      "stable_key": "164feecdb48f0865c4cad7c2",
+      "layer": "INFRASTRUCTURE",
       "handle": "13586",
       "field": "REF_NRO_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23675,8 +22735,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "8a0010df04caa4cc3ea6ce05",
-      "layer": "CABLE",
+      "stable_key": "acc2a079e680be9f62dad903",
+      "layer": "INFRASTRUCTURE",
       "handle": "13589",
       "field": "REF_PM_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23685,8 +22745,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "8a0010df04caa4cc3ea6ce05",
-      "layer": "CABLE",
+      "stable_key": "acc2a079e680be9f62dad903",
+      "layer": "INFRASTRUCTURE",
       "handle": "13589",
       "field": "REF_NRO_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23695,8 +22755,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "131087f72610f9a60a177d6d",
-      "layer": "CABLE",
+      "stable_key": "cf04c3ffd83fe262c9f62be8",
+      "layer": "INFRASTRUCTURE",
       "handle": "1358C",
       "field": "REF_PM_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23705,8 +22765,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "131087f72610f9a60a177d6d",
-      "layer": "CABLE",
+      "stable_key": "cf04c3ffd83fe262c9f62be8",
+      "layer": "INFRASTRUCTURE",
       "handle": "1358C",
       "field": "REF_NRO_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23715,8 +22775,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "1232e5f5ef727dc324032df7",
-      "layer": "CABLE",
+      "stable_key": "00dc940225d0615f3287388e",
+      "layer": "INFRASTRUCTURE",
       "handle": "1358F",
       "field": "REF_PM_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23725,8 +22785,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "1232e5f5ef727dc324032df7",
-      "layer": "CABLE",
+      "stable_key": "00dc940225d0615f3287388e",
+      "layer": "INFRASTRUCTURE",
       "handle": "1358F",
       "field": "REF_NRO_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23735,8 +22795,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "1ab8a4ad0dbc5f1fac74a99b",
-      "layer": "CABLE",
+      "stable_key": "a097d751b81d0dbba551bc8b",
+      "layer": "INFRASTRUCTURE",
       "handle": "13592",
       "field": "REF_PM_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23745,8 +22805,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "1ab8a4ad0dbc5f1fac74a99b",
-      "layer": "CABLE",
+      "stable_key": "a097d751b81d0dbba551bc8b",
+      "layer": "INFRASTRUCTURE",
       "handle": "13592",
       "field": "REF_NRO_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23755,8 +22815,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "a13a1c36ea4e0d534fbcbcfd",
-      "layer": "CABLE",
+      "stable_key": "6c0fea76cde9273b93732395",
+      "layer": "INFRASTRUCTURE",
       "handle": "13595",
       "field": "REF_PM_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23765,8 +22825,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "a13a1c36ea4e0d534fbcbcfd",
-      "layer": "CABLE",
+      "stable_key": "6c0fea76cde9273b93732395",
+      "layer": "INFRASTRUCTURE",
       "handle": "13595",
       "field": "REF_NRO_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23775,8 +22835,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "60662f4441187031ea3c154d",
-      "layer": "CABLE",
+      "stable_key": "1f69d45a8befe4fec104a5d5",
+      "layer": "INFRASTRUCTURE",
       "handle": "13598",
       "field": "REF_PM_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23785,8 +22845,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "60662f4441187031ea3c154d",
-      "layer": "CABLE",
+      "stable_key": "1f69d45a8befe4fec104a5d5",
+      "layer": "INFRASTRUCTURE",
       "handle": "13598",
       "field": "REF_NRO_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23795,8 +22855,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "2df68651d54765cca6098496",
-      "layer": "CABLE",
+      "stable_key": "6144120278d4a3fe135403fe",
+      "layer": "INFRASTRUCTURE",
       "handle": "1359B",
       "field": "REF_PM_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23805,8 +22865,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "2df68651d54765cca6098496",
-      "layer": "CABLE",
+      "stable_key": "6144120278d4a3fe135403fe",
+      "layer": "INFRASTRUCTURE",
       "handle": "1359B",
       "field": "REF_NRO_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23815,8 +22875,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "415d97ba5e933a280e1856e3",
-      "layer": "CABLE",
+      "stable_key": "c54d5d24325dd63d360c9414",
+      "layer": "INFRASTRUCTURE",
       "handle": "1359E",
       "field": "REF_PM_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23825,8 +22885,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "415d97ba5e933a280e1856e3",
-      "layer": "CABLE",
+      "stable_key": "c54d5d24325dd63d360c9414",
+      "layer": "INFRASTRUCTURE",
       "handle": "1359E",
       "field": "REF_NRO_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23835,8 +22895,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "0fff2cf8ba84a50bb83517f4",
-      "layer": "CABLE",
+      "stable_key": "51b9a46b81cc97b9bfa045e2",
+      "layer": "INFRASTRUCTURE",
       "handle": "135A1",
       "field": "REF_PM_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -23845,8 +22905,8 @@
       "new_value": "IDN-GOR"
     },
     {
-      "stable_key": "0fff2cf8ba84a50bb83517f4",
-      "layer": "CABLE",
+      "stable_key": "51b9a46b81cc97b9bfa045e2",
+      "layer": "INFRASTRUCTURE",
       "handle": "135A1",
       "field": "REF_NRO_CANDIDATE",
       "source": "UNAVAILABLE",
@@ -41128,6 +40188,526 @@
       "stable_key": "73d157e4baf4a9ea7cbc9193",
       "layer": "IMB",
       "handle": "1109B",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "1bc00e1053bb0794861798e5",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-2FFB8F13E38E324E",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "1bc00e1053bb0794861798e5",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-2FFB8F13E38E324E",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "d83e392029c9775c9dec9c5d",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-34D2B6B122AC45B8",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "d83e392029c9775c9dec9c5d",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-34D2B6B122AC45B8",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "4ce1e2e8ad34605d34173141",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-98EB8FCB553D9BCA",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "4ce1e2e8ad34605d34173141",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-98EB8FCB553D9BCA",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "8ea6955f55633b92d03da92f",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-86088DCF0827C7CB",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "8ea6955f55633b92d03da92f",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-86088DCF0827C7CB",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "9697e010d110db0e25d8100e",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-A4F912B2031EA2DC",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "9697e010d110db0e25d8100e",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-A4F912B2031EA2DC",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "9e469c4b013cc1cdd47468cd",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-2E1951057BBE1A66",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "9e469c4b013cc1cdd47468cd",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-2E1951057BBE1A66",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "fb4b0db6a6a4be86299ac9c6",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-CE52391454DD510C",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "fb4b0db6a6a4be86299ac9c6",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-CE52391454DD510C",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "257263b9851c6f0cd268dc56",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-6BA8DFD3AB1F70FD",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "257263b9851c6f0cd268dc56",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-6BA8DFD3AB1F70FD",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "83589c2ccda635a346fefbfb",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-0DBCCADF969FE22B",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "83589c2ccda635a346fefbfb",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-0DBCCADF969FE22B",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "7e812677f6d0ba690c1c4a05",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-8E39EAF87D8889E7",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "7e812677f6d0ba690c1c4a05",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-8E39EAF87D8889E7",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "e5ce931b4a6d614a51acdfb2",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-CE398038EB3E8C97",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "e5ce931b4a6d614a51acdfb2",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-CE398038EB3E8C97",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "d3886ac6079e768e76a69a68",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-DFDADDE24D015459",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "d3886ac6079e768e76a69a68",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-DFDADDE24D015459",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "f8cb4ea2099f43fc34e212bd",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-059CC1DC10008B13",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "f8cb4ea2099f43fc34e212bd",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-059CC1DC10008B13",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "df18b0cf1fbd3a56fdc68bd0",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-B6E1911D3349A18E",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "df18b0cf1fbd3a56fdc68bd0",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-B6E1911D3349A18E",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "64c41c9bde388a350801c6a6",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-186EE9BCDBFD6180",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "64c41c9bde388a350801c6a6",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-186EE9BCDBFD6180",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "1285ad68b685f12c402aa5ec",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-CB8A58300501BA50",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "1285ad68b685f12c402aa5ec",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-CB8A58300501BA50",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "d521a601ad5918e28c70f8d4",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-08CF6AA5F3BD2D3C",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "d521a601ad5918e28c70f8d4",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-08CF6AA5F3BD2D3C",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "46c974dac04bc74f31d18aec",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-DC7592ABC40FC1A7",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "46c974dac04bc74f31d18aec",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-DC7592ABC40FC1A7",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "0324cdf7cdf45df1cf58990c",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-D738775F6DE03B73",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "0324cdf7cdf45df1cf58990c",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-D738775F6DE03B73",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "f54be8c878830778fff64874",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-DF25F6E00357718D",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "f54be8c878830778fff64874",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-DF25F6E00357718D",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "b5c9fc3ff06940c09940a255",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-CCF29A94D5482158",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "b5c9fc3ff06940c09940a255",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-CCF29A94D5482158",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "6c90c1452b2709b870428ba6",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-F605411B45322D79",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "6c90c1452b2709b870428ba6",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-F605411B45322D79",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "b6df786046a910216fe4ce1c",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-D30B95DEEE3AFEB9",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "b6df786046a910216fe4ce1c",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-D30B95DEEE3AFEB9",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "8f5d2b70c47c74fe15ed8fb9",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-147E5B97E4799931",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "8f5d2b70c47c74fe15ed8fb9",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-147E5B97E4799931",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "c93e1ed11d0ec2b8a2aadac0",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-8232C967C0EE0831",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "c93e1ed11d0ec2b8a2aadac0",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-8232C967C0EE0831",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "1f1c252c7e784815cc265a82",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-F70DC613F3C66F8D",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "IDN-GOR"
+    },
+    {
+      "stable_key": "1f1c252c7e784815cc265a82",
+      "layer": "CABLE",
+      "handle": "CABLE-ASM-F70DC613F3C66F8D",
       "field": "REF_NRO_CANDIDATE",
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
@@ -41136,39 +40716,10 @@
     }
   ],
   "null_summary": {
-    "NO_CONFIRMED_SOURCE": 66,
-    "OTHER_FIELDS_REQUIRE_SOURCE_OR_EXTERNAL_DATA": 893
+    "OTHER_FIELDS_REQUIRE_SOURCE_OR_EXTERNAL_DATA": 919,
+    "NO_CONFIRMED_SOURCE": 44
   },
   "field_null_summary": {
-    "CABLE": {
-      "features": 44,
-      "missing": {
-        "CODE": 44,
-        "NOM": 44,
-        "REF_PLAQUE": 44,
-        "REF_NRO": 44,
-        "REF_PM": 44,
-        "CODE_INFRA": 44,
-        "ORIGINE": 14,
-        "EXTREMITE": 23,
-        "TYPE_CABLE": 19,
-        "DIAMETRE": 44,
-        "MODE_POSE": 44,
-        "CAPACITE": 25,
-        "MODULO": 44,
-        "FABRIQUANT": 44,
-        "REF_PRODUIT": 44,
-        "TYPE_FIBRE": 44,
-        "NB_FIBRES_UTILISEES": 44,
-        "NB_FIBRES_DISPONIBLES": 44,
-        "STATUT": 44,
-        "PROPRIETAIRE": 44,
-        "GESTIONNAIRE": 44,
-        "TYPE_PROPRIETE": 44,
-        "COMMENT": 44
-      },
-      "reason": "NO_SOURCE_OR_CONFIRMED_PROJECT_DATA"
-    },
     "SITE": {
       "features": 2,
       "missing": {
@@ -41208,6 +40759,23 @@
         "VILLE": 43,
         "CODE_POSTAL": 43,
         "COMMENT": 43
+      },
+      "reason": "NO_SOURCE_OR_CONFIRMED_PROJECT_DATA"
+    },
+    "INFRASTRUCTURE": {
+      "features": 41,
+      "missing": {
+        "CODE": 41,
+        "NOM": 41,
+        "REF_PLAQUE": 41,
+        "ORIGINE": 10,
+        "EXTREMITE": 7,
+        "COMPOSITION": 41,
+        "TYPE_LOG": 41,
+        "STATUT": 41,
+        "PROPRIETAIRE": 41,
+        "GESTIONNAIRE": 41,
+        "COMMENT": 41
       },
       "reason": "NO_SOURCE_OR_CONFIRMED_PROJECT_DATA"
     },
@@ -41253,23 +40821,6 @@
       },
       "reason": "NO_SOURCE_OR_CONFIRMED_PROJECT_DATA"
     },
-    "INFRASTRUCTURE": {
-      "features": 19,
-      "missing": {
-        "CODE": 19,
-        "NOM": 19,
-        "REF_PLAQUE": 19,
-        "ORIGINE": 13,
-        "EXTREMITE": 10,
-        "COMPOSITION": 19,
-        "TYPE_LOG": 19,
-        "STATUT": 19,
-        "PROPRIETAIRE": 19,
-        "GESTIONNAIRE": 19,
-        "COMMENT": 19
-      },
-      "reason": "NO_SOURCE_OR_CONFIRMED_PROJECT_DATA"
-    },
     "IMB": {
       "features": 682,
       "missing": {
@@ -41302,9 +40853,45 @@
         "COMMENT": 682
       },
       "reason": "NO_SOURCE_OR_CONFIRMED_PROJECT_DATA"
+    },
+    "CABLE": {
+      "features": 26,
+      "missing": {
+        "REF_PLAQUE": 26,
+        "REF_NRO": 26,
+        "CODE_INFRA": 26,
+        "DIAMETRE": 26,
+        "MODE_POSE": 26,
+        "MODULO": 26,
+        "FABRIQUANT": 26,
+        "REF_PRODUIT": 26,
+        "TYPE_FIBRE": 26,
+        "NB_FIBRES_UTILISEES": 26,
+        "NB_FIBRES_DISPONIBLES": 26,
+        "STATUT": 26,
+        "PROPRIETAIRE": 26,
+        "GESTIONNAIRE": 26,
+        "TYPE_PROPRIETE": 26,
+        "COMMENT": 26
+      },
+      "reason": "NO_SOURCE_OR_CONFIRMED_PROJECT_DATA"
     }
   },
   "rooted_delivery_finalization": null,
+  "multi_root_cable_finalization": {
+    "status": "FINALIZED",
+    "configured_roots": 2,
+    "resolved_roots": 2,
+    "assigned_assets": 26,
+    "parallel_path_assets": 0,
+    "unresolved_assets": 4,
+    "quarantined_assets": 4,
+    "root_asset_counts": {
+      "DMPH-1.010": 19,
+      "DMPH-2.011": 7
+    },
+    "missing_roots": []
+  },
   "service_relation_code_backfill": {
     "linked": 0,
     "unchanged": 682,
