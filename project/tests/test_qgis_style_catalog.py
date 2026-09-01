@@ -209,10 +209,22 @@ def test_indonesia_cable_legend_preserves_non_optical_family_and_observed_capaci
         {"TYPE_CABLE": None, "CAPACITE": 24},
         {"TYPE_CABLE": None, "CAPACITE": 36},
     ]
-    assert _labels("CABLE", records) == [
-        ("Sling Wire", 1),
-        ("24 FO", 1),
-        ("36 FO", 1),
+    entries = observed_legend_entries("CABLE", records, include_empty=True)
+
+    assert [
+        (
+            entry["label"], entry["matching_count"],
+            entry.get("parent_label"), entry.get("is_parent", False),
+        )
+        for entry in entries
+    ] == [
+        ("Transport", 0, None, True),
+        ("Distribution", 0, None, True),
+        ("Raccordement", 0, None, True),
+        ("Unknown cable role", 3, None, True),
+        ("Sling Wire", 1, "Unknown cable role", False),
+        ("24 FO", 1, "Unknown cable role", False),
+        ("36 FO", 1, "Unknown cable role", False),
     ]
 
 
@@ -222,9 +234,21 @@ def test_role_based_cable_legend_is_used_when_role_evidence_exists():
         {"TYPE_CABLE": "DISTRIBUTION", "CAPACITE": 48},
         {"TYPE_CABLE": "DISTRIBUTION", "CAPACITE": 48},
     ]
-    assert _labels("CABLE", records) == [
-        ("Transport", 1),
-        ("Distribution", 2),
+    entries = observed_legend_entries("CABLE", records, include_empty=True)
+
+    assert [
+        (
+            entry["label"], entry["matching_count"],
+            entry.get("parent_label"), entry.get("is_parent", False),
+        )
+        for entry in entries
+    ] == [
+        ("Transport", 1, None, True),
+        ("Distribution", 2, None, True),
+        ("Raccordement", 0, None, True),
+        ("Unknown cable role", 0, None, True),
+        ("144 FO", 1, "Transport", False),
+        ("48 FO", 2, "Distribution", False),
     ]
 
 
@@ -273,18 +297,22 @@ def test_empty_business_layer_keeps_its_standard_symbol_catalog():
     ]
 
 
-def test_capacity_catalog_retains_zero_classes_and_source_36_fo():
+def test_cable_child_catalog_keeps_only_observed_subclasses():
     entries = observed_legend_entries(
         "CABLE",
         [{"TYPE_CABLE": None, "CAPACITE": 36}],
         include_empty=True,
     )
-    counts = {entry["label"]: entry["matching_count"] for entry in entries}
-    assert counts["Sling Wire"] == 0
-    assert counts["24 FO"] == 0
-    assert counts["36 FO"] == 1
-    assert counts["288 FO"] == 0
-    assert counts["Capacity unknown"] == 0
+    assert [
+        (entry["label"], entry["matching_count"], entry.get("parent_label"))
+        for entry in entries
+    ] == [
+        ("Transport", 0, None),
+        ("Distribution", 0, None),
+        ("Raccordement", 0, None),
+        ("Unknown cable role", 1, None),
+        ("36 FO", 1, "Unknown cable role"),
+    ]
 
 
 def test_unknown_filters_are_null_safe_for_qgis_three_valued_logic():

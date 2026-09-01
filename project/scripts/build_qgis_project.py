@@ -480,6 +480,13 @@ def _catalog_renderer(layer: QgsVectorLayer) -> list[dict[str, object]]:
             FIELD_NAME_ALIASES,
             comment_fields,
         )
+        if entry.get("is_parent"):
+            parent_label = str(entry["label"])
+            parents[parent_label] = QgsRuleBasedRenderer.Rule(
+                None, filterExp=expression, label=parent_label,
+            )
+            root.appendChild(parents[parent_label])
+            continue
         target = root
         parent_label = str(entry.get("parent_label") or "")
         if parent_label:

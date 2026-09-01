@@ -435,112 +435,161 @@ def _observed_cable_entries(
     capacity_styles = {
         int(key): value for key, value in definition["capacity_styles"].items()
     }
-    excluded = sorted(special_values | role_values)
-    excluded_sql = ",".join(f"'{value}'" for value in excluded)
     normalized_type = (
         'upper(replace(replace(trim(coalesce("TYPE_CABLE",\'\')),\' \',\'_\'),\'-\',\'_\'))'
     )
-    base = (
-        f"{normalized_type} NOT IN ({excluded_sql})"
-        if excluded_sql else "TRUE"
-    )
-    entries: list[dict[str, object]] = []
+    role_sql = ",".join(f"'{value}'" for value in sorted(role_values))
+    unknown_role_filter = f"{normalized_type} NOT IN ({role_sql})"
+    parents: list[dict[str, object]] = []
+    children: list[dict[str, object]] = []
 
-    def append_entry(
+    def append_parent(
         spec: Mapping[str, object],
         group: list[Mapping[str, object]],
         expression: str,
     ) -> None:
         if not group and not include_empty:
             return
-        entries.append({
+        parents.append({
             "label": str(spec["label"]),
             "matching_count": len(group),
             "filter_expression": expression,
             "spec": dict(spec),
+            "is_parent": True,
         })
 
-    # Drawing-declared non-optical CABLE families are always available in the
-    # legend catalog, but remain excluded from optical role/capacity buckets.
-    for spec in special:
+    declared_capacities = [int(value) for value in definition["capacities"]]
+
+    def append_child(
+        spec: Mapping[str, object],
+        group: list[Mapping[str, object]],
+        expression: str,
+        parent_label: str,
+    ) -> None:
+        if not group:
+            return
+        children.append({
+            "label": str(spec["label"]),
+            "matching_count": len(group),
+            "filter_expression": expression,
+            "spec": dict(spec),
+            "parent_label": parent_label,
+        })
+
+    def append_capacity_children(
+        group: list[Mapping[str, object]],
+        parent_spec: Mapping[str, object],
+        base_filter: str,
+        inherit_role_style: bool,
+    ) -> None:
+        parent_label = str(parent_spec["label"])
+        for capacity in declared_capacities:
+            capacity_group = [
+                record for record in group
+                if _as_capacity(record.get("CAPACITE")) == capacity
+            ]
+            spec = dict(capacity_styles[capacity])
+            if inherit_role_style:
+                spec["color"] = parent_spec["color"]
+                spec["line_style"] = parent_spec.get("line_style", "solid")
+            append_child(
+                spec, capacity_group,
+                f"({base_filter}) AND \"CAPACITE\"={capacity}",
+                parent_label,
+            )
+
+        observed_other = sorted({
+            capacity
+            for record in group
+            if (capacity := _as_capacity(record.get("CAPACITE"))) is not None
+            and capacity not in declared_capacities
+        }, key=float)
+        for capacity in observed_other:
+            spec = dict(definition["other_capacity"])
+            spec["label"] = (
+                f"{capacity:g} FO"
+                if isinstance(capacity, float) else f"{capacity} FO"
+            )
+            if inherit_role_style:
+                spec["color"] = parent_spec["color"]
+                spec["line_style"] = parent_spec.get("line_style", "solid")
+            capacity_group = [
+                record for record in group
+                if _as_capacity(record.get("CAPACITE")) == capacity
+            ]
+            append_child(
+                spec, capacity_group,
+                f"({base_filter}) AND \"CAPACITE\"={capacity}",
+                parent_label,
+            )
+
+        unknown_capacity_group = [
+            record for record in group
+            if _as_capacity(record.get("CAPACITE")) is None
+        ]
+        unknown_spec = dict(definition["unknown_capacity"])
+        if inherit_role_style:
+            unknown_spec["color"] = parent_spec["color"]
+        append_child(
+            unknown_spec, unknown_capacity_group,
+            f"({base_filter}) AND coalesce(\"CAPACITE\",0)<=0",
+            parent_label,
+        )
+
+    role_groups: list[
+        tuple[Mapping[str, object], list[Mapping[str, object]], str]
+    ] = []
+    for spec in roles:
         value = _normalized(spec["value"])
         group = [
             record for record in records
             if _normalized(record.get("TYPE_CABLE")) == value
         ]
-        append_entry(spec, group, f"{normalized_type}='{value}'")
+        expression = f"{normalized_type}='{value}'"
+        role_groups.append((spec, group, expression))
+        append_parent(spec, group, expression)
 
-    has_role_evidence = any(
-        _normalized(record.get("TYPE_CABLE")) in role_values
-        for record in records
-    )
-    if has_role_evidence:
-        for spec in roles:
+    unknown_records = [
+        record for record in records
+        if _normalized(record.get("TYPE_CABLE")) not in role_values
+    ]
+    if unknown_role is not None:
+        append_parent(unknown_role, unknown_records, unknown_role_filter)
+
+    for spec, group, expression in role_groups:
+        append_capacity_children(
+            group, spec, expression, inherit_role_style=True,
+        )
+
+    if unknown_role is not None:
+        for spec in special:
             value = _normalized(spec["value"])
             group = [
-                record for record in records
+                record for record in unknown_records
                 if _normalized(record.get("TYPE_CABLE")) == value
             ]
-            append_entry(spec, group, f"{normalized_type}='{value}'")
-        if unknown_role is not None:
-            group = [
-                record for record in records
-                if _normalized(record.get("TYPE_CABLE")) not in special_values | role_values
-            ]
-            append_entry(unknown_role, group, base)
-        return entries
-
-    optical_records = [
-        record for record in records
-        if _normalized(record.get("TYPE_CABLE")) not in special_values | role_values
-    ]
-    declared_capacities = [int(value) for value in definition["capacities"]]
-    for capacity in declared_capacities:
-        spec = dict(capacity_styles[capacity])
-        group = [
-            record for record in optical_records
-            if _as_capacity(record.get("CAPACITE")) == capacity
+            append_child(
+                spec, group, f"{normalized_type}='{value}'",
+                str(unknown_role["label"]),
+            )
+        optical_unknown = [
+            record for record in unknown_records
+            if _normalized(record.get("TYPE_CABLE")) not in special_values
         ]
-        append_entry(spec, group, f"({base}) AND \"CAPACITE\"={capacity}")
-
-    # A source-supported capacity outside the shared catalog remains visible
-    # under its exact value; the generic "other" class stays available at 0.
-    observed_other = sorted({
-        capacity
-        for record in optical_records
-        if (capacity := _as_capacity(record.get("CAPACITE"))) is not None
-        and capacity not in declared_capacities
-    }, key=float)
-    for capacity in observed_other:
-        spec = dict(definition["other_capacity"])
-        spec["label"] = (
-            f"{capacity:g} FO" if isinstance(capacity, float) else f"{capacity} FO"
+        special_sql = ",".join(
+            f"'{value}'" for value in sorted(special_values)
         )
-        group = [
-            record for record in optical_records
-            if _as_capacity(record.get("CAPACITE")) == capacity
-        ]
-        append_entry(spec, group, f"({base}) AND \"CAPACITE\"={capacity}")
+        optical_unknown_filter = unknown_role_filter
+        if special_sql:
+            optical_unknown_filter += f" AND {normalized_type} NOT IN ({special_sql})"
+        append_capacity_children(
+            optical_unknown,
+            unknown_role,
+            optical_unknown_filter,
+            inherit_role_style=False,
+        )
 
-    known_set = ",".join(str(value) for value in declared_capacities + observed_other)
-    other_group = [
-        record for record in optical_records
-        if _as_capacity(record.get("CAPACITE")) is not None
-        and _as_capacity(record.get("CAPACITE")) not in declared_capacities + observed_other
-    ]
-    other_filter = f"({base}) AND coalesce(\"CAPACITE\",0)>0"
-    if known_set:
-        other_filter += f" AND \"CAPACITE\" NOT IN ({known_set})"
-    append_entry(definition["other_capacity"], other_group, other_filter)
-    unknown_group = [
-        record for record in optical_records
-        if _as_capacity(record.get("CAPACITE")) is None
-    ]
-    append_entry(
-        definition["unknown_capacity"], unknown_group,
-        f"({base}) AND coalesce(\"CAPACITE\",0)<=0",
-    )
-    return entries
+    return parents + children
 
 
 def observed_legend_entries(
