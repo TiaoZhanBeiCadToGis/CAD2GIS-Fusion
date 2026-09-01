@@ -40,6 +40,7 @@ from .config import AppConfig
 from .context_inference import ContextInferenceEngine, UNCLASSIFIED_CODES, detect_profile
 from .context import PipelineContext
 from .design_checker import DesignChecker
+from .delivery_overrides import apply_delivery_class_overrides
 from .exceptions import CAD2GISError
 from .field_dependency_audit import snapshot_formal_fields
 from .fusion_audit import (
@@ -1163,6 +1164,11 @@ class Pipeline:
             ctx.stats.get("topology_layout_framework"),
             contact_tolerance=float(settings.get("topology_tree_contact_tolerance", 0.05)),
         )
+        override_stats = apply_delivery_class_overrides(
+            ctx.gis_features,
+            settings.get("class_overrides", {}) or {},
+        )
+        ctx.stats["delivery_class_overrides"] = override_stats
         # Generic room/grid captions such as "Imm 01" describe drawing
         # partitions, not standalone buildings.  Keep the legacy recovery
         # routine opt-in for a drawing profile with explicit evidence only.
