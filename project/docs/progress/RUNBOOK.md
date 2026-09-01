@@ -51,7 +51,7 @@ $qgisPython = "<QGIS安装目录>\bin\python-qgis-ltr.bat"
 
 - 八层文件存在、CRS 与数量符合回归契约；
 - FDT 全部在 SITE，所属光学 CABLE 全接入；
-- Indonesia 43 个 FAT/PTECH 共点，容量 16；
+- Indonesia 43 个 FAT/PTECH 共点，容量 16；43 个 FAT 到各自 `CONNECTED_CABLE_HANDLE` 对应光缆的距离为 0；
 - Indonesia 682 个 Homepass IMB：682 个源 HANDLE 唯一、43 个服务区与 43 个 FAT 为唯一完整匹配、679 个数字 CODE、3 个具名对象不造 CODE、682 个 BPE_CODE 均可解析；
 - 八个父图层显示 `图层名 [实际数量]`，标准子类保留并正确显示 `[0]`；
 - 无证据字段仍为 NULL/candidate；
@@ -71,8 +71,10 @@ $qgisPython = "<QGIS安装目录>\bin\python-qgis-ltr.bat"
 3. 开启 OSM 后标签刷新不等待瓦片下载完成。
 4. Morocco SITE 连接 7 条光缆；Indonesia 两个 SITE 各连接 3 条。
 5. FDT 不显示大黑箱，源 footprint 只在审计数据中查看。
-6. 路口无 DFS 回走形成的伪平行双线，分叉保持通信树语义。
-7. 属性表中的 NULL 有来源说明，不以推测值填满。
+6. 检查 `DMPH-1.010.C01`、`DMPH-1.010.C09`、`DMPH-2.011.C02`：BOITE、PTECH 和有证据的光缆尾端应共点，不得再出现短断口。
+7. 检查 P056/P057：P056 保持同源 `13546` 的节点化分段，P057 保持 `13542/13546/13552` 的共同端点；不得因 `FDT-ALL` 布局观感重复切线。
+8. 路口无 DFS 回走形成的伪平行双线，分叉保持通信树语义。
+9. 属性表中的 NULL 有来源说明，不以推测值填满。
 
 ## 5. 临时输出
 

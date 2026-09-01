@@ -2,7 +2,7 @@
 
 面向通信工程 DWG/DXF 的证据驱动 CAD→GIS 转换系统。系统从图层、块、文字、图例、材料表、纸空间 TOPOLOGY、几何接触和网络上下文中提取语义，输出可在 QGIS 中直接核验的八图层交付包。
 
-> 当前口径日期：2026-08-31。历史文档和历史产物不能覆盖本页、`project/docs/progress/HANDOFF.md` 与仓库 Skill 的现行规则。
+> 当前口径日期：2026-09-01。历史文档和历史产物不能覆盖本页、`project/docs/progress/HANDOFF.md` 与仓库 Skill 的现行规则。
 
 ## 当前可交付基线
 
@@ -22,9 +22,9 @@
 
 1. 最终业务层固定为 `SITE / BOITE / PTECH / IMB / CABLE / INFRASTRUCTURE / ZPM / ZNRO`。文档中的 “INF” 只是 `INFRASTRUCTURE` 的简称，不是未知线的兜底类。
 2. 所有 FDT/Rack 一律映射为 `SITE`。业务几何采用逻辑点，源箱体 footprint、端口和 HANDLE 作为证据保留；属于该 FDT 的全部光学 CABLE 收敛到 SITE，不能输出大黑箱，也不能让 SITE 脱离光缆。
-3. `BOITE` 用于 FAT/PBO/BPE/Closure 等箱体，不再承载 FDT。印尼 43 个 FAT/DMPH 与对应 PTECH 精确共点，容量为 16。
+3. `BOITE` 用于 FAT/PBO/BPE/Closure 等箱体，不再承载 FDT。印尼 43 个 FAT/DMPH 与对应 PTECH 精确共点，容量为 16；每个 FAT 到其 `CONNECTED_CABLE_HANDLE` 对应光缆的距离也必须为 0。只有同源 HANDLE 下唯一匹配的线端点可随最终挂杆点移动，内部交点和多分支交汇不得被拉扯。
 4. `CABLE` 同时包含光缆及非光学路由子类。Sling Wire、Drop Duct、Feeder Cable Route 仍属于 CABLE；Sling Wire 图例不加括号。非光学子类不参与光纤芯数和 FDT 光学端口约束。
-5. 有 `TOPOLOGY` 布局时先解析纸空间拓扑，再用模型空间图层和几何微调。印尼以 DMPH 父级为首要分区键，不能只按视口或共享 HANDLE 归属。
+5. 有 `TOPOLOGY` 布局时先解析纸空间拓扑，再用模型空间图层和几何微调。印尼以 DMPH 父级为首要分区键，不能只按视口或共享 HANDLE 归属；`FDT-ALL` 等纸空间布局只作辅助证据，不能覆盖模型空间中的源端点接触事实。
 6. 不虚构 CODE、CRS、容量、ZPM/ZNRO 边界或业务字段。自动确认、候选推断、人工确认和未知值必须可区分、可追溯。
 7. QGIS 地图钩子只负责标签刷新、去重和动态避让，不改业务图层。远程 OSM/Google 瓦片变慢时，标签计算不得等待瓦片完成。
 8. QGIS 图例计数是展示信息，不是语义推断。八个父图层和标准子类均显示实际数量；数量为 0 的子类保留符号目录，但对应数据仍为空。
@@ -81,17 +81,17 @@ DWG 需要 AutoCAD accoreconsole、ODA File Converter 或 LibreDWG；生成完�
 
 - 交付回归契约：Morocco 125、Indonesia 959，八层数量与 EPSG:4326 输出一致。
 - FDT/SITE：Morocco 1 个 SITE 连接 7 条光缆并保留 7 个源端口；Indonesia 2 个 SITE 各连接 3 条光缆。
-- 印尼 FAT/PTECH：43/43 几何完全重合，43/43 容量为 16。
+- 印尼 FAT/PTECH/CABLE：43/43 FAT 与 PTECH 几何完全重合、容量均为 16，且 43/43 FAT 到记录光缆 HANDLE 的距离为 0；其中 11 个唯一尾端执行了证据化共点修复。
 - 印尼 Homepass：682 条源文字各自落入一个服务区，43 个区域与 43 个 FAT 形成唯一完整一一匹配；679 个数字门牌生成来源派生 CODE，3 个具名学校不编造 CODE，682 条均填写可追溯 `BPE_CODE`。
 - QGIS：两国完整 `[0]` 图例目录计数验证通过；印尼密集 IMB 在 1:5000 概览隐藏文字，1:1500/1:500 显示源短门牌/名称，三档标注碰撞均为 0。
-- 代码回归：631 passed、0 skipped；真实 Morocco DXF 回归测试使用相对测试文件定位，不再因运行目录不同而假跳过。
+- 代码回归：633 passed、0 skipped；真实 Morocco DXF 回归测试使用相对测试文件定位，不再因运行目录不同而假跳过。
 - 自动结构回归通过不等于整张图纸人工正确率；最终测试数以本轮 `CHANGELOG.md` 记录为准。
 
 ## 已知不足
 
-- 两国尚无覆盖整图的 GIS 人工 ground truth，不能宣称 “转换准确率 100%”。
+- 两国尚无满足 `project/data/ground_truth/` 冻结契约的 GIS 人工 ground truth，不能宣称“转换准确率 100%”。历史人工表只能作为重新抽检的种子，不是当前版本的正确率分母。
 - 摩洛哥 17 个 `Imm xx` 均按源文字保留。共享边界文字先保留全部候选面，再仅在全体 `Imm` 标签与可服务建筑面存在唯一完整一一匹配时消歧；因此 `Imm 08` 可由图结构唯一落到 `PBO-AGA-ALB-TR2-241`，二者精确共点。该规则不依赖工程名、编号、HANDLE 或坐标。17 个唯一引用且精确共点的 PBO 按项目负责人确认写入 `MODE_POSE=IMMEUBLE`。
-- 印尼 43 个 DMPH/PTECH 是 FAT 共点锚点，不应为了“必须落在 INF 上”而移动。
+- 印尼 43 个 DMPH/PTECH 是 FAT 共点锚点，不应为了“必须落在 INF 上”而移动。P056/P057 已由模型空间共同端点形成节点，不应仅凭纸空间布局观感再次切线或制造新边。
 - 两国 ZPM/ZNRO 当前各 1 个，属于现有规则生成的待复核服务区，不得冒充运营商权威边界。
 - 大量业务属性在 CAD 和现有参考中没有证据，NULL 是正确结果；候选值必须写入 candidate/provenance 字段。
 - 远程底图仍受网络、服务端和 QGIS 缓存影响；地图钩子已隔离标签刷新，但不能消除瓦片下载本身的延迟。
