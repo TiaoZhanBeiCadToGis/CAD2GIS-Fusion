@@ -58,6 +58,7 @@ from .legend_recognizer import (
 )
 from .llm_engine import LLMEngine
 from .models import CADPrimitive, Evidence, GISFeature, SemanticResult
+from .multi_root_cable_delivery import assemble_optical_device_links
 from .multidimensional_classifier import (
     classify_multidimensional, load_classification_contract,
 )
@@ -802,10 +803,13 @@ class Pipeline:
         )
         settings = self.config.get("telecom_delivery", {}) or {}
         rooted_delivery = settings.get("rooted_delivery", {}) or {}
+        cable_delivery = settings.get("cable_delivery", {}) or {}
         manifest, report = apply_project_profile(
             ctx.gis_features, profile, previous_manifest,
             ctx.target_epsg or ctx.source_epsg,
             rooted_delivery_config=rooted_delivery,
+            cable_delivery_config=cable_delivery,
+            review_features=ctx.review_features,
         )
         if fields_before is not None:
             run_field_decision_audit(ctx, fields_before, report.get("events", []))
@@ -1149,6 +1153,7 @@ class Pipeline:
         settings = self.config.get("telecom_delivery", {}) or {}
         profile = str(ctx.stats.get("drawing_profile") or "").lower()
         rooted_delivery = settings.get("rooted_delivery", {}) or {}
+        cable_delivery = settings.get("cable_delivery", {}) or {}
         configured_region = str(settings.get("region_code") or "").upper()
         region = str(configured_region or "UNSPECIFIED").upper()
         id_stats = normalize_telecom_identifiers(
@@ -1305,6 +1310,28 @@ class Pipeline:
                 + int(service_relationship_stats.get("added", 0))
             ),
         }
+        cable_assembly_stats = (
+            assemble_optical_device_links(
+                ctx.gis_features,
+                contact_tolerance=float(
+                    cable_delivery.get(
+                        "contact_tolerance",
+                        settings.get("cable_split_review_tolerance", 0.05),
+                    )
+                ),
+                review_features=ctx.review_features,
+            )
+            if cable_delivery.get("strategy") == "multi_root_downstream_code"
+            else {
+                "source_optical_features": 0,
+                "assembled_assets": 0,
+                "unresolved_paths": 0,
+                "capacity_conflicts": 0,
+                "ambiguous_device_nodes": 0,
+                "status": "disabled_without_explicit_strategy",
+            }
+        )
+        ctx.stats["multi_root_cable_assembly"] = cable_assembly_stats
         split_candidates = derive_cable_split_review_candidates(
             ctx.gis_features,
             ctx.input_path,
@@ -1334,6 +1361,7 @@ class Pipeline:
             "boite_pole_support": support_stats,
             "network_micro_gaps": gap_stats,
             "retraced_route_repair": retrace_stats,
+            "multi_root_cable_assembly": cable_assembly_stats,
             "cable_split_review_candidates": len(split_candidates),
             "topology": snap_stats,
             "removed_degenerate_edges": removed_degenerate,

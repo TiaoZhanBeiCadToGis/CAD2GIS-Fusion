@@ -409,6 +409,8 @@ def apply_project_profile(
     previous_manifest: Optional[Dict[str, ManifestRecord]],
     geometry_epsg: Optional[int],
     rooted_delivery_config: Optional[Dict[str, Any]] = None,
+    cable_delivery_config: Optional[Dict[str, Any]] = None,
+    review_features: Optional[List[GISFeature]] = None,
 ) -> Tuple[List[ManifestRecord], Dict[str, Any]]:
     """Apply safe fills and return manifest plus a field-level audit report."""
     previous_manifest = previous_manifest or {}
@@ -440,6 +442,15 @@ def apply_project_profile(
         from .rooted_network_delivery import finalize_rooted_network_delivery
         rooted_report = finalize_rooted_network_delivery(
             features, rooted_project_code,
+        )
+
+    multi_root_report = None
+    cable_delivery_config = cable_delivery_config or {}
+    if cable_delivery_config.get("strategy") == "multi_root_downstream_code":
+        from .multi_root_cable_delivery import finalize_multi_root_cable_fields
+        multi_root_report = finalize_multi_root_cable_fields(
+            features, cable_delivery_config,
+            review_features=review_features,
         )
 
     # 3 GEOMETRY. X/Y are always WGS84; length is metric only when provable.
@@ -606,6 +617,7 @@ def apply_project_profile(
         "null_summary": nulls,
         "field_null_summary": _collect_field_null_summary(features),
         "rooted_delivery_finalization": rooted_report,
+        "multi_root_cable_finalization": multi_root_report,
     }
     return manifest, report
 
