@@ -11,8 +11,8 @@
 | BOITE | FAT、PBO、BPE、Closure 等箱体，不包含 FDT |
 | PTECH | 电杆、支撑点及 DMPH/FAT 的共点锚点 |
 | IMB | 建筑服务单元；保留 IMM 名称和来源证据 |
-| CABLE | 光缆以及 Sling Wire、Drop Duct、Feeder Cable Route 等明确路由子类 |
-| INFRASTRUCTURE | 线路承载设施，文中简称 INF；不得作为未知 CABLE 的兜底 |
+| CABLE | 有实体几何和设备拓扑证据的光缆；非光学线只有在目标模型明确要求时才可作为子类 |
+| INFRASTRUCTURE | 线路承载设施，文中简称 INF；可包含经工程语义确认的 Sling Wire，但不得作为未知 CABLE 的兜底 |
 | ZPM | PM 服务区，仅在源边界或充分证据存在时生成 |
 | ZNRO | NRO 服务区，仅在源边界或充分证据存在时生成 |
 
@@ -23,7 +23,8 @@ FDT 的源矩形、端口或块边界是拓扑证据，不是最终的大箱体�
 - 八个父图层使用 QGIS 原生计数显示为 `图层名 [实际数量]`，不把数字写死到数据源名称中。
 - 每层的通用标准细分类和符号均保留；当前图纸没有该类要素时显示 `[0]`，不再从图例中删除。
 - 子类计数由规则渲染器根据实际字段计算。0 数量仅表示当前数据未匹配，不会创建占位图元，也不会回填无证据属性。
-- CABLE 根据已有语义证据选择角色视图或容量视图；Sling Wire、Drop Duct、Feeder Cable Route 始终作为 CABLE 子类保留。
+- CABLE 图例先按 `Transport / Distribution / Raccordement / Unknown` 主类组织，再在主类内显示实际存在的容量子项；不得把容量本身当作角色证据。
+- CAD 图例中的 family 分组不等于八层归属。Gorontalo 已确认 Sling Wire 是 `INFRASTRUCTURE/AERIEN`；其他图纸必须重新依据对象工程语义或 profile 证据判断。
 - 点标注使用统一目录中的碰撞优先级：`IMB > SITE > BOITE > PTECH`。只有在同一位置无法同时放置时才隐藏较低优先级文字；图元、属性、符号及全局地图钩子均不改变。
 
 `IMB.BPE_CODE` 是跨层服务关系，不是 BOITE 安装方式证据。即使服务关系已确认，也不得据此填写 `BOITE.MODE_POSE=IMMEUBLE`；该字段只接受 BOITE 自身块属性、明确复合类型或同等强度的源证据。
@@ -46,7 +47,7 @@ FDT 的源矩形、端口或块边界是拓扑证据，不是最终的大箱体�
 | 地区 | 当前交付 | 现行说明 |
 |---|---:|---|
 | Morocco / AGA-ALB-TR2 | 125 | [morocco/README.md](./morocco/README.md) |
-| Indonesia / Gorontalo | 277 | [indonesia/README.md](./indonesia/README.md) |
+| Indonesia / Gorontalo | 963 | [indonesia/README.md](./indonesia/README.md) |
 
 新图纸必须经过 `profile=auto` 探测；区域特殊事实只能进入配置覆盖层。不得把 AGA、Gorontalo 的项目名、坐标或 HANDLE 写进通用算法。
 

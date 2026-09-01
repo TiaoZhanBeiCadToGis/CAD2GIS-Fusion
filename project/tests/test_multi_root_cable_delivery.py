@@ -209,10 +209,10 @@ def test_finalizer_orients_two_roots_and_derives_downstream_codes() -> None:
     assert cable1.fixed_props["TYPE_CABLE"] == "DISTRIBUTION"
     assert cable1.fixed_props["CODE"] == "CDI-IDN-GOR-DMPH-1.010.A01"
     assert cable1.fixed_props["NOM"] == cable1.fixed_props["CODE"]
-    assert cable1.fixed_props["REF_PM"] == "DMPH-1.010"
+    assert cable1.fixed_props["REF_PM"] == "FDT-01"
     assert list(cable1.geometry.coords)[0] == (0.0, 0.0)
     assert cable2.fixed_props["CODE"] == "CDI-IDN-GOR-DMPH-2.011.B01"
-    assert cable2.fixed_props["REF_PM"] == "DMPH-2.011"
+    assert cable2.fixed_props["REF_PM"] == "FDT-02"
     assert report["root_asset_counts"] == {"DMPH-1.010": 1, "DMPH-2.011": 1}
 
 

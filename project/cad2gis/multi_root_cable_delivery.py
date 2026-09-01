@@ -584,7 +584,7 @@ def finalize_multi_root_cable_fields(
                 props["ORIGINE"] = _device_code(upstream)
                 props["EXTREMITE"] = downstream_code
                 props["TYPE_CABLE"] = role
-                props["REF_PM"] = _text(tree_root)
+                props["REF_PM"] = _text(root_code)
                 props["ROOT_BINDING"] = _text(root_code)
                 props["TREE_DEPTH"] = depth + 1
                 props["BRANCH_ORDER"] = branch_order
