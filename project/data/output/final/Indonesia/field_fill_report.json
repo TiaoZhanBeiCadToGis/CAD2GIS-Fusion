@@ -40884,8 +40884,8 @@
     "resolved_roots": 2,
     "assigned_assets": 26,
     "parallel_path_assets": 0,
-    "unresolved_assets": 4,
-    "quarantined_assets": 4,
+    "unresolved_assets": 7,
+    "quarantined_assets": 7,
     "root_asset_counts": {
       "DMPH-1.010": 19,
       "DMPH-2.011": 7

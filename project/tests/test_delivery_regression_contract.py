@@ -7,8 +7,12 @@ import zipfile
 
 import pandas as pd
 import pytest
+from shapely.geometry import LineString, Point
 
-from scripts.validate_current_deliveries import validate_indonesia_cable_frames
+from scripts.validate_current_deliveries import (
+    validate_indonesia_cable_frames,
+    validate_indonesia_fat_cable_evidence,
+)
 
 
 def test_delivery_regression_contract_is_complete_and_consistent():
@@ -46,9 +50,11 @@ def test_delivery_regression_contract_is_complete_and_consistent():
     }
     assert indonesia["invariants"]["sling_wire_infrastructure_count"] == 25
     assert indonesia["invariants"]["cable_review_counts"] == {
-        "assembly": 18,
-        "delivery": 4,
+        "assembly": 15,
+        "delivery": 7,
     }
+    assert indonesia["invariants"]["fat_recorded_cable_exact"] == 43
+    assert indonesia["invariants"]["optical_tail_colocated"] == 11
     assert indonesia["invariants"]["homepass_numeric_count"] == 679
     assert indonesia["invariants"]["homepass_named_count"] == 3
     assert indonesia["invariants"]["homepass_service_area_count"] == 43
@@ -119,6 +125,60 @@ def test_indonesia_cable_validator_requires_formal_optical_assets_and_sling_in_i
     with pytest.raises(AssertionError, match="REF_PM"):
         validate_indonesia_cable_frames(
             bad, infrastructure, site, boite, imb, expected
+        )
+
+
+def test_indonesia_fat_cable_validator_includes_review_quarantine_evidence():
+    boite = pd.DataFrame([
+        {
+            "CODE": "DMPH-1.010.A01",
+            "TYPE": "FAT",
+            "CONNECTED_CABLE_HANDLE": "route-formal",
+            "MOUNT_CABLE_STATUS": "",
+            "MOUNT_CABLE_EVIDENCE": "",
+            "geometry": Point(0, 0),
+        },
+        {
+            "CODE": "DMPH-1.010.C01",
+            "TYPE": "FAT",
+            "CONNECTED_CABLE_HANDLE": "route-review",
+            "MOUNT_CABLE_STATUS": "EVIDENCED_TAIL_COLOCATED",
+            "MOUNT_CABLE_EVIDENCE": "CONNECTED_CABLE_HANDLE_AND_UNIQUE_ENDPOINT",
+            "geometry": Point(10, 0),
+        },
+    ])
+    cable = pd.DataFrame([
+        {
+            "SOURCE_CABLE_HANDLES": '["route-formal"]',
+            "geometry": LineString([(0, 0), (5, 0)]),
+        }
+    ])
+    assembly_review = pd.DataFrame([
+        {
+            "SOURCE_CABLE_HANDLES": '["route-review"]',
+            "geometry": LineString([(10, 0), (15, 0)]),
+        }
+    ])
+    delivery_review = pd.DataFrame(columns=["SOURCE_CABLE_HANDLES", "geometry"])
+    expected = {
+        "fat_count": 2,
+        "fat_recorded_cable_exact": 2,
+        "optical_tail_colocated": 1,
+    }
+
+    result = validate_indonesia_fat_cable_evidence(
+        boite, cable, assembly_review, delivery_review, expected
+    )
+    assert result == {
+        "fat_recorded_cable_exact": 2,
+        "optical_tail_colocated": 1,
+    }
+
+    detached = assembly_review.copy()
+    detached.at[0, "geometry"] = LineString([(10, 1), (15, 1)])
+    with pytest.raises(AssertionError, match="recorded optical cable"):
+        validate_indonesia_fat_cable_evidence(
+            boite, cable, detached, delivery_review, expected
         )
 
 

@@ -852,6 +852,41 @@ def _move_matching_vertex(
     return LineString(compact) if len(compact) >= 2 else line
 
 
+def _move_unique_matching_endpoint(
+    line: LineString,
+    old_point: Point,
+    new_point: Point,
+    tolerance: float = 1e-6,
+) -> Tuple[LineString, bool]:
+    """Move one evidenced route tail without pulling an interior crossing.
+
+    A mounted device can be projected to its cable before its final support
+    point is known.  If support colocation later moves the device, only a
+    uniquely matching endpoint of that same source-HANDLE cable may follow.
+    Interior vertices and ambiguous/closed tails are deliberately preserved.
+    """
+    if line is None or line.is_empty or line.geom_type != "LineString":
+        return line, False
+    coords = list(line.coords)
+    matches = [
+        index for index in (0, len(coords) - 1)
+        if Point(coords[index]).distance(old_point) <= tolerance
+    ]
+    if len(set(matches)) != 1:
+        return line, False
+    coords[matches[0]] = (float(new_point.x), float(new_point.y))
+    compact = [coords[0]]
+    for coord in coords[1:]:
+        if coord != compact[-1]:
+            compact.append(coord)
+    if len(compact) < 2:
+        return line, False
+    candidate = LineString(compact)
+    if candidate.is_empty or candidate.length <= tolerance:
+        return line, False
+    return candidate, True
+
+
 def _business_anchor_points(features: Sequence[GISFeature]) -> List[Point]:
     """Business point/centroid anchors used to select the true boundary face."""
     anchors: List[Point] = []
@@ -1538,6 +1573,7 @@ def link_boites_to_pole_supports(
         "ambiguous": 0, "uncoded": 0, "unresolved": 0,
         "source_overlap": 0, "colocated": 0,
         "strict_fat_colocated": 0,
+        "optical_tail_colocated": 0,
     }
     optical_cables = [
         feature for feature in features
@@ -1676,6 +1712,34 @@ def link_boites_to_pole_supports(
             boite.geometry = Point(float(pole_point.x), float(pole_point.y))
             props["MOUNT_GEOMETRY_STATUS"] = "COLOCATED_ON_PTECH"
             props["MOUNT_GEOMETRY_EVIDENCE"] = evidence
+            # Keep the already evidenced optical tail attached after the
+            # final support mount is selected.  The source cable HANDLE and a
+            # unique matching endpoint are both required; nearby routes and
+            # interior junctions are never changed by this repair.
+            connected_handle = str(
+                props.get("CONNECTED_CABLE_HANDLE") or ""
+            )
+            tail_candidates: List[Tuple[GISFeature, LineString]] = []
+            for cable_part in optical_cables:
+                if str(cable_part.handle or "") != connected_handle:
+                    continue
+                if point.distance(cable_part.geometry) > 1e-6:
+                    continue
+                if pole_point.distance(cable_part.geometry) > mount_snap_distance:
+                    continue
+                updated, endpoint_moved = _move_unique_matching_endpoint(
+                    cable_part.geometry, point, pole_point,
+                )
+                if endpoint_moved:
+                    tail_candidates.append((cable_part, updated))
+            if len(tail_candidates) == 1:
+                cable_part, updated = tail_candidates[0]
+                cable_part.geometry = updated
+                props["MOUNT_CABLE_STATUS"] = "EVIDENCED_TAIL_COLOCATED"
+                props["MOUNT_CABLE_EVIDENCE"] = (
+                    "CONNECTED_CABLE_HANDLE_AND_UNIQUE_ENDPOINT"
+                )
+                stats["optical_tail_colocated"] += 1
             props["SUPPORT_LINK_STATUS"] = "SOURCE_CODED_POLE"
             stats["strict_fat_colocated"] += 1
             stats["colocated"] += 1

@@ -30,6 +30,8 @@
       "invariants": {
         "fat_count": 43,
         "fat_ptech_exact": 43,
+        "fat_recorded_cable_exact": 43,
+        "optical_tail_colocated": 11,
         "fat_capacity": 16,
         "fdt_business_layer": "SITE",
         "fdt_count": 2,
@@ -48,8 +50,8 @@
         },
         "sling_wire_infrastructure_count": 25,
         "cable_review_counts": {
-          "assembly": 18,
-          "delivery": 4
+          "assembly": 15,
+          "delivery": 7
         },
         "homepass_named_labels": [
           "SDN 10 LIMBOTO BARAT",

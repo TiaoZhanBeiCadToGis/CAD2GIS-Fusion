@@ -9,7 +9,8 @@
 - FDT/Rack 全局映射为 SITE；Morocco 1 个 SITE 接 7 条光学 CABLE；Indonesia 组装后的 2 个 SITE 各直接接 2 条正式 CABLE，3 个源端口仍保留为证据。
 - Indonesia DMPH 父树约束、跨视口 HANDLE 去污染、回走轨迹折叠、FAT/PTECH 共点、Sling Wire→INF/AERIEN 和双根 CABLE 定向/CODE 已落地。
 - Indonesia 正式 CABLE 为 26 条 Distribution；全部填写标准 `CODE/NOM/ORIGINE/EXTREMITE/TYPE_CABLE/REF_PM`，CODE 按下游设备稳定派生，`REF_PM` 引用 FDT SITE。未发现可证实的 Transport 或 Raccordement，不按容量猜角色。
-- 25 条 Sling Wire 进入 INFRASTRUCTURE，另有 16 条派生承载设施；18 条无设备分叉/悬端和 4 条根不可达线路进入专用复核层，不污染正式 CABLE。
+- 25 条 Sling Wire 进入 INFRASTRUCTURE，另有 16 条派生承载设施；15 条无设备分叉/悬端和 7 条根不可达线路进入专用复核层，不污染正式 CABLE。远端尾缆修复使 3 条线路完成装配后进入根可达性复核，总待复核数仍为 22。
+- 43/43 FAT 与 PTECH 精确共点，并与各自原图记录的光缆 HANDLE 精确相交；其中 11 个唯一尾端执行了证据化共点修复。验收会同时读取正式 CABLE 与两个复核层，避免把证据隔离误判为线路丢失。
 - 服务关系策略按结构证据自动选择，不依赖国家名。Indonesia 682 条 Home Number 以源文字点生成 IMB，43 个区域与最终共点 FAT 做唯一完整匹配；679 个数字门牌按批准前缀生成 CODE，3 个具名学校不编造 CODE，682 个 BPE_CODE 均可解析。
 - Morocco 17 个 IMB 均保留源 `Imm xx` 名称并落在服务 PBO 上；共享墙附近的 `Imm 08` 通过唯一完整标签—服务面匹配落到 `PBO-AGA-ALB-TR2-241`，精确共点。17 个唯一引用且精确共点的 PBO 按项目负责人确认写入 `MODE_POSE=IMMEUBLE` 与建筑接入角色；普通邻近或多候选不得反推。
 - QGIS 点标注冲突采用 `IMB > SITE > BOITE > PTECH`，解决 BOITE 文字遮住 IMB；SITE 全部使用六边形，IMB 使用单一方形 `Building / premise`，全局地图钩子未改。
@@ -39,11 +40,12 @@ python -m pytest project/tests -q
 
 ## Git 同步状态
 
-- 当前工作目录分支：`develop/0-basic-environment`
-- 当前本地 HEAD：`48b78b8cfec2bff92a573eab22e831349ca5bdd0`；上游为 `origin/develop/0-basic-environment`
-- 2026-08-31 本地跟踪状态 ahead/behind 为 `0/0`；本轮代码、文档和二进制交付仍在已有脏工作树中，尚未 commit/push，也未覆盖或清理用户的其他改动。
+- 当前工作分支和远端目标均为 `develop/0-basic-environment`。
+- 本轮以普通 merge commit 整合远端 DMPH 尾缆修复与本地 Indonesia 光缆交付实现，不使用 force push；最终同步状态以 `git rev-list --left-right --count HEAD...origin/develop/0-basic-environment` 为准。
+- 本地无关的 CAD 工作副本、临时目录和 Morocco 预览/GPKG 不纳入提交；禁止使用 `git add -A`、`reset --hard` 或 force push。
+- 覆盖前版本已归档到 `data/archive/final_snapshots/20260901_211425_Indonesia_219353c/`，合并前提交 `8323654` 的正式 Indonesia 又精确归档为 `data/archive/final_snapshots/20260901_before_remote_tail_merge_8323654.zip`。
 
-因此先在当前安全分支提交，再次 fetch；若远端仍未前进，可按团队授权直接把 `HEAD` 推送到目标分支。完整步骤见 [GIT_SYNC_GUIDE.md](./GIT_SYNC_GUIDE.md)。
+完整同步与验收步骤见 [GIT_SYNC_GUIDE.md](./GIT_SYNC_GUIDE.md)。
 
 ## 下一步
 
@@ -51,4 +53,4 @@ python -m pytest project/tests -q
 2. 为新图纸建立不依赖项目名的回归样本，验证 `profile=auto` 与未知图层处理。
 3. 把候选字段、证据来源和人工晋级状态纳入稳定 DDL。
 4. 评估 QGIS 远程瓦片在弱网和缓存清空时的交互延迟。
-5. 按同步指南提交、复核并更新 `develop/0-basic-environment`。
+5. 后续提交继续按同步指南使用显式文件白名单，并在推送前后复核 `develop/0-basic-environment`。
