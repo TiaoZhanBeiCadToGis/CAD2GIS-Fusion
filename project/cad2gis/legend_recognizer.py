@@ -105,9 +105,6 @@ def detect_legend_regions(
             continue
         cells[(int(pt[0] // cell), int(pt[1] // cell))].append(prim)
 
-    if not cells:
-        return []
-
     # 2) 合并相邻稠密网格（4-邻接）成候选区
     dense = {k: v for k, v in cells.items() if len(v) >= 1}
     visited = set()
@@ -145,6 +142,94 @@ def detect_legend_regions(
         ))
         logger.info("识别图例区: %d 符号 / %d 图层, 锚点=%r",
                     out[-1].symbol_count, out[-1].layer_diversity, out[-1].anchor_text)
+
+    # Some telecom legends use 25 m sample strokes, so the symbols are too
+    # long for the generic <=5 m candidate rule.  A vertical run of explicit
+    # semantic labels is stronger evidence than length: match one nearby
+    # same-row symbol per label, require the same diversity contract, and add
+    # only that bounded column.  This contains no drawing coordinates/handles.
+    semantic_labels: List[CADPrimitive] = []
+    for annotation in annotations:
+        if annotation.geometry is None or annotation.geometry.is_empty:
+            continue
+        mapping = map_legend_text(annotation.text_content or "")
+        if mapping.confidence >= 0.9 and (
+            mapping.target_layer
+            or mapping.attributes.get("DELIVERY_ROLE") == "EVIDENCE_ONLY"
+        ):
+            semantic_labels.append(annotation)
+
+    labels_by_x: Dict[int, List[CADPrimitive]] = defaultdict(list)
+    for annotation in semantic_labels:
+        labels_by_x[int(float(annotation.geometry.x) // cell)].append(annotation)
+
+    row_tolerance = max(float(cell) * 0.2, 1e-6)
+    horizontal_radius = max(float(cell) * 4.0, row_tolerance)
+    for column in labels_by_x.values():
+        ordered = sorted(column, key=lambda item: float(item.geometry.y))
+        runs: List[List[CADPrimitive]] = []
+        for annotation in ordered:
+            if (
+                not runs
+                or float(annotation.geometry.y) - float(runs[-1][-1].geometry.y)
+                > float(cell) * 1.5
+            ):
+                runs.append([annotation])
+            else:
+                runs[-1].append(annotation)
+        for run in runs:
+            if len(run) < min_symbols:
+                continue
+            matched: List[CADPrimitive] = []
+            matched_ids = set()
+            for annotation in run:
+                ax, ay = float(annotation.geometry.x), float(annotation.geometry.y)
+                candidates = []
+                for primitive in primitives:
+                    if _is_layout_layer(primitive.layer):
+                        continue
+                    geometry = primitive.geometry
+                    if geometry is None or geometry.is_empty:
+                        continue
+                    cx = float(geometry.centroid.x)
+                    cy = float(geometry.centroid.y)
+                    if abs(cy - ay) > row_tolerance or abs(cx - ax) > horizontal_radius:
+                        continue
+                    same_layer = int(primitive.layer == annotation.layer)
+                    candidates.append((
+                        -same_layer, abs(cx - ax), abs(cy - ay),
+                        str(primitive.handle or ""), primitive,
+                    ))
+                if not candidates:
+                    continue
+                candidate = min(candidates, key=lambda item: item[:4])[-1]
+                if id(candidate) not in matched_ids:
+                    matched.append(candidate)
+                    matched_ids.add(id(candidate))
+            layers = {item.layer for item in matched}
+            if len(matched) < min_symbols or len(layers) < min_layers:
+                continue
+            minx = min(item.geometry.bounds[0] for item in matched)
+            miny = min(item.geometry.bounds[1] for item in matched)
+            maxx = max(item.geometry.bounds[2] for item in matched)
+            maxy = max(item.geometry.bounds[3] for item in matched)
+            candidate_region = LegendRegion(
+                xmin=float(minx), ymin=float(miny),
+                xmax=float(maxx), ymax=float(maxy),
+                symbol_count=len(matched), layer_diversity=len(layers),
+                anchor_text="SEMANTIC_LABEL_COLUMN",
+            )
+            if any(
+                existing.xmin <= (candidate_region.xmin + candidate_region.xmax) / 2 <= existing.xmax
+                and existing.ymin <= (candidate_region.ymin + candidate_region.ymax) / 2 <= existing.ymax
+                for existing in out
+            ):
+                continue
+            out.append(candidate_region)
+            logger.info(
+                "识别长线图例列: %d 符号 / %d 图层",
+                len(matched), len(layers),
+            )
 
     return out
 
