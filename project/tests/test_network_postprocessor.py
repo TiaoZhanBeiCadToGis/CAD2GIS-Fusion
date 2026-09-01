@@ -784,6 +784,83 @@ def test_indonesia_fat_mount_rule_colocates_every_uniquely_nearest_dmph_pole():
     assert fats[1].geometry.equals(poles[1].geometry)
 
 
+def test_support_colocation_keeps_evidenced_optical_tail_attached():
+    cable = _feature(
+        "4203011", LineString([(0, 0), (10, 0)]), "CABLE",
+        {"CAPACITE": 24},
+    )
+    cable.handle = "source-optical-tail"
+    unrelated = _feature(
+        "4203011", LineString([(0, 0.2), (10, 0.2)]), "CABLE",
+        {"CAPACITE": 48},
+    )
+    # Route repair can split one source HANDLE into several output parts.
+    # Only the part whose unique endpoint is the old device point may move.
+    unrelated.handle = cable.handle
+    fat = _feature(
+        "4103011", Point(0, 0), "FAT",
+        {
+            "TYPE": "FAT",
+            "CODE": "DMPH-1.010.C01",
+            "CONNECTED_CABLE_HANDLE": cable.handle,
+            "TOPOLOGY_EVIDENCE": "SOURCE_SYMBOL_BOUNDARY_CONTACT",
+        },
+    )
+    pole = _feature(
+        "4104011", Point(0, 0.4), "EXISTING POLE",
+        {"TYPE": "APPUI", "CODE": "MR.DMPH.P053"},
+    )
+
+    stats = link_boites_to_pole_supports(
+        [cable, unrelated, fat, pole],
+        require_fat_pole_colocation=True,
+        fat_max_distance=15.0,
+        mount_snap_distance=8.0,
+    )
+
+    assert fat.geometry.equals(pole.geometry)
+    assert cable.geometry.distance(fat.geometry) == 0
+    assert list(cable.geometry.coords)[0] == (0.0, 0.4)
+    assert list(unrelated.geometry.coords) == [(0.0, 0.2), (10.0, 0.2)]
+    assert fat.fixed_props["MOUNT_CABLE_STATUS"] == "EVIDENCED_TAIL_COLOCATED"
+    assert stats["optical_tail_colocated"] == 1
+
+
+def test_support_colocation_does_not_pull_an_ambiguous_optical_junction():
+    branches = [
+        _feature("4203011", LineString([(0, 0), (10, 0)]), "CABLE"),
+        _feature("4203011", LineString([(0, 0), (0, 10)]), "CABLE"),
+    ]
+    for branch in branches:
+        branch.handle = "shared-source-route"
+    fat = _feature(
+        "4103011", Point(0, 0), "FAT",
+        {
+            "TYPE": "FAT",
+            "CONNECTED_CABLE_HANDLE": "shared-source-route",
+        },
+    )
+    pole = _feature(
+        "4104011", Point(0.4, 0.4), "EXISTING POLE",
+        {"TYPE": "APPUI", "CODE": "POLE-01"},
+    )
+
+    stats = link_boites_to_pole_supports(
+        [*branches, fat, pole],
+        require_fat_pole_colocation=True,
+        fat_max_distance=15.0,
+        mount_snap_distance=8.0,
+    )
+
+    assert fat.geometry.equals(pole.geometry)
+    assert [list(branch.geometry.coords) for branch in branches] == [
+        [(0.0, 0.0), (10.0, 0.0)],
+        [(0.0, 0.0), (0.0, 10.0)],
+    ]
+    assert "MOUNT_CABLE_STATUS" not in fat.fixed_props
+    assert stats["optical_tail_colocated"] == 0
+
+
 def test_ambiguous_poles_do_not_create_boite_support_link():
     boite = _feature("4103011", Point(0, 0), "FAT", {"TYPE": "FAT"})
     poles = [

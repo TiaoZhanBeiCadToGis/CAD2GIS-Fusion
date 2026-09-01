@@ -1,6 +1,6 @@
 {
-  "input_file": "D:\\挑战杯\\2026年挑战杯\\CAD2GIS\\project\\data\\cad_input\\APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
-  "output_path": "D:\\挑战杯\\2026年挑战杯\\CAD2GIS\\project\\data\\output\\final\\Indonesia",
+  "input_file": "D:\\Avid\\CAD2GIS\\CAD2GIS-Fusion\\project\\data\\temp\\cad2gis_intermediate\\APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dxf",
+  "output_path": "D:\\Avid\\CAD2GIS\\CAD2GIS-Fusion\\project\\data\\output\\final\\Indonesia",
   "crs": {
     "source_epsg": 3857,
     "target_epsg": 4326,
@@ -10,11 +10,11 @@
       "unit": "meters",
       "coord_type": "web_mercator_likely",
       "center": [
-        13683853.04083386,
+        13683853.040833853,
         69387.31792193757
       ],
       "extent": {
-        "xmin": 13679653.72654964,
+        "xmin": 13679653.72654963,
         "xmax": 13688052.35511808,
         "ymin": 67972.0121659093,
         "ymax": 70802.62367796585
@@ -80,7 +80,7 @@
     "cad_entities_total": 6940,
     "input_primitives": 5354,
     "annotations": 1364,
-    "cleaned_primitives": 10168,
+    "cleaned_primitives": 10136,
     "unsupported_entities": 222,
     "mapped_features": 959,
     "output_features": 959,
@@ -97,13 +97,13 @@
     "candidate_coverage_rate": 0.0,
     "validation_errors": 0,
     "validation_warnings": 15565,
-    "ignored_layout_features": 9922,
+    "ignored_layout_features": 9890,
     "legend_filtered": 7,
     "table_filtered": 114,
-    "profile_layout_marked": 6571,
+    "profile_layout_marked": 6537,
     "drawing_profile": "indonesia",
     "layout_role_counts": {
-      "DETAIL_LAYOUT": 6571,
+      "DETAIL_LAYOUT": 6537,
       "TABLE": 114
     },
     "layer_IMB": 682,
@@ -140272,9 +140272,9 @@
     "ZPM": 1
   },
   "object_assembly": {
-    "objects_total": 6496,
+    "objects_total": 6468,
     "assembled_component_groups": 159,
-    "component_members": 3831,
+    "component_members": 3827,
     "filtered_features": 0,
     "mode": "annotate_only"
   },
@@ -140314,7 +140314,7 @@
           70479.54252337299
         ],
         "confidence": 0.84,
-        "primitive_count": 3477,
+        "primitive_count": 3479,
         "annotation_count": 892,
         "evidence": []
       },
@@ -140323,7 +140323,7 @@
         "role": "PHYSICAL",
         "bbox": [
           13680933.99973849,
-          70181.23050934679,
+          70181.23050934677,
           13681500.82389377,
           70276.27755863196
         ],
@@ -140382,7 +140382,7 @@
         "bbox": [
           13680860.83543188,
           70054.52442895743,
-          13681033.87352121,
+          13681033.8735212,
           70295.88508527161
         ],
         "confidence": 0.72,
@@ -140398,7 +140398,7 @@
         "bbox": [
           13680807.08490937,
           69812.8752789668,
-          13681003.16623137,
+          13681003.16623136,
           69896.76665751397
         ],
         "confidence": 0.72,
@@ -140445,7 +140445,7 @@
         "role": "SCHEMATIC",
         "bbox": [
           13681586.90526828,
-          69301.62821208076,
+          69301.62821208074,
           13681804.90386762,
           69447.0694729315
         ],
@@ -140460,9 +140460,9 @@
         "zone_id": "SCHEMATIC-07",
         "role": "SCHEMATIC",
         "bbox": [
-          13679653.72654964,
+          13679653.72654963,
           67972.0121659093,
-          13685167.18631967,
+          13685167.18631966,
           70802.62367796585
         ],
         "confidence": 0.72,
@@ -140508,6 +140508,22 @@
         "zone_id": "SCHEMATIC-10",
         "role": "SCHEMATIC",
         "bbox": [
+          13682691.75005991,
+          68644.07176902927,
+          13683415.16005625,
+          69269.76187735141
+        ],
+        "confidence": 0.72,
+        "primitive_count": 45,
+        "annotation_count": 0,
+        "evidence": [
+          "profile_layout_layer"
+        ]
+      },
+      {
+        "zone_id": "SCHEMATIC-11",
+        "role": "SCHEMATIC",
+        "bbox": [
           13683332.50781919,
           69089.78808434392,
           13683572.58575228,
@@ -140521,29 +140537,13 @@
         ]
       },
       {
-        "zone_id": "SCHEMATIC-11",
+        "zone_id": "SCHEMATIC-12",
         "role": "SCHEMATIC",
         "bbox": [
           13682966.98534419,
           68491.92933340503,
           13683081.52720051,
-          68598.41146282002
-        ],
-        "confidence": 0.72,
-        "primitive_count": 1,
-        "annotation_count": 0,
-        "evidence": [
-          "profile_layout_layer"
-        ]
-      },
-      {
-        "zone_id": "SCHEMATIC-12",
-        "role": "SCHEMATIC",
-        "bbox": [
-          13683319.62430112,
-          68863.16025038282,
-          13683497.33981809,
-          68987.61390394527
+          68598.41146282
         ],
         "confidence": 0.72,
         "primitive_count": 1,
@@ -140556,9 +140556,25 @@
         "zone_id": "SCHEMATIC-13",
         "role": "SCHEMATIC",
         "bbox": [
-          13683433.38817893,
+          13683319.62430112,
+          68863.16025038282,
+          13683497.33981809,
+          68987.61390394525
+        ],
+        "confidence": 0.72,
+        "primitive_count": 1,
+        "annotation_count": 0,
+        "evidence": [
+          "profile_layout_layer"
+        ]
+      },
+      {
+        "zone_id": "SCHEMATIC-14",
+        "role": "SCHEMATIC",
+        "bbox": [
+          13683433.38817892,
           68678.32785725019,
-          13683622.76516751,
+          13683622.7651675,
           68885.96527055227
         ],
         "confidence": 0.72,
@@ -140569,26 +140585,10 @@
         ]
       },
       {
-        "zone_id": "SCHEMATIC-14",
-        "role": "SCHEMATIC",
-        "bbox": [
-          13682691.75005991,
-          68644.07176902927,
-          13683415.16005625,
-          69269.76187735141
-        ],
-        "confidence": 0.72,
-        "primitive_count": 53,
-        "annotation_count": 0,
-        "evidence": [
-          "profile_layout_layer"
-        ]
-      },
-      {
         "zone_id": "SCHEMATIC-15",
         "role": "SCHEMATIC",
         "bbox": [
-          13683033.43525267,
+          13683033.43525266,
           68389.46704344917,
           13683201.8203616,
           68584.43324334452
@@ -140670,11 +140670,11 @@
         "bbox": [
           13681715.63064793,
           69359.92397640379,
-          13681875.64226931,
-          69647.83455045376
+          13681875.6422693,
+          69647.83140991833
         ],
         "confidence": 0.72,
-        "primitive_count": 6,
+        "primitive_count": 10,
         "annotation_count": 0,
         "evidence": [
           "profile_layout_layer"
@@ -140684,9 +140684,9 @@
         "zone_id": "SCHEMATIC-21",
         "role": "SCHEMATIC",
         "bbox": [
-          13680959.74454509,
+          13680959.74454508,
           69749.72217118452,
-          13681138.69799109,
+          13681138.69799108,
           69939.86975874608
         ],
         "confidence": 0.72,
@@ -140702,11 +140702,11 @@
         "bbox": [
           13684560.63361842,
           70452.03912167487,
-          13685084.48152867,
+          13685084.48152866,
           70648.40609748338
         ],
         "confidence": 0.72,
-        "primitive_count": 5567,
+        "primitive_count": 5537,
         "annotation_count": 0,
         "evidence": [
           "paper_layout_viewport",
@@ -140736,7 +140736,7 @@
         "bbox": [
           13681276.08724299,
           69654.5982755767,
-          13681429.59129356,
+          13681429.59129355,
           69865.53277768365
         ],
         "confidence": 0.72,
@@ -140767,8 +140767,8 @@
         "role": "SCHEMATIC",
         "bbox": [
           13681548.55565439,
-          69647.83455045376,
-          13681787.882133199,
+          69647.83140991833,
+          13681787.882608552,
           69782.87104052272
         ],
         "confidence": 0.72,
@@ -140782,10 +140782,10 @@
         "zone_id": "SCHEMATIC-27",
         "role": "SCHEMATIC",
         "bbox": [
-          13681492.524984809,
-          69580.35754042343,
-          13681787.97203908,
-          69716.76744172252
+          13681492.52498497,
+          69580.35754042341,
+          13681784.575454282,
+          69716.7674416605
         ],
         "confidence": 0.72,
         "primitive_count": 1,
@@ -140799,12 +140799,12 @@
         "role": "SCHEMATIC",
         "bbox": [
           13681786.17775519,
-          69568.55309810965,
-          13681970.34561288,
+          69474.3092781537,
+          13682198.93144416,
           69687.17889313555
         ],
         "confidence": 0.72,
-        "primitive_count": 2,
+        "primitive_count": 9,
         "annotation_count": 0,
         "evidence": [
           "profile_layout_layer"
@@ -140814,10 +140814,10 @@
         "zone_id": "SCHEMATIC-29",
         "role": "SCHEMATIC",
         "bbox": [
-          13681961.36295452,
-          69474.3092781537,
-          13682198.93144416,
-          69643.77155249889
+          13683043.4319098,
+          68558.23840158223,
+          13683231.18692597,
+          68860.71305332024
         ],
         "confidence": 0.72,
         "primitive_count": 7,
@@ -140830,25 +140830,9 @@
         "zone_id": "SCHEMATIC-30",
         "role": "SCHEMATIC",
         "bbox": [
-          13683043.4319098,
-          68558.23840158223,
-          13683231.18692597,
-          68860.7130531452
-        ],
-        "confidence": 0.72,
-        "primitive_count": 7,
-        "annotation_count": 0,
-        "evidence": [
-          "profile_layout_layer"
-        ]
-      },
-      {
-        "zone_id": "SCHEMATIC-31",
-        "role": "SCHEMATIC",
-        "bbox": [
           13683195.78129338,
           68832.64743660971,
-          13683329.96591226,
+          13683329.96591225,
           68942.3042213616
         ],
         "confidence": 0.72,
@@ -140862,10 +140846,10 @@
         "zone_id": "LEGEND-01",
         "role": "LEGEND",
         "bbox": [
-          13684657.35815383,
-          70011.47525876589,
-          13684751.07215993,
-          70018.95607801914
+          13684657.35815382,
+          70011.47525876587,
+          13684751.07215992,
+          70018.95607801912
         ],
         "confidence": 0.97,
         "primitive_count": 0,
@@ -140898,7 +140882,7 @@
       },
       "SCHEMATIC": {
         "status": "detected",
-        "count": 31
+        "count": 30
       },
       "LEGEND": {
         "status": "detected",
@@ -140914,40 +140898,40 @@
       }
     },
     "role_counts": {
-      "PHYSICAL": 4823,
-      "SCHEMATIC": 6571,
+      "PHYSICAL": 4825,
+      "SCHEMATIC": 6537,
       "LEGEND": 24,
       "MATERIAL_TABLE": 114,
       "TITLE_BLOCK": 0
     },
     "canvas": {
-      "xmin": 13681013.502769005,
-      "ymin": 68591.81759636052,
-      "xmax": 13685050.19812002,
+      "xmin": 13681010.906545049,
+      "ymin": 68591.81759635905,
+      "xmax": 13685050.198120007,
       "ymax": 70645.99007808653,
-      "w": 4036.6953510157764,
-      "h": 2054.172481726011,
-      "diag": 4529.297290043211
+      "w": 4039.291574958712,
+      "h": 2054.1724817274808,
+      "diag": 4531.611304185176
     },
-    "cluster_eps": 71.89603686041039,
+    "cluster_eps": 71.89603686046183,
     "source_crs_note": "source CAD coordinates",
     "preliminary_cluster_detection": {
-      "total": 10175,
+      "total": 10143,
       "canvas": {
-        "xmin": 13681477.236839423,
-        "ymin": 68791.05242543918,
-        "xmax": 13685036.255088644,
-        "ymax": 70643.71634763342,
-        "w": 3559.018249221146,
-        "h": 1852.663922194246,
-        "diag": 4012.3527395892447
+        "xmin": 13681476.281931737,
+        "ymin": 68789.17355861541,
+        "xmax": 13685036.255088642,
+        "ymax": 70643.72776678276,
+        "w": 3559.9731569048017,
+        "h": 1854.5542081673484,
+        "diag": 4014.0727682634206
       },
-      "eps": 177.95091246105733,
+      "eps": 177.9986578452401,
       "eps_mode": "max",
       "cluster_count": 4,
       "noise_count": 2,
       "roles": {
-        "PHYSICAL": 10173
+        "PHYSICAL": 10141
       },
       "skip_zone_classification": false
     },
@@ -151022,7 +151006,8 @@
       "unresolved": 0,
       "source_overlap": 27,
       "colocated": 43,
-      "strict_fat_colocated": 43
+      "strict_fat_colocated": 43,
+      "optical_tail_colocated": 11
     },
     "network_micro_gaps": {
       "lines": 44,
@@ -151065,7 +151050,7 @@
     }
   },
   "endpoint_linking": {
-    "endpoint_candidates": 272,
+    "endpoint_candidates": 270,
     "accepted": 34,
     "rejected_low_score": 0,
     "rejected_ambiguous": 21,
