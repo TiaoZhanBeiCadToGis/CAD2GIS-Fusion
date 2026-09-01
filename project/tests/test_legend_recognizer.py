@@ -107,6 +107,42 @@ class TestDetectLegendRegions:
         # cell=100 时全部聚成 1 簇 → 1 区
         assert len(detect_legend_regions(far, _annotations(), cell=100.0)) == 1
 
+    def test_recognizes_long_line_samples_from_aligned_semantic_labels(self):
+        """图例线可长于短线阈值；成列的强语义标签应圈定对应样例行。"""
+        labels = [
+            "CABLE ADSS 288C/24T",
+            "CABLE ADSS 144C/12T",
+            "CABLE ADSS 24C/2T",
+            "CABLE ADSS 36C/3T",
+            "SLING WIRE",
+            "BOUNDARY FAT",
+        ]
+        samples = [
+            CADPrimitive(
+                handle=f"sample-{index}", entity_type="LINE",
+                layer=f"LEGEND-LAYER-{index}",
+                geometry=LineString([(0, index * 10), (25, index * 10)]),
+            )
+            for index in range(len(labels))
+        ]
+        annotations = [
+            CADPrimitive(
+                handle=f"label-{index}", entity_type="TEXT", layer="BOM",
+                geometry=Point(55, index * 10), text_content=label,
+            )
+            for index, label in enumerate(labels)
+        ]
+        physical = CADPrimitive(
+            handle="physical", entity_type="LINE", layer="LEGEND-LAYER-0",
+            geometry=LineString([(0, 200), (25, 200)]),
+        )
+
+        regions = detect_legend_regions([*samples, physical], annotations)
+
+        assert len(regions) == 1
+        assert all(legend_contains(sample, regions) for sample in samples)
+        assert legend_contains(physical, regions) is False
+
 
 # ── build_legend_dictionary ───────────────────────────
 
