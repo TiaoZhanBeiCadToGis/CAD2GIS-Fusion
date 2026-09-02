@@ -111,6 +111,29 @@ CODE 属于 `TOPOLOGY_STRICT`/项目派生身份，不宣称是 CAD 原始编号
 
 第三条必须由 profile 显式启用，不能成为全球默认。对于 IMB，状态表示本次网络覆盖/接入规划状态，不表示房屋是否已建成。
 
+#### 八图层适用矩阵
+
+| 图层 | `STATUT` 描述的对象状态 | `DEPLOYE` 的有效证据 | `EN PROJET` 的有效证据/default | 重要例外 |
+|---|---|---|---|---|
+| SITE | NRO/PM/FDT 等站点设备 | 对象/图层/唯一图例明确 Existing、As-built 或已部署 | 明确 New/Proposed/Planned，或设计图 profile 默认 | 不能因站房建筑已存在就判断设备已部署 |
+| BOITE | PBO/BPE/FAT 等盒体 | 设备对象明确 Existing/已部署 | 明确 New，或设计图 profile 默认 | 不从共点 PTECH/IMB 的状态无条件复制 |
+| PTECH | 杆、井、支撑点 | `EXISTING POLE` 等对象级证据 | `NEW POLE` 等对象级证据；无状态时可用设计图 profile 默认 | Existing/New 明文优先于颜色和默认值 |
+| IMB | 本次网络覆盖/接入状态 | 明确已覆盖/已接入 | 规划覆盖区内的设计对象，可用 profile 默认 | 不代表物理房屋是否已建成 |
+| CABLE | 光缆部署状态 | `Cable Existing` 或等价对象证据 | 新设计光缆明文，或设计图 profile 默认 | 不由容量、颜色或角色单独判断 |
+| INFRASTRUCTURE | 管道、吊线、杆路等承载设施 | `GC Existing` 或等价对象证据 | 新建设施明文；由规划光缆唯一派生的设施可继承；否则用 profile 默认 | 唯一承载关系才能继承 CABLE 状态 |
+| ZPM | PM 服务区的规划/投产状态 | 权威台账或源图明确投产 | 设计覆盖区可用 profile 默认 | 不表示片区内全部房屋均已接入 |
+| ZNRO | NRO 服务区的规划/投产状态 | 权威边界/台账明确投产 | 源图为规划边界且 profile 已授权 | 临时或推测边界不得借状态变成权威边界 |
+
+状态解析优先级固定为：对象块属性/对象自有文字 > 对象图层明文 > 同图纸唯一图例签名 > 唯一上游对象继承 > 图纸 profile 默认。高优先级证据冲突时进入复核，低优先级规则不得覆盖冲突。
+
+Gorontalo profile 应显式声明：
+
+- 图纸用途为规划设计；
+- 八图层中哪些图层允许缺省为 `EN PROJET`；
+- `EXISTING`、`NEW`、施工中词汇的对象/图层映射；
+- 颜色/线型只有在同图纸图例签名唯一且对象语义相同的情况下才能参与；
+- 49 条 `EXISTING POLE` 保持 `DEPLOYE`，118 条 `NEW POLE` 写为 `EN PROJET`；默认规则不得覆盖这两类源证据。
+
 ### 5.5 产权方与管理方
 
 `PROPRIETAIRE` 和 `GESTIONNAIRE` 是资产产权/运维主体，不等于 CAD 设计单位。Gorontalo 图中 `TELKOM` 仅记录为项目候选证据；在标题栏、合同/台账或人工确认能证明其字段含义前，正式值保持 NULL，等级为 `UNRESOLVED`。不得复制 Morocco 的 `UNIFIBER` 示例值。
@@ -127,7 +150,33 @@ CODE 属于 `TOPOLOGY_STRICT`/项目派生身份，不宣称是 CAD 原始编号
 
 现有 `FIELD_PROVENANCE` 继续兼容；新增结构化 `FIELD_EVIDENCE_JSON` 记录每个正式非空字段的当前证据。完整 JSON 以 GPKG 和报告为准，不要求塞入受 10 字符字段名和 254 字符文本限制的 Shapefile。
 
-当前转换阶段只生成和校验依赖关系，不实现 QGIS 表单的自动联动编辑器。后续智能设计阶段必须依据同一依赖图，在修改容量、角色、端点或状态时重新计算相关推导/default 字段，并把旧裁决标为失效而不是静默保留。
+### 6.1 智能设计字段依赖矩阵
+
+| 用户/源数据变更 | 必须重新计算或校验 | 自动处理 | 必须转人工复核的情况 |
+|---|---|---|---|
+| `CABLE.CAPACITE` | `MODULO`、`TUBE_COUNT`、`NB_FIBRE_UTIL`、`NB_FIBRE_DISP` | 保留仍适用的源/人工 MODULO；重算可整除的束管数；校验已用＋可用＝容量 | 新容量与人工 MODULO 不整除，或原配纤超过新容量 |
+| `CABLE.MODULO` | `TUBE_COUNT` | 容量可整除时重算 | MODULO 非正整数、容量不可整除、与源图束管数冲突 |
+| `CABLE.NB_FIBRE_UTIL` | `NB_FIBRE_DISP` | 在可用值为推导/default 时令其等于容量－已用 | 可用值是源值/人工确认值且出现冲突 |
+| `CABLE.NB_FIBRE_DISP` | `NB_FIBRE_UTIL` | 在已用值为推导/default 时令其等于容量－可用 | 已用值是源值/人工确认值且出现冲突 |
+| `CABLE.STATUT` | 规划态纤芯 default 的有效性 | 改为 `EN PROJET` 且无配纤证据时可应用规划默认 | 离开 `EN PROJET` 时，把规划默认标为 `STALE` 并清空正式值，不能假装为部署实况 |
+| `CABLE.ORIGINE/EXTREMITE` | `TYPE_CABLE`、`CODE`、`NOM`、`REF_PM`、`CODE_INFRA`、相关 `BOITE.CABLE_AMONT` | 重新跑唯一端点、根树和承载关系；只自动改写原本为推导/default 的字段 | 新端点不唯一、跨根树、形成环、或将覆盖源/人工确认值 |
+| 端点设备 `CODE` | 所有正式引用字段 | 按稳定对象关系更新引用，不依赖旧字符串做空间重匹配 | 新 CODE 重复、目标对象丢失或引用对象不唯一 |
+| `CABLE.TYPE_CABLE` | CODE 角色前缀、关联 `INF.TYPE_LOG` | 类型来自严格拓扑且 CODE/TYPE_LOG 为推导值时同步更新 | 类型与源明文/人工裁决冲突 |
+| `INF.TYPE` 或承载关系 | `CABLE.MODE_POSE`、`CABLE.CODE_INFRA` | 唯一承载关系下更新推导值 | 一缆多设施、多缆多角色或设施类型冲突 |
+| `INF.ORIGINE/EXTREMITE` | `INF.TYPE_LOG`、CODE 排序身份、关联 CABLE | 保持已冻结 CODE；重算角色与引用 | 修改导致稳定身份对应到不同源设施时，禁止复用旧 CODE |
+| `BOITE.CODE/PTECH.CODE/SITE.CODE/IMB.CODE` | CABLE 端点、BOITE/PTECH/IMB/区域引用 | 通过稳定键更新所有引用 | 重复 CODE 或稳定键缺失 |
+| `IMB.BPE_CODE` 或 BOITE 服务关系 | `BOITE.MODE_POSE/FUNCTION_ROLE`、覆盖统计 | 唯一共点/唯一区域关系下更新推导值 | 多候选、服务区冲突或人工关系被修改 |
+
+### 6.2 重算与失效规则
+
+1. 每个字段保存 `value_origin`：`SOURCE`、`TOPOLOGY`、`HUMAN`、`INFERRED` 或 `DEFAULT`。
+2. 上游字段变化时，`INFERRED/DEFAULT` 值允许自动重算；`SOURCE/HUMAN` 值不得静默覆盖，只能生成冲突并等待人工裁决。
+3. 依赖条件不再成立时，旧证据改为 `decision_status=STALE`，正式值清空或回退到仍有效的更高等级证据。
+4. 每次重算生成新的证据记录，保留旧值、旧证据、新值、触发字段和规则版本，形成可逆审计链。
+5. 稳定 CODE manifest 与对象稳定键分离：普通属性或几何微调不改变 CODE；对象身份、目标图层或源对象集合改变时必须重新审核身份。
+6. 批量修改使用同一依赖引擎逐对象计算，先生成影响预览，再提交事务；任一严格字段冲突不回滚无关对象，但冲突对象不得进入正式通过集。
+
+当前转换阶段实现依赖图、证据失效和批量重算核心，不实现 QGIS 表单按钮或完整智能设计交互界面。未来 QGIS/网页设计器必须调用同一核心，不能另写一套字段联动逻辑。
 
 ## 7. 验证与回归
 
@@ -137,8 +186,10 @@ CODE 属于 `TOPOLOGY_STRICT`/项目派生身份，不宣称是 CAD 原始编号
 - INF 无源名称时 `NOM=CODE`；
 - 唯一 PTECH/CABLE 关系能生成端点和 `TYPE_LOG`，歧义关系不能通过；
 - Existing、施工中、规划默认的优先级正确，默认规则不泄漏到未授权 profile；
+- 八图层状态矩阵逐层通过；Gorontalo 的 49 条 Existing PTECH 与 118 条 New PTECH 不被 profile 默认覆盖；
 - 五个 CABLE 严格字段拒绝 `PROFILE_DEFAULT`；
 - MODULO、束管数、规划态已用/可用纤芯在完整证据账本下允许通过；
+- 容量、MODULO、已用/可用纤芯、端点、角色和设备 CODE 变更会按依赖矩阵重算或标记旧证据失效；
 - 任一非空正式字段缺少证据记录、置信度、规则或来源引用时门禁失败；
 - `PROPRIETAIRE/GESTIONNAIRE` 不因出现 TELKOM 文字就自动填写；
 - Morocco 固定成品数量、拓扑、样式和字段不回归；
