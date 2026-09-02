@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "baseline_date": "2026-09-01",
+  "baseline_date": "2026-09-02",
   "purpose": "Protect evidence-bounded semantics while allowing unseen drawings to use the generic engine",
   "source_of_truth": "Current locally verified final packages plus project-specific semantic evidence",
   "layers": [
@@ -15,14 +15,14 @@
   ],
   "countries": {
     "Indonesia": {
-      "total_features": 963,
+      "total_features": 980,
       "crs": "EPSG:4326",
       "layer_counts": {
         "SITE": 2,
         "BOITE": 43,
         "PTECH": 167,
         "IMB": 682,
-        "CABLE": 26,
+        "CABLE": 43,
         "INFRASTRUCTURE": 41,
         "ZPM": 1,
         "ZNRO": 1
@@ -31,7 +31,9 @@
         "fat_count": 43,
         "fat_ptech_exact": 43,
         "fat_recorded_cable_exact": 43,
-        "optical_tail_colocated": 11,
+        "fat_formal_cable_endpoint_exact": 43,
+        "optical_tail_colocated": 7,
+        "optical_route_node_colocated": 36,
         "fat_capacity": 16,
         "fdt_business_layer": "SITE",
         "fdt_count": 2,
@@ -44,14 +46,17 @@
         "homepass_service_boite_count": 43,
         "homepass_formal_code_count": 679,
         "homepass_bpe_code_count": 682,
-        "formal_optical_cable_count": 26,
+        "formal_optical_cable_count": 43,
         "formal_cable_role_counts": {
-          "DISTRIBUTION": 26
+          "DISTRIBUTION": 43
         },
         "sling_wire_infrastructure_count": 25,
+        "derived_infrastructure_count": 16,
+        "infrastructure_both_ptech_endpoints": 41,
+        "formal_cable_covered_by_derived_infrastructure": 43,
         "cable_review_counts": {
-          "assembly": 15,
-          "delivery": 7
+          "assembly": 0,
+          "delivery": 0
         },
         "homepass_named_labels": [
           "SDN 10 LIMBOTO BARAT",

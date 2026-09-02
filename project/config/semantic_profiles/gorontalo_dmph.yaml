@@ -24,6 +24,9 @@ telecom_delivery:
   # 两棵 DMPH/FDT 树独立定向；正式 CABLE CODE 由下游设备 CODE 派生。
   cable_delivery:
     strategy: multi_root_downstream_code
+    # 仅在同一源 HANDLE、完整树根/分支/连续序号和唯一物理路径同时成立时，
+    # 用有序拓扑证据跨越无设备道路节点；其他图纸默认关闭。
+    use_ordered_branch_evidence: true
     project_code: IDN-GOR
     root_bindings:
       DMPH-1.010: FDT-01

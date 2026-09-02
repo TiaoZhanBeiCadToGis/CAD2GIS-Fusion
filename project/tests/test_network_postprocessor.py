@@ -797,6 +797,27 @@ def test_support_colocation_keeps_evidenced_optical_tail_attached():
     # Route repair can split one source HANDLE into several output parts.
     # Only the part whose unique endpoint is the old device point may move.
     unrelated.handle = cable.handle
+    derived_carrier = _feature(
+        "4204011", LineString([(0, 0), (10, 0)]), "INFRASTRUCTURE",
+        {
+            "SEMANTIC_STATUS": "DERIVED_FROM_CABLE",
+            "SOURCE_CABLE_HANDLE": cable.handle,
+        },
+    )
+    source_sling = _feature(
+        "4204011", LineString([(0, 0), (0, 10)]), "SLING WIRE",
+        {
+            "SEMANTIC_STATUS": "SOURCE_CONFIRMED_NON_OPTICAL_CABLE_CLASS",
+            "TOPOLOGY_ROLE": "PHYSICAL_SUPPORT",
+        },
+    )
+    other_carrier = _feature(
+        "4204011", LineString([(0, 0), (-10, 0)]), "INFRASTRUCTURE",
+        {
+            "SEMANTIC_STATUS": "DERIVED_FROM_CABLE",
+            "SOURCE_CABLE_HANDLE": "other-route",
+        },
+    )
     fat = _feature(
         "4103011", Point(0, 0), "FAT",
         {
@@ -812,7 +833,7 @@ def test_support_colocation_keeps_evidenced_optical_tail_attached():
     )
 
     stats = link_boites_to_pole_supports(
-        [cable, unrelated, fat, pole],
+        [cable, unrelated, derived_carrier, source_sling, other_carrier, fat, pole],
         require_fat_pole_colocation=True,
         fat_max_distance=15.0,
         mount_snap_distance=8.0,
@@ -822,11 +843,59 @@ def test_support_colocation_keeps_evidenced_optical_tail_attached():
     assert cable.geometry.distance(fat.geometry) == 0
     assert list(cable.geometry.coords)[0] == (0.0, 0.4)
     assert list(unrelated.geometry.coords) == [(0.0, 0.2), (10.0, 0.2)]
+    assert list(derived_carrier.geometry.coords)[0] == (0.0, 0.4)
+    assert list(source_sling.geometry.coords) == [(0.0, 0.0), (0.0, 10.0)]
+    assert list(other_carrier.geometry.coords) == [(0.0, 0.0), (-10.0, 0.0)]
+    assert derived_carrier.fixed_props["GEOMETRY_REPAIR_STATUS"] == (
+        "SOURCE_CABLE_MOUNT_NODE_COLOCATED"
+    )
+    assert derived_carrier.fixed_props["PRE_MOUNT_GEOMETRY_WKT"] == (
+        "LINESTRING (0 0, 10 0)"
+    )
     assert fat.fixed_props["MOUNT_CABLE_STATUS"] == "EVIDENCED_TAIL_COLOCATED"
     assert stats["optical_tail_colocated"] == 1
+    assert stats["optical_route_vertex_colocated"] == 0
+    assert stats["optical_attachment_colocated"] == 1
+    assert stats["derived_carrier_route_parts_colocated"] == 1
 
 
-def test_support_colocation_does_not_pull_an_ambiguous_optical_junction():
+def test_support_colocation_keeps_evidenced_interior_cable_vertex_attached():
+    cable = _feature(
+        "4203011", LineString([(0, 0), (5, 0), (10, 0)]), "CABLE",
+        {"CAPACITE": 24},
+    )
+    cable.handle = "source-optical-route"
+    fat = _feature(
+        "4103011", Point(5, 0), "FAT",
+        {
+            "TYPE": "FAT",
+            "CODE": "DMPH-1.010.C02",
+            "CONNECTED_CABLE_HANDLE": cable.handle,
+            "TOPOLOGY_EVIDENCE": "SOURCE_SYMBOL_BOUNDARY_CONTACT",
+        },
+    )
+    pole = _feature(
+        "4104011", Point(5, 0.4), "EXISTING POLE",
+        {"TYPE": "APPUI", "CODE": "MR.DMPH.P054"},
+    )
+
+    stats = link_boites_to_pole_supports(
+        [cable, fat, pole],
+        require_fat_pole_colocation=True,
+        fat_max_distance=15.0,
+        mount_snap_distance=8.0,
+    )
+
+    assert fat.geometry.equals(pole.geometry)
+    assert cable.geometry.distance(fat.geometry) == 0
+    assert list(cable.geometry.coords) == [(0.0, 0.0), (5.0, 0.4), (10.0, 0.0)]
+    assert fat.fixed_props["MOUNT_CABLE_STATUS"] == "EVIDENCED_ROUTE_NODE_COLOCATED"
+    assert stats["optical_tail_colocated"] == 0
+    assert stats["optical_route_vertex_colocated"] == 1
+    assert stats["optical_attachment_colocated"] == 1
+
+
+def test_support_colocation_moves_all_evidenced_same_handle_junction_parts():
     branches = [
         _feature("4203011", LineString([(0, 0), (10, 0)]), "CABLE"),
         _feature("4203011", LineString([(0, 0), (0, 10)]), "CABLE"),
@@ -854,11 +923,44 @@ def test_support_colocation_does_not_pull_an_ambiguous_optical_junction():
 
     assert fat.geometry.equals(pole.geometry)
     assert [list(branch.geometry.coords) for branch in branches] == [
-        [(0.0, 0.0), (10.0, 0.0)],
-        [(0.0, 0.0), (0.0, 10.0)],
+        [(0.4, 0.4), (10.0, 0.0)],
+        [(0.4, 0.4), (0.0, 10.0)],
     ]
-    assert "MOUNT_CABLE_STATUS" not in fat.fixed_props
+    assert fat.fixed_props["MOUNT_CABLE_STATUS"] == "EVIDENCED_ROUTE_NODE_COLOCATED"
     assert stats["optical_tail_colocated"] == 0
+    assert stats["optical_route_vertex_colocated"] == 1
+    assert stats["optical_attachment_colocated"] == 1
+    assert stats["optical_route_parts_colocated"] == 2
+
+
+def test_support_colocation_never_pulls_crossing_route_with_another_handle():
+    selected = _feature(
+        "4203011", LineString([(0, 0), (10, 0)]), "CABLE", {"CAPACITE": 24},
+    )
+    selected.handle = "selected-route"
+    crossing = _feature(
+        "4203011", LineString([(0, 0), (0, 10)]), "CABLE", {"CAPACITE": 48},
+    )
+    crossing.handle = "crossing-route"
+    fat = _feature(
+        "4103011", Point(0, 0), "FAT",
+        {"TYPE": "FAT", "CONNECTED_CABLE_HANDLE": selected.handle},
+    )
+    pole = _feature(
+        "4104011", Point(0.4, 0.4), "EXISTING POLE",
+        {"TYPE": "APPUI", "CODE": "POLE-01"},
+    )
+
+    stats = link_boites_to_pole_supports(
+        [selected, crossing, fat, pole],
+        require_fat_pole_colocation=True,
+        fat_max_distance=15.0,
+        mount_snap_distance=8.0,
+    )
+
+    assert list(selected.geometry.coords) == [(0.4, 0.4), (10.0, 0.0)]
+    assert list(crossing.geometry.coords) == [(0.0, 0.0), (0.0, 10.0)]
+    assert stats["optical_attachment_colocated"] == 1
 
 
 def test_ambiguous_poles_do_not_create_boite_support_link():

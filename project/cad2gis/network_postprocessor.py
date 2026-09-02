@@ -852,39 +852,82 @@ def _move_matching_vertex(
     return LineString(compact) if len(compact) >= 2 else line
 
 
-def _move_unique_matching_endpoint(
+def _move_matching_route_node(
     line: LineString,
     old_point: Point,
     new_point: Point,
     tolerance: float = 1e-6,
-) -> Tuple[LineString, bool]:
-    """Move one evidenced route tail without pulling an interior crossing.
+) -> Tuple[LineString, bool, bool]:
+    """Move evidence-inserted route vertices to the final device mount.
 
-    A mounted device can be projected to its cable before its final support
-    point is known.  If support colocation later moves the device, only a
-    uniquely matching endpoint of that same source-HANDLE cable may follow.
-    Interior vertices and ambiguous/closed tails are deliberately preserved.
+    ``align_pbos_to_cables`` inserts the selected device projection as a
+    vertex on the exact source-HANDLE route.  A later support-colocation pass
+    may move the device to its pole.  Moving every matching coordinate in one
+    route part preserves the evidenced attachment for both terminal and
+    intermediate devices while refusing closed rings.
+
+    The final boolean reports whether the moved vertex was a line endpoint so
+    callers can keep the historical tail-repair audit counter separate from
+    interior attachment repairs.
     """
     if line is None or line.is_empty or line.geom_type != "LineString":
-        return line, False
+        return line, False, False
     coords = list(line.coords)
     matches = [
-        index for index in (0, len(coords) - 1)
-        if Point(coords[index]).distance(old_point) <= tolerance
+        index for index, coordinate in enumerate(coords)
+        if Point(coordinate).distance(old_point) <= tolerance
     ]
-    if len(set(matches)) != 1:
-        return line, False
-    coords[matches[0]] = (float(new_point.x), float(new_point.y))
+    if not matches or line.is_ring:
+        return line, False, False
+    is_endpoint = all(index in {0, len(coords) - 1} for index in matches)
+    replacement = (float(new_point.x), float(new_point.y))
+    for match_index in matches:
+        coords[match_index] = replacement
     compact = [coords[0]]
-    for coord in coords[1:]:
-        if coord != compact[-1]:
-            compact.append(coord)
+    for coordinate in coords[1:]:
+        if coordinate != compact[-1]:
+            compact.append(coordinate)
     if len(compact) < 2:
-        return line, False
+        return line, False, False
     candidate = LineString(compact)
-    if candidate.is_empty or candidate.length <= tolerance:
-        return line, False
-    return candidate, True
+    if (
+        candidate.is_empty
+        or candidate.length <= tolerance
+        or (line.is_simple and not candidate.is_simple)
+    ):
+        return line, False, False
+    return candidate, True, is_endpoint
+
+
+def _derived_carrier_source_handles(feature: GISFeature) -> set[str]:
+    """Return explicit source-cable handles for an evidence-linked carrier.
+
+    Only infrastructure created from identified cable geometry is eligible.
+    Source-drawn support such as Sling Wire therefore cannot be pulled merely
+    because it crosses the same device point.
+    """
+    if feature.standard_code != "4204011":
+        return set()
+    props = feature.fixed_props or {}
+    if str(props.get("SEMANTIC_STATUS") or "").upper() not in {
+        "DERIVED_FROM_CABLE",
+        "DERIVED_CONFIRMED_ENCASEMENT",
+    }:
+        return set()
+    handles = {
+        str(props.get("SOURCE_CABLE_HANDLE") or "").strip(),
+    }
+    raw_handles = props.get("SOURCE_CABLE_HANDLES")
+    if isinstance(raw_handles, (list, tuple, set)):
+        handles.update(str(item).strip() for item in raw_handles)
+    elif str(raw_handles or "").strip():
+        try:
+            decoded = json.loads(str(raw_handles))
+        except (TypeError, ValueError, json.JSONDecodeError):
+            decoded = [item.strip() for item in str(raw_handles).split(",")]
+        if isinstance(decoded, (list, tuple, set)):
+            handles.update(str(item).strip() for item in decoded)
+    return {handle for handle in handles if handle}
 
 
 def _business_anchor_points(features: Sequence[GISFeature]) -> List[Point]:
@@ -1574,6 +1617,10 @@ def link_boites_to_pole_supports(
         "source_overlap": 0, "colocated": 0,
         "strict_fat_colocated": 0,
         "optical_tail_colocated": 0,
+        "optical_route_vertex_colocated": 0,
+        "optical_attachment_colocated": 0,
+        "optical_route_parts_colocated": 0,
+        "derived_carrier_route_parts_colocated": 0,
     }
     optical_cables = [
         feature for feature in features
@@ -1583,6 +1630,13 @@ def link_boites_to_pole_supports(
         and not feature.geometry.is_empty
     ]
     cables_by_handle = {str(feature.handle): feature for feature in optical_cables}
+    derived_carriers = [
+        feature for feature in features
+        if _derived_carrier_source_handles(feature)
+        and feature.geometry is not None
+        and feature.geometry.geom_type == "LineString"
+        and not feature.geometry.is_empty
+    ]
     poles_by_code = {
         str((pole.fixed_props or {}).get("CODE") or "").strip(): pole
         for pole in poles
@@ -1712,14 +1766,19 @@ def link_boites_to_pole_supports(
             boite.geometry = Point(float(pole_point.x), float(pole_point.y))
             props["MOUNT_GEOMETRY_STATUS"] = "COLOCATED_ON_PTECH"
             props["MOUNT_GEOMETRY_EVIDENCE"] = evidence
-            # Keep the already evidenced optical tail attached after the
-            # final support mount is selected.  The source cable HANDLE and a
-            # unique matching endpoint are both required; nearby routes and
-            # interior junctions are never changed by this repair.
+            # Keep the already evidenced optical attachment after the final
+            # support mount is selected.  align_pbos_to_cables inserted the
+            # selected projection as a route vertex; the exact source HANDLE
+            # plus exact matching vertices is therefore sufficient for a
+            # deterministic repair.  A retraced source polyline may already
+            # have been split into several same-HANDLE route parts; every part
+            # incident on this exact node must follow it or the later graph
+            # assembler will recreate a gap.  Nearby, parallel and crossing
+            # routes with another HANDLE are never substituted.
             connected_handle = str(
                 props.get("CONNECTED_CABLE_HANDLE") or ""
             )
-            tail_candidates: List[Tuple[GISFeature, LineString]] = []
+            attachment_candidates: List[Tuple[GISFeature, LineString, bool]] = []
             for cable_part in optical_cables:
                 if str(cable_part.handle or "") != connected_handle:
                     continue
@@ -1727,19 +1786,70 @@ def link_boites_to_pole_supports(
                     continue
                 if pole_point.distance(cable_part.geometry) > mount_snap_distance:
                     continue
-                updated, endpoint_moved = _move_unique_matching_endpoint(
+                updated, vertex_moved, is_endpoint = _move_matching_route_node(
                     cable_part.geometry, point, pole_point,
                 )
-                if endpoint_moved:
-                    tail_candidates.append((cable_part, updated))
-            if len(tail_candidates) == 1:
-                cable_part, updated = tail_candidates[0]
-                cable_part.geometry = updated
-                props["MOUNT_CABLE_STATUS"] = "EVIDENCED_TAIL_COLOCATED"
-                props["MOUNT_CABLE_EVIDENCE"] = (
-                    "CONNECTED_CABLE_HANDLE_AND_UNIQUE_ENDPOINT"
+                if vertex_moved:
+                    attachment_candidates.append((cable_part, updated, is_endpoint))
+            if attachment_candidates:
+                for cable_part, updated, _is_endpoint in attachment_candidates:
+                    cable_part.geometry = updated
+                all_endpoints = all(
+                    is_endpoint for _part, _updated, is_endpoint in attachment_candidates
                 )
-                stats["optical_tail_colocated"] += 1
+                is_single_tail = len(attachment_candidates) == 1 and all_endpoints
+                if is_single_tail:
+                    props["MOUNT_CABLE_STATUS"] = "EVIDENCED_TAIL_COLOCATED"
+                    props["MOUNT_CABLE_EVIDENCE"] = (
+                        "CONNECTED_CABLE_HANDLE_AND_UNIQUE_ENDPOINT"
+                    )
+                    stats["optical_tail_colocated"] += 1
+                else:
+                    props["MOUNT_CABLE_STATUS"] = "EVIDENCED_ROUTE_NODE_COLOCATED"
+                    props["MOUNT_CABLE_EVIDENCE"] = (
+                        "CONNECTED_CABLE_HANDLE_AND_EXACT_ROUTE_NODE"
+                    )
+                    stats["optical_route_vertex_colocated"] += 1
+                stats["optical_attachment_colocated"] += 1
+                stats["optical_route_parts_colocated"] += len(attachment_candidates)
+
+                # ensure_infrastructure_coverage runs before the final FAT
+                # mount and may have copied this exact source-cable geometry
+                # into a derived carrier.  Apply the same evidenced node move
+                # to that carrier so the delivered INF does not stop at the
+                # pre-mount FAT position.  Matching source HANDLE and exact
+                # old-node incidence are both mandatory; source-drawn Sling
+                # Wire and nearby/crossing carriers remain untouched.
+                carrier_parts_moved = 0
+                for carrier in derived_carriers:
+                    if connected_handle not in _derived_carrier_source_handles(carrier):
+                        continue
+                    if point.distance(carrier.geometry) > 1e-6:
+                        continue
+                    if pole_point.distance(carrier.geometry) > mount_snap_distance:
+                        continue
+                    updated_carrier, carrier_moved, _ = _move_matching_route_node(
+                        carrier.geometry, point, pole_point,
+                    )
+                    if not carrier_moved:
+                        continue
+                    carrier_props = (
+                        carrier.fixed_props
+                        if isinstance(carrier.fixed_props, dict) else {}
+                    )
+                    carrier_props.setdefault(
+                        "PRE_MOUNT_GEOMETRY_WKT", carrier.geometry.wkt,
+                    )
+                    carrier_props["GEOMETRY_REPAIR_STATUS"] = (
+                        "SOURCE_CABLE_MOUNT_NODE_COLOCATED"
+                    )
+                    carrier_props["GEOMETRY_REPAIR_EVIDENCE"] = (
+                        "SOURCE_CABLE_HANDLE_AND_EXACT_ROUTE_NODE"
+                    )
+                    carrier.fixed_props = carrier_props
+                    carrier.geometry = updated_carrier
+                    carrier_parts_moved += 1
+                stats["derived_carrier_route_parts_colocated"] += carrier_parts_moved
             props["SUPPORT_LINK_STATUS"] = "SOURCE_CODED_POLE"
             stats["strict_fat_colocated"] += 1
             stats["colocated"] += 1

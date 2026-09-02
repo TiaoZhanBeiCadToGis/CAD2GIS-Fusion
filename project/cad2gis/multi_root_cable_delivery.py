@@ -257,11 +257,212 @@ def _assembled_feature(
     )
 
 
+def _ordered_branch_links(
+    sources: List[GISFeature],
+    devices: List[GISFeature],
+    tolerance: float,
+) -> Tuple[List[GISFeature], List[GISFeature], set[int], Dict[str, int]]:
+    """Assemble complete source-handle branches from explicit ordered nodes.
+
+    This fallback is deliberately evidence-gated. It is used only when every
+    device in a source-handle/tree/branch group has a unique positive sequence
+    index and the matching SITE root is unique. Paths must be unique in the
+    same-HANDLE physical graph; another cable HANDLE can never bridge a gap.
+    """
+    source_groups: Dict[str, List[GISFeature]] = defaultdict(list)
+    for source in sources:
+        source_groups[_source_handle(source)].append(source)
+
+    roots_by_tree: Dict[str, List[GISFeature]] = defaultdict(list)
+    groups: Dict[Tuple[str, str, str], List[Tuple[int, GISFeature]]] = defaultdict(list)
+    for device in devices:
+        props = _props(device)
+        tree_root = _text(props.get("TOPOLOGY_TREE_ROOT"))
+        if str(device.standard_code) == "4102011" and tree_root:
+            roots_by_tree[tree_root].append(device)
+            continue
+        source_handle = _text(props.get("CONNECTED_CABLE_HANDLE"))
+        branch = _text(props.get("TOPOLOGY_BRANCH"))
+        try:
+            branch_index = int(props.get("TOPOLOGY_BRANCH_INDEX"))
+        except (TypeError, ValueError):
+            branch_index = 0
+        if source_handle and tree_root and branch and branch_index > 0:
+            groups[(source_handle, tree_root, branch)].append((branch_index, device))
+
+    accepted: List[GISFeature] = []
+    reviews: List[GISFeature] = []
+    consumed: set[int] = set()
+    stats = {
+        "ordered_branch_groups": 0,
+        "ordered_branch_assets": 0,
+        "ordered_branch_rejected": 0,
+        "ordered_shared_path_edges": 0,
+        "ordered_unused_edges": 0,
+    }
+    groups_per_source: Dict[str, int] = defaultdict(int)
+    for source_handle, _tree_root, _branch in groups:
+        groups_per_source[source_handle] += 1
+
+    for (source_handle, tree_root, branch), indexed_devices in sorted(groups.items()):
+        group_sources = source_groups.get(source_handle, [])
+        root_candidates = roots_by_tree.get(tree_root, [])
+        ordered = sorted(indexed_devices, key=lambda item: item[0])
+        indices = [item[0] for item in ordered]
+        if (
+            not group_sources
+            or groups_per_source[source_handle] != 1
+            or len(root_candidates) != 1
+            or indices != list(range(1, len(indices) + 1))
+            or len(indices) != len(set(indices))
+        ):
+            stats["ordered_branch_rejected"] += 1
+            continue
+
+        root = root_candidates[0]
+        ordered_devices = [root] + [item[1] for item in ordered]
+        noded = unary_union([
+            part for source in group_sources for part in _line_parts(source.geometry)
+        ])
+        segments = _split_at_devices(_line_parts(noded), ordered_devices, tolerance)
+        edges: List[Dict[str, Any]] = []
+        node_points: Dict[Tuple[int, int], Point] = {}
+        adjacency: Dict[Tuple[int, int], List[int]] = defaultdict(list)
+        for segment in segments:
+            coordinates = list(segment.coords)
+            a_point, b_point = Point(coordinates[0]), Point(coordinates[-1])
+            a, b = _node_key(a_point, tolerance), _node_key(b_point, tolerance)
+            if a == b:
+                continue
+            matches = _source_features_for_segment(segment, group_sources, tolerance)
+            if not matches:
+                continue
+            edge_index = len(edges)
+            edges.append({"a": a, "b": b, "geometry": segment, "sources": matches})
+            node_points.setdefault(a, a_point)
+            node_points.setdefault(b, b_point)
+            adjacency[a].append(edge_index)
+            adjacency[b].append(edge_index)
+
+        device_nodes: Dict[int, Tuple[int, int]] = {}
+        group_valid = bool(edges)
+        for device in ordered_devices:
+            candidates = [
+                node for node, point in node_points.items()
+                if float(point.distance(device.geometry)) <= tolerance
+            ]
+            if len(candidates) != 1:
+                group_valid = False
+                break
+            device_nodes[id(device)] = candidates[0]
+        if not group_valid:
+            stats["ordered_branch_rejected"] += 1
+            continue
+
+        node_devices = {
+            device_nodes[id(device)]: device for device in ordered_devices
+        }
+        if len(node_devices) != len(ordered_devices):
+            stats["ordered_branch_rejected"] += 1
+            continue
+
+        root_node = device_nodes[id(root)]
+        pending = []
+        reached_devices = {id(root)}
+        traversed_edges = set()
+        cyclic = False
+
+        def contract_tree(node, parent_edge, upstream_device, path_edges):
+            nonlocal cyclic
+            current_upstream = upstream_device
+            current_path = list(path_edges)
+            device = node_devices.get(node)
+            if device is not None and device is not root:
+                if not current_path:
+                    cyclic = True
+                    return
+                geometry = _path_geometry(
+                    device_nodes[id(current_upstream)], current_path, edges,
+                )
+                path_sources = sorted(
+                    {
+                        id(source): source
+                        for edge_index in current_path
+                        for source in edges[edge_index]["sources"]
+                    }.values(),
+                    key=_source_handle,
+                )
+                pending.append(
+                    (geometry, path_sources, current_upstream, device, current_path)
+                )
+                reached_devices.add(id(device))
+                current_upstream = device
+                current_path = []
+
+            for edge_index in adjacency.get(node, []):
+                if edge_index == parent_edge:
+                    continue
+                edge = edges[edge_index]
+                next_node = edge["b"] if edge["a"] == node else edge["a"]
+                if edge_index in traversed_edges:
+                    cyclic = True
+                    continue
+                traversed_edges.add(edge_index)
+                contract_tree(
+                    next_node,
+                    edge_index,
+                    current_upstream,
+                    current_path + [edge_index],
+                )
+
+        contract_tree(root_node, None, root, [])
+        expected_devices = {id(device) for device in ordered_devices}
+        if (
+            cyclic
+            or reached_devices != expected_devices
+            or len(pending) != len(ordered)
+            or len(traversed_edges) != len(edges)
+        ):
+            stats["ordered_branch_rejected"] += 1
+            continue
+
+        used_edges: List[int] = []
+        for geometry, path_sources, endpoint_a, endpoint_b, path_edges in pending:
+            assembled = _assembled_feature(
+                geometry, path_sources, endpoint_a, endpoint_b,
+            )
+            props = _props(assembled)
+            props["ASSEMBLY_RULE_ID"] = "ORDERED_TOPOLOGY_BRANCH_PATH_V1"
+            props["ASSEMBLY_EVIDENCE"] = (
+                "SOURCE_HANDLE_AND_COMPLETE_ORDERED_TOPOLOGY_BRANCH"
+            )
+            props["TOPOLOGY_TREE_ROOT"] = tree_root
+            props["TOPOLOGY_BRANCH"] = branch
+            accepted.append(assembled)
+            used_edges.extend(path_edges)
+        repeated_edges = len(used_edges) - len(set(used_edges))
+        stats["ordered_shared_path_edges"] += max(repeated_edges, 0)
+        unused_edges = sorted(set(range(len(edges))) - set(used_edges))
+        for edge_index in unused_edges:
+            edge = edges[edge_index]
+            reviews.append(_assembled_feature(
+                edge["geometry"], edge["sources"], None, None,
+                review_reason="UNUSED_ORDERED_BRANCH_GEOMETRY",
+            ))
+        stats["ordered_unused_edges"] += len(unused_edges)
+        consumed.update(id(source) for source in group_sources)
+        stats["ordered_branch_groups"] += 1
+        stats["ordered_branch_assets"] += len(pending)
+
+    return accepted, reviews, consumed, stats
+
+
 def assemble_optical_device_links(
     features: List[GISFeature],
     *,
     contact_tolerance: float,
     review_features: Optional[List[GISFeature]] = None,
+    use_ordered_branch_evidence: bool = False,
 ) -> Dict[str, Any]:
     """Replace physical optical fragments with evidence-backed device links."""
     tolerance = max(float(contact_tolerance), 1e-9)
@@ -273,6 +474,11 @@ def assemble_optical_device_links(
         "unresolved_paths": 0,
         "capacity_conflicts": 0,
         "ambiguous_device_nodes": 0,
+        "ordered_branch_groups": 0,
+        "ordered_branch_assets": 0,
+        "ordered_branch_rejected": 0,
+        "ordered_shared_path_edges": 0,
+        "ordered_unused_edges": 0,
     }
     if not sources:
         return report
@@ -284,8 +490,30 @@ def assemble_optical_device_links(
         and item.geometry.geom_type == "Point"
         and not item.geometry.is_empty
     ]
+    ordered_accepted: List[GISFeature] = []
+    ordered_reviews: List[GISFeature] = []
+    ordered_consumed: set[int] = set()
+    if use_ordered_branch_evidence:
+        (
+            ordered_accepted,
+            ordered_reviews,
+            ordered_consumed,
+            ordered_stats,
+        ) = _ordered_branch_links(sources, devices, tolerance)
+        report.update(ordered_stats)
+    remaining_sources = [item for item in sources if id(item) not in ordered_consumed]
+    if not remaining_sources:
+        report["assembled_assets"] = len(ordered_accepted)
+        report["unresolved_paths"] = len(ordered_reviews)
+        source_ids = {id(item) for item in sources}
+        features[:] = [
+            item for item in features if id(item) not in source_ids
+        ] + ordered_accepted
+        review_features.extend(ordered_reviews)
+        return report
+
     noded = unary_union([
-        part for source in sources for part in _line_parts(source.geometry)
+        part for source in remaining_sources for part in _line_parts(source.geometry)
     ])
     segments = _split_at_devices(_line_parts(noded), devices, tolerance)
 
@@ -298,7 +526,9 @@ def assemble_optical_device_links(
         a, b = _node_key(a_point, tolerance), _node_key(b_point, tolerance)
         if a == b:
             continue
-        source_matches = _source_features_for_segment(segment, sources, tolerance)
+        source_matches = _source_features_for_segment(
+            segment, remaining_sources, tolerance,
+        )
         if not source_matches:
             continue
         edge_index = len(edges)
@@ -321,8 +551,8 @@ def assemble_optical_device_links(
     report["ambiguous_device_nodes"] = len(ambiguous_nodes)
 
     visited = set()
-    accepted: List[GISFeature] = []
-    reviews: List[GISFeature] = []
+    accepted: List[GISFeature] = list(ordered_accepted)
+    reviews: List[GISFeature] = list(ordered_reviews)
 
     def walk(start_node, first_edge):
         path_edges = []
@@ -585,7 +815,10 @@ def finalize_multi_root_cable_fields(
     cables = [
         item for item in features
         if is_optical_cable(item)
-        and _text(_props(item).get("ASSEMBLY_RULE_ID")) == "DEVICE_TO_DEVICE_PATH_V1"
+        and _text(_props(item).get("ASSEMBLY_RULE_ID")) in {
+            "DEVICE_TO_DEVICE_PATH_V1",
+            "ORDERED_TOPOLOGY_BRANCH_PATH_V1",
+        }
     ]
     endpoints: Dict[int, Tuple[str, str]] = {}
     adjacency: Dict[str, List[GISFeature]] = defaultdict(list)

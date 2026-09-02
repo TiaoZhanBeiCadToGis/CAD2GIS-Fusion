@@ -52,8 +52,10 @@ without independent evidence or explicit profile approval.
 
 In the same profile, project review confirms `SLING WIRE` as an aerial physical
 support, so it is delivered as `INFRASTRUCTURE/AERIEN` with
-`TOPOLOGY_ROLE=PHYSICAL_SUPPORT`; fibre capacity and optical endpoints remain
-empty. As a formal INFRASTRUCTURE asset it receives a stable project-derived
+`TOPOLOGY_ROLE=PHYSICAL_SUPPORT`; fibre capacity, tube count and optical-device
+relations remain empty. Standard INFRASTRUCTURE `ORIGINE/EXTREMITE` may still
+reference exact PTECH physical endpoints; that does not turn the support into
+an optical cable. As a formal INFRASTRUCTURE asset it receives a stable project-derived
 CODE/NOM whose accepted evidence record retains the immutable source handle.
 Other drawings and other non-optical rows require their own engineering
 evidence and profile authorization.
@@ -68,7 +70,7 @@ The explicit legend crosswalk used by the implementation is:
 | Pole, handhole/manhole/chamber, pedestal | PTECH | This is a support/technical point, not an optical splice. |
 | ONT-RES/ONT-MDU or confirmed premise | IMB | Generic room/grid labels alone do not create IMB. |
 | Numeric `FO` or `C/T` cable, loose/existing optical cable | CABLE | Optical topology; capacity is null when the row gives none. |
-| Confirmed physical support such as Gorontalo `SLING WIRE` | INFRASTRUCTURE | Preserve source subtype; set the evidenced carrier type/role, with null fibre capacity and optical endpoints. A stable INF identity may be generated only by an authorized drawing profile and must retain field-level evidence. |
+| Confirmed physical support such as Gorontalo `SLING WIRE` | INFRASTRUCTURE | Preserve source subtype; set the evidenced carrier type/role, with null fibre capacity/tube count and no optical-device relation. Exact PTECH physical endpoints are allowed. A stable INF identity may be generated only by an authorized drawing profile and must retain field-level evidence. |
 
 ## Field evidence and dependency policy
 
@@ -163,6 +165,26 @@ Topology is a graph invariant, not a visual styling trick.
   code, distance and original geometry. Require the same named TOPOLOGY
   framework and semantic network; similar candidates, conflicting schematic
   evidence or long gaps remain unresolved.
+- When a BOITE moves from its source cable contact to a final evidenced support
+  point, repair the source route before any downstream cable finalizer rebuilds
+  business geometry. Move only exact route vertices on the BOITE's recorded
+  cable HANDLE, and move every same-HANDLE route part incident on that exact
+  old node together. Never drag a different HANDLE, a merely nearby route, or
+  a ring. Validate the delivered BOITE as a formal CABLE endpoint; intersection
+  with a quarantined review geometry is not a substitute for formal topology.
+- If an accepted carrier was derived from that source CABLE before the final
+  support mount, apply the same move only when the carrier records the matching
+  source HANDLE and passes through the exact old route node. Preserve its
+  pre-mount WKT and repair evidence. Source-drawn support such as Sling Wire,
+  a different HANDLE, a nearby line or a visual crossing must not move. Validate
+  both exact PTECH endpoints and continuous formal-CABLE coverage.
+- A drawing-scoped profile may authorize contraction of a source route tree
+  into device-to-device logical CABLE links only when the evidence group has a
+  single source HANDLE, a unique SITE root, unique contiguous branch order, and
+  a connected acyclic physical graph. Traverse from the root and stop each
+  logical path at the next device; non-device physical junctions may fan out.
+  Missing or ambiguous evidence remains in review. Never key this behavior to
+  a country name, project name, coordinate, or hard-coded HANDLE.
 - For an aerially mounted BOITE and pole, retain separate BOITE and PTECH
   records linked by `SUPPORT_POLE`/`CODE_PTC`, but emit one shared point when
   source block envelopes uniquely overlap. Never allow a pole identifier to
@@ -209,6 +231,9 @@ not proof that conversion lost the text.
 - Every FDT/Rack is in SITE, every owned optical cable meets its SITE point,
   and source ports/footprint contacts remain preserved as provenance.
 - PTECH and PBO network invariants pass exact-distance validation.
+- Evidence-derived INFRASTRUCTURE stays continuous over its formal CABLE and
+  reaches exact physical PTECH endpoints after support colocation; source-drawn
+  supports remain unchanged unless their own source evidence requires repair.
 - Region boundaries/confidences and semantic evidence are present in audit
   output, while non-physical regions are absent from business geometry.
 - Tests and fixed Morocco/Indonesia regression samples pass.

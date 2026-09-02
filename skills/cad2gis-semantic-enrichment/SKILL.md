@@ -47,9 +47,10 @@ schemas, or QGIS styling.
 9. Treat a CAD legend/table family as source vocabulary, not as the final
    eight-layer class. A drawing profile may move a confirmed physical support
    such as Gorontalo `SLING WIRE` to `INFRASTRUCTURE/AERIEN`; clear optical
-   capacity and optical endpoints, but allow a profile-authorized stable
-   INFRASTRUCTURE identity with field evidence. Preserve rejected source
-   fields as audit evidence. Never apply that drawing-scoped decision globally.
+   capacity and optical-device relations, but allow exact PTECH references as
+   physical INFRASTRUCTURE endpoints and a profile-authorized stable identity
+   with field evidence. Preserve rejected source fields as audit evidence.
+   Never apply that drawing-scoped decision globally.
 10. Render FDT/SITE as a restrained fixed-size point marker. Never reconstruct
    the source rack footprint as a giant filled QGIS business symbol; the
    footprint remains contact/audit evidence in the rich delivery.
@@ -84,6 +85,10 @@ directories.
   country-independent rule.
 - A PBO belongs on its cable/infrastructure branch; PTECH belongs on eligible
   INFRASTRUCTURE. A label or enlarged symbol must not hide geometric gaps.
+- When an evidenced BOITE support mount moves source CABLE geometry, move a
+  derived carrier at the same exact old route node only if its recorded source
+  CABLE handle matches. Preserve pre-mount WKT and repair evidence. Never move
+  source-drawn support, another HANDLE, or a merely nearby/crossing carrier.
 - Online basemap latency is network I/O; it must not trigger deletion of labels
   or local replacement of a georeferenced global basemap.
 - Preserve original evidence even when a repaired delivery geometry is emitted.

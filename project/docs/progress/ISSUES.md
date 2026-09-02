@@ -18,7 +18,7 @@
 1. **DMPH 共点语义**：43 个 FAT/PTECH 共点不得被通用“PTECH 必须落在 INF”规则移动或误报。
 2. **跨布局共享 HANDLE**：仍需扩充父树和 TOPOLOGY 正反样本，防止同一对象在多个视口重复归属。
 3. **Homepass 关系尚未人工签字**：682 条均有源文字、唯一区域和唯一 FAT 关系，自动结构门禁已通过，但 `HUMAN_VERIFICATION_STATUS` 仍为 `NOT_VERIFIED`。需按 43 个服务区分层抽检，特别覆盖 11 个 profile 授权闭合区域、3 个具名学校和边界附近门牌。
-4. **22 条光缆路径仍需人工复核**：15 条组装路径停在非设备分叉或悬端，另有 7 条已装配逻辑线路不能从配置的 FDT 根到达。它们已分别进入 `CABLE_ASSEMBLY_REVIEW` 和 `CABLE_DELIVERY_REVIEW`，没有混入正式 26 条 CABLE；需回看源图决定是缺失设备、绘图回走还是应删除的辅助线。
+4. **设备间 CABLE 仍需人工拓扑抽检**：自动门禁已把组装/定向复核层降为 0，并生成 43 条设备间逻辑 CABLE，但它们来自 16 条来源路线对象；其中 5 条物理树边被多个下游链路共享。需重点抽查分叉方向、共享干线表达和 43 个端点，不能把“机器可解析”写成“人工正确率 100%”。
 
 ## P2：工程技术债
 
@@ -30,15 +30,18 @@
 
 ## 本轮已解决（2026-09-02）
 
+- **DMPH 末端失联的真实根因已消除**：旧共点修复发生在 CABLE finalizer 之前，后续重组会从原路线再次生成 CABLE，从而把短断口带回成品；旧验收又把复核层几何算作“已记录光缆”，没有要求 FAT 成为正式 CABLE 端点。现在同 HANDLE 的精确路线节点修复会覆盖该节点的全部来源分段，随后由完整有序父树证据从根向下收缩为设备间链路；43/43 FAT 均为正式 CABLE 精确端点，组装/定向复核层均为 0。
+- **派生 INF 短于最终 CABLE 的时序问题已消除**：INF 曾在 FAT 最终挂杆前复制来源光缆，后续只移动 CABLE，留下 7 个总长约 20.08 m、最大约 5.05 m 的未包覆尾段。现在只同步具有派生状态、匹配来源 HANDLE 且经过旧精确节点的 INF，并保存修复前 WKT；Sling Wire、不同 HANDLE 和邻近交叉设施不动。41/41 INF 两端精确落在 PTECH，16 条派生 INF 覆盖 43/43 正式 CABLE，未覆盖长度 0 m。
+- **修复保持弱图纸依赖**：核心逻辑不含 Indonesia、Gorontalo、对象编号、坐标或 HANDLE 常量；新组装路线仅由图纸 profile 显式开启，并要求同一来源 HANDLE、唯一 SITE 根、唯一且连续的父树/分支序号、连通无环物理树。任一证据不完整即拒绝正式化。Morocco profile 未启用，125 要素基线不变。
 - **字段证据等级与门禁已落地**：CABLE 的 `CODE/ORIGINE/EXTREMITE/TYPE_CABLE/CAPACITE` 只接受源、唯一拓扑或人工确认；`MODULO/TUBE_COUNT/NB_FIBRE_UTIL/NB_FIBRE_DISP` 可用受控推断/default，但必须写完整证据链。源/人工值不会被依赖重算静默覆盖。
 - **Gorontalo 状态推断已扩展到八层且不外泄**：源 `EXISTING→DEPLOYE`、`NEW/PROPOSED/PLANNED→EN PROJET`、明文施工中→`EN COURS DE DEPLOIEMENT`；只有本图 profile 授权的未标对象使用 `EN PROJET` default。
-- **Indonesia INF CODE/NOM 已收口**：25 条 Sling 与 16 条派生设施均按稳定源键生成 `INF-IDN-GOR-xxxxxx`；Sling 仍无光学容量/光学端点。INF 端点与 `TYPE_LOG` 只在唯一拓扑关系时填写，歧义保留复核。
+- **Indonesia INF CODE/NOM 已收口**：25 条 Sling 与 16 条派生设施均按稳定源键生成 `INF-IDN-GOR-xxxxxx`；Sling 仍无光学容量、束管或光学设备关系。INF 的 PTECH 物理端点与 `TYPE_LOG` 只在唯一拓扑关系时填写，歧义保留复核。
 - **智能设计字段联动核心已记录并实现**：容量/MODULO/束管/纤芯状态、状态切换、端点/角色/CODE 引用可执行依赖重算或失效；QGIS 编辑表单的交互式联动留待后期智能设计阶段。
 - **Indonesia 48C 束管冲突已裁决并保留审计链**：业务光缆源图层写 `FO Cable 48C_2T`，图例写 `FIBER 48C/4T`。项目负责人确认 Gorontalo 单图采用 `MODULO=12`，故 48C 正式写 `TUBE_COUNT=4`；原始 2T、图例 4T、计算值、规则来源和人工裁决标识写入 GPKG 审计字段。该规则只存在于 `gorontalo_dmph.yaml`，不会污染 Morocco 或其他新图纸；容量不能被 12 整除时不强填。
 
 ## 本轮已解决（2026-09-01）
 
-- Indonesia DMPH 尾部短断口已修复：最终 FAT/PTECH 共点后，只让已记录源光缆 HANDLE 下唯一匹配的尾端分段跟随支撑点，邻线、内部顶点和多分支交汇不动。43/43 FAT 到其记录光缆距离为 0；11 个尾端触发修复。
+- Indonesia DMPH 第一版尾部短断口修复曾只移动唯一尾端；该历史实现随后被 CABLE 重组覆盖，现已由 2026-09-02 的“同 HANDLE 精确路线节点 + 正式端点门禁”替代。
 - P056/P057 不是待修复的漏交叉：当前正式 CABLE 在 P056 保留 3 个 `13546` 分段端点，在 P057 保留 `13542/13546/13552` 三条源线共同端点。`FDT-ALL` 是纸空间布局证据，不作为覆盖模型空间物理证据的独立新业务线。
 - 设计检查器已把 FDT SITE 纳入 CABLE 合法根节点，同时保持 ZPM/PBO 专属规则仍只接受 PM，Morocco 原 7 条 FDT 端点假阳性已消除。
 

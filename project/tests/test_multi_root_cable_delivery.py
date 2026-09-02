@@ -84,6 +84,134 @@ def test_assembly_splits_route_at_intermediate_boite() -> None:
     assert report["assembled_assets"] == 2
 
 
+def test_ordered_branch_evidence_resolves_same_handle_bare_junction() -> None:
+    root = _feature(
+        "SITE", "ROOT", Point(0, 0),
+        {"CODE": "FDT-01", "TYPE": "FDT", "TOPOLOGY_TREE_ROOT": "TREE-1"},
+    )
+    first = _feature(
+        "BOITE", "B1", Point(20, 0),
+        {
+            "CODE": "BOX-01", "TYPE": "FAT", "TOPOLOGY_TREE_ROOT": "TREE-1",
+            "TOPOLOGY_BRANCH": "A", "TOPOLOGY_BRANCH_INDEX": 1,
+            "CONNECTED_CABLE_HANDLE": "ROUTE",
+        },
+    )
+    second = _feature(
+        "BOITE", "B2", Point(10, 10),
+        {
+            "CODE": "BOX-02", "TYPE": "FAT", "TOPOLOGY_TREE_ROOT": "TREE-1",
+            "TOPOLOGY_BRANCH": "A", "TOPOLOGY_BRANCH_INDEX": 2,
+            "CONNECTED_CABLE_HANDLE": "ROUTE",
+        },
+    )
+    routes = [
+        _feature("CABLE", "ROUTE", LineString([(0, 0), (10, 0)]), {"CAPACITE": 24}),
+        _feature("CABLE", "ROUTE", LineString([(10, 0), (20, 0)]), {"CAPACITE": 24}),
+        _feature("CABLE", "ROUTE", LineString([(10, 0), (10, 10)]), {"CAPACITE": 24}),
+    ]
+    features = [root, first, second, *routes]
+    review = []
+
+    report = assemble_optical_device_links(
+        features,
+        contact_tolerance=0.01,
+        review_features=review,
+        use_ordered_branch_evidence=True,
+    )
+
+    cables = [item for item in features if item.standard_code == "4203011"]
+    assert len(cables) == 2
+    assert [item.fixed_props["ASSEMBLY_RULE_ID"] for item in cables] == [
+        "ORDERED_TOPOLOGY_BRANCH_PATH_V1",
+        "ORDERED_TOPOLOGY_BRANCH_PATH_V1",
+    ]
+    assert {
+        (item.fixed_props["ENDPOINT_A_HANDLE"], item.fixed_props["ENDPOINT_B_HANDLE"])
+        for item in cables
+    } == {("ROOT", "B1"), ("ROOT", "B2")}
+    assert report["ordered_branch_groups"] == 1
+    assert report["ordered_branch_assets"] == 2
+    assert report["ordered_shared_path_edges"] == 1
+    assert review == []
+
+
+def test_ordered_branch_evidence_rejects_one_handle_with_multiple_groups() -> None:
+    root = _feature(
+        "SITE", "ROOT", Point(0, 0),
+        {"CODE": "FDT-01", "TYPE": "FDT", "TOPOLOGY_TREE_ROOT": "TREE-1"},
+    )
+    boxes = [
+        _feature(
+            "BOITE", f"B{index}", Point(index * 10, 0),
+            {
+                "CODE": f"BOX-{index}", "TYPE": "FAT",
+                "TOPOLOGY_TREE_ROOT": "TREE-1",
+                "TOPOLOGY_BRANCH": branch,
+                "TOPOLOGY_BRANCH_INDEX": 1,
+                "CONNECTED_CABLE_HANDLE": "ROUTE",
+            },
+        )
+        for index, branch in ((1, "A"), (2, "B"))
+    ]
+    route = _feature(
+        "CABLE", "ROUTE", LineString([(0, 0), (10, 0), (20, 0)]),
+        {"CAPACITE": 24},
+    )
+    features = [root, *boxes, route]
+
+    report = assemble_optical_device_links(
+        features,
+        contact_tolerance=0.01,
+        review_features=[],
+        use_ordered_branch_evidence=True,
+    )
+
+    assert report["ordered_branch_groups"] == 0
+    assert report["ordered_branch_rejected"] == 2
+    assert all(
+        item.fixed_props.get("ASSEMBLY_RULE_ID")
+        != "ORDERED_TOPOLOGY_BRANCH_PATH_V1"
+        for item in features
+    )
+
+
+def test_ordered_branch_evidence_rejects_cyclic_physical_graph() -> None:
+    root = _feature(
+        "SITE", "ROOT", Point(0, 0),
+        {"CODE": "FDT-01", "TYPE": "FDT", "TOPOLOGY_TREE_ROOT": "TREE-1"},
+    )
+    box = _feature(
+        "BOITE", "B1", Point(10, 0),
+        {
+            "CODE": "BOX-01", "TYPE": "FAT", "TOPOLOGY_TREE_ROOT": "TREE-1",
+            "TOPOLOGY_BRANCH": "A", "TOPOLOGY_BRANCH_INDEX": 1,
+            "CONNECTED_CABLE_HANDLE": "ROUTE",
+        },
+    )
+    route = _feature(
+        "CABLE", "ROUTE",
+        LineString([(0, 0), (10, 0), (10, 10), (0, 10), (0, 0)]),
+        {"CAPACITE": 24},
+    )
+    features = [root, box, route]
+
+    report = assemble_optical_device_links(
+        features,
+        contact_tolerance=0.01,
+        review_features=[],
+        use_ordered_branch_evidence=True,
+    )
+
+    assert report["ordered_branch_groups"] == 0
+    assert report["ordered_branch_rejected"] == 1
+    assert all(
+        item.fixed_props.get("ASSEMBLY_RULE_ID")
+        != "ORDERED_TOPOLOGY_BRANCH_PATH_V1"
+        for item in features
+    )
+
+
 def test_unresolved_bare_branch_is_quarantined_not_invented_as_device() -> None:
     root = _feature("SITE", "ROOT", Point(0, 0), {"CODE": "FDT-01", "TYPE": "FDT"})
     fat_a = _feature("BOITE", "BA", Point(20, 10), {"CODE": "A", "TYPE": "FAT"})

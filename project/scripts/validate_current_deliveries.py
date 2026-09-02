@@ -62,6 +62,15 @@ def package(name: str, qgz_name: str) -> tuple[Path, Path]:
     return shape, gpkg
 
 
+def read_optional_layer(gpkg: Path, layer_name: str) -> gpd.GeoDataFrame:
+    """Read a review layer, returning an empty frame when no findings exist."""
+
+    available = set(gpd.list_layers(gpkg)["name"].astype(str))
+    if layer_name not in available:
+        return gpd.GeoDataFrame()
+    return gpd.read_file(gpkg, layer=layer_name)
+
+
 def validate_delivery_contract(country: str, gpkg: Path, contract: dict) -> dict:
     """Lock the current verified package against upstream-policy regressions."""
 
@@ -190,6 +199,87 @@ def validate_indonesia_cable_frames(
     }
 
 
+def validate_indonesia_infrastructure_frames(
+    infrastructure: gpd.GeoDataFrame,
+    ptech: gpd.GeoDataFrame,
+    cable: gpd.GeoDataFrame,
+    expected: dict,
+) -> dict:
+    """Require exact PTECH endpoints and continuous derived-carrier coverage."""
+
+    status = infrastructure["SEMANTIC_STATUS"].fillna("").astype(str).str.upper()
+    derived = infrastructure[status.isin({
+        "DERIVED_FROM_CABLE", "DERIVED_CONFIRMED_ENCASEMENT",
+    })].copy()
+    if len(derived) != expected["derived_infrastructure_count"]:
+        raise AssertionError(
+            "Indonesia derived INFRASTRUCTURE count changed: "
+            f"expected={expected['derived_infrastructure_count']}, actual={len(derived)}"
+        )
+
+    ptech_by_code = {
+        str(row.get("CODE") or "").strip(): row.geometry
+        for _, row in ptech.iterrows()
+        if str(row.get("CODE") or "").strip()
+    }
+    exact_both = 0
+    detached: list[str] = []
+    for _, row in infrastructure.iterrows():
+        geometry = row.geometry
+        if geometry is None or geometry.is_empty or geometry.geom_type != "LineString":
+            detached.append(str(row.get("CODE") or "<uncoded>"))
+            continue
+        tolerance = geometry_tolerance(infrastructure.crs, geometry)
+        endpoints = (Point(geometry.coords[0]), Point(geometry.coords[-1]))
+        references = (
+            str(row.get("ORIGINE") or "").strip(),
+            str(row.get("EXTREMITE") or "").strip(),
+        )
+        matches = [
+            bool(reference)
+            and reference in ptech_by_code
+            and endpoint.distance(ptech_by_code[reference]) <= tolerance
+            for endpoint, reference in zip(endpoints, references)
+        ]
+        if all(matches):
+            exact_both += 1
+        else:
+            detached.append(str(row.get("CODE") or "<uncoded>"))
+    if detached or exact_both != expected["infrastructure_both_ptech_endpoints"]:
+        raise AssertionError(
+            "Indonesia INFRASTRUCTURE endpoint is not an exact PTECH relation: "
+            + ", ".join(detached)
+        )
+
+    if infrastructure.crs is not None and infrastructure.crs.is_geographic:
+        derived_metric = derived.to_crs(3857)
+        cable_metric = cable.to_crs(3857)
+    else:
+        derived_metric = derived
+        cable_metric = cable
+    carrier_union = unary_union(derived_metric.geometry.tolist())
+    coverage_tolerance = 0.001
+    uncovered_metres = [
+        float(geometry.difference(carrier_union.buffer(coverage_tolerance)).length)
+        for geometry in cable_metric.geometry
+    ]
+    covered = sum(length <= coverage_tolerance for length in uncovered_metres)
+    if covered != expected["formal_cable_covered_by_derived_infrastructure"]:
+        raise AssertionError(
+            "Indonesia formal CABLE is not continuously covered by derived INF: "
+            f"covered={covered}/{len(cable)}, max_uncovered_m="
+            f"{max(uncovered_metres, default=0.0)}"
+        )
+
+    return {
+        "total": len(infrastructure),
+        "derived": len(derived),
+        "both_ptech_endpoints": exact_both,
+        "formal_cable_covered": covered,
+        "max_uncovered_cable_length_m": max(uncovered_metres, default=0.0),
+    }
+
+
 def _source_cable_handles(row: pd.Series) -> set[str]:
     """Collect source route handles from formal and quarantined cable rows."""
 
@@ -267,6 +357,47 @@ def validate_indonesia_fat_cable_evidence(
             + ", ".join(detached)
         )
 
+    formal_endpoint_exact = 0
+    if "fat_formal_cable_endpoint_exact" in expected:
+        required_endpoint_fields = {"ORIGINE", "EXTREMITE"}
+        missing_endpoint_fields = required_endpoint_fields - set(cable.columns)
+        if missing_endpoint_fields:
+            raise AssertionError(
+                "Indonesia formal CABLE endpoint fields missing: "
+                + ", ".join(sorted(missing_endpoint_fields))
+            )
+
+        detached_formal: list[str] = []
+        for _, fat in fats.iterrows():
+            code = str(fat.get("CODE") or "").strip()
+            linked = cable[
+                cable["ORIGINE"].fillna("").astype(str).eq(code)
+                | cable["EXTREMITE"].fillna("").astype(str).eq(code)
+            ]
+            endpoint_distances = []
+            for _, route in linked.iterrows():
+                coordinates = list(route.geometry.coords)
+                if str(route.get("ORIGINE") or "").strip() == code:
+                    endpoint_distances.append(
+                        fat.geometry.distance(Point(coordinates[0]))
+                    )
+                if str(route.get("EXTREMITE") or "").strip() == code:
+                    endpoint_distances.append(
+                        fat.geometry.distance(Point(coordinates[-1]))
+                    )
+            if not endpoint_distances or min(endpoint_distances) > 1e-8:
+                detached_formal.append(code or "<uncoded>")
+            else:
+                formal_endpoint_exact += 1
+        if (
+            detached_formal
+            or formal_endpoint_exact != expected["fat_formal_cable_endpoint_exact"]
+        ):
+            raise AssertionError(
+                "Indonesia FAT is missing from formal CABLE endpoints: "
+                + ", ".join(detached_formal)
+            )
+
     moved = fats[
         fats["MOUNT_CABLE_STATUS"].fillna("").astype(str).eq(
             "EVIDENCED_TAIL_COLOCATED"
@@ -282,10 +413,31 @@ def validate_indonesia_fat_cable_evidence(
     ).all():
         raise AssertionError("Indonesia optical-tail repair lost source evidence")
 
-    return {
+    route_nodes = fats[
+        fats["MOUNT_CABLE_STATUS"].fillna("").astype(str).eq(
+            "EVIDENCED_ROUTE_NODE_COLOCATED"
+        )
+    ]
+    if len(route_nodes) != expected.get("optical_route_node_colocated", 0):
+        raise AssertionError(
+            "Indonesia evidenced route-node repair count changed: "
+            f"{len(route_nodes)}"
+        )
+    if not route_nodes["MOUNT_CABLE_EVIDENCE"].fillna("").astype(str).eq(
+        "CONNECTED_CABLE_HANDLE_AND_EXACT_ROUTE_NODE"
+    ).all():
+        raise AssertionError("Indonesia route-node repair lost source evidence")
+
+    result = {
         "fat_recorded_cable_exact": exact,
         "optical_tail_colocated": len(moved),
+        "optical_route_node_colocated": len(route_nodes),
     }
+    if "fat_formal_cable_endpoint_exact" in expected:
+        result["fat_formal_cable_endpoint_exact"] = formal_endpoint_exact
+    if "optical_route_node_colocated" not in expected:
+        result.pop("optical_route_node_colocated")
+    return result
 
 
 def validate_indonesia_homepass(gpkg: Path, expected: dict) -> dict:
@@ -614,13 +766,15 @@ def main() -> None:
         iimb,
         contract["countries"]["Indonesia"]["invariants"],
     )
+    indonesia_infrastructure_delivery = validate_indonesia_infrastructure_frames(
+        infrastructure,
+        ptech,
+        cable,
+        contract["countries"]["Indonesia"]["invariants"],
+    )
     review_gpkg = next((indonesia.parents[1] / "review").glob("*.gpkg"))
-    assembly_review = gpd.read_file(
-        review_gpkg, layer="CABLE_ASSEMBLY_REVIEW"
-    )
-    delivery_review = gpd.read_file(
-        review_gpkg, layer="CABLE_DELIVERY_REVIEW"
-    )
+    assembly_review = read_optional_layer(review_gpkg, "CABLE_ASSEMBLY_REVIEW")
+    delivery_review = read_optional_layer(review_gpkg, "CABLE_DELIVERY_REVIEW")
     expected_review = contract["countries"]["Indonesia"]["invariants"][
         "cable_review_counts"
     ]
@@ -633,11 +787,11 @@ def main() -> None:
             f"Indonesia CABLE review counts changed: expected={expected_review}, "
             f"actual={actual_review}"
         )
-    if not assembly_review["REVIEW_REASON"].fillna("").isin(
+    if len(assembly_review) and not assembly_review["REVIEW_REASON"].fillna("").isin(
         {"UNRESOLVED_NON_DEVICE_BRANCH", "UNRESOLVED_PATH_ENDPOINT"}
     ).all():
         raise AssertionError("Indonesia CABLE assembly review reason changed")
-    if not delivery_review["DELIVERY_STATUS"].fillna("").eq(
+    if len(delivery_review) and not delivery_review["DELIVERY_STATUS"].fillna("").eq(
         "REVIEW_UNREACHABLE_FROM_CONFIGURED_ROOT"
     ).all():
         raise AssertionError("Indonesia CABLE delivery review reason changed")
@@ -734,6 +888,7 @@ def main() -> None:
             ),
             "cable_total": len(cable),
             "cable_delivery": indonesia_cable_delivery,
+            "infrastructure_delivery": indonesia_infrastructure_delivery,
             "cable_review": actual_review,
             "fat_cable_evidence": fat_cable_evidence,
             "colocated_boite_ptech": len(mount_distances),
