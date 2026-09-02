@@ -805,12 +805,14 @@ class Pipeline:
         rooted_delivery = settings.get("rooted_delivery", {}) or {}
         cable_delivery = settings.get("cable_delivery", {}) or {}
         infrastructure_delivery = settings.get("infrastructure_delivery", {}) or {}
+        status_inference = settings.get("status_inference", {}) or {}
         manifest, report = apply_project_profile(
             ctx.gis_features, profile, previous_manifest,
             ctx.target_epsg or ctx.source_epsg,
             rooted_delivery_config=rooted_delivery,
             cable_delivery_config=cable_delivery,
             infrastructure_delivery_config=infrastructure_delivery,
+            status_inference_config=status_inference,
             review_features=ctx.review_features,
         )
         if fields_before is not None:

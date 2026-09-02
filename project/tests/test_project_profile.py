@@ -10,6 +10,7 @@ from cad2gis.project_profile import (
     CodeRule, ConstantRule, ProjectProfile, apply_project_profile,
     load_project_profile,
 )
+from cad2gis.field_evidence import evidence_for
 
 
 HEADERS = {
@@ -288,6 +289,54 @@ def test_project_profile_runs_scoped_infrastructure_finalizer_before_manifest() 
     assert infra.fixed_props["NOM"] == "INF-IDN-GOR-000001"
     assert manifest[0].rule_id == "STABLE_INFRASTRUCTURE_IDENTITY"
     assert report["infrastructure_finalization"]["assigned_codes"] == 1
+
+
+def test_project_profile_applies_status_then_planned_fibre_defaults_and_gate() -> None:
+    root = GISFeature(
+        handle="ROOT", feature_type="SITE", standard_code="4102011",
+        layer="SITE", source_file="idn.dxf", geometry=Point(0, 0),
+        fixed_props={"CODE": "FDT-01", "TYPE": "FDT"}, instance_id="FDT-01",
+    )
+    fat = GISFeature(
+        handle="FAT", feature_type="BOITE", standard_code="4103011",
+        layer="BOITE", source_file="idn.dxf", geometry=Point(10, 0),
+        fixed_props={"CODE": "DMPH-1.010.A01", "TYPE": "FAT"},
+        instance_id="DMPH-1.010.A01",
+    )
+    cable = GISFeature(
+        handle="C1", feature_type="CABLE", standard_code="4203011",
+        layer="CABLE", source_file="idn.dxf",
+        geometry=LineString([(0, 0), (10, 0)]),
+        fixed_props={
+            "ASSEMBLY_RULE_ID": "DEVICE_TO_DEVICE_PATH_V1",
+            "ENDPOINT_A_HANDLE": "ROOT", "ENDPOINT_B_HANDLE": "FAT",
+            "CAPACITE": 48, "SOURCE_CABLE_HANDLES": '["SRC-C1"]',
+        },
+    )
+    cable_config = {
+        "strategy": "multi_root_downstream_code", "project_code": "IDN-GOR",
+        "root_bindings": {"DMPH-1.010": "FDT-01"},
+        "role_prefixes": {"DISTRIBUTION": "CDI"},
+        "fibre_module_size": 12,
+        "fibre_module_decision_source": "HUMAN_REVIEW_20260902",
+    }
+    status_config = {
+        "enabled": True, "drawing_context": "PLANNING_DESIGN",
+        "design_default": "EN PROJET",
+        "default_layers": ["SITE", "BOITE", "CABLE"],
+    }
+
+    _, report = apply_project_profile(
+        [root, fat, cable], None, {}, 3857,
+        cable_delivery_config=cable_config,
+        status_inference_config=status_config,
+    )
+
+    assert cable.fixed_props["STATUT"] == "EN PROJET"
+    assert cable.fixed_props["NB_FIBRE_UTIL"] == 0
+    assert cable.fixed_props["NB_FIBRE_DISP"] == 48
+    assert evidence_for(cable, "NB_FIBRE_DISP").evidence_level == "PROFILE_DEFAULT"
+    assert report["field_evidence_validation"]["invalid"] == []
 
 
 def test_zpm_ref_sro_and_ref_pm_are_synchronized_aliases():
