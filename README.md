@@ -9,7 +9,7 @@
 | 数据集 | SITE | BOITE | PTECH | IMB | CABLE | INFRASTRUCTURE（文中简称 INF） | ZPM | ZNRO | 合计 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Morocco / AGA-ALB-TR2 | 1 | 46 | 0 | 17 | 25 | 34 | 1 | 1 | 125 |
-| Indonesia / Gorontalo | 2 | 43 | 167 | 682 | 44 | 19 | 1 | 1 | 959 |
+| Indonesia / Gorontalo | 2 | 43 | 167 | 682 | 26 | 41 | 1 | 1 | 963 |
 
 权威成品：
 
@@ -82,6 +82,7 @@ DWG 需要 AutoCAD accoreconsole、ODA File Converter 或 LibreDWG；生成完�
 - 交付回归契约：Morocco 125、Indonesia 963，八层数量与 EPSG:4326 输出一致。
 - FDT/SITE：Morocco 1 个 SITE 连接 7 条光缆并保留 7 个源端口；Indonesia 2 个 SITE 各直接连接 2 条正式光缆，3 个源端口仍保留为来源证据。
 - 印尼 FAT/PTECH/CABLE：43/43 FAT 与 PTECH 几何完全重合、容量均为 16，且 43/43 FAT 到记录光缆 HANDLE 的距离为 0；其中 11 个唯一尾端执行了证据化共点修复。
+- 印尼束管参数：Gorontalo 单图经人工裁决采用 `MODULO=12`；10 条 24C 为 2T，16 条 48C 为 4T，源图层 2T 与图例 4T 的冲突证据完整保留在 GPKG。
 - 印尼 Homepass：682 条源文字各自落入一个服务区，43 个区域与 43 个 FAT 形成唯一完整一一匹配；679 个数字门牌生成来源派生 CODE，3 个具名学校不编造 CODE，682 条均填写可追溯 `BPE_CODE`。
 - QGIS：两国完整 `[0]` 图例目录计数验证通过；印尼密集 IMB 在 1:5000 概览隐藏文字，1:1500/1:500 显示源短门牌/名称，三档标注碰撞均为 0。
 - 代码回归：654 passed、63 warnings；真实 Morocco DXF 回归测试使用相对测试文件定位，不再因运行目录不同而假跳过。

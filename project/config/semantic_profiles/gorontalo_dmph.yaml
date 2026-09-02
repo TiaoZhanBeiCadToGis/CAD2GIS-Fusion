@@ -32,3 +32,11 @@ telecom_delivery:
       TRANSPORT: CTR
       DISTRIBUTION: CDI
       RACCORDEMENT: CDR
+    # 本图纸经人工复核采用每束管 12 芯；48C_2T 与图例 48C/4T 冲突时裁决为 4T。
+    # 原始 2T 仍由最终化逻辑写入审计证据，不把该规则扩展到其他图纸。
+    fibre_module_size: 12
+    fibre_module_decision_source: HUMAN_REVIEW_20260902
+    reviewed_tube_conflicts:
+      "48":
+        legend_cable_spec: FIBER 48C/4T
+        legend_tube_count: 4

@@ -252,6 +252,51 @@ def test_finalizer_preserves_explicit_source_code_and_independent_nom() -> None:
     assert cable.fixed_props["NOM"] == "Terrain cable"
 
 
+def test_finalizer_applies_reviewed_module_and_preserves_tube_conflict() -> None:
+    root = _feature("SITE", "R1", Point(0, 0), {"CODE": "FDT-01", "TYPE": "FDT"})
+    fat = _feature("BOITE", "B1", Point(10, 0), {"CODE": "DMPH-1.010.A01", "TYPE": "FAT"})
+    cable = _assembled(
+        "C1", "R1", "B1", [(0, 0), (10, 0)],
+        {
+            "CAPACITE": 48,
+            "TUBE_COUNT": 2,
+            "CABLE_SPEC": "FO Cable 48C_2T",
+        },
+    )
+
+    finalize_multi_root_cable_fields(
+        [root, fat, cable],
+        {
+            **DELIVERY_CONFIG,
+            "root_bindings": {"DMPH-1.010": "FDT-01"},
+            "fibre_module_size": 12,
+            "fibre_module_decision_source": "HUMAN_REVIEW_20260902",
+            "reviewed_tube_conflicts": {
+                "48": {
+                    "legend_cable_spec": "FIBER 48C/4T",
+                    "legend_tube_count": 4,
+                },
+            },
+        },
+    )
+
+    assert cable.fixed_props["MODULO"] == 12
+    assert cable.fixed_props["TUBE_COUNT"] == 4
+    assert cable.fixed_props["MODULO_SOURCE"] == "HUMAN_REVIEW_20260902"
+    assert cable.fixed_props["TUBE_COUNT_SOURCE"] == "PROFILE_REVIEWED_FIBRE_MODULE"
+    assert cable.fixed_props["TUBE_COUNT_CONFLICT"] is True
+    evidence = json.loads(cable.fixed_props["TUBE_COUNT_EVIDENCE_JSON"])
+    assert evidence == {
+        "decision_source": "HUMAN_REVIEW_20260902",
+        "derived_tube_count": 4,
+        "fibre_module_size": 12,
+        "legend_cable_spec": "FIBER 48C/4T",
+        "legend_tube_count": 4,
+        "source_cable_spec": "FO Cable 48C_2T",
+        "source_tube_count": 2,
+    }
+
+
 def test_finalizer_quarantines_parallel_assets_to_same_downstream_device() -> None:
     root = _feature("SITE", "R1", Point(0, 0), {"CODE": "FDT-01", "TYPE": "FDT"})
     fat = _feature("BOITE", "B1", Point(10, 0), {"CODE": "DMPH-1.010.A01", "TYPE": "FAT"})

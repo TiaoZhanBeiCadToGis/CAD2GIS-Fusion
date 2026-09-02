@@ -445,6 +445,73 @@ def _derived_code(prefix: str, project_code: str, downstream_code: str) -> str:
     return f"{prefix}-{project_code}-{downstream_code}"
 
 
+def _positive_int(value: Any) -> Optional[int]:
+    try:
+        parsed = float(value)
+    except (TypeError, ValueError):
+        return None
+    integer = int(parsed)
+    if parsed != integer or integer <= 0:
+        return None
+    return integer
+
+
+def _apply_reviewed_fibre_module(
+    cable: GISFeature,
+    config: Mapping[str, Any],
+) -> None:
+    """Apply a drawing-profile decision without discarding competing evidence."""
+    module_size = _positive_int(config.get("fibre_module_size"))
+    capacity = _positive_int(_props(cable).get("CAPACITE"))
+    if module_size is None or capacity is None or capacity % module_size:
+        return
+
+    props = _props(cable)
+    resolved_tube_count = capacity // module_size
+    source_tube_count = _positive_int(props.get("TUBE_COUNT"))
+    reviewed_conflicts = config.get("reviewed_tube_conflicts") or {}
+    reviewed_capacity = (
+        reviewed_conflicts.get(str(capacity), {})
+        if isinstance(reviewed_conflicts, Mapping)
+        else {}
+    )
+    if not isinstance(reviewed_capacity, Mapping):
+        reviewed_capacity = {}
+    legend_tube_count = _positive_int(
+        props.get("_legend_tube_count")
+        or reviewed_capacity.get("legend_tube_count")
+    )
+    legend_cable_spec = _text(
+        props.get("_legend_cable_spec")
+        or reviewed_capacity.get("legend_cable_spec")
+    )
+    decision_source = _text(
+        config.get("fibre_module_decision_source")
+        or "PROFILE_REVIEWED_FIBRE_MODULE"
+    )
+    evidence = {
+        "decision_source": decision_source,
+        "derived_tube_count": resolved_tube_count,
+        "fibre_module_size": module_size,
+        "legend_cable_spec": legend_cable_spec,
+        "legend_tube_count": legend_tube_count,
+        "source_cable_spec": _text(props.get("CABLE_SPEC")),
+        "source_tube_count": source_tube_count,
+    }
+    props["MODULO"] = module_size
+    props["MODULO_SOURCE"] = decision_source
+    props["TUBE_COUNT"] = resolved_tube_count
+    props["TUBE_COUNT_SOURCE"] = "PROFILE_REVIEWED_FIBRE_MODULE"
+    props["TUBE_COUNT_EVIDENCE_JSON"] = json.dumps(
+        evidence, ensure_ascii=False, sort_keys=True,
+    )
+    if any(
+        value is not None and value != resolved_tube_count
+        for value in (source_tube_count, legend_tube_count)
+    ):
+        props["TUBE_COUNT_CONFLICT"] = True
+
+
 def finalize_multi_root_cable_fields(
     features: List[GISFeature],
     config: Mapping[str, Any],
@@ -589,6 +656,7 @@ def finalize_multi_root_cable_fields(
                 props["TREE_DEPTH"] = depth + 1
                 props["BRANCH_ORDER"] = branch_order
                 props["DELIVERY_STATUS"] = "CONFIRMED"
+                _apply_reviewed_fibre_module(cable, config)
                 explicit_code = _text(props.get("SOURCE_EXPLICIT_CABLE_CODE"))
                 code = explicit_code or _derived_code(prefix, project_code, downstream_code)
                 props["CODE"] = code

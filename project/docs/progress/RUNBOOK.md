@@ -52,6 +52,7 @@ $qgisPython = "<QGIS安装目录>\bin\python-qgis-ltr.bat"
 - 八层文件存在、CRS 与数量符合回归契约；
 - FDT 全部在 SITE，所属光学 CABLE 全接入；
 - Indonesia 43 个 FAT/PTECH 共点，容量 16；43 个 FAT 到各自 `CONNECTED_CABLE_HANDLE` 对应光缆的距离为 0；
+- Indonesia Gorontalo 正式 CABLE 采用单图画像 `MODULO=12`：24C→2T、48C→4T；48C 的源 2T/图例 4T 冲突必须在 GPKG 审计字段中完整可追溯；
 - Indonesia 682 个 Homepass IMB：682 个源 HANDLE 唯一、43 个服务区与 43 个 FAT 为唯一完整匹配、679 个数字 CODE、3 个具名对象不造 CODE、682 个 BPE_CODE 均可解析；
 - 八个父图层显示 `图层名 [实际数量]`，标准子类保留并正确显示 `[0]`；
 - 无证据字段仍为 NULL/candidate；

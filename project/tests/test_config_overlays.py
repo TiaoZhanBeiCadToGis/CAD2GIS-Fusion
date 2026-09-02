@@ -78,3 +78,11 @@ def test_gorontalo_profile_enables_validated_homepass_area_contract() -> None:
         "DISTRIBUTION": "CDI",
         "RACCORDEMENT": "CDR",
     }
+    assert cable_delivery["fibre_module_size"] == 12
+    assert cable_delivery["fibre_module_decision_source"] == "HUMAN_REVIEW_20260902"
+    assert cable_delivery["reviewed_tube_conflicts"] == {
+        "48": {
+            "legend_cable_spec": "FIBER 48C/4T",
+            "legend_tube_count": 4,
+        },
+    }
