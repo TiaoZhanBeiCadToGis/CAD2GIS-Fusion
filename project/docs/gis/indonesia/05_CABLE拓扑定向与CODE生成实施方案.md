@@ -1,6 +1,6 @@
 # 印尼 CABLE 拓扑定向与 CODE 生成实施方案
 
-> 状态：设计已获项目负责人原则批准，待书面复核后实施
+> 状态：已实施；束管冲突裁决于 2026-09-02 经项目负责人确认
 >
 > 日期：2026-09-01
 >
@@ -82,6 +82,8 @@ telecom_delivery:
       TRANSPORT: CTR
       DISTRIBUTION: CDI
       RACCORDEMENT: CDR
+    fibre_module_size: 12
+    fibre_module_decision_source: HUMAN_REVIEW_20260902
 ```
 
 配置值来自已确认 SITE 与源设备命名，不从文件名临时截取。其他新图纸必须单独确认项目代号和根绑定。
@@ -189,7 +191,14 @@ TRANSPORT → DISTRIBUTION → RACCORDEMENT
 - `STATUT`、产权方和管理方：缺少明确图层、图例或外部台账证据；
 - ZPM/ZNRO 边界或 CRS：不属于本轮命名推导范围。
 
-`C/T` 中的 T 保留为束管数证据；只有赛方确认 `MODULO` 的定义与 `CAPACITE/TUBE_COUNT` 一致时，才可进一步回填 `MODULO`。
+本图纸已作单图人工裁决：`MODULO=12` 表示每束管 12 芯，束管数按
+`TUBE_COUNT=CAPACITE/MODULO` 计算。因此 48C 正式写为 4T。该规则只由
+Gorontalo 图纸画像启用，不扩展为全球默认值。
+
+源对象图层 `FO Cable 48C_2T` 与图例 `FIBER 48C/4T` 存在冲突时，正式值采用
+图例及人工裁决支持的 4T；原始 2T、图例 4T、最终 4T、`MODULO=12` 和裁决来源
+同时写入 GPKG 审计证据。Shapefile 仍以赛方正式字段为主，不承担完整审计。
+容量不能被 12 整除或缺少容量时，不套用该计算，继续进入人工复核。
 
 ## 7. 实现边界
 
@@ -226,6 +235,7 @@ TRANSPORT → DISTRIBUTION → RACCORDEMENT
 - 没有实际光缆时不生成 TRANSPORT/RACCORDEMENT；
 - 正式 CABLE.CODE 可由下游 CODE 追溯，唯一且重复运行稳定；
 - 无独立现场名称时 `NOM=CODE`；
+- Gorontalo 正式光缆写入 `MODULO=12`，48C 写入 `TUBE_COUNT=4`；源 `2T` 与图例 `4T` 冲突仍可从 GPKG 审计字段追溯；
 - Morocco 既有回归不变化。
 
 ### 8.2 成品验证

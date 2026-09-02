@@ -5,6 +5,16 @@
 
 ---
 
+## 2026-09-02
+
+### 已完成
+
+| # | 模块 | 说明 | 验证 |
+|---|---|---|---|
+| 109 | Gorontalo 光缆 `MODULO` 与束管冲突裁决 | 仅在 `gorontalo_dmph.yaml` 启用人工确认的 `MODULO=12`；容量可整除时按 `TUBE_COUNT=CAPACITE/MODULO` 生成束管数。源图层 `FO Cable 48C_2T` 与图例 `FIBER 48C/4T` 冲突时，正式值采用 4T，同时在 GPKG 保存源 2T、图例 4T、计算值和 `HUMAN_REVIEW_20260902`。不修改全球默认，也不把容量用于猜测光缆角色 | 从原 DWG 全量重建正式 Indonesia：963 要素，26 条 CABLE 的标准 `CODE/NOM/ORIGINE/EXTREMITE/TYPE_CABLE` 均完整；10 条 24C 为 `MODULO=12/TUBE_COUNT=2`，16 条 48C 为 `MODULO=12/TUBE_COUNT=4` 且 16/16 冲突审计完整；Sling Wire 在 CABLE 为 0、INF 为 25。旧 final 归档至 `data/archive/final_snapshots/20260902_before_modulo12_65e89eb_Indonesia/`；双国交付验证通过，全量 655 passed、63 warnings |
+
+---
+
 ## 2026-09-01
 
 ### 已完成

@@ -1,6 +1,6 @@
 # 当前开发交接
 
-> 状态日期：2026-09-01。本文替代旧 v4/v6、173/173、253/253、277/959 要素和旧 tests 口径。
+> 状态日期：2026-09-02。本文替代旧 v4/v6、173/173、253/253、277/959 要素和旧 tests 口径。
 
 ## 已完成
 
@@ -9,6 +9,7 @@
 - FDT/Rack 全局映射为 SITE；Morocco 1 个 SITE 接 7 条光学 CABLE；Indonesia 组装后的 2 个 SITE 各直接接 2 条正式 CABLE，3 个源端口仍保留为证据。
 - Indonesia DMPH 父树约束、跨视口 HANDLE 去污染、回走轨迹折叠、FAT/PTECH 共点、Sling Wire→INF/AERIEN 和双根 CABLE 定向/CODE 已落地。
 - Indonesia 正式 CABLE 为 26 条 Distribution；全部填写标准 `CODE/NOM/ORIGINE/EXTREMITE/TYPE_CABLE/REF_PM`，CODE 按下游设备稳定派生，`REF_PM` 引用 FDT SITE。未发现可证实的 Transport 或 Raccordement，不按容量猜角色。
+- Gorontalo 单图经人工裁决采用 `MODULO=12`，束管数由可整除的容量计算；48C 正式写 4T。源图层 `48C_2T` 与图例 `48C/4T` 的竞争证据不会被覆盖，完整保存在 GPKG 审计字段中；该规则不作为全局默认。
 - 25 条 Sling Wire 进入 INFRASTRUCTURE，另有 16 条派生承载设施；15 条无设备分叉/悬端和 7 条根不可达线路进入专用复核层，不污染正式 CABLE。远端尾缆修复使 3 条线路完成装配后进入根可达性复核，总待复核数仍为 22。
 - 43/43 FAT 与 PTECH 精确共点，并与各自原图记录的光缆 HANDLE 精确相交；其中 11 个唯一尾端执行了证据化共点修复。验收会同时读取正式 CABLE 与两个复核层，避免把证据隔离误判为线路丢失。
 - 服务关系策略按结构证据自动选择，不依赖国家名。Indonesia 682 条 Home Number 以源文字点生成 IMB，43 个区域与最终共点 FAT 做唯一完整匹配；679 个数字门牌按批准前缀生成 CODE，3 个具名学校不编造 CODE，682 个 BPE_CODE 均可解析。
@@ -44,6 +45,7 @@ python -m pytest project/tests -q
 - 本轮以普通 merge commit 整合远端 DMPH 尾缆修复与本地 Indonesia 光缆交付实现，不使用 force push；最终同步状态以 `git rev-list --left-right --count HEAD...origin/develop/0-basic-environment` 为准。
 - 本地无关的 CAD 工作副本、临时目录和 Morocco 预览/GPKG 不纳入提交；禁止使用 `git add -A`、`reset --hard` 或 force push。
 - 覆盖前版本已归档到 `data/archive/final_snapshots/20260901_211425_Indonesia_219353c/`，合并前提交 `8323654` 的正式 Indonesia 又精确归档为 `data/archive/final_snapshots/20260901_before_remote_tail_merge_8323654.zip`。
+- 2026-09-02 的 `MODULO=12` 成品覆盖前，上一版 Indonesia 已归档到 `data/archive/final_snapshots/20260902_before_modulo12_65e89eb_Indonesia/`。
 
 完整同步与验收步骤见 [GIT_SYNC_GUIDE.md](./GIT_SYNC_GUIDE.md)。
 

@@ -41,8 +41,16 @@ count when present. Apply a legend row to physical geometry only when its CAD
 layer, colour, line type and geometry signature match uniquely inside the same
 drawing. A source `CABLE TYPE` table may group optical cable, physical support
 and duct examples together for drafting convenience. That grouping is
-vocabulary evidence, not an eight-layer classification rule. In the locked
-Gorontalo profile, project review confirms `SLING WIRE` as an aerial physical
+vocabulary evidence, not an eight-layer classification rule.
+
+In the locked Gorontalo profile, a human-reviewed drawing-local decision defines
+`MODULO=12` fibres per tube, so a 48-core cable resolves to four tubes. Where
+the source layer says `48C_2T` but the drawing legend says `48C/4T`, retain both
+raw values in audit provenance, mark the conflict, and expose the reviewed 4T
+value in the formal result. Never generalize that decision to another drawing
+without independent evidence or explicit profile approval.
+
+In the same profile, project review confirms `SLING WIRE` as an aerial physical
 support, so it is delivered as `INFRASTRUCTURE/AERIEN` with
 `TOPOLOGY_ROLE=PHYSICAL_SUPPORT`; fibre capacity, optical endpoints and CODE
 remain empty. Other drawings and other non-optical rows require their own
