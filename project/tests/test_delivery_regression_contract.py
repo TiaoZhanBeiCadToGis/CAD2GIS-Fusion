@@ -5,6 +5,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 import zipfile
 
+import geopandas as gpd
 import pandas as pd
 import pytest
 from shapely.geometry import LineString, Point
@@ -12,6 +13,7 @@ from shapely.geometry import LineString, Point
 from scripts.validate_current_deliveries import (
     validate_indonesia_cable_frames,
     validate_indonesia_fat_cable_evidence,
+    validate_indonesia_infrastructure_frames,
 )
 
 
@@ -34,7 +36,7 @@ def test_delivery_regression_contract_is_complete_and_consistent():
         "ZPM",
         "ZNRO",
     ]
-    for country, expected_total in (("Indonesia", 963), ("Morocco", 125)):
+    for country, expected_total in (("Indonesia", 980), ("Morocco", 125)):
         profile = contract["countries"][country]
         assert set(profile["layer_counts"]) == set(contract["layers"])
         assert sum(profile["layer_counts"].values()) == expected_total
@@ -42,19 +44,27 @@ def test_delivery_regression_contract_is_complete_and_consistent():
     assert contract["countries"]["Indonesia"]["invariants"]["fdt_business_layer"] == "SITE"
     indonesia = contract["countries"]["Indonesia"]
     assert indonesia["layer_counts"]["IMB"] == 682
-    assert indonesia["layer_counts"]["CABLE"] == 26
+    assert indonesia["layer_counts"]["CABLE"] == 43
     assert indonesia["layer_counts"]["INFRASTRUCTURE"] == 41
-    assert indonesia["invariants"]["formal_optical_cable_count"] == 26
+    assert indonesia["invariants"]["formal_optical_cable_count"] == 43
     assert indonesia["invariants"]["formal_cable_role_counts"] == {
-        "DISTRIBUTION": 26,
+        "DISTRIBUTION": 43,
     }
     assert indonesia["invariants"]["sling_wire_infrastructure_count"] == 25
+    assert indonesia["invariants"]["derived_infrastructure_count"] == 16
+    assert indonesia["invariants"]["infrastructure_both_ptech_endpoints"] == 41
+    assert (
+        indonesia["invariants"]["formal_cable_covered_by_derived_infrastructure"]
+        == 43
+    )
     assert indonesia["invariants"]["cable_review_counts"] == {
-        "assembly": 15,
-        "delivery": 7,
+        "assembly": 0,
+        "delivery": 0,
     }
     assert indonesia["invariants"]["fat_recorded_cable_exact"] == 43
-    assert indonesia["invariants"]["optical_tail_colocated"] == 11
+    assert indonesia["invariants"]["fat_formal_cable_endpoint_exact"] == 43
+    assert indonesia["invariants"]["optical_tail_colocated"] == 7
+    assert indonesia["invariants"]["optical_route_node_colocated"] == 36
     assert indonesia["invariants"]["homepass_numeric_count"] == 679
     assert indonesia["invariants"]["homepass_named_count"] == 3
     assert indonesia["invariants"]["homepass_service_area_count"] == 43
@@ -179,6 +189,43 @@ def test_indonesia_fat_cable_validator_includes_review_quarantine_evidence():
     with pytest.raises(AssertionError, match="recorded optical cable"):
         validate_indonesia_fat_cable_evidence(
             boite, cable, detached, delivery_review, expected
+        )
+
+
+def test_indonesia_infrastructure_validator_rejects_an_exposed_cable_tail():
+    infrastructure = gpd.GeoDataFrame([
+        {
+            "CODE": "INF-IDN-GOR-000001",
+            "ORIGINE": "P-01",
+            "EXTREMITE": "P-02",
+            "SEMANTIC_STATUS": "DERIVED_FROM_CABLE",
+            "geometry": LineString([(0, 0), (10, 0)]),
+        },
+    ], geometry="geometry", crs=3857)
+    ptech = gpd.GeoDataFrame([
+        {"CODE": "P-01", "geometry": Point(0, 0)},
+        {"CODE": "P-02", "geometry": Point(10, 0)},
+    ], geometry="geometry", crs=3857)
+    cable = gpd.GeoDataFrame([
+        {"geometry": LineString([(0, 0), (10, 0)])},
+    ], geometry="geometry", crs=3857)
+    expected = {
+        "derived_infrastructure_count": 1,
+        "infrastructure_both_ptech_endpoints": 1,
+        "formal_cable_covered_by_derived_infrastructure": 1,
+    }
+
+    result = validate_indonesia_infrastructure_frames(
+        infrastructure, ptech, cable, expected,
+    )
+    assert result["both_ptech_endpoints"] == 1
+    assert result["formal_cable_covered"] == 1
+
+    exposed = cable.copy()
+    exposed.at[0, "geometry"] = LineString([(0, 0), (10.2, 0)])
+    with pytest.raises(AssertionError, match="continuously covered"):
+        validate_indonesia_infrastructure_frames(
+            infrastructure, ptech, exposed, expected,
         )
 
 

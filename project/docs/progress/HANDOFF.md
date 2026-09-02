@@ -6,14 +6,16 @@
 
 - 核心系统保持通用模块 + 语义 profile 架构，没有为两张图纸复制专用流水线。
 - 团队版摩洛哥思路已抽象为通用的 building/service resolver、图纸语义、树形拓扑、rooted delivery 和 QGIS 样式目录。
-- FDT/Rack 全局映射为 SITE；Morocco 1 个 SITE 接 7 条光学 CABLE；Indonesia 组装后的 2 个 SITE 各直接接 2 条正式 CABLE，3 个源端口仍保留为证据。
+- FDT/Rack 全局映射为 SITE；Morocco 1 个 SITE 接 7 条光学 CABLE；Indonesia 组装后的 2 个 SITE 各直接接 4 条正式 CABLE，3 个源端口仍保留为证据。
 - Indonesia DMPH 父树约束、跨视口 HANDLE 去污染、回走轨迹折叠、FAT/PTECH 共点、Sling Wire→INF/AERIEN 和双根 CABLE 定向/CODE 已落地。
-- Indonesia 正式 CABLE 为 26 条 Distribution；全部填写标准 `CODE/NOM/ORIGINE/EXTREMITE/TYPE_CABLE/REF_PM`，CODE 按下游设备稳定派生，`REF_PM` 引用 FDT SITE。未发现可证实的 Transport 或 Raccordement，不按容量猜角色。
+- Indonesia 正式 CABLE 为 43 条 Distribution；全部填写标准 `CODE/NOM/ORIGINE/EXTREMITE/TYPE_CABLE/REF_PM`，CODE 按下游设备稳定派生，`REF_PM` 引用 FDT SITE。未发现可证实的 Transport 或 Raccordement，不按容量猜角色。
 - 字段证据账本区分 `SOURCE_STRICT/TOPOLOGY_STRICT/HUMAN_CONFIRMED/RULE_INFERRED/PROFILE_DEFAULT`；严格 CABLE 字段禁止 default，所有受控推断均可在 GPKG 的 `FIELD_EVIDENCE_JSON` 追溯。
 - Gorontalo 八层状态已启用：源 Existing/New 优先，其余授权对象才按规划图默认 `EN PROJET`。规划 CABLE 无占用台账时写 `已用=0、可用=容量`，并明确为 profile default。
 - Gorontalo 单图经人工裁决采用 `MODULO=12`，束管数由可整除的容量计算；48C 正式写 4T。源图层 `48C_2T` 与图例 `48C/4T` 的竞争证据不会被覆盖，完整保存在 GPKG 审计字段中；该规则不作为全局默认。
-- 25 条 Sling Wire 进入 INFRASTRUCTURE，另有 16 条派生承载设施；41 条均具有稳定 `INF-IDN-GOR-xxxxxx` CODE/NOM，但 Sling 不具有光学容量或光学端点。15 条无设备分叉/悬端和 7 条根不可达线路进入专用复核层，不污染正式 CABLE。
-- 43/43 FAT 与 PTECH 精确共点，并与各自原图记录的光缆 HANDLE 精确相交；其中 11 个唯一尾端执行了证据化共点修复。验收会同时读取正式 CABLE 与两个复核层，避免把证据隔离误判为线路丢失。
+- 25 条 Sling Wire 进入 INFRASTRUCTURE，另有 16 条派生承载设施；41 条均具有稳定 `INF-IDN-GOR-xxxxxx` CODE/NOM。Sling 不具有光学容量、束管或光学设备关系；INF 的 `ORIGINE/EXTREMITE` 表达 PTECH 物理端点。当前 41/41 INF 两端均精确落在 PTECH，CABLE 组装与定向复核层均为 0。
+- 43/43 FAT 与 PTECH 精确共点，并与各自原图记录的光缆 HANDLE 精确相交；7 个来源路线尾端和 36 个来源路线内部节点执行了同 HANDLE 证据化共点。验收不再把复核几何当作正式连通替代品，还要求 43/43 FAT 是正式 CABLE 的精确 `ORIGINE/EXTREMITE` 端点。
+- 16 条来源光学路线对象通过图纸画像授权的完整有序父树证据收缩为 43 条设备间逻辑 CABLE；算法只依赖同 HANDLE、唯一根、连续分支序号和无环物理树，不依赖国家名、坐标或特定 HANDLE。证据不完整时仍回到保守复核。
+- 派生 INF 生成早于 FAT 最终挂杆，历史成品因此有 7 个最长约 5.05 m 的暴露光缆尾段。现按“派生状态 + 来源 CABLE HANDLE + 旧精确节点”同步 43 个 FAT 节点并保存修复前 WKT；25 条源绘 Sling 和不同 HANDLE 设施不动。正式验收为 16 条派生 INF 覆盖 43/43 CABLE、最大未覆盖 0 m。
 - 服务关系策略按结构证据自动选择，不依赖国家名。Indonesia 682 条 Home Number 以源文字点生成 IMB，43 个区域与最终共点 FAT 做唯一完整匹配；679 个数字门牌按批准前缀生成 CODE，3 个具名学校不编造 CODE，682 个 BPE_CODE 均可解析。
 - Morocco 17 个 IMB 均保留源 `Imm xx` 名称并落在服务 PBO 上；共享墙附近的 `Imm 08` 通过唯一完整标签—服务面匹配落到 `PBO-AGA-ALB-TR2-241`，精确共点。17 个唯一引用且精确共点的 PBO 按项目负责人确认写入 `MODE_POSE=IMMEUBLE` 与建筑接入角色；普通邻近或多候选不得反推。
 - QGIS 点标注冲突采用 `IMB > SITE > BOITE > PTECH`，解决 BOITE 文字遮住 IMB；SITE 全部使用六边形，IMB 使用单一方形 `Building / premise`，全局地图钩子未改。
@@ -29,7 +31,7 @@
 | 数据集 | 总数 | SITE | BOITE | PTECH | IMB | CABLE | INF | ZPM | ZNRO |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Morocco | 125 | 1 | 46 | 0 | 17 | 25 | 34 | 1 | 1 |
-| Indonesia | 963 | 2 | 43 | 167 | 682 | 26 | 41 | 1 | 1 |
+| Indonesia | 980 | 2 | 43 | 167 | 682 | 43 | 41 | 1 | 1 |
 
 验证入口：
 
@@ -49,6 +51,8 @@ python -m pytest project/tests -q
 - 覆盖前版本已归档到 `data/archive/final_snapshots/20260901_211425_Indonesia_219353c/`，合并前提交 `8323654` 的正式 Indonesia 又精确归档为 `data/archive/final_snapshots/20260901_before_remote_tail_merge_8323654.zip`。
 - 2026-09-02 的 `MODULO=12` 成品覆盖前，上一版 Indonesia 已归档到 `data/archive/final_snapshots/20260902_before_modulo12_65e89eb_Indonesia/`。
 - 本轮字段证据版覆盖前，上一版 Indonesia 已复制归档到 `data/archive/final_snapshots/20260902_before_field_evidence_d6b24b5_Indonesia/`；源目录未删除。
+- 本轮 DMPH 正式端点修复覆盖前，上一版 Indonesia 已移动归档到 `data/archive/final_snapshots/20260902_before_dmph_endpoint_repair_e162c44_Indonesia/`；该目录仅作本地恢复，不提交远端。
+- 本轮派生 INF 挂杆同步前，正式目录分别备份/保留在 `data/archive/final_snapshots/20260902_before_infrastructure_mount_sync_Indonesia/` 与 `data/archive/final_snapshots/20260902_locked_export_before_infrastructure_mount_sync_Indonesia/`；两份仅作本地恢复，不提交远端。
 
 完整同步与验收步骤见 [GIT_SYNC_GUIDE.md](./GIT_SYNC_GUIDE.md)。
 

@@ -4,7 +4,7 @@
 
 目标分支：`develop/0-basic-environment`
 
-> 现场基线（2026-09-01）：安全工作分支为 `codex/cad2gis-generalization-20260828`；执行 `fetch` 后，本地 HEAD 与 `origin/develop/0-basic-environment` 均为 `466125d9251a890cf0ab643d82bbf0da263f2716`，提交前 ahead/behind 为 `0/0`。本轮修改尚未 commit/push。下列命令仍会再次检查远端，不能把这组 SHA 当成永久事实。
+> 现场基线（2026-09-02）：安全工作分支为 `codex/cad2gis-generalization-20260828`；本轮开始时本地 HEAD 与 `origin/develop/0-basic-environment` 均为 `e162c44`，提交前 ahead/behind 为 `0/0`。本轮修改尚未 commit/push。下列命令仍会再次检查远端，不能把这组 SHA 当成永久事实。
 
 ## 0. 先关闭占用程序
 
@@ -53,9 +53,10 @@ python -m pytest project/tests -q
 当前预期是：
 
 - 双国交付契约通过；
-- `654 passed, 63 warnings`；
+- `690 passed, 63 warnings`；
 - 两个 QGZ 均为 8 个业务层、0 个 invalid layer；
-- Indonesia 43/43 FAT 到记录光缆距离为 0。
+- Indonesia 43/43 FAT 到记录来源路线距离为 0，且 43/43 都是正式 CABLE 的精确端点；正式 CABLE 43、组装/定向复核层均为 0。
+- Indonesia 41/41 INF 两端精确落在 PTECH；16 条派生 INF 连续覆盖 43/43 正式 CABLE，最大未覆盖长度为 0。
 
 若测试数因后续正常新增测试而增大，以最新 `CHANGELOG.md` 和实际测试结果为准；任何失败都不能仅凭“数量差不多”忽略。
 
@@ -65,9 +66,19 @@ python -m pytest project/tests -q
 
 ```powershell
 git add -- project/cad2gis/network_postprocessor.py
+git add -- project/cad2gis/multi_root_cable_delivery.py
+git add -- project/cad2gis/pipeline.py
+git add -- project/cad2gis/report_writer.py
+git add -- project/config/delivery_regression_contract.json
+git add -- project/config/semantic_profiles/gorontalo_dmph.yaml
+git add -- project/scripts/validate_current_deliveries.py
 git add -- project/tests/test_network_postprocessor.py
+git add -- project/tests/test_multi_root_cable_delivery.py
+git add -- project/tests/test_delivery_regression_contract.py
 git add -- project/data/output/final/Indonesia
 git add -- README.md
+git add -- project/docs/gis/README.md
+git add -- project/docs/gis/indonesia/01_三份资料使用说明与问题清单.md
 git add -- project/docs/progress/CHANGELOG.md
 git add -- project/docs/progress/HANDOFF.md
 git add -- project/docs/progress/ISSUES.md
@@ -76,9 +87,12 @@ git add -- project/docs/progress/GIT_SYNC_GUIDE.md
 git add -- project/docs/gis/indonesia/README.md
 git add -- project/docs/gis/indonesia/02_图层语义确认与映射建议.md
 git add -- project/docs/gis/indonesia/03_人工复核与开发交接清单.md
+git add -- project/docs/gis/indonesia/05_CABLE拓扑定向与CODE生成实施方案.md
 git add -- project/docs/团队配置与协作分工.md
 git add -- project/data/ground_truth/README.md
 git add -- project/data/ground_truth/indonesia/README.md
+git add -- skills/cad2gis-semantic-enrichment/SKILL.md
+git add -- skills/cad2gis-semantic-enrichment/references/methodology.md
 ```
 
 随后检查暂存区：
@@ -108,7 +122,7 @@ git restore --staged -- <误暂存路径>
 确认第 3 步无误后：
 
 ```powershell
-git commit -m "fix(topology): keep evidenced DMPH cable tails connected"
+git commit -m "fix(topology): close evidenced cable and carrier gaps"
 git status --short --branch
 ```
 

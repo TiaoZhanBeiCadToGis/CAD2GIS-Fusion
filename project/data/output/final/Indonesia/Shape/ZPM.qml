@@ -1,18 +1,18 @@
 <!DOCTYPE qgis PUBLIC 'http://mrcc.com/qgis.dtd' 'SYSTEM'>
-<qgis styleCategories="AllStyleCategories" simplifyDrawingTol="1" autoRefreshMode="Disabled" simplifyLocal="1" simplifyDrawingHints="1" maxScale="0" readOnly="0" minScale="100000000" simplifyMaxScale="1" version="3.44.13-Solothurn" autoRefreshTime="0" simplifyAlgorithm="0" symbologyReferenceScale="-1" hasScaleBasedVisibilityFlag="0" labelsEnabled="0">
+<qgis autoRefreshMode="Disabled" symbologyReferenceScale="-1" version="3.44.12-Solothurn" simplifyLocal="1" simplifyMaxScale="1" styleCategories="AllStyleCategories" simplifyDrawingTol="1" maxScale="0" simplifyDrawingHints="1" hasScaleBasedVisibilityFlag="0" simplifyAlgorithm="0" minScale="100000000" labelsEnabled="0" readOnly="0" autoRefreshTime="0">
   <flags>
     <Identifiable>1</Identifiable>
     <Removable>1</Removable>
     <Searchable>1</Searchable>
     <Private>0</Private>
   </flags>
-  <temporal durationUnit="min" mode="0" endField="" durationField="" accumulate="0" limitMode="0" startField="" endExpression="" fixedDuration="0" startExpression="" enabled="0">
+  <temporal startField="" fixedDuration="0" accumulate="0" durationField="" enabled="0" startExpression="" endField="" limitMode="0" durationUnit="min" endExpression="" mode="0">
     <fixedRange>
       <start></start>
       <end></end>
     </fixedRange>
   </temporal>
-  <elevation showMarkerSymbolInSurfacePlots="0" extrusionEnabled="0" binding="Centroid" type="IndividualFeatures" zscale="1" extrusion="0" clamping="Terrain" customToleranceEnabled="1" respectLayerSymbol="1" zoffset="0" symbology="Line">
+  <elevation zoffset="0" zscale="1" showMarkerSymbolInSurfacePlots="0" extrusionEnabled="0" extrusion="0" respectLayerSymbol="1" customToleranceEnabled="1" binding="Centroid" type="IndividualFeatures" clamping="Terrain" symbology="Line">
     <data-defined-properties>
       <Option type="Map">
         <Option type="QString" value="" name="name"/>
@@ -21,7 +21,7 @@
       </Option>
     </data-defined-properties>
     <profileLineSymbol>
-      <symbol force_rhr="0" frame_rate="10" type="line" alpha="1" clip_to_extent="1" is_animated="0" name="">
+      <symbol force_rhr="0" clip_to_extent="1" frame_rate="10" is_animated="0" type="line" name="" alpha="1">
         <data_defined_properties>
           <Option type="Map">
             <Option type="QString" value="" name="name"/>
@@ -29,7 +29,7 @@
             <Option type="QString" value="collection" name="type"/>
           </Option>
         </data_defined_properties>
-        <layer class="SimpleLine" id="{568f7f4b-0ca3-486a-8b41-d6d2c7e279aa}" pass="0" enabled="1" locked="0">
+        <layer locked="0" pass="0" enabled="1" class="SimpleLine" id="{9da8095d-cb21-4384-8c7b-d09e776dc84e}">
           <Option type="Map">
             <Option type="QString" value="0" name="align_dash_pattern"/>
             <Option type="QString" value="square" name="capstyle"/>
@@ -41,7 +41,7 @@
             <Option type="QString" value="MM" name="dash_pattern_offset_unit"/>
             <Option type="QString" value="0" name="draw_inside_polygon"/>
             <Option type="QString" value="bevel" name="joinstyle"/>
-            <Option type="QString" value="114,155,111,255,rgb:0.4470588,0.6078431,0.4352941,1" name="line_color"/>
+            <Option type="QString" value="231,113,72,255,rgb:0.9058824,0.4431373,0.2823529,1" name="line_color"/>
             <Option type="QString" value="solid" name="line_style"/>
             <Option type="QString" value="0.6" name="line_width"/>
             <Option type="QString" value="MM" name="line_width_unit"/>
@@ -70,7 +70,7 @@
       </symbol>
     </profileLineSymbol>
     <profileFillSymbol>
-      <symbol force_rhr="0" frame_rate="10" type="fill" alpha="1" clip_to_extent="1" is_animated="0" name="">
+      <symbol force_rhr="0" clip_to_extent="1" frame_rate="10" is_animated="0" type="fill" name="" alpha="1">
         <data_defined_properties>
           <Option type="Map">
             <Option type="QString" value="" name="name"/>
@@ -78,15 +78,15 @@
             <Option type="QString" value="collection" name="type"/>
           </Option>
         </data_defined_properties>
-        <layer class="SimpleFill" id="{214a7638-4661-43c8-9b68-9496ff8ab2c0}" pass="0" enabled="1" locked="0">
+        <layer locked="0" pass="0" enabled="1" class="SimpleFill" id="{b655ed42-4d27-4ff8-8523-af1fe11032cc}">
           <Option type="Map">
             <Option type="QString" value="3x:0,0,0,0,0,0" name="border_width_map_unit_scale"/>
-            <Option type="QString" value="114,155,111,255,rgb:0.4470588,0.6078431,0.4352941,1" name="color"/>
+            <Option type="QString" value="231,113,72,255,rgb:0.9058824,0.4431373,0.2823529,1" name="color"/>
             <Option type="QString" value="bevel" name="joinstyle"/>
             <Option type="QString" value="0,0" name="offset"/>
             <Option type="QString" value="3x:0,0,0,0,0,0" name="offset_map_unit_scale"/>
             <Option type="QString" value="MM" name="offset_unit"/>
-            <Option type="QString" value="81,111,79,255,rgb:0.3193256,0.434165,0.3109178,1" name="outline_color"/>
+            <Option type="QString" value="165,81,51,255,rgb:0.6470588,0.3165179,0.2016785,1" name="outline_color"/>
             <Option type="QString" value="solid" name="outline_style"/>
             <Option type="QString" value="0.2" name="outline_width"/>
             <Option type="QString" value="MM" name="outline_width_unit"/>
@@ -103,7 +103,7 @@
       </symbol>
     </profileFillSymbol>
     <profileMarkerSymbol>
-      <symbol force_rhr="0" frame_rate="10" type="marker" alpha="1" clip_to_extent="1" is_animated="0" name="">
+      <symbol force_rhr="0" clip_to_extent="1" frame_rate="10" is_animated="0" type="marker" name="" alpha="1">
         <data_defined_properties>
           <Option type="Map">
             <Option type="QString" value="" name="name"/>
@@ -111,18 +111,18 @@
             <Option type="QString" value="collection" name="type"/>
           </Option>
         </data_defined_properties>
-        <layer class="SimpleMarker" id="{25974859-c70b-4285-85fd-d06538c1cf71}" pass="0" enabled="1" locked="0">
+        <layer locked="0" pass="0" enabled="1" class="SimpleMarker" id="{d47a7ed8-288a-4b93-bbda-35f0b2f7e6f7}">
           <Option type="Map">
             <Option type="QString" value="0" name="angle"/>
             <Option type="QString" value="square" name="cap_style"/>
-            <Option type="QString" value="114,155,111,255,rgb:0.4470588,0.6078431,0.4352941,1" name="color"/>
+            <Option type="QString" value="231,113,72,255,rgb:0.9058824,0.4431373,0.2823529,1" name="color"/>
             <Option type="QString" value="1" name="horizontal_anchor_point"/>
             <Option type="QString" value="bevel" name="joinstyle"/>
             <Option type="QString" value="diamond" name="name"/>
             <Option type="QString" value="0,0" name="offset"/>
             <Option type="QString" value="3x:0,0,0,0,0,0" name="offset_map_unit_scale"/>
             <Option type="QString" value="MM" name="offset_unit"/>
-            <Option type="QString" value="81,111,79,255,rgb:0.3193256,0.434165,0.3109178,1" name="outline_color"/>
+            <Option type="QString" value="165,81,51,255,rgb:0.6470588,0.3165179,0.2016785,1" name="outline_color"/>
             <Option type="QString" value="solid" name="outline_style"/>
             <Option type="QString" value="0.2" name="outline_width"/>
             <Option type="QString" value="3x:0,0,0,0,0,0" name="outline_width_map_unit_scale"/>
@@ -144,14 +144,14 @@
       </symbol>
     </profileMarkerSymbol>
   </elevation>
-  <renderer-v2 symbollevels="0" type="RuleRenderer" enableorderby="0" forceraster="0" referencescale="-1">
-    <rules key="{bb4bdbe4-6ec8-4147-afff-08c46962cdf9}">
-      <rule filter="(coalesce((&quot;STATUT&quot;='DEPLOYE'),FALSE))" key="{2939a27a-a7e5-4ebb-9b74-514157672150}" symbol="0" label="ZPM / PM service area — deployed"/>
-      <rule filter="((coalesce((&quot;STATUT&quot;='EN PROJET'),FALSE))) AND NOT ((coalesce((&quot;STATUT&quot;='DEPLOYE'),FALSE)))" key="{387c6d2f-ff7b-4e67-9e42-3c199e89d382}" symbol="1" label="ZPM / PM service area — planned"/>
-      <rule filter="NOT ((coalesce((&quot;STATUT&quot;='DEPLOYE'),FALSE)) OR (coalesce((&quot;STATUT&quot;='EN PROJET'),FALSE)))" key="{bce0a5d0-88cf-4f71-b3d1-66add28c5070}" symbol="2" label="ZPM / PM service area — status pending"/>
+  <renderer-v2 enableorderby="0" type="RuleRenderer" forceraster="0" referencescale="-1" symbollevels="0">
+    <rules key="{2e134578-bff5-4628-9ebe-b62df1700947}">
+      <rule symbol="0" filter="(coalesce((&quot;STATUT&quot;='DEPLOYE'),FALSE))" label="ZPM / PM service area — deployed" key="{9e9470b9-553c-453c-8f4e-7a0420f8b4a3}"/>
+      <rule symbol="1" filter="((coalesce((&quot;STATUT&quot;='EN PROJET'),FALSE))) AND NOT ((coalesce((&quot;STATUT&quot;='DEPLOYE'),FALSE)))" label="ZPM / PM service area — planned" key="{d7153cd0-42a3-4adf-8213-2e91599622f7}"/>
+      <rule symbol="2" filter="NOT ((coalesce((&quot;STATUT&quot;='DEPLOYE'),FALSE)) OR (coalesce((&quot;STATUT&quot;='EN PROJET'),FALSE)))" label="ZPM / PM service area — status pending" key="{10766764-4ad6-4aea-a652-917f66af1295}"/>
     </rules>
     <symbols>
-      <symbol force_rhr="0" frame_rate="10" type="fill" alpha="0.3" clip_to_extent="1" is_animated="0" name="0">
+      <symbol force_rhr="0" clip_to_extent="1" frame_rate="10" is_animated="0" type="fill" name="0" alpha="0.3">
         <data_defined_properties>
           <Option type="Map">
             <Option type="QString" value="" name="name"/>
@@ -159,7 +159,7 @@
             <Option type="QString" value="collection" name="type"/>
           </Option>
         </data_defined_properties>
-        <layer class="SimpleFill" id="{c9ac817b-ed30-445e-8821-29b86f96b1d7}" pass="0" enabled="1" locked="0">
+        <layer locked="0" pass="0" enabled="1" class="SimpleFill" id="{37eb410d-5cc8-4269-a392-a98ba50277d2}">
           <Option type="Map">
             <Option type="QString" value="3x:0,0,0,0,0,0" name="border_width_map_unit_scale"/>
             <Option type="QString" value="47,142,219,255,rgb:0.1843137,0.5568627,0.8588235,1" name="color"/>
@@ -182,7 +182,7 @@
           </data_defined_properties>
         </layer>
       </symbol>
-      <symbol force_rhr="0" frame_rate="10" type="fill" alpha="0.24" clip_to_extent="1" is_animated="0" name="1">
+      <symbol force_rhr="0" clip_to_extent="1" frame_rate="10" is_animated="0" type="fill" name="1" alpha="0.24">
         <data_defined_properties>
           <Option type="Map">
             <Option type="QString" value="" name="name"/>
@@ -190,7 +190,7 @@
             <Option type="QString" value="collection" name="type"/>
           </Option>
         </data_defined_properties>
-        <layer class="SimpleFill" id="{11430b7b-6bff-422b-a229-cc9ed1fc4e1d}" pass="0" enabled="1" locked="0">
+        <layer locked="0" pass="0" enabled="1" class="SimpleFill" id="{e45b8b44-d3e0-4970-bc5e-6802e66213f5}">
           <Option type="Map">
             <Option type="QString" value="3x:0,0,0,0,0,0" name="border_width_map_unit_scale"/>
             <Option type="QString" value="90,166,223,255,rgb:0.3529412,0.6509804,0.8745098,1" name="color"/>
@@ -213,7 +213,7 @@
           </data_defined_properties>
         </layer>
       </symbol>
-      <symbol force_rhr="0" frame_rate="10" type="fill" alpha="0.22" clip_to_extent="1" is_animated="0" name="2">
+      <symbol force_rhr="0" clip_to_extent="1" frame_rate="10" is_animated="0" type="fill" name="2" alpha="0.22">
         <data_defined_properties>
           <Option type="Map">
             <Option type="QString" value="" name="name"/>
@@ -221,7 +221,7 @@
             <Option type="QString" value="collection" name="type"/>
           </Option>
         </data_defined_properties>
-        <layer class="SimpleFill" id="{58bb1dae-cd68-49ea-bf54-a4522b662e97}" pass="0" enabled="1" locked="0">
+        <layer locked="0" pass="0" enabled="1" class="SimpleFill" id="{30a2e4e8-83f9-47cc-a96a-077d0bd4e09c}">
           <Option type="Map">
             <Option type="QString" value="3x:0,0,0,0,0,0" name="border_width_map_unit_scale"/>
             <Option type="QString" value="47,142,219,255,rgb:0.1843137,0.5568627,0.8588235,1" name="color"/>
@@ -264,7 +264,7 @@
   <blendMode>0</blendMode>
   <featureBlendMode>0</featureBlendMode>
   <layerOpacity>1</layerOpacity>
-  <geometryOptions removeDuplicateNodes="0" geometryPrecision="0">
+  <geometryOptions geometryPrecision="0" removeDuplicateNodes="0">
     <activeChecks type="StringList">
       <Option type="QString" value=""/>
     </activeChecks>
@@ -325,53 +325,53 @@
     </field>
   </fieldConfiguration>
   <aliases>
-    <alias field="CODE" index="0" name=""/>
-    <alias field="REF_PLAQUE" index="1" name=""/>
-    <alias field="REF_NRO" index="2" name=""/>
-    <alias field="REF_SRO" index="3" name=""/>
-    <alias field="STATUT" index="4" name=""/>
-    <alias field="NB_PRISES" index="5" name=""/>
-    <alias field="COMMENT" index="6" name=""/>
+    <alias index="0" field="CODE" name=""/>
+    <alias index="1" field="REF_PLAQUE" name=""/>
+    <alias index="2" field="REF_NRO" name=""/>
+    <alias index="3" field="REF_SRO" name=""/>
+    <alias index="4" field="STATUT" name=""/>
+    <alias index="5" field="NB_PRISES" name=""/>
+    <alias index="6" field="COMMENT" name=""/>
   </aliases>
   <defaults>
-    <default expression="" field="CODE" applyOnUpdate="0"/>
-    <default expression="" field="REF_PLAQUE" applyOnUpdate="0"/>
-    <default expression="" field="REF_NRO" applyOnUpdate="0"/>
-    <default expression="" field="REF_SRO" applyOnUpdate="0"/>
-    <default expression="" field="STATUT" applyOnUpdate="0"/>
-    <default expression="" field="NB_PRISES" applyOnUpdate="0"/>
-    <default expression="" field="COMMENT" applyOnUpdate="0"/>
+    <default field="CODE" applyOnUpdate="0" expression=""/>
+    <default field="REF_PLAQUE" applyOnUpdate="0" expression=""/>
+    <default field="REF_NRO" applyOnUpdate="0" expression=""/>
+    <default field="REF_SRO" applyOnUpdate="0" expression=""/>
+    <default field="STATUT" applyOnUpdate="0" expression=""/>
+    <default field="NB_PRISES" applyOnUpdate="0" expression=""/>
+    <default field="COMMENT" applyOnUpdate="0" expression=""/>
   </defaults>
   <constraints>
-    <constraint exp_strength="0" field="CODE" unique_strength="0" notnull_strength="0" constraints="0"/>
-    <constraint exp_strength="0" field="REF_PLAQUE" unique_strength="0" notnull_strength="0" constraints="0"/>
-    <constraint exp_strength="0" field="REF_NRO" unique_strength="0" notnull_strength="0" constraints="0"/>
-    <constraint exp_strength="0" field="REF_SRO" unique_strength="0" notnull_strength="0" constraints="0"/>
-    <constraint exp_strength="0" field="STATUT" unique_strength="0" notnull_strength="0" constraints="0"/>
-    <constraint exp_strength="0" field="NB_PRISES" unique_strength="0" notnull_strength="0" constraints="0"/>
-    <constraint exp_strength="0" field="COMMENT" unique_strength="0" notnull_strength="0" constraints="0"/>
+    <constraint unique_strength="0" field="CODE" exp_strength="0" constraints="0" notnull_strength="0"/>
+    <constraint unique_strength="0" field="REF_PLAQUE" exp_strength="0" constraints="0" notnull_strength="0"/>
+    <constraint unique_strength="0" field="REF_NRO" exp_strength="0" constraints="0" notnull_strength="0"/>
+    <constraint unique_strength="0" field="REF_SRO" exp_strength="0" constraints="0" notnull_strength="0"/>
+    <constraint unique_strength="0" field="STATUT" exp_strength="0" constraints="0" notnull_strength="0"/>
+    <constraint unique_strength="0" field="NB_PRISES" exp_strength="0" constraints="0" notnull_strength="0"/>
+    <constraint unique_strength="0" field="COMMENT" exp_strength="0" constraints="0" notnull_strength="0"/>
   </constraints>
   <constraintExpressions>
-    <constraint exp="" field="CODE" desc=""/>
-    <constraint exp="" field="REF_PLAQUE" desc=""/>
-    <constraint exp="" field="REF_NRO" desc=""/>
-    <constraint exp="" field="REF_SRO" desc=""/>
-    <constraint exp="" field="STATUT" desc=""/>
-    <constraint exp="" field="NB_PRISES" desc=""/>
-    <constraint exp="" field="COMMENT" desc=""/>
+    <constraint field="CODE" desc="" exp=""/>
+    <constraint field="REF_PLAQUE" desc="" exp=""/>
+    <constraint field="REF_NRO" desc="" exp=""/>
+    <constraint field="REF_SRO" desc="" exp=""/>
+    <constraint field="STATUT" desc="" exp=""/>
+    <constraint field="NB_PRISES" desc="" exp=""/>
+    <constraint field="COMMENT" desc="" exp=""/>
   </constraintExpressions>
   <expressionfields/>
   <attributeactions/>
-  <attributetableconfig sortExpression="&quot;CODE&quot;" sortOrder="0" actionWidgetStyle="dropDown">
+  <attributetableconfig actionWidgetStyle="dropDown" sortOrder="0" sortExpression="&quot;CODE&quot;">
     <columns>
-      <column hidden="0" type="field" width="190" name="CODE"/>
-      <column hidden="0" type="actions" width="-1"/>
-      <column hidden="0" type="field" width="-1" name="COMMENT"/>
-      <column hidden="0" type="field" width="-1" name="NB_PRISES"/>
-      <column hidden="0" type="field" width="-1" name="REF_NRO"/>
-      <column hidden="0" type="field" width="-1" name="REF_PLAQUE"/>
-      <column hidden="0" type="field" width="-1" name="REF_SRO"/>
-      <column hidden="0" type="field" width="-1" name="STATUT"/>
+      <column width="190" type="field" hidden="0" name="CODE"/>
+      <column width="-1" type="actions" hidden="0"/>
+      <column width="-1" type="field" hidden="0" name="COMMENT"/>
+      <column width="-1" type="field" hidden="0" name="NB_PRISES"/>
+      <column width="-1" type="field" hidden="0" name="REF_NRO"/>
+      <column width="-1" type="field" hidden="0" name="REF_PLAQUE"/>
+      <column width="-1" type="field" hidden="0" name="REF_SRO"/>
+      <column width="-1" type="field" hidden="0" name="STATUT"/>
     </columns>
   </attributetableconfig>
   <conditionalstyles>

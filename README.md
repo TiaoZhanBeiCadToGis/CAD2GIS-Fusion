@@ -2,14 +2,14 @@
 
 面向通信工程 DWG/DXF 的证据驱动 CAD→GIS 转换系统。系统从图层、块、文字、图例、材料表、纸空间 TOPOLOGY、几何接触和网络上下文中提取语义，输出可在 QGIS 中直接核验的八图层交付包。
 
-> 当前口径日期：2026-09-01。历史文档和历史产物不能覆盖本页、`project/docs/progress/HANDOFF.md` 与仓库 Skill 的现行规则。
+> 当前口径日期：2026-09-02。历史文档和历史产物不能覆盖本页、`project/docs/progress/HANDOFF.md` 与仓库 Skill 的现行规则。
 
 ## 当前可交付基线
 
 | 数据集 | SITE | BOITE | PTECH | IMB | CABLE | INFRASTRUCTURE（文中简称 INF） | ZPM | ZNRO | 合计 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Morocco / AGA-ALB-TR2 | 1 | 46 | 0 | 17 | 25 | 34 | 1 | 1 | 125 |
-| Indonesia / Gorontalo | 2 | 43 | 167 | 682 | 26 | 41 | 1 | 1 | 963 |
+| Indonesia / Gorontalo | 2 | 43 | 167 | 682 | 43 | 41 | 1 | 1 | 980 |
 
 权威成品：
 
@@ -22,8 +22,8 @@
 
 1. 最终业务层固定为 `SITE / BOITE / PTECH / IMB / CABLE / INFRASTRUCTURE / ZPM / ZNRO`。文档中的 “INF” 只是 `INFRASTRUCTURE` 的简称，不是未知线的兜底类。
 2. 所有 FDT/Rack 一律映射为 `SITE`。业务几何采用逻辑点，源箱体 footprint、端口和 HANDLE 作为证据保留；属于该 FDT 的全部光学 CABLE 收敛到 SITE，不能输出大黑箱，也不能让 SITE 脱离光缆。
-3. `BOITE` 用于 FAT/PBO/BPE/Closure 等箱体，不再承载 FDT。印尼 43 个 FAT/DMPH 与对应 PTECH 精确共点，容量为 16；每个 FAT 到其 `CONNECTED_CABLE_HANDLE` 对应光缆的距离也必须为 0。只有同源 HANDLE 下唯一匹配的线端点可随最终挂杆点移动，内部交点和多分支交汇不得被拉扯。
-4. `CABLE` 同时包含光缆及非光学路由子类。Sling Wire、Drop Duct、Feeder Cable Route 仍属于 CABLE；Sling Wire 图例不加括号。非光学子类不参与光纤芯数和 FDT 光学端口约束。
+3. `BOITE` 用于 FAT/PBO/BPE/Closure 等箱体，不再承载 FDT。印尼 43 个 FAT/DMPH 与对应 PTECH 精确共点，容量为 16；每个 FAT 必须既与其 `CONNECTED_CABLE_HANDLE` 的来源路线相交，也作为正式 CABLE 的精确 `ORIGINE/EXTREMITE` 端点。同一 HANDLE 在同一旧设备节点相交的全部来源 CABLE 分段及有该来源句柄证据的派生 INF 分段必须一起随最终挂杆点移动；不同 HANDLE、源绘 Sling Wire、邻近线和无证据交点不得被拉扯。
+4. `CABLE` 只接收具有光学语义和实体路线证据的线路。Gorontalo 的 Sling Wire 是架空吊线/承力线，归入 `INFRASTRUCTURE/AERIEN/PHYSICAL_SUPPORT`，不具有光纤容量或光学端点。Drop Duct、Feeder Cable Route 等非光学对象须依据目标模型和图纸证据逐图裁决，不能仅因出现在 `CABLE TYPE` 图例中就归为 CABLE。
 5. 有 `TOPOLOGY` 布局时先解析纸空间拓扑，再用模型空间图层和几何微调。印尼以 DMPH 父级为首要分区键，不能只按视口或共享 HANDLE 归属；`FDT-ALL` 等纸空间布局只作辅助证据，不能覆盖模型空间中的源端点接触事实。
 6. 不虚构 CODE、CRS、容量、ZPM/ZNRO 边界或业务字段。自动确认、候选推断、人工确认和未知值必须可区分、可追溯。
 7. QGIS 地图钩子只负责标签刷新、去重和动态避让，不改业务图层。远程 OSM/Google 瓦片变慢时，标签计算不得等待瓦片完成。
@@ -79,13 +79,14 @@ DWG 需要 AutoCAD accoreconsole、ODA File Converter 或 LibreDWG；生成完�
 
 ## 当前验证
 
-- 交付回归契约：Morocco 125、Indonesia 963，八层数量与 EPSG:4326 输出一致。
-- FDT/SITE：Morocco 1 个 SITE 连接 7 条光缆并保留 7 个源端口；Indonesia 2 个 SITE 各直接连接 2 条正式光缆，3 个源端口仍保留为来源证据。
-- 印尼 FAT/PTECH/CABLE：43/43 FAT 与 PTECH 几何完全重合、容量均为 16，且 43/43 FAT 到记录光缆 HANDLE 的距离为 0；其中 11 个唯一尾端执行了证据化共点修复。
-- 印尼束管参数：Gorontalo 单图经人工裁决采用 `MODULO=12`；10 条 24C 为 2T，16 条 48C 为 4T，源图层 2T 与图例 4T 的冲突证据完整保留在 GPKG。
+- 交付回归契约：Morocco 125、Indonesia 980，八层数量与 EPSG:4326 输出一致。
+- FDT/SITE：Morocco 1 个 SITE 连接 7 条光缆并保留 7 个源端口；Indonesia 2 个 SITE 各直接连接 4 条正式光缆，3 个源端口仍保留为来源证据。
+- 印尼 FAT/PTECH/CABLE：43/43 FAT 与 PTECH 几何完全重合、容量均为 16；43/43 FAT 既与记录光缆 HANDLE 共点，也是正式 CABLE 的精确端点。7 个来源路线尾端和 36 个来源路线内部节点按同 HANDLE 精确节点证据共点，未改动不同 HANDLE 的交叉线。
+- 印尼 CABLE/INF 覆盖：43/43 正式 CABLE 的 `CODE/NOM/CAPACITE/TUBE_COUNT/LONGUEUR/TOPOLOGY_TREE_ROOT/ORIGINE/EXTREMITE/REF_PM` 均完整，两端设备为 43、单端 0、无端点 0。41/41 INF 的 `CODE/NOM/TYPE/LONGUEUR/TYPE_LOG/ORIGINE/EXTREMITE` 均完整且两端精确引用 PTECH；其中 16 条来源句柄可追溯的派生 INF 连续覆盖 43/43 正式 CABLE，最大未覆盖长度 0 m，25 条 Sling Wire 不参与该派生同步。
+- 印尼束管参数：Gorontalo 单图经人工裁决采用 `MODULO=12`；25 条 24C 为 2T，18 条 48C 为 4T，源图层 2T 与图例 4T 的冲突证据完整保留在 GPKG。
 - 印尼 Homepass：682 条源文字各自落入一个服务区，43 个区域与 43 个 FAT 形成唯一完整一一匹配；679 个数字门牌生成来源派生 CODE，3 个具名学校不编造 CODE，682 条均填写可追溯 `BPE_CODE`。
 - QGIS：两国完整 `[0]` 图例目录计数验证通过；印尼密集 IMB 在 1:5000 概览隐藏文字，1:1500/1:500 显示源短门牌/名称，三档标注碰撞均为 0。
-- 代码回归：654 passed、63 warnings；真实 Morocco DXF 回归测试使用相对测试文件定位，不再因运行目录不同而假跳过。
+- 代码回归：690 passed、63 warnings；真实 Morocco DXF 回归测试使用相对测试文件定位，不再因运行目录不同而假跳过。
 - 自动结构回归通过不等于整张图纸人工正确率；最终测试数以本轮 `CHANGELOG.md` 记录为准。
 
 ## 已知不足

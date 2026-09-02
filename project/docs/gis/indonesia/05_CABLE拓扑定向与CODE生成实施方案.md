@@ -1,6 +1,6 @@
 # 印尼 CABLE 拓扑定向与 CODE 生成实施方案
 
-> 状态：已实施；束管冲突裁决于 2026-09-02 经项目负责人确认
+> 状态：已实施；束管冲突裁决和 DMPH 正式端点修复于 2026-09-02 完成
 >
 > 日期：2026-09-01
 >
@@ -16,7 +16,7 @@
    - `FDT-01` 对应 `DMPH-1.010`；
    - `FDT-02` 对应 `DMPH-2.011`。
 4. 两棵树下的 FAT/BOITE 已有稳定源 CODE，例如 `DMPH-1.010.A01`、`DMPH-2.011.B05`。这些源身份强于重新发明的全局流水号。
-5. 当前物理光缆层可显式提取容量、束管数和长度，但正式 `TYPE_CABLE`、完整 `ORIGINE/EXTREMITE`、`CODE/NOM` 尚未生成。
+5. 物理光缆层可显式提取容量、束管数和长度；当前正式 `TYPE_CABLE`、完整 `ORIGINE/EXTREMITE`、`CODE/NOM` 已由证据门禁生成。
 6. 摩洛哥 Golden 存在两类 CODE 习惯：
    - EJA02 155/155、Plan de récolement 119/120 条光缆复用下游设备编号；
    - HCA02/HCA03 使用分支或托盘内流水号。
@@ -107,6 +107,10 @@ telecom_delivery:
 
 逻辑 CABLE 数量由组装结果决定，不以当前 16 条物理光缆碎片为固定验收数量。
 
+对本图已确认的有序父树，另启用严格门控的路线收缩：同一来源 HANDLE 必须只有一个父树分组、一个 SITE 根，设备分支序号必须唯一且从 1 连续，物理路线图必须连通且无环。算法从根沿真实线段向下遍历，在遇到下一个 SITE/BOITE 时输出一条设备间逻辑链路；普通路由分叉可自然产生多个下游链路，不得按数字编号强行串成一条线。任一条件失败即回到 review。该能力由图纸 profile 显式开启，核心算法不读取国家名、工程名、坐标或固定 HANDLE。
+
+FAT 从原光缆接触点移动到最终 PTECH 挂杆点时，必须先修正来源路线：只查找 `CONNECTED_CABLE_HANDLE` 完全相同且在 FAT 旧点精确相交的路线节点；同一 HANDLE 在该节点相交的全部分段一起移动到最终点，不同 HANDLE 和仅邻近的线路不动。此步骤发生在逻辑 CABLE 组装前，避免 finalizer 从旧路线重新制造断口。
+
 ### 4.3 分树与定向
 
 每个 `TOPOLOGY_TREE_ROOT` 独立构图：
@@ -189,9 +193,9 @@ TRANSPORT → DISTRIBUTION → RACCORDEMENT
 - 已有证据支持的 `CAPACITE`、束管审计字段和 `LONGUEUR`；
 - 唯一承载关系存在时的 `CODE_INFRA`、`MODE_POSE`。
 
-本轮不得自动填写：
+除图纸画像已明确授权的规划默认外，不得自动填写：
 
-- `NB_FIBRE_UTIL`、`NB_FIBRE_DISP`：缺少纤芯分配、端口占用或熔接表；
+- `NB_FIBRE_UTIL`、`NB_FIBRE_DISP`：Gorontalo 规划图经画像批准可写 `0/容量`，但必须标记 `PROFILE_DEFAULT`；其他图纸缺少纤芯分配、端口占用或熔接表时保持空值；
 - `FABRIQUANT`、`REF_PRODUIT`、`TYPE_FIBRE`、`DIAMETRE`：缺少对象级产品证据；
 - `STATUT`、产权方和管理方：缺少明确图层、图例或外部台账证据；
 - ZPM/ZNRO 边界或 CRS：不属于本轮命名推导范围。
@@ -236,6 +240,9 @@ Gorontalo 图纸画像启用，不扩展为全球默认值。
 - 25 条 Sling Wire 不在 CABLE，进入 INFRASTRUCTURE 且 `TYPE=AERIEN`；
 - Sling Wire 不含光纤容量和光学 ORIGINE/EXTREMITE；
 - 两个根组件不串联，跨根候选被拒绝；
+- 43/43 FAT 都是正式 CABLE 的精确端点，不能仅靠复核层或相交记录替代；
+- 7 个来源路线尾端、36 个来源路线内部节点完成同 HANDLE 证据化共点，不同 HANDLE 交叉线保持不动；
+- 完整有序父树得到 43 条正式设备间 CABLE，组装与定向复核层均为 0；
 - 已确认 FDT→FAT、FAT→FAT 线路为 DISTRIBUTION；
 - 没有实际光缆时不生成 TRANSPORT/RACCORDEMENT；
 - 正式 CABLE.CODE 可由下游 CODE 追溯，唯一且重复运行稳定；

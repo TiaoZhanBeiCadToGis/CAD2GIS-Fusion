@@ -275,21 +275,39 @@ class ReportWriter:
         capa_filled = sum(1 for f in business_features if f.fixed_props.get("CAPACITE"))
         iid_filled = sum(1 for f in business_features if f.instance_id)
         total = max(len(business_features), 1)
+        cables = [f for f in business_features if f.standard_code == "4203011"]
+        cable_total = len(cables)
+        origin_filled = sum(1 for f in cables if f.fixed_props.get("ORIGINE"))
+        extremity_filled = sum(1 for f in cables if f.fixed_props.get("EXTREMITE"))
+        linear_assets = [
+            f for f in business_features
+            if f.standard_code in {"4203011", "4204011"}
+        ]
+        length_filled = sum(
+            1 for f in linear_assets
+            if f.fixed_props.get("LONGUEUR") is not None
+            or (
+                f.geometry is not None
+                and not f.geometry.is_empty
+                and f.geometry.geom_type in {"LineString", "MultiLineString"}
+            )
+        )
+        linear_total = len(linear_assets)
 
         cad_mapped = {
-            "CODE": f"从 CAD 块属性/实例编号提取（覆盖率 {code_filled}/{total}≈{code_filled*100//total}%），方案1-3 持续提升中",
+            "CODE": f"从 CAD 源身份或经授权的确定性规则生成（覆盖率 {code_filled}/{total}≈{code_filled*100//total}%）",
             "CAPACITE": f"仅从对象所属 CAD 图层/块属性/关联文字中的明确芯数，或唯一图例匹配提取（覆盖率 {capa_filled}/{total}≈{capa_filled*100//total}%）",
             "TYPE": "从 CAD 图层名/块名子类型关键词（Slimbox/CLOSURE/FDT）推断",
-            "TYPE_CABLE": "仅保留对象所属图层、块属性或明确关联文字中显式出现的 FEEDER/DISTRIBUTION/TRANSPORT；信息不全时留空，不按芯数猜测",
+            "TYPE_CABLE": "仅接受对象明文或根树与正式端点共同支持的确定性拓扑证据；信息不全时留空，不按芯数猜测",
         }
         cad_partial = {
-            "INSTANCE_ID": f"从 CAD 块属性/标注提取（覆盖率 {iid_filled}/{total}≈{iid_filled*100//total}%），方案3 正则放宽后 PB 编码已可匹配",
-            "ORIGINE": "拓扑引用字段，依赖上下游 CODE 填充率，当前覆盖率极低（~1%），待 CODE 提升后联动改善",
-            "EXTREMITE": "同上",
-            "LONGUEUR": "可从几何线长自动计算（CABLE/INFRASTRUCTURE），当前未实现",
+            "INSTANCE_ID": f"从 CAD 块属性、标注或稳定来源身份提取（覆盖率 {iid_filled}/{total}≈{iid_filled*100//total}%）",
+            "ORIGINE": f"正式 CABLE 拓扑引用字段；当前有证据填充 {origin_filled}/{cable_total}",
+            "EXTREMITE": f"正式 CABLE 拓扑引用字段；当前有证据填充 {extremity_filled}/{cable_total}",
+            "LONGUEUR": f"正式线性资产由交付几何计算；当前 {length_filled}/{linear_total}",
         }
         external_business = {
-            "行政区域": "REGION, PROVINCE, COMMUNE, VILLE, QUARTIER, CODE_POSTAL — 项目级常量，来源为运营商 GIS 业务库。参考成品验证：51 个 IMB 的 REGION/PROVINCE/COMMUNE 全部相同，证明是项目常量非逐要素填写",
+            "行政区域": "REGION, PROVINCE, COMMUNE, VILLE, QUARTIER, CODE_POSTAL — 通常来自运营商 GIS 或权威行政区数据；没有项目级来源时保持空值",
             "产权管理": "PROPRIETAIRE, GESTIONNAIRE, STATUT — 业务管理字段，需从运营商资源管理系统关联",
             "厂商产品": "FABRIQUANT, REF_PRODUIT, REF_BPE — 设备采购信息，CAD 图纸不含",
             "地址门牌": "ADRESSSE, NUMERO_VOIE, TYPE_VOIE, NOM_VOIE, NOM_BATIMENT, COMPLEMENT_VOIE — 城市地址数据，非 CAD 数据源",
@@ -305,8 +323,7 @@ class ReportWriter:
             "summary": (
                 "行政/业务字段为运营商 GIS 数据库属性，非 CAD 图纸自带数据。"
                 "CAD2GIS 工具负责几何+语义映射，业务属性需甲方从现有 GIS 业务库 JOIN 关联。"
-                "同一项目区域内所有要素的行政字段值完全相同（参考成品验证），"
-                "证明这是项目级常量而非逐要素填写的数据——CAD 工程师绘制时不需要也不应该逐箱体填写 REGION/PROVINCE。"
+                "这些字段通常不是逐个 CAD 图元携带的数据，不能仅凭文件名或邻近对象推填。"
                 "本报告列出所有字段的空值原因，供评委/甲方了解数据边界，"
                 "design_checker 的 missing_attribute 告警不应被理解为工具缺陷。"
             ),

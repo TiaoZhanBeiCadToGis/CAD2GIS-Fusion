@@ -1324,6 +1324,9 @@ class Pipeline:
                     )
                 ),
                 review_features=ctx.review_features,
+                use_ordered_branch_evidence=bool(
+                    cable_delivery.get("use_ordered_branch_evidence", False)
+                ),
             )
             if cable_delivery.get("strategy") == "multi_root_downstream_code"
             else {
