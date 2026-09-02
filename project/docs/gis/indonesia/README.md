@@ -21,8 +21,9 @@ QGIS：`data/output/final/Indonesia/Shape/Gorontalo_Indonesia.qgz`。
 - 对“出去—回走—再分叉”的 CAD 深度优先轨迹，按 PTECH/SITE 锚点折叠反向重复边，在分叉节点输出无回走树边，避免伪并行光缆。
 - `CABLE TYPE` 图例中的 288C/144C/36C 样线只作容量字典，10 个图例对象均已在业务映射前排除；不能按图层名或长度把图例线当资产。
 - 16 条源光学碎线按 SITE/BOITE 设备节点组装为 30 条候选逻辑线路，其中 26 条可由双 FDT 根树确认并正式交付，全部为 `DISTRIBUTION`；不存在已证实的 OLT/NRO→FDT 线路或入户光缆，因此 `TRANSPORT=0`、`RACCORDEMENT=0`。
-- 26 条正式 CABLE 均已填写标准字段 `CODE/NOM/ORIGINE/EXTREMITE/TYPE_CABLE/REF_PM`；`REF_PM` 引用 `FDT-01/FDT-02`，CODE 由下游稳定 CODE 派生。没有纤芯占用表证据，`NB_FIBRE_UTIL/NB_FIBRE_DISP` 保持空值。
-- 25 条 Sling Wire 是架空承力设施，进入 `INFRASTRUCTURE`，写入 `TYPE=AERIEN`、`SOURCE_SUBTYPE=SLING_WIRE`、`TOPOLOGY_ROLE=PHYSICAL_SUPPORT`，不含光纤容量、光学端点或虚构 CODE。另有 16 条由光缆路径派生的承载设施，INF 合计 41。
+- 26 条正式 CABLE 均已填写标准字段 `CODE/NOM/ORIGINE/EXTREMITE/TYPE_CABLE/REF_PM`；`REF_PM` 引用 `FDT-01/FDT-02`，CODE 由下游稳定 CODE 派生。规划图纸未提供占用表时，按已批准画像写 `NB_FIBRE_UTIL=0`、`NB_FIBRE_DISP=CAPACITE`，并标记 `PROFILE_DEFAULT`，后续实测值可通过依赖引擎联动修订。
+- 25 条 Sling Wire 是架空承力设施，进入 `INFRASTRUCTURE`，写入 `TYPE=AERIEN`、`SOURCE_SUBTYPE=SLING_WIRE`、`TOPOLOGY_ROLE=PHYSICAL_SUPPORT`，不含光纤容量或光学端点；作为正式 INF 资产，和另外 16 条派生承载设施一起获得稳定 `INF-IDN-GOR-xxxxxx` CODE/NOM。
+- `STATUT` 按源证据优先：`EXISTING→DEPLOYE`、`NEW/PROPOSED/PLANNED→EN PROJET`、明文施工中→`EN COURS DE DEPLOIEMENT`；本规划图中未单独标明的八层对象才使用画像默认 `EN PROJET`。每项均记录字段证据等级。
 - `DESIGN SUMMARY`、图例、端口表和纸空间布局只提供容量/类型/拓扑证据，不作为业务几何。
 - QGIS 标签使用远程底图无关的动态钩子；缩放后立即调度标签避让，不等待 OSM 瓦片完成，也不修改图层。
 - 密集 IMB 不删除、不聚合：总览比例尺大于 1:2500 时隐藏 IMB 标签并保留小型点符号，放大到 1:2500 及更近时显示短源门牌/名称；完整 CODE 与 BPE_CODE 始终保留在属性表。

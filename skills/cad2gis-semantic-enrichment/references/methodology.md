@@ -52,9 +52,11 @@ without independent evidence or explicit profile approval.
 
 In the same profile, project review confirms `SLING WIRE` as an aerial physical
 support, so it is delivered as `INFRASTRUCTURE/AERIEN` with
-`TOPOLOGY_ROLE=PHYSICAL_SUPPORT`; fibre capacity, optical endpoints and CODE
-remain empty. Other drawings and other non-optical rows require their own
-engineering evidence.
+`TOPOLOGY_ROLE=PHYSICAL_SUPPORT`; fibre capacity and optical endpoints remain
+empty. As a formal INFRASTRUCTURE asset it receives a stable project-derived
+CODE/NOM whose accepted evidence record retains the immutable source handle.
+Other drawings and other non-optical rows require their own engineering
+evidence and profile authorization.
 
 The explicit legend crosswalk used by the implementation is:
 
@@ -66,7 +68,24 @@ The explicit legend crosswalk used by the implementation is:
 | Pole, handhole/manhole/chamber, pedestal | PTECH | This is a support/technical point, not an optical splice. |
 | ONT-RES/ONT-MDU or confirmed premise | IMB | Generic room/grid labels alone do not create IMB. |
 | Numeric `FO` or `C/T` cable, loose/existing optical cable | CABLE | Optical topology; capacity is null when the row gives none. |
-| Confirmed physical support such as Gorontalo `SLING WIRE` | INFRASTRUCTURE | Preserve source subtype; set the evidenced carrier type/role, with null fibre capacity, optical endpoints and CODE. Scope the override to the drawing profile. |
+| Confirmed physical support such as Gorontalo `SLING WIRE` | INFRASTRUCTURE | Preserve source subtype; set the evidenced carrier type/role, with null fibre capacity and optical endpoints. A stable INF identity may be generated only by an authorized drawing profile and must retain field-level evidence. |
+
+## Field evidence and dependency policy
+
+Every accepted generated value records its level, source type, rule, source
+references, confidence, scope and decision status. CABLE `CODE`, `ORIGINE`,
+`EXTREMITE`, `TYPE_CABLE` and `CAPACITE` require source, deterministic topology
+or human-confirmed evidence. Profile defaults are permitted for reviewed
+material/status fields such as `MODULO`, tube count and planned fibre usage,
+but never for those strict topology fields.
+
+Field edits are transactions: capacity/module changes recalculate only
+rule-derived tube and fibre values; deployment changes invalidate planned-only
+fibre defaults; endpoint/role changes invalidate dependent identity and
+references. Source-strict and human-confirmed values are never silently
+overwritten and instead produce a conflict for review. The current release
+implements this dependency core and evidence report; QGIS form-side cascading
+editing belongs to the later intelligent-design stage.
 | `DROP DUCT`, `FEEDER CABLE ROUTE` or other non-optical legend rows | profile-dependent | The legend family alone is insufficient; decide from engineering semantics and the target schema, otherwise retain as evidence/review. |
 | Duct/GC/facade/adduction/pipe/boring/trenching/riser/guy | INFRASTRUCTURE | Requires explicit carrier evidence. INFRASTRUCTURE is never a fallback for an unrecognized CABLE. |
 | Explicit ZPM/ZONE PM | ZPM | Never substitute an arbitrary drawing frame. |

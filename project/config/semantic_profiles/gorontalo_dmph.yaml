@@ -36,6 +36,10 @@ telecom_delivery:
     # 原始 2T 仍由最终化逻辑写入审计证据，不把该规则扩展到其他图纸。
     fibre_module_size: 12
     fibre_module_decision_source: HUMAN_REVIEW_20260902
+    reviewed_tube_conflicts:
+      "48":
+        legend_cable_spec: FIBER 48C/4T
+        legend_tube_count: 4
   # 所有正式承载设施都有稳定项目身份；光学字段仍只属于 CABLE。
   infrastructure_delivery:
     enabled: true
@@ -43,11 +47,11 @@ telecom_delivery:
     code_prefix: INF
     code_template: "{PREFIX}-{PROJECT_CODE}-{SEQ}"
     sequence_width: 6
-    endpoint_tolerance: 0.01
-  reviewed_tube_conflicts:
-      "48":
-        legend_cable_spec: FIBER 48C/4T
-        legend_tube_count: 4
+    # 本图正式 CABLE 的唯一证据角色为 DISTRIBUTION；只在该唯一性成立时
+    # 将网络设施 TYPE_LOG 作为图纸级规则推断，不推广到其他图纸。
+    allow_single_drawing_role_fallback: true
+    # finalizer 在重投影后的 EPSG:4326 上运行；约等于毫米级精确共点。
+    endpoint_tolerance: 0.00000001
   # 规划设计图状态：对象/图层明文优先，未标状态的授权业务层才使用 EN PROJET default。
   status_inference:
     enabled: true

@@ -53,6 +53,9 @@ $qgisPython = "<QGIS安装目录>\bin\python-qgis-ltr.bat"
 - FDT 全部在 SITE，所属光学 CABLE 全接入；
 - Indonesia 43 个 FAT/PTECH 共点，容量 16；43 个 FAT 到各自 `CONNECTED_CABLE_HANDLE` 对应光缆的距离为 0；
 - Indonesia Gorontalo 正式 CABLE 采用单图画像 `MODULO=12`：24C→2T、48C→4T；48C 的源 2T/图例 4T 冲突必须在 GPKG 审计字段中完整可追溯；
+- Indonesia 正式 INFRASTRUCTURE 的 CODE/NOM 均为唯一 `INF-IDN-GOR-xxxxxx`，Sling Wire 仍不得出现任何光纤容量或光学端点；
+- Gorontalo 状态应满足源 `EXISTING→DEPLOYE`、源 `NEW→EN PROJET`，其余授权八层对象才可使用规划图默认；检查 `FIELD_EVIDENCE_JSON` 中的等级和来源；
+- 规划 CABLE 无占用表时允许 `NB_FIBRE_UTIL=0`、`NB_FIBRE_DISP=CAPACITE`，但证据等级必须为 `PROFILE_DEFAULT`；
 - Indonesia 682 个 Homepass IMB：682 个源 HANDLE 唯一、43 个服务区与 43 个 FAT 为唯一完整匹配、679 个数字 CODE、3 个具名对象不造 CODE、682 个 BPE_CODE 均可解析；
 - 八个父图层显示 `图层名 [实际数量]`，标准子类保留并正确显示 `[0]`；
 - 无证据字段仍为 NULL/candidate；

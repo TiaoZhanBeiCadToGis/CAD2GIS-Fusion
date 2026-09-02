@@ -9,8 +9,10 @@
 - FDT/Rack 全局映射为 SITE；Morocco 1 个 SITE 接 7 条光学 CABLE；Indonesia 组装后的 2 个 SITE 各直接接 2 条正式 CABLE，3 个源端口仍保留为证据。
 - Indonesia DMPH 父树约束、跨视口 HANDLE 去污染、回走轨迹折叠、FAT/PTECH 共点、Sling Wire→INF/AERIEN 和双根 CABLE 定向/CODE 已落地。
 - Indonesia 正式 CABLE 为 26 条 Distribution；全部填写标准 `CODE/NOM/ORIGINE/EXTREMITE/TYPE_CABLE/REF_PM`，CODE 按下游设备稳定派生，`REF_PM` 引用 FDT SITE。未发现可证实的 Transport 或 Raccordement，不按容量猜角色。
+- 字段证据账本区分 `SOURCE_STRICT/TOPOLOGY_STRICT/HUMAN_CONFIRMED/RULE_INFERRED/PROFILE_DEFAULT`；严格 CABLE 字段禁止 default，所有受控推断均可在 GPKG 的 `FIELD_EVIDENCE_JSON` 追溯。
+- Gorontalo 八层状态已启用：源 Existing/New 优先，其余授权对象才按规划图默认 `EN PROJET`。规划 CABLE 无占用台账时写 `已用=0、可用=容量`，并明确为 profile default。
 - Gorontalo 单图经人工裁决采用 `MODULO=12`，束管数由可整除的容量计算；48C 正式写 4T。源图层 `48C_2T` 与图例 `48C/4T` 的竞争证据不会被覆盖，完整保存在 GPKG 审计字段中；该规则不作为全局默认。
-- 25 条 Sling Wire 进入 INFRASTRUCTURE，另有 16 条派生承载设施；15 条无设备分叉/悬端和 7 条根不可达线路进入专用复核层，不污染正式 CABLE。远端尾缆修复使 3 条线路完成装配后进入根可达性复核，总待复核数仍为 22。
+- 25 条 Sling Wire 进入 INFRASTRUCTURE，另有 16 条派生承载设施；41 条均具有稳定 `INF-IDN-GOR-xxxxxx` CODE/NOM，但 Sling 不具有光学容量或光学端点。15 条无设备分叉/悬端和 7 条根不可达线路进入专用复核层，不污染正式 CABLE。
 - 43/43 FAT 与 PTECH 精确共点，并与各自原图记录的光缆 HANDLE 精确相交；其中 11 个唯一尾端执行了证据化共点修复。验收会同时读取正式 CABLE 与两个复核层，避免把证据隔离误判为线路丢失。
 - 服务关系策略按结构证据自动选择，不依赖国家名。Indonesia 682 条 Home Number 以源文字点生成 IMB，43 个区域与最终共点 FAT 做唯一完整匹配；679 个数字门牌按批准前缀生成 CODE，3 个具名学校不编造 CODE，682 个 BPE_CODE 均可解析。
 - Morocco 17 个 IMB 均保留源 `Imm xx` 名称并落在服务 PBO 上；共享墙附近的 `Imm 08` 通过唯一完整标签—服务面匹配落到 `PBO-AGA-ALB-TR2-241`，精确共点。17 个唯一引用且精确共点的 PBO 按项目负责人确认写入 `MODE_POSE=IMMEUBLE` 与建筑接入角色；普通邻近或多候选不得反推。
@@ -46,6 +48,7 @@ python -m pytest project/tests -q
 - 本地无关的 CAD 工作副本、临时目录和 Morocco 预览/GPKG 不纳入提交；禁止使用 `git add -A`、`reset --hard` 或 force push。
 - 覆盖前版本已归档到 `data/archive/final_snapshots/20260901_211425_Indonesia_219353c/`，合并前提交 `8323654` 的正式 Indonesia 又精确归档为 `data/archive/final_snapshots/20260901_before_remote_tail_merge_8323654.zip`。
 - 2026-09-02 的 `MODULO=12` 成品覆盖前，上一版 Indonesia 已归档到 `data/archive/final_snapshots/20260902_before_modulo12_65e89eb_Indonesia/`。
+- 本轮字段证据版覆盖前，上一版 Indonesia 已复制归档到 `data/archive/final_snapshots/20260902_before_field_evidence_d6b24b5_Indonesia/`；源目录未删除。
 
 完整同步与验收步骤见 [GIT_SYNC_GUIDE.md](./GIT_SYNC_GUIDE.md)。
 
@@ -53,6 +56,6 @@ python -m pytest project/tests -q
 
 1. 完成 GIS 组对 Morocco 17 个自动派生 IMB 服务关系、Indonesia 682 个 Homepass/FAT 关系和两国 ZPM/ZNRO 的人工复核；自动唯一匹配仍不等于人工签字。
 2. 为新图纸建立不依赖项目名的回归样本，验证 `profile=auto` 与未知图层处理。
-3. 把候选字段、证据来源和人工晋级状态纳入稳定 DDL。
+3. 将已实现的字段证据 JSON/依赖核心升级为稳定 DDL、QGIS 联动表单和多人裁决流程。
 4. 评估 QGIS 远程瓦片在弱网和缓存清空时的交互延迟。
 5. 后续提交继续按同步指南使用显式文件白名单，并在推送前后复核 `develop/0-basic-environment`。

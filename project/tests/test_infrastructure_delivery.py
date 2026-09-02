@@ -84,3 +84,59 @@ def test_profile_disabled_does_not_create_infrastructure_identity() -> None:
     report = prepare_infrastructure_delivery([infra], {}, {}, [])
     assert "CODE" not in infra.fixed_props
     assert report.manifest == []
+
+
+def test_infrastructure_subsegment_inherits_unique_covering_cable_role() -> None:
+    cable = feature(
+        "CABLE", "C1", LineString([(0, 0), (20, 0)]),
+        {"TYPE_CABLE": "DISTRIBUTION", "SOURCE_HANDLE": "C1"},
+    )
+    infra = feature(
+        "INFRASTRUCTURE", "I1", LineString([(5, 0), (10, 0)]),
+        {"TYPE": "SOUTERRAIN", "SOURCE_HANDLE": "I1"},
+    )
+
+    report = prepare_infrastructure_delivery([cable, infra], CONFIG, {}, [])
+
+    assert infra.fixed_props["TYPE_LOG"] == "DISTRIBUTION"
+    assert report.assigned_roles == 1
+
+
+def test_untyped_source_handle_match_falls_back_to_typed_spatial_cable() -> None:
+    raw = feature(
+        "CABLE", "RAW", LineString([(0, 0), (20, 0)]),
+        {"SOURCE_HANDLE": "RAW"},
+    )
+    formal = feature(
+        "CABLE", "FORMAL", LineString([(0, 0), (20, 0)]),
+        {"TYPE_CABLE": "DISTRIBUTION", "SOURCE_HANDLE": "FORMAL"},
+    )
+    infra = feature(
+        "INFRASTRUCTURE", "I1", LineString([(5, 0), (10, 0)]),
+        {
+            "TYPE": "SOUTERRAIN", "SOURCE_HANDLE": "I1",
+            "SOURCE_CABLE_HANDLES": '["RAW"]',
+        },
+    )
+
+    prepare_infrastructure_delivery([raw, formal, infra], CONFIG, {}, [])
+
+    assert infra.fixed_props["TYPE_LOG"] == "DISTRIBUTION"
+
+
+def test_profile_may_apply_one_evidenced_drawing_role_to_network_infrastructure() -> None:
+    cable = feature(
+        "CABLE", "C1", LineString([(0, 0), (1, 0)]),
+        {"TYPE_CABLE": "DISTRIBUTION"},
+    )
+    remote_infra = _infra("REMOTE", 20)
+
+    prepare_infrastructure_delivery(
+        [cable, remote_infra],
+        {**CONFIG, "allow_single_drawing_role_fallback": True}, {}, [],
+    )
+
+    assert remote_infra.fixed_props["TYPE_LOG"] == "DISTRIBUTION"
+    assert evidence_for(remote_infra, "TYPE_LOG").rule_id == (
+        "SINGLE_EVIDENCED_DRAWING_CABLE_ROLE"
+    )

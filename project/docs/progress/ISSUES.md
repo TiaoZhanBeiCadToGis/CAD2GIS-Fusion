@@ -24,12 +24,16 @@
 
 1. 远程底图在弱网下仍会拖慢 QGIS 主线程绘制。
 2. Shapefile 有 10 字符字段名和编码限制；完整审计以 GPKG 为准。
-3. 候选值/provenance 尚未统一为跨八层状态机。
+3. 字段证据账本与核心依赖失效已实现；尚缺 QGIS 表单侧的跨字段联动 UI、多人裁决工作流和跨八层完整状态机。
 4. 大型 DWG 仍以全量重跑为主，缺少阶段缓存。
 5. Indonesia 报告虽为 0 个结构/语义错误，但约 1.5 万条“CAD 无外部业务字段”和旧值域告警仍会把综合健康分压为 0；需把证据缺失、值域兼容与真正结构风险拆成独立指标，不能仅看单一总分。
 
 ## 本轮已解决（2026-09-02）
 
+- **字段证据等级与门禁已落地**：CABLE 的 `CODE/ORIGINE/EXTREMITE/TYPE_CABLE/CAPACITE` 只接受源、唯一拓扑或人工确认；`MODULO/TUBE_COUNT/NB_FIBRE_UTIL/NB_FIBRE_DISP` 可用受控推断/default，但必须写完整证据链。源/人工值不会被依赖重算静默覆盖。
+- **Gorontalo 状态推断已扩展到八层且不外泄**：源 `EXISTING→DEPLOYE`、`NEW/PROPOSED/PLANNED→EN PROJET`、明文施工中→`EN COURS DE DEPLOIEMENT`；只有本图 profile 授权的未标对象使用 `EN PROJET` default。
+- **Indonesia INF CODE/NOM 已收口**：25 条 Sling 与 16 条派生设施均按稳定源键生成 `INF-IDN-GOR-xxxxxx`；Sling 仍无光学容量/光学端点。INF 端点与 `TYPE_LOG` 只在唯一拓扑关系时填写，歧义保留复核。
+- **智能设计字段联动核心已记录并实现**：容量/MODULO/束管/纤芯状态、状态切换、端点/角色/CODE 引用可执行依赖重算或失效；QGIS 编辑表单的交互式联动留待后期智能设计阶段。
 - **Indonesia 48C 束管冲突已裁决并保留审计链**：业务光缆源图层写 `FO Cable 48C_2T`，图例写 `FIBER 48C/4T`。项目负责人确认 Gorontalo 单图采用 `MODULO=12`，故 48C 正式写 `TUBE_COUNT=4`；原始 2T、图例 4T、计算值、规则来源和人工裁决标识写入 GPKG 审计字段。该规则只存在于 `gorontalo_dmph.yaml`，不会污染 Morocco 或其他新图纸；容量不能被 12 整除时不强填。
 
 ## 本轮已解决（2026-09-01）

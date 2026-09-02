@@ -157,13 +157,26 @@ def _assign_role(
     props = infra.fixed_props
     referenced = _refs(props.get("SOURCE_CABLE_HANDLES"))
     candidates = [item for item in cables if _source_handle(item) in referenced]
-    if not candidates and infra.geometry is not None:
+    roles = {
+        _text((item.fixed_props or {}).get("TYPE_CABLE")).upper()
+        for item in candidates
+        if _text((item.fixed_props or {}).get("TYPE_CABLE")).upper()
+        in {"TRANSPORT", "DISTRIBUTION", "RACCORDEMENT"}
+    }
+    if not roles and infra.geometry is not None:
         spatial = [
             item for item in cables
             if item.geometry is not None
-            and infra.geometry.hausdorff_distance(item.geometry) <= 1e-9
+            and (
+                infra.geometry.hausdorff_distance(item.geometry) <= 1e-9
+                or (
+                    infra.geometry.length > 0
+                    and infra.geometry.intersection(item.geometry).length
+                    / infra.geometry.length >= 0.999999
+                )
+            )
         ]
-        candidates = spatial if len(spatial) == 1 else []
+        candidates = list({id(item): item for item in [*candidates, *spatial]}.values())
     roles = {
         _text((item.fixed_props or {}).get("TYPE_CABLE")).upper()
         for item in candidates
@@ -214,6 +227,31 @@ def prepare_infrastructure_delivery(
                 rule_id="SOURCE_INFRASTRUCTURE_TYPE",
                 refs=(_source_handle(item),), scope="DRAWING_PROFILE",
             )
+
+    if bool(config.get("allow_single_drawing_role_fallback", False)):
+        role_cables = [
+            item for item in cables
+            if _text((item.fixed_props or {}).get("TYPE_CABLE")).upper()
+            in {"TRANSPORT", "DISTRIBUTION", "RACCORDEMENT"}
+        ]
+        drawing_roles = {
+            _text(item.fixed_props.get("TYPE_CABLE")).upper()
+            for item in role_cables
+        }
+        if len(drawing_roles) == 1:
+            role = next(iter(drawing_roles))
+            refs = tuple(sorted(stable_feature_key(item) for item in role_cables))
+            for item in infrastructure:
+                if _text(item.fixed_props.get("TYPE_LOG")):
+                    continue
+                item.fixed_props["TYPE_LOG"] = role
+                report.assigned_roles += 1
+                _evidence(
+                    item, "TYPE_LOG", role,
+                    level="RULE_INFERRED", source_type="TOPOLOGY",
+                    rule_id="SINGLE_EVIDENCED_DRAWING_CABLE_ROLE",
+                    refs=refs, scope="DRAWING_PROFILE",
+                )
 
     frozen_sequences = [
         sequence for key, record in previous_manifest.items()

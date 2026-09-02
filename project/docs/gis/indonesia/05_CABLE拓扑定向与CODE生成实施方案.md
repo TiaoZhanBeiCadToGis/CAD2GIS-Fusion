@@ -57,8 +57,13 @@ Gorontalo 图纸画像将 `SLING_WIRE` 从 CABLE 重映射到 INFRASTRUCTURE：
 | CABLE 角色 | 不适用 |
 | 光学端点 | 禁止 |
 | 基础设施端点 | 仅在唯一命中正式 PTECH 时填写 |
+| `CODE/NOM` | 以源 HANDLE/稳定键冻结为 `INF-IDN-GOR-{SEQ:06d}`；NOM 无源名称时跟随 CODE |
 
 不得因 Sling Wire 连接 FAT 与 Homepass，就额外制造一条 RACCORDEMENT 光缆。只有源图存在实际光缆或明确入户光缆证据时，才能产生该 CABLE。
+
+INF 的 `TYPE_LOG` 只在其来源 HANDLE 或唯一几何关系可绑定一条已确认
+CABLE 时继承 Transport/Distribution/Raccordement；多候选保持空值并进入
+复核。INF CODE 是正式设施身份，不代表它具有光纤容量。
 
 ### 3.3 光学 CABLE
 

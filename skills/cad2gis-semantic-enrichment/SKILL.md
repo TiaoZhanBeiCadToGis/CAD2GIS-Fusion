@@ -47,8 +47,9 @@ schemas, or QGIS styling.
 9. Treat a CAD legend/table family as source vocabulary, not as the final
    eight-layer class. A drawing profile may move a confirmed physical support
    such as Gorontalo `SLING WIRE` to `INFRASTRUCTURE/AERIEN`; clear optical
-   capacity/endpoints/CODE and preserve rejected source fields as audit
-   evidence. Never apply that drawing-scoped decision globally.
+   capacity and optical endpoints, but allow a profile-authorized stable
+   INFRASTRUCTURE identity with field evidence. Preserve rejected source
+   fields as audit evidence. Never apply that drawing-scoped decision globally.
 10. Render FDT/SITE as a restrained fixed-size point marker. Never reconstruct
    the source rack footprint as a giant filled QGIS business symbol; the
    footprint remains contact/audit evidence in the rich delivery.
