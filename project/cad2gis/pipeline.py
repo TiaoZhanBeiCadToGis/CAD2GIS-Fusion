@@ -804,11 +804,13 @@ class Pipeline:
         settings = self.config.get("telecom_delivery", {}) or {}
         rooted_delivery = settings.get("rooted_delivery", {}) or {}
         cable_delivery = settings.get("cable_delivery", {}) or {}
+        infrastructure_delivery = settings.get("infrastructure_delivery", {}) or {}
         manifest, report = apply_project_profile(
             ctx.gis_features, profile, previous_manifest,
             ctx.target_epsg or ctx.source_epsg,
             rooted_delivery_config=rooted_delivery,
             cable_delivery_config=cable_delivery,
+            infrastructure_delivery_config=infrastructure_delivery,
             review_features=ctx.review_features,
         )
         if fields_before is not None:

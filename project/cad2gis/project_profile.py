@@ -410,6 +410,7 @@ def apply_project_profile(
     geometry_epsg: Optional[int],
     rooted_delivery_config: Optional[Dict[str, Any]] = None,
     cable_delivery_config: Optional[Dict[str, Any]] = None,
+    infrastructure_delivery_config: Optional[Dict[str, Any]] = None,
     review_features: Optional[List[GISFeature]] = None,
 ) -> Tuple[List[ManifestRecord], Dict[str, Any]]:
     """Apply safe fills and return manifest plus a field-level audit report."""
@@ -453,6 +454,15 @@ def apply_project_profile(
             review_features=review_features,
         )
 
+    infrastructure_report = None
+    infrastructure_delivery_config = infrastructure_delivery_config or {}
+    if infrastructure_delivery_config.get("enabled"):
+        from .infrastructure_delivery import prepare_infrastructure_delivery
+        infrastructure_report = prepare_infrastructure_delivery(
+            features, infrastructure_delivery_config, previous_manifest,
+            review_features,
+        )
+
     # 3 GEOMETRY. X/Y are always WGS84; length is metric only when provable.
     _fill_geometry(features, geometry_epsg, profile, events)
 
@@ -484,7 +494,13 @@ def apply_project_profile(
         source_handle = _text(props.get("SOURCE_HANDLE") or feature.handle)
         stable_key = stable_feature_key(feature)
         code = _existing_code(feature)
-        rule_id, sequence, source_kind = "SOURCE", None, "SOURCE"
+        rule_id = _text(props.get("CODE_RULE_ID") or props.get("CODE_SOURCE")) or "SOURCE"
+        sequence = props.get("INF_CODE_SEQUENCE")
+        source_kind = (
+            "TOPOLOGY"
+            if _text(props.get("CODE_SOURCE")) == "TOPOLOGY_PROJECT_DERIVED"
+            else "SOURCE"
+        )
         manual = override_map.get((source_handle, layer, "CODE"))
         if not code and manual:
             code, rule_id, source_kind = _text(manual.value), "MANUAL_OVERRIDE", "MANUAL"
@@ -618,6 +634,9 @@ def apply_project_profile(
         "field_null_summary": _collect_field_null_summary(features),
         "rooted_delivery_finalization": rooted_report,
         "multi_root_cable_finalization": multi_root_report,
+        "infrastructure_finalization": (
+            asdict(infrastructure_report) if infrastructure_report is not None else None
+        ),
     }
     return manifest, report
 
