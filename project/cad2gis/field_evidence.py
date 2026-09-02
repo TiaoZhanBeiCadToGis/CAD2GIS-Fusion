@@ -162,6 +162,25 @@ def evidence_for(feature: GISFeature, field: str) -> Optional[FieldEvidence]:
     return field_evidence_index(feature).get(_text(field).upper())
 
 
+def invalidate_field_evidence(
+    feature: GISFeature, field: str, *, decision_status: str = "STALE",
+) -> list[FieldEvidence]:
+    """Invalidate accepted evidence for a field and keep its audit record."""
+    target = _text(field).upper()
+    kept: list[FieldEvidence] = []
+    invalidated: list[FieldEvidence] = []
+    for item in field_evidence_history(feature):
+        if item.field == target and item.decision_status == ACCEPTED_DECISION_STATUS:
+            invalidated.append(replace(
+                item, decision_status=_text(decision_status).upper() or "STALE",
+            ))
+        else:
+            kept.append(item)
+    if invalidated:
+        _write_history(feature, [*kept, *invalidated])
+    return invalidated
+
+
 def load_field_evidence_policy(path: Optional[str | Path] = None) -> dict[str, Any]:
     source = (
         Path(path)
