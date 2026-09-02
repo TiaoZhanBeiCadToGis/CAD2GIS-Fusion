@@ -1,8 +1,8 @@
 {
   "profile": null,
   "formal_feature_count": 963,
-  "assigned_code_count": 919,
-  "unassigned_code_count": 44,
+  "assigned_code_count": 960,
+  "unassigned_code_count": 3,
   "events": [
     {
       "stable_key": "a35c6fc6ec6f84fa99d7244f",
@@ -18615,1076 +18615,6 @@
       "new_value": null
     },
     {
-      "stable_key": "00dc940225d0615f3287388e",
-      "layer": "INFRASTRUCTURE",
-      "handle": "1358F",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-00DC940225D0"
-    },
-    {
-      "stable_key": "00dc940225d0615f3287388e",
-      "layer": "INFRASTRUCTURE",
-      "handle": "1358F",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "02964992ac2e9604355536a3",
-      "layer": "INFRASTRUCTURE",
-      "handle": "1355F",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-02964992AC2E"
-    },
-    {
-      "stable_key": "02964992ac2e9604355536a3",
-      "layer": "INFRASTRUCTURE",
-      "handle": "1355F",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "164feecdb48f0865c4cad7c2",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13586",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-164FEECDB48F"
-    },
-    {
-      "stable_key": "164feecdb48f0865c4cad7c2",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13586",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "1bd7a38def45de896504ba90",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13583",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-1BD7A38DEF45"
-    },
-    {
-      "stable_key": "1bd7a38def45de896504ba90",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13583",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "1c2fd56cdac119995732344f",
-      "layer": "INFRASTRUCTURE",
-      "handle": "1356B",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-1C2FD56CDAC1"
-    },
-    {
-      "stable_key": "1c2fd56cdac119995732344f",
-      "layer": "INFRASTRUCTURE",
-      "handle": "1356B",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "1c8762a48339b5d0d706be40",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-13542",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-1C8762A48339"
-    },
-    {
-      "stable_key": "1c8762a48339b5d0d706be40",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-13542",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "1f69d45a8befe4fec104a5d5",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13598",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-1F69D45A8BEF"
-    },
-    {
-      "stable_key": "1f69d45a8befe4fec104a5d5",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13598",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "2435d0396a2fec09c7053d09",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-13552",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-2435D0396A2F"
-    },
-    {
-      "stable_key": "2435d0396a2fec09c7053d09",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-13552",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "2435d0396a2fec09c7053d09",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-13552",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-2435D0396A2F"
-    },
-    {
-      "stable_key": "2435d0396a2fec09c7053d09",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-13552",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "2435d0396a2fec09c7053d09",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-13552",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-2435D0396A2F"
-    },
-    {
-      "stable_key": "2435d0396a2fec09c7053d09",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-13552",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "286da6695cb20753a78c148a",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13562",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-286DA6695CB2"
-    },
-    {
-      "stable_key": "286da6695cb20753a78c148a",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13562",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "3189bb1be642f6ce8b8a6743",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13565",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-3189BB1BE642"
-    },
-    {
-      "stable_key": "3189bb1be642f6ce8b8a6743",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13565",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "4541820a7b7f973495e44a0a",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13571",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-4541820A7B7F"
-    },
-    {
-      "stable_key": "4541820a7b7f973495e44a0a",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13571",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "4f4e5ca98ef3cf8319a23ff0",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13568",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-4F4E5CA98EF3"
-    },
-    {
-      "stable_key": "4f4e5ca98ef3cf8319a23ff0",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13568",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "51b9a46b81cc97b9bfa045e2",
-      "layer": "INFRASTRUCTURE",
-      "handle": "135A1",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-51B9A46B81CC"
-    },
-    {
-      "stable_key": "51b9a46b81cc97b9bfa045e2",
-      "layer": "INFRASTRUCTURE",
-      "handle": "135A1",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "5980ba009ffaf878ed55341d",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13580",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-5980BA009FFA"
-    },
-    {
-      "stable_key": "5980ba009ffaf878ed55341d",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13580",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "6144120278d4a3fe135403fe",
-      "layer": "INFRASTRUCTURE",
-      "handle": "1359B",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-6144120278D4"
-    },
-    {
-      "stable_key": "6144120278d4a3fe135403fe",
-      "layer": "INFRASTRUCTURE",
-      "handle": "1359B",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "6c0fea76cde9273b93732395",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13595",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-6C0FEA76CDE9"
-    },
-    {
-      "stable_key": "6c0fea76cde9273b93732395",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13595",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "79483321f5381fbb8a9ce6d7",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-13549",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-79483321F538"
-    },
-    {
-      "stable_key": "79483321f5381fbb8a9ce6d7",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-13549",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "8c7c0c4c0b175306c5d8128f",
-      "layer": "INFRASTRUCTURE",
-      "handle": "1357A",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-8C7C0C4C0B17"
-    },
-    {
-      "stable_key": "8c7c0c4c0b175306c5d8128f",
-      "layer": "INFRASTRUCTURE",
-      "handle": "1357A",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "9a55b382c32da43acf899eee",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13574",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-9A55B382C32D"
-    },
-    {
-      "stable_key": "9a55b382c32da43acf899eee",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13574",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "a097d751b81d0dbba551bc8b",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13592",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-A097D751B81D"
-    },
-    {
-      "stable_key": "a097d751b81d0dbba551bc8b",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13592",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "acc2a079e680be9f62dad903",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13589",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-ACC2A079E680"
-    },
-    {
-      "stable_key": "acc2a079e680be9f62dad903",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13589",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "b3fda07e9891a9826e0341a4",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13577",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-B3FDA07E9891"
-    },
-    {
-      "stable_key": "b3fda07e9891a9826e0341a4",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13577",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "bda3e1e46d9ba3148933e0be",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-1354C",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-BDA3E1E46D9B"
-    },
-    {
-      "stable_key": "bda3e1e46d9ba3148933e0be",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-1354C",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "bda3e1e46d9ba3148933e0be",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-1354C",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-BDA3E1E46D9B"
-    },
-    {
-      "stable_key": "bda3e1e46d9ba3148933e0be",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-1354C",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "bda3e1e46d9ba3148933e0be",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-1354C",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-BDA3E1E46D9B"
-    },
-    {
-      "stable_key": "bda3e1e46d9ba3148933e0be",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-1354C",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "c54d5d24325dd63d360c9414",
-      "layer": "INFRASTRUCTURE",
-      "handle": "1359E",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-C54D5D24325D"
-    },
-    {
-      "stable_key": "c54d5d24325dd63d360c9414",
-      "layer": "INFRASTRUCTURE",
-      "handle": "1359E",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "c5ccd0c710abf2321297e98d",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13559",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-C5CCD0C710AB"
-    },
-    {
-      "stable_key": "c5ccd0c710abf2321297e98d",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13559",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "c72003b83624c2e08ff8af34",
-      "layer": "INFRASTRUCTURE",
-      "handle": "1356E",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-C72003B83624"
-    },
-    {
-      "stable_key": "c72003b83624c2e08ff8af34",
-      "layer": "INFRASTRUCTURE",
-      "handle": "1356E",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "cf04c3ffd83fe262c9f62be8",
-      "layer": "INFRASTRUCTURE",
-      "handle": "1358C",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-CF04C3FFD83F"
-    },
-    {
-      "stable_key": "cf04c3ffd83fe262c9f62be8",
-      "layer": "INFRASTRUCTURE",
-      "handle": "1358C",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "d23826e8e795421cd52ebdf6",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-13546",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-D23826E8E795"
-    },
-    {
-      "stable_key": "d23826e8e795421cd52ebdf6",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-13546",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "d23826e8e795421cd52ebdf6",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-13546",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-D23826E8E795"
-    },
-    {
-      "stable_key": "d23826e8e795421cd52ebdf6",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-13546",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "d23826e8e795421cd52ebdf6",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-13546",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-D23826E8E795"
-    },
-    {
-      "stable_key": "d23826e8e795421cd52ebdf6",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-13546",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "d23826e8e795421cd52ebdf6",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-13546",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-D23826E8E795"
-    },
-    {
-      "stable_key": "d23826e8e795421cd52ebdf6",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-13546",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "d23826e8e795421cd52ebdf6",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-13546",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-D23826E8E795"
-    },
-    {
-      "stable_key": "d23826e8e795421cd52ebdf6",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-13546",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "d2de346f8d4b8391ff4c317a",
-      "layer": "INFRASTRUCTURE",
-      "handle": "1355C",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-D2DE346F8D4B"
-    },
-    {
-      "stable_key": "d2de346f8d4b8391ff4c317a",
-      "layer": "INFRASTRUCTURE",
-      "handle": "1355C",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "e1c643f04125e7b6a3b4b36b",
-      "layer": "INFRASTRUCTURE",
-      "handle": "1357D",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-E1C643F04125"
-    },
-    {
-      "stable_key": "e1c643f04125e7b6a3b4b36b",
-      "layer": "INFRASTRUCTURE",
-      "handle": "1357D",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "f03e02afca8dd1cbe545ea42",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-1354F",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-F03E02AFCA8D"
-    },
-    {
-      "stable_key": "f03e02afca8dd1cbe545ea42",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-1354F",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "f03e02afca8dd1cbe545ea42",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-1354F",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-F03E02AFCA8D"
-    },
-    {
-      "stable_key": "f03e02afca8dd1cbe545ea42",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-1354F",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "f03e02afca8dd1cbe545ea42",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-1354F",
-      "field": "CODE_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "STABLE_SOURCE_GEOMETRY_KEY_V1",
-      "old_value": null,
-      "new_value": "INF-CAND-F03E02AFCA8D"
-    },
-    {
-      "stable_key": "f03e02afca8dd1cbe545ea42",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-1354F",
-      "field": "CODE",
-      "source": "UNAVAILABLE",
-      "rule_id": "NO_CONFIRMED_RULE",
-      "old_value": null,
-      "new_value": null
-    },
-    {
-      "stable_key": "c5ccd0c710abf2321297e98d",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13559",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-C5CCD0C710AB"
-    },
-    {
-      "stable_key": "d2de346f8d4b8391ff4c317a",
-      "layer": "INFRASTRUCTURE",
-      "handle": "1355C",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-D2DE346F8D4B"
-    },
-    {
-      "stable_key": "02964992ac2e9604355536a3",
-      "layer": "INFRASTRUCTURE",
-      "handle": "1355F",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-02964992AC2E"
-    },
-    {
-      "stable_key": "286da6695cb20753a78c148a",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13562",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-286DA6695CB2"
-    },
-    {
-      "stable_key": "3189bb1be642f6ce8b8a6743",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13565",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-3189BB1BE642"
-    },
-    {
-      "stable_key": "4f4e5ca98ef3cf8319a23ff0",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13568",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-4F4E5CA98EF3"
-    },
-    {
-      "stable_key": "1c2fd56cdac119995732344f",
-      "layer": "INFRASTRUCTURE",
-      "handle": "1356B",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-1C2FD56CDAC1"
-    },
-    {
-      "stable_key": "c72003b83624c2e08ff8af34",
-      "layer": "INFRASTRUCTURE",
-      "handle": "1356E",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-C72003B83624"
-    },
-    {
-      "stable_key": "4541820a7b7f973495e44a0a",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13571",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-4541820A7B7F"
-    },
-    {
-      "stable_key": "9a55b382c32da43acf899eee",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13574",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-9A55B382C32D"
-    },
-    {
-      "stable_key": "b3fda07e9891a9826e0341a4",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13577",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-B3FDA07E9891"
-    },
-    {
-      "stable_key": "8c7c0c4c0b175306c5d8128f",
-      "layer": "INFRASTRUCTURE",
-      "handle": "1357A",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-8C7C0C4C0B17"
-    },
-    {
-      "stable_key": "e1c643f04125e7b6a3b4b36b",
-      "layer": "INFRASTRUCTURE",
-      "handle": "1357D",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-E1C643F04125"
-    },
-    {
-      "stable_key": "5980ba009ffaf878ed55341d",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13580",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-5980BA009FFA"
-    },
-    {
-      "stable_key": "1bd7a38def45de896504ba90",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13583",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-1BD7A38DEF45"
-    },
-    {
-      "stable_key": "164feecdb48f0865c4cad7c2",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13586",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-164FEECDB48F"
-    },
-    {
-      "stable_key": "acc2a079e680be9f62dad903",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13589",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-ACC2A079E680"
-    },
-    {
-      "stable_key": "cf04c3ffd83fe262c9f62be8",
-      "layer": "INFRASTRUCTURE",
-      "handle": "1358C",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-CF04C3FFD83F"
-    },
-    {
-      "stable_key": "00dc940225d0615f3287388e",
-      "layer": "INFRASTRUCTURE",
-      "handle": "1358F",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-00DC940225D0"
-    },
-    {
-      "stable_key": "a097d751b81d0dbba551bc8b",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13592",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-A097D751B81D"
-    },
-    {
-      "stable_key": "6c0fea76cde9273b93732395",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13595",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-6C0FEA76CDE9"
-    },
-    {
-      "stable_key": "1f69d45a8befe4fec104a5d5",
-      "layer": "INFRASTRUCTURE",
-      "handle": "13598",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-1F69D45A8BEF"
-    },
-    {
-      "stable_key": "6144120278d4a3fe135403fe",
-      "layer": "INFRASTRUCTURE",
-      "handle": "1359B",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-6144120278D4"
-    },
-    {
-      "stable_key": "c54d5d24325dd63d360c9414",
-      "layer": "INFRASTRUCTURE",
-      "handle": "1359E",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-C54D5D24325D"
-    },
-    {
-      "stable_key": "51b9a46b81cc97b9bfa045e2",
-      "layer": "INFRASTRUCTURE",
-      "handle": "135A1",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-51B9A46B81CC"
-    },
-    {
       "stable_key": "6ec85d544a1271a48cd8fa8c",
       "layer": "PTECH",
       "handle": "13658",
@@ -21353,166 +20283,6 @@
       "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
       "new_value": "MR.DMPH.P114"
-    },
-    {
-      "stable_key": "1c8762a48339b5d0d706be40",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-13542",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-1C8762A48339"
-    },
-    {
-      "stable_key": "d23826e8e795421cd52ebdf6",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-13546",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-D23826E8E795"
-    },
-    {
-      "stable_key": "d23826e8e795421cd52ebdf6",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-13546",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-D23826E8E795"
-    },
-    {
-      "stable_key": "d23826e8e795421cd52ebdf6",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-13546",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-D23826E8E795"
-    },
-    {
-      "stable_key": "d23826e8e795421cd52ebdf6",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-13546",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-D23826E8E795"
-    },
-    {
-      "stable_key": "d23826e8e795421cd52ebdf6",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-13546",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-D23826E8E795"
-    },
-    {
-      "stable_key": "79483321f5381fbb8a9ce6d7",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-13549",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-79483321F538"
-    },
-    {
-      "stable_key": "bda3e1e46d9ba3148933e0be",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-1354C",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-BDA3E1E46D9B"
-    },
-    {
-      "stable_key": "bda3e1e46d9ba3148933e0be",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-1354C",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-BDA3E1E46D9B"
-    },
-    {
-      "stable_key": "bda3e1e46d9ba3148933e0be",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-1354C",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-BDA3E1E46D9B"
-    },
-    {
-      "stable_key": "f03e02afca8dd1cbe545ea42",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-1354F",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-F03E02AFCA8D"
-    },
-    {
-      "stable_key": "f03e02afca8dd1cbe545ea42",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-1354F",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-F03E02AFCA8D"
-    },
-    {
-      "stable_key": "f03e02afca8dd1cbe545ea42",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-1354F",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-F03E02AFCA8D"
-    },
-    {
-      "stable_key": "2435d0396a2fec09c7053d09",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-13552",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-2435D0396A2F"
-    },
-    {
-      "stable_key": "2435d0396a2fec09c7053d09",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-13552",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-2435D0396A2F"
-    },
-    {
-      "stable_key": "2435d0396a2fec09c7053d09",
-      "layer": "INFRASTRUCTURE",
-      "handle": "INF-13552",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
-      "old_value": null,
-      "new_value": "INF-CAND-2435D0396A2F"
     },
     {
       "stable_key": "a35c6fc6ec6f84fa99d7244f",
@@ -40716,8 +39486,8 @@
     }
   ],
   "null_summary": {
-    "OTHER_FIELDS_REQUIRE_SOURCE_OR_EXTERNAL_DATA": 919,
-    "NO_CONFIRMED_SOURCE": 44
+    "OTHER_FIELDS_REQUIRE_SOURCE_OR_EXTERNAL_DATA": 960,
+    "NO_CONFIRMED_SOURCE": 3
   },
   "field_null_summary": {
     "SITE": {
@@ -40728,7 +39498,6 @@
         "FABRIQUANT": 2,
         "REF_PRODUIT": 2,
         "MODE_POSE": 2,
-        "STATUT": 2,
         "PROPRIETAIRE": 2,
         "GESTIONNAIRE": 2,
         "ADRESSE": 2,
@@ -40752,7 +39521,6 @@
         "REF_BPE": 43,
         "NB_CASSETTES": 43,
         "CABLE_AMONT": 43,
-        "STATUT": 43,
         "PROPRIETAIRE": 43,
         "GESTIONNAIRE": 43,
         "ADRESSE": 43,
@@ -40765,14 +39533,10 @@
     "INFRASTRUCTURE": {
       "features": 41,
       "missing": {
-        "CODE": 41,
-        "NOM": 41,
         "REF_PLAQUE": 41,
-        "ORIGINE": 10,
-        "EXTREMITE": 7,
+        "ORIGINE": 5,
+        "EXTREMITE": 2,
         "COMPOSITION": 41,
-        "TYPE_LOG": 41,
-        "STATUT": 41,
         "PROPRIETAIRE": 41,
         "GESTIONNAIRE": 41,
         "COMMENT": 41
@@ -40787,7 +39551,6 @@
         "HAUTEUR_APPUI": 167,
         "TYPE_APPUI": 167,
         "EFFORT_APPUI": 167,
-        "STATUT": 118,
         "PROPRIETAIRE": 167,
         "GESTIONNAIRE": 167,
         "ADRESSE": 167,
@@ -40802,7 +39565,6 @@
       "missing": {
         "REF_PLAQUE": 1,
         "REF_NRO": 1,
-        "STATUT": 1,
         "NB_PRISES": 1,
         "COMMENT": 1
       },
@@ -40815,7 +39577,6 @@
         "REF_NRO": 1,
         "REF_SRO": 1,
         "REF_PM": 1,
-        "STATUT": 1,
         "NB_PRISES": 1,
         "COMMENT": 1
       },
@@ -40843,7 +39604,6 @@
         "NB_LOC_PRO": 682,
         "NB_LOC_TOTAL": 682,
         "RACCORDEMENT": 682,
-        "STATUT": 682,
         "GESTION": 682,
         "NUM_GESTION": 682,
         "NB_ETAGES": 682,
@@ -40867,7 +39627,6 @@
         "TYPE_FIBRE": 26,
         "NB_FIBRES_UTILISEES": 26,
         "NB_FIBRES_DISPONIBLES": 26,
-        "STATUT": 26,
         "PROPRIETAIRE": 26,
         "GESTIONNAIRE": 26,
         "TYPE_PROPRIETE": 26,
@@ -40890,6 +39649,818 @@
       "DMPH-2.011": 7
     },
     "missing_roots": []
+  },
+  "infrastructure_finalization": {
+    "manifest": [
+      {
+        "stable_key": "2435d0396a2fec09c7053d09",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "INF-13552",
+        "code": "INF-IDN-GOR-000001",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 1,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "d23826e8e795421cd52ebdf6",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "INF-13546",
+        "code": "INF-IDN-GOR-000002",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 2,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "d23826e8e795421cd52ebdf6",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "INF-13546",
+        "code": "INF-IDN-GOR-000003",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 3,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "bda3e1e46d9ba3148933e0be",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "INF-1354C",
+        "code": "INF-IDN-GOR-000004",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 4,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "f03e02afca8dd1cbe545ea42",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "INF-1354F",
+        "code": "INF-IDN-GOR-000005",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 5,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "1bd7a38def45de896504ba90",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "13583",
+        "code": "INF-IDN-GOR-000006",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 6,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "d23826e8e795421cd52ebdf6",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "INF-13546",
+        "code": "INF-IDN-GOR-000007",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 7,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "d23826e8e795421cd52ebdf6",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "INF-13546",
+        "code": "INF-IDN-GOR-000008",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 8,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "2435d0396a2fec09c7053d09",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "INF-13552",
+        "code": "INF-IDN-GOR-000009",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 9,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "1c8762a48339b5d0d706be40",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "INF-13542",
+        "code": "INF-IDN-GOR-000010",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 10,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "d2de346f8d4b8391ff4c317a",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "1355C",
+        "code": "INF-IDN-GOR-000011",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 11,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "286da6695cb20753a78c148a",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "13562",
+        "code": "INF-IDN-GOR-000012",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 12,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "1f69d45a8befe4fec104a5d5",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "13598",
+        "code": "INF-IDN-GOR-000013",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 13,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "3189bb1be642f6ce8b8a6743",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "13565",
+        "code": "INF-IDN-GOR-000014",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 14,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "02964992ac2e9604355536a3",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "1355F",
+        "code": "INF-IDN-GOR-000015",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 15,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "2435d0396a2fec09c7053d09",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "INF-13552",
+        "code": "INF-IDN-GOR-000016",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 16,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "c5ccd0c710abf2321297e98d",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "13559",
+        "code": "INF-IDN-GOR-000017",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 17,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "4f4e5ca98ef3cf8319a23ff0",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "13568",
+        "code": "INF-IDN-GOR-000018",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 18,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "1c2fd56cdac119995732344f",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "1356B",
+        "code": "INF-IDN-GOR-000019",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 19,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "c72003b83624c2e08ff8af34",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "1356E",
+        "code": "INF-IDN-GOR-000020",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 20,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "9a55b382c32da43acf899eee",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "13574",
+        "code": "INF-IDN-GOR-000021",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 21,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "4541820a7b7f973495e44a0a",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "13571",
+        "code": "INF-IDN-GOR-000022",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 22,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "8c7c0c4c0b175306c5d8128f",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "1357A",
+        "code": "INF-IDN-GOR-000023",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 23,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "b3fda07e9891a9826e0341a4",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "13577",
+        "code": "INF-IDN-GOR-000024",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 24,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "d23826e8e795421cd52ebdf6",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "INF-13546",
+        "code": "INF-IDN-GOR-000025",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 25,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "164feecdb48f0865c4cad7c2",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "13586",
+        "code": "INF-IDN-GOR-000026",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 26,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "acc2a079e680be9f62dad903",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "13589",
+        "code": "INF-IDN-GOR-000027",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 27,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "e1c643f04125e7b6a3b4b36b",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "1357D",
+        "code": "INF-IDN-GOR-000028",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 28,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "5980ba009ffaf878ed55341d",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "13580",
+        "code": "INF-IDN-GOR-000029",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 29,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "79483321f5381fbb8a9ce6d7",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "INF-13549",
+        "code": "INF-IDN-GOR-000030",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 30,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "00dc940225d0615f3287388e",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "1358F",
+        "code": "INF-IDN-GOR-000031",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 31,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "cf04c3ffd83fe262c9f62be8",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "1358C",
+        "code": "INF-IDN-GOR-000032",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 32,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "bda3e1e46d9ba3148933e0be",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "INF-1354C",
+        "code": "INF-IDN-GOR-000033",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 33,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "bda3e1e46d9ba3148933e0be",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "INF-1354C",
+        "code": "INF-IDN-GOR-000034",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 34,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "6c0fea76cde9273b93732395",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "13595",
+        "code": "INF-IDN-GOR-000035",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 35,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "a097d751b81d0dbba551bc8b",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "13592",
+        "code": "INF-IDN-GOR-000036",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 36,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "f03e02afca8dd1cbe545ea42",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "INF-1354F",
+        "code": "INF-IDN-GOR-000037",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 37,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "f03e02afca8dd1cbe545ea42",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "INF-1354F",
+        "code": "INF-IDN-GOR-000038",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 38,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "6144120278d4a3fe135403fe",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "1359B",
+        "code": "INF-IDN-GOR-000039",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 39,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "51b9a46b81cc97b9bfa045e2",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "135A1",
+        "code": "INF-IDN-GOR-000040",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 40,
+        "status": "FROZEN"
+      },
+      {
+        "stable_key": "c54d5d24325dd63d360c9414",
+        "source_file": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "layer": "INFRASTRUCTURE",
+        "source_handle": "1359E",
+        "code": "INF-IDN-GOR-000041",
+        "rule_id": "STABLE_INFRASTRUCTURE_IDENTITY",
+        "sequence": 41,
+        "status": "FROZEN"
+      }
+    ],
+    "assigned_codes": 41,
+    "assigned_names": 41,
+    "assigned_endpoints": 10,
+    "assigned_roles": 41,
+    "reviews": []
+  },
+  "deployment_status_inference": {
+    "assigned": 963,
+    "by_status": {
+      "DEPLOYE": 49,
+      "EN PROJET": 914
+    },
+    "by_level": {
+      "PROFILE_DEFAULT": 796,
+      "SOURCE_STRICT": 167
+    },
+    "conflicts": [],
+    "skipped": 0
+  },
+  "field_dependency_reconciliation": {
+    "mutations": [
+      {
+        "stable_key": "1bc00e1053bb0794861798e5",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "1bc00e1053bb0794861798e5",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 24,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "d83e392029c9775c9dec9c5d",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "d83e392029c9775c9dec9c5d",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 24,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "4ce1e2e8ad34605d34173141",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "4ce1e2e8ad34605d34173141",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 48,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "8ea6955f55633b92d03da92f",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "8ea6955f55633b92d03da92f",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 24,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "9697e010d110db0e25d8100e",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "9697e010d110db0e25d8100e",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 24,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "9e469c4b013cc1cdd47468cd",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "9e469c4b013cc1cdd47468cd",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 24,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "fb4b0db6a6a4be86299ac9c6",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "fb4b0db6a6a4be86299ac9c6",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 24,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "257263b9851c6f0cd268dc56",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "257263b9851c6f0cd268dc56",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 48,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "83589c2ccda635a346fefbfb",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "83589c2ccda635a346fefbfb",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 48,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "7e812677f6d0ba690c1c4a05",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "7e812677f6d0ba690c1c4a05",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 48,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "e5ce931b4a6d614a51acdfb2",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "e5ce931b4a6d614a51acdfb2",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 48,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "d3886ac6079e768e76a69a68",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "d3886ac6079e768e76a69a68",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 48,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "f8cb4ea2099f43fc34e212bd",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "f8cb4ea2099f43fc34e212bd",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 48,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "df18b0cf1fbd3a56fdc68bd0",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "df18b0cf1fbd3a56fdc68bd0",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 48,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "64c41c9bde388a350801c6a6",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "64c41c9bde388a350801c6a6",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 48,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "1285ad68b685f12c402aa5ec",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "1285ad68b685f12c402aa5ec",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 48,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "d521a601ad5918e28c70f8d4",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "d521a601ad5918e28c70f8d4",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 48,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "46c974dac04bc74f31d18aec",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "46c974dac04bc74f31d18aec",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 48,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "0324cdf7cdf45df1cf58990c",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "0324cdf7cdf45df1cf58990c",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 48,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "f54be8c878830778fff64874",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "f54be8c878830778fff64874",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 48,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "b5c9fc3ff06940c09940a255",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "b5c9fc3ff06940c09940a255",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 48,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "6c90c1452b2709b870428ba6",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "6c90c1452b2709b870428ba6",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 48,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "b6df786046a910216fe4ce1c",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "b6df786046a910216fe4ce1c",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 24,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "8f5d2b70c47c74fe15ed8fb9",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "8f5d2b70c47c74fe15ed8fb9",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 24,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "c93e1ed11d0ec2b8a2aadac0",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "c93e1ed11d0ec2b8a2aadac0",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 24,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "1f1c252c7e784815cc265a82",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "1f1c252c7e784815cc265a82",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 24,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      }
+    ],
+    "conflicts": [],
+    "invalidated": []
+  },
+  "field_evidence_validation": {
+    "invalid": [],
+    "accepted_by_level": {
+      "HUMAN_CONFIRMED": 26,
+      "PROFILE_DEFAULT": 848,
+      "RULE_INFERRED": 82,
+      "SOURCE_STRICT": 234,
+      "TOPOLOGY_STRICT": 220
+    }
   },
   "service_relation_code_backfill": {
     "linked": 0,
