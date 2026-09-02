@@ -3,8 +3,10 @@ from shapely.geometry import LineString, Point
 from cad2gis.field_dependency_audit import (
     audit_code_dependencies,
     audit_field_decisions,
+    audit_field_evidence,
     snapshot_formal_fields,
 )
+from cad2gis.field_evidence import FieldEvidence, attach_field_evidence
 from cad2gis.project_profile import stable_feature_key
 from fusion_test_helpers import feature
 
@@ -97,3 +99,24 @@ def test_field_decision_audit_accepts_a_traceable_multi_event_chain():
     assert [item["status"] for item in decisions] == [
         "RECORDED_CHANGE", "RECORDED_CHANGE",
     ]
+
+
+def test_field_evidence_audit_delegates_to_acceptance_gate():
+    cable = feature(
+        "CABLE", "C1", LineString([(0, 0), (1, 0)]), {"CAPACITE": 48},
+    )
+    attach_field_evidence(cable, FieldEvidence(
+        field="CAPACITE", value=48, evidence_level="PROFILE_DEFAULT",
+        source_type="PROJECT", rule_id="BAD_DEFAULT", source_refs=("C1",),
+        confidence=1.0, scope="DRAWING_PROFILE",
+    ))
+    policy = {
+        "enforce_all_formal_nonempty": False,
+        "field_rules": {"CABLE": {"CAPACITE": {
+            "allowed_levels": ["SOURCE_STRICT"],
+        }}},
+    }
+
+    report = audit_field_evidence([cable], policy)
+
+    assert report["invalid"][0]["reason"] == "LEVEL_NOT_ALLOWED"
