@@ -2,7 +2,10 @@ from __future__ import annotations
 
 from shapely.geometry import LineString, Point
 
-from cad2gis.field_dependencies import apply_field_change
+from cad2gis.field_dependencies import (
+    apply_field_change,
+    reconcile_cable_material_fields,
+)
 from cad2gis.field_evidence import (
     FieldEvidence,
     attach_field_evidence,
@@ -95,6 +98,19 @@ def test_capacity_change_recomputes_default_fibre_counts() -> None:
     assert {item.field for item in report.mutations} >= {
         "CAPACITE", "TUBE_COUNT", "NB_FIBRE_DISP",
     }
+
+
+def test_reconcile_applies_planned_defaults_without_synthetic_change() -> None:
+    cable = _planned_cable()
+    cable.fixed_props.pop("NB_FIBRE_UTIL")
+    cable.fixed_props.pop("NB_FIBRE_DISP")
+
+    report = reconcile_cable_material_fields([cable], CONTRACT)
+
+    assert cable.fixed_props["NB_FIBRE_UTIL"] == 0
+    assert cable.fixed_props["NB_FIBRE_DISP"] == 48
+    assert evidence_for(cable, "NB_FIBRE_DISP").evidence_level == "PROFILE_DEFAULT"
+    assert report.conflicts == []
 
 
 def test_deployed_status_invalidates_planned_fibre_default() -> None:

@@ -12,6 +12,7 @@ from typing import Any, Dict, Iterable, List, Mapping, Optional, Tuple
 from shapely.geometry import LineString, MultiPoint, Point
 from shapely.ops import split, unary_union
 
+from .field_evidence import FieldEvidence, attach_field_evidence
 from .models import GISFeature
 
 
@@ -36,6 +37,18 @@ def _props(feature: GISFeature) -> Dict[str, Any]:
 
 def _source_handle(feature: GISFeature) -> str:
     return _text(_props(feature).get("SOURCE_HANDLE") or feature.handle)
+
+
+def _attach(
+    feature: GISFeature, field_name: str, value: Any, *, level: str,
+    source_type: str, rule_id: str, refs: Iterable[str], scope: str = "OBJECT",
+) -> None:
+    attach_field_evidence(feature, FieldEvidence(
+        field=field_name, value=value, evidence_level=level,
+        source_type=source_type, rule_id=rule_id,
+        source_refs=tuple(_text(item) for item in refs if _text(item)),
+        confidence=1.0, scope=scope,
+    ))
 
 
 def is_optical_cable(feature: GISFeature) -> bool:
@@ -505,6 +518,19 @@ def _apply_reviewed_fibre_module(
     props["TUBE_COUNT_EVIDENCE_JSON"] = json.dumps(
         evidence, ensure_ascii=False, sort_keys=True,
     )
+    refs = tuple(filter(None, (
+        _source_handle(cable), legend_cable_spec, decision_source,
+    )))
+    _attach(
+        cable, "MODULO", module_size, level="HUMAN_CONFIRMED",
+        source_type="MANUAL", rule_id="GORONTALO_REVIEWED_MODULE_12",
+        refs=refs, scope="DRAWING_PROFILE",
+    )
+    _attach(
+        cable, "TUBE_COUNT", resolved_tube_count, level="RULE_INFERRED",
+        source_type="TOPOLOGY", rule_id="CAPACITY_DIV_MODULE",
+        refs=("CAPACITE", "MODULO"),
+    )
     if any(
         value is not None and value != resolved_tube_count
         for value in (source_tube_count, legend_tube_count)
@@ -669,6 +695,30 @@ def finalize_multi_root_cable_fields(
                     props["NOM"] = code
                     props["NOM_STATUS"] = "CODE_FALLBACK"
                 cable.instance_id = code
+                topology_refs = (
+                    _source_handle(cable), _source_handle(upstream),
+                    _source_handle(downstream),
+                )
+                for field_name, value in (
+                    ("ORIGINE", props["ORIGINE"]),
+                    ("EXTREMITE", props["EXTREMITE"]),
+                    ("TYPE_CABLE", props["TYPE_CABLE"]),
+                    ("CODE", props["CODE"]),
+                ):
+                    _attach(
+                        cable, field_name, value, level="TOPOLOGY_STRICT",
+                        source_type="TOPOLOGY",
+                        rule_id="MULTI_ROOT_DOWNSTREAM_FINALIZER",
+                        refs=topology_refs,
+                    )
+                if props.get("CAPACITE") not in (None, ""):
+                    source_handles = _text(props.get("SOURCE_CABLE_HANDLES"))
+                    _attach(
+                        cable, "CAPACITE", props["CAPACITE"],
+                        level="SOURCE_STRICT", source_type="SOURCE",
+                        rule_id="ASSEMBLED_SOURCE_CABLE_CAPACITY",
+                        refs=(source_handles or _source_handle(cable),),
+                    )
                 if a != upstream_handle:
                     cable.geometry = LineString(list(reversed(cable.geometry.coords)))
                     props["ENDPOINT_A_HANDLE"], props["ENDPOINT_B_HANDLE"] = b, a

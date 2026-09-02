@@ -5,6 +5,7 @@ import json
 from shapely.geometry import LineString, Point
 
 from cad2gis.models import GISFeature
+from cad2gis.field_evidence import evidence_for
 from cad2gis.multi_root_cable_delivery import (
     assemble_optical_device_links,
     finalize_multi_root_cable_fields,
@@ -213,6 +214,8 @@ def test_finalizer_orients_two_roots_and_derives_downstream_codes() -> None:
     assert list(cable1.geometry.coords)[0] == (0.0, 0.0)
     assert cable2.fixed_props["CODE"] == "CDI-IDN-GOR-DMPH-2.011.B01"
     assert cable2.fixed_props["REF_PM"] == "FDT-02"
+    for field_name in ("CODE", "ORIGINE", "EXTREMITE", "TYPE_CABLE"):
+        assert evidence_for(cable1, field_name).evidence_level == "TOPOLOGY_STRICT"
     assert report["root_asset_counts"] == {"DMPH-1.010": 1, "DMPH-2.011": 1}
 
 

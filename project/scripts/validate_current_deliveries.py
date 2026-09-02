@@ -131,9 +131,13 @@ def validate_indonesia_cable_frames(
         raise AssertionError("Indonesia source-unnamed CABLE NOM is not CODE fallback")
     if cable["CAPACITE"].isna().any():
         raise AssertionError("Indonesia formal optical CABLE lost source capacity")
-    for field in ("NB_FIBRE_UTIL", "NB_FIBRE_DISP"):
-        if cable[field].notna().any():
-            raise AssertionError(f"Indonesia CABLE fabricated {field}")
+    used = pd.to_numeric(cable["NB_FIBRE_UTIL"], errors="coerce")
+    available = pd.to_numeric(cable["NB_FIBRE_DISP"], errors="coerce")
+    capacity = pd.to_numeric(cable["CAPACITE"], errors="coerce")
+    if used.isna().any() or not used.eq(0).all():
+        raise AssertionError("Indonesia planned CABLE used fibres are not audited zero defaults")
+    if available.isna().any() or not available.eq(capacity).all():
+        raise AssertionError("Indonesia planned CABLE available fibres do not equal capacity")
 
     site_codes = set(site["CODE"].fillna("").astype(str).str.strip()) - {""}
     pm_refs = set(cable["REF_PM"].fillna("").astype(str).str.strip()) - {""}
@@ -169,8 +173,14 @@ def validate_indonesia_cable_frames(
         "PHYSICAL_SUPPORT"
     ).all():
         raise AssertionError("Indonesia Sling Wire lost physical-support semantics")
-    if sling["CODE"].fillna("").astype(str).str.strip().ne("").any():
-        raise AssertionError("Indonesia Sling Wire received an invented CODE")
+    infra_codes = infrastructure["CODE"].fillna("").astype(str).str.strip()
+    infra_names = infrastructure["NOM"].fillna("").astype(str).str.strip()
+    if infra_codes.eq("").any() or infra_codes.duplicated().any():
+        raise AssertionError("Indonesia INFRASTRUCTURE CODE is empty or duplicated")
+    if not infra_codes.str.match(r"^INF-IDN-GOR-\d{6}$").all():
+        raise AssertionError("Indonesia INFRASTRUCTURE CODE does not follow stable project format")
+    if not infra_names.eq(infra_codes).all():
+        raise AssertionError("Indonesia source-unnamed INFRASTRUCTURE NOM is not CODE fallback")
 
     return {
         "formal_optical_cable": len(cable),

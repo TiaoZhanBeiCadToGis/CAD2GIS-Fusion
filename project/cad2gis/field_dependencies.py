@@ -340,3 +340,16 @@ def apply_field_change(
     if _layer(target) == "CABLE" and normalized_field == "TYPE_CABLE":
         _propagate_cable_role(features, target, _text(value).upper(), report)
     return report
+
+
+def reconcile_cable_material_fields(
+    features: Iterable[GISFeature],
+    contract: Optional[Mapping[str, Any]] = None,
+) -> DependencyReport:
+    """Reconcile authorized cable material defaults without a fake user edit."""
+    settings = dict(contract or load_field_dependency_contract())
+    report = DependencyReport()
+    for feature in features:
+        if _layer(feature) == "CABLE":
+            _reconcile_cable_materials(feature, settings, report)
+    return report

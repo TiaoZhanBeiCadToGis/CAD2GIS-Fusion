@@ -91,15 +91,15 @@ def test_indonesia_cable_validator_requires_formal_optical_assets_and_sling_in_i
             "TYPE_CABLE": "DISTRIBUTION",
             "REF_PM": "FDT-01",
             "CAPACITE": 48,
-            "NB_FIBRE_UTIL": None,
-            "NB_FIBRE_DISP": None,
+            "NB_FIBRE_UTIL": 0,
+            "NB_FIBRE_DISP": 48,
             "SOURCE_CABLE_HANDLES": '["13546"]',
         }]
     )
     infrastructure = pd.DataFrame(
         [{
-            "CODE": None,
-            "NOM": None,
+            "CODE": "INF-IDN-GOR-000001",
+            "NOM": "INF-IDN-GOR-000001",
             "TYPE": "AERIEN",
             "SOURCE_SUBTYPE": "SLING_WIRE",
             "TOPOLOGY_ROLE": "PHYSICAL_SUPPORT",

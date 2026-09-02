@@ -411,6 +411,7 @@ def apply_project_profile(
     rooted_delivery_config: Optional[Dict[str, Any]] = None,
     cable_delivery_config: Optional[Dict[str, Any]] = None,
     infrastructure_delivery_config: Optional[Dict[str, Any]] = None,
+    status_inference_config: Optional[Dict[str, Any]] = None,
     review_features: Optional[List[GISFeature]] = None,
 ) -> Tuple[List[ManifestRecord], Dict[str, Any]]:
     """Apply safe fills and return manifest plus a field-level audit report."""
@@ -618,6 +619,18 @@ def apply_project_profile(
             features, rooted_project_code,
         )
 
+    # Strict topology/source finalizers run before scoped status defaults and
+    # dependent material values.  The final gate validates the accepted ledger.
+    from .deployment_status import apply_deployment_status
+    from .field_dependencies import reconcile_cable_material_fields
+    from .field_evidence import validate_field_evidence
+
+    status_report = apply_deployment_status(
+        features, status_inference_config or {},
+    )
+    dependency_report = reconcile_cable_material_fields(features)
+    evidence_report = validate_field_evidence(features)
+
     nulls = _collect_null_reasons(features)
     for feature in features:
         feature.fixed_props["FIELD_PROVENANCE"] = json.dumps(
@@ -637,6 +650,9 @@ def apply_project_profile(
         "infrastructure_finalization": (
             asdict(infrastructure_report) if infrastructure_report is not None else None
         ),
+        "deployment_status_inference": asdict(status_report),
+        "field_dependency_reconciliation": asdict(dependency_report),
+        "field_evidence_validation": evidence_report,
     }
     return manifest, report
 
