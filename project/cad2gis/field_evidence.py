@@ -1,0 +1,282 @@
+"""Field-level evidence ledger and delivery acceptance gates.
+
+The ledger distinguishes source facts, deterministic topology, reviewed
+decisions, scoped inference and scoped defaults.  A plausible value without a
+complete trace is not accepted merely because it satisfies a value domain.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import asdict, dataclass, replace
+from pathlib import Path
+from typing import Any, Iterable, Mapping, Optional
+
+import yaml
+
+from .models import GISFeature
+
+
+EVIDENCE_LEVELS = {
+    "SOURCE_STRICT",
+    "TOPOLOGY_STRICT",
+    "HUMAN_CONFIRMED",
+    "RULE_INFERRED",
+    "PROFILE_DEFAULT",
+    "UNRESOLVED",
+}
+ACCEPTED_DECISION_STATUS = "ACCEPTED"
+BUSINESS_LAYER_BY_CODE = {
+    "4101011": "IMB",
+    "4102011": "SITE",
+    "4103011": "BOITE",
+    "4104011": "PTECH",
+    "4203011": "CABLE",
+    "4204011": "INFRASTRUCTURE",
+    "4304011": "ZPM",
+    "4305011": "ZNRO",
+}
+
+
+def _text(value: Any) -> str:
+    return "" if value is None else str(value).strip()
+
+
+def _layer(feature: GISFeature) -> str:
+    return BUSINESS_LAYER_BY_CODE.get(
+        str(feature.standard_code),
+        _text(feature.feature_type or feature.layer).upper(),
+    )
+
+
+def _props(feature: GISFeature) -> dict[str, Any]:
+    if not isinstance(feature.fixed_props, dict):
+        feature.fixed_props = {}
+    return feature.fixed_props
+
+
+@dataclass(frozen=True)
+class FieldEvidence:
+    field: str
+    value: Any
+    evidence_level: str
+    source_type: str
+    rule_id: str
+    source_refs: tuple[str, ...]
+    confidence: float
+    scope: str
+    decision_status: str = ACCEPTED_DECISION_STATUS
+
+    def normalized(self) -> "FieldEvidence":
+        refs = tuple(_text(item) for item in self.source_refs if _text(item))
+        try:
+            confidence = float(self.confidence)
+        except (TypeError, ValueError):
+            confidence = -1.0
+        return replace(
+            self,
+            field=_text(self.field).upper(),
+            evidence_level=_text(self.evidence_level).upper(),
+            source_type=_text(self.source_type).upper(),
+            rule_id=_text(self.rule_id),
+            source_refs=refs,
+            confidence=confidence,
+            scope=_text(self.scope).upper(),
+            decision_status=_text(self.decision_status).upper(),
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        row = asdict(self.normalized())
+        row["source_refs"] = list(row["source_refs"])
+        return row
+
+    @classmethod
+    def from_dict(cls, row: Mapping[str, Any]) -> "FieldEvidence":
+        refs = row.get("source_refs")
+        if isinstance(refs, str):
+            refs = (refs,)
+        elif isinstance(refs, (list, tuple)):
+            refs = tuple(refs)
+        else:
+            refs = ()
+        return cls(
+            field=row.get("field", ""),
+            value=row.get("value"),
+            evidence_level=row.get("evidence_level", ""),
+            source_type=row.get("source_type", ""),
+            rule_id=row.get("rule_id", ""),
+            source_refs=refs,
+            confidence=row.get("confidence", -1.0),
+            scope=row.get("scope", ""),
+            decision_status=row.get("decision_status", ""),
+        ).normalized()
+
+
+def field_evidence_history(feature: GISFeature) -> list[FieldEvidence]:
+    raw = _props(feature).get("FIELD_EVIDENCE_JSON")
+    if not raw:
+        return []
+    try:
+        rows = json.loads(raw) if isinstance(raw, str) else raw
+    except (TypeError, ValueError):
+        return []
+    if not isinstance(rows, list):
+        return []
+    return [FieldEvidence.from_dict(row) for row in rows if isinstance(row, Mapping)]
+
+
+def _write_history(feature: GISFeature, rows: Iterable[FieldEvidence]) -> None:
+    _props(feature)["FIELD_EVIDENCE_JSON"] = json.dumps(
+        [item.to_dict() for item in rows],
+        ensure_ascii=False,
+        sort_keys=True,
+        default=str,
+    )
+
+
+def attach_field_evidence(feature: GISFeature, evidence: FieldEvidence) -> None:
+    """Append evidence while superseding the prior accepted field decision."""
+    current = evidence.normalized()
+    history = []
+    for item in field_evidence_history(feature):
+        if (
+            item.field == current.field
+            and item.decision_status == ACCEPTED_DECISION_STATUS
+        ):
+            history.append(replace(item, decision_status="SUPERSEDED"))
+        else:
+            history.append(item)
+    history.append(current)
+    _write_history(feature, history)
+
+
+def field_evidence_index(feature: GISFeature) -> dict[str, FieldEvidence]:
+    result: dict[str, FieldEvidence] = {}
+    for item in field_evidence_history(feature):
+        if item.decision_status == ACCEPTED_DECISION_STATUS:
+            result[item.field] = item
+    return result
+
+
+def evidence_for(feature: GISFeature, field: str) -> Optional[FieldEvidence]:
+    return field_evidence_index(feature).get(_text(field).upper())
+
+
+def load_field_evidence_policy(path: Optional[str | Path] = None) -> dict[str, Any]:
+    source = (
+        Path(path)
+        if path is not None
+        else Path(__file__).resolve().parents[1] / "config" / "field_evidence_policy.yaml"
+    )
+    data = yaml.safe_load(source.read_text(encoding="utf-8")) or {}
+    if not isinstance(data, dict):
+        raise ValueError(f"字段证据政策必须是映射: {source}")
+    return data
+
+
+def _formal_registry() -> dict[str, set[str]]:
+    source = Path(__file__).resolve().parents[1] / "config" / "field_source_registry.json"
+    data = json.loads(source.read_text(encoding="utf-8"))
+    return {
+        layer: {str(field).upper() for field in fields}
+        for layer, fields in data.items()
+        if not str(layer).startswith("_") and isinstance(fields, Mapping)
+    }
+
+
+def _rule_for(
+    policy: Mapping[str, Any], layer: str, field: str,
+) -> Mapping[str, Any]:
+    field_rules = policy.get("field_rules") or {}
+    layer_rules = field_rules.get(layer) or {}
+    wildcard_rules = field_rules.get("*") or {}
+    return layer_rules.get(field) or wildcard_rules.get(field) or {}
+
+
+def _trace_complete(evidence: FieldEvidence) -> bool:
+    return bool(
+        evidence.field
+        and evidence.evidence_level in EVIDENCE_LEVELS
+        and evidence.source_type
+        and evidence.rule_id
+        and evidence.source_refs
+        and 0.0 <= evidence.confidence <= 1.0
+        and evidence.scope
+    )
+
+
+def validate_field_evidence(
+    features: Iterable[GISFeature],
+    policy: Optional[Mapping[str, Any]] = None,
+) -> dict[str, Any]:
+    """Validate accepted evidence for formal non-empty and governed fields."""
+    contract = dict(policy or load_field_evidence_policy())
+    enforce_all = bool(contract.get("enforce_all_formal_nonempty", False))
+    registry = _formal_registry() if enforce_all else {}
+    invalid: list[dict[str, Any]] = []
+    accepted_by_level: dict[str, int] = {}
+
+    for feature in features:
+        layer = _layer(feature)
+        props = _props(feature)
+        history_fields = {item.field for item in field_evidence_history(feature)}
+        evidence_index = field_evidence_index(feature)
+        governed = set((contract.get("field_rules") or {}).get(layer, {}))
+        governed.update((contract.get("field_rules") or {}).get("*", {}))
+        fields = governed | (registry.get(layer, set()) if enforce_all else set())
+        for field in sorted(fields):
+            value = props.get(field)
+            if value is None or (isinstance(value, str) and not value.strip()):
+                continue
+            evidence = evidence_index.get(field)
+            base = {"layer": layer, "handle": feature.handle, "field": field}
+            if evidence is None:
+                invalid.append({
+                    **base,
+                    "reason": (
+                        "NO_ACCEPTED_EVIDENCE"
+                        if field in history_fields else "MISSING_EVIDENCE"
+                    ),
+                    "evidence_level": "",
+                })
+                continue
+            if evidence.decision_status != ACCEPTED_DECISION_STATUS:
+                invalid.append({
+                    **base,
+                    "reason": "NO_ACCEPTED_EVIDENCE",
+                    "evidence_level": evidence.evidence_level,
+                })
+                continue
+            if not _trace_complete(evidence):
+                invalid.append({
+                    **base,
+                    "reason": "INCOMPLETE_TRACE",
+                    "evidence_level": evidence.evidence_level,
+                })
+                continue
+            if evidence.value != value:
+                invalid.append({
+                    **base,
+                    "reason": "VALUE_MISMATCH",
+                    "evidence_level": evidence.evidence_level,
+                })
+                continue
+            allowed = {
+                _text(item).upper()
+                for item in (_rule_for(contract, layer, field).get("allowed_levels") or [])
+            }
+            if allowed and evidence.evidence_level not in allowed:
+                invalid.append({
+                    **base,
+                    "reason": "LEVEL_NOT_ALLOWED",
+                    "evidence_level": evidence.evidence_level,
+                })
+                continue
+            accepted_by_level[evidence.evidence_level] = (
+                accepted_by_level.get(evidence.evidence_level, 0) + 1
+            )
+
+    return {
+        "invalid": invalid,
+        "accepted_by_level": dict(sorted(accepted_by_level.items())),
+    }
