@@ -11,6 +11,7 @@
 
 | # | 模块 | 说明 | 验证 |
 |---|---|---|---|
+| 110 | 字段证据等级、规划状态和 INF 身份收口 | 新增字段级证据账本及门禁、可失效依赖图、八图层 profile-gated `STATUT` 推断和 Gorontalo INF finalizer。CABLE 严格字段仅接受源/唯一拓扑/人工确认；`MODULO/TUBE_COUNT/已用/可用` 可按批准画像推断或默认并保留来源。`EXISTING→DEPLOYE`、`NEW→EN PROJET`，其余授权对象按规划图默认；41 条 INF 以稳定键生成 `INF-IDN-GOR-{SEQ:06d}`，NOM 无源名时等于 CODE。产权方/管理方仍不从项目名推填 | 原 DWG 候选重建为 963 要素：证据门禁 0 invalid/0 status conflict，PTECH 状态 49 DEPLOYE + 118 EN PROJET，26 条 CABLE 已用均 0/可用均等于容量，41 条 INF CODE/NOM 唯一且 `TYPE_LOG=DISTRIBUTION`。QGIS 0 失效层，双国回归验证通过，全量 682 passed、63 warnings。旧 Indonesia 已复制归档到 `data/archive/final_snapshots/20260902_before_field_evidence_d6b24b5_Indonesia/` |
 | 109 | Gorontalo 光缆 `MODULO` 与束管冲突裁决 | 仅在 `gorontalo_dmph.yaml` 启用人工确认的 `MODULO=12`；容量可整除时按 `TUBE_COUNT=CAPACITE/MODULO` 生成束管数。源图层 `FO Cable 48C_2T` 与图例 `FIBER 48C/4T` 冲突时，正式值采用 4T，同时在 GPKG 保存源 2T、图例 4T、计算值和 `HUMAN_REVIEW_20260902`。不修改全球默认，也不把容量用于猜测光缆角色 | 从原 DWG 全量重建正式 Indonesia：963 要素，26 条 CABLE 的标准 `CODE/NOM/ORIGINE/EXTREMITE/TYPE_CABLE` 均完整；10 条 24C 为 `MODULO=12/TUBE_COUNT=2`，16 条 48C 为 `MODULO=12/TUBE_COUNT=4` 且 16/16 冲突审计完整；Sling Wire 在 CABLE 为 0、INF 为 25。旧 final 归档至 `data/archive/final_snapshots/20260902_before_modulo12_65e89eb_Indonesia/`；双国交付验证通过，全量 655 passed、63 warnings |
 
 ---
