@@ -36,6 +36,14 @@ telecom_delivery:
     # 原始 2T 仍由最终化逻辑写入审计证据，不把该规则扩展到其他图纸。
     fibre_module_size: 12
     fibre_module_decision_source: HUMAN_REVIEW_20260902
+  # 所有正式承载设施都有稳定项目身份；光学字段仍只属于 CABLE。
+  infrastructure_delivery:
+    enabled: true
+    project_code: IDN-GOR
+    code_prefix: INF
+    code_template: "{PREFIX}-{PROJECT_CODE}-{SEQ}"
+    sequence_width: 6
+    endpoint_tolerance: 0.01
   reviewed_tube_conflicts:
       "48":
         legend_cable_spec: FIBER 48C/4T

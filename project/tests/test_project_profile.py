@@ -265,6 +265,31 @@ def test_project_profile_reserves_multi_root_topology_derived_cable_code():
     assert report["multi_root_cable_finalization"]["assigned_assets"] == 1
 
 
+def test_project_profile_runs_scoped_infrastructure_finalizer_before_manifest() -> None:
+    infra = GISFeature(
+        handle="SLING-01", feature_type="INFRASTRUCTURE", standard_code="4204011",
+        layer="INFRASTRUCTURE", source_file="idn.dxf",
+        geometry=LineString([(0, 0), (10, 0)]),
+        fixed_props={"SOURCE_HANDLE": "SLING-01", "TYPE": "AERIEN"},
+    )
+    config = {
+        "enabled": True,
+        "project_code": "IDN-GOR",
+        "code_prefix": "INF",
+        "code_template": "{PREFIX}-{PROJECT_CODE}-{SEQ}",
+        "sequence_width": 6,
+    }
+
+    manifest, report = apply_project_profile(
+        [infra], None, {}, 3857, infrastructure_delivery_config=config,
+    )
+
+    assert infra.fixed_props["CODE"] == "INF-IDN-GOR-000001"
+    assert infra.fixed_props["NOM"] == "INF-IDN-GOR-000001"
+    assert manifest[0].rule_id == "STABLE_INFRASTRUCTURE_IDENTITY"
+    assert report["infrastructure_finalization"]["assigned_codes"] == 1
+
+
 def test_zpm_ref_sro_and_ref_pm_are_synchronized_aliases():
     zone = GISFeature(
         handle="Z1", feature_type="ZPM", standard_code="4304011",
