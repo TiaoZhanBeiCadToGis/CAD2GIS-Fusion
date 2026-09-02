@@ -36,7 +36,18 @@ telecom_delivery:
     # 原始 2T 仍由最终化逻辑写入审计证据，不把该规则扩展到其他图纸。
     fibre_module_size: 12
     fibre_module_decision_source: HUMAN_REVIEW_20260902
-    reviewed_tube_conflicts:
+  reviewed_tube_conflicts:
       "48":
         legend_cable_spec: FIBER 48C/4T
         legend_tube_count: 4
+  # 规划设计图状态：对象/图层明文优先，未标状态的授权业务层才使用 EN PROJET default。
+  status_inference:
+    enabled: true
+    drawing_context: PLANNING_DESIGN
+    design_default: EN PROJET
+    default_layers: [SITE, BOITE, PTECH, IMB, CABLE, INFRASTRUCTURE, ZPM, ZNRO]
+    source_fields: [SOURCE_STATUS, STATUS_LABEL, SOURCE_LAYER, LAYER]
+    source_terms:
+      DEPLOYE: [EXISTING, EXIST, EKSISTING]
+      EN PROJET: [NEW, PROPOSED, PLANNED]
+      EN COURS DE DEPLOIEMENT: [UNDER CONSTRUCTION, CONSTRUCTION IN PROGRESS]
