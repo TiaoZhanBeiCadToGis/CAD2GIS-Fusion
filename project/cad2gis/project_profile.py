@@ -877,6 +877,15 @@ def _collect_null_reasons(features: Iterable[GISFeature]) -> Dict[str, int]:
     return result
 
 
+def refresh_field_fill_summary(
+    features: Sequence[GISFeature], report: Dict[str, Any],
+) -> Dict[str, Any]:
+    """Refresh report snapshots after late deterministic field finalizers."""
+    report["null_summary"] = _collect_null_reasons(features)
+    report["field_null_summary"] = _collect_field_null_summary(features)
+    return report
+
+
 def write_profile_artifacts(
     out_dir: str,
     profile: Optional[Any],

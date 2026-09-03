@@ -1,0 +1,33 @@
+version: ORGANIZATION-ROLES-1.0.0
+organizations:
+  - canonical_name: INWI
+    aliases: [INWI]
+    category: NETWORK_OPERATOR
+    title_candidate: true
+    object_owner_candidate: true
+  - canonical_name: PT Eka Mas Republik (MyRepublic)
+    aliases: [PT. EKA MAS REPUBLIK, PT EKA MAS REPUBLIK, MYREPUBLIC]
+    category: NETWORK_OPERATOR
+    title_candidate: true
+    object_owner_candidate: true
+  - canonical_name: FiberHome
+    aliases: [FIBERHOME]
+    category: ENGINEERING_SUPPLIER
+    title_candidate: true
+    object_owner_candidate: false
+  - canonical_name: PT FiberHome Technologies Indonesia
+    aliases: [PT. FIBERHOME TECHNOLOGIES INDONESIA, PT FIBERHOME TECHNOLOGIES INDONESIA]
+    category: ENGINEERING_SUPPLIER
+    title_candidate: true
+    object_owner_candidate: false
+    priority: 10
+  - canonical_name: TELKOM
+    aliases: [TELKOM]
+    category: NETWORK_OPERATOR
+    title_candidate: false
+    object_owner_candidate: true
+  - canonical_name: PLN
+    aliases: [PLN]
+    category: UTILITY_OPERATOR
+    title_candidate: false
+    object_owner_candidate: true

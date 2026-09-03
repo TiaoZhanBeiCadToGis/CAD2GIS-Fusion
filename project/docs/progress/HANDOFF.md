@@ -1,10 +1,12 @@
 # 当前开发交接
 
-> 状态日期：2026-09-02。本文替代旧 v4/v6、173/173、253/253、277/959 要素和旧 tests 口径。
+> 状态日期：2026-09-03。本文替代旧 v4/v6、173/173、253/253、277/959 要素和旧 tests 口径。
 
 ## 已完成
 
 - 核心系统保持通用模块 + 语义 profile 架构，没有为两张图纸复制专用流水线。
+- 项目参与方由系统从 DWG 标题栏、纸空间块及 OLE/Logo 可搜索回退文字自动抽取，不依赖用户口头指定。角色采用项目级默认＋对象级覆盖：运营方低等级填写适用资产 `PROPRIETAIRE/GESTIONNAIRE`，对象自有运营方证据优先；FiberHome 等工程/供应单位写入 `COMMENT` 标记，并在 `FIELD_EVIDENCE_JSON` 的独立 `PROJECT_ENGINEERING_SUPPLIER` 项中保留来源与置信度，不覆盖原 COMMENT 证据。
+- 2026-09-03 两套正式包均已按 DWG 自动参与方规则重建。Morocco 仍为 125 要素，自动得到 `INWI + FiberHome`，106 个适用资产填产权/管理方、125 个要素保留供应方证据；Indonesia 仍为 980 要素，自动得到 `PT Eka Mas Republik (MyRepublic) + PT FiberHome Technologies Indonesia`，296 个适用资产填产权/管理方、980 个要素保留供应方证据。两套严格字段门禁均为 0 invalid。Indonesia 发布前旧包已归档到 `20260903_before_project_participants_publish_976ba02_Indonesia/`；983 要素诊断包被明确拒绝，修复后 3 条图例样线均未进入正式业务层。
 - 团队版摩洛哥思路已抽象为通用的 building/service resolver、图纸语义、树形拓扑、rooted delivery 和 QGIS 样式目录。
 - FDT/Rack 全局映射为 SITE；Morocco 1 个 SITE 接 7 条光学 CABLE；Indonesia 组装后的 2 个 SITE 各直接接 4 条正式 CABLE，3 个源端口仍保留为证据。
 - Indonesia DMPH 父树约束、跨视口 HANDLE 去污染、回走轨迹折叠、FAT/PTECH 共点、Sling Wire→INF/AERIEN 和双根 CABLE 定向/CODE 已落地。
@@ -53,6 +55,7 @@ python -m pytest project/tests -q
 - 本轮字段证据版覆盖前，上一版 Indonesia 已复制归档到 `data/archive/final_snapshots/20260902_before_field_evidence_d6b24b5_Indonesia/`；源目录未删除。
 - 本轮 DMPH 正式端点修复覆盖前，上一版 Indonesia 已移动归档到 `data/archive/final_snapshots/20260902_before_dmph_endpoint_repair_e162c44_Indonesia/`；该目录仅作本地恢复，不提交远端。
 - 本轮派生 INF 挂杆同步前，正式目录分别备份/保留在 `data/archive/final_snapshots/20260902_before_infrastructure_mount_sync_Indonesia/` 与 `data/archive/final_snapshots/20260902_locked_export_before_infrastructure_mount_sync_Indonesia/`；两份仅作本地恢复，不提交远端。
+- 本轮 DWG 自动参与方正式发布前，旧 Indonesia 包已完整复制到 `data/archive/final_snapshots/20260903_before_project_participants_publish_976ba02_Indonesia/`。
 
 完整同步与验收步骤见 [GIT_SYNC_GUIDE.md](./GIT_SYNC_GUIDE.md)。
 

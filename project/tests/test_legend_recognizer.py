@@ -132,6 +132,10 @@ class TestDetectLegendRegions:
             )
             for index, label in enumerate(labels)
         ]
+        annotations.append(CADPrimitive(
+            handle="heading", entity_type="TEXT", layer="BOM",
+            geometry=Point(55, 60), text_content="CABLE TYPE",
+        ))
         physical = CADPrimitive(
             handle="physical", entity_type="LINE", layer="LEGEND-LAYER-0",
             geometry=LineString([(0, 200), (25, 200)]),
@@ -142,6 +146,111 @@ class TestDetectLegendRegions:
         assert len(regions) == 1
         assert all(legend_contains(sample, regions) for sample in samples)
         assert legend_contains(physical, regions) is False
+
+    def test_long_line_column_does_not_bridge_separate_dense_text_runs(self):
+        """A nearby semantic table must not stretch a real legend over business objects."""
+        false_labels = [
+            CADPrimitive(
+                handle=f"false-label-{index}", entity_type="TEXT", layer="BOM",
+                geometry=Point(55, index), text_content="MICRO CABLE 12FO",
+            )
+            for index in range(9)
+        ]
+        legend_labels = [
+            CADPrimitive(
+                handle=f"legend-label-{index}", entity_type="TEXT", layer="BOM",
+                geometry=Point(55, 20 + index), text_content="SLING WIRE",
+            )
+            for index in range(10)
+        ]
+        samples = [
+            CADPrimitive(
+                handle=f"sample-{index}", entity_type="LINE",
+                layer=f"LEGEND-LAYER-{index}",
+                geometry=LineString([(0, 20 + index), (25, 20 + index)]),
+            )
+            for index in range(10)
+        ]
+        distractors = [
+            CADPrimitive(
+                handle=f"business-{index}", entity_type="LINE",
+                layer=f"BUSINESS-LAYER-{index}",
+                geometry=LineString([(90, index), (115, index)]),
+            )
+            for index in range(5)
+        ]
+        heading = CADPrimitive(
+            handle="legend-heading", entity_type="TEXT", layer="BOM",
+            geometry=Point(55, 31), text_content="CABLE TYPE",
+        )
+
+        regions = detect_legend_regions(
+            [*samples, *distractors], [heading, *false_labels, *legend_labels],
+        )
+
+        assert all(legend_contains(sample, regions) for sample in samples)
+        assert all(not legend_contains(item, regions) for item in distractors)
+
+    def test_long_line_column_requires_legend_heading_and_line_samples(self):
+        labels = [
+            CADPrimitive(
+                handle=f"label-{index}", entity_type="TEXT", layer="BOM",
+                geometry=Point(55, index * 2), text_content="MICRO CABLE 12FO",
+            )
+            for index in range(9)
+        ]
+        physical_lines = [
+            CADPrimitive(
+                handle=f"physical-{index}", entity_type="LINE",
+                layer=f"PHYSICAL-{index}",
+                geometry=LineString([(0, index * 2), (25, index * 2)]),
+            )
+            # Some two-column legends expose only three parseable strokes on
+            # one side after DWG conversion.  The embedded title-block heading
+            # is therefore the additional evidence needed to accept the run.
+            for index in range(3)
+        ]
+
+        regions = detect_legend_regions(physical_lines, labels)
+
+        assert regions == []
+
+        regions = detect_legend_regions(
+            physical_lines, labels, title_texts=["CABLE TYPE"],
+        )
+        assert len(regions) == 1
+
+    def test_long_line_legend_survives_mixed_neighbouring_row_rhythms(self):
+        noise = [
+            CADPrimitive(
+                handle=f"noise-{index}", entity_type="TEXT", layer="BOM",
+                geometry=Point(55, index), text_content="MICRO CABLE 12FO",
+            )
+            for index in range(9)
+        ]
+        legend_labels = [
+            CADPrimitive(
+                handle=f"legend-{index}", entity_type="TEXT", layer="BOM",
+                geometry=Point(55, 30 + index * 10), text_content="SLING WIRE",
+            )
+            for index in range(6)
+        ]
+        samples = [
+            CADPrimitive(
+                handle=f"sample-{index}", entity_type="LINE",
+                layer=f"LEGEND-LAYER-{index}",
+                geometry=LineString([(0, 30 + index * 10), (25, 30 + index * 10)]),
+            )
+            for index in range(6)
+        ]
+        heading = CADPrimitive(
+            handle="heading", entity_type="TEXT", layer="BOM",
+            geometry=Point(55, 90), text_content="CABLE TYPE",
+        )
+
+        regions = detect_legend_regions(samples, [heading, *noise, *legend_labels])
+
+        assert all(legend_contains(sample, regions) for sample in samples)
 
 
 # ── build_legend_dictionary ───────────────────────────

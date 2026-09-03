@@ -1,18 +1,18 @@
 <!DOCTYPE qgis PUBLIC 'http://mrcc.com/qgis.dtd' 'SYSTEM'>
-<qgis autoRefreshMode="Disabled" symbologyReferenceScale="-1" version="3.44.12-Solothurn" simplifyLocal="1" simplifyMaxScale="1" styleCategories="AllStyleCategories" simplifyDrawingTol="1" maxScale="0" simplifyDrawingHints="1" hasScaleBasedVisibilityFlag="0" simplifyAlgorithm="0" minScale="100000000" labelsEnabled="0" readOnly="0" autoRefreshTime="0">
+<qgis minScale="100000000" autoRefreshTime="0" simplifyMaxScale="1" maxScale="0" simplifyDrawingHints="1" styleCategories="AllStyleCategories" labelsEnabled="0" simplifyAlgorithm="0" hasScaleBasedVisibilityFlag="0" readOnly="0" simplifyDrawingTol="1" simplifyLocal="1" autoRefreshMode="Disabled" version="3.44.13-Solothurn" symbologyReferenceScale="-1">
   <flags>
     <Identifiable>1</Identifiable>
     <Removable>1</Removable>
     <Searchable>1</Searchable>
     <Private>0</Private>
   </flags>
-  <temporal startField="" fixedDuration="0" accumulate="0" durationField="" enabled="0" startExpression="" endField="" limitMode="0" durationUnit="min" endExpression="" mode="0">
+  <temporal endExpression="" startField="" accumulate="0" enabled="0" fixedDuration="0" endField="" limitMode="0" durationField="" durationUnit="min" mode="0" startExpression="">
     <fixedRange>
       <start></start>
       <end></end>
     </fixedRange>
   </temporal>
-  <elevation zoffset="0" zscale="1" showMarkerSymbolInSurfacePlots="0" extrusionEnabled="0" extrusion="0" respectLayerSymbol="1" customToleranceEnabled="1" binding="Centroid" type="IndividualFeatures" clamping="Terrain" symbology="Line">
+  <elevation extrusionEnabled="0" clamping="Terrain" symbology="Line" zscale="1" zoffset="0" type="IndividualFeatures" respectLayerSymbol="1" binding="Centroid" extrusion="0" customToleranceEnabled="1" showMarkerSymbolInSurfacePlots="0">
     <data-defined-properties>
       <Option type="Map">
         <Option type="QString" value="" name="name"/>
@@ -21,7 +21,7 @@
       </Option>
     </data-defined-properties>
     <profileLineSymbol>
-      <symbol force_rhr="0" clip_to_extent="1" frame_rate="10" is_animated="0" type="line" name="" alpha="1">
+      <symbol alpha="1" force_rhr="0" is_animated="0" type="line" name="" clip_to_extent="1" frame_rate="10">
         <data_defined_properties>
           <Option type="Map">
             <Option type="QString" value="" name="name"/>
@@ -29,7 +29,7 @@
             <Option type="QString" value="collection" name="type"/>
           </Option>
         </data_defined_properties>
-        <layer locked="0" pass="0" enabled="1" class="SimpleLine" id="{9ef12f08-8297-489a-998f-5c93407caff3}">
+        <layer enabled="1" pass="0" class="SimpleLine" locked="0" id="{9ef12f08-8297-489a-998f-5c93407caff3}">
           <Option type="Map">
             <Option type="QString" value="0" name="align_dash_pattern"/>
             <Option type="QString" value="square" name="capstyle"/>
@@ -70,7 +70,7 @@
       </symbol>
     </profileLineSymbol>
     <profileFillSymbol>
-      <symbol force_rhr="0" clip_to_extent="1" frame_rate="10" is_animated="0" type="fill" name="" alpha="1">
+      <symbol alpha="1" force_rhr="0" is_animated="0" type="fill" name="" clip_to_extent="1" frame_rate="10">
         <data_defined_properties>
           <Option type="Map">
             <Option type="QString" value="" name="name"/>
@@ -78,7 +78,7 @@
             <Option type="QString" value="collection" name="type"/>
           </Option>
         </data_defined_properties>
-        <layer locked="0" pass="0" enabled="1" class="SimpleFill" id="{0a93e3d9-429c-411a-803a-9cc2d074f978}">
+        <layer enabled="1" pass="0" class="SimpleFill" locked="0" id="{0a93e3d9-429c-411a-803a-9cc2d074f978}">
           <Option type="Map">
             <Option type="QString" value="3x:0,0,0,0,0,0" name="border_width_map_unit_scale"/>
             <Option type="QString" value="255,158,23,255,rgb:1,0.6196078,0.0901961,1" name="color"/>
@@ -103,7 +103,7 @@
       </symbol>
     </profileFillSymbol>
     <profileMarkerSymbol>
-      <symbol force_rhr="0" clip_to_extent="1" frame_rate="10" is_animated="0" type="marker" name="" alpha="1">
+      <symbol alpha="1" force_rhr="0" is_animated="0" type="marker" name="" clip_to_extent="1" frame_rate="10">
         <data_defined_properties>
           <Option type="Map">
             <Option type="QString" value="" name="name"/>
@@ -111,7 +111,7 @@
             <Option type="QString" value="collection" name="type"/>
           </Option>
         </data_defined_properties>
-        <layer locked="0" pass="0" enabled="1" class="SimpleMarker" id="{e6dc5963-cb8d-4639-9cc3-416f952b3834}">
+        <layer enabled="1" pass="0" class="SimpleMarker" locked="0" id="{e6dc5963-cb8d-4639-9cc3-416f952b3834}">
           <Option type="Map">
             <Option type="QString" value="0" name="angle"/>
             <Option type="QString" value="square" name="cap_style"/>
@@ -144,18 +144,18 @@
       </symbol>
     </profileMarkerSymbol>
   </elevation>
-  <renderer-v2 enableorderby="0" type="RuleRenderer" forceraster="0" referencescale="-1" symbollevels="0">
-    <rules key="{5189dade-d00a-4054-a421-d1b019fdb768}">
-      <rule filter="upper(replace(replace(trim(coalesce(&quot;TYPE_CABLE&quot;,'')),' ','_'),'-','_'))='TRANSPORT'" label="Transport" key="{047e25cf-fc0d-4b25-a59f-580a89fed144}"/>
-      <rule filter="upper(replace(replace(trim(coalesce(&quot;TYPE_CABLE&quot;,'')),' ','_'),'-','_'))='DISTRIBUTION'" label="Distribution" key="{6585fbe4-eef2-4573-9431-5876d52c228a}">
-        <rule symbol="0" filter="(upper(replace(replace(trim(coalesce(&quot;TYPE_CABLE&quot;,'')),' ','_'),'-','_'))='DISTRIBUTION') AND &quot;CAPACITE&quot;=24" label="24 FO" key="{1980fd5d-937c-457d-822c-3d84d0b42c58}"/>
-        <rule symbol="1" filter="(upper(replace(replace(trim(coalesce(&quot;TYPE_CABLE&quot;,'')),' ','_'),'-','_'))='DISTRIBUTION') AND &quot;CAPACITE&quot;=48" label="48 FO" key="{806a564a-b71c-480f-90d0-b7489b30310d}"/>
+  <renderer-v2 enableorderby="0" forceraster="0" symbollevels="0" type="RuleRenderer" referencescale="-1">
+    <rules key="{546c1e88-b4a5-4704-bd0f-8c65f9f22624}">
+      <rule filter="upper(replace(replace(trim(coalesce(&quot;TYPE_CABLE&quot;,'')),' ','_'),'-','_'))='TRANSPORT'" label="Transport" key="{58aef47e-8cfa-4f9d-82c0-5a416424243e}"/>
+      <rule filter="upper(replace(replace(trim(coalesce(&quot;TYPE_CABLE&quot;,'')),' ','_'),'-','_'))='DISTRIBUTION'" label="Distribution" key="{134fee08-24c7-4e35-a1e8-17100dacc678}">
+        <rule filter="(upper(replace(replace(trim(coalesce(&quot;TYPE_CABLE&quot;,'')),' ','_'),'-','_'))='DISTRIBUTION') AND &quot;CAPACITE&quot;=24" symbol="0" label="24 FO" key="{978ed77d-a512-433f-8487-d9e5d4ea7d2b}"/>
+        <rule filter="(upper(replace(replace(trim(coalesce(&quot;TYPE_CABLE&quot;,'')),' ','_'),'-','_'))='DISTRIBUTION') AND &quot;CAPACITE&quot;=48" symbol="1" label="48 FO" key="{89d1a179-b445-4fb3-bb14-8c51ab00a8ba}"/>
       </rule>
-      <rule filter="upper(replace(replace(trim(coalesce(&quot;TYPE_CABLE&quot;,'')),' ','_'),'-','_'))='RACCORDEMENT'" label="Raccordement" key="{62ef2ac9-db3f-4b66-b521-aa062538bb0b}"/>
-      <rule filter="upper(replace(replace(trim(coalesce(&quot;TYPE_CABLE&quot;,'')),' ','_'),'-','_')) NOT IN ('DISTRIBUTION','RACCORDEMENT','TRANSPORT')" label="Unknown cable role" key="{7e94b6d1-9810-45a5-8699-1253f32636f3}"/>
+      <rule filter="upper(replace(replace(trim(coalesce(&quot;TYPE_CABLE&quot;,'')),' ','_'),'-','_'))='RACCORDEMENT'" label="Raccordement" key="{d710df26-ad9e-4f8b-8527-ff9cf5b79ad5}"/>
+      <rule filter="upper(replace(replace(trim(coalesce(&quot;TYPE_CABLE&quot;,'')),' ','_'),'-','_')) NOT IN ('DISTRIBUTION','RACCORDEMENT','TRANSPORT')" label="Unknown cable role" key="{21ab1bc1-b707-4fe7-947b-68b62f79c5f1}"/>
     </rules>
     <symbols>
-      <symbol force_rhr="0" clip_to_extent="1" frame_rate="10" is_animated="0" type="line" name="0" alpha="1">
+      <symbol alpha="1" force_rhr="0" is_animated="0" type="line" name="0" clip_to_extent="1" frame_rate="10">
         <data_defined_properties>
           <Option type="Map">
             <Option type="QString" value="" name="name"/>
@@ -163,7 +163,7 @@
             <Option type="QString" value="collection" name="type"/>
           </Option>
         </data_defined_properties>
-        <layer locked="0" pass="0" enabled="1" class="SimpleLine" id="{4f748395-aca5-4a90-9ea2-3350d8111b96}">
+        <layer enabled="1" pass="0" class="SimpleLine" locked="0" id="{7f7e836b-ef5d-4af4-9c6a-5efc45da6c3d}">
           <Option type="Map">
             <Option type="QString" value="0" name="align_dash_pattern"/>
             <Option type="QString" value="square" name="capstyle"/>
@@ -202,7 +202,7 @@
           </data_defined_properties>
         </layer>
       </symbol>
-      <symbol force_rhr="0" clip_to_extent="1" frame_rate="10" is_animated="0" type="line" name="1" alpha="1">
+      <symbol alpha="1" force_rhr="0" is_animated="0" type="line" name="1" clip_to_extent="1" frame_rate="10">
         <data_defined_properties>
           <Option type="Map">
             <Option type="QString" value="" name="name"/>
@@ -210,7 +210,7 @@
             <Option type="QString" value="collection" name="type"/>
           </Option>
         </data_defined_properties>
-        <layer locked="0" pass="0" enabled="1" class="SimpleLine" id="{0a46f3bc-9cdb-470b-9e87-934954340371}">
+        <layer enabled="1" pass="0" class="SimpleLine" locked="0" id="{c87d740f-7ce0-4224-bc9f-e653c17ce02b}">
           <Option type="Map">
             <Option type="QString" value="0" name="align_dash_pattern"/>
             <Option type="QString" value="square" name="capstyle"/>
@@ -279,168 +279,168 @@
   <referencedLayers/>
   <referencingLayers/>
   <fieldConfiguration>
-    <field configurationFlags="NoFlag" name="CODE">
+    <field name="CODE" configurationFlags="NoFlag">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field configurationFlags="NoFlag" name="NOM">
+    <field name="NOM" configurationFlags="NoFlag">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field configurationFlags="NoFlag" name="REF_PLAQUE">
+    <field name="REF_PLAQUE" configurationFlags="NoFlag">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field configurationFlags="NoFlag" name="REF_NRO">
+    <field name="REF_NRO" configurationFlags="NoFlag">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field configurationFlags="NoFlag" name="REF_PM">
+    <field name="REF_PM" configurationFlags="NoFlag">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field configurationFlags="NoFlag" name="CODE_INFRA">
+    <field name="CODE_INFRA" configurationFlags="NoFlag">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field configurationFlags="NoFlag" name="ORIGINE">
+    <field name="ORIGINE" configurationFlags="NoFlag">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field configurationFlags="NoFlag" name="EXTREMITE">
+    <field name="EXTREMITE" configurationFlags="NoFlag">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field configurationFlags="NoFlag" name="TYPE_CABLE">
+    <field name="TYPE_CABLE" configurationFlags="NoFlag">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field configurationFlags="NoFlag" name="DIAMETRE">
+    <field name="DIAMETRE" configurationFlags="NoFlag">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field configurationFlags="NoFlag" name="MODE_POSE">
+    <field name="MODE_POSE" configurationFlags="NoFlag">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field configurationFlags="NoFlag" name="CAPACITE">
+    <field name="CAPACITE" configurationFlags="NoFlag">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field configurationFlags="NoFlag" name="MODULO">
+    <field name="MODULO" configurationFlags="NoFlag">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field configurationFlags="NoFlag" name="FABRIQUANT">
+    <field name="FABRIQUANT" configurationFlags="NoFlag">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field configurationFlags="NoFlag" name="REF_PRODUI">
+    <field name="REF_PRODUI" configurationFlags="NoFlag">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field configurationFlags="NoFlag" name="TYPE_FIBRE">
+    <field name="TYPE_FIBRE" configurationFlags="NoFlag">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field configurationFlags="NoFlag" name="NB_FIBRE_U">
+    <field name="NB_FIBRE_U" configurationFlags="NoFlag">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field configurationFlags="NoFlag" name="NB_FIBRE_D">
+    <field name="NB_FIBRE_D" configurationFlags="NoFlag">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field configurationFlags="NoFlag" name="STATUT">
+    <field name="STATUT" configurationFlags="NoFlag">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field configurationFlags="NoFlag" name="PROPRIETAI">
+    <field name="PROPRIETAI" configurationFlags="NoFlag">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field configurationFlags="NoFlag" name="GESTIONNAI">
+    <field name="GESTIONNAI" configurationFlags="NoFlag">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field configurationFlags="NoFlag" name="TYPE_PROP">
+    <field name="TYPE_PROP" configurationFlags="NoFlag">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field configurationFlags="NoFlag" name="LONGUEUR">
+    <field name="LONGUEUR" configurationFlags="NoFlag">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field configurationFlags="NoFlag" name="COMMENT">
+    <field name="COMMENT" configurationFlags="NoFlag">
       <editWidget type="">
         <config>
           <Option/>
@@ -449,82 +449,82 @@
     </field>
   </fieldConfiguration>
   <aliases>
-    <alias index="0" field="CODE" name=""/>
-    <alias index="1" field="NOM" name=""/>
-    <alias index="2" field="REF_PLAQUE" name=""/>
-    <alias index="3" field="REF_NRO" name=""/>
-    <alias index="4" field="REF_PM" name=""/>
-    <alias index="5" field="CODE_INFRA" name=""/>
-    <alias index="6" field="ORIGINE" name=""/>
-    <alias index="7" field="EXTREMITE" name=""/>
-    <alias index="8" field="TYPE_CABLE" name=""/>
-    <alias index="9" field="DIAMETRE" name=""/>
-    <alias index="10" field="MODE_POSE" name=""/>
-    <alias index="11" field="CAPACITE" name=""/>
-    <alias index="12" field="MODULO" name=""/>
-    <alias index="13" field="FABRIQUANT" name=""/>
-    <alias index="14" field="REF_PRODUI" name=""/>
-    <alias index="15" field="TYPE_FIBRE" name=""/>
-    <alias index="16" field="NB_FIBRE_U" name=""/>
-    <alias index="17" field="NB_FIBRE_D" name=""/>
-    <alias index="18" field="STATUT" name=""/>
-    <alias index="19" field="PROPRIETAI" name=""/>
-    <alias index="20" field="GESTIONNAI" name=""/>
-    <alias index="21" field="TYPE_PROP" name=""/>
-    <alias index="22" field="LONGUEUR" name=""/>
-    <alias index="23" field="COMMENT" name=""/>
+    <alias field="CODE" index="0" name=""/>
+    <alias field="NOM" index="1" name=""/>
+    <alias field="REF_PLAQUE" index="2" name=""/>
+    <alias field="REF_NRO" index="3" name=""/>
+    <alias field="REF_PM" index="4" name=""/>
+    <alias field="CODE_INFRA" index="5" name=""/>
+    <alias field="ORIGINE" index="6" name=""/>
+    <alias field="EXTREMITE" index="7" name=""/>
+    <alias field="TYPE_CABLE" index="8" name=""/>
+    <alias field="DIAMETRE" index="9" name=""/>
+    <alias field="MODE_POSE" index="10" name=""/>
+    <alias field="CAPACITE" index="11" name=""/>
+    <alias field="MODULO" index="12" name=""/>
+    <alias field="FABRIQUANT" index="13" name=""/>
+    <alias field="REF_PRODUI" index="14" name=""/>
+    <alias field="TYPE_FIBRE" index="15" name=""/>
+    <alias field="NB_FIBRE_U" index="16" name=""/>
+    <alias field="NB_FIBRE_D" index="17" name=""/>
+    <alias field="STATUT" index="18" name=""/>
+    <alias field="PROPRIETAI" index="19" name=""/>
+    <alias field="GESTIONNAI" index="20" name=""/>
+    <alias field="TYPE_PROP" index="21" name=""/>
+    <alias field="LONGUEUR" index="22" name=""/>
+    <alias field="COMMENT" index="23" name=""/>
   </aliases>
   <defaults>
-    <default field="CODE" applyOnUpdate="0" expression=""/>
-    <default field="NOM" applyOnUpdate="0" expression=""/>
-    <default field="REF_PLAQUE" applyOnUpdate="0" expression=""/>
-    <default field="REF_NRO" applyOnUpdate="0" expression=""/>
-    <default field="REF_PM" applyOnUpdate="0" expression=""/>
-    <default field="CODE_INFRA" applyOnUpdate="0" expression=""/>
-    <default field="ORIGINE" applyOnUpdate="0" expression=""/>
-    <default field="EXTREMITE" applyOnUpdate="0" expression=""/>
-    <default field="TYPE_CABLE" applyOnUpdate="0" expression=""/>
-    <default field="DIAMETRE" applyOnUpdate="0" expression=""/>
-    <default field="MODE_POSE" applyOnUpdate="0" expression=""/>
-    <default field="CAPACITE" applyOnUpdate="0" expression=""/>
-    <default field="MODULO" applyOnUpdate="0" expression=""/>
-    <default field="FABRIQUANT" applyOnUpdate="0" expression=""/>
-    <default field="REF_PRODUI" applyOnUpdate="0" expression=""/>
-    <default field="TYPE_FIBRE" applyOnUpdate="0" expression=""/>
-    <default field="NB_FIBRE_U" applyOnUpdate="0" expression=""/>
-    <default field="NB_FIBRE_D" applyOnUpdate="0" expression=""/>
-    <default field="STATUT" applyOnUpdate="0" expression=""/>
-    <default field="PROPRIETAI" applyOnUpdate="0" expression=""/>
-    <default field="GESTIONNAI" applyOnUpdate="0" expression=""/>
-    <default field="TYPE_PROP" applyOnUpdate="0" expression=""/>
-    <default field="LONGUEUR" applyOnUpdate="0" expression=""/>
-    <default field="COMMENT" applyOnUpdate="0" expression=""/>
+    <default field="CODE" expression="" applyOnUpdate="0"/>
+    <default field="NOM" expression="" applyOnUpdate="0"/>
+    <default field="REF_PLAQUE" expression="" applyOnUpdate="0"/>
+    <default field="REF_NRO" expression="" applyOnUpdate="0"/>
+    <default field="REF_PM" expression="" applyOnUpdate="0"/>
+    <default field="CODE_INFRA" expression="" applyOnUpdate="0"/>
+    <default field="ORIGINE" expression="" applyOnUpdate="0"/>
+    <default field="EXTREMITE" expression="" applyOnUpdate="0"/>
+    <default field="TYPE_CABLE" expression="" applyOnUpdate="0"/>
+    <default field="DIAMETRE" expression="" applyOnUpdate="0"/>
+    <default field="MODE_POSE" expression="" applyOnUpdate="0"/>
+    <default field="CAPACITE" expression="" applyOnUpdate="0"/>
+    <default field="MODULO" expression="" applyOnUpdate="0"/>
+    <default field="FABRIQUANT" expression="" applyOnUpdate="0"/>
+    <default field="REF_PRODUI" expression="" applyOnUpdate="0"/>
+    <default field="TYPE_FIBRE" expression="" applyOnUpdate="0"/>
+    <default field="NB_FIBRE_U" expression="" applyOnUpdate="0"/>
+    <default field="NB_FIBRE_D" expression="" applyOnUpdate="0"/>
+    <default field="STATUT" expression="" applyOnUpdate="0"/>
+    <default field="PROPRIETAI" expression="" applyOnUpdate="0"/>
+    <default field="GESTIONNAI" expression="" applyOnUpdate="0"/>
+    <default field="TYPE_PROP" expression="" applyOnUpdate="0"/>
+    <default field="LONGUEUR" expression="" applyOnUpdate="0"/>
+    <default field="COMMENT" expression="" applyOnUpdate="0"/>
   </defaults>
   <constraints>
-    <constraint unique_strength="0" field="CODE" exp_strength="0" constraints="0" notnull_strength="0"/>
-    <constraint unique_strength="0" field="NOM" exp_strength="0" constraints="0" notnull_strength="0"/>
-    <constraint unique_strength="0" field="REF_PLAQUE" exp_strength="0" constraints="0" notnull_strength="0"/>
-    <constraint unique_strength="0" field="REF_NRO" exp_strength="0" constraints="0" notnull_strength="0"/>
-    <constraint unique_strength="0" field="REF_PM" exp_strength="0" constraints="0" notnull_strength="0"/>
-    <constraint unique_strength="0" field="CODE_INFRA" exp_strength="0" constraints="0" notnull_strength="0"/>
-    <constraint unique_strength="0" field="ORIGINE" exp_strength="0" constraints="0" notnull_strength="0"/>
-    <constraint unique_strength="0" field="EXTREMITE" exp_strength="0" constraints="0" notnull_strength="0"/>
-    <constraint unique_strength="0" field="TYPE_CABLE" exp_strength="0" constraints="0" notnull_strength="0"/>
-    <constraint unique_strength="0" field="DIAMETRE" exp_strength="0" constraints="0" notnull_strength="0"/>
-    <constraint unique_strength="0" field="MODE_POSE" exp_strength="0" constraints="0" notnull_strength="0"/>
-    <constraint unique_strength="0" field="CAPACITE" exp_strength="0" constraints="0" notnull_strength="0"/>
-    <constraint unique_strength="0" field="MODULO" exp_strength="0" constraints="0" notnull_strength="0"/>
-    <constraint unique_strength="0" field="FABRIQUANT" exp_strength="0" constraints="0" notnull_strength="0"/>
-    <constraint unique_strength="0" field="REF_PRODUI" exp_strength="0" constraints="0" notnull_strength="0"/>
-    <constraint unique_strength="0" field="TYPE_FIBRE" exp_strength="0" constraints="0" notnull_strength="0"/>
-    <constraint unique_strength="0" field="NB_FIBRE_U" exp_strength="0" constraints="0" notnull_strength="0"/>
-    <constraint unique_strength="0" field="NB_FIBRE_D" exp_strength="0" constraints="0" notnull_strength="0"/>
-    <constraint unique_strength="0" field="STATUT" exp_strength="0" constraints="0" notnull_strength="0"/>
-    <constraint unique_strength="0" field="PROPRIETAI" exp_strength="0" constraints="0" notnull_strength="0"/>
-    <constraint unique_strength="0" field="GESTIONNAI" exp_strength="0" constraints="0" notnull_strength="0"/>
-    <constraint unique_strength="0" field="TYPE_PROP" exp_strength="0" constraints="0" notnull_strength="0"/>
-    <constraint unique_strength="0" field="LONGUEUR" exp_strength="0" constraints="0" notnull_strength="0"/>
-    <constraint unique_strength="0" field="COMMENT" exp_strength="0" constraints="0" notnull_strength="0"/>
+    <constraint field="CODE" exp_strength="0" unique_strength="0" constraints="0" notnull_strength="0"/>
+    <constraint field="NOM" exp_strength="0" unique_strength="0" constraints="0" notnull_strength="0"/>
+    <constraint field="REF_PLAQUE" exp_strength="0" unique_strength="0" constraints="0" notnull_strength="0"/>
+    <constraint field="REF_NRO" exp_strength="0" unique_strength="0" constraints="0" notnull_strength="0"/>
+    <constraint field="REF_PM" exp_strength="0" unique_strength="0" constraints="0" notnull_strength="0"/>
+    <constraint field="CODE_INFRA" exp_strength="0" unique_strength="0" constraints="0" notnull_strength="0"/>
+    <constraint field="ORIGINE" exp_strength="0" unique_strength="0" constraints="0" notnull_strength="0"/>
+    <constraint field="EXTREMITE" exp_strength="0" unique_strength="0" constraints="0" notnull_strength="0"/>
+    <constraint field="TYPE_CABLE" exp_strength="0" unique_strength="0" constraints="0" notnull_strength="0"/>
+    <constraint field="DIAMETRE" exp_strength="0" unique_strength="0" constraints="0" notnull_strength="0"/>
+    <constraint field="MODE_POSE" exp_strength="0" unique_strength="0" constraints="0" notnull_strength="0"/>
+    <constraint field="CAPACITE" exp_strength="0" unique_strength="0" constraints="0" notnull_strength="0"/>
+    <constraint field="MODULO" exp_strength="0" unique_strength="0" constraints="0" notnull_strength="0"/>
+    <constraint field="FABRIQUANT" exp_strength="0" unique_strength="0" constraints="0" notnull_strength="0"/>
+    <constraint field="REF_PRODUI" exp_strength="0" unique_strength="0" constraints="0" notnull_strength="0"/>
+    <constraint field="TYPE_FIBRE" exp_strength="0" unique_strength="0" constraints="0" notnull_strength="0"/>
+    <constraint field="NB_FIBRE_U" exp_strength="0" unique_strength="0" constraints="0" notnull_strength="0"/>
+    <constraint field="NB_FIBRE_D" exp_strength="0" unique_strength="0" constraints="0" notnull_strength="0"/>
+    <constraint field="STATUT" exp_strength="0" unique_strength="0" constraints="0" notnull_strength="0"/>
+    <constraint field="PROPRIETAI" exp_strength="0" unique_strength="0" constraints="0" notnull_strength="0"/>
+    <constraint field="GESTIONNAI" exp_strength="0" unique_strength="0" constraints="0" notnull_strength="0"/>
+    <constraint field="TYPE_PROP" exp_strength="0" unique_strength="0" constraints="0" notnull_strength="0"/>
+    <constraint field="LONGUEUR" exp_strength="0" unique_strength="0" constraints="0" notnull_strength="0"/>
+    <constraint field="COMMENT" exp_strength="0" unique_strength="0" constraints="0" notnull_strength="0"/>
   </constraints>
   <constraintExpressions>
     <constraint field="CODE" desc="" exp=""/>
@@ -554,33 +554,33 @@
   </constraintExpressions>
   <expressionfields/>
   <attributeactions/>
-  <attributetableconfig actionWidgetStyle="dropDown" sortOrder="0" sortExpression="&quot;CODE&quot;">
+  <attributetableconfig sortExpression="&quot;CODE&quot;" actionWidgetStyle="dropDown" sortOrder="0">
     <columns>
-      <column width="190" type="field" hidden="0" name="CODE"/>
-      <column width="-1" type="field" hidden="0" name="TYPE_CABLE"/>
-      <column width="-1" type="field" hidden="0" name="MODE_POSE"/>
-      <column width="115" type="field" hidden="0" name="CAPACITE"/>
-      <column width="190" type="field" hidden="0" name="ORIGINE"/>
-      <column width="190" type="field" hidden="0" name="EXTREMITE"/>
-      <column width="-1" type="actions" hidden="0"/>
-      <column width="-1" type="field" hidden="0" name="CODE_INFRA"/>
-      <column width="-1" type="field" hidden="0" name="COMMENT"/>
-      <column width="-1" type="field" hidden="0" name="DIAMETRE"/>
-      <column width="-1" type="field" hidden="0" name="FABRIQUANT"/>
-      <column width="-1" type="field" hidden="0" name="GESTIONNAI"/>
-      <column width="-1" type="field" hidden="0" name="LONGUEUR"/>
-      <column width="-1" type="field" hidden="0" name="MODULO"/>
-      <column width="-1" type="field" hidden="0" name="NB_FIBRE_D"/>
-      <column width="-1" type="field" hidden="0" name="NB_FIBRE_U"/>
-      <column width="-1" type="field" hidden="0" name="NOM"/>
-      <column width="-1" type="field" hidden="0" name="PROPRIETAI"/>
-      <column width="-1" type="field" hidden="0" name="REF_NRO"/>
-      <column width="-1" type="field" hidden="0" name="REF_PLAQUE"/>
-      <column width="-1" type="field" hidden="0" name="REF_PM"/>
-      <column width="-1" type="field" hidden="0" name="REF_PRODUI"/>
-      <column width="-1" type="field" hidden="0" name="STATUT"/>
-      <column width="-1" type="field" hidden="0" name="TYPE_FIBRE"/>
-      <column width="-1" type="field" hidden="0" name="TYPE_PROP"/>
+      <column type="field" hidden="0" name="CODE" width="190"/>
+      <column type="field" hidden="0" name="TYPE_CABLE" width="-1"/>
+      <column type="field" hidden="0" name="MODE_POSE" width="-1"/>
+      <column type="field" hidden="0" name="CAPACITE" width="115"/>
+      <column type="field" hidden="0" name="ORIGINE" width="190"/>
+      <column type="field" hidden="0" name="EXTREMITE" width="190"/>
+      <column type="actions" hidden="0" width="-1"/>
+      <column type="field" hidden="0" name="CODE_INFRA" width="-1"/>
+      <column type="field" hidden="0" name="COMMENT" width="-1"/>
+      <column type="field" hidden="0" name="DIAMETRE" width="-1"/>
+      <column type="field" hidden="0" name="FABRIQUANT" width="-1"/>
+      <column type="field" hidden="0" name="GESTIONNAI" width="-1"/>
+      <column type="field" hidden="0" name="LONGUEUR" width="-1"/>
+      <column type="field" hidden="0" name="MODULO" width="-1"/>
+      <column type="field" hidden="0" name="NB_FIBRE_D" width="-1"/>
+      <column type="field" hidden="0" name="NB_FIBRE_U" width="-1"/>
+      <column type="field" hidden="0" name="NOM" width="-1"/>
+      <column type="field" hidden="0" name="PROPRIETAI" width="-1"/>
+      <column type="field" hidden="0" name="REF_NRO" width="-1"/>
+      <column type="field" hidden="0" name="REF_PLAQUE" width="-1"/>
+      <column type="field" hidden="0" name="REF_PM" width="-1"/>
+      <column type="field" hidden="0" name="REF_PRODUI" width="-1"/>
+      <column type="field" hidden="0" name="STATUT" width="-1"/>
+      <column type="field" hidden="0" name="TYPE_FIBRE" width="-1"/>
+      <column type="field" hidden="0" name="TYPE_PROP" width="-1"/>
     </columns>
   </attributetableconfig>
   <conditionalstyles>

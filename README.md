@@ -2,7 +2,7 @@
 
 面向通信工程 DWG/DXF 的证据驱动 CAD→GIS 转换系统。系统从图层、块、文字、图例、材料表、纸空间 TOPOLOGY、几何接触和网络上下文中提取语义，输出可在 QGIS 中直接核验的八图层交付包。
 
-> 当前口径日期：2026-09-02。历史文档和历史产物不能覆盖本页、`project/docs/progress/HANDOFF.md` 与仓库 Skill 的现行规则。
+> 当前口径日期：2026-09-03。历史文档和历史产物不能覆盖本页、`project/docs/progress/HANDOFF.md` 与仓库 Skill 的现行规则。
 
 ## 当前可交付基线
 
@@ -30,6 +30,7 @@
 8. QGIS 图例计数是展示信息，不是语义推断。八个父图层和标准子类均显示实际数量；数量为 0 的子类保留符号目录，但对应数据仍为空。
 9. `IMB.BPE_CODE` 表达可追溯的服务关系；当 IMB 与其唯一引用的 PBO 精确共点、建筑面和末端网络证据完整时，可据项目负责人确认写入 `BOITE.MODE_POSE=IMMEUBLE` 与建筑接入角色。普通邻近、多候选或未解析关系不得反推；标注碰撞时 IMB 优先于 BOITE，符号和属性仍全部保留。
 10. 新图纸的服务关系由结构证据选择策略：`Imm + 建筑边界 + PBO` 走终端建筑关系，`Home Number + FAT AREA + FAT` 走 Homepass 区域关系，两套证据同时完整才走混合策略；证据不完整时保持保守，不按国家名强行套路线。
+11. 项目参与方由系统从 DWG 标题栏文字、块属性、纸空间嵌套块及可搜索的 Logo/OLE 回退文字提取，不依赖用户口头指定。`CLIENT/MASTER OF WORK/ENTREPRISE` 等角色栏关系优先于公司词典；唯一运营方可低等级填充 `PROPRIETAIRE/GESTIONNAIRE`，对象级明确运营方覆盖项目默认。设计或供应单位只写备注并保存独立证据链，不能冒充产权方或管理方。
 
 更完整的方法论见 `skills/cad2gis-semantic-enrichment/SKILL.md`。
 
@@ -86,7 +87,7 @@ DWG 需要 AutoCAD accoreconsole、ODA File Converter 或 LibreDWG；生成完�
 - 印尼束管参数：Gorontalo 单图经人工裁决采用 `MODULO=12`；25 条 24C 为 2T，18 条 48C 为 4T，源图层 2T 与图例 4T 的冲突证据完整保留在 GPKG。
 - 印尼 Homepass：682 条源文字各自落入一个服务区，43 个区域与 43 个 FAT 形成唯一完整一一匹配；679 个数字门牌生成来源派生 CODE，3 个具名学校不编造 CODE，682 条均填写可追溯 `BPE_CODE`。
 - QGIS：两国完整 `[0]` 图例目录计数验证通过；印尼密集 IMB 在 1:5000 概览隐藏文字，1:1500/1:500 显示源短门牌/名称，三档标注碰撞均为 0。
-- 代码回归：690 passed、63 warnings；真实 Morocco DXF 回归测试使用相对测试文件定位，不再因运行目录不同而假跳过。
+- 代码回归：本轮最终数量见 `CHANGELOG.md`；真实 Morocco DXF 回归测试使用相对测试文件定位，不再因运行目录不同而假跳过。
 - 自动结构回归通过不等于整张图纸人工正确率；最终测试数以本轮 `CHANGELOG.md` 记录为准。
 
 ## 已知不足

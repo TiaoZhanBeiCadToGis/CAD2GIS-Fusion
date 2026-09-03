@@ -136,7 +136,11 @@ Gorontalo profile 应显式声明：
 
 ### 5.5 产权方与管理方
 
-`PROPRIETAIRE` 和 `GESTIONNAIRE` 是资产产权/运维主体，不等于 CAD 设计单位。Gorontalo 图中 `TELKOM` 仅记录为项目候选证据；在标题栏、合同/台账或人工确认能证明其字段含义前，正式值保持 NULL，等级为 `UNRESOLVED`。不得复制 Morocco 的 `UNIFIBER` 示例值。
+`PROPRIETAIRE` 和 `GESTIONNAIRE` 是资产产权/运维主体，不等于 CAD 设计或设备供应单位。系统必须自行从 DWG 的标题栏 TEXT/MTEXT、块属性、纸空间嵌套块以及 OLE/Logo 旁保留的可搜索文字提取项目参与方，不能依赖用户口头指定公司。
+
+角色判定采用“项目级默认＋对象级覆盖”：`MASTER OF WORK/CLIENT`、`ENTREPRISE/CONTRACTOR` 等栏位文字及其邻域关系优先；公司注册表只负责名称规范化和缺少明确栏位时的候选类别。唯一项目运营方可以低置信度 `RULE_INFERRED` 写入适用资产的 `PROPRIETAIRE/GESTIONNAIRE`；对象自身图层或块属性明确出现另一运营方时，以 `SOURCE_STRICT` 覆盖项目默认。已有源值或人工确认值不得覆盖。
+
+FiberHome 作为工程/设备供应参与方，不写入产权方或管理方；标准八层没有专门参与方字段时写入 `COMMENT` 标记，并在 `FIELD_EVIDENCE_JSON` 的独立 `PROJECT_ENGINEERING_SUPPLIER` 项保存 DWG 来源引用和置信度，不能把新增备注当作对原 COMMENT 全文证据的替代。Gorontalo 标题栏的 PT Eka Mas Republik/MyRepublic 作为项目运营方候选，`RUMAH KABEL TELKOM` 只在实际业务对象自身携带该证据时作为对象级覆盖，不因图例孤立文字全图套用。不得复制 Morocco 的 `UNIFIBER` 示例值；纯图片 Logo 且无可搜索文字、角色冲突或多候选时进入人工复核。
 
 ## 6. 数据流与实现边界
 
@@ -145,8 +149,9 @@ Gorontalo profile 应显式声明：
 3. INF 拓扑收口，解析端点和唯一承载角色；
 4. 稳定 CODE manifest 分配，随后执行 `NOM=CODE`；
 5. 状态规则和可推断/default 字段回填；
-6. 建立每字段当前证据记录并执行字段门禁；
-7. 写出 GPKG、Shapefile、QGZ、字段报告和复核层。
+6. 从 DWG 标题栏/纸空间/OLE 回退文字提取项目参与方，应用项目默认与对象覆盖；
+7. 建立每字段当前证据记录并执行字段门禁；
+8. 写出 GPKG、Shapefile、QGZ、字段报告和复核层。
 
 现有 `FIELD_PROVENANCE` 继续兼容；新增结构化 `FIELD_EVIDENCE_JSON` 记录每个正式非空字段的当前证据。完整 JSON 以 GPKG 和报告为准，不要求塞入受 10 字符字段名和 254 字符文本限制的 Shapefile。
 
@@ -191,7 +196,7 @@ Gorontalo profile 应显式声明：
 - MODULO、束管数、规划态已用/可用纤芯在完整证据账本下允许通过；
 - 容量、MODULO、已用/可用纤芯、端点、角色和设备 CODE 变更会按依赖矩阵重算或标记旧证据失效；
 - 任一非空正式字段缺少证据记录、置信度、规则或来源引用时门禁失败；
-- `PROPRIETAIRE/GESTIONNAIRE` 不因出现 TELKOM 文字就自动填写；
+- 标题栏项目运营方可按低等级项目默认填写，工程供应方只写备注；对象自身 `TELKOM` 证据可覆盖项目默认，但孤立图例文字不得全图套用；
 - Morocco 固定成品数量、拓扑、样式和字段不回归；
 - 完整测试、`validate_current_deliveries.py`、PyQGIS 重载与最终图纸视觉检查全部通过。
 

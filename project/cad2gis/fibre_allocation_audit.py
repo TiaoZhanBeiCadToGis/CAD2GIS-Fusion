@@ -9,6 +9,7 @@ import re
 from collections import Counter
 from typing import Any, Iterable, Optional
 
+from .field_evidence import FieldEvidence, attach_field_evidence
 from .models import CADPrimitive, GISFeature
 from .project_profile import feature_layer, stable_feature_key
 
@@ -403,6 +404,21 @@ def apply_schematic_fibre_fields(
         props["FIBRE_ALLOCATION_STATUS"] = "PROJECT_OWNER_RULE_CONFIRMED"
         props["FIBRE_ALLOCATION_SOURCE_HANDLES"] = json.dumps(source_handles, ensure_ascii=False)
         cable.fixed_props = props
+        refs = tuple(f"DWG_TEXT:{handle}" for handle in source_handles if handle)
+        for field, value in (
+            ("NB_FIBRE_UTIL", expected[0]),
+            ("NB_FIBRE_DISP", expected[1]),
+        ):
+            attach_field_evidence(cable, FieldEvidence(
+                field=field,
+                value=value,
+                evidence_level="TOPOLOGY_STRICT",
+                source_type="SCHEMATIC_TABLE",
+                rule_id="SCHEMATIC_TABLE_EXACT_TOPOLOGY_JOIN",
+                source_refs=refs,
+                confidence=1.0,
+                scope="OBJECT",
+            ))
         result["applied"] += 1
         result["allocations"].append({
             "cable_code": str(props.get("CODE") or ""),

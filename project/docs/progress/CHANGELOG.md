@@ -5,6 +5,16 @@
 
 ---
 
+## 2026-09-03
+
+### 已完成
+
+| # | 模块 | 说明 | 验证 |
+|---|---|---|---|
+| 113 | DWG 项目参与方自动提取与分级回填 | 新增通用参与方提取器：读取模型空间标题文字、TEXT/MTEXT/ATTDEF/ATTRIB、纸空间嵌套块及 OLE/Logo 可搜索回退文字；`CLIENT/MASTER OF WORK/ENTREPRISE` 等角色栏关系强于公司词典，词典只作名称规范化和无角色候选分类。唯一运营方按低等级项目默认填写适用资产 `PROPRIETAIRE/GESTIONNAIRE`，对象自身运营方证据可覆盖；工程/供应单位仅写 COMMENT 标记，并在独立 `PROJECT_ENGINEERING_SUPPLIER` 证据项保存来源与置信度，不冒充产权/管理方，也不覆盖原 COMMENT 证据。多个无角色运营方、纯图片 Logo 或角色冲突保持未解析。最终字段报告现进入公开 JSON；Morocco 159 个可审计严格字段完成账本迁移，25 组原理表已用/可用纤芯补齐 `TOPOLOGY_STRICT` 证据。长线图例要求同列语义样线与 DWG 内可搜索标题共同成立；只有标题存在时允许转换后残缺的三行片段，无标题仍保持五行门禁。 | Morocco 正式包 125 要素，自动解析 `INWI + FiberHome`，106 个适用资产产权/管理方、125 个供应方证据项；Indonesia 正式包 980 要素，自动解析 `PT Eka Mas Republik (MyRepublic) + PT FiberHome Technologies Indonesia`，296 个适用资产产权/管理方、980 个供应方证据项。两套字段门禁均为 0 invalid，双国交付契约与 QGIS 工程验证通过。983 要素诊断构建多出的 3 条均为 `CABLE TYPE` 25 m 样线，未发布；修复后正式 INF 恢复 41、图例伪设施 0。全量 714 passed、63 warnings。 |
+
+---
+
 ## 2026-09-02
 
 ### 已完成

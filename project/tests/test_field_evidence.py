@@ -10,6 +10,7 @@ from cad2gis.field_evidence import (
     evidence_for,
     field_evidence_history,
     validate_field_evidence,
+    backfill_audited_strict_field_evidence,
 )
 from fusion_test_helpers import feature
 
@@ -141,3 +142,65 @@ def test_new_evidence_supersedes_old_record_but_preserves_history() -> None:
         "SUPERSEDED", "ACCEPTED",
     ]
     assert evidence_for(cable, "MODULO").value == 12
+
+
+def test_backfills_strict_cable_ledger_only_from_existing_source_and_topology_audit():
+    cable = _cable({
+        "CODE": "CDI-PROJECT-0001",
+        "CODE_SOURCE": "HANDLE_BOUND_STABLE_SEQUENCE",
+        "CODE_STATUS": "CONFIRMED",
+        "ORIGINE": "FDT-01",
+        "EXTREMITE": "PBO-01",
+        "TOPOLOGY_STATUS": "ROOT_ORIENTED",
+        "DIRECTION_EVIDENCE": "BFS_FROM_UNIQUE_SITE_ROOT",
+        "TYPE_CABLE": "DISTRIBUTION",
+        "CLASSIFICATION_EVIDENCE": json.dumps([{
+            "field": "TYPE_CABLE",
+            "value": "DISTRIBUTION",
+            "evidence_type": "ROOTED_NETWORK_ENDPOINTS",
+            "evidence_ref": "FDT-01->PBO-01",
+        }]),
+        "CAPACITE": 144,
+        "CAPACITY_STATUS": "SOURCE",
+        "CAPACITY_SOURCE": "CAD_LAYER",
+        "SOURCE_LAYER": "MICRO CABLE 144FO",
+    })
+
+    result = backfill_audited_strict_field_evidence([cable])
+
+    assert result["attached"] == 5
+    assert evidence_for(cable, "CODE").evidence_level == "SOURCE_STRICT"
+    assert evidence_for(cable, "CAPACITE").evidence_level == "SOURCE_STRICT"
+    assert evidence_for(cable, "ORIGINE").evidence_level == "TOPOLOGY_STRICT"
+    assert evidence_for(cable, "EXTREMITE").evidence_level == "TOPOLOGY_STRICT"
+    assert evidence_for(cable, "TYPE_CABLE").evidence_level == "TOPOLOGY_STRICT"
+    assert validate_field_evidence([cable])["invalid"] == []
+
+
+def test_backfills_derived_infrastructure_code_from_stable_source_identity():
+    infra = feature(
+        "INFRASTRUCTURE", "INF-NODED-1",
+        LineString([(0, 0), (1, 0)]),
+        {
+            "CODE": "INF-PROJECT-0001",
+            "CODE_SOURCE": "HANDLE_BOUND_STABLE_SEQUENCE",
+            "SOURCE_CABLE_HANDLE": "CABLE-HANDLE-1",
+        },
+    )
+
+    result = backfill_audited_strict_field_evidence([infra])
+
+    assert result["attached"] == 1
+    evidence = evidence_for(infra, "CODE")
+    assert evidence.evidence_level == "SOURCE_STRICT"
+    assert "SOURCE_CABLE_HANDLE:CABLE-HANDLE-1" in evidence.source_refs
+
+
+def test_does_not_backfill_strict_evidence_from_value_without_audit_markers():
+    cable = _cable({"CODE": "PLAUSIBLE", "CAPACITE": 48})
+
+    result = backfill_audited_strict_field_evidence([cable])
+
+    assert result["attached"] == 0
+    assert evidence_for(cable, "CODE") is None
+    assert evidence_for(cable, "CAPACITE") is None
