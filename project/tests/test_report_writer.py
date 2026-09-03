@@ -99,6 +99,24 @@ class TestReportWriter:
 
         assert "fusion_audit" not in report
 
+    def test_json_exposes_final_field_fill_and_dwg_participant_audit(self, tmp_path):
+        ctx = _make_ctx(tmp_path)
+        ctx.stats["review_queue"] = []
+        ctx.stats["field_fill_report"] = {
+            "project_participants": {
+                "source": "DWG_TITLE_BLOCK",
+                "participants": [{"canonical_name": "FiberHome"}],
+            },
+            "strict_evidence_migration": {"attached": 3},
+            "field_evidence_validation": {"invalid": 0},
+        }
+
+        json_path, _ = ReportWriter().write(ctx=ctx, output_path=str(tmp_path))
+        report = json.loads(json_path.read_text(encoding="utf-8"))
+
+        assert report["field_fill_report"] == ctx.stats["field_fill_report"]
+        assert report["field_fill_report"]["project_participants"]["source"] == "DWG_TITLE_BLOCK"
+
     def test_fusion_audit_section_is_present_after_explicit_run(self, tmp_path):
         ctx = _make_ctx(tmp_path)
         ctx.stats["review_queue"] = []

@@ -43,6 +43,10 @@ from .design_checker import DesignChecker
 from .delivery_overrides import apply_delivery_class_overrides
 from .exceptions import CAD2GISError
 from .field_dependency_audit import snapshot_formal_fields
+from .field_evidence import (
+    backfill_audited_strict_field_evidence,
+    validate_field_evidence,
+)
 from .fusion_audit import (
     run_code_dependency_audit,
     run_field_decision_audit,
@@ -101,7 +105,12 @@ from .rooted_network_delivery import (
 )
 from .project_profile import (
     ManifestRecord, ProjectProfile, apply_project_profile, load_code_manifest,
-    load_project_profile, stable_feature_key, write_profile_artifacts,
+    load_project_profile, refresh_field_fill_summary, stable_feature_key,
+    write_profile_artifacts,
+)
+from .project_participants import (
+    apply_project_participant_fields,
+    extract_project_participants,
 )
 from .spatial_zone import detect_stacked_schematic_zone, finalize_spatial_partition
 from .topology_builder import TopologyBuilder
@@ -256,6 +265,7 @@ class Pipeline:
             self._stage4b_project_field_fill(ctx, resolved_profile, previous_manifest)
             self._stage4c_multidimensional_classification(ctx)
             self._stage4d_fusion_fibre_audit(ctx)
+            self._stage4e_finalize_field_evidence(ctx)
             self._stage5b_write(ctx, output_path)
             self._stage6_design_check(ctx)
             self._stage7_report(ctx, output_path)
@@ -304,6 +314,9 @@ class Pipeline:
             "all": parse_stats.get("entity_counts", {}),
             "unsupported": parse_stats.get("unsupported_entity_counts", {}),
         }
+        ctx.stats["embedded_text_evidence"] = parse_stats.get(
+            "embedded_text_evidence", []
+        )
         # 坐标系类型检测(层1 detect_crs 产出,仅报告标注用)
         if parse_stats.get("crs_detection") is not None:
             ctx.stats["crs_detection"] = parse_stats["crs_detection"]
@@ -331,12 +344,18 @@ class Pipeline:
         if not isinstance(profile_rules, dict):
             profile_rules = {}
         legend_cfg = (cfg.rules or {}).get("legend", {}) or {}
+        embedded_title_texts = [
+            str(row.get("text") or "")
+            for row in ctx.stats.get("embedded_text_evidence", [])
+            if isinstance(row, dict)
+        ]
         detected_legend_regions = detect_legend_regions(
             ctx.primitives,
             ctx.annotations,
             cell=float(legend_cfg.get("cell", 15.0)),
             min_layers=int(legend_cfg.get("min_layers", 5)),
             min_symbols=int(legend_cfg.get("min_symbols", 5)),
+            title_texts=embedded_title_texts,
         )
         # do_reproject=False：坐标转换推迟到层4（semantic_map 之后），
         # 保证层2 闭合线→面阈值与层3 rule_engine 的 area_min/area>50 按源投影坐标系米²比较 [STD-16]
@@ -463,6 +482,11 @@ class Pipeline:
         """
         ctx.report_progress("[层2.5] 图例感知")
         legend_cfg = (self.config.rules or {}).get("legend", {}) or {}
+        embedded_title_texts = [
+            str(row.get("text") or "")
+            for row in ctx.stats.get("embedded_text_evidence", [])
+            if isinstance(row, dict)
+        ]
         # 图例符号是设计师手绘样本；预处理阶段只应标记证据区，不应删业务图元。
         # 大部分符号，导致 cleaned_primitives 里图例区残缺。因此图例感知基于
         # 层1 parse 的原始完整图元，保证识别质量；layer_hints/designer_labels
@@ -473,6 +497,7 @@ class Pipeline:
             cell=float(legend_cfg.get("cell", 15.0)),
             min_layers=int(legend_cfg.get("min_layers", 5)),
             min_symbols=int(legend_cfg.get("min_symbols", 5)),
+            title_texts=embedded_title_texts,
         )
         legend = build_legend_dictionary(
             ctx.primitives,
@@ -519,6 +544,10 @@ class Pipeline:
         report["preliminary_cluster_detection"] = preliminary
         report["source_epsg"] = ctx.source_epsg
         ctx.stats["spatial_partition"] = report
+        ctx.stats["project_participants"] = extract_project_participants(
+            ctx.annotations,
+            ctx.stats.get("embedded_text_evidence", []),
+        )
         if ctx.precheck_report is not None:
             ctx.precheck_report.spatial_zone = report
         detected = [
@@ -859,6 +888,12 @@ class Pipeline:
                 not str((item.fixed_props or {}).get("CODE") or "").strip()
                 for item in ctx.gis_features
             )
+        # Rooted finalizers can replace derived CABLE/INF objects.  Apply the
+        # drawing-level participants only after the final object set exists.
+        report["project_participant_field_fill"] = apply_project_participant_fields(
+            ctx.gis_features,
+            ctx.stats.get("project_participants", {}),
+        )
         relation_code_stats = backfill_service_relation_codes(ctx.gis_features)
         report["service_relation_code_backfill"] = relation_code_stats
         telecom_stats = ctx.stats.get("telecom_delivery")
@@ -926,6 +961,18 @@ class Pipeline:
             "[融合审计] 纤芯候选完成: "
             f"候选 {len(result['candidates'])}, "
             f"未解析 {len(result['unresolved'])}"
+        )
+
+    def _stage4e_finalize_field_evidence(self, ctx: PipelineContext) -> None:
+        """Freeze field summaries and evidence only after every field writer."""
+        report = ctx.stats.setdefault("field_fill_report", {})
+        report["project_participants"] = ctx.stats.get("project_participants", {})
+        report["strict_evidence_migration"] = backfill_audited_strict_field_evidence(
+            ctx.gis_features,
+        )
+        refresh_field_fill_summary(ctx.gis_features, report)
+        report["field_evidence_validation"] = validate_field_evidence(
+            ctx.gis_features,
         )
 
     # ── 层5a：构建 GIS 要素 ──

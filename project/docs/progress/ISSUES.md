@@ -1,6 +1,6 @@
 # 当前问题与验收缺口
 
-> 更新时间：2026-09-02。只列仍未解决或仍需外部确认的问题；历史项见 `CHANGELOG.md` 与 `archive/`。
+> 更新时间：2026-09-03。只列仍未解决或仍需外部确认的问题；历史项见 `CHANGELOG.md` 与 `archive/`。
 
 ## P0：正式验收前
 
@@ -11,7 +11,7 @@
 
 1. **ZNRO 没有权威边界**：当前 ZNRO 与 ZPM 几何完全重合，状态为 `COINCIDENT_PROVISIONAL`。本轮仅用更宽、更深的 ZNRO 外轮廓实现“视觉上略大”，未改正式几何；真正扩大边界需运营商/GIS 边界证据。
 2. **原理图有 3 组无实体线路证据**：BPE05、BPE07 对应的 144FO 主缆，以及 PBO342/PBO343 对应的 48FO 分配组，在当前 25 条实体 CABLE 中没有唯一对象。保留未解析记录，不自动新增线路。
-3. **外部台账字段仍为空**：运营商、地址、产品、产权、状态等没有来源；保持 NULL，不用邻近值或项目名推填。
+3. **外部台账字段仍不完整**：标题栏参与方已可形成低等级项目默认，但地址、产品型号、权威资产产权台账等仍无来源；不应用项目名或邻近对象伪造严格值。
 
 ## P1：Indonesia 仍待处理
 
@@ -28,7 +28,11 @@
 4. 大型 DWG 仍以全量重跑为主，缺少阶段缓存。
 5. Indonesia 报告虽为 0 个结构/语义错误，但约 1.5 万条“CAD 无外部业务字段”和旧值域告警仍会把综合健康分压为 0；需把证据缺失、值域兼容与真正结构风险拆成独立指标，不能仅看单一总分。
 
-## 本轮已解决（2026-09-02）
+## 本轮已解决（2026-09-03）
+
+- **项目参与方改为 DWG 自动提取（2026-09-03）**：系统读取模型空间标题文字、块实例属性、纸空间嵌套标题块和 OLE/Logo 的可搜索回退文字，并以 `MASTER OF WORK/CLIENT/ENTREPRISE` 等栏位关系区分运营方与工程供应方。公司词典只负责名称规范化，词典外法人名称也可由角色栏邻域提取；多个无角色运营商候选不会任意选取。Morocco 自动得到 `INWI + FiberHome`，Indonesia 自动得到 `PT Eka Mas Republik (MyRepublic) + PT FiberHome Technologies Indonesia`，不依赖用户口头输入。运营方按低置信度项目默认填写适用层的 `PROPRIETAIRE/GESTIONNAIRE`，对象自有运营方证据优先；供应方写入 `COMMENT` 标记，其来源和置信度记录在独立证据项中，不覆盖原 COMMENT 证据。纯图片且无文字或多候选仍进入人工复核。
+- **Morocco 严格字段证据迁移与纤芯证据闭环（2026-09-03）**：重建时把 159 个既有、可审计的严格字段迁入结构化账本（25 条 CABLE 的 `CODE/ORIGINE/EXTREMITE/TYPE_CABLE/CAPACITE` 和 34 条 INF `CODE`）；原理表回填的 25 组 `NB_FIBRE_UTIL/NB_FIBRE_DISP` 现以 `TOPOLOGY_STRICT` 记录表格文字 HANDLE 与唯一拓扑连接。正式 Morocco 字段证据门禁为 0 invalid。
+- **Indonesia 项目参与方正式包已发布（2026-09-03）**：旧 980 要素包先归档到 `20260903_before_project_participants_publish_976ba02_Indonesia/`，再从原 DWG 用修复后的图例门禁完整重建。正式包仍为 980 要素（CABLE 43、INF 41），3 条 25 m `CABLE TYPE` 样线未进入业务层；系统自动得到 `PT Eka Mas Republik (MyRepublic) + PT FiberHome Technologies Indonesia`，296 个适用资产填产权/管理方、980 个要素保留供应方证据，字段证据门禁 0 invalid。
 
 - **DMPH 末端失联的真实根因已消除**：旧共点修复发生在 CABLE finalizer 之前，后续重组会从原路线再次生成 CABLE，从而把短断口带回成品；旧验收又把复核层几何算作“已记录光缆”，没有要求 FAT 成为正式 CABLE 端点。现在同 HANDLE 的精确路线节点修复会覆盖该节点的全部来源分段，随后由完整有序父树证据从根向下收缩为设备间链路；43/43 FAT 均为正式 CABLE 精确端点，组装/定向复核层均为 0。
 - **派生 INF 短于最终 CABLE 的时序问题已消除**：INF 曾在 FAT 最终挂杆前复制来源光缆，后续只移动 CABLE，留下 7 个总长约 20.08 m、最大约 5.05 m 的未包覆尾段。现在只同步具有派生状态、匹配来源 HANDLE 且经过旧精确节点的 INF，并保存修复前 WKT；Sling Wire、不同 HANDLE 和邻近交叉设施不动。41/41 INF 两端精确落在 PTECH，16 条派生 INF 覆盖 43/43 正式 CABLE，未覆盖长度 0 m。

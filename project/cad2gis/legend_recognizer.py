@@ -38,7 +38,10 @@ _DEFAULT_CELL = 15.0          # 网格单元大小（米），用于聚类图例
 _DEFAULT_MIN_LAYERS = 5       # 图例区最少业务图层数（图层多样性下界）
 _DEFAULT_MIN_SYMBOLS = 5      # 图例区最少符号数
 _DEFAULT_TEXT_RADIUS = 3.0    # 符号关联最近 TEXT 的搜索半径（米）
-_LEGEND_TITLE_RE = ("LEGEND", "LEGENDE", "图例", "SYMBOL", "LEGENDES")
+_LEGEND_TITLE_RE = (
+    "LEGEND", "LEGENDE", "图例", "SYMBOL", "LEGENDES",
+    "CABLE TYPE", "KETERANGAN",
+)
 
 
 def _symbol_point(prim: CADPrimitive) -> Optional[Tuple[float, float]]:
@@ -83,6 +86,7 @@ def detect_legend_regions(
     cell: float = _DEFAULT_CELL,
     min_layers: int = _DEFAULT_MIN_LAYERS,
     min_symbols: int = _DEFAULT_MIN_SYMBOLS,
+    title_texts: Optional[List[str]] = None,
 ) -> List[LegendRegion]:
     """自动识别图例区（网格聚类 + 图层多样性校验）[STD-31]
 
@@ -95,6 +99,11 @@ def detect_legend_regions(
     Returns:
         识别出的图例区列表（每个为 LegendRegion bbox）
     """
+    embedded_title_anchor = any(
+        any(token in str(text).upper() for token in _LEGEND_TITLE_RE)
+        for text in (title_texts or [])
+    )
+
     # 1) 候选符号→网格
     cells: Dict[Tuple[int, int], List[CADPrimitive]] = defaultdict(list)
     for prim in primitives:
@@ -167,12 +176,13 @@ def detect_legend_regions(
     horizontal_radius = max(float(cell) * 4.0, row_tolerance)
     for column in labels_by_x.values():
         ordered = sorted(column, key=lambda item: float(item.geometry.y))
+        continuity_limit = float(cell) * 1.5
         runs: List[List[CADPrimitive]] = []
         for annotation in ordered:
             if (
                 not runs
                 or float(annotation.geometry.y) - float(runs[-1][-1].geometry.y)
-                > float(cell) * 1.5
+                > continuity_limit
             ):
                 runs.append([annotation])
             else:
@@ -180,8 +190,8 @@ def detect_legend_regions(
         for run in runs:
             if len(run) < min_symbols:
                 continue
-            matched: List[CADPrimitive] = []
-            matched_ids = set()
+            matched_by_side: Dict[int, List[CADPrimitive]] = defaultdict(list)
+            matched_ids_by_side: Dict[int, set[int]] = defaultdict(set)
             for annotation in run:
                 ax, ay = float(annotation.geometry.x), float(annotation.geometry.y)
                 candidates = []
@@ -190,6 +200,14 @@ def detect_legend_regions(
                         continue
                     geometry = primitive.geometry
                     if geometry is None or geometry.is_empty:
+                        continue
+                    # This fallback exists only for long horizontal legend
+                    # strokes.  Points, polygons and short/winding business
+                    # objects remain governed by the generic symbol detector.
+                    if geometry.geom_type != "LineString" or geometry.length <= 5.0:
+                        continue
+                    gx0, gy0, gx1, gy1 = geometry.bounds
+                    if (gx1 - gx0) <= 5.0 or (gy1 - gy0) > row_tolerance * 2.0:
                         continue
                     cx = float(geometry.centroid.x)
                     cy = float(geometry.centroid.y)
@@ -203,16 +221,42 @@ def detect_legend_regions(
                 if not candidates:
                     continue
                 candidate = min(candidates, key=lambda item: item[:4])[-1]
-                if id(candidate) not in matched_ids:
-                    matched.append(candidate)
-                    matched_ids.add(id(candidate))
+                side = -1 if float(candidate.geometry.centroid.x) < ax else 1
+                if id(candidate) not in matched_ids_by_side[side]:
+                    matched_by_side[side].append(candidate)
+                    matched_ids_by_side[side].add(id(candidate))
+            if not matched_by_side:
+                continue
+            ranked_sides = sorted(
+                matched_by_side.values(),
+                key=lambda items: (len(items), len({item.layer for item in items})),
+                reverse=True,
+            )
+            matched = ranked_sides[0]
             layers = {item.layer for item in matched}
-            if len(matched) < min_symbols or len(layers) < min_layers:
+            # A searchable title-block heading is independent DWG evidence.
+            # It allows a three-row fragment from one side of a two-column
+            # legend when the converter dropped other sample strokes.  With
+            # no heading, retain the normal five-symbol/five-layer gate.
+            effective_min = min(min_symbols, 3) if embedded_title_anchor else min_symbols
+            effective_layers = min(min_layers, 3) if embedded_title_anchor else min_layers
+            if len(matched) < effective_min or len(layers) < effective_layers:
                 continue
             minx = min(item.geometry.bounds[0] for item in matched)
             miny = min(item.geometry.bounds[1] for item in matched)
             maxx = max(item.geometry.bounds[2] for item in matched)
             maxy = max(item.geometry.bounds[3] for item in matched)
+            has_title_anchor = embedded_title_anchor or any(
+                any(token in _text.upper() for token in _LEGEND_TITLE_RE)
+                and annotation.geometry is not None
+                and not annotation.geometry.is_empty
+                and minx - horizontal_radius <= float(annotation.geometry.x) <= maxx + horizontal_radius
+                and miny - float(cell) <= float(annotation.geometry.y) <= maxy + float(cell)
+                for annotation in annotations
+                for _text in [annotation.text_content or ""]
+            )
+            if not has_title_anchor:
+                continue
             candidate_region = LegendRegion(
                 xmin=float(minx), ymin=float(miny),
                 xmax=float(maxx), ymax=float(maxy),

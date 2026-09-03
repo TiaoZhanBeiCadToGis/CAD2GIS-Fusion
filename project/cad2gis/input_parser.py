@@ -720,6 +720,8 @@ def parse_dxf(dxf_path: str,
         stats["entity_counts"] = dict(sorted(entity_counts.items()))
         stats["unsupported_entity_counts"] = dict(sorted(unsupported_counts.items()))
         stats["paper_layouts"] = [name for name, _ in paper_regions]
+        from .project_participants import extract_embedded_text_evidence
+        stats["embedded_text_evidence"] = extract_embedded_text_evidence(doc)
 
     return primitives, annotations
 

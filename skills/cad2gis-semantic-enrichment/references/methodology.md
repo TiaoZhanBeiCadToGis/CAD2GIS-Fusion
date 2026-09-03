@@ -71,6 +71,11 @@ The explicit legend crosswalk used by the implementation is:
 | ONT-RES/ONT-MDU or confirmed premise | IMB | Generic room/grid labels alone do not create IMB. |
 | Numeric `FO` or `C/T` cable, loose/existing optical cable | CABLE | Optical topology; capacity is null when the row gives none. |
 | Confirmed physical support such as Gorontalo `SLING WIRE` | INFRASTRUCTURE | Preserve source subtype; set the evidenced carrier type/role, with null fibre capacity/tube count and no optical-device relation. Exact PTECH physical endpoints are allowed. A stable INF identity may be generated only by an authorized drawing profile and must retain field-level evidence. |
+| `DROP DUCT`, `FEEDER CABLE ROUTE` or other non-optical legend rows | profile-dependent | The legend family alone is insufficient; decide from engineering semantics and the target schema, otherwise retain as evidence/review. |
+| Duct/GC/facade/adduction/pipe/boring/trenching/riser/guy | INFRASTRUCTURE | Requires explicit carrier evidence. INFRASTRUCTURE is never a fallback for an unrecognized CABLE. |
+| Explicit ZPM/ZONE PM | ZPM | Never substitute an arbitrary drawing frame. |
+| Explicit ZNRO/ZONE NRO | ZNRO | Never substitute an arbitrary drawing frame. |
+| Power context, spare coil, label sample, curve/detail sample | none (evidence only) | Keep for interpretation; do not manufacture business geometry. |
 
 ## Field evidence and dependency policy
 
@@ -88,11 +93,22 @@ references. Source-strict and human-confirmed values are never silently
 overwritten and instead produce a conflict for review. The current release
 implements this dependency core and evidence report; QGIS form-side cascading
 editing belongs to the later intelligent-design stage.
-| `DROP DUCT`, `FEEDER CABLE ROUTE` or other non-optical legend rows | profile-dependent | The legend family alone is insufficient; decide from engineering semantics and the target schema, otherwise retain as evidence/review. |
-| Duct/GC/facade/adduction/pipe/boring/trenching/riser/guy | INFRASTRUCTURE | Requires explicit carrier evidence. INFRASTRUCTURE is never a fallback for an unrecognized CABLE. |
-| Explicit ZPM/ZONE PM | ZPM | Never substitute an arbitrary drawing frame. |
-| Explicit ZNRO/ZONE NRO | ZNRO | Never substitute an arbitrary drawing frame. |
-| Power context, spare coil, label sample, curve/detail sample | none (evidence only) | Keep for interpretation; do not manufacture business geometry. |
+
+Project participants must be extracted by the system from the drawing, not
+entered as an undocumented operator hint. Inspect title-block TEXT/MTEXT,
+attributes, nested paper-space blocks and searchable text preserved beside
+OLE/logo objects. Role labels such as `MASTER OF WORK`, `CLIENT` and
+`ENTREPRISE` are stronger than brand knowledge; an organization registry only
+normalizes names and supplies a fallback category. A unique title-block network
+operator may populate `PROPRIETAIRE/GESTIONNAIRE` as lower-tier
+`RULE_INFERRED` project defaults. Object-owned evidence such as a source layer
+explicitly naming another operator overrides that project default. A design,
+engineering or equipment supplier is not an asset owner/manager; when the
+target schema has no participant field, retain a token in `COMMENT` and keep
+its DWG source references and confidence in an independent
+`PROJECT_ENGINEERING_SUPPLIER` evidence item. Do not supersede the evidence
+for pre-existing COMMENT text. Existing source/manual values always win,
+and ambiguous image-only logos remain unresolved for human review.
 
 Recognize source families such as `IAM-CHA-031`, `IAM-FAC-439`,
 `PBO-JAD-MAR-0040`, `BPE-JAD-MAR-1033`, `JAD-MAR-BAT-0009`, `PB242`,

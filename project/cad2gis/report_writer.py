@@ -210,6 +210,11 @@ class ReportWriter:
             "endpoint_linking": ctx.stats.get("endpoint_linking", {}),
             "context_inference": ctx.stats.get("context_inference", {}),
             "llm_context": ctx.stats.get("llm_context", {}),
+            # This is frozen after every field-producing stage.  Keep it in
+            # the public audit artifact so DWG-derived participant defaults,
+            # strict-field migrations and evidence-gate results are visible
+            # without inspecting the transient PipelineContext.
+            "field_fill_report": ctx.stats.get("field_fill_report", {}),
             "empty_fields_explanation": self._build_empty_fields_doc(ctx),
         }
         fusion_audit = ctx.stats.get("fusion_audit")
@@ -293,6 +298,22 @@ class ReportWriter:
             )
         )
         linear_total = len(linear_assets)
+        participant_assets = [
+            f for f in business_features
+            if f.standard_code in {
+                "4102011", "4103011", "4104011", "4203011", "4204011",
+            }
+        ]
+        participant_total = len(participant_assets)
+        owner_filled = sum(
+            1 for f in participant_assets if f.fixed_props.get("PROPRIETAIRE")
+        )
+        manager_filled = sum(
+            1 for f in participant_assets if f.fixed_props.get("GESTIONNAIRE")
+        )
+        status_filled = sum(
+            1 for f in business_features if f.fixed_props.get("STATUT")
+        )
 
         cad_mapped = {
             "CODE": f"从 CAD 源身份或经授权的确定性规则生成（覆盖率 {code_filled}/{total}≈{code_filled*100//total}%）",
@@ -305,10 +326,20 @@ class ReportWriter:
             "ORIGINE": f"正式 CABLE 拓扑引用字段；当前有证据填充 {origin_filled}/{cable_total}",
             "EXTREMITE": f"正式 CABLE 拓扑引用字段；当前有证据填充 {extremity_filled}/{cable_total}",
             "LONGUEUR": f"正式线性资产由交付几何计算；当前 {length_filled}/{linear_total}",
+            "项目参与方": (
+                "从 DWG 标题栏、纸空间块和可搜索 Logo/OLE 回退文字识别；"
+                f"PROPRIETAIRE {owner_filled}/{participant_total}，"
+                f"GESTIONNAIRE {manager_filled}/{participant_total}。"
+                "项目默认属于低等级推断，对象自有证据优先"
+            ),
+            "STATUT": (
+                f"从对象/图层/同图唯一图例及授权规划 profile 推断；当前 {status_filled}/{total}。"
+                "明文证据优先，冲突或未授权时保持空值"
+            ),
         }
         external_business = {
             "行政区域": "REGION, PROVINCE, COMMUNE, VILLE, QUARTIER, CODE_POSTAL — 通常来自运营商 GIS 或权威行政区数据；没有项目级来源时保持空值",
-            "产权管理": "PROPRIETAIRE, GESTIONNAIRE, STATUT — 业务管理字段，需从运营商资源管理系统关联",
+            "权威资产台账": "标题栏推断不能替代合同/运营商资源库中的逐资产产权、管理和投产记录；冲突或需法律权属确认时仍须外部 JOIN",
             "厂商产品": "FABRIQUANT, REF_PRODUIT, REF_BPE — 设备采购信息，CAD 图纸不含",
             "地址门牌": "ADRESSSE, NUMERO_VOIE, TYPE_VOIE, NOM_VOIE, NOM_BATIMENT, COMPLEMENT_VOIE — 城市地址数据，非 CAD 数据源",
             "容量端口": "NB_LOC_RES/PRO/TOT, NB_LOGEMENT, NB_PRISES, NB_FIBRE_UTIL/DISP — 业务规划数据",
@@ -321,9 +352,9 @@ class ReportWriter:
             "cad_partial": cad_partial,
             "external_business": external_business,
             "summary": (
-                "行政/业务字段为运营商 GIS 数据库属性，非 CAD 图纸自带数据。"
-                "CAD2GIS 工具负责几何+语义映射，业务属性需甲方从现有 GIS 业务库 JOIN 关联。"
-                "这些字段通常不是逐个 CAD 图元携带的数据，不能仅凭文件名或邻近对象推填。"
+                "系统优先从 CAD 几何、图层、文字、标题栏、图例和拓扑提取可追溯字段，"
+                "并把项目默认与对象级证据分开记录。CAD 没有的权威行政、合同和资产台账字段"
+                "仍需甲方从 GIS/资源系统 JOIN，不能仅凭文件名或邻近对象伪造。"
                 "本报告列出所有字段的空值原因，供评委/甲方了解数据边界，"
                 "design_checker 的 missing_attribute 告警不应被理解为工具缺陷。"
             ),

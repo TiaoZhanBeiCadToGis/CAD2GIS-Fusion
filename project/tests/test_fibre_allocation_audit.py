@@ -6,6 +6,7 @@ from cad2gis.fibre_allocation_audit import (
     audit_fibre_allocations,
     parse_fibre_range,
 )
+from cad2gis.field_evidence import evidence_for
 from fusion_test_helpers import feature
 
 
@@ -131,6 +132,13 @@ def test_schematic_table_backfills_main_and_distribution_cable_ranges(make_text)
         second_distribution.fixed_props["NB_FIBRE_DISP"],
     ) == (36, 12)
     assert main.fixed_props["FIBRE_ALLOCATION_SOURCE"] == "SCHEMATIC_TABLE_EXACT_TOPOLOGY_JOIN"
+    for cable in (main, first_distribution, second_distribution):
+        for field in ("NB_FIBRE_UTIL", "NB_FIBRE_DISP"):
+            evidence = evidence_for(cable, field)
+            assert evidence is not None
+            assert evidence.evidence_level == "TOPOLOGY_STRICT"
+            assert evidence.rule_id == "SCHEMATIC_TABLE_EXACT_TOPOLOGY_JOIN"
+            assert evidence.source_refs
 
 
 def test_real_layout_table_role_and_below_column_cable_label_are_supported(make_text):

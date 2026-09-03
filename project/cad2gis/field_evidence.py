@@ -162,6 +162,133 @@ def evidence_for(feature: GISFeature, field: str) -> Optional[FieldEvidence]:
     return field_evidence_index(feature).get(_text(field).upper())
 
 
+def _audit_source_refs(feature: GISFeature) -> tuple[str, ...]:
+    props = _props(feature)
+    refs: list[str] = []
+    source_handle = _text(props.get("SOURCE_HANDLE") or feature.handle)
+    if source_handle:
+        refs.append(f"DWG_ENTITY:{source_handle}")
+    for field in ("SOURCE_CABLE_HANDLE", "CONNECTED_CABLE_HANDLE"):
+        value = _text(props.get(field))
+        if value:
+            refs.append(f"{field}:{value}")
+    raw_handles = props.get("SOURCE_CABLE_HANDLES")
+    if raw_handles:
+        try:
+            handles = json.loads(raw_handles) if isinstance(raw_handles, str) else raw_handles
+        except (TypeError, ValueError):
+            handles = []
+        if isinstance(handles, (list, tuple)):
+            refs.extend(f"SOURCE_CABLE_HANDLE:{_text(item)}" for item in handles if _text(item))
+    return tuple(dict.fromkeys(refs))
+
+
+def backfill_audited_strict_field_evidence(
+    features: Iterable[GISFeature],
+) -> dict[str, Any]:
+    """Migrate existing explicit CAD/topology audit facts into the ledger.
+
+    This never derives a value.  It only attaches evidence to an already
+    populated strict field when the feature also carries the older auditable
+    source/status markers that produced that exact value.
+    """
+    attached = 0
+    by_field: dict[str, int] = {}
+
+    def record(feature: GISFeature, evidence: FieldEvidence) -> None:
+        nonlocal attached
+        if evidence_for(feature, evidence.field) is not None:
+            return
+        attach_field_evidence(feature, evidence)
+        attached += 1
+        key = f"{_layer(feature)}.{evidence.field.upper()}"
+        by_field[key] = by_field.get(key, 0) + 1
+
+    for feature in features:
+        props = _props(feature)
+        layer = _layer(feature)
+        refs = _audit_source_refs(feature)
+        code = props.get("CODE")
+        code_source = _text(props.get("CODE_SOURCE"))
+        if (
+            code
+            and refs
+            and code_source in {
+                "HANDLE_BOUND_STABLE_SEQUENCE",
+                "STABLE_INFRASTRUCTURE_IDENTITY",
+                "TOPOLOGY_PROJECT_DERIVED",
+            }
+        ):
+            record(feature, FieldEvidence(
+                field="CODE", value=code,
+                evidence_level="SOURCE_STRICT", source_type="SOURCE",
+                rule_id=code_source, source_refs=refs,
+                confidence=1.0, scope="OBJECT_IDENTITY",
+            ))
+
+        if layer != "CABLE":
+            continue
+
+        capacity = props.get("CAPACITE")
+        capacity_source = _text(props.get("CAPACITY_SOURCE"))
+        if (
+            capacity is not None
+            and _text(props.get("CAPACITY_STATUS")).upper() == "SOURCE"
+            and capacity_source
+            and _text(props.get("SOURCE_LAYER"))
+        ):
+            record(feature, FieldEvidence(
+                field="CAPACITE", value=capacity,
+                evidence_level="SOURCE_STRICT", source_type="SOURCE",
+                rule_id=capacity_source,
+                source_refs=(*refs, f"SOURCE_LAYER:{_text(props.get('SOURCE_LAYER'))}"),
+                confidence=1.0, scope="OBJECT",
+            ))
+
+        origin = props.get("ORIGINE")
+        extremity = props.get("EXTREMITE")
+        topology_status = _text(props.get("TOPOLOGY_STATUS"))
+        direction_rule = _text(props.get("DIRECTION_EVIDENCE"))
+        if origin and extremity and topology_status and direction_rule:
+            endpoint_refs = (*refs, f"ENDPOINT:{origin}", f"ENDPOINT:{extremity}")
+            for field, value in (("ORIGINE", origin), ("EXTREMITE", extremity)):
+                record(feature, FieldEvidence(
+                    field=field, value=value,
+                    evidence_level="TOPOLOGY_STRICT", source_type="TOPOLOGY",
+                    rule_id=direction_rule, source_refs=endpoint_refs,
+                    confidence=1.0, scope="NETWORK_COMPONENT",
+                ))
+
+        raw_classification = props.get("CLASSIFICATION_EVIDENCE")
+        try:
+            classification = (
+                json.loads(raw_classification)
+                if isinstance(raw_classification, str)
+                else raw_classification
+            )
+        except (TypeError, ValueError):
+            classification = []
+        cable_type = props.get("TYPE_CABLE")
+        matching = [
+            row for row in (classification or [])
+            if isinstance(row, Mapping)
+            and _text(row.get("field")).upper() == "TYPE_CABLE"
+            and row.get("value") == cable_type
+            and _text(row.get("evidence_type"))
+            and _text(row.get("evidence_ref"))
+        ]
+        if cable_type and matching:
+            record(feature, FieldEvidence(
+                field="TYPE_CABLE", value=cable_type,
+                evidence_level="TOPOLOGY_STRICT", source_type="TOPOLOGY",
+                rule_id=_text(matching[0].get("evidence_type")),
+                source_refs=(*refs, _text(matching[0].get("evidence_ref"))),
+                confidence=1.0, scope="NETWORK_COMPONENT",
+            ))
+
+    return {"attached": attached, "by_field": dict(sorted(by_field.items()))}
+
+
 def invalidate_field_evidence(
     feature: GISFeature, field: str, *, decision_status: str = "STALE",
 ) -> list[FieldEvidence]:
