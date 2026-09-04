@@ -36,6 +36,7 @@ from .models import (
     MODEL_SCHEMA_VERSION,
     CandidateObject,
     CandidateRelation,
+    ConstraintResult,
     ConstraintStatus,
     DesignStatus,
     ReviewDecision,
@@ -75,10 +76,51 @@ def _candidates(scenario: Scenario) -> dict[str, Candidate]:
             [*scenario.candidate_objects, *scenario.candidate_relations]}
 
 
+def _preflight_sequence(value: Any, member_type: type, field_name: str) -> None:
+    if not isinstance(value, (list, tuple)) or not all(
+        isinstance(item, member_type) for item in value
+    ):
+        raise ReviewError(f"{field_name} must be a list/tuple of {member_type.__name__} values")
+
+
+def _preflight_references(value: Any, field_name: str) -> None:
+    _preflight_sequence(value, str, field_name)
+    if any(not item.strip() for item in value):
+        raise ReviewError(f"{field_name} must contain non-empty strings")
+
+
+def _preflight_mapping(value: Any, field_name: str) -> None:
+    if not isinstance(value, Mapping):
+        raise ReviewError(f"{field_name} must be a mapping")
+
+
+def _preflight_scenario(scenario: Scenario) -> None:
+    """Check mutable containers before model list()/dict() calls lose evidence.
+
+    Scalar semantics and JSON values remain subject to the existing model
+    validation. Do not repair or normalize caller-owned reference containers.
+    """
+    _preflight_mapping(scenario.metadata, "metadata")
+    for field_name, member_type in (
+        ("candidate_objects", CandidateObject), ("candidate_relations", CandidateRelation),
+    ):
+        candidates = getattr(scenario, field_name)
+        _preflight_sequence(candidates, member_type, field_name)
+        for candidate in candidates:
+            _preflight_references(candidate.source_objects, "source_objects")
+            _preflight_mapping(candidate.attributes, "attributes")
+            _preflight_mapping(candidate.extensions, "extensions")
+            _preflight_sequence(candidate.constraint_results, ConstraintResult, "constraint_results")
+            for constraint in candidate.constraint_results:
+                _preflight_references(constraint.candidate_ids, "candidate_ids")
+                _preflight_mapping(constraint.details, "details")
+
+
 def _scenario_copy(scenario: Scenario) -> Scenario:
     try:
+        _preflight_scenario(scenario)
         return Scenario.from_record(_json_copy(scenario.to_record()))
-    except (ValueError, TypeError, KeyError, AttributeError, ShapelyError) as exc:
+    except (ValueError, TypeError, KeyError, AttributeError, ShapelyError, RecursionError) as exc:
         raise ReviewError(f"Invalid Scenario: {exc}") from exc
 
 
@@ -381,7 +423,14 @@ class ReviewService:
     @staticmethod
     def _invalidate(candidate: Candidate, intent: QgisReviewRequest, revision: int) -> None:
         for constraint in candidate.constraint_results:
-            previous = constraint.to_record()
+            # Keep the original validation evidence at a fixed depth. Every
+            # intermediate invalidation already exists in the full journal;
+            # embedding it again here would make ordinary edits recurse forever.
+            invalidation = constraint.details.get("review_invalidation")
+            if isinstance(invalidation, Mapping) and isinstance(invalidation.get("previous_result"), Mapping):
+                previous = _json_copy(invalidation["previous_result"])
+            else:
+                previous = constraint.to_record()
             constraint.status = ConstraintStatus.UNVERIFIABLE
             constraint.details["review_invalidation"] = {
                 "candidate_id": intent.candidate_id, "action": intent.action.value,

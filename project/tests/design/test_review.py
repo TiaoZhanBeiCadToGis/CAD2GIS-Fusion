@@ -4,6 +4,7 @@ from copy import deepcopy
 from datetime import datetime, timedelta
 from importlib import import_module
 import json
+import sys
 
 import pytest
 from shapely.geometry import Point
@@ -582,3 +583,198 @@ def test_unknown_scenario_queries_raise_review_error(api, method):
     ReviewService, ReviewError = api()
     with pytest.raises(ReviewError):
         getattr(ReviewService([]), method)("missing")
+
+
+def test_raw_source_string_cannot_bypass_approved_dependency_gate(api):
+    ReviewService, ReviewError = api()
+    inf = candidate("inf", feature_type="INFRASTRUCTURE", source_objects=["source-inf"])
+    cable = candidate("cable", design_status="APPROVED", source_objects=["source-inf"])
+    source = scenario([inf, cable])
+    before = source.to_record()
+    control = ReviewService([source])
+    intent = request("MODIFY", "inf", proposed_changes={"attributes": {"note": "synthetic edit"}})
+    with pytest.raises(ReviewError, match="UNDO"):
+        control.apply(intent, expected_revision=0)
+    unchanged(control, before, [], 0)
+
+    inf.source_objects = "source-inf"
+    with pytest.raises(ReviewError, match="source_objects"):
+        ReviewService([source])
+    assert inf.source_objects == "source-inf"  # No in-place repair of caller evidence.
+    assert cable.to_record() == before["candidate_objects"][1]
+
+
+@pytest.mark.parametrize("kind", ["object", "relation"])
+@pytest.mark.parametrize("bad_refs", [
+    "source-inf", {"source-inf": "metadata"}, {"source-inf"},
+    ["source-inf", ["nested"]], [["source-inf"]], [None], [True], [1], [" "], None,
+])
+def test_raw_candidate_source_references_reject_coercible_or_nested_values(api, kind, bad_refs):
+    ReviewService, ReviewError = api()
+    item = candidate() if kind == "object" else relation()
+    source = scenario([item], []) if kind == "object" else scenario([], [item])
+    item.source_objects = deepcopy(bad_refs)
+    with pytest.raises(ReviewError, match="source_objects"):
+        ReviewService([source])
+    assert item.source_objects == bad_refs
+
+
+@pytest.mark.parametrize("field", ["candidate_objects", "candidate_relations"])
+@pytest.mark.parametrize("bad_collection", ["", {}, iter(())])
+def test_raw_scenario_collections_are_checked_before_serialization(api, field, bad_collection):
+    ReviewService, ReviewError = api()
+    source = scenario()
+    setattr(source, field, bad_collection)
+    with pytest.raises(ReviewError, match=field):
+        ReviewService([source])
+    assert getattr(source, field) is bad_collection
+
+
+@pytest.mark.parametrize("field", ["candidate_objects", "candidate_relations"])
+def test_raw_scenario_collection_members_are_model_instances(api, field):
+    ReviewService, ReviewError = api()
+    source = scenario()
+    setattr(source, field, [candidate().to_record()])
+    with pytest.raises(ReviewError, match=field):
+        ReviewService([source])
+
+
+@pytest.mark.parametrize("kind", ["object", "relation"])
+@pytest.mark.parametrize("bad_constraints", ["", {}, [None]])
+def test_raw_constraint_collections_are_checked_before_serialization(api, kind, bad_constraints):
+    ReviewService, ReviewError = api()
+    item = candidate() if kind == "object" else relation()
+    source = scenario([item], []) if kind == "object" else scenario([], [item])
+    item.constraint_results = bad_constraints
+    with pytest.raises(ReviewError, match="constraint_results"):
+        ReviewService([source])
+
+
+@pytest.mark.parametrize("bad_refs", ["box", {"box": True}, {"box"}, [["box"]], [None]])
+def test_raw_constraint_candidate_references_are_checked_before_serialization(api, bad_refs):
+    ReviewService, ReviewError = api()
+    source = scenario()
+    source.candidate_objects[0].constraint_results[0].candidate_ids = bad_refs
+    with pytest.raises(ReviewError, match="candidate_ids"):
+        ReviewService([source])
+
+
+@pytest.mark.parametrize("owner,field", [
+    ("scenario", "metadata"), ("object", "attributes"), ("object", "extensions"),
+    ("relation", "attributes"), ("relation", "extensions"), ("constraint", "details"),
+])
+def test_raw_record_mappings_are_not_coerced_from_pairs(api, owner, field):
+    ReviewService, ReviewError = api()
+    source = scenario([candidate()], [relation()])
+    target = {
+        "scenario": source, "object": source.candidate_objects[0],
+        "relation": source.candidate_relations[0],
+        "constraint": source.candidate_objects[0].constraint_results[0],
+    }[owner]
+    setattr(target, field, [["source-inf", "synthetic value"]])
+    with pytest.raises(ReviewError, match=field):
+        ReviewService([source])
+
+
+def test_raw_cyclic_scenario_data_is_rejected_as_review_error(api):
+    ReviewService, ReviewError = api()
+    source = scenario()
+    attributes = source.candidate_objects[0].attributes
+    attributes["cycle"] = attributes
+    with pytest.raises(ReviewError):
+        ReviewService([source])
+    assert attributes["cycle"] is attributes
+
+
+def test_valid_raw_tuple_containers_preserve_references_and_protection(api):
+    ReviewService, ReviewError = api()
+    inf = candidate("inf", feature_type="INFRASTRUCTURE")
+    inf.source_objects = ("source-inf",)
+    inf.constraint_results = tuple(inf.constraint_results)
+    inf.constraint_results[0].candidate_ids = ("inf",)
+    inf.constraint_results[0].details["owned_ports"] = ["synthetic-port"]
+    cable = candidate("cable", design_status="APPROVED", source_objects=["source-inf"])
+    source = scenario([inf, cable])
+    source.candidate_objects = (inf, cable)
+    source.candidate_relations = ()
+    service = ReviewService((source,))
+    assert records(service)["inf"]["source_objects"] == ["source-inf"]
+    with pytest.raises(ReviewError, match="UNDO"):
+        service.apply(request("MODIFY", "inf", proposed_changes={"attributes": {"note": "edit"}}),
+                      expected_revision=0)
+    assert inf.source_objects == ("source-inf",)
+
+
+def test_repeated_invalidation_keeps_original_evidence_without_nested_history(api):
+    ReviewService, ReviewError = api()
+    source = scenario()
+    original_result = source.candidate_objects[0].constraint_results[0].to_record()
+    service = ReviewService([source])
+    first = service.apply(request("MODIFY", proposed_changes={"attributes": {"edit": 1}}),
+                          expected_revision=0)
+    second = service.apply(request("MODIFY", proposed_changes={"attributes": {"edit": 2}}),
+                           expected_revision=1)
+    result = records(service)["box"]["constraint_results"][0]
+    assert result["status"] == "UNVERIFIABLE"
+    assert result["details"]["review_invalidation"]["previous_result"] == original_result
+    assert result["details"]["review_invalidation"]["revision"] == 2
+    assert service.history("synthetic") == [first, second]
+    assert second["before"] == first["after"]
+    with pytest.raises(ReviewError, match="revalidation"):
+        service.apply(request(), expected_revision=2)
+
+
+@pytest.mark.parametrize("connected", [False, True])
+def test_400_edits_preserve_snapshot_access_history_and_lifo_undo(api, connected):
+    ReviewService, ReviewError = api()
+    source = scenario([candidate(), candidate("other")], [relation(target="other")]) if connected else scenario()
+    initial = source.to_record()
+    recursion_limit = sys.getrecursionlimit()
+    service = ReviewService([source])
+    transactions = []
+    # Above the reviewer's 327 successful edits; never raise the recursion limit.
+    for revision in range(400):
+        candidate_id = "other" if connected and revision % 2 else "box"
+        try:
+            transaction = service.apply(request("MODIFY", candidate_id, proposed_changes={
+                "attributes": {"edit": revision},
+            }), expected_revision=revision)
+        except (RecursionError, ReviewError) as exc:
+            pytest.fail(f"Valid edit failed after {service.revision('synthetic')} commits: {type(exc).__name__}")
+        transactions.append(transaction)
+    assert service.revision("synthetic") == 400
+    assert sys.getrecursionlimit() == recursion_limit
+    latest = service.scenario("synthetic").to_record()
+    assert latest == transactions[-1]["after"]
+    journal = service.history("synthetic")
+    assert json.loads(json.dumps(journal, allow_nan=False)) == transactions
+    assert [entry["revision_after"] for entry in journal] == list(range(1, 401))
+    for key in ("candidate_objects", "candidate_relations"):
+        for original, current in zip(initial[key], latest[key]):
+            result = current["constraint_results"][0]
+            assert result["status"] == "UNVERIFIABLE"
+            assert result["details"]["review_invalidation"]["previous_result"] == original["constraint_results"][0]
+    with pytest.raises(ReviewError, match="revalidation"):
+        service.apply(request(), expected_revision=400)
+    detached = service.scenario("synthetic")
+    detached.candidate_objects[0].constraint_results.clear()
+    journal[-1]["after"]["candidate_objects"].clear()
+    assert service.scenario("synthetic").to_record() == latest
+
+    for offset, transaction in enumerate(reversed(transactions)):
+        undo = service.apply(request("UNDO", transaction["candidate_id"],
+                                     decision_id=transaction["decision_id"]),
+                             expected_revision=400 + offset)
+        assert undo["after"] == transaction["before"]
+        assert undo["decisions"] == []
+        assert service.scenario("synthetic").to_record() == transaction["before"]
+    assert service.revision("synthetic") == 800
+    assert service.scenario("synthetic").to_record() == initial
+    assert source.to_record() == initial
+    journal = service.history("synthetic")
+    assert len(journal) == 800
+    assert journal[:400] == transactions
+    assert [event["undo_of"] for event in journal[400:]] == [
+        transaction["decision_id"] for transaction in reversed(transactions)
+    ]
+    assert sys.getrecursionlimit() == recursion_limit
