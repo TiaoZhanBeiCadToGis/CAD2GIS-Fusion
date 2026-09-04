@@ -6,6 +6,7 @@ import re
 from typing import Any, Iterable
 
 from .models import GISFeature
+from .field_evidence import validate_field_evidence
 from .project_profile import _field_registry, feature_layer, stable_feature_key
 
 
@@ -18,6 +19,13 @@ REFERENCE_TARGETS = {
     ("IMB", "BPE_CODE"): {"BOITE"},
     ("ZPM", "REF_PM"): {"SITE"},
 }
+
+
+def audit_field_evidence(
+    features: Iterable[GISFeature], policy: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Run the field-evidence acceptance gate from the fusion audit stage."""
+    return validate_field_evidence(features, policy)
 
 
 def _text(value: Any) -> str:

@@ -6,14 +6,38 @@ from __future__ import annotations
 import argparse
 import gc
 import json
+import os
 from collections import Counter
 from pathlib import Path
+
+# Python 3.8+ no longer searches PATH for dependent DLLs of extension
+# modules.  Keep this validator aligned with the delivery builder and label
+# validator when launched through python-qgis-ltr.bat on Windows.
+_QGIS_DLL_HANDLES = []
+if os.name == "nt" and hasattr(os, "add_dll_directory"):
+    qgis_root = os.environ.get("OSGEO4W_ROOT")
+    qgis_prefix = os.environ.get("QGIS_PREFIX_PATH")
+    if not qgis_root and qgis_prefix:
+        prefix_path = Path(qgis_prefix)
+        if len(prefix_path.parents) >= 2:
+            qgis_root = str(prefix_path.parents[1])
+    if qgis_root:
+        root_path = Path(qgis_root)
+        for dll_dir in (
+            root_path / "bin",
+            root_path / "apps" / "qt5" / "bin",
+            root_path / "apps" / "qgis-ltr" / "bin",
+            root_path / "apps" / "Python312",
+        ):
+            if dll_dir.is_dir():
+                _QGIS_DLL_HANDLES.append(os.add_dll_directory(str(dll_dir)))
 
 from qgis.core import (
     QgsApplication,
     QgsMapSettings,
     QgsProject,
     QgsRenderContext,
+    QgsSymbolLayer,
 )
 
 
@@ -71,6 +95,32 @@ def main() -> int:
                 }
                 for item in items
             ]
+            imb_anomaly_properties = {}
+            if layer.name() == "IMB":
+                if [entry["label"] for entry in entries] != ["Building / premise"]:
+                    failed = True
+                symbol = items[0].symbol() if items else None
+                symbol_layer = symbol.symbolLayer(0) if symbol is not None else None
+                if symbol_layer is not None:
+                    properties = symbol_layer.dataDefinedProperties()
+                    for name, key in (
+                        ("size", QgsSymbolLayer.PropertySize),
+                        ("outline_color", QgsSymbolLayer.PropertyStrokeColor),
+                        ("outline_width", QgsSymbolLayer.PropertyStrokeWidth),
+                    ):
+                        prop = properties.property(key)
+                        expression = prop.expressionString() if prop.isActive() else ""
+                        imb_anomaly_properties[name] = expression
+                if (
+                    set(imb_anomaly_properties)
+                    != {"size", "outline_color", "outline_width"}
+                    or not all(imb_anomaly_properties.values())
+                    or not all(
+                        "IMB_REVIEW=PENDING" in expression
+                        for expression in imb_anomaly_properties.values()
+                    )
+                ):
+                    failed = True
             zero_entries = [entry for entry in entries if entry["matching_features"] == 0]
             matched_feature_total = sum(
                 entry["matching_features"] for entry in entries
@@ -96,6 +146,7 @@ def main() -> int:
                 "label_priority": label_priority,
                 "legend_entries": entries,
                 "retained_zero_count_entries": zero_entries,
+                "imb_anomaly_properties": imb_anomaly_properties,
             })
         if point_label_priorities.get("IMB", -1) <= point_label_priorities.get("BOITE", -1):
             failed = True

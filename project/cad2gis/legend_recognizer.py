@@ -19,17 +19,17 @@ legend_recognizer.py — 图例感知层（层2.5）[STD-31]
 
 from __future__ import annotations
 
+import json
 import logging
-import re
 from collections import defaultdict
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
-from .models import CADPrimitive, LegendDictionary, LegendEntry, LegendRegion
 from .drawing_semantics import (
     CableSpecification,
     map_legend_text,
     parse_cable_specification,
 )
+from .models import CADPrimitive, LegendDictionary, LegendEntry, LegendRegion
 
 logger = logging.getLogger(__name__)
 
@@ -38,7 +38,10 @@ _DEFAULT_CELL = 15.0          # 网格单元大小（米），用于聚类图例
 _DEFAULT_MIN_LAYERS = 5       # 图例区最少业务图层数（图层多样性下界）
 _DEFAULT_MIN_SYMBOLS = 5      # 图例区最少符号数
 _DEFAULT_TEXT_RADIUS = 3.0    # 符号关联最近 TEXT 的搜索半径（米）
-_LEGEND_TITLE_RE = ("LEGEND", "LEGENDE", "图例", "SYMBOL", "LEGENDES")
+_LEGEND_TITLE_RE = (
+    "LEGEND", "LEGENDE", "图例", "SYMBOL", "LEGENDES",
+    "CABLE TYPE", "KETERANGAN",
+)
 
 
 def _symbol_point(prim: CADPrimitive) -> Optional[Tuple[float, float]]:
@@ -83,6 +86,7 @@ def detect_legend_regions(
     cell: float = _DEFAULT_CELL,
     min_layers: int = _DEFAULT_MIN_LAYERS,
     min_symbols: int = _DEFAULT_MIN_SYMBOLS,
+    title_texts: Optional[List[str]] = None,
 ) -> List[LegendRegion]:
     """自动识别图例区（网格聚类 + 图层多样性校验）[STD-31]
 
@@ -95,6 +99,11 @@ def detect_legend_regions(
     Returns:
         识别出的图例区列表（每个为 LegendRegion bbox）
     """
+    embedded_title_anchor = any(
+        any(token in str(text).upper() for token in _LEGEND_TITLE_RE)
+        for text in (title_texts or [])
+    )
+
     # 1) 候选符号→网格
     cells: Dict[Tuple[int, int], List[CADPrimitive]] = defaultdict(list)
     for prim in primitives:
@@ -104,9 +113,6 @@ def detect_legend_regions(
         if pt is None:
             continue
         cells[(int(pt[0] // cell), int(pt[1] // cell))].append(prim)
-
-    if not cells:
-        return []
 
     # 2) 合并相邻稠密网格（4-邻接）成候选区
     dense = {k: v for k, v in cells.items() if len(v) >= 1}
@@ -145,6 +151,129 @@ def detect_legend_regions(
         ))
         logger.info("识别图例区: %d 符号 / %d 图层, 锚点=%r",
                     out[-1].symbol_count, out[-1].layer_diversity, out[-1].anchor_text)
+
+    # Some telecom legends use 25 m sample strokes, so the symbols are too
+    # long for the generic <=5 m candidate rule.  A vertical run of explicit
+    # semantic labels is stronger evidence than length: match one nearby
+    # same-row symbol per label, require the same diversity contract, and add
+    # only that bounded column.  This contains no drawing coordinates/handles.
+    semantic_labels: List[CADPrimitive] = []
+    for annotation in annotations:
+        if annotation.geometry is None or annotation.geometry.is_empty:
+            continue
+        mapping = map_legend_text(annotation.text_content or "")
+        if mapping.confidence >= 0.9 and (
+            mapping.target_layer
+            or mapping.attributes.get("DELIVERY_ROLE") == "EVIDENCE_ONLY"
+        ):
+            semantic_labels.append(annotation)
+
+    labels_by_x: Dict[int, List[CADPrimitive]] = defaultdict(list)
+    for annotation in semantic_labels:
+        labels_by_x[int(float(annotation.geometry.x) // cell)].append(annotation)
+
+    row_tolerance = max(float(cell) * 0.2, 1e-6)
+    horizontal_radius = max(float(cell) * 4.0, row_tolerance)
+    for column in labels_by_x.values():
+        ordered = sorted(column, key=lambda item: float(item.geometry.y))
+        continuity_limit = float(cell) * 1.5
+        runs: List[List[CADPrimitive]] = []
+        for annotation in ordered:
+            if (
+                not runs
+                or float(annotation.geometry.y) - float(runs[-1][-1].geometry.y)
+                > continuity_limit
+            ):
+                runs.append([annotation])
+            else:
+                runs[-1].append(annotation)
+        for run in runs:
+            if len(run) < min_symbols:
+                continue
+            matched_by_side: Dict[int, List[CADPrimitive]] = defaultdict(list)
+            matched_ids_by_side: Dict[int, set[int]] = defaultdict(set)
+            for annotation in run:
+                ax, ay = float(annotation.geometry.x), float(annotation.geometry.y)
+                candidates = []
+                for primitive in primitives:
+                    if _is_layout_layer(primitive.layer):
+                        continue
+                    geometry = primitive.geometry
+                    if geometry is None or geometry.is_empty:
+                        continue
+                    # This fallback exists only for long horizontal legend
+                    # strokes.  Points, polygons and short/winding business
+                    # objects remain governed by the generic symbol detector.
+                    if geometry.geom_type != "LineString" or geometry.length <= 5.0:
+                        continue
+                    gx0, gy0, gx1, gy1 = geometry.bounds
+                    if (gx1 - gx0) <= 5.0 or (gy1 - gy0) > row_tolerance * 2.0:
+                        continue
+                    cx = float(geometry.centroid.x)
+                    cy = float(geometry.centroid.y)
+                    if abs(cy - ay) > row_tolerance or abs(cx - ax) > horizontal_radius:
+                        continue
+                    same_layer = int(primitive.layer == annotation.layer)
+                    candidates.append((
+                        -same_layer, abs(cx - ax), abs(cy - ay),
+                        str(primitive.handle or ""), primitive,
+                    ))
+                if not candidates:
+                    continue
+                candidate = min(candidates, key=lambda item: item[:4])[-1]
+                side = -1 if float(candidate.geometry.centroid.x) < ax else 1
+                if id(candidate) not in matched_ids_by_side[side]:
+                    matched_by_side[side].append(candidate)
+                    matched_ids_by_side[side].add(id(candidate))
+            if not matched_by_side:
+                continue
+            ranked_sides = sorted(
+                matched_by_side.values(),
+                key=lambda items: (len(items), len({item.layer for item in items})),
+                reverse=True,
+            )
+            matched = ranked_sides[0]
+            layers = {item.layer for item in matched}
+            # A searchable title-block heading is independent DWG evidence.
+            # It allows a three-row fragment from one side of a two-column
+            # legend when the converter dropped other sample strokes.  With
+            # no heading, retain the normal five-symbol/five-layer gate.
+            effective_min = min(min_symbols, 3) if embedded_title_anchor else min_symbols
+            effective_layers = min(min_layers, 3) if embedded_title_anchor else min_layers
+            if len(matched) < effective_min or len(layers) < effective_layers:
+                continue
+            minx = min(item.geometry.bounds[0] for item in matched)
+            miny = min(item.geometry.bounds[1] for item in matched)
+            maxx = max(item.geometry.bounds[2] for item in matched)
+            maxy = max(item.geometry.bounds[3] for item in matched)
+            has_title_anchor = embedded_title_anchor or any(
+                any(token in _text.upper() for token in _LEGEND_TITLE_RE)
+                and annotation.geometry is not None
+                and not annotation.geometry.is_empty
+                and minx - horizontal_radius <= float(annotation.geometry.x) <= maxx + horizontal_radius
+                and miny - float(cell) <= float(annotation.geometry.y) <= maxy + float(cell)
+                for annotation in annotations
+                for _text in [annotation.text_content or ""]
+            )
+            if not has_title_anchor:
+                continue
+            candidate_region = LegendRegion(
+                xmin=float(minx), ymin=float(miny),
+                xmax=float(maxx), ymax=float(maxy),
+                symbol_count=len(matched), layer_diversity=len(layers),
+                anchor_text="SEMANTIC_LABEL_COLUMN",
+            )
+            if any(
+                existing.xmin <= (candidate_region.xmin + candidate_region.xmax) / 2 <= existing.xmax
+                and existing.ymin <= (candidate_region.ymin + candidate_region.ymax) / 2 <= existing.ymax
+                for existing in out
+            ):
+                continue
+            out.append(candidate_region)
+            logger.info(
+                "识别长线图例列: %d 符号 / %d 图层",
+                len(matched), len(layers),
+            )
 
     return out
 
@@ -267,7 +396,7 @@ def apply_legend_technical_hints(
     primitives: List[CADPrimitive],
     legend: LegendDictionary,
 ) -> int:
-    """Attach a fibre count only when one legend symbol uniquely matches.
+    """Attach technical semantics only when one legend symbol uniquely matches.
 
     Matching requires the physical primitive and legend sample to share CAD
     layer, colour, line type and geometry type.  A non-unique visual mapping is
@@ -302,17 +431,29 @@ def apply_legend_technical_hints(
             str(primitive.linetype or "").upper(), primitive.geometry_type_name,
         )
         attrs = primitive.attributes if isinstance(primitive.attributes, dict) else {}
+        matched_technical_hint = False
 
         # A drawing-local legend may classify an otherwise unknown CAD layer.
         # Apply this only when every exact visual match agrees on one target;
         # ambiguous colours/line types remain evidence, never a classification.
         semantic_values = semantic_candidates.get(key, [])
         unique_semantics = {
-            (entry.target_layer, entry.subtype, entry.mapping_rule)
+            (
+                entry.target_layer,
+                entry.subtype,
+                entry.mapping_rule,
+                json.dumps(
+                    entry.technical_attributes,
+                    ensure_ascii=True,
+                    sort_keys=True,
+                    separators=(",", ":"),
+                    default=str,
+                ),
+            )
             for entry in semantic_values
         }
         if len(unique_semantics) == 1:
-            target_layer, subtype, mapping_rule = next(iter(unique_semantics))
+            target_layer, subtype, mapping_rule, _ = next(iter(unique_semantics))
             attrs["_legend_target_layer"] = target_layer
             if subtype:
                 attrs["_legend_subtype"] = subtype
@@ -326,23 +467,26 @@ def apply_legend_technical_hints(
             for entry in semantic_values:
                 for field_name, field_value in entry.technical_attributes.items():
                     attrs.setdefault(f"_legend_{field_name.lower()}", field_value)
+            matched_technical_hint = True
 
         values = cable_candidates.get(key, [])
         unique = {
             (spec.capacity, spec.tube_count, spec.raw_text)
             for spec, _ in values
         }
-        if len(unique) != 1:
-            primitive.attributes = attrs
-            continue
-        capacity, tube_count, raw_text = unique.pop()
-        attrs["_legend_capacity"] = capacity
-        if tube_count is not None:
-            attrs["_legend_tube_count"] = tube_count
-        attrs["_legend_cable_spec"] = raw_text
-        attrs["_legend_target_layer"] = "CABLE"
-        attrs["_legend_mapping_rule"] = "LEGEND_EXPLICIT_CABLE_SPEC"
-        attrs["_legend_capacity_source_handles"] = sorted({handle for _, handle in values})
+        if len(unique) == 1:
+            capacity, tube_count, raw_text = unique.pop()
+            attrs["_legend_capacity"] = capacity
+            if tube_count is not None:
+                attrs["_legend_tube_count"] = tube_count
+            attrs["_legend_cable_spec"] = raw_text
+            attrs["_legend_target_layer"] = "CABLE"
+            attrs["_legend_mapping_rule"] = "LEGEND_EXPLICIT_CABLE_SPEC"
+            attrs["_legend_capacity_source_handles"] = sorted(
+                {handle for _, handle in values}
+            )
+            matched_technical_hint = True
         primitive.attributes = attrs
-        applied += 1
+        if matched_technical_hint:
+            applied += 1
     return applied

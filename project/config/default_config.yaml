@@ -198,6 +198,17 @@ telecom_delivery:
   complete_service_zone_pair: true
   assign_internal_zone_region_codes: true
   identifier_annotation_distance: 8.0
+  # 服务关系解析先看图纸结构证据，不按国家名称硬分支。默认 auto 只有在
+  # “标注 + 服务区域 + 对应设备”三类证据齐全时才运行相应解析器。
+  service_resolution_strategy: "auto"
+  homepass_annotation_layers: ["Home Number"]
+  homepass_area_layers: ["FAT AREA FDT 1"]
+  homepass_service_boite_types: ["FAT"]
+  homepass_area_boite_tolerance: 8.0
+  # 开放多段线闭合属于图纸级例外；通用默认禁止，避免把任意线框变成区域。
+  homepass_allow_ordered_open_area_closure: false
+  # 正式 IMB CODE 只能在具体图纸画像提供已批准前缀时生成。
+  homepass_code_prefix: ""
   # IMM 文字必须与建筑边界面及该面最后一个服务 PBO 同时匹配。
   # 原始 IMM 编号保存在 ORIGINAL_ID，正式 IMB CODE 另行标准化。
   building_boundary_layer: "outline"

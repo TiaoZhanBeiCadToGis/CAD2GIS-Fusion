@@ -2,6 +2,19 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import xml.etree.ElementTree as ET
+import zipfile
+
+import geopandas as gpd
+import pandas as pd
+import pytest
+from shapely.geometry import LineString, Point
+
+from scripts.validate_current_deliveries import (
+    validate_indonesia_cable_frames,
+    validate_indonesia_fat_cable_evidence,
+    validate_indonesia_infrastructure_frames,
+)
 
 
 def test_delivery_regression_contract_is_complete_and_consistent():
@@ -23,12 +36,40 @@ def test_delivery_regression_contract_is_complete_and_consistent():
         "ZPM",
         "ZNRO",
     ]
-    for country, expected_total in (("Indonesia", 277), ("Morocco", 125)):
+    for country, expected_total in (("Indonesia", 980), ("Morocco", 125)):
         profile = contract["countries"][country]
         assert set(profile["layer_counts"]) == set(contract["layers"])
         assert sum(profile["layer_counts"].values()) == expected_total
         assert profile["total_features"] == expected_total
     assert contract["countries"]["Indonesia"]["invariants"]["fdt_business_layer"] == "SITE"
+    indonesia = contract["countries"]["Indonesia"]
+    assert indonesia["layer_counts"]["IMB"] == 682
+    assert indonesia["layer_counts"]["CABLE"] == 43
+    assert indonesia["layer_counts"]["INFRASTRUCTURE"] == 41
+    assert indonesia["invariants"]["formal_optical_cable_count"] == 43
+    assert indonesia["invariants"]["formal_cable_role_counts"] == {
+        "DISTRIBUTION": 43,
+    }
+    assert indonesia["invariants"]["sling_wire_infrastructure_count"] == 25
+    assert indonesia["invariants"]["derived_infrastructure_count"] == 16
+    assert indonesia["invariants"]["infrastructure_both_ptech_endpoints"] == 41
+    assert (
+        indonesia["invariants"]["formal_cable_covered_by_derived_infrastructure"]
+        == 43
+    )
+    assert indonesia["invariants"]["cable_review_counts"] == {
+        "assembly": 0,
+        "delivery": 0,
+    }
+    assert indonesia["invariants"]["fat_recorded_cable_exact"] == 43
+    assert indonesia["invariants"]["fat_formal_cable_endpoint_exact"] == 43
+    assert indonesia["invariants"]["optical_tail_colocated"] == 7
+    assert indonesia["invariants"]["optical_route_node_colocated"] == 36
+    assert indonesia["invariants"]["homepass_numeric_count"] == 679
+    assert indonesia["invariants"]["homepass_named_count"] == 3
+    assert indonesia["invariants"]["homepass_service_area_count"] == 43
+    assert indonesia["invariants"]["homepass_service_boite_count"] == 43
+    assert indonesia["invariants"]["homepass_bpe_code_count"] == 682
     assert (
         contract["countries"]["Morocco"]["invariants"]["fdt_business_layer"]
         == "SITE"
@@ -47,4 +88,184 @@ def test_contract_rejects_known_conflicting_upstream_assumptions():
     assert "FDT/Rack" in rejected and "drawing-specific unique-root" in rejected
     assert "ZNRO" in rejected
     assert "IMM" in rejected and "unique building face" in rejected
-    assert "Indonesia regression is deferred" in rejected
+    assert "Home Number" in rejected and "annotation-only" in rejected
+
+
+def test_indonesia_cable_validator_requires_formal_optical_assets_and_sling_in_infrastructure():
+    cable = pd.DataFrame(
+        [{
+            "CODE": "CDI-IDN-GOR-DMPH-1.010.A01",
+            "NOM": "CDI-IDN-GOR-DMPH-1.010.A01",
+            "ORIGINE": "FDT-01",
+            "EXTREMITE": "DMPH-1.010.A01",
+            "TYPE_CABLE": "DISTRIBUTION",
+            "REF_PM": "FDT-01",
+            "CAPACITE": 48,
+            "NB_FIBRE_UTIL": 0,
+            "NB_FIBRE_DISP": 48,
+            "SOURCE_CABLE_HANDLES": '["13546"]',
+        }]
+    )
+    infrastructure = pd.DataFrame(
+        [{
+            "CODE": "INF-IDN-GOR-000001",
+            "NOM": "INF-IDN-GOR-000001",
+            "TYPE": "AERIEN",
+            "SOURCE_SUBTYPE": "SLING_WIRE",
+            "TOPOLOGY_ROLE": "PHYSICAL_SUPPORT",
+        }]
+    )
+    site = pd.DataFrame([{"CODE": "FDT-01"}])
+    boite = pd.DataFrame([{"CODE": "DMPH-1.010.A01"}])
+    imb = pd.DataFrame(columns=["CODE"])
+    expected = {
+        "formal_optical_cable_count": 1,
+        "formal_cable_role_counts": {"DISTRIBUTION": 1},
+        "sling_wire_infrastructure_count": 1,
+    }
+
+    result = validate_indonesia_cable_frames(
+        cable, infrastructure, site, boite, imb, expected
+    )
+    assert result["formal_optical_cable"] == 1
+    assert result["sling_wire_infrastructure"] == 1
+
+    bad = cable.copy()
+    bad.loc[0, "REF_PM"] = "DMPH-1.010"
+    with pytest.raises(AssertionError, match="REF_PM"):
+        validate_indonesia_cable_frames(
+            bad, infrastructure, site, boite, imb, expected
+        )
+
+
+def test_indonesia_fat_cable_validator_includes_review_quarantine_evidence():
+    boite = pd.DataFrame([
+        {
+            "CODE": "DMPH-1.010.A01",
+            "TYPE": "FAT",
+            "CONNECTED_CABLE_HANDLE": "route-formal",
+            "MOUNT_CABLE_STATUS": "",
+            "MOUNT_CABLE_EVIDENCE": "",
+            "geometry": Point(0, 0),
+        },
+        {
+            "CODE": "DMPH-1.010.C01",
+            "TYPE": "FAT",
+            "CONNECTED_CABLE_HANDLE": "route-review",
+            "MOUNT_CABLE_STATUS": "EVIDENCED_TAIL_COLOCATED",
+            "MOUNT_CABLE_EVIDENCE": "CONNECTED_CABLE_HANDLE_AND_UNIQUE_ENDPOINT",
+            "geometry": Point(10, 0),
+        },
+    ])
+    cable = pd.DataFrame([
+        {
+            "SOURCE_CABLE_HANDLES": '["route-formal"]',
+            "geometry": LineString([(0, 0), (5, 0)]),
+        }
+    ])
+    assembly_review = pd.DataFrame([
+        {
+            "SOURCE_CABLE_HANDLES": '["route-review"]',
+            "geometry": LineString([(10, 0), (15, 0)]),
+        }
+    ])
+    delivery_review = pd.DataFrame(columns=["SOURCE_CABLE_HANDLES", "geometry"])
+    expected = {
+        "fat_count": 2,
+        "fat_recorded_cable_exact": 2,
+        "optical_tail_colocated": 1,
+    }
+
+    result = validate_indonesia_fat_cable_evidence(
+        boite, cable, assembly_review, delivery_review, expected
+    )
+    assert result == {
+        "fat_recorded_cable_exact": 2,
+        "optical_tail_colocated": 1,
+    }
+
+    detached = assembly_review.copy()
+    detached.at[0, "geometry"] = LineString([(10, 1), (15, 1)])
+    with pytest.raises(AssertionError, match="recorded optical cable"):
+        validate_indonesia_fat_cable_evidence(
+            boite, cable, detached, delivery_review, expected
+        )
+
+
+def test_indonesia_infrastructure_validator_rejects_an_exposed_cable_tail():
+    infrastructure = gpd.GeoDataFrame([
+        {
+            "CODE": "INF-IDN-GOR-000001",
+            "ORIGINE": "P-01",
+            "EXTREMITE": "P-02",
+            "SEMANTIC_STATUS": "DERIVED_FROM_CABLE",
+            "geometry": LineString([(0, 0), (10, 0)]),
+        },
+    ], geometry="geometry", crs=3857)
+    ptech = gpd.GeoDataFrame([
+        {"CODE": "P-01", "geometry": Point(0, 0)},
+        {"CODE": "P-02", "geometry": Point(10, 0)},
+    ], geometry="geometry", crs=3857)
+    cable = gpd.GeoDataFrame([
+        {"geometry": LineString([(0, 0), (10, 0)])},
+    ], geometry="geometry", crs=3857)
+    expected = {
+        "derived_infrastructure_count": 1,
+        "infrastructure_both_ptech_endpoints": 1,
+        "formal_cable_covered_by_derived_infrastructure": 1,
+    }
+
+    result = validate_indonesia_infrastructure_frames(
+        infrastructure, ptech, cable, expected,
+    )
+    assert result["both_ptech_endpoints"] == 1
+    assert result["formal_cable_covered"] == 1
+
+    exposed = cable.copy()
+    exposed.at[0, "geometry"] = LineString([(0, 0), (10.2, 0)])
+    with pytest.raises(AssertionError, match="continuously covered"):
+        validate_indonesia_infrastructure_frames(
+            infrastructure, ptech, exposed, expected,
+        )
+
+
+def test_final_business_qml_uses_standard_field_names_without_display_aliases():
+    """两国正式 QML/QGZ 都必须显示标准字段名，不得继承英文别名。"""
+    project = Path(__file__).resolve().parents[1]
+    business_layers = {
+        "SITE", "BOITE", "PTECH", "IMB", "CABLE",
+        "INFRASTRUCTURE", "ZPM", "ZNRO",
+    }
+    nonempty_aliases = []
+    for country in ("Morocco", "Indonesia"):
+        shape_dir = project / "data" / "output" / "final" / country / "Shape"
+        qml_paths = sorted(shape_dir.glob("*.qml"))
+        assert {path.stem for path in qml_paths} == business_layers
+
+        for qml_path in qml_paths:
+            root = ET.parse(qml_path).getroot()
+            for alias in root.findall(".//aliases/alias"):
+                if (alias.get("name") or "").strip():
+                    nonempty_aliases.append(
+                        (country, "QML", qml_path.stem,
+                         alias.get("field"), alias.get("name"))
+                    )
+
+        qgz_paths = sorted(shape_dir.glob("*.qgz"))
+        assert len(qgz_paths) == 1
+        with zipfile.ZipFile(qgz_paths[0]) as archive:
+            qgs_names = [name for name in archive.namelist() if name.endswith(".qgs")]
+            assert len(qgs_names) == 1
+            root = ET.fromstring(archive.read(qgs_names[0]))
+        for maplayer in root.findall(".//projectlayers/maplayer"):
+            layer_name = (maplayer.findtext("layername") or "").strip()
+            if layer_name not in business_layers:
+                continue
+            for alias in maplayer.findall(".//aliases/alias"):
+                if (alias.get("name") or "").strip():
+                    nonempty_aliases.append(
+                        (country, "QGZ", layer_name,
+                         alias.get("field"), alias.get("name"))
+                    )
+
+    assert nonempty_aliases == []

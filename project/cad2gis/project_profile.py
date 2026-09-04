@@ -409,6 +409,10 @@ def apply_project_profile(
     previous_manifest: Optional[Dict[str, ManifestRecord]],
     geometry_epsg: Optional[int],
     rooted_delivery_config: Optional[Dict[str, Any]] = None,
+    cable_delivery_config: Optional[Dict[str, Any]] = None,
+    infrastructure_delivery_config: Optional[Dict[str, Any]] = None,
+    status_inference_config: Optional[Dict[str, Any]] = None,
+    review_features: Optional[List[GISFeature]] = None,
 ) -> Tuple[List[ManifestRecord], Dict[str, Any]]:
     """Apply safe fills and return manifest plus a field-level audit report."""
     previous_manifest = previous_manifest or {}
@@ -442,6 +446,24 @@ def apply_project_profile(
             features, rooted_project_code,
         )
 
+    multi_root_report = None
+    cable_delivery_config = cable_delivery_config or {}
+    if cable_delivery_config.get("strategy") == "multi_root_downstream_code":
+        from .multi_root_cable_delivery import finalize_multi_root_cable_fields
+        multi_root_report = finalize_multi_root_cable_fields(
+            features, cable_delivery_config,
+            review_features=review_features,
+        )
+
+    infrastructure_report = None
+    infrastructure_delivery_config = infrastructure_delivery_config or {}
+    if infrastructure_delivery_config.get("enabled"):
+        from .infrastructure_delivery import prepare_infrastructure_delivery
+        infrastructure_report = prepare_infrastructure_delivery(
+            features, infrastructure_delivery_config, previous_manifest,
+            review_features,
+        )
+
     # 3 GEOMETRY. X/Y are always WGS84; length is metric only when provable.
     _fill_geometry(features, geometry_epsg, profile, events)
 
@@ -473,7 +495,13 @@ def apply_project_profile(
         source_handle = _text(props.get("SOURCE_HANDLE") or feature.handle)
         stable_key = stable_feature_key(feature)
         code = _existing_code(feature)
-        rule_id, sequence, source_kind = "SOURCE", None, "SOURCE"
+        rule_id = _text(props.get("CODE_RULE_ID") or props.get("CODE_SOURCE")) or "SOURCE"
+        sequence = props.get("INF_CODE_SEQUENCE")
+        source_kind = (
+            "TOPOLOGY"
+            if _text(props.get("CODE_SOURCE")) == "TOPOLOGY_PROJECT_DERIVED"
+            else "SOURCE"
+        )
         manual = override_map.get((source_handle, layer, "CODE"))
         if not code and manual:
             code, rule_id, source_kind = _text(manual.value), "MANUAL_OVERRIDE", "MANUAL"
@@ -591,6 +619,18 @@ def apply_project_profile(
             features, rooted_project_code,
         )
 
+    # Strict topology/source finalizers run before scoped status defaults and
+    # dependent material values.  The final gate validates the accepted ledger.
+    from .deployment_status import apply_deployment_status
+    from .field_dependencies import reconcile_cable_material_fields
+    from .field_evidence import validate_field_evidence
+
+    status_report = apply_deployment_status(
+        features, status_inference_config or {},
+    )
+    dependency_report = reconcile_cable_material_fields(features)
+    evidence_report = validate_field_evidence(features)
+
     nulls = _collect_null_reasons(features)
     for feature in features:
         feature.fixed_props["FIELD_PROVENANCE"] = json.dumps(
@@ -606,6 +646,13 @@ def apply_project_profile(
         "null_summary": nulls,
         "field_null_summary": _collect_field_null_summary(features),
         "rooted_delivery_finalization": rooted_report,
+        "multi_root_cable_finalization": multi_root_report,
+        "infrastructure_finalization": (
+            asdict(infrastructure_report) if infrastructure_report is not None else None
+        ),
+        "deployment_status_inference": asdict(status_report),
+        "field_dependency_reconciliation": asdict(dependency_report),
+        "field_evidence_validation": evidence_report,
     }
     return manifest, report
 
@@ -749,7 +796,16 @@ def _fill_assisted_candidates(features: List[GISFeature], events: List[Dict[str,
     for feature in features:
         layer, props = feature_layer(feature), feature.fixed_props
         if layer in {"PTECH", "CABLE", "INFRASTRUCTURE"} and not _text(props.get("NOM")):
-            candidate = _text(props.get("CODE") or props.get("CODE_CANDIDATE"))
+            code = _text(props.get("CODE"))
+            if code:
+                props["NOM"] = code
+                props["NOM_STATUS"] = "CODE_FALLBACK"
+                events.append(_event(
+                    feature, "NOM", "FORMAL_CODE",
+                    "GIS_TEAM_CODE_FALLBACK", None, code,
+                ))
+                continue
+            candidate = _text(props.get("CODE_CANDIDATE"))
             if candidate:
                 props["NOM_CANDIDATE"] = candidate
                 props["NOM_STATUS"] = "ASSISTED_CODE_FALLBACK"
@@ -819,6 +875,15 @@ def _collect_null_reasons(features: Iterable[GISFeature]) -> Dict[str, int]:
         reason = "NO_CONFIRMED_SOURCE" if not _existing_code(feature) else "OTHER_FIELDS_REQUIRE_SOURCE_OR_EXTERNAL_DATA"
         result[reason] = result.get(reason, 0) + 1
     return result
+
+
+def refresh_field_fill_summary(
+    features: Sequence[GISFeature], report: Dict[str, Any],
+) -> Dict[str, Any]:
+    """Refresh report snapshots after late deterministic field finalizers."""
+    report["null_summary"] = _collect_null_reasons(features)
+    report["field_null_summary"] = _collect_field_null_summary(features)
+    return report
 
 
 def write_profile_artifacts(

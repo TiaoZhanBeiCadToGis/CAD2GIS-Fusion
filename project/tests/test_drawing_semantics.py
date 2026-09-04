@@ -54,6 +54,37 @@ def test_capacity_unknown_cable_rows_stay_cable_not_infrastructure():
     assert "CAPACITE" not in loose.attributes
 
 
+def test_existing_legend_labels_map_to_deployed_with_raw_status_evidence():
+    cases = (
+        ("Manhole Existing", "PTECH", "CHAMBER"),
+        ("Cable Existing", "CABLE", "EXISTING_FIBER"),
+        ("GC Existing", "INFRASTRUCTURE", "CARRIER"),
+    )
+    for label, target_layer, subtype in cases:
+        mapping = map_legend_text(label)
+        assert (mapping.target_layer, mapping.subtype) == (target_layer, subtype)
+        assert mapping.attributes["STATUT"] == "DEPLOYE"
+        assert mapping.attributes["SOURCE_STATUS_LABEL"] == "Existing"
+        assert mapping.attributes["STATUS_SOURCE"] == "LEGEND_EXPLICIT_STATUS"
+
+
+def test_blockage_is_condition_not_deployment_status():
+    mapping = map_legend_text("Blockage")
+    assert (mapping.target_layer, mapping.subtype) == ("INFRASTRUCTURE", "CARRIER")
+    assert mapping.attributes["CONDITION_STATUS"] == "BLOCKED"
+    assert mapping.attributes["COMMENT"] == "BLOCKAGE"
+    assert "STATUT" not in mapping.attributes
+
+
+def test_manhole_inwi_preserves_operator_label_without_inventing_ownership():
+    mapping = map_legend_text("Manhole INWI")
+    assert (mapping.target_layer, mapping.subtype) == ("PTECH", "CHAMBER")
+    assert mapping.attributes["OPERATOR_LABEL"] == "INWI"
+    assert "PROPRIETAIRE" not in mapping.attributes
+    assert "GESTIONNAIRE" not in mapping.attributes
+    assert "STATUT" not in mapping.attributes
+
+
 def test_indonesia_support_and_reference_rows_are_not_optical_edges():
     guy = map_legend_text("SIDEWALK GUY / DOWN GUY")
     pipe = map_legend_text("Steel Pipe 3ml")

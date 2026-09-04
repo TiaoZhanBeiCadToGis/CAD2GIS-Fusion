@@ -1,38 +1,72 @@
 # 当前问题与验收缺口
 
-> 更新时间：2026-08-28。只保留仍影响验收的问题；已完成和历史问题见 `CHANGELOG.md` 与 `archive/`。
+> 更新时间：2026-09-03。只列仍未解决或仍需外部确认的问题；历史项见 `CHANGELOG.md` 与 `archive/`。
 
-## P0：必须在正式验收前解决
+## P0：正式验收前
 
-1. **缺少整图人工 ground truth**
-   当前回归只能证明数量、结构、字段契约和指定拓扑断言稳定，不能证明全量要素正确率。需要按两国分别冻结源图哈希、对象清单、人工裁决和容差。
+1. **整图人工 ground truth 尚未冻结**：自动回归能证明数量、字段契约和指定关系稳定，不能替代逐对象人工正确率。Morocco/Indonesia 都需冻结源图哈希、输出/配置/代码指纹、对象清单、裁决和容差。此前本地 `work` 中的历史人工表已不作为仓库输入；即使找回也只能迁入 `data/output/inspection/` 作重新裁决种子，不能直接作为当前正式正确率分母。
+2. **新图泛化样本不足**：至少再用一张未参与规则开发的图验证未知层、区域分区、拓扑优先级和八层空层行为。
 
-2. **Git 更新尚未提交**
-   当前安全分支与远端 `develop/0-basic-environment` 的基提交均为 `a0ee133`，本轮代码、文档和两国交付仍在工作树。按 `GIT_SYNC_GUIDE.md` 先提交，再 fetch 核对；远端未前进时可按团队授权直接推送目标分支。
+## P1：Morocco 仍待处理
 
-3. **新图泛化验收不足**
-   现有自动回归集中在 Morocco/Indonesia 两张图。需要至少一张未参与规则开发的新图，检查未知层、区域划分、TOPOLOGY 优先级和八层空层行为。
+1. **ZNRO 没有权威边界**：当前 ZNRO 与 ZPM 几何完全重合，状态为 `COINCIDENT_PROVISIONAL`。本轮仅用更宽、更深的 ZNRO 外轮廓实现“视觉上略大”，未改正式几何；真正扩大边界需运营商/GIS 边界证据。
+2. **原理图有 3 组无实体线路证据**：BPE05、BPE07 对应的 144FO 主缆，以及 PBO342/PBO343 对应的 48FO 分配组，在当前 25 条实体 CABLE 中没有唯一对象。保留未解析记录，不自动新增线路。
+3. **外部台账字段仍不完整**：标题栏参与方已可形成低等级项目默认，但地址、产品型号、权威资产产权台账等仍无来源；不应用项目名或邻近对象伪造严格值。
 
-## P1：语义和业务数据缺口
+## P1：Indonesia 仍待处理
 
-1. **Morocco IMB 服务关系**：17 个源 `Imm xx` 对象全部保留并具有自动派生的服务关系；`Imm 08` 的局部两面歧义已由全局唯一一一匹配消解至 `PBO-AGA-ALB-TR2-241`。这些关系仍待 GIS 人工签字；对象身份不能被误当成 BOITE 的 `MODE_POSE=IMMEUBLE` 证据。
-2. **服务区边界**：两国 ZPM/ZNRO 各 1 个是规则生成候选，不是运营商权威边界。
-3. **业务字段 NULL**：运营商、地址、产品、状态、规格等字段缺少来源。保持 NULL 是正确行为；不得用项目名或邻近对象伪填。
-4. **Indonesia DMPH 锚点**：43 个 FAT/PTECH 共点属于业务语义，不应被“所有 PTECH 必须落在 INF”类通用检查误报或移动。
-5. **跨布局冲突**：共享 HANDLE 被多个视口显示时，仍需继续扩充 DMPH 父树和 TOPOLOGY 正反样本。
+1. **DMPH 共点语义**：43 个 FAT/PTECH 共点不得被通用“PTECH 必须落在 INF”规则移动或误报。
+2. **跨布局共享 HANDLE**：仍需扩充父树和 TOPOLOGY 正反样本，防止同一对象在多个视口重复归属。
+3. **Homepass 关系尚未人工签字**：682 条均有源文字、唯一区域和唯一 FAT 关系，自动结构门禁已通过，但 `HUMAN_VERIFICATION_STATUS` 仍为 `NOT_VERIFIED`。需按 43 个服务区分层抽检，特别覆盖 11 个 profile 授权闭合区域、3 个具名学校和边界附近门牌。
+4. **设备间 CABLE 仍需人工拓扑抽检**：自动门禁已把组装/定向复核层降为 0，并生成 43 条设备间逻辑 CABLE，但它们来自 16 条来源路线对象；其中 5 条物理树边被多个下游链路共享。需重点抽查分叉方向、共享干线表达和 43 个端点，不能把“机器可解析”写成“人工正确率 100%”。
 
-## P2：工程与交互技术债
+## P2：工程技术债
 
-1. **远程底图延迟**：标签钩子已与瓦片渲染解耦，但 OSM/Google 下载和 QGIS 主线程绘制仍受网络影响，需要弱网性能基线。
-2. **Shapefile 字段限制**：字段名截断、字符编码和 Point/footprint 双重表达依赖 QMD/QML/证据字段；GPKG 是更完整的审计载体。
-3. **候选值模型**：`CODE_CANDIDATE`、服务区 candidate 和 provenance 已存在，但尚未统一成跨八层的正式状态机。
-4. **增量构建**：大型 DWG 重跑仍以全量流水线为主，缺少基于源文件哈希和阶段缓存的增量复用。
-5. **QGIS Python 环境**：普通 Python 无法导入 `qgis`；生成/验收 QGZ 必须使用 QGIS Python，文档和 CI 仍需自动发现环境。
+1. 远程底图在弱网下仍会拖慢 QGIS 主线程绘制。
+2. Shapefile 有 10 字符字段名和编码限制；完整审计以 GPKG 为准。
+3. 字段证据账本与核心依赖失效已实现；尚缺 QGIS 表单侧的跨字段联动 UI、多人裁决工作流和跨八层完整状态机。
+4. 大型 DWG 仍以全量重跑为主，缺少阶段缓存。
+5. Indonesia 报告虽为 0 个结构/语义错误，但约 1.5 万条“CAD 无外部业务字段”和旧值域告警仍会把综合健康分压为 0；需把证据缺失、值域兼容与真正结构风险拆成独立指标，不能仅看单一总分。
 
-## 已关闭的争议
+## 本轮已解决（2026-09-03）
 
-- FDT/Rack 不再归 BOITE，一律归 SITE。
-- FDT 最终不显示大黑箱；源 footprint/端口只作证据。
-- Sling Wire、Drop Duct、Feeder Cable Route 属 CABLE 的明确子类，INF 不作未知 CABLE 兜底。
-- 有 TOPOLOGY 布局时先识别拓扑，再用后续图层微调。
-- 自动接受率不再作为人工正确率表述。
+- **项目参与方改为 DWG 自动提取（2026-09-03）**：系统读取模型空间标题文字、块实例属性、纸空间嵌套标题块和 OLE/Logo 的可搜索回退文字，并以 `MASTER OF WORK/CLIENT/ENTREPRISE` 等栏位关系区分运营方与工程供应方。公司词典只负责名称规范化，词典外法人名称也可由角色栏邻域提取；多个无角色运营商候选不会任意选取。Morocco 自动得到 `INWI + FiberHome`，Indonesia 自动得到 `PT Eka Mas Republik (MyRepublic) + PT FiberHome Technologies Indonesia`，不依赖用户口头输入。运营方按低置信度项目默认填写适用层的 `PROPRIETAIRE/GESTIONNAIRE`，对象自有运营方证据优先；供应方写入 `COMMENT` 标记，其来源和置信度记录在独立证据项中，不覆盖原 COMMENT 证据。纯图片且无文字或多候选仍进入人工复核。
+- **Morocco 严格字段证据迁移与纤芯证据闭环（2026-09-03）**：重建时把 159 个既有、可审计的严格字段迁入结构化账本（25 条 CABLE 的 `CODE/ORIGINE/EXTREMITE/TYPE_CABLE/CAPACITE` 和 34 条 INF `CODE`）；原理表回填的 25 组 `NB_FIBRE_UTIL/NB_FIBRE_DISP` 现以 `TOPOLOGY_STRICT` 记录表格文字 HANDLE 与唯一拓扑连接。正式 Morocco 字段证据门禁为 0 invalid。
+- **Indonesia 项目参与方正式包已发布（2026-09-03）**：旧 980 要素包先归档到 `20260903_before_project_participants_publish_976ba02_Indonesia/`，再从原 DWG 用修复后的图例门禁完整重建。正式包仍为 980 要素（CABLE 43、INF 41），3 条 25 m `CABLE TYPE` 样线未进入业务层；系统自动得到 `PT Eka Mas Republik (MyRepublic) + PT FiberHome Technologies Indonesia`，296 个适用资产填产权/管理方、980 个要素保留供应方证据，字段证据门禁 0 invalid。
+
+- **DMPH 末端失联的真实根因已消除**：旧共点修复发生在 CABLE finalizer 之前，后续重组会从原路线再次生成 CABLE，从而把短断口带回成品；旧验收又把复核层几何算作“已记录光缆”，没有要求 FAT 成为正式 CABLE 端点。现在同 HANDLE 的精确路线节点修复会覆盖该节点的全部来源分段，随后由完整有序父树证据从根向下收缩为设备间链路；43/43 FAT 均为正式 CABLE 精确端点，组装/定向复核层均为 0。
+- **派生 INF 短于最终 CABLE 的时序问题已消除**：INF 曾在 FAT 最终挂杆前复制来源光缆，后续只移动 CABLE，留下 7 个总长约 20.08 m、最大约 5.05 m 的未包覆尾段。现在只同步具有派生状态、匹配来源 HANDLE 且经过旧精确节点的 INF，并保存修复前 WKT；Sling Wire、不同 HANDLE 和邻近交叉设施不动。41/41 INF 两端精确落在 PTECH，16 条派生 INF 覆盖 43/43 正式 CABLE，未覆盖长度 0 m。
+- **修复保持弱图纸依赖**：核心逻辑不含 Indonesia、Gorontalo、对象编号、坐标或 HANDLE 常量；新组装路线仅由图纸 profile 显式开启，并要求同一来源 HANDLE、唯一 SITE 根、唯一且连续的父树/分支序号、连通无环物理树。任一证据不完整即拒绝正式化。Morocco profile 未启用，125 要素基线不变。
+- **字段证据等级与门禁已落地**：CABLE 的 `CODE/ORIGINE/EXTREMITE/TYPE_CABLE/CAPACITE` 只接受源、唯一拓扑或人工确认；`MODULO/TUBE_COUNT/NB_FIBRE_UTIL/NB_FIBRE_DISP` 可用受控推断/default，但必须写完整证据链。源/人工值不会被依赖重算静默覆盖。
+- **Gorontalo 状态推断已扩展到八层且不外泄**：源 `EXISTING→DEPLOYE`、`NEW/PROPOSED/PLANNED→EN PROJET`、明文施工中→`EN COURS DE DEPLOIEMENT`；只有本图 profile 授权的未标对象使用 `EN PROJET` default。
+- **Indonesia INF CODE/NOM 已收口**：25 条 Sling 与 16 条派生设施均按稳定源键生成 `INF-IDN-GOR-xxxxxx`；Sling 仍无光学容量、束管或光学设备关系。INF 的 PTECH 物理端点与 `TYPE_LOG` 只在唯一拓扑关系时填写，歧义保留复核。
+- **智能设计字段联动核心已记录并实现**：容量/MODULO/束管/纤芯状态、状态切换、端点/角色/CODE 引用可执行依赖重算或失效；QGIS 编辑表单的交互式联动留待后期智能设计阶段。
+- **Indonesia 48C 束管冲突已裁决并保留审计链**：业务光缆源图层写 `FO Cable 48C_2T`，图例写 `FIBER 48C/4T`。项目负责人确认 Gorontalo 单图采用 `MODULO=12`，故 48C 正式写 `TUBE_COUNT=4`；原始 2T、图例 4T、计算值、规则来源和人工裁决标识写入 GPKG 审计字段。该规则只存在于 `gorontalo_dmph.yaml`，不会污染 Morocco 或其他新图纸；容量不能被 12 整除时不强填。
+
+## 本轮已解决（2026-09-01）
+
+- Indonesia DMPH 第一版尾部短断口修复曾只移动唯一尾端；该历史实现随后被 CABLE 重组覆盖，现已由 2026-09-02 的“同 HANDLE 精确路线节点 + 正式端点门禁”替代。
+- P056/P057 不是待修复的漏交叉：当前正式 CABLE 在 P056 保留 3 个 `13546` 分段端点，在 P057 保留 `13542/13546/13552` 三条源线共同端点。`FDT-ALL` 是纸空间布局证据，不作为覆盖模型空间物理证据的独立新业务线。
+- 设计检查器已把 FDT SITE 纳入 CABLE 合法根节点，同时保持 ZPM/PBO 专属规则仍只接受 PM，Morocco 原 7 条 FDT 端点假阳性已消除。
+
+## 本轮已解决（2026-08-31）
+
+- 2026-09-01：Indonesia 正式光缆从 CAD 碎线重组为 26 条双根可达资产，标准 `CODE/NOM/ORIGINE/EXTREMITE/TYPE_CABLE/REF_PM` 已填；当前证据只支持 26 条 Distribution，不制造 Transport/Raccordement。CODE 由下游设备 CODE 稳定派生，`REF_PM` 引用 FDT SITE。
+- 2026-09-01：25 条 Sling Wire 已按确认工程语义移入 `INFRASTRUCTURE/AERIEN`，无容量、光学端点或虚构 CODE；三条 25 m 光缆图例样线通过通用图例区域算法排除。
+
+- Indonesia QGIS 字段展示名已恢复为竞赛标准字段：八层 QML 与 QGZ 内嵌工程均不再使用 `Asset ID`、`From Asset`、`To Asset`、`Cable Role` 等替代别名；DBF/GPKG 字段名和值未改。构建器和双国回归门禁已同步修复，防止下次重建回归。
+- 新图纸服务路线不再按国家名二选一：结构证据完整时自动选择 `terminal_pbo_building`、`homepass_fat_area` 或 `hybrid`，证据不足进入 `conservative`。
+- Gorontalo 原始 DWG/DXF 已验证 682 条 `Home Number` 各自唯一落入 43 个服务区；设备完成光缆/电杆共点后，43 个区域与 43 个 FAT 构成唯一完整一一匹配，关系复核为 0。
+- 679 个数字门牌按图纸批准前缀生成正式来源派生 CODE；3 个学校名称保留原文且不编造 CODE；682 条 `BPE_CODE` 均可解析到正式 FAT CODE。
+- `FAT` 子类型不再被通用 profile 错改成 `PBO`；只有带明确 `CODE_SOURCE` 与确认状态的既有 CODE 才保留，无证据 CODE 仍会清除。
+- 开放服务区多段线闭合保持全局禁用，只由 Gorontalo 图纸 profile 对已验证的源图层授权；区域面仅作为关系证据，不冒充 IMB 几何或 ZPM/ZNRO 边界。
+- 密集 IMB QGZ 已按结构字段显示源短门牌/名称，不再因 Shapefile 缺少扩展 `DISPLAY_LABEL` 而回退到长资产 CODE；1:5000、1:1500、1:500 三档渲染均无标注碰撞。
+
+## 本轮已解决（2026-08-30）
+
+- CABLE：恢复确认规则 `0 Transport / 25 Distribution / 0 Raccordement`；25/25 条已回填 `NB_FIBRE_UTIL/NB_FIBRE_DISP`，两者之和均等于容量。
+- BOITE/IMB：17/17 个与 IMB 精确共点且被 `IMB.BPE_CODE` 唯一引用的 PBO，已写入 `MODE_POSE=IMMEUBLE` 和 `FUNCTION_ROLE=BUILDING_ACCESS_BOX`。
+- BOITE 图例：保留完整 `[0]` 标准目录，并参照 CABLE 改为父类—小分类结构。当前为 `PBO [37] → IMMEUBLE [17] / CHAMBRE [0] / FACADE [0] / APPUI [0] / NICHE [0] / Placement pending [20]`，`BPE [9]`，`FAT [0] → Pole-mounted [0] / Placement pending [0]`，`Unknown BOITE type [0]`。
+- ZPM/ZNRO：提高填充可见度，ZNRO 使用更宽外轮廓；正式边界没有被虚构或移动。
+- CAD 图例/图层状态：已支持唯一视觉签名或对象自身图层明文的状态证据；`Existing→DEPLOYE`，`Blockage→CONDITION_STATUS/COMMENT`，`Manhole INWI→OPERATOR_LABEL`。Indonesia 当前 49 个 `EXISTING POLE` 已回填，118 个 `NEW POLE` 保持空值；冲突签名和 `NEW` 仍不自动定值。
+- Morocco 状态图例：源 DXF 已识别 1 个矢量图例区、33 个条目；`Manhole Existing`、`Cable Existing`、`GC Existing` 的状态规则均可解析。对应图层在图例区外没有物理几何，故当前成品不回填 `STATUT`；`Blockage` 仅作工况，`Manhole INWI` 仅保留运营商标签。

@@ -13,7 +13,8 @@ layers:
       semantic_status: SOURCE_CONFIRMED
       topology_evidence: SOURCE_CABLE_PORTS_TOUCH_DEVICE_FOOTPRINT
       minimum_source_ports: 2
-    forbidden_inferences: [TYPE, MODE_POSE, STATUT, PORT_CAPACITY]
+    forbidden_inferences: [TYPE, MODE_POSE, PORT_CAPACITY]
+    profile_gated_inferences: [STATUT]
 
   BOITE:
     formal_domains:
@@ -63,6 +64,11 @@ layers:
         MODE_POSE: CHAMBRE
     verified_semantic_statuses: [HUMAN_VERIFIED, GIS_VERIFIED, VERIFIED]
     service_access_evidence: [BUILDING_FACE_LAST_BOITE]
+    coincident_imb_service_confirmation:
+      enabled: true
+      maximum_distance: 0.0
+      verification_source: PROJECT_OWNER_CONFIRMATION_20260830
+    profile_gated_inferences: [STATUT]
 
   PTECH:
     formal_domains:
@@ -71,6 +77,7 @@ layers:
     extension_domains:
       PTECH_FUNCTION: [PULLING_POINT, DIRECTION_CHANGE, JUNCTION_POINT, BUILDING_ENTRY, AERIAL_SUPPORT, BOX_MOUNTING_POINT]
     empty_layer_policy: PRESERVE_EMPTY_DO_NOT_INVENT
+    profile_gated_inferences: [STATUT]
 
   IMB:
     formal_domains:
@@ -81,7 +88,8 @@ layers:
     source_building_label_patterns: ['^IMM[- _]?[0-9]+$', '^IMMEUBLE[- _]?[0-9]+$']
     source_label_types: [SOURCE_TEXT_IMM, SOURCE_TEXT_IMMEUBLE]
     building_face_evidence: [POLYGONIZED_SOURCE_BOUNDARY]
-    forbidden_inferences: [TYPE_CLIENT, RACCORDEMENT, NB_LOC_RES, NB_LOC_PRO, NB_LOC_TOTAL, STATUT]
+    forbidden_inferences: [TYPE_CLIENT, RACCORDEMENT, NB_LOC_RES, NB_LOC_PRO, NB_LOC_TOTAL]
+    profile_gated_inferences: [STATUT]
 
   CABLE:
     formal_domains:
@@ -90,7 +98,8 @@ layers:
       STATUT: [DEPLOYE, "EN PROJET", "EN COURS DE DEPLOIEMENT"]
     topology_role_evidence: [BFS_FROM_UNIQUE_SITE_ROOT]
     source_capacity_evidence: [CAD_LAYER, OWNED_TEXT, BLOCK_ATTRIBUTE, MATERIAL_TABLE]
-    forbidden_inferences: [MODE_POSE, TYPE_FIBRE, STATUT]
+    forbidden_inferences: [MODE_POSE, TYPE_FIBRE]
+    profile_gated_inferences: [STATUT]
 
   INFRASTRUCTURE:
     formal_domains:
@@ -103,7 +112,8 @@ layers:
       FACILITY_ROLE: [CARRIER]
     carrier_evidence: GIS_TEAM_CONFIRMED_ENCASEMENT_20260822
     carrier_semantic_status: DERIVED_CONFIRMED_ENCASEMENT
-    forbidden_inferences: [TYPE, TYPE_LOG, INSTALL_ENV, FACILITY_TYPE, STATUT]
+    forbidden_inferences: [TYPE, TYPE_LOG, INSTALL_ENV, FACILITY_TYPE]
+    profile_gated_inferences: [STATUT]
 
   ZPM:
     formal_domains:
@@ -115,7 +125,8 @@ layers:
       label_source: PHYSICAL_BOUNDARY_QUADRILATERAL
       semantic_status: SOURCE_CONFIRMED
       verification_source: PROJECT_OWNER_GIS_SECOND_REVIEW_20260820
-    forbidden_inferences: [REF_NRO, NB_PRISES, STATUT]
+    forbidden_inferences: [REF_NRO, NB_PRISES]
+    profile_gated_inferences: [STATUT]
 
   ZNRO:
     formal_domains:
@@ -124,4 +135,5 @@ layers:
     extension_domains:
       BOUNDARY_STATUS: [AUTHORITATIVE, SOURCE_CONFIRMED, GIS_VERIFIED, ALGORITHM_CANDIDATE, UNRESOLVED]
     empty_layer_policy: PRESERVE_EMPTY_DO_NOT_INVENT
-    forbidden_inferences: [CODE, REF_NRO, NB_PRISES, STATUT]
+    forbidden_inferences: [CODE, REF_NRO, NB_PRISES]
+    profile_gated_inferences: [STATUT]

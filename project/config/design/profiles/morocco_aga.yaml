@@ -32,7 +32,7 @@ absence_reason_status:
   PTECH: PENDING_GIS_CONFIRMATION
   ZNRO: PENDING_GIS_CONFIRMATION
 
-field_source_registry: project/config/field_source_registry.json
+field_source_registry: project/data/output/design_inputs/aga-v31-provisional/frozen/field_source_registry.json
 code_dependency_rules: project/config/design/code_dependency_rules.yaml
 direction_evidence_status: NOT_RECORDED_BY_CONVERTER
 geometry_history_status: NOT_RECORDED_BY_CONVERTER

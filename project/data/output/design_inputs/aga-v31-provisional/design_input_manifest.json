@@ -16,7 +16,7 @@
     "project/config/design/profiles/morocco_aga.yaml",
     "project/data/output/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2-audit.gpkg",
     "project/docs/gis/intelligent_design/AGA设计输入冻结表_临时基线_20260827.xlsx",
-    "project/config/field_source_registry.json",
+    "project/data/output/design_inputs/aga-v31-provisional/frozen/field_source_registry.json",
     "project/config/design/code_dependency_rules.yaml",
     "project/config/regression_profiles.json"
   ],
@@ -43,8 +43,8 @@
     {
       "path": "project/config/design/profiles/morocco_aga.yaml",
       "role": "PROJECT_PROFILE",
-      "sha256": "3BB81DD1F93C0865D54D31D8229F49B8FFDFD0B05956541F32673AE356FBF62E",
-      "size_bytes": 2538
+      "sha256": "A7C792FCC83E16229BFF00E62B836012E85C4C92F46C7644E728F7704BF1DED6",
+      "size_bytes": 2584
     },
     {
       "path": "project/data/output/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2-audit.gpkg",
@@ -59,7 +59,7 @@
       "size_bytes": 21587
     },
     {
-      "path": "project/config/field_source_registry.json",
+      "path": "project/data/output/design_inputs/aga-v31-provisional/frozen/field_source_registry.json",
       "role": "FIELD_SOURCE_REGISTRY",
       "sha256": "741F06828DBA02237535D952273E1602AB5FB6984545B0D3A4F46D8D6D02B2AF",
       "size_bytes": 6407

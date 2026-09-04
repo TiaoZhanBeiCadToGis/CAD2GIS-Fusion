@@ -173,6 +173,28 @@ def test_rooted_delivery_accepts_arbitrary_project_code_and_preserves_imm():
     assert all("REF_PM" not in item.fixed_props for item in [bpe, pbo, *cables])
 
 
+def test_fdt_distribution_hub_does_not_turn_site_cables_into_transport():
+    site = _feature(
+        "SITE", "ROOT", Point(0, 0),
+        {"CODE": "FDT-01", "TYPE": "FDT", "EQUIPMENT_TYPE": "FDT"},
+    )
+    bpe = _feature("BOITE", "BPE", Point(10, 0), {"CODE": "BJ-01", "TYPE": "BPE"})
+    pbo = _feature("BOITE", "PBO", Point(20, 0), {"CODE": "PB-01", "TYPE": "PBO"})
+    cables = [
+        _feature("CABLE", "C1", LineString([(0, 0), (10, 0)])),
+        _feature("CABLE", "C2", LineString([(10, 0), (20, 0)])),
+    ]
+
+    finalize_rooted_network_delivery([site, bpe, pbo, *cables], "NET")
+
+    assert [item.fixed_props["TYPE_CABLE"] for item in cables] == [
+        "DISTRIBUTION", "DISTRIBUTION",
+    ]
+    assert [item.fixed_props["CODE"].split("-", 1)[0] for item in cables] == [
+        "CDI", "CDI",
+    ]
+
+
 def test_rooted_delivery_writes_ref_pm_only_for_explicit_pm_site():
     site = _feature("SITE", "ROOT", Point(0, 0), {"CODE": "Source PM", "TYPE": "PM"})
     pbo = _feature("BOITE", "PBO", Point(10, 0), {"CODE": "PB1", "TYPE": "PBO"})

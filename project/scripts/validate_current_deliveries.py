@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import math
 from pathlib import Path
+import sys
 
 import geopandas as gpd
 import pandas as pd
@@ -61,6 +62,15 @@ def package(name: str, qgz_name: str) -> tuple[Path, Path]:
     return shape, gpkg
 
 
+def read_optional_layer(gpkg: Path, layer_name: str) -> gpd.GeoDataFrame:
+    """Read a review layer, returning an empty frame when no findings exist."""
+
+    available = set(gpd.list_layers(gpkg)["name"].astype(str))
+    if layer_name not in available:
+        return gpd.GeoDataFrame()
+    return gpd.read_file(gpkg, layer=layer_name)
+
+
 def validate_delivery_contract(country: str, gpkg: Path, contract: dict) -> dict:
     """Lock the current verified package against upstream-policy regressions."""
 
@@ -90,7 +100,437 @@ def validate_delivery_contract(country: str, gpkg: Path, contract: dict) -> dict
     return {"total_features": total, "layer_counts": counts, "crs": expected["crs"]}
 
 
+def validate_indonesia_cable_frames(
+    cable: pd.DataFrame,
+    infrastructure: pd.DataFrame,
+    site: pd.DataFrame,
+    boite: pd.DataFrame,
+    imb: pd.DataFrame,
+    expected: dict,
+) -> dict:
+    """Validate formal optical CABLE and physical Sling Wire separation."""
+
+    non_optical_types = {"SLING_WIRE", "DROP_DUCT", "FEEDER_CABLE_ROUTE"}
+    cable_types = cable["TYPE_CABLE"].fillna("").astype(str).str.upper()
+    if cable_types.isin(non_optical_types).any():
+        raise AssertionError("Indonesia formal CABLE still contains non-optical assets")
+    if len(cable) != expected["formal_optical_cable_count"]:
+        raise AssertionError(
+            f"Indonesia formal optical CABLE count changed: {len(cable)}"
+        )
+
+    roles = {
+        str(role): int(count)
+        for role, count in cable_types.value_counts().sort_index().items()
+    }
+    if roles != expected["formal_cable_role_counts"]:
+        raise AssertionError(
+            f"Indonesia formal CABLE roles changed: expected="
+            f"{expected['formal_cable_role_counts']}, actual={roles}"
+        )
+    required_fields = ("CODE", "NOM", "ORIGINE", "EXTREMITE", "TYPE_CABLE", "REF_PM")
+    for field in required_fields:
+        values = cable[field].fillna("").astype(str).str.strip()
+        if values.eq("").any():
+            raise AssertionError(f"Indonesia formal CABLE has empty {field}")
+    codes = cable["CODE"].fillna("").astype(str).str.strip()
+    if codes.duplicated().any() or not codes.str.match(r"^(CTR|CDI|CDR)-IDN-GOR-").all():
+        raise AssertionError("Indonesia formal CABLE CODE is not unique/stable")
+    if not cable["NOM"].fillna("").astype(str).str.strip().eq(codes).all():
+        raise AssertionError("Indonesia source-unnamed CABLE NOM is not CODE fallback")
+    if cable["CAPACITE"].isna().any():
+        raise AssertionError("Indonesia formal optical CABLE lost source capacity")
+    used = pd.to_numeric(cable["NB_FIBRE_UTIL"], errors="coerce")
+    available = pd.to_numeric(cable["NB_FIBRE_DISP"], errors="coerce")
+    capacity = pd.to_numeric(cable["CAPACITE"], errors="coerce")
+    if used.isna().any() or not used.eq(0).all():
+        raise AssertionError("Indonesia planned CABLE used fibres are not audited zero defaults")
+    if available.isna().any() or not available.eq(capacity).all():
+        raise AssertionError("Indonesia planned CABLE available fibres do not equal capacity")
+
+    site_codes = set(site["CODE"].fillna("").astype(str).str.strip()) - {""}
+    pm_refs = set(cable["REF_PM"].fillna("").astype(str).str.strip()) - {""}
+    if not pm_refs.issubset(site_codes):
+        raise AssertionError(
+            f"Indonesia CABLE REF_PM does not reference SITE: {sorted(pm_refs - site_codes)}"
+        )
+    endpoint_codes = set()
+    for frame in (site, boite, imb):
+        endpoint_codes.update(frame["CODE"].fillna("").astype(str).str.strip())
+    endpoint_codes.discard("")
+    for field in ("ORIGINE", "EXTREMITE"):
+        values = set(cable[field].fillna("").astype(str).str.strip()) - {""}
+        if not values.issubset(endpoint_codes):
+            raise AssertionError(
+                f"Indonesia CABLE {field} references unknown assets: "
+                f"{sorted(values - endpoint_codes)}"
+            )
+    source_handles = cable["SOURCE_CABLE_HANDLES"].fillna("").astype(str)
+    if source_handles.str.contains(r"(?i)4B64|4B65|4B67", regex=True).any():
+        raise AssertionError("Indonesia formal CABLE contains legend sample handles")
+
+    sling = infrastructure[
+        infrastructure["SOURCE_SUBTYPE"].fillna("").astype(str).str.upper().eq(
+            "SLING_WIRE"
+        )
+    ]
+    if len(sling) != expected["sling_wire_infrastructure_count"]:
+        raise AssertionError(f"Indonesia Sling Wire count changed: {len(sling)}")
+    if not sling["TYPE"].fillna("").astype(str).str.upper().eq("AERIEN").all():
+        raise AssertionError("Indonesia Sling Wire is not AERIEN infrastructure")
+    if not sling["TOPOLOGY_ROLE"].fillna("").astype(str).str.upper().eq(
+        "PHYSICAL_SUPPORT"
+    ).all():
+        raise AssertionError("Indonesia Sling Wire lost physical-support semantics")
+    infra_codes = infrastructure["CODE"].fillna("").astype(str).str.strip()
+    infra_names = infrastructure["NOM"].fillna("").astype(str).str.strip()
+    if infra_codes.eq("").any() or infra_codes.duplicated().any():
+        raise AssertionError("Indonesia INFRASTRUCTURE CODE is empty or duplicated")
+    if not infra_codes.str.match(r"^INF-IDN-GOR-\d{6}$").all():
+        raise AssertionError("Indonesia INFRASTRUCTURE CODE does not follow stable project format")
+    if not infra_names.eq(infra_codes).all():
+        raise AssertionError("Indonesia source-unnamed INFRASTRUCTURE NOM is not CODE fallback")
+
+    return {
+        "formal_optical_cable": len(cable),
+        "formal_cable_roles": roles,
+        "sling_wire_infrastructure": len(sling),
+        "ref_pm": sorted(pm_refs),
+    }
+
+
+def validate_indonesia_infrastructure_frames(
+    infrastructure: gpd.GeoDataFrame,
+    ptech: gpd.GeoDataFrame,
+    cable: gpd.GeoDataFrame,
+    expected: dict,
+) -> dict:
+    """Require exact PTECH endpoints and continuous derived-carrier coverage."""
+
+    status = infrastructure["SEMANTIC_STATUS"].fillna("").astype(str).str.upper()
+    derived = infrastructure[status.isin({
+        "DERIVED_FROM_CABLE", "DERIVED_CONFIRMED_ENCASEMENT",
+    })].copy()
+    if len(derived) != expected["derived_infrastructure_count"]:
+        raise AssertionError(
+            "Indonesia derived INFRASTRUCTURE count changed: "
+            f"expected={expected['derived_infrastructure_count']}, actual={len(derived)}"
+        )
+
+    ptech_by_code = {
+        str(row.get("CODE") or "").strip(): row.geometry
+        for _, row in ptech.iterrows()
+        if str(row.get("CODE") or "").strip()
+    }
+    exact_both = 0
+    detached: list[str] = []
+    for _, row in infrastructure.iterrows():
+        geometry = row.geometry
+        if geometry is None or geometry.is_empty or geometry.geom_type != "LineString":
+            detached.append(str(row.get("CODE") or "<uncoded>"))
+            continue
+        tolerance = geometry_tolerance(infrastructure.crs, geometry)
+        endpoints = (Point(geometry.coords[0]), Point(geometry.coords[-1]))
+        references = (
+            str(row.get("ORIGINE") or "").strip(),
+            str(row.get("EXTREMITE") or "").strip(),
+        )
+        matches = [
+            bool(reference)
+            and reference in ptech_by_code
+            and endpoint.distance(ptech_by_code[reference]) <= tolerance
+            for endpoint, reference in zip(endpoints, references)
+        ]
+        if all(matches):
+            exact_both += 1
+        else:
+            detached.append(str(row.get("CODE") or "<uncoded>"))
+    if detached or exact_both != expected["infrastructure_both_ptech_endpoints"]:
+        raise AssertionError(
+            "Indonesia INFRASTRUCTURE endpoint is not an exact PTECH relation: "
+            + ", ".join(detached)
+        )
+
+    if infrastructure.crs is not None and infrastructure.crs.is_geographic:
+        derived_metric = derived.to_crs(3857)
+        cable_metric = cable.to_crs(3857)
+    else:
+        derived_metric = derived
+        cable_metric = cable
+    carrier_union = unary_union(derived_metric.geometry.tolist())
+    coverage_tolerance = 0.001
+    uncovered_metres = [
+        float(geometry.difference(carrier_union.buffer(coverage_tolerance)).length)
+        for geometry in cable_metric.geometry
+    ]
+    covered = sum(length <= coverage_tolerance for length in uncovered_metres)
+    if covered != expected["formal_cable_covered_by_derived_infrastructure"]:
+        raise AssertionError(
+            "Indonesia formal CABLE is not continuously covered by derived INF: "
+            f"covered={covered}/{len(cable)}, max_uncovered_m="
+            f"{max(uncovered_metres, default=0.0)}"
+        )
+
+    return {
+        "total": len(infrastructure),
+        "derived": len(derived),
+        "both_ptech_endpoints": exact_both,
+        "formal_cable_covered": covered,
+        "max_uncovered_cable_length_m": max(uncovered_metres, default=0.0),
+    }
+
+
+def _source_cable_handles(row: pd.Series) -> set[str]:
+    """Collect source route handles from formal and quarantined cable rows."""
+
+    handles: set[str] = set()
+    for field in ("SOURCE_CABLE_HANDLES", "SOURCE_ROUTE_HANDLE", "HANDLE"):
+        raw = row.get(field)
+        if raw is None or (not isinstance(raw, (list, tuple, set)) and pd.isna(raw)):
+            continue
+        if isinstance(raw, (list, tuple, set)):
+            values = raw
+        else:
+            text = str(raw).strip()
+            if not text:
+                continue
+            try:
+                decoded = json.loads(text)
+                values = decoded if isinstance(decoded, list) else [decoded]
+            except (TypeError, ValueError, json.JSONDecodeError):
+                values = text.replace(";", ",").split(",")
+        handles.update(
+            str(value).strip().strip("[]\"'")
+            for value in values
+            if str(value).strip().strip("[]\"'")
+        )
+    return handles
+
+
+def validate_indonesia_fat_cable_evidence(
+    boite: pd.DataFrame,
+    cable: pd.DataFrame,
+    assembly_review: pd.DataFrame,
+    delivery_review: pd.DataFrame,
+    expected: dict,
+) -> dict:
+    """Require every FAT to meet its source-recorded optical route exactly.
+
+    A route can legitimately remain in either cable review layer.  Those
+    geometries are evidence quarantine, so excluding them would incorrectly
+    report the C branches as detached merely because they are not yet formal
+    business CABLE records.
+    """
+
+    fats = boite[
+        boite["TYPE"].fillna("").astype(str).str.upper().eq("FAT")
+    ]
+    if len(fats) != expected["fat_count"]:
+        raise AssertionError(f"Indonesia FAT source count changed: {len(fats)}")
+
+    route_geometries: dict[str, list] = {}
+    for frame in (cable, assembly_review, delivery_review):
+        for _, route in frame.iterrows():
+            geometry = route.get("geometry")
+            if geometry is None or geometry.is_empty:
+                continue
+            for handle in _source_cable_handles(route):
+                route_geometries.setdefault(handle, []).append(geometry)
+
+    detached: list[str] = []
+    exact = 0
+    for _, fat in fats.iterrows():
+        code = str(fat.get("CODE") or "").strip()
+        handle = str(fat.get("CONNECTED_CABLE_HANDLE") or "").strip()
+        matches = route_geometries.get(handle, [])
+        if not handle or not matches:
+            detached.append(f"{code or '<uncoded>'}:{handle or '<missing-handle>'}")
+            continue
+        distance = min(fat.geometry.distance(geometry) for geometry in matches)
+        if distance > 1e-8:
+            detached.append(f"{code or '<uncoded>'}:{handle}:distance={distance}")
+            continue
+        exact += 1
+    if detached or exact != expected["fat_recorded_cable_exact"]:
+        raise AssertionError(
+            "Indonesia FAT is detached from its recorded optical cable: "
+            + ", ".join(detached)
+        )
+
+    formal_endpoint_exact = 0
+    if "fat_formal_cable_endpoint_exact" in expected:
+        required_endpoint_fields = {"ORIGINE", "EXTREMITE"}
+        missing_endpoint_fields = required_endpoint_fields - set(cable.columns)
+        if missing_endpoint_fields:
+            raise AssertionError(
+                "Indonesia formal CABLE endpoint fields missing: "
+                + ", ".join(sorted(missing_endpoint_fields))
+            )
+
+        detached_formal: list[str] = []
+        for _, fat in fats.iterrows():
+            code = str(fat.get("CODE") or "").strip()
+            linked = cable[
+                cable["ORIGINE"].fillna("").astype(str).eq(code)
+                | cable["EXTREMITE"].fillna("").astype(str).eq(code)
+            ]
+            endpoint_distances = []
+            for _, route in linked.iterrows():
+                coordinates = list(route.geometry.coords)
+                if str(route.get("ORIGINE") or "").strip() == code:
+                    endpoint_distances.append(
+                        fat.geometry.distance(Point(coordinates[0]))
+                    )
+                if str(route.get("EXTREMITE") or "").strip() == code:
+                    endpoint_distances.append(
+                        fat.geometry.distance(Point(coordinates[-1]))
+                    )
+            if not endpoint_distances or min(endpoint_distances) > 1e-8:
+                detached_formal.append(code or "<uncoded>")
+            else:
+                formal_endpoint_exact += 1
+        if (
+            detached_formal
+            or formal_endpoint_exact != expected["fat_formal_cable_endpoint_exact"]
+        ):
+            raise AssertionError(
+                "Indonesia FAT is missing from formal CABLE endpoints: "
+                + ", ".join(detached_formal)
+            )
+
+    moved = fats[
+        fats["MOUNT_CABLE_STATUS"].fillna("").astype(str).eq(
+            "EVIDENCED_TAIL_COLOCATED"
+        )
+    ]
+    if len(moved) != expected["optical_tail_colocated"]:
+        raise AssertionError(
+            "Indonesia evidenced optical-tail repair count changed: "
+            f"{len(moved)}"
+        )
+    if not moved["MOUNT_CABLE_EVIDENCE"].fillna("").astype(str).eq(
+        "CONNECTED_CABLE_HANDLE_AND_UNIQUE_ENDPOINT"
+    ).all():
+        raise AssertionError("Indonesia optical-tail repair lost source evidence")
+
+    route_nodes = fats[
+        fats["MOUNT_CABLE_STATUS"].fillna("").astype(str).eq(
+            "EVIDENCED_ROUTE_NODE_COLOCATED"
+        )
+    ]
+    if len(route_nodes) != expected.get("optical_route_node_colocated", 0):
+        raise AssertionError(
+            "Indonesia evidenced route-node repair count changed: "
+            f"{len(route_nodes)}"
+        )
+    if not route_nodes["MOUNT_CABLE_EVIDENCE"].fillna("").astype(str).eq(
+        "CONNECTED_CABLE_HANDLE_AND_EXACT_ROUTE_NODE"
+    ).all():
+        raise AssertionError("Indonesia route-node repair lost source evidence")
+
+    result = {
+        "fat_recorded_cable_exact": exact,
+        "optical_tail_colocated": len(moved),
+        "optical_route_node_colocated": len(route_nodes),
+    }
+    if "fat_formal_cable_endpoint_exact" in expected:
+        result["fat_formal_cable_endpoint_exact"] = formal_endpoint_exact
+    if "optical_route_node_colocated" not in expected:
+        result.pop("optical_route_node_colocated")
+    return result
+
+
+def validate_indonesia_homepass(gpkg: Path, expected: dict) -> dict:
+    """Validate the source Home Number → service area → formal FAT contract."""
+
+    imbs = gpd.read_file(gpkg, layer="IMB")
+    boites = gpd.read_file(gpkg, layer="BOITE")
+    required = {
+        "CODE", "BPE_CODE", "SOURCE_HANDLE", "SOURCE_LAYER",
+        "SOURCE_PREMISE_LABEL", "SERVICE_AREA_SOURCE_HANDLE",
+        "SERVICE_BOITE_SOURCE_HANDLE", "SERVICE_RELATION_STATUS",
+        "AREA_BOITE_MATCHING_EVIDENCE", "PREMISE_GEOMETRY_EVIDENCE",
+    }
+    missing = required - set(imbs.columns)
+    if missing:
+        raise AssertionError(
+            "Indonesia Homepass evidence fields missing: " + ", ".join(sorted(missing))
+        )
+    if len(imbs) != expected["homepass_count"]:
+        raise AssertionError(
+            f"Indonesia Homepass count changed: {len(imbs)}"
+        )
+
+    labels = imbs["SOURCE_PREMISE_LABEL"].fillna("").astype(str).str.strip()
+    numeric_mask = labels.str.fullmatch(r"\d+")
+    named_mask = ~numeric_mask
+    codes = imbs["CODE"].fillna("").astype(str).str.strip()
+    bpe_codes = imbs["BPE_CODE"].fillna("").astype(str).str.strip()
+    source_handles = imbs["SOURCE_HANDLE"].fillna("").astype(str).str.strip()
+    area_handles = (
+        imbs["SERVICE_AREA_SOURCE_HANDLE"].fillna("").astype(str).str.strip()
+    )
+    boite_handles = (
+        imbs["SERVICE_BOITE_SOURCE_HANDLE"].fillna("").astype(str).str.strip()
+    )
+
+    if int(numeric_mask.sum()) != expected["homepass_numeric_count"]:
+        raise AssertionError("Indonesia numeric Homepass count changed")
+    if int(named_mask.sum()) != expected["homepass_named_count"]:
+        raise AssertionError("Indonesia named Homepass count changed")
+    if set(labels[named_mask]) != set(expected["homepass_named_labels"]):
+        raise AssertionError("Indonesia named premise source labels changed")
+    if codes[numeric_mask].eq("").any() or not codes[numeric_mask].str.fullmatch(
+        r"IDN-GOR-BAT-\d{9}"
+    ).all():
+        raise AssertionError("Indonesia numeric Homepass formal CODE is incomplete")
+    if codes[named_mask].ne("").any():
+        raise AssertionError("Indonesia named premise received an invented formal CODE")
+    if int(codes.ne("").sum()) != expected["homepass_formal_code_count"]:
+        raise AssertionError("Indonesia Homepass formal CODE count changed")
+    if source_handles.eq("").any() or source_handles.nunique() != len(imbs):
+        raise AssertionError("Indonesia Homepass source handles are not one-to-one")
+    if area_handles.eq("").any() or area_handles.nunique() != expected[
+        "homepass_service_area_count"
+    ]:
+        raise AssertionError("Indonesia Homepass service-area assignment is incomplete")
+    if boite_handles.eq("").any() or boite_handles.nunique() != expected[
+        "homepass_service_boite_count"
+    ]:
+        raise AssertionError("Indonesia Homepass FAT assignment is incomplete")
+    if not imbs["SERVICE_RELATION_STATUS"].fillna("").eq("UNIQUE_CANDIDATE").all():
+        raise AssertionError("Indonesia Homepass contains a pending service relation")
+    if not imbs["AREA_BOITE_MATCHING_EVIDENCE"].fillna("").eq(
+        "UNIQUE_COMPLETE_AREA_BOITE_MATCHING"
+    ).all():
+        raise AssertionError("Indonesia area/FAT relation is not globally unique")
+    if not imbs["PREMISE_GEOMETRY_EVIDENCE"].fillna("").eq(
+        "SOURCE_HOME_NUMBER_TEXT_ANCHOR"
+    ).all():
+        raise AssertionError("Indonesia IMB geometry is not source-text anchored")
+
+    fats = boites[boites["TYPE"].fillna("").str.upper().eq("FAT")]
+    formal_fat_codes = set(fats["CODE"].fillna("").astype(str).str.strip()) - {""}
+    if bpe_codes.eq("").any() or len(bpe_codes) != expected["homepass_bpe_code_count"]:
+        raise AssertionError("Indonesia Homepass BPE_CODE backfill is incomplete")
+    if not set(bpe_codes).issubset(formal_fat_codes):
+        raise AssertionError("Indonesia Homepass references a non-formal FAT CODE")
+    if set(boite_handles) != set(fats["HANDLE"].fillna("").astype(str).str.strip()):
+        raise AssertionError("Indonesia Homepass source-handle relation lost a FAT")
+
+    return {
+        "homepasses": len(imbs),
+        "numeric_formal_codes": int(codes[numeric_mask].ne("").sum()),
+        "named_without_invented_code": int(codes[named_mask].eq("").sum()),
+        "service_areas": int(area_handles.nunique()),
+        "service_boites": int(boite_handles.nunique()),
+        "bpe_codes": int(bpe_codes.ne("").sum()),
+    }
+
+
 def main() -> None:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     contract = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
     if contract.get("schema_version") != 1:
         raise AssertionError("Unsupported delivery regression contract schema")
@@ -208,15 +648,46 @@ def main() -> None:
 
     boite, morocco_fdts = validate_fdts("Morocco", morocco, mshape)
     _iboite, indonesia_fdts = validate_fdts("Indonesia", indonesia, ishape)
+    indonesia_homepass = validate_indonesia_homepass(
+        indonesia,
+        contract["countries"]["Indonesia"]["invariants"],
+    )
     morocco_imb = gpd.read_file(morocco, layer="IMB")
     if len(morocco_imb) != 17:
         raise AssertionError(
             f"Morocco source Imm label count changed: {len(morocco_imb)}"
         )
-    if boite["MODE_POSE"].fillna("").str.upper().eq("IMMEUBLE").any():
+    building_boxes = boite[
+        boite["MODE_POSE"].fillna("").str.upper().eq("IMMEUBLE")
+    ]
+    if len(building_boxes) != 17:
         raise AssertionError(
-            "Morocco BOITE.MODE_POSE=IMMEUBLE lacks explicit source installation evidence"
+            f"Morocco confirmed PBO IMMEUBLE count changed: {len(building_boxes)}"
         )
+    for _, building_box in building_boxes.iterrows():
+        if (
+            str(building_box.get("MODE_POSE_SOURCE") or "")
+            != "PROJECT_OWNER_CONFIRMATION_20260830"
+            or str(building_box.get("MODE_POSE_STATUS") or "")
+            != "PROJECT_OWNER_CONFIRMED"
+            or str(building_box.get("FUNCTION_ROLE") or "")
+            != "BUILDING_ACCESS_BOX"
+            or "UNIQUE_COLOCATED_IMB_SERVICE_RELATION" not in str(
+                building_box.get("CLASSIFICATION_EVIDENCE") or ""
+            )
+        ):
+            raise AssertionError(
+                "Morocco PBO IMMEUBLE lacks the approved exact-relation evidence"
+            )
+        linked_imbs = morocco_imb[
+            morocco_imb["BPE_CODE"].fillna("").eq(building_box["CODE"])
+        ]
+        if len(linked_imbs) != 1 or not linked_imbs.iloc[0].geometry.equals(
+            building_box.geometry
+        ):
+            raise AssertionError(
+                f"Morocco {building_box['CODE']} is not uniquely co-located with its IMB"
+            )
     if morocco_imb["SEMANTIC_STATUS"].fillna("").str.upper().eq("HUMAN_VERIFIED").any():
         raise AssertionError("Morocco IMB contains a stale drawing-profile verification")
     unresolved_imbs = morocco_imb[
@@ -284,19 +755,54 @@ def main() -> None:
         raise AssertionError(f"Resolved Indonesia PTECH is detached: max={max(distances)}")
 
     cable = gpd.read_file(indonesia, layer="CABLE")
-    non_optical_types = {"SLING_WIRE", "DROP_DUCT", "FEEDER_CABLE_ROUTE"}
-    non_optical = cable[cable["TYPE_CABLE"].fillna("").isin(non_optical_types)]
-    if non_optical["CAPACITE"].notna().any():
-        raise AssertionError("Non-optical CABLE has fabricated fibre capacity")
-    if non_optical["CODE"].fillna("").astype(str).str.strip().ne("").any():
-        raise AssertionError("Non-optical CABLE inherited a nearby pole identifier")
-    optical = cable[~cable.index.isin(non_optical.index)]
-    if optical["CODE"].fillna("").astype(str).str.match(
-        r"(?i)P\d+$|(?:EXT\.)?MR.*P\d+$"
-    ).any():
-        raise AssertionError("Optical CABLE inherited a nearby pole identifier")
-
+    isite = gpd.read_file(indonesia, layer="SITE")
     iboite = gpd.read_file(indonesia, layer="BOITE")
+    iimb = gpd.read_file(indonesia, layer="IMB")
+    indonesia_cable_delivery = validate_indonesia_cable_frames(
+        cable,
+        infrastructure,
+        isite,
+        iboite,
+        iimb,
+        contract["countries"]["Indonesia"]["invariants"],
+    )
+    indonesia_infrastructure_delivery = validate_indonesia_infrastructure_frames(
+        infrastructure,
+        ptech,
+        cable,
+        contract["countries"]["Indonesia"]["invariants"],
+    )
+    review_gpkg = next((indonesia.parents[1] / "review").glob("*.gpkg"))
+    assembly_review = read_optional_layer(review_gpkg, "CABLE_ASSEMBLY_REVIEW")
+    delivery_review = read_optional_layer(review_gpkg, "CABLE_DELIVERY_REVIEW")
+    expected_review = contract["countries"]["Indonesia"]["invariants"][
+        "cable_review_counts"
+    ]
+    actual_review = {
+        "assembly": len(assembly_review),
+        "delivery": len(delivery_review),
+    }
+    if actual_review != expected_review:
+        raise AssertionError(
+            f"Indonesia CABLE review counts changed: expected={expected_review}, "
+            f"actual={actual_review}"
+        )
+    if len(assembly_review) and not assembly_review["REVIEW_REASON"].fillna("").isin(
+        {"UNRESOLVED_NON_DEVICE_BRANCH", "UNRESOLVED_PATH_ENDPOINT"}
+    ).all():
+        raise AssertionError("Indonesia CABLE assembly review reason changed")
+    if len(delivery_review) and not delivery_review["DELIVERY_STATUS"].fillna("").eq(
+        "REVIEW_UNREACHABLE_FROM_CONFIGURED_ROOT"
+    ).all():
+        raise AssertionError("Indonesia CABLE delivery review reason changed")
+    fat_cable_evidence = validate_indonesia_fat_cable_evidence(
+        iboite,
+        cable,
+        assembly_review,
+        delivery_review,
+        contract["countries"]["Indonesia"]["invariants"],
+    )
+
     mounted = iboite[
         iboite["MOUNT_GEOMETRY_STATUS"].fillna("").isin(
             {"COLOCATED_ON_OPTICAL_CABLE", "COLOCATED_ON_PTECH"}
@@ -371,6 +877,7 @@ def main() -> None:
             "service_zones": zone_counts["morocco"],
         },
         "indonesia": {
+            "homepass_service_relationships": indonesia_homepass,
             "ptech_total": len(ptech),
             "ptech_on_infrastructure": sum(distance <= 1e-8 for distance in distances),
             "ptech_unresolved": len(ptech) - len(resolved),
@@ -380,8 +887,10 @@ def main() -> None:
                 ptech["CODE"].fillna("").astype(str).str.strip().ne("").sum()
             ),
             "cable_total": len(cable),
-            "non_optical_cable": len(non_optical),
-            "optical_cable": len(optical),
+            "cable_delivery": indonesia_cable_delivery,
+            "infrastructure_delivery": indonesia_infrastructure_delivery,
+            "cable_review": actual_review,
+            "fat_cable_evidence": fat_cable_evidence,
             "colocated_boite_ptech": len(mount_distances),
             "fat_ptech_exact": len(fat_distances),
             "fat_capacity_16": int(fats["CAPACITE"].eq(16).sum()),

@@ -402,6 +402,26 @@ def test_active_design_input_is_repository_resolvable_and_matches_manifest():
         )
 
 
+def test_frozen_registry_does_not_follow_live_converter_policy():
+    repository_root = Path(__file__).parents[3]
+    profile = yaml.safe_load(
+        (repository_root / "project/config/design/profiles/morocco_aga.yaml").read_text(
+            encoding="utf-8"
+        )
+    )
+    frozen_registry = repository_root / profile["field_source_registry"]
+    live_registry = repository_root / "project/config/field_source_registry.json"
+
+    assert frozen_registry.resolve() != live_registry.resolve()
+    assert _sha256(frozen_registry) == (
+        "741F06828DBA02237535D952273E1602AB5FB6984545B0D3A4F46D8D6D02B2AF"
+    )
+    frozen = json.loads(frozen_registry.read_text(encoding="utf-8"))
+    live = json.loads(live_registry.read_text(encoding="utf-8"))
+    assert "PROJECT" not in frozen["SITE"]["PROPRIETAIRE"]
+    assert "PROJECT" in live["SITE"]["PROPRIETAIRE"]
+
+
 LOADER_COUNTS = {
     "SITE": 1,
     "BOITE": 2,

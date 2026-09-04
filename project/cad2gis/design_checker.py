@@ -361,6 +361,13 @@ class DesignChecker:
             code: feat for code, feat in site_codes.items()
             if self._get_prop(feat, "TYPE") == "PM"
         }
+        # FDT/Rack 已统一交付到 SITE，并可作为配线光缆的正式根节点。
+        # ZPM/PBO 的 PM 专属检查仍只使用 site_pm_codes，避免把 FDT
+        # 错误要求成同 CODE 的 ZPM 或 PBO 主从关系。
+        site_cable_root_codes = {
+            code: feat for code, feat in site_codes.items()
+            if self._get_prop(feat, "TYPE") in {"PM", "FDT"}
+        }
 
         # Physical connectivity uses all source-confirmed cables.  Role-based
         # PM checks below still use only explicit DISTRIBUTION cables.  This
@@ -392,7 +399,7 @@ class DesignChecker:
             feat.geometry for feat in fbl.get("CABLE", [])
             if feat.geometry is not None and not feat.geometry.is_empty
         ]
-        for code, feat in {**boite_codes, **site_pm_codes}.items():
+        for code, feat in {**boite_codes, **site_cable_root_codes}.items():
             geometry = feat.geometry
             if geometry is None or geometry.is_empty:
                 continue
@@ -470,7 +477,11 @@ class DesignChecker:
         for code, feat in cable_codes.items():
             cable_type = self._get_prop(feat, "TYPE_CABLE")
             ref_pm = self._get_prop(feat, "REF_PM")
-            if cable_type == "DISTRIBUTION" and ref_pm and ref_pm not in site_pm_codes:
+            if (
+                cable_type == "DISTRIBUTION"
+                and ref_pm
+                and ref_pm not in site_cable_root_codes
+            ):
                 self.items.append(ValidationItem(
                     rule_id="5.30",
                     category="孤立性检查",
@@ -480,7 +491,7 @@ class DesignChecker:
                     handle=feat.handle,
                 ))
         # 反向：每个PM至少有一条DISTRIBUTION光缆
-        for code, feat in site_pm_codes.items():
+        for code, feat in site_cable_root_codes.items():
             if code not in pm_to_cables or len(pm_to_cables[code]) == 0:
                 self.items.append(ValidationItem(
                     rule_id="5.30",
@@ -500,7 +511,11 @@ class DesignChecker:
             orig = self._get_prop(feat, "ORIGINE")
             extre = self._get_prop(feat, "EXTREMITE")
             for ep_code, label in [(orig, "ORIGINE"), (extre, "EXTREMITE")]:
-                if ep_code and ep_code not in boite_codes and ep_code not in site_pm_codes:
+                if (
+                    ep_code
+                    and ep_code not in boite_codes
+                    and ep_code not in site_cable_root_codes
+                ):
                     self.items.append(ValidationItem(
                         rule_id="5.40",
                         category="孤立性检查",
@@ -511,7 +526,7 @@ class DesignChecker:
                     ))
 
         # 逆向1：每个PM的CODE必须在CABLE端点中出现
-        for code, feat in site_pm_codes.items():
+        for code, feat in site_cable_root_codes.items():
             if code not in connected_asset_codes:
                 self.items.append(ValidationItem(
                     rule_id="5.40",

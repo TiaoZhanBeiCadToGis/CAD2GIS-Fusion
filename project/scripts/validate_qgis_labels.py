@@ -4,9 +4,32 @@
 from __future__ import annotations
 
 import argparse
+import os
 import time
 from collections import Counter
 from pathlib import Path
+
+# Python 3.8+ does not search PATH for extension-module dependencies.  Mirror
+# the delivery builder's Windows/QGIS bootstrap so this validator works under
+# the same python-qgis batch launcher.
+_QGIS_DLL_HANDLES = []
+if os.name == "nt" and hasattr(os, "add_dll_directory"):
+    qgis_root = os.environ.get("OSGEO4W_ROOT")
+    qgis_prefix = os.environ.get("QGIS_PREFIX_PATH")
+    if not qgis_root and qgis_prefix:
+        prefix_path = Path(qgis_prefix)
+        if len(prefix_path.parents) >= 2:
+            qgis_root = str(prefix_path.parents[1])
+    if qgis_root:
+        root_path = Path(qgis_root)
+        for dll_dir in (
+            root_path / "bin",
+            root_path / "apps" / "qt5" / "bin",
+            root_path / "apps" / "qgis-ltr" / "bin",
+            root_path / "apps" / "Python312",
+        ):
+            if dll_dir.is_dir():
+                _QGIS_DLL_HANDLES.append(os.add_dll_directory(str(dll_dir)))
 
 from qgis.PyQt.QtCore import QSize
 from qgis.PyQt.QtGui import QColor, QImage, QPainter

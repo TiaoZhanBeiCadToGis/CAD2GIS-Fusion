@@ -10,6 +10,7 @@ from cad2gis.project_profile import (
     CodeRule, ConstantRule, ProjectProfile, apply_project_profile,
     load_project_profile,
 )
+from cad2gis.field_evidence import evidence_for
 
 
 HEADERS = {
@@ -180,7 +181,7 @@ def test_safe_mode_preserves_confirmed_dotted_operator_identifier():
     assert report["assigned_code_count"] == 1
 
 
-def test_nom_equals_code_only_when_confirmed_rule_exists():
+def test_empty_nom_is_filled_from_confirmed_code_without_a_profile_rule():
     cable = GISFeature(
         handle="C1", feature_type="CABLE", standard_code="4203011",
         layer="CABLE", source_file="aga.dxf",
@@ -188,13 +189,20 @@ def test_nom_equals_code_only_when_confirmed_rule_exists():
         fixed_props={"CODE": "CDI-SOURCE-01"}, instance_id="CDI-SOURCE-01",
     )
     apply_project_profile([cable], None, {}, 26192)
-    assert "NOM" not in cable.fixed_props
-    profile = ProjectProfile(
-        source_path="profile.xlsx",
-        constants=[ConstantRule("CABLE-NOM", "CABLE", "NOM", "$CODE")],
-    )
-    apply_project_profile([cable], profile, {}, 26192)
     assert cable.fixed_props["NOM"] == "CDI-SOURCE-01"
+    assert cable.fixed_props["NOM_STATUS"] == "CODE_FALLBACK"
+
+
+def test_source_nom_is_preserved_when_it_already_exists():
+    cable = GISFeature(
+        handle="C1", feature_type="CABLE", standard_code="4203011",
+        layer="CABLE", source_file="aga.dxf",
+        geometry=LineString([(0, 0), (1, 0)]),
+        fixed_props={"CODE": "CDI-SOURCE-01", "NOM": "Terrain cable 01"},
+        instance_id="CDI-SOURCE-01",
+    )
+    apply_project_profile([cable], None, {}, 26192)
+    assert cable.fixed_props["NOM"] == "Terrain cable 01"
 
 
 def test_safe_mode_preserves_verified_handle_topology_without_inventing_code():
@@ -212,6 +220,123 @@ def test_safe_mode_preserves_verified_handle_topology_without_inventing_code():
     apply_project_profile([fdt, cable], None, {}, 3857)
     assert "CODE" not in fdt.fixed_props
     assert cable.fixed_props["ORIGINE"] == "HANDLE:129BD"
+
+
+def test_project_profile_reserves_multi_root_topology_derived_cable_code():
+    root = GISFeature(
+        handle="ROOT", feature_type="SITE", standard_code="4102011",
+        layer="SITE", source_file="idn.dxf", geometry=Point(0, 0),
+        fixed_props={"CODE": "FDT-01", "TYPE": "FDT"}, instance_id="FDT-01",
+    )
+    fat = GISFeature(
+        handle="FAT", feature_type="BOITE", standard_code="4103011",
+        layer="BOITE", source_file="idn.dxf", geometry=Point(10, 0),
+        fixed_props={"CODE": "DMPH-1.010.A01", "TYPE": "FAT"},
+        instance_id="DMPH-1.010.A01",
+    )
+    cable = GISFeature(
+        handle="ASM", feature_type="CABLE", standard_code="4203011",
+        layer="CABLE", source_file="idn.dxf",
+        geometry=LineString([(0, 0), (10, 0)]),
+        fixed_props={
+            "ASSEMBLY_RULE_ID": "DEVICE_TO_DEVICE_PATH_V1",
+            "ENDPOINT_A_HANDLE": "ROOT",
+            "ENDPOINT_B_HANDLE": "FAT",
+        },
+    )
+    delivery = {
+        "strategy": "multi_root_downstream_code",
+        "project_code": "IDN-GOR",
+        "root_bindings": {"DMPH-1.010": "FDT-01"},
+        "role_prefixes": {
+            "TRANSPORT": "CTR", "DISTRIBUTION": "CDI", "RACCORDEMENT": "CDR",
+        },
+    }
+
+    manifest, report = apply_project_profile(
+        [root, fat, cable], None, {}, 3857,
+        cable_delivery_config=delivery,
+    )
+
+    assert cable.fixed_props["CODE"] == "CDI-IDN-GOR-DMPH-1.010.A01"
+    assert cable.fixed_props["ORIGINE"] == "FDT-01"
+    assert cable.fixed_props["EXTREMITE"] == "DMPH-1.010.A01"
+    assert cable.fixed_props["TYPE_CABLE"] == "DISTRIBUTION"
+    assert any(item.code == cable.fixed_props["CODE"] for item in manifest)
+    assert report["multi_root_cable_finalization"]["assigned_assets"] == 1
+
+
+def test_project_profile_runs_scoped_infrastructure_finalizer_before_manifest() -> None:
+    infra = GISFeature(
+        handle="SLING-01", feature_type="INFRASTRUCTURE", standard_code="4204011",
+        layer="INFRASTRUCTURE", source_file="idn.dxf",
+        geometry=LineString([(0, 0), (10, 0)]),
+        fixed_props={"SOURCE_HANDLE": "SLING-01", "TYPE": "AERIEN"},
+    )
+    config = {
+        "enabled": True,
+        "project_code": "IDN-GOR",
+        "code_prefix": "INF",
+        "code_template": "{PREFIX}-{PROJECT_CODE}-{SEQ}",
+        "sequence_width": 6,
+    }
+
+    manifest, report = apply_project_profile(
+        [infra], None, {}, 3857, infrastructure_delivery_config=config,
+    )
+
+    assert infra.fixed_props["CODE"] == "INF-IDN-GOR-000001"
+    assert infra.fixed_props["NOM"] == "INF-IDN-GOR-000001"
+    assert manifest[0].rule_id == "STABLE_INFRASTRUCTURE_IDENTITY"
+    assert report["infrastructure_finalization"]["assigned_codes"] == 1
+
+
+def test_project_profile_applies_status_then_planned_fibre_defaults_and_gate() -> None:
+    root = GISFeature(
+        handle="ROOT", feature_type="SITE", standard_code="4102011",
+        layer="SITE", source_file="idn.dxf", geometry=Point(0, 0),
+        fixed_props={"CODE": "FDT-01", "TYPE": "FDT"}, instance_id="FDT-01",
+    )
+    fat = GISFeature(
+        handle="FAT", feature_type="BOITE", standard_code="4103011",
+        layer="BOITE", source_file="idn.dxf", geometry=Point(10, 0),
+        fixed_props={"CODE": "DMPH-1.010.A01", "TYPE": "FAT"},
+        instance_id="DMPH-1.010.A01",
+    )
+    cable = GISFeature(
+        handle="C1", feature_type="CABLE", standard_code="4203011",
+        layer="CABLE", source_file="idn.dxf",
+        geometry=LineString([(0, 0), (10, 0)]),
+        fixed_props={
+            "ASSEMBLY_RULE_ID": "DEVICE_TO_DEVICE_PATH_V1",
+            "ENDPOINT_A_HANDLE": "ROOT", "ENDPOINT_B_HANDLE": "FAT",
+            "CAPACITE": 48, "SOURCE_CABLE_HANDLES": '["SRC-C1"]',
+        },
+    )
+    cable_config = {
+        "strategy": "multi_root_downstream_code", "project_code": "IDN-GOR",
+        "root_bindings": {"DMPH-1.010": "FDT-01"},
+        "role_prefixes": {"DISTRIBUTION": "CDI"},
+        "fibre_module_size": 12,
+        "fibre_module_decision_source": "HUMAN_REVIEW_20260902",
+    }
+    status_config = {
+        "enabled": True, "drawing_context": "PLANNING_DESIGN",
+        "design_default": "EN PROJET",
+        "default_layers": ["SITE", "BOITE", "CABLE"],
+    }
+
+    _, report = apply_project_profile(
+        [root, fat, cable], None, {}, 3857,
+        cable_delivery_config=cable_config,
+        status_inference_config=status_config,
+    )
+
+    assert cable.fixed_props["STATUT"] == "EN PROJET"
+    assert cable.fixed_props["NB_FIBRE_UTIL"] == 0
+    assert cable.fixed_props["NB_FIBRE_DISP"] == 48
+    assert evidence_for(cable, "NB_FIBRE_DISP").evidence_level == "PROFILE_DEFAULT"
+    assert report["field_evidence_validation"]["invalid"] == []
 
 
 def test_zpm_ref_sro_and_ref_pm_are_synchronized_aliases():

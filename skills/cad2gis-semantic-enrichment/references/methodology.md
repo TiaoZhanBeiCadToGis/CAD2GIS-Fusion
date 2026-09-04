@@ -8,7 +8,7 @@
 | BOITE | Point | FAT, PBO, BPE, closure, ODF |
 | PTECH | Point | Chamber, pole, facade anchor, support point |
 | IMB | Point | Building/business premise |
-| CABLE | LineString | Drawing-declared cable family: optical cable plus explicitly named non-optical cable/support routes; fibre capacity only when evidenced |
+| CABLE | LineString | Optical cable, plus a non-optical cable product only when the target model explicitly requires it; fibre capacity only when evidenced |
 | INFRASTRUCTURE | LineString | Underground, aerial, facade or in-building carrier |
 | ZPM | Polygon | PM/SRO service zone |
 | ZNRO | Polygon | NRO service zone |
@@ -39,11 +39,26 @@ For example, Morocco may state `48FO`, while an Indonesia cable table states
 `FIBER 48C/4T`: parse both as explicit capacity evidence and preserve the tube
 count when present. Apply a legend row to physical geometry only when its CAD
 layer, colour, line type and geometry signature match uniquely inside the same
-drawing. In the current Indonesia project profile, the source `CABLE TYPE`
-table explicitly declares `SLING WIRE`, `DROP DUCT` and
-`FEEDER CABLE ROUTE` as CABLE classes. Preserve them in CABLE with a
-non-optical topology role; they must not receive fibre capacity or optical
-ORIGINE/EXTREMITE merely because the table groups them under cable.
+drawing. A source `CABLE TYPE` table may group optical cable, physical support
+and duct examples together for drafting convenience. That grouping is
+vocabulary evidence, not an eight-layer classification rule.
+
+In the locked Gorontalo profile, a human-reviewed drawing-local decision defines
+`MODULO=12` fibres per tube, so a 48-core cable resolves to four tubes. Where
+the source layer says `48C_2T` but the drawing legend says `48C/4T`, retain both
+raw values in audit provenance, mark the conflict, and expose the reviewed 4T
+value in the formal result. Never generalize that decision to another drawing
+without independent evidence or explicit profile approval.
+
+In the same profile, project review confirms `SLING WIRE` as an aerial physical
+support, so it is delivered as `INFRASTRUCTURE/AERIEN` with
+`TOPOLOGY_ROLE=PHYSICAL_SUPPORT`; fibre capacity, tube count and optical-device
+relations remain empty. Standard INFRASTRUCTURE `ORIGINE/EXTREMITE` may still
+reference exact PTECH physical endpoints; that does not turn the support into
+an optical cable. As a formal INFRASTRUCTURE asset it receives a stable project-derived
+CODE/NOM whose accepted evidence record retains the immutable source handle.
+Other drawings and other non-optical rows require their own engineering
+evidence and profile authorization.
 
 The explicit legend crosswalk used by the implementation is:
 
@@ -55,16 +70,82 @@ The explicit legend crosswalk used by the implementation is:
 | Pole, handhole/manhole/chamber, pedestal | PTECH | This is a support/technical point, not an optical splice. |
 | ONT-RES/ONT-MDU or confirmed premise | IMB | Generic room/grid labels alone do not create IMB. |
 | Numeric `FO` or `C/T` cable, loose/existing optical cable | CABLE | Optical topology; capacity is null when the row gives none. |
-| Drawing-declared `SLING WIRE`, `DROP DUCT`, `FEEDER CABLE ROUTE` | CABLE | Preserve source subtype; mark non-optical support/route, with null fibre capacity and no optical endpoints. |
+| Confirmed physical support such as Gorontalo `SLING WIRE` | INFRASTRUCTURE | Preserve source subtype; set the evidenced carrier type/role, with null fibre capacity/tube count and no optical-device relation. Exact PTECH physical endpoints are allowed. A stable INF identity may be generated only by an authorized drawing profile and must retain field-level evidence. |
+| `DROP DUCT`, `FEEDER CABLE ROUTE` or other non-optical legend rows | profile-dependent | The legend family alone is insufficient; decide from engineering semantics and the target schema, otherwise retain as evidence/review. |
 | Duct/GC/facade/adduction/pipe/boring/trenching/riser/guy | INFRASTRUCTURE | Requires explicit carrier evidence. INFRASTRUCTURE is never a fallback for an unrecognized CABLE. |
 | Explicit ZPM/ZONE PM | ZPM | Never substitute an arbitrary drawing frame. |
 | Explicit ZNRO/ZONE NRO | ZNRO | Never substitute an arbitrary drawing frame. |
 | Power context, spare coil, label sample, curve/detail sample | none (evidence only) | Keep for interpretation; do not manufacture business geometry. |
 
+## Field evidence and dependency policy
+
+Every accepted generated value records its level, source type, rule, source
+references, confidence, scope and decision status. CABLE `CODE`, `ORIGINE`,
+`EXTREMITE`, `TYPE_CABLE` and `CAPACITE` require source, deterministic topology
+or human-confirmed evidence. Profile defaults are permitted for reviewed
+material/status fields such as `MODULO`, tube count and planned fibre usage,
+but never for those strict topology fields.
+
+Field edits are transactions: capacity/module changes recalculate only
+rule-derived tube and fibre values; deployment changes invalidate planned-only
+fibre defaults; endpoint/role changes invalidate dependent identity and
+references. Source-strict and human-confirmed values are never silently
+overwritten and instead produce a conflict for review. The current release
+implements this dependency core and evidence report; QGIS form-side cascading
+editing belongs to the later intelligent-design stage.
+
+Project participants must be extracted by the system from the drawing, not
+entered as an undocumented operator hint. Inspect title-block TEXT/MTEXT,
+attributes, nested paper-space blocks and searchable text preserved beside
+OLE/logo objects. Role labels such as `MASTER OF WORK`, `CLIENT` and
+`ENTREPRISE` are stronger than brand knowledge; an organization registry only
+normalizes names and supplies a fallback category. A unique title-block network
+operator may populate `PROPRIETAIRE/GESTIONNAIRE` as lower-tier
+`RULE_INFERRED` project defaults. Object-owned evidence such as a source layer
+explicitly naming another operator overrides that project default. A design,
+engineering or equipment supplier is not an asset owner/manager; when the
+target schema has no participant field, retain a token in `COMMENT` and keep
+its DWG source references and confidence in an independent
+`PROJECT_ENGINEERING_SUPPLIER` evidence item. Do not supersede the evidence
+for pre-existing COMMENT text. Existing source/manual values always win,
+and ambiguous image-only logos remain unresolved for human review.
+
 Recognize source families such as `IAM-CHA-031`, `IAM-FAC-439`,
 `PBO-JAD-MAR-0040`, `BPE-JAD-MAR-1033`, `JAD-MAR-BAT-0009`, `PB242`,
 `BJ01` and `Rack 01`. Country/profile formatting may normalize a confirmed
 source token, but may not invent a missing token.
+
+## Premise and service-relationship policy
+
+Choose a resolver from source structure, never from a country/profile label:
+
+- `Imm` source labels, polygonizable building boundaries and service PBOs form
+  the terminal-building contract.
+- `Home Number` source labels, an exact service-area layer and FAT/BOITE points
+  form the Homepass-area contract.
+- When both contracts are complete, run both and de-duplicate only immutable
+  repeated source handles. When neither is complete, create no premise merely
+  to fill IMB.
+
+A Homepass IMB point is anchored at the source text point. Its service-area
+polygon is relationship evidence only: do not use the polygon centroid as IMB
+geometry and do not promote it to ZPM/ZNRO. Closed source polygons/rings may be
+used directly. Ordered closure of an open source polyline is globally disabled
+and requires a drawing-scoped profile backed by validation of every candidate
+polygon.
+
+Resolve area-to-BOITE assignment after cable and pole/support colocation, when
+the delivered device point is final. Prefer a unique complete bipartite
+matching across the whole drawing. If no complete matching exists, accept only
+locally intrinsic one-to-one pairs; ambiguous areas and their premises remain
+review candidates. Do not break ties with nearest distance or a country rule.
+
+Generate a formal premise CODE only from an explicit approved drawing prefix
+and an unambiguous numeric source token. Preserve named premises as names
+without inventing numeric codes. `BPE_CODE` may be filled only from the formal
+CODE of the uniquely related BOITE; bridge late code assignment through the
+immutable BOITE source handle. Automatic service relations remain distinct
+from human verification and must carry provenance/status fields.
 
 ## Topology policy
 
@@ -100,6 +181,26 @@ Topology is a graph invariant, not a visual styling trick.
   code, distance and original geometry. Require the same named TOPOLOGY
   framework and semantic network; similar candidates, conflicting schematic
   evidence or long gaps remain unresolved.
+- When a BOITE moves from its source cable contact to a final evidenced support
+  point, repair the source route before any downstream cable finalizer rebuilds
+  business geometry. Move only exact route vertices on the BOITE's recorded
+  cable HANDLE, and move every same-HANDLE route part incident on that exact
+  old node together. Never drag a different HANDLE, a merely nearby route, or
+  a ring. Validate the delivered BOITE as a formal CABLE endpoint; intersection
+  with a quarantined review geometry is not a substitute for formal topology.
+- If an accepted carrier was derived from that source CABLE before the final
+  support mount, apply the same move only when the carrier records the matching
+  source HANDLE and passes through the exact old route node. Preserve its
+  pre-mount WKT and repair evidence. Source-drawn support such as Sling Wire,
+  a different HANDLE, a nearby line or a visual crossing must not move. Validate
+  both exact PTECH endpoints and continuous formal-CABLE coverage.
+- A drawing-scoped profile may authorize contraction of a source route tree
+  into device-to-device logical CABLE links only when the evidence group has a
+  single source HANDLE, a unique SITE root, unique contiguous branch order, and
+  a connected acyclic physical graph. Traverse from the root and stop each
+  logical path at the next device; non-device physical junctions may fan out.
+  Missing or ambiguous evidence remains in review. Never key this behavior to
+  a country name, project name, coordinate, or hard-coded HANDLE.
 - For an aerially mounted BOITE and pole, retain separate BOITE and PTECH
   records linked by `SUPPORT_POLE`/`CODE_PTC`, but emit one shared point when
   source block envelopes uniquely overlap. Never allow a pole identifier to
@@ -146,6 +247,9 @@ not proof that conversion lost the text.
 - Every FDT/Rack is in SITE, every owned optical cable meets its SITE point,
   and source ports/footprint contacts remain preserved as provenance.
 - PTECH and PBO network invariants pass exact-distance validation.
+- Evidence-derived INFRASTRUCTURE stays continuous over its formal CABLE and
+  reaches exact physical PTECH endpoints after support colocation; source-drawn
+  supports remain unchanged unless their own source evidence requires repair.
 - Region boundaries/confidences and semantic evidence are present in audit
   output, while non-physical regions are absent from business geometry.
 - Tests and fixed Morocco/Indonesia regression samples pass.

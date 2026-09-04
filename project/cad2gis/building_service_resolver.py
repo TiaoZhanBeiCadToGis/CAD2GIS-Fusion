@@ -21,6 +21,7 @@ from shapely.ops import polygonize, unary_union
 
 from .models import CADPrimitive, GISFeature
 from .network_postprocessor import BUSINESS_LAYER_BY_CODE, physical_annotations
+from .relation_matching import unique_complete_matching
 
 
 def _point_members(geometry: Any) -> List[Point]:
@@ -37,63 +38,6 @@ def _point_members(geometry: Any) -> List[Point]:
             result.extend(_point_members(member))
         return result
     return []
-
-
-def _unique_complete_face_matching(
-    candidate_faces: Dict[int, set[int]],
-    available_faces: set[int],
-) -> Optional[Dict[int, int]]:
-    """Return the sole complete label-to-face matching, if one exists.
-
-    Shared-wall text anchors are common CAD artefacts.  A point-in-polygon
-    decision can therefore give one label two adjacent candidate faces even
-    though the drawing as a whole still has an unambiguous one-label-per-face
-    solution.  We accept that solution only when every available service face
-    participates and removing any selected edge destroys completeness.  This
-    is a graph invariant; it does not depend on a drawing name, IMM number,
-    source HANDLE or coordinate.
-    """
-    if not candidate_faces or len(candidate_faces) != len(available_faces):
-        return None
-    normalized = {
-        label: set(faces) & available_faces
-        for label, faces in candidate_faces.items()
-    }
-    if any(not faces for faces in normalized.values()):
-        return None
-    if set().union(*normalized.values()) != available_faces:
-        return None
-
-    def perfect_matching(
-        forbidden: Optional[Tuple[int, int]] = None,
-    ) -> Optional[Dict[int, int]]:
-        face_to_label: Dict[int, int] = {}
-
-        def augment(label: int, visited: set[int]) -> bool:
-            for face in sorted(normalized[label]):
-                if forbidden == (label, face) or face in visited:
-                    continue
-                visited.add(face)
-                owner = face_to_label.get(face)
-                if owner is None or augment(owner, visited):
-                    face_to_label[face] = label
-                    return True
-            return False
-
-        for label in sorted(normalized, key=lambda item: (len(normalized[item]), item)):
-            if not augment(label, set()):
-                return None
-        return {label: face for face, label in face_to_label.items()}
-
-    selected = perfect_matching()
-    if selected is None or len(selected) != len(normalized):
-        return None
-    # A second complete solution after excluding any selected edge means the
-    # relation is genuinely ambiguous and must stay in review.
-    for edge in selected.items():
-        if perfect_matching(edge) is not None:
-            return None
-    return selected
 
 
 def _rooted_route_metric(
@@ -413,7 +357,7 @@ def derive_building_service_imbs(
         if label_index not in assignments and label_index not in invalid_verified_labels
     }
     available_faces = set(service_faces) - set(assignments.values())
-    complete_matching = _unique_complete_face_matching(
+    complete_matching = unique_complete_matching(
         unassigned_labels, available_faces,
     )
     if complete_matching is not None:

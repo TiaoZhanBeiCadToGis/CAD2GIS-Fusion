@@ -9,10 +9,9 @@ asset identifier, cable role, CRS or service-zone boundary.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 import re
+from dataclasses import dataclass, field
 from typing import Any, Dict, Optional
-
 
 _FO_RE = re.compile(r"(?i)\b(?P<capacity>\d{1,4})\s*FO\b")
 _CORE_TUBE_RE = re.compile(
@@ -92,6 +91,18 @@ def map_legend_text(text: str) -> LegendSemanticMapping:
     if not up:
         return LegendSemanticMapping()
 
+    # Deployment state is accepted only when the legend explicitly says so.
+    # Keep both the normalized delivery value and the source wording so the
+    # decision remains auditable.  "NEW" is intentionally not normalized: the
+    # source drawings do not establish whether it means planned or in progress.
+    status_attrs: Dict[str, Any] = {}
+    if re.search(r"\bEXISTING\b", up):
+        status_attrs = {
+            "STATUT": "DEPLOYE",
+            "SOURCE_STATUS_LABEL": "Existing",
+            "STATUS_SOURCE": "LEGEND_EXPLICIT_STATUS",
+        }
+
     spec = parse_cable_specification(raw)
     if spec and re.search(r"\b(?:FIBER|FIBRE|CABLE|MICRO|ADSS|LOOSE)\b", up):
         attrs: Dict[str, Any] = {
@@ -100,6 +111,7 @@ def map_legend_text(text: str) -> LegendSemanticMapping:
         }
         if spec.tube_count is not None:
             attrs["TUBE_COUNT"] = spec.tube_count
+        attrs.update(status_attrs)
         return LegendSemanticMapping(
             "CABLE", "FIBER", 0.98, attrs, "LEGEND_EXPLICIT_CABLE_SPEC"
         )
@@ -116,26 +128,39 @@ def map_legend_text(text: str) -> LegendSemanticMapping:
     for pattern, subtype in boite_patterns:
         if re.search(pattern, up):
             return LegendSemanticMapping(
-                "BOITE", subtype, 0.98, {}, "LEGEND_EXPLICIT_DEVICE"
+                "BOITE", subtype, 0.98, dict(status_attrs), "LEGEND_EXPLICIT_DEVICE"
             )
 
     if re.search(r"HUB\s*/\s*(?:CENTRAL OFFICE|OPTICAL LINE TERMINAL)|\bOLT SITE\b|\bFTTS SITE\b", up):
         subtype = "FTTS" if "FTTS" in up else "OLT"
-        return LegendSemanticMapping("SITE", subtype, 0.98, {}, "LEGEND_EXPLICIT_SITE")
+        return LegendSemanticMapping(
+            "SITE", subtype, 0.98, dict(status_attrs), "LEGEND_EXPLICIT_SITE"
+        )
     if "RUMAH KABEL TELKOM" in up:
         return LegendSemanticMapping(
-            "SITE", "CABLE_HOUSE", 0.9, {}, "LEGEND_EXPLICIT_TELECOM_SITE"
+            "SITE", "CABLE_HOUSE", 0.9, dict(status_attrs),
+            "LEGEND_EXPLICIT_TELECOM_SITE"
         )
 
     if re.search(r"ONT[- ]?(?:RES|MDU)|RESIDENTIAL OPTICAL NETWORK TERMINAL|BUILDING OPTICAL NETWORK TERMINAL", up):
         subtype = "ONT_MDU" if "MDU" in up or "BUILDING" in up else "ONT_RES"
-        return LegendSemanticMapping("IMB", subtype, 0.95, {}, "LEGEND_EXPLICIT_PREMISE")
+        return LegendSemanticMapping(
+            "IMB", subtype, 0.95, dict(status_attrs), "LEGEND_EXPLICIT_PREMISE"
+        )
 
     if re.search(r"(?:NEW|EXISTING) POLE|\bPOTEAU\b|\bAPPUI\b", up):
-        return LegendSemanticMapping("PTECH", "POLE", 0.98, {}, "LEGEND_EXPLICIT_SUPPORT_POINT")
+        return LegendSemanticMapping(
+            "PTECH", "POLE", 0.98, dict(status_attrs),
+            "LEGEND_EXPLICIT_SUPPORT_POINT"
+        )
     if re.search(r"HANDHOLE|MANHOLE|CHAMBER|PEDESTAL", up):
         subtype = "PEDESTAL" if "PEDESTAL" in up else "CHAMBER"
-        return LegendSemanticMapping("PTECH", subtype, 0.95, {}, "LEGEND_EXPLICIT_TECH_POINT")
+        attrs = dict(status_attrs)
+        if re.search(r"\bINWI\b", up):
+            attrs["OPERATOR_LABEL"] = "INWI"
+        return LegendSemanticMapping(
+            "PTECH", subtype, 0.95, attrs, "LEGEND_EXPLICIT_TECH_POINT"
+        )
 
     # The supplied Indonesia CABLE TYPE table explicitly groups these three
     # route/support classes with CABLE.  They stay in the CABLE layer while a
@@ -147,6 +172,7 @@ def map_legend_text(text: str) -> LegendSemanticMapping:
                 "TYPE_CABLE": "SLING_WIRE",
                 "TOPOLOGY_ROLE": "NON_OPTICAL_SUPPORT",
                 "CAPACITY_STATUS": "NOT_APPLICABLE",
+                **status_attrs,
             },
             "LEGEND_EXPLICIT_NON_OPTICAL_CABLE_CLASS",
         )
@@ -157,6 +183,7 @@ def map_legend_text(text: str) -> LegendSemanticMapping:
                 "TYPE_CABLE": "DROP_DUCT",
                 "TOPOLOGY_ROLE": "NON_OPTICAL_ROUTE",
                 "CAPACITY_STATUS": "NOT_APPLICABLE",
+                **status_attrs,
             },
             "LEGEND_EXPLICIT_NON_OPTICAL_CABLE_CLASS",
         )
@@ -167,6 +194,7 @@ def map_legend_text(text: str) -> LegendSemanticMapping:
                 "TYPE_CABLE": "FEEDER_CABLE_ROUTE",
                 "TOPOLOGY_ROLE": "NON_OPTICAL_ROUTE",
                 "CAPACITY_STATUS": "NOT_APPLICABLE",
+                **status_attrs,
             },
             "LEGEND_EXPLICIT_NON_OPTICAL_CABLE_CLASS",
         )
@@ -184,6 +212,12 @@ def map_legend_text(text: str) -> LegendSemanticMapping:
             {"TOPOLOGY_ROLE": "NON_ROUTING_SUPPORT"}
             if subtype == "SUPPORT_GUY" else {}
         )
+        attrs.update(status_attrs)
+        if "BLOCKAGE" in up:
+            attrs.update({
+                "CONDITION_STATUS": "BLOCKED",
+                "COMMENT": "BLOCKAGE",
+            })
         return LegendSemanticMapping(
             "INFRASTRUCTURE", subtype, 0.96, attrs, "LEGEND_EXPLICIT_INFRASTRUCTURE"
         )
@@ -194,7 +228,10 @@ def map_legend_text(text: str) -> LegendSemanticMapping:
         subtype = "EXISTING_FIBER" if "EXISTING" in up else "LOOSE_CABLE"
         return LegendSemanticMapping(
             "CABLE", subtype, 0.9,
-            {"CAPACITY_STATUS": "NOT_EXPLICIT_IN_LEGEND"},
+            {
+                "CAPACITY_STATUS": "NOT_EXPLICIT_IN_LEGEND",
+                **status_attrs,
+            },
             "LEGEND_EXPLICIT_CABLE_WITHOUT_CAPACITY",
         )
 

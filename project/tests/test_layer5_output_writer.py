@@ -42,6 +42,43 @@ def _feat(make_point):
     return build_gis_feature(prim, sem)
 
 
+def test_imb_shapefile_comment_marks_only_review_exceptions(tmp_path):
+    resolved = GISFeature(
+        handle="resolved", feature_type="楼栋", standard_code="4101011",
+        layer="IMB", geometry=Point(1, 1),
+        fixed_props={
+            "CODE": "IMB-001",
+            "BPE_CODE": "PBO-001",
+            "COMMENT": "source note",
+            "SEMANTIC_STATUS": "DERIVED_CANDIDATE",
+            "HUMAN_VERIFICATION_STATUS": "NOT_VERIFIED",
+            "SERVICE_RELATION_STATUS": "UNIQUE_CANDIDATE",
+        },
+    )
+    pending = GISFeature(
+        handle="pending", feature_type="楼栋", standard_code="4101011",
+        layer="IMB", geometry=Point(2, 2),
+        fixed_props={
+            "CODE": "IMB-002",
+            "BPE_CODE": "",
+            "COMMENT": "field note",
+            "SEMANTIC_STATUS": "DERIVED_CANDIDATE",
+            "HUMAN_VERIFICATION_STATUS": "NOT_VERIFIED",
+            "SERVICE_RELATION_STATUS": "PENDING_REVIEW",
+            "REVIEW_REASON": "AMBIGUOUS_HOME_LABEL_AREA",
+        },
+    )
+
+    shape_dir = tmp_path / "Shape"
+    write_shapefile_by_layer([resolved, pending], str(shape_dir), crs=4326)
+    result = gpd.read_file(shape_dir / "IMB.shp").set_index("CODE")
+
+    assert result.loc["IMB-001", "COMMENT"] == "source note"
+    pending_comment = result.loc["IMB-002", "COMMENT"]
+    assert pending_comment.startswith("field note")
+    assert "IMB_REVIEW=PENDING" in pending_comment
+
+
 # ── build_gis_feature ───────────────────────────────
 
 class TestBuildGisFeature:
@@ -286,6 +323,35 @@ class TestWriteShapefileByLayer:
         for layer in expected:
             for extension in (".shp", ".shx", ".dbf", ".prj", ".cpg"):
                 assert Path(shp_dir, layer + extension).exists()
+
+    def test_template_shapefile_preserves_standard_cable_field_names_and_values(self, tmp_path):
+        """标准全名必须映射为约定 DBF 短名，且不能在改名时丢值。"""
+        cable = GISFeature(
+            handle="c1", feature_type="光缆", standard_code="4203011",
+            layer="CABLE", geometry=LineString([(0, 0), (1, 1)]),
+            fixed_props={
+                "CODE": "CDI-TEST-01",
+                "NOM": "CDI-TEST-01",
+                "ORIGINE": "SITE-01",
+                "EXTREMITE": "PBO-01",
+                "NB_FIBRE_UTIL": 72,
+                "NB_FIBRE_DISP": 72,
+                "TYPE_PROP": "OPERATEUR",
+            },
+        )
+        shp_dir = str(tmp_path / "Shape")
+        write_shapefile_by_layer([cable], shp_dir, crs=4326)
+        result = gpd.read_file(Path(shp_dir, "CABLE.shp"))
+
+        assert "ORIGINE" in result.columns
+        assert "EXTREMITE" in result.columns
+        assert "NB_FIBRE_U" in result.columns
+        assert "NB_FIBRE_D" in result.columns
+        assert "TYPE_PROP" in result.columns
+        assert "NB_FIBRES_" not in result.columns
+        assert "NB_FIBRE_1" not in result.columns
+        assert result.iloc[0]["NB_FIBRE_U"] == 72
+        assert result.iloc[0]["NB_FIBRE_D"] == 72
 
 
 class TestWriteGpkgByLayerMap:

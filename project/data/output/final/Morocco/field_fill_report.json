@@ -32,7 +32,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": -9.558120015418021
+      "new_value": -9.558120015418018
     },
     {
       "stable_key": "3c57bc73deeea438f3e47a74",
@@ -72,7 +72,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": -9.558058307937614
+      "new_value": -9.558058307937598
     },
     {
       "stable_key": "82da0b187a2ac8230de845b8",
@@ -92,7 +92,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": -9.558004400641039
+      "new_value": -9.55800440064105
     },
     {
       "stable_key": "20e8665fda0bdc6dca1e2964",
@@ -112,7 +112,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": -9.558088306527287
+      "new_value": -9.558088306527283
     },
     {
       "stable_key": "e00d756c1a693cb28ef1879c",
@@ -132,7 +132,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": -9.557871280027161
+      "new_value": -9.55787128002715
     },
     {
       "stable_key": "9792d6ab5d4f45ced5b500be",
@@ -172,7 +172,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": -9.55792617365532
+      "new_value": -9.557926173655312
     },
     {
       "stable_key": "98d7702c80fdd74755ad634b",
@@ -192,7 +192,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": -9.557766347617486
+      "new_value": -9.55776634761748
     },
     {
       "stable_key": "7347acd3e4e4b6a02ecd846e",
@@ -202,7 +202,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": 30.43696027479444
+      "new_value": 30.436960274794416
     },
     {
       "stable_key": "977e726d1ce035ef92dc95c3",
@@ -232,7 +232,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": -9.5576333278264
+      "new_value": -9.557633327826387
     },
     {
       "stable_key": "6e32d2ee1fb7211012b2104f",
@@ -252,7 +252,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": -9.557598121130777
+      "new_value": -9.557598121130766
     },
     {
       "stable_key": "d477e3d1c1d7b513fb484d53",
@@ -262,7 +262,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": 30.43655372186094
+      "new_value": 30.436553721860935
     },
     {
       "stable_key": "c8346a0d9383634c4e128c27",
@@ -292,7 +292,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": -9.557518422209307
+      "new_value": -9.557518422209315
     },
     {
       "stable_key": "3d3b36b6be63c91f42741325",
@@ -312,7 +312,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": -9.557501374862689
+      "new_value": -9.557501374862682
     },
     {
       "stable_key": "2013fea797b63ada411c4bba",
@@ -392,7 +392,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": -9.557558935082913
+      "new_value": -9.557558935082909
     },
     {
       "stable_key": "59626b86b1f1dfa780f92220",
@@ -402,7 +402,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": 30.436621284485692
+      "new_value": 30.436621284485685
     },
     {
       "stable_key": "cb60f30b7dff17f53a6b10ea",
@@ -572,7 +572,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": -9.557877633369456
+      "new_value": -9.557877633369452
     },
     {
       "stable_key": "f15f3f16dec276991120ed40",
@@ -582,7 +582,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": 30.437062786735066
+      "new_value": 30.437062786735087
     },
     {
       "stable_key": "3493b2f6c84082123b6b2cb1",
@@ -592,7 +592,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": -9.557869942862402
+      "new_value": -9.557869942862405
     },
     {
       "stable_key": "3493b2f6c84082123b6b2cb1",
@@ -602,7 +602,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": 30.437160953732608
+      "new_value": 30.4371609537326
     },
     {
       "stable_key": "8adf596dcc01baa8773bfa61",
@@ -612,7 +612,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": -9.55782405827646
+      "new_value": -9.55782405827644
     },
     {
       "stable_key": "8adf596dcc01baa8773bfa61",
@@ -632,7 +632,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": -9.557748699452585
+      "new_value": -9.557748699452599
     },
     {
       "stable_key": "6c6e05a2a4d0ba1b629eb068",
@@ -652,7 +652,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": -9.557702882730648
+      "new_value": -9.557702882730647
     },
     {
       "stable_key": "fb495c300b979530166f6c78",
@@ -672,7 +672,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": -9.557651730897271
+      "new_value": -9.557651730897266
     },
     {
       "stable_key": "4850a5588c31b6b181b1ffb8",
@@ -732,7 +732,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": -9.557387643527976
+      "new_value": -9.557387643527973
     },
     {
       "stable_key": "2cb7210b52d32de02a389bcf",
@@ -792,7 +792,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": -9.55758463880622
+      "new_value": -9.557584638806219
     },
     {
       "stable_key": "5a249942741a1df63d568f92",
@@ -802,7 +802,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": 30.43721143638245
+      "new_value": 30.437211436382437
     },
     {
       "stable_key": "a64064d74ffbebb326eaa122",
@@ -812,7 +812,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": -9.557482989244123
+      "new_value": -9.557482989244129
     },
     {
       "stable_key": "a64064d74ffbebb326eaa122",
@@ -832,7 +832,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": -9.557466704711118
+      "new_value": -9.557466704711128
     },
     {
       "stable_key": "87a16dc82e5d61f8d1ed73f6",
@@ -852,7 +852,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": -9.557164719035192
+      "new_value": -9.557164719035184
     },
     {
       "stable_key": "bffa913e4d6721751c3704b5",
@@ -872,7 +872,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": -9.55714794616879
+      "new_value": -9.557147946168785
     },
     {
       "stable_key": "2e817b0e3f2c855ce4fa4b6d",
@@ -912,7 +912,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": -9.557246928227247
+      "new_value": -9.557246928227249
     },
     {
       "stable_key": "3b31e73b7219cd3815a8c2b2",
@@ -922,7 +922,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": 30.43717354766853
+      "new_value": 30.437173547668554
     },
     {
       "stable_key": "65c94218f2c42a9e30bebaba",
@@ -952,7 +952,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": -9.557343526415297
+      "new_value": -9.557343526415293
     },
     {
       "stable_key": "c14e7a3210361c74650dd68b",
@@ -962,7 +962,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": 30.43698268241064
+      "new_value": 30.43698268241063
     },
     {
       "stable_key": "d6662c4c0f44373111640127",
@@ -972,7 +972,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": -9.55791354379164
+      "new_value": -9.557913543791637
     },
     {
       "stable_key": "d6662c4c0f44373111640127",
@@ -982,7 +982,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": 30.437133838495587
+      "new_value": 30.437133838495605
     },
     {
       "stable_key": "5dda2202592ab455565aa3bb",
@@ -992,7 +992,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": -9.55758179040283
+      "new_value": -9.557581790402825
     },
     {
       "stable_key": "5dda2202592ab455565aa3bb",
@@ -1072,7 +1072,7 @@
       "source": "GEOMETRY",
       "rule_id": "WGS84_XY",
       "old_value": null,
-      "new_value": -9.557343894461699
+      "new_value": -9.557343894461686
     },
     {
       "stable_key": "4da24444adbc46a5b7423976",
@@ -1193,346 +1193,6 @@
       "rule_id": "METRIC_LENGTH",
       "old_value": null,
       "new_value": 38.009
-    },
-    {
-      "stable_key": "d33a4dd83efb0e2059587b0a",
-      "layer": "IMB",
-      "handle": "1007128F",
-      "field": "X",
-      "source": "GEOMETRY",
-      "rule_id": "WGS84_XY",
-      "old_value": null,
-      "new_value": -9.55714794616879
-    },
-    {
-      "stable_key": "d33a4dd83efb0e2059587b0a",
-      "layer": "IMB",
-      "handle": "1007128F",
-      "field": "Y",
-      "source": "GEOMETRY",
-      "rule_id": "WGS84_XY",
-      "old_value": null,
-      "new_value": 30.43735620954077
-    },
-    {
-      "stable_key": "0776adc00abf4b8e35b84b4d",
-      "layer": "IMB",
-      "handle": "10071287",
-      "field": "X",
-      "source": "GEOMETRY",
-      "rule_id": "WGS84_XY",
-      "old_value": null,
-      "new_value": -9.557246928227247
-    },
-    {
-      "stable_key": "0776adc00abf4b8e35b84b4d",
-      "layer": "IMB",
-      "handle": "10071287",
-      "field": "Y",
-      "source": "GEOMETRY",
-      "rule_id": "WGS84_XY",
-      "old_value": null,
-      "new_value": 30.43717354766853
-    },
-    {
-      "stable_key": "8b19a2b24ab5acf6613532c5",
-      "layer": "IMB",
-      "handle": "1007127F",
-      "field": "X",
-      "source": "GEOMETRY",
-      "rule_id": "WGS84_XY",
-      "old_value": null,
-      "new_value": -9.557369274991801
-    },
-    {
-      "stable_key": "8b19a2b24ab5acf6613532c5",
-      "layer": "IMB",
-      "handle": "1007127F",
-      "field": "Y",
-      "source": "GEOMETRY",
-      "rule_id": "WGS84_XY",
-      "old_value": null,
-      "new_value": 30.43693925898742
-    },
-    {
-      "stable_key": "db354ae8f2abff0b64b67a38",
-      "layer": "IMB",
-      "handle": "10071277",
-      "field": "X",
-      "source": "GEOMETRY",
-      "rule_id": "WGS84_XY",
-      "old_value": null,
-      "new_value": -9.557501374862689
-    },
-    {
-      "stable_key": "db354ae8f2abff0b64b67a38",
-      "layer": "IMB",
-      "handle": "10071277",
-      "field": "Y",
-      "source": "GEOMETRY",
-      "rule_id": "WGS84_XY",
-      "old_value": null,
-      "new_value": 30.43672071708647
-    },
-    {
-      "stable_key": "b1b4a24e4c0304e99a8a5c7d",
-      "layer": "IMB",
-      "handle": "1007126F",
-      "field": "X",
-      "source": "GEOMETRY",
-      "rule_id": "WGS84_XY",
-      "old_value": null,
-      "new_value": -9.557561094468506
-    },
-    {
-      "stable_key": "b1b4a24e4c0304e99a8a5c7d",
-      "layer": "IMB",
-      "handle": "1007126F",
-      "field": "Y",
-      "source": "GEOMETRY",
-      "rule_id": "WGS84_XY",
-      "old_value": null,
-      "new_value": 30.436539091193893
-    },
-    {
-      "stable_key": "65a6540b925055555fea9483",
-      "layer": "IMB",
-      "handle": "10071267",
-      "field": "X",
-      "source": "GEOMETRY",
-      "rule_id": "WGS84_XY",
-      "old_value": null,
-      "new_value": -9.55792617365532
-    },
-    {
-      "stable_key": "65a6540b925055555fea9483",
-      "layer": "IMB",
-      "handle": "10071267",
-      "field": "Y",
-      "source": "GEOMETRY",
-      "rule_id": "WGS84_XY",
-      "old_value": null,
-      "new_value": 30.43664246743197
-    },
-    {
-      "stable_key": "ace813a1c7f17327f0deecd5",
-      "layer": "IMB",
-      "handle": "10071217",
-      "field": "X",
-      "source": "GEOMETRY",
-      "rule_id": "WGS84_XY",
-      "old_value": null,
-      "new_value": -9.558058307937614
-    },
-    {
-      "stable_key": "ace813a1c7f17327f0deecd5",
-      "layer": "IMB",
-      "handle": "10071217",
-      "field": "Y",
-      "source": "GEOMETRY",
-      "rule_id": "WGS84_XY",
-      "old_value": null,
-      "new_value": 30.436755725123735
-    },
-    {
-      "stable_key": "416210c41c813ceabfb1db23",
-      "layer": "IMB",
-      "handle": "10071297",
-      "field": "X",
-      "source": "GEOMETRY",
-      "rule_id": "WGS84_XY",
-      "old_value": null,
-      "new_value": -9.557999217245642
-    },
-    {
-      "stable_key": "416210c41c813ceabfb1db23",
-      "layer": "IMB",
-      "handle": "10071297",
-      "field": "Y",
-      "source": "GEOMETRY",
-      "rule_id": "WGS84_XY",
-      "old_value": null,
-      "new_value": 30.436858306777292
-    },
-    {
-      "stable_key": "ca801cc54deb83543f0933a0",
-      "layer": "IMB",
-      "handle": "1007121F",
-      "field": "X",
-      "source": "GEOMETRY",
-      "rule_id": "WGS84_XY",
-      "old_value": null,
-      "new_value": -9.557877633369456
-    },
-    {
-      "stable_key": "ca801cc54deb83543f0933a0",
-      "layer": "IMB",
-      "handle": "1007121F",
-      "field": "Y",
-      "source": "GEOMETRY",
-      "rule_id": "WGS84_XY",
-      "old_value": null,
-      "new_value": 30.437062786735066
-    },
-    {
-      "stable_key": "e491cf2c6bebe6bcf241f648",
-      "layer": "IMB",
-      "handle": "10071227",
-      "field": "X",
-      "source": "GEOMETRY",
-      "rule_id": "WGS84_XY",
-      "old_value": null,
-      "new_value": -9.55782405827646
-    },
-    {
-      "stable_key": "e491cf2c6bebe6bcf241f648",
-      "layer": "IMB",
-      "handle": "10071227",
-      "field": "Y",
-      "source": "GEOMETRY",
-      "rule_id": "WGS84_XY",
-      "old_value": null,
-      "new_value": 30.437141363956396
-    },
-    {
-      "stable_key": "c03f7d7777d7d28ee5152fc1",
-      "layer": "IMB",
-      "handle": "1007122F",
-      "field": "X",
-      "source": "GEOMETRY",
-      "rule_id": "WGS84_XY",
-      "old_value": null,
-      "new_value": -9.557702882730648
-    },
-    {
-      "stable_key": "c03f7d7777d7d28ee5152fc1",
-      "layer": "IMB",
-      "handle": "1007122F",
-      "field": "Y",
-      "source": "GEOMETRY",
-      "rule_id": "WGS84_XY",
-      "old_value": null,
-      "new_value": 30.437362887199512
-    },
-    {
-      "stable_key": "32e158880353acd6348a35a0",
-      "layer": "IMB",
-      "handle": "10071237",
-      "field": "X",
-      "source": "GEOMETRY",
-      "rule_id": "WGS84_XY",
-      "old_value": null,
-      "new_value": -9.557605481931889
-    },
-    {
-      "stable_key": "32e158880353acd6348a35a0",
-      "layer": "IMB",
-      "handle": "10071237",
-      "field": "Y",
-      "source": "GEOMETRY",
-      "rule_id": "WGS84_XY",
-      "old_value": null,
-      "new_value": 30.437529963994606
-    },
-    {
-      "stable_key": "ec02b9cfeafb0963bb8bd725",
-      "layer": "IMB",
-      "handle": "1007123F",
-      "field": "X",
-      "source": "GEOMETRY",
-      "rule_id": "WGS84_XY",
-      "old_value": null,
-      "new_value": -9.557374489168728
-    },
-    {
-      "stable_key": "ec02b9cfeafb0963bb8bd725",
-      "layer": "IMB",
-      "handle": "1007123F",
-      "field": "Y",
-      "source": "GEOMETRY",
-      "rule_id": "WGS84_XY",
-      "old_value": null,
-      "new_value": 30.43748514481784
-    },
-    {
-      "stable_key": "edc6f117ec3592aa457c3193",
-      "layer": "IMB",
-      "handle": "10071247",
-      "field": "X",
-      "source": "GEOMETRY",
-      "rule_id": "WGS84_XY",
-      "old_value": null,
-      "new_value": -9.55758463880622
-    },
-    {
-      "stable_key": "edc6f117ec3592aa457c3193",
-      "layer": "IMB",
-      "handle": "10071247",
-      "field": "Y",
-      "source": "GEOMETRY",
-      "rule_id": "WGS84_XY",
-      "old_value": null,
-      "new_value": 30.43721143638245
-    },
-    {
-      "stable_key": "01831599319784b090da5625",
-      "layer": "IMB",
-      "handle": "1007124F",
-      "field": "X",
-      "source": "GEOMETRY",
-      "rule_id": "WGS84_XY",
-      "old_value": null,
-      "new_value": -9.557466704711118
-    },
-    {
-      "stable_key": "01831599319784b090da5625",
-      "layer": "IMB",
-      "handle": "1007124F",
-      "field": "Y",
-      "source": "GEOMETRY",
-      "rule_id": "WGS84_XY",
-      "old_value": null,
-      "new_value": 30.437160495983886
-    },
-    {
-      "stable_key": "c058ef7b2203e05ab8d71ab8",
-      "layer": "IMB",
-      "handle": "1007125F",
-      "field": "X",
-      "source": "GEOMETRY",
-      "rule_id": "WGS84_XY",
-      "old_value": null,
-      "new_value": -9.557749488982557
-    },
-    {
-      "stable_key": "c058ef7b2203e05ab8d71ab8",
-      "layer": "IMB",
-      "handle": "1007125F",
-      "field": "Y",
-      "source": "GEOMETRY",
-      "rule_id": "WGS84_XY",
-      "old_value": null,
-      "new_value": 30.43699210711863
-    },
-    {
-      "stable_key": "b26264e86d6ceb8d1b75c35e",
-      "layer": "IMB",
-      "handle": "10071257",
-      "field": "X",
-      "source": "GEOMETRY",
-      "rule_id": "WGS84_XY",
-      "old_value": null,
-      "new_value": -9.557605854710072
-    },
-    {
-      "stable_key": "b26264e86d6ceb8d1b75c35e",
-      "layer": "IMB",
-      "handle": "10071257",
-      "field": "Y",
-      "source": "GEOMETRY",
-      "rule_id": "WGS84_XY",
-      "old_value": null,
-      "new_value": 30.436915360059615
     },
     {
       "stable_key": "67afe3bcdac878db5f938c16",
@@ -1875,6 +1535,346 @@
       "new_value": 36.581
     },
     {
+      "stable_key": "d33a4dd83efb0e2059587b0a",
+      "layer": "IMB",
+      "handle": "1007128F",
+      "field": "X",
+      "source": "GEOMETRY",
+      "rule_id": "WGS84_XY",
+      "old_value": null,
+      "new_value": -9.557147946168785
+    },
+    {
+      "stable_key": "d33a4dd83efb0e2059587b0a",
+      "layer": "IMB",
+      "handle": "1007128F",
+      "field": "Y",
+      "source": "GEOMETRY",
+      "rule_id": "WGS84_XY",
+      "old_value": null,
+      "new_value": 30.43735620954077
+    },
+    {
+      "stable_key": "0776adc00abf4b8e35b84b4d",
+      "layer": "IMB",
+      "handle": "10071287",
+      "field": "X",
+      "source": "GEOMETRY",
+      "rule_id": "WGS84_XY",
+      "old_value": null,
+      "new_value": -9.557246928227249
+    },
+    {
+      "stable_key": "0776adc00abf4b8e35b84b4d",
+      "layer": "IMB",
+      "handle": "10071287",
+      "field": "Y",
+      "source": "GEOMETRY",
+      "rule_id": "WGS84_XY",
+      "old_value": null,
+      "new_value": 30.437173547668554
+    },
+    {
+      "stable_key": "8b19a2b24ab5acf6613532c5",
+      "layer": "IMB",
+      "handle": "1007127F",
+      "field": "X",
+      "source": "GEOMETRY",
+      "rule_id": "WGS84_XY",
+      "old_value": null,
+      "new_value": -9.557369274991801
+    },
+    {
+      "stable_key": "8b19a2b24ab5acf6613532c5",
+      "layer": "IMB",
+      "handle": "1007127F",
+      "field": "Y",
+      "source": "GEOMETRY",
+      "rule_id": "WGS84_XY",
+      "old_value": null,
+      "new_value": 30.43693925898742
+    },
+    {
+      "stable_key": "db354ae8f2abff0b64b67a38",
+      "layer": "IMB",
+      "handle": "10071277",
+      "field": "X",
+      "source": "GEOMETRY",
+      "rule_id": "WGS84_XY",
+      "old_value": null,
+      "new_value": -9.557501374862682
+    },
+    {
+      "stable_key": "db354ae8f2abff0b64b67a38",
+      "layer": "IMB",
+      "handle": "10071277",
+      "field": "Y",
+      "source": "GEOMETRY",
+      "rule_id": "WGS84_XY",
+      "old_value": null,
+      "new_value": 30.43672071708647
+    },
+    {
+      "stable_key": "b1b4a24e4c0304e99a8a5c7d",
+      "layer": "IMB",
+      "handle": "1007126F",
+      "field": "X",
+      "source": "GEOMETRY",
+      "rule_id": "WGS84_XY",
+      "old_value": null,
+      "new_value": -9.557561094468506
+    },
+    {
+      "stable_key": "b1b4a24e4c0304e99a8a5c7d",
+      "layer": "IMB",
+      "handle": "1007126F",
+      "field": "Y",
+      "source": "GEOMETRY",
+      "rule_id": "WGS84_XY",
+      "old_value": null,
+      "new_value": 30.436539091193893
+    },
+    {
+      "stable_key": "65a6540b925055555fea9483",
+      "layer": "IMB",
+      "handle": "10071267",
+      "field": "X",
+      "source": "GEOMETRY",
+      "rule_id": "WGS84_XY",
+      "old_value": null,
+      "new_value": -9.557926173655312
+    },
+    {
+      "stable_key": "65a6540b925055555fea9483",
+      "layer": "IMB",
+      "handle": "10071267",
+      "field": "Y",
+      "source": "GEOMETRY",
+      "rule_id": "WGS84_XY",
+      "old_value": null,
+      "new_value": 30.43664246743197
+    },
+    {
+      "stable_key": "ace813a1c7f17327f0deecd5",
+      "layer": "IMB",
+      "handle": "10071217",
+      "field": "X",
+      "source": "GEOMETRY",
+      "rule_id": "WGS84_XY",
+      "old_value": null,
+      "new_value": -9.558058307937598
+    },
+    {
+      "stable_key": "ace813a1c7f17327f0deecd5",
+      "layer": "IMB",
+      "handle": "10071217",
+      "field": "Y",
+      "source": "GEOMETRY",
+      "rule_id": "WGS84_XY",
+      "old_value": null,
+      "new_value": 30.436755725123735
+    },
+    {
+      "stable_key": "416210c41c813ceabfb1db23",
+      "layer": "IMB",
+      "handle": "10071297",
+      "field": "X",
+      "source": "GEOMETRY",
+      "rule_id": "WGS84_XY",
+      "old_value": null,
+      "new_value": -9.557999217245642
+    },
+    {
+      "stable_key": "416210c41c813ceabfb1db23",
+      "layer": "IMB",
+      "handle": "10071297",
+      "field": "Y",
+      "source": "GEOMETRY",
+      "rule_id": "WGS84_XY",
+      "old_value": null,
+      "new_value": 30.436858306777292
+    },
+    {
+      "stable_key": "ca801cc54deb83543f0933a0",
+      "layer": "IMB",
+      "handle": "1007121F",
+      "field": "X",
+      "source": "GEOMETRY",
+      "rule_id": "WGS84_XY",
+      "old_value": null,
+      "new_value": -9.557877633369452
+    },
+    {
+      "stable_key": "ca801cc54deb83543f0933a0",
+      "layer": "IMB",
+      "handle": "1007121F",
+      "field": "Y",
+      "source": "GEOMETRY",
+      "rule_id": "WGS84_XY",
+      "old_value": null,
+      "new_value": 30.437062786735087
+    },
+    {
+      "stable_key": "e491cf2c6bebe6bcf241f648",
+      "layer": "IMB",
+      "handle": "10071227",
+      "field": "X",
+      "source": "GEOMETRY",
+      "rule_id": "WGS84_XY",
+      "old_value": null,
+      "new_value": -9.55782405827644
+    },
+    {
+      "stable_key": "e491cf2c6bebe6bcf241f648",
+      "layer": "IMB",
+      "handle": "10071227",
+      "field": "Y",
+      "source": "GEOMETRY",
+      "rule_id": "WGS84_XY",
+      "old_value": null,
+      "new_value": 30.437141363956396
+    },
+    {
+      "stable_key": "c03f7d7777d7d28ee5152fc1",
+      "layer": "IMB",
+      "handle": "1007122F",
+      "field": "X",
+      "source": "GEOMETRY",
+      "rule_id": "WGS84_XY",
+      "old_value": null,
+      "new_value": -9.557702882730647
+    },
+    {
+      "stable_key": "c03f7d7777d7d28ee5152fc1",
+      "layer": "IMB",
+      "handle": "1007122F",
+      "field": "Y",
+      "source": "GEOMETRY",
+      "rule_id": "WGS84_XY",
+      "old_value": null,
+      "new_value": 30.437362887199512
+    },
+    {
+      "stable_key": "32e158880353acd6348a35a0",
+      "layer": "IMB",
+      "handle": "10071237",
+      "field": "X",
+      "source": "GEOMETRY",
+      "rule_id": "WGS84_XY",
+      "old_value": null,
+      "new_value": -9.557605481931889
+    },
+    {
+      "stable_key": "32e158880353acd6348a35a0",
+      "layer": "IMB",
+      "handle": "10071237",
+      "field": "Y",
+      "source": "GEOMETRY",
+      "rule_id": "WGS84_XY",
+      "old_value": null,
+      "new_value": 30.437529963994606
+    },
+    {
+      "stable_key": "ec02b9cfeafb0963bb8bd725",
+      "layer": "IMB",
+      "handle": "1007123F",
+      "field": "X",
+      "source": "GEOMETRY",
+      "rule_id": "WGS84_XY",
+      "old_value": null,
+      "new_value": -9.557374489168728
+    },
+    {
+      "stable_key": "ec02b9cfeafb0963bb8bd725",
+      "layer": "IMB",
+      "handle": "1007123F",
+      "field": "Y",
+      "source": "GEOMETRY",
+      "rule_id": "WGS84_XY",
+      "old_value": null,
+      "new_value": 30.43748514481784
+    },
+    {
+      "stable_key": "edc6f117ec3592aa457c3193",
+      "layer": "IMB",
+      "handle": "10071247",
+      "field": "X",
+      "source": "GEOMETRY",
+      "rule_id": "WGS84_XY",
+      "old_value": null,
+      "new_value": -9.557584638806219
+    },
+    {
+      "stable_key": "edc6f117ec3592aa457c3193",
+      "layer": "IMB",
+      "handle": "10071247",
+      "field": "Y",
+      "source": "GEOMETRY",
+      "rule_id": "WGS84_XY",
+      "old_value": null,
+      "new_value": 30.437211436382437
+    },
+    {
+      "stable_key": "01831599319784b090da5625",
+      "layer": "IMB",
+      "handle": "1007124F",
+      "field": "X",
+      "source": "GEOMETRY",
+      "rule_id": "WGS84_XY",
+      "old_value": null,
+      "new_value": -9.557466704711128
+    },
+    {
+      "stable_key": "01831599319784b090da5625",
+      "layer": "IMB",
+      "handle": "1007124F",
+      "field": "Y",
+      "source": "GEOMETRY",
+      "rule_id": "WGS84_XY",
+      "old_value": null,
+      "new_value": 30.437160495983886
+    },
+    {
+      "stable_key": "c058ef7b2203e05ab8d71ab8",
+      "layer": "IMB",
+      "handle": "1007125F",
+      "field": "X",
+      "source": "GEOMETRY",
+      "rule_id": "WGS84_XY",
+      "old_value": null,
+      "new_value": -9.557749488982557
+    },
+    {
+      "stable_key": "c058ef7b2203e05ab8d71ab8",
+      "layer": "IMB",
+      "handle": "1007125F",
+      "field": "Y",
+      "source": "GEOMETRY",
+      "rule_id": "WGS84_XY",
+      "old_value": null,
+      "new_value": 30.43699210711863
+    },
+    {
+      "stable_key": "b26264e86d6ceb8d1b75c35e",
+      "layer": "IMB",
+      "handle": "10071257",
+      "field": "X",
+      "source": "GEOMETRY",
+      "rule_id": "WGS84_XY",
+      "old_value": null,
+      "new_value": -9.557605854710072
+    },
+    {
+      "stable_key": "b26264e86d6ceb8d1b75c35e",
+      "layer": "IMB",
+      "handle": "10071257",
+      "field": "Y",
+      "source": "GEOMETRY",
+      "rule_id": "WGS84_XY",
+      "old_value": null,
+      "new_value": 30.436915360059615
+    },
+    {
       "stable_key": "4084a09aa9117fad6ed695aa",
       "layer": "CABLE",
       "handle": "100708EA",
@@ -2048,259 +2048,259 @@
       "stable_key": "4084a09aa9117fad6ed695aa",
       "layer": "CABLE",
       "handle": "100708EA",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
-      "new_value": "CTR-AGA-ALB-TR2-0001"
+      "new_value": "CDI-AGA-ALB-TR2-0001"
     },
     {
       "stable_key": "96a731b9faea4426d6ab2de4",
       "layer": "CABLE",
       "handle": "100708EC",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
-      "new_value": "CTR-AGA-ALB-TR2-0002"
+      "new_value": "CDI-AGA-ALB-TR2-0002"
     },
     {
       "stable_key": "2e9d09b75cb710d03f19211d",
       "layer": "CABLE",
       "handle": "100708ED",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
-      "new_value": "CTR-AGA-ALB-TR2-0003"
+      "new_value": "CDI-AGA-ALB-TR2-0003"
     },
     {
       "stable_key": "ace145d162aad07fd28e0681",
       "layer": "CABLE",
       "handle": "100708EE",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
-      "new_value": "CTR-AGA-ALB-TR2-0004"
+      "new_value": "CDI-AGA-ALB-TR2-0004"
     },
     {
       "stable_key": "02c90bb4571ffff69cfa4987",
       "layer": "CABLE",
       "handle": "100708F2",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
-      "new_value": "CDI-AGA-ALB-TR2-0001"
+      "new_value": "CDI-AGA-ALB-TR2-0005"
     },
     {
       "stable_key": "ff2308490afa73f4b680ccc9",
       "layer": "CABLE",
       "handle": "100708F3",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
-      "new_value": "CDI-AGA-ALB-TR2-0002"
+      "new_value": "CDI-AGA-ALB-TR2-0006"
     },
     {
       "stable_key": "640ea0ae563c637d5083bf22",
       "layer": "CABLE",
       "handle": "100708F4",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
-      "new_value": "CDI-AGA-ALB-TR2-0003"
+      "new_value": "CDI-AGA-ALB-TR2-0007"
     },
     {
       "stable_key": "123ac42d37f5a63a46d18288",
       "layer": "CABLE",
       "handle": "100708F5",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
-      "new_value": "CDI-AGA-ALB-TR2-0004"
+      "new_value": "CDI-AGA-ALB-TR2-0008"
     },
     {
       "stable_key": "1b3f42519a63e1774b0156bd",
       "layer": "CABLE",
       "handle": "100708F6",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
-      "new_value": "CDI-AGA-ALB-TR2-0005"
+      "new_value": "CDI-AGA-ALB-TR2-0009"
     },
     {
       "stable_key": "6724eef993c339c7181bd878",
       "layer": "CABLE",
       "handle": "100708F7",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
-      "new_value": "CDI-AGA-ALB-TR2-0006"
+      "new_value": "CDI-AGA-ALB-TR2-0010"
     },
     {
       "stable_key": "6e50c0821a7e3321ff7196e5",
       "layer": "CABLE",
       "handle": "10070910",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
-      "new_value": "CDI-AGA-ALB-TR2-0007"
+      "new_value": "CDI-AGA-ALB-TR2-0011"
     },
     {
       "stable_key": "a720e0af801397171b4f3c0c",
       "layer": "CABLE",
       "handle": "10070911",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
-      "new_value": "CDI-AGA-ALB-TR2-0008"
+      "new_value": "CDI-AGA-ALB-TR2-0012"
     },
     {
       "stable_key": "11f1cbd840561bf9323317d5",
       "layer": "CABLE",
       "handle": "100713E2",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
-      "new_value": "CTR-AGA-ALB-TR2-0005"
+      "new_value": "CDI-AGA-ALB-TR2-0013"
     },
     {
       "stable_key": "0e0105a3d01e4de747004d73",
       "layer": "CABLE",
       "handle": "100713FB",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
-      "new_value": "CTR-AGA-ALB-TR2-0006"
+      "new_value": "CDI-AGA-ALB-TR2-0014"
     },
     {
       "stable_key": "6117f2cb0680313dbd719c57",
       "layer": "CABLE",
       "handle": "10071414",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
-      "new_value": "CTR-AGA-ALB-TR2-0007"
+      "new_value": "CDI-AGA-ALB-TR2-0015"
     },
     {
       "stable_key": "12632643030b4ba118e8fb84",
       "layer": "CABLE",
       "handle": "1007148A",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
-      "new_value": "CDI-AGA-ALB-TR2-0009"
+      "new_value": "CDI-AGA-ALB-TR2-0016"
     },
     {
       "stable_key": "a32427b167cad551f632d470",
       "layer": "CABLE",
       "handle": "1007148B",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
-      "new_value": "CDI-AGA-ALB-TR2-0010"
+      "new_value": "CDI-AGA-ALB-TR2-0017"
     },
     {
       "stable_key": "614d0ae11a1830d346612ee2",
       "layer": "CABLE",
       "handle": "100714AC",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
-      "new_value": "CDI-AGA-ALB-TR2-0011"
+      "new_value": "CDI-AGA-ALB-TR2-0018"
     },
     {
       "stable_key": "2329180d5bf87b9935defeab",
       "layer": "CABLE",
       "handle": "100714AD",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
-      "new_value": "CDI-AGA-ALB-TR2-0012"
+      "new_value": "CDI-AGA-ALB-TR2-0019"
     },
     {
       "stable_key": "e5322dc1f174df23b60dfc26",
       "layer": "CABLE",
       "handle": "100714C2",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
-      "new_value": "CDI-AGA-ALB-TR2-0013"
+      "new_value": "CDI-AGA-ALB-TR2-0020"
     },
     {
       "stable_key": "1a6f79d4bcdde80652816b81",
       "layer": "CABLE",
       "handle": "100714C3",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
-      "new_value": "CDI-AGA-ALB-TR2-0014"
+      "new_value": "CDI-AGA-ALB-TR2-0021"
     },
     {
       "stable_key": "345047db417f1932b6f99024",
       "layer": "CABLE",
       "handle": "100714D8",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
-      "new_value": "CDI-AGA-ALB-TR2-0015"
+      "new_value": "CDI-AGA-ALB-TR2-0022"
     },
     {
       "stable_key": "5a23b1c80833d774c67815f5",
       "layer": "CABLE",
       "handle": "100714F8",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
-      "new_value": "CDI-AGA-ALB-TR2-0016"
+      "new_value": "CDI-AGA-ALB-TR2-0023"
     },
     {
       "stable_key": "12842662f53a7b4667e1439a",
       "layer": "CABLE",
       "handle": "100714F9",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
-      "new_value": "CDI-AGA-ALB-TR2-0017"
+      "new_value": "CDI-AGA-ALB-TR2-0024"
     },
     {
       "stable_key": "e07300ed6e1edc1528fbcf26",
       "layer": "CABLE",
       "handle": "1007151C",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
-      "new_value": "CDI-AGA-ALB-TR2-0018"
+      "new_value": "CDI-AGA-ALB-TR2-0025"
     },
     {
       "stable_key": "67afe3bcdac878db5f938c16",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-NODED-0001-100713FB-100714D8",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
       "new_value": "INF-AGA-ALB-TR2-0001"
     },
@@ -2308,9 +2308,9 @@
       "stable_key": "b8c8aa1de19e5a24a26a041e",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-NODED-0002-1007151C",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
       "new_value": "INF-AGA-ALB-TR2-0002"
     },
@@ -2318,9 +2318,9 @@
       "stable_key": "a521dafa65cd5b731e999c5e",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-NODED-0003-100714C3",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
       "new_value": "INF-AGA-ALB-TR2-0003"
     },
@@ -2328,9 +2328,9 @@
       "stable_key": "22fc0d417a5933236a6e552c",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-NODED-0004-100713FB",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
       "new_value": "INF-AGA-ALB-TR2-0004"
     },
@@ -2338,9 +2338,9 @@
       "stable_key": "05e092788e725efc6ad46536",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-NODED-0005-100714C2",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
       "new_value": "INF-AGA-ALB-TR2-0005"
     },
@@ -2348,9 +2348,9 @@
       "stable_key": "e269add00a04b148472be073",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-NODED-0006-100714F9",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
       "new_value": "INF-AGA-ALB-TR2-0006"
     },
@@ -2358,9 +2358,9 @@
       "stable_key": "4bb8d4f032050961117284c4",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-NODED-0007-100714AC",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
       "new_value": "INF-AGA-ALB-TR2-0007"
     },
@@ -2368,9 +2368,9 @@
       "stable_key": "be96ab61104a4503c3920621",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-NODED-0008-100714AD",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
       "new_value": "INF-AGA-ALB-TR2-0008"
     },
@@ -2378,9 +2378,9 @@
       "stable_key": "ffc12d28186d4d954c2ccc8f",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-NODED-0009-10071414",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
       "new_value": "INF-AGA-ALB-TR2-0009"
     },
@@ -2388,9 +2388,9 @@
       "stable_key": "67ce276a33f0905132d21ad6",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-NODED-0010-100714F8",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
       "new_value": "INF-AGA-ALB-TR2-0010"
     },
@@ -2398,9 +2398,9 @@
       "stable_key": "359f186a09a05b4e485dfe04",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-NODED-0011-100713E2",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
       "new_value": "INF-AGA-ALB-TR2-0011"
     },
@@ -2408,9 +2408,9 @@
       "stable_key": "e853dd59a26e331ba1649d9a",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-NODED-0012-1007148B",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
       "new_value": "INF-AGA-ALB-TR2-0012"
     },
@@ -2418,9 +2418,9 @@
       "stable_key": "60d289cc21511c692aa91766",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-NODED-0013-1007148A",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
       "new_value": "INF-AGA-ALB-TR2-0013"
     },
@@ -2428,9 +2428,9 @@
       "stable_key": "77a496ff2fc58f775f57b23e",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-NODED-0014-100713E2",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
       "new_value": "INF-AGA-ALB-TR2-0014"
     },
@@ -2438,9 +2438,9 @@
       "stable_key": "340905251de6d2b00e1a0b8b",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-NODED-0015-100708F3",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
       "new_value": "INF-AGA-ALB-TR2-0015"
     },
@@ -2448,9 +2448,9 @@
       "stable_key": "a24e8aced92e2abfb64d8ea4",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-NODED-0016-100708F4",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
       "new_value": "INF-AGA-ALB-TR2-0016"
     },
@@ -2458,9 +2458,9 @@
       "stable_key": "cedf49817e05ea12fb5882ed",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-NODED-0017-100708ED",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
       "new_value": "INF-AGA-ALB-TR2-0017"
     },
@@ -2468,9 +2468,9 @@
       "stable_key": "14d80d392a3dfbe31510e189",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-NODED-0018-10071414",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
       "new_value": "INF-AGA-ALB-TR2-0018"
     },
@@ -2478,9 +2478,9 @@
       "stable_key": "83dd8ffa88e4e2a3147c317e",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-NODED-0019-100708EE",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
       "new_value": "INF-AGA-ALB-TR2-0019"
     },
@@ -2488,9 +2488,9 @@
       "stable_key": "eb6feca1ff7c300a67ddeb50",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-NODED-0020-100708EA",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
       "new_value": "INF-AGA-ALB-TR2-0020"
     },
@@ -2498,9 +2498,9 @@
       "stable_key": "ce34d5fe97e9b0173026e1ef",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-NODED-0021-100708EC",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
       "new_value": "INF-AGA-ALB-TR2-0021"
     },
@@ -2508,9 +2508,9 @@
       "stable_key": "1d248860ecd19b40e650dc42",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-NODED-0022-100708EE",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
       "new_value": "INF-AGA-ALB-TR2-0022"
     },
@@ -2518,9 +2518,9 @@
       "stable_key": "584c63f352f3c9a3b4abf0b8",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-NODED-0023-100708F7",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
       "new_value": "INF-AGA-ALB-TR2-0023"
     },
@@ -2528,9 +2528,9 @@
       "stable_key": "6a06a6f15dcfc2273064a850",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-NODED-0024-10070910",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
       "new_value": "INF-AGA-ALB-TR2-0024"
     },
@@ -2538,9 +2538,9 @@
       "stable_key": "09d9d8c5bbcf540595082f91",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-NODED-0025-10070910",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
       "new_value": "INF-AGA-ALB-TR2-0025"
     },
@@ -2548,9 +2548,9 @@
       "stable_key": "53fdf047ebee655d2faed6b0",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-NODED-0026-10070911",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
       "new_value": "INF-AGA-ALB-TR2-0026"
     },
@@ -2558,9 +2558,9 @@
       "stable_key": "d16276ba71de7a38ed92cf1b",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-NODED-0027-10070910",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
       "new_value": "INF-AGA-ALB-TR2-0027"
     },
@@ -2568,9 +2568,9 @@
       "stable_key": "63e1d8f3ccf8e64f75bf2057",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-NODED-0028-100708EC",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
       "new_value": "INF-AGA-ALB-TR2-0028"
     },
@@ -2578,9 +2578,9 @@
       "stable_key": "64ff9db809170e30b630582a",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-NODED-0029-10070910",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
       "new_value": "INF-AGA-ALB-TR2-0029"
     },
@@ -2588,9 +2588,9 @@
       "stable_key": "cd0699c35b9fa0bff221fa28",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-NODED-0030-100708ED",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
       "new_value": "INF-AGA-ALB-TR2-0030"
     },
@@ -2598,9 +2598,9 @@
       "stable_key": "6087ea28c3cbd0abb60d7eaf",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-NODED-0031-10070910",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
       "new_value": "INF-AGA-ALB-TR2-0031"
     },
@@ -2608,9 +2608,9 @@
       "stable_key": "5d5cd1ab716b45b53590b093",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-NODED-0032-100708F6",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
       "new_value": "INF-AGA-ALB-TR2-0032"
     },
@@ -2618,9 +2618,9 @@
       "stable_key": "c14e5663479fcedbf26cc203",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-NODED-0033-100708F2",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
       "new_value": "INF-AGA-ALB-TR2-0033"
     },
@@ -2628,9 +2628,9 @@
       "stable_key": "6acf06f7b7aed100eafc4b7a",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-NODED-0034-100708F5",
-      "field": "NOM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "GIS_TEAM_CODE_FALLBACK_CANDIDATE",
+      "field": "NOM",
+      "source": "FORMAL_CODE",
+      "rule_id": "GIS_TEAM_CODE_FALLBACK",
       "old_value": null,
       "new_value": "INF-AGA-ALB-TR2-0034"
     },
@@ -4075,346 +4075,6 @@
       "new_value": "AGA-ALB"
     },
     {
-      "stable_key": "d33a4dd83efb0e2059587b0a",
-      "layer": "IMB",
-      "handle": "1007128F",
-      "field": "REF_PM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "AGA-ALB-TR2"
-    },
-    {
-      "stable_key": "d33a4dd83efb0e2059587b0a",
-      "layer": "IMB",
-      "handle": "1007128F",
-      "field": "REF_NRO_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "AGA-ALB"
-    },
-    {
-      "stable_key": "0776adc00abf4b8e35b84b4d",
-      "layer": "IMB",
-      "handle": "10071287",
-      "field": "REF_PM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "AGA-ALB-TR2"
-    },
-    {
-      "stable_key": "0776adc00abf4b8e35b84b4d",
-      "layer": "IMB",
-      "handle": "10071287",
-      "field": "REF_NRO_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "AGA-ALB"
-    },
-    {
-      "stable_key": "8b19a2b24ab5acf6613532c5",
-      "layer": "IMB",
-      "handle": "1007127F",
-      "field": "REF_PM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "AGA-ALB-TR2"
-    },
-    {
-      "stable_key": "8b19a2b24ab5acf6613532c5",
-      "layer": "IMB",
-      "handle": "1007127F",
-      "field": "REF_NRO_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "AGA-ALB"
-    },
-    {
-      "stable_key": "db354ae8f2abff0b64b67a38",
-      "layer": "IMB",
-      "handle": "10071277",
-      "field": "REF_PM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "AGA-ALB-TR2"
-    },
-    {
-      "stable_key": "db354ae8f2abff0b64b67a38",
-      "layer": "IMB",
-      "handle": "10071277",
-      "field": "REF_NRO_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "AGA-ALB"
-    },
-    {
-      "stable_key": "b1b4a24e4c0304e99a8a5c7d",
-      "layer": "IMB",
-      "handle": "1007126F",
-      "field": "REF_PM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "AGA-ALB-TR2"
-    },
-    {
-      "stable_key": "b1b4a24e4c0304e99a8a5c7d",
-      "layer": "IMB",
-      "handle": "1007126F",
-      "field": "REF_NRO_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "AGA-ALB"
-    },
-    {
-      "stable_key": "65a6540b925055555fea9483",
-      "layer": "IMB",
-      "handle": "10071267",
-      "field": "REF_PM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "AGA-ALB-TR2"
-    },
-    {
-      "stable_key": "65a6540b925055555fea9483",
-      "layer": "IMB",
-      "handle": "10071267",
-      "field": "REF_NRO_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "AGA-ALB"
-    },
-    {
-      "stable_key": "ace813a1c7f17327f0deecd5",
-      "layer": "IMB",
-      "handle": "10071217",
-      "field": "REF_PM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "AGA-ALB-TR2"
-    },
-    {
-      "stable_key": "ace813a1c7f17327f0deecd5",
-      "layer": "IMB",
-      "handle": "10071217",
-      "field": "REF_NRO_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "AGA-ALB"
-    },
-    {
-      "stable_key": "416210c41c813ceabfb1db23",
-      "layer": "IMB",
-      "handle": "10071297",
-      "field": "REF_PM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "AGA-ALB-TR2"
-    },
-    {
-      "stable_key": "416210c41c813ceabfb1db23",
-      "layer": "IMB",
-      "handle": "10071297",
-      "field": "REF_NRO_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "AGA-ALB"
-    },
-    {
-      "stable_key": "ca801cc54deb83543f0933a0",
-      "layer": "IMB",
-      "handle": "1007121F",
-      "field": "REF_PM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "AGA-ALB-TR2"
-    },
-    {
-      "stable_key": "ca801cc54deb83543f0933a0",
-      "layer": "IMB",
-      "handle": "1007121F",
-      "field": "REF_NRO_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "AGA-ALB"
-    },
-    {
-      "stable_key": "e491cf2c6bebe6bcf241f648",
-      "layer": "IMB",
-      "handle": "10071227",
-      "field": "REF_PM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "AGA-ALB-TR2"
-    },
-    {
-      "stable_key": "e491cf2c6bebe6bcf241f648",
-      "layer": "IMB",
-      "handle": "10071227",
-      "field": "REF_NRO_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "AGA-ALB"
-    },
-    {
-      "stable_key": "c03f7d7777d7d28ee5152fc1",
-      "layer": "IMB",
-      "handle": "1007122F",
-      "field": "REF_PM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "AGA-ALB-TR2"
-    },
-    {
-      "stable_key": "c03f7d7777d7d28ee5152fc1",
-      "layer": "IMB",
-      "handle": "1007122F",
-      "field": "REF_NRO_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "AGA-ALB"
-    },
-    {
-      "stable_key": "32e158880353acd6348a35a0",
-      "layer": "IMB",
-      "handle": "10071237",
-      "field": "REF_PM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "AGA-ALB-TR2"
-    },
-    {
-      "stable_key": "32e158880353acd6348a35a0",
-      "layer": "IMB",
-      "handle": "10071237",
-      "field": "REF_NRO_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "AGA-ALB"
-    },
-    {
-      "stable_key": "ec02b9cfeafb0963bb8bd725",
-      "layer": "IMB",
-      "handle": "1007123F",
-      "field": "REF_PM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "AGA-ALB-TR2"
-    },
-    {
-      "stable_key": "ec02b9cfeafb0963bb8bd725",
-      "layer": "IMB",
-      "handle": "1007123F",
-      "field": "REF_NRO_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "AGA-ALB"
-    },
-    {
-      "stable_key": "edc6f117ec3592aa457c3193",
-      "layer": "IMB",
-      "handle": "10071247",
-      "field": "REF_PM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "AGA-ALB-TR2"
-    },
-    {
-      "stable_key": "edc6f117ec3592aa457c3193",
-      "layer": "IMB",
-      "handle": "10071247",
-      "field": "REF_NRO_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "AGA-ALB"
-    },
-    {
-      "stable_key": "01831599319784b090da5625",
-      "layer": "IMB",
-      "handle": "1007124F",
-      "field": "REF_PM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "AGA-ALB-TR2"
-    },
-    {
-      "stable_key": "01831599319784b090da5625",
-      "layer": "IMB",
-      "handle": "1007124F",
-      "field": "REF_NRO_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "AGA-ALB"
-    },
-    {
-      "stable_key": "c058ef7b2203e05ab8d71ab8",
-      "layer": "IMB",
-      "handle": "1007125F",
-      "field": "REF_PM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "AGA-ALB-TR2"
-    },
-    {
-      "stable_key": "c058ef7b2203e05ab8d71ab8",
-      "layer": "IMB",
-      "handle": "1007125F",
-      "field": "REF_NRO_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "AGA-ALB"
-    },
-    {
-      "stable_key": "b26264e86d6ceb8d1b75c35e",
-      "layer": "IMB",
-      "handle": "10071257",
-      "field": "REF_PM_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "AGA-ALB-TR2"
-    },
-    {
-      "stable_key": "b26264e86d6ceb8d1b75c35e",
-      "layer": "IMB",
-      "handle": "10071257",
-      "field": "REF_NRO_CANDIDATE",
-      "source": "UNAVAILABLE",
-      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
-      "old_value": null,
-      "new_value": "AGA-ALB"
-    },
-    {
       "stable_key": "67afe3bcdac878db5f938c16",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-NODED-0001-100713FB-100714D8",
@@ -5088,6 +4748,346 @@
       "stable_key": "6acf06f7b7aed100eafc4b7a",
       "layer": "INFRASTRUCTURE",
       "handle": "INF-NODED-0034-100708F5",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "AGA-ALB"
+    },
+    {
+      "stable_key": "d33a4dd83efb0e2059587b0a",
+      "layer": "IMB",
+      "handle": "1007128F",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "AGA-ALB-TR2"
+    },
+    {
+      "stable_key": "d33a4dd83efb0e2059587b0a",
+      "layer": "IMB",
+      "handle": "1007128F",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "AGA-ALB"
+    },
+    {
+      "stable_key": "0776adc00abf4b8e35b84b4d",
+      "layer": "IMB",
+      "handle": "10071287",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "AGA-ALB-TR2"
+    },
+    {
+      "stable_key": "0776adc00abf4b8e35b84b4d",
+      "layer": "IMB",
+      "handle": "10071287",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "AGA-ALB"
+    },
+    {
+      "stable_key": "8b19a2b24ab5acf6613532c5",
+      "layer": "IMB",
+      "handle": "1007127F",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "AGA-ALB-TR2"
+    },
+    {
+      "stable_key": "8b19a2b24ab5acf6613532c5",
+      "layer": "IMB",
+      "handle": "1007127F",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "AGA-ALB"
+    },
+    {
+      "stable_key": "db354ae8f2abff0b64b67a38",
+      "layer": "IMB",
+      "handle": "10071277",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "AGA-ALB-TR2"
+    },
+    {
+      "stable_key": "db354ae8f2abff0b64b67a38",
+      "layer": "IMB",
+      "handle": "10071277",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "AGA-ALB"
+    },
+    {
+      "stable_key": "b1b4a24e4c0304e99a8a5c7d",
+      "layer": "IMB",
+      "handle": "1007126F",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "AGA-ALB-TR2"
+    },
+    {
+      "stable_key": "b1b4a24e4c0304e99a8a5c7d",
+      "layer": "IMB",
+      "handle": "1007126F",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "AGA-ALB"
+    },
+    {
+      "stable_key": "65a6540b925055555fea9483",
+      "layer": "IMB",
+      "handle": "10071267",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "AGA-ALB-TR2"
+    },
+    {
+      "stable_key": "65a6540b925055555fea9483",
+      "layer": "IMB",
+      "handle": "10071267",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "AGA-ALB"
+    },
+    {
+      "stable_key": "ace813a1c7f17327f0deecd5",
+      "layer": "IMB",
+      "handle": "10071217",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "AGA-ALB-TR2"
+    },
+    {
+      "stable_key": "ace813a1c7f17327f0deecd5",
+      "layer": "IMB",
+      "handle": "10071217",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "AGA-ALB"
+    },
+    {
+      "stable_key": "416210c41c813ceabfb1db23",
+      "layer": "IMB",
+      "handle": "10071297",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "AGA-ALB-TR2"
+    },
+    {
+      "stable_key": "416210c41c813ceabfb1db23",
+      "layer": "IMB",
+      "handle": "10071297",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "AGA-ALB"
+    },
+    {
+      "stable_key": "ca801cc54deb83543f0933a0",
+      "layer": "IMB",
+      "handle": "1007121F",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "AGA-ALB-TR2"
+    },
+    {
+      "stable_key": "ca801cc54deb83543f0933a0",
+      "layer": "IMB",
+      "handle": "1007121F",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "AGA-ALB"
+    },
+    {
+      "stable_key": "e491cf2c6bebe6bcf241f648",
+      "layer": "IMB",
+      "handle": "10071227",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "AGA-ALB-TR2"
+    },
+    {
+      "stable_key": "e491cf2c6bebe6bcf241f648",
+      "layer": "IMB",
+      "handle": "10071227",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "AGA-ALB"
+    },
+    {
+      "stable_key": "c03f7d7777d7d28ee5152fc1",
+      "layer": "IMB",
+      "handle": "1007122F",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "AGA-ALB-TR2"
+    },
+    {
+      "stable_key": "c03f7d7777d7d28ee5152fc1",
+      "layer": "IMB",
+      "handle": "1007122F",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "AGA-ALB"
+    },
+    {
+      "stable_key": "32e158880353acd6348a35a0",
+      "layer": "IMB",
+      "handle": "10071237",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "AGA-ALB-TR2"
+    },
+    {
+      "stable_key": "32e158880353acd6348a35a0",
+      "layer": "IMB",
+      "handle": "10071237",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "AGA-ALB"
+    },
+    {
+      "stable_key": "ec02b9cfeafb0963bb8bd725",
+      "layer": "IMB",
+      "handle": "1007123F",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "AGA-ALB-TR2"
+    },
+    {
+      "stable_key": "ec02b9cfeafb0963bb8bd725",
+      "layer": "IMB",
+      "handle": "1007123F",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "AGA-ALB"
+    },
+    {
+      "stable_key": "edc6f117ec3592aa457c3193",
+      "layer": "IMB",
+      "handle": "10071247",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "AGA-ALB-TR2"
+    },
+    {
+      "stable_key": "edc6f117ec3592aa457c3193",
+      "layer": "IMB",
+      "handle": "10071247",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "AGA-ALB"
+    },
+    {
+      "stable_key": "01831599319784b090da5625",
+      "layer": "IMB",
+      "handle": "1007124F",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "AGA-ALB-TR2"
+    },
+    {
+      "stable_key": "01831599319784b090da5625",
+      "layer": "IMB",
+      "handle": "1007124F",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "AGA-ALB"
+    },
+    {
+      "stable_key": "c058ef7b2203e05ab8d71ab8",
+      "layer": "IMB",
+      "handle": "1007125F",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "AGA-ALB-TR2"
+    },
+    {
+      "stable_key": "c058ef7b2203e05ab8d71ab8",
+      "layer": "IMB",
+      "handle": "1007125F",
+      "field": "REF_NRO_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "AGA-ALB"
+    },
+    {
+      "stable_key": "b26264e86d6ceb8d1b75c35e",
+      "layer": "IMB",
+      "handle": "10071257",
+      "field": "REF_PM_CANDIDATE",
+      "source": "UNAVAILABLE",
+      "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
+      "old_value": null,
+      "new_value": "AGA-ALB-TR2"
+    },
+    {
+      "stable_key": "b26264e86d6ceb8d1b75c35e",
+      "layer": "IMB",
+      "handle": "10071257",
       "field": "REF_NRO_CANDIDATE",
       "source": "UNAVAILABLE",
       "rule_id": "PROVISIONAL_SERVICE_ZONE_MEMBERSHIP",
@@ -5117,7 +5117,7 @@
         "REF_NRO": 46,
         "REF_PM": 46,
         "TYPE_STRUC": 46,
-        "MODE_POSE": 46,
+        "MODE_POSE": 29,
         "NB_LOGEMENTS": 46,
         "NB_SPLICES": 46,
         "NB_FIBRES_UTILISEES": 46,
@@ -5125,12 +5125,9 @@
         "REF_BPE": 46,
         "NB_CASSETTES": 46,
         "STATUT": 46,
-        "PROPRIETAIRE": 46,
-        "GESTIONNAIRE": 46,
         "ADRESSE": 46,
         "VILLE": 46,
-        "CODE_POSTAL": 46,
-        "COMMENT": 46
+        "CODE_POSTAL": 46
       },
       "reason": "NO_SOURCE_OR_CONFIRMED_PROJECT_DATA"
     },
@@ -5143,19 +5140,15 @@
         "REF_PRODUIT": 1,
         "MODE_POSE": 1,
         "STATUT": 1,
-        "PROPRIETAIRE": 1,
-        "GESTIONNAIRE": 1,
         "ADRESSE": 1,
         "COMMUNE": 1,
-        "CODE_POSTAL": 1,
-        "COMMENT": 1
+        "CODE_POSTAL": 1
       },
       "reason": "NO_SOURCE_OR_CONFIRMED_PROJECT_DATA"
     },
     "CABLE": {
       "features": 25,
       "missing": {
-        "NOM": 25,
         "REF_PLAQUE": 25,
         "REF_NRO": 25,
         "REF_PM": 25,
@@ -5169,10 +5162,7 @@
         "NB_FIBRES_UTILISEES": 25,
         "NB_FIBRES_DISPONIBLES": 25,
         "STATUT": 25,
-        "PROPRIETAIRE": 25,
-        "GESTIONNAIRE": 25,
-        "TYPE_PROPRIETE": 25,
-        "COMMENT": 25
+        "TYPE_PROPRIETE": 25
       },
       "reason": "NO_SOURCE_OR_CONFIRMED_PROJECT_DATA"
     },
@@ -5183,8 +5173,7 @@
         "REF_NRO": 1,
         "REF_PM": 1,
         "STATUT": 1,
-        "NB_PRISES": 1,
-        "COMMENT": 1
+        "NB_PRISES": 1
       },
       "reason": "NO_SOURCE_OR_CONFIRMED_PROJECT_DATA"
     },
@@ -5194,8 +5183,7 @@
         "REF_PLAQUE": 1,
         "REF_NRO": 1,
         "STATUT": 1,
-        "NB_PRISES": 1,
-        "COMMENT": 1
+        "NB_PRISES": 1
       },
       "reason": "NO_SOURCE_OR_CONFIRMED_PROJECT_DATA"
     },
@@ -5214,7 +5202,6 @@
         "TYPE_VOIE": 17,
         "NOM_VOIE": 17,
         "COMPLEMENT_VOIE": 17,
-        "TYPE_BATIMENT": 17,
         "TYPE_CLIENT": 17,
         "NB_LOC_RES": 17,
         "NB_LOC_PRO": 17,
@@ -5226,8 +5213,7 @@
         "NB_ETAGES": 17,
         "COLONNE_MONTANTE": 17,
         "SOUS_SOL": 17,
-        "SOUS_SOL_CABLE": 17,
-        "COMMENT": 17
+        "SOUS_SOL_CABLE": 17
       },
       "reason": "NO_SOURCE_OR_CONFIRMED_PROJECT_DATA"
     },
@@ -5242,9 +5228,7 @@
         "TYPE": 34,
         "TYPE_LOG": 34,
         "STATUT": 34,
-        "PROPRIETAIRE": 34,
-        "GESTIONNAIRE": 34,
-        "COMMENT": 34
+        "LONGUEUR": 34
       },
       "reason": "NO_SOURCE_OR_CONFIRMED_PROJECT_DATA"
     }
@@ -5262,6 +5246,28 @@
     "oriented_cables": 25,
     "unresolved_cables": []
   },
+  "multi_root_cable_finalization": null,
+  "infrastructure_finalization": null,
+  "deployment_status_inference": {
+    "assigned": 0,
+    "by_status": {},
+    "by_level": {},
+    "conflicts": [],
+    "skipped": 125
+  },
+  "field_dependency_reconciliation": {
+    "mutations": [],
+    "conflicts": [],
+    "invalidated": []
+  },
+  "field_evidence_validation": {
+    "invalid": [],
+    "accepted_by_level": {
+      "RULE_INFERRED": 212,
+      "SOURCE_STRICT": 84,
+      "TOPOLOGY_STRICT": 125
+    }
+  },
   "quarantined_unresolved": {
     "BOITE": 0,
     "IMB": 0,
@@ -5272,5 +5278,73 @@
     "retained_post_quarantine": 0,
     "discarded_pre_quarantine": 34,
     "rebuilt_formal": 34
+  },
+  "project_participant_field_fill": {
+    "project_defaults": 106,
+    "object_overrides": 0,
+    "supplier_comments": 125
+  },
+  "service_relation_code_backfill": {
+    "linked": 0,
+    "unchanged": 17,
+    "conflicts": 0,
+    "unresolved": 0
+  },
+  "project_participants": {
+    "source": "DWG_TITLE_BLOCK",
+    "participants": [
+      {
+        "canonical_name": "FiberHome",
+        "category": "ENGINEERING_SUPPLIER",
+        "project_role": "ENGINEERING_SUPPLIER",
+        "confidence": 0.96,
+        "source_refs": [
+          "DWG_TEXT:10070696",
+          "DWG_TEXT:1007069C"
+        ]
+      },
+      {
+        "canonical_name": "INWI",
+        "category": "NETWORK_OPERATOR",
+        "project_role": "PROJECT_OWNER_OPERATOR",
+        "confidence": 0.92,
+        "source_refs": [
+          "DWG_TEXT:10070695",
+          "LAYOUT:-:BLOCK:A$C1afdf23a:TEXT:10036DE1"
+        ]
+      }
+    ],
+    "operator": {
+      "canonical_name": "INWI",
+      "category": "NETWORK_OPERATOR",
+      "project_role": "PROJECT_OWNER_OPERATOR",
+      "confidence": 0.92,
+      "source_refs": [
+        "DWG_TEXT:10070695",
+        "LAYOUT:-:BLOCK:A$C1afdf23a:TEXT:10036DE1"
+      ]
+    },
+    "engineering_supplier": {
+      "canonical_name": "FiberHome",
+      "category": "ENGINEERING_SUPPLIER",
+      "project_role": "ENGINEERING_SUPPLIER",
+      "confidence": 0.96,
+      "source_refs": [
+        "DWG_TEXT:10070696",
+        "DWG_TEXT:1007069C"
+      ]
+    },
+    "review": []
+  },
+  "strict_evidence_migration": {
+    "attached": 159,
+    "by_field": {
+      "CABLE.CAPACITE": 25,
+      "CABLE.CODE": 25,
+      "CABLE.EXTREMITE": 25,
+      "CABLE.ORIGINE": 25,
+      "CABLE.TYPE_CABLE": 25,
+      "INFRASTRUCTURE.CODE": 34
+    }
   }
 }
