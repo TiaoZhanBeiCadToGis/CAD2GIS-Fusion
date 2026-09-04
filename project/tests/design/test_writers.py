@@ -196,3 +196,68 @@ def test_loader_rejects_link_escape(api, tmp_path):
         pytest.skip('OS does not grant symlink creation permission')
     with pytest.raises(ValueError, match='unsafe'):
         api.load_candidate_package(directory)
+
+
+@pytest.mark.parametrize('text', ['POINT M (1 2 Infinity)', 'POINT M (1 2 NaN)',
+                                  'POINT ZM (1 2 3 Infinity)'])
+def test_writer_rejects_nonfinite_measure_coordinates(api, tmp_path, text):
+    from shapely import from_wkt
+    scenario = fixture_scenario()
+    scenario.candidate_objects[0].proposed_geometry = from_wkt(text)
+    with pytest.raises(ValueError, match='nonfinite'):
+        api.write_candidate_package([scenario], tmp_path/'out')
+
+    # Rehashed JSON is still untrusted input; loading uses the same dimension gate.
+    import hashlib
+    api.write_candidate_package([fixture_scenario()], tmp_path/'out')
+    summary_file = tmp_path/'out'/'design_summary.json'
+    summary = json.loads(summary_file.read_text())
+    summary['scenarios'][0]['candidate_objects'][0]['proposed_geometry_wkb'] = from_wkt(text).wkb_hex
+    summary_file.write_text(json.dumps(summary))
+    manifest_file = tmp_path/'out'/'run_manifest.json'
+    manifest = json.loads(manifest_file.read_text())
+    data = summary_file.read_bytes()
+    manifest['files']['design_summary.json'] = {'sha256': hashlib.sha256(data).hexdigest(), 'size': len(data)}
+    manifest_file.write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match='nonfinite'):
+        api.load_candidate_package(tmp_path/'out')
+
+
+@pytest.mark.parametrize(('text', 'iso_type'), [('POINT Z (1 2 3)', 1001),
+                                              ('POINT M (1 2 3)', 2001),
+                                              ('POINT ZM (1 2 3 4)', 3001)])
+def test_gpkg_uses_iso_wkb_preserving_dimensional_geometry(api, tmp_path, text, iso_type):
+    import struct
+    from shapely import from_wkt, from_wkb
+    scenario = fixture_scenario()
+    geometry = from_wkt(text)
+    scenario.candidate_objects[0].proposed_geometry = geometry
+    api.write_candidate_package([scenario], tmp_path/'out')
+    with sqlite3.connect(tmp_path/'out'/'proposed_design.gpkg') as conn:
+        blob = conn.execute("SELECT geom FROM candidate_objects WHERE candidate_id='p'").fetchone()[0]
+    # Independently inspect the body type code after the 8-byte GPKG header.
+    assert blob[:3] == b'GP\0'
+    assert struct.unpack('<I', blob[9:13])[0] == iso_type
+    assert from_wkb(blob[8:]).wkb_hex == geometry.wkb_hex
+    assert api.load_candidate_package(tmp_path/'out').scenarios[0].to_record() == scenario.to_record()
+    if iso_type == 1001:
+        frame = gpd.read_file(tmp_path/'out'/'proposed_design.gpkg', layer='candidate_objects')
+        assert frame.geometry.iloc[0].wkb_hex == geometry.wkb_hex
+
+
+def test_valid_mixed_dimensional_collection_retains_absent_dimension_semantics(api, tmp_path):
+    from shapely.geometry import GeometryCollection
+    scenario = fixture_scenario()
+    scenario.candidate_objects[0].proposed_geometry = GeometryCollection([Point(1, 2), Point(3, 4, 5)])
+    api.write_candidate_package([scenario], tmp_path/'out')
+    assert api.load_candidate_package(tmp_path/'out').scenarios[0].to_record() == scenario.to_record()
+
+
+def test_empty_geometry_is_preserved_with_gpkg_empty_flag(api, tmp_path):
+    scenario = fixture_scenario()
+    scenario.candidate_objects[0].proposed_geometry = Point()
+    api.write_candidate_package([scenario], tmp_path/'out')
+    assert api.load_candidate_package(tmp_path/'out').scenarios[0].candidate_objects[0].proposed_geometry.is_empty
+    with sqlite3.connect(tmp_path/'out'/'proposed_design.gpkg') as conn:
+        blob = conn.execute("SELECT geom FROM candidate_objects WHERE candidate_id='p'").fetchone()[0]
+    assert blob[3] & 16

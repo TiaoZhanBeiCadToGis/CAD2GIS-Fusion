@@ -18,7 +18,7 @@ import struct
 from tempfile import TemporaryDirectory
 
 from pyproj import CRS
-from shapely import get_coordinates
+from shapely import get_coordinates, to_wkb
 
 from .models import Scenario, ScoreBreakdown, SpatialStatus
 from .qgis_adapter import DesignQgisAdapter
@@ -85,10 +85,7 @@ def _validate(scenarios, sample_kind, output_crs, evidence, scores, alternatives
             raise ValueError('RELATIVE_SPACE cannot mix with a geographic CRS or other spatial states')
     geometries = [g for s in copied for c in s.candidate_objects
                   for g in (c.original_geometry, c.proposed_geometry) if g is not None]
-    for geometry in geometries:
-        if any(not math.isfinite(value) for coordinate in get_coordinates(geometry, include_z=geometry.has_z)
-               for value in coordinate):
-            raise ValueError('Candidate geometry contains nonfinite coordinates')
+    _validate_coordinates(geometries)
     if geometries and spatial != {SpatialStatus.RELATIVE_SPACE} and output_crs is None:
         raise ValueError('An explicit output CRS is required for geographic geometry export')
     if output_crs is not None:
@@ -116,6 +113,27 @@ def _validate(scenarios, sample_kind, output_crs, evidence, scores, alternatives
     return copied, evidence, scores, alternatives
 
 
+def _validate_coordinates(geometries):
+    # Collections/rings can have different dimensions. Scan each actual
+    # coordinate sequence, not NaN placeholders introduced for absent axes.
+    pending = list(geometries)
+    while pending:
+        geometry = pending.pop()
+        if geometry.is_empty:
+            continue
+        if geometry.geom_type.startswith('Multi') or geometry.geom_type == 'GeometryCollection':
+            pending.extend(geometry.geoms)
+        elif geometry.geom_type == 'Polygon':
+            pending.extend([geometry.exterior, *geometry.interiors])
+        else:
+            options = {'include_z': geometry.has_z}
+            if getattr(geometry, 'has_m', False):
+                options['include_m'] = True
+            if any(not math.isfinite(value) for coordinate in get_coordinates(geometry, **options)
+                   for value in coordinate):
+                raise ValueError('Candidate geometry contains nonfinite coordinates')
+
+
 def _srs(output_crs):
     if output_crs is None:
         return -1, 'Undefined Cartesian', 'NONE', -1, 'undefined'
@@ -130,7 +148,8 @@ def _geometry_blob(candidate, srs_id):
         geometry = candidate.original_geometry
     if geometry is None:
         return None
-    return b'GP' + bytes((0, 17 if geometry.is_empty else 1)) + struct.pack('<i', srs_id) + geometry.wkb
+    body = to_wkb(geometry, flavor='iso', byte_order=1)
+    return b'GP' + bytes((0, 17 if geometry.is_empty else 1)) + struct.pack('<i', srs_id) + body
 
 
 def _reference_rows(output_crs):
