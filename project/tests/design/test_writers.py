@@ -298,3 +298,37 @@ def test_loader_does_not_normalize_malformed_source_references(api, tmp_path):
     manifest_file.write_text(json.dumps(manifest))
     with pytest.raises(ValueError, match='lossless'):
         api.load_candidate_package(tmp_path/'out')
+
+
+@pytest.mark.parametrize('operation', ['write', 'write_failure', 'read', 'read_failure'])
+def test_gpkg_connections_close_explicitly_without_garbage_collection(api, tmp_path, monkeypatch, operation):
+    path = tmp_path / 'lifecycle.gpkg'
+    scenarios = [fixture_scenario()]
+    if operation.startswith('read'):
+        api._write_gpkg(path, scenarios, None)
+    connections = []
+    connect = sqlite3.connect
+
+    def tracked_connect(*args, **kwargs):
+        connection = connect(*args, **kwargs)
+        connections.append(connection)  # Retain references: GC must not release handles for us.
+        return connection
+
+    monkeypatch.setattr(api.sqlite3, 'connect', tracked_connect)
+    if operation.endswith('failure'):
+        def fail(*args, **kwargs):
+            raise ValueError('injected row failure')
+        monkeypatch.setattr(api, '_rows', fail)
+    try:
+        action = api._write_gpkg if operation.startswith('write') else api._verify_gpkg
+        if operation.endswith('failure'):
+            with pytest.raises(ValueError, match='injected row failure'):
+                action(path, scenarios, None)
+        else:
+            action(path, scenarios, None)
+        assert len(connections) == 1
+        with pytest.raises(sqlite3.ProgrammingError, match='closed'):
+            connections[0].execute('SELECT 1')
+    finally:
+        for connection in connections:
+            connection.close()

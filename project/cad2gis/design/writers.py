@@ -7,6 +7,7 @@ SRS (-1), not a fabricated geographic CRS. This is not a publication service.
 
 from __future__ import annotations
 
+from contextlib import closing
 from dataclasses import dataclass
 from datetime import datetime, timezone
 import hashlib
@@ -183,7 +184,9 @@ def _rows(scenarios, relations=False, srs_id=-1):
 
 def _write_gpkg(path, scenarios, output_crs):
     srs_id = _srs(output_crs)[0]
-    with sqlite3.connect(path) as conn:
+    # Connection.__exit__ commits/rolls back, but does not close the handle.
+    # Explicit close must precede atomic directory rename on Windows/PyQGIS.
+    with closing(sqlite3.connect(path)) as conn, conn:
         conn.executescript('''
             PRAGMA application_id=1196444487;
             PRAGMA user_version=10300;
@@ -262,7 +265,7 @@ def _safe_file(directory, name):
 def _verify_gpkg(path, scenarios, output_crs):
     srs_id = _srs(output_crs)[0]
     try:
-        with sqlite3.connect(path.as_uri() + '?mode=ro', uri=True) as conn:
+        with closing(sqlite3.connect(path.as_uri() + '?mode=ro', uri=True)) as conn:
             conn.execute('PRAGMA query_only=ON')
             conn.execute('PRAGMA trusted_schema=OFF')
             if conn.execute('PRAGMA application_id').fetchone()[0] != 1196444487:
