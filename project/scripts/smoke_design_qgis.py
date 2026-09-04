@@ -80,11 +80,29 @@ def run(output, fixtures):
     canvas.setLayers([fact])
 
     class Iface:
+        def __init__(self):
+            self.menus = []
+            self.docks = []
+
         def mainWindow(self):
             return window
 
         def mapCanvas(self):
             return canvas
+
+        def addPluginToMenu(self, name, action):
+            self.menus.append(action)
+
+        def removePluginMenu(self, name, action):
+            self.menus.remove(action)
+
+        def addDockWidget(self, area, widget):
+            self.docks.append(widget)
+            window.addDockWidget(area, widget)
+
+        def removeDockWidget(self, widget):
+            self.docks.remove(widget)
+            window.removeDockWidget(widget)
 
     confirmations = []
     allow = [True]
@@ -187,6 +205,56 @@ def run(output, fixtures):
         assert dock.close()
         app.processEvents()
         assert not dock.preview_layer_ids and set(project.mapLayers()) == {fact.id()}
+        # Exercise the real host protocol, not merely QDockWidget.close().
+        import qgis.utils as plugin_manager
+        from qgis_plugin.cad2gis_design.plugin import DesignReviewPlugin
+        plugin_iface = Iface()
+        package_name = "cad2gis_design_SYNTHETIC_TEST_lifecycle"
+        assert package_name not in plugin_manager.plugins
+        errors = []
+        original_show_exception = plugin_manager.showException
+        plugin_manager.showException = lambda *args, **kwargs: errors.append(args)
+        plugin = None
+        try:
+            for saved_session in (False, True):
+                plugin = DesignReviewPlugin(plugin_iface)
+                plugin.initGui()
+                plugin.run()
+                plugin.dock._confirm_callback = confirm
+                assert plugin.dock.load_package(fixtures / "geo")
+                plugin.dock.session.apply(plugin.dock.session.prepare(
+                    "ACCEPT", actor="synthetic-host-test", reason="仅宿主生命周期测试"))
+                owned = set(plugin.dock.preview_layer_ids)
+                assert len(owned) == 2
+                plugin_manager.plugins[package_name] = plugin
+                plugin_manager.active_plugins.append(package_name)
+                allow[0] = False
+                if saved_session:
+                    plugin.dock.session.save_audit(output / "host-saved-audit.json")
+                else:
+                    assert plugin_manager.unloadPlugin(package_name) is False
+                    assert plugin_manager.plugins[package_name] is plugin
+                    assert plugin_manager.active_plugins.count(package_name) == 1
+                    assert plugin.dock.session.dirty and owned <= set(project.mapLayers())
+                    plugin.run()  # Same managed instance: no second Dock or menu.
+                    assert len(plugin_iface.docks) == len(plugin_iface.menus) == 1
+                    assert len(errors) == 1 and "未保存" in str(errors[0][1])
+                    allow[0] = True
+                assert plugin_manager.unloadPlugin(package_name) is True
+                assert package_name not in plugin_manager.plugins
+                assert package_name not in plugin_manager.active_plugins
+                assert plugin.dock is None and plugin.action is None
+                assert not plugin_iface.docks and not plugin_iface.menus
+                assert not (owned & set(project.mapLayers()))
+                plugin = None
+        finally:
+            allow[0] = True
+            if plugin is not None:
+                plugin.unload()
+            plugin_manager.plugins.pop(package_name, None)
+            if package_name in plugin_manager.active_plugins:
+                plugin_manager.active_plugins.remove(package_name)
+            plugin_manager.showException = original_show_exception
         assert not fact.isEditable() and bytes(next(fact.getFeatures()).geometry().asWkb()) == fact_wkb
         assert fact.renderer().symbol().symbolLayer(0).properties() == fact_symbol
         assert fact.styleManager().style("").xmlData() == fact_style
@@ -196,7 +264,7 @@ def run(output, fixtures):
         print(json.dumps({"status": "PASS", "qgis": Qgis.QGIS_VERSION,
                           "sample_kind": "SYNTHETIC_TEST", "publication_status": "NOT_PUBLISHED",
                           "screenshot": str(output / "qgis-review-preview.png"),
-                          "checks": "Dock/load/preview/5-actions/full-undo/invalid-reload/cancel-close/audit/exclusive/XYZM/relative/no-fact-edit/cleanup"}))
+                          "checks": "Dock/load/preview/5-actions/full-undo/invalid-reload/cancel-close/audit/exclusive/XYZM/relative/host-unload-cancel-discard-saved/no-fact-edit/cleanup"}))
     finally:
         allow[0] = True
         dock.close()

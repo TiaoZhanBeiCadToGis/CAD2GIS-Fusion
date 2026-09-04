@@ -264,3 +264,17 @@ def test_save_requires_json_and_keeps_history_dirty(session, tmp_path):
     with pytest.raises(ValueError, match="json"):
         session.save_audit(tmp_path / "audit.txt")
     assert not (tmp_path / "audit.txt").exists() and session.dirty
+
+
+def test_cancelled_plugin_unload_signals_host_failure_without_removing_resources():
+    from types import SimpleNamespace
+    api = import_module("qgis_plugin.cad2gis_design.plugin")
+    removed = []
+    dock = SimpleNamespace(close=lambda: False)
+    plugin = api.DesignReviewPlugin(SimpleNamespace(removeDockWidget=removed.append))
+    plugin.dock = dock
+    plugin.action = object()
+    action = plugin.action
+    with pytest.raises(RuntimeError, match="未保存"):
+        plugin.unload()
+    assert plugin.dock is dock and plugin.action is action and not removed

@@ -199,9 +199,10 @@ class DesignReviewPlugin:
         self.dock.raise_()
 
     def unload(self):
-        # A cancelled close keeps the in-memory dock/session alive for saving.
+        # QGIS unloadPlugin ignores return values: only an exception preserves
+        # its registry entry. Never report success after a cancelled close.
         if self.dock is not None and not self.dock.close():
-            return
+            raise RuntimeError("已取消卸载：审核历史未保存，请先另存审计或明确放弃。")
         if self.dock is not None:
             self.iface.removeDockWidget(self.dock)
             self.dock.deleteLater()
