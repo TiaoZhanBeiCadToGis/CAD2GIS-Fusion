@@ -11,10 +11,86 @@ import pytest
 from shapely.geometry import LineString, Point
 
 from scripts.validate_current_deliveries import (
+    validate_fdt_source_ports,
     validate_indonesia_cable_frames,
     validate_indonesia_fat_cable_evidence,
     validate_indonesia_infrastructure_frames,
 )
+
+
+def _shared_source_port_fixture():
+    ports = [dict(cable_handle=h, endpoint=e, x=12.0, y=34.0)
+             for h, e in [('H1', 'START'), ('H2', 'END'), ('H3', 'START')]]
+    site = pd.Series({
+        'SITE_SOURCE_PORTS': json.dumps(ports), 'SITE_SOURCE_PORT_COUNT': 3,
+        'SITE_SOURCE_PORTS_WKT': 'MULTIPOINT ((12 34), (12 34), (12 34))',
+    })
+    cables = pd.DataFrame([{
+        'HANDLE': f'assembled-{i}', 'SOURCE_CABLE_HANDLES': json.dumps([h]),
+        'SOURCE_SITE_PORT_END': e, 'SOURCE_SITE_PORT': '[12, 34]',
+    } for i, (h, e) in enumerate([('H1', 'START'), ('H2', 'END'),
+                                  ('H3', 'START'), ('H3', 'START')])])
+    expected = {'source_endpoint_identities': ['H1:START', 'H2:END', 'H3:START'],
+                'unique_source_coordinates': 1, 'linked_cables': 4}
+    return site, cables, expected
+
+
+def test_fdt_validator_distinguishes_source_identity_coordinate_and_business_connection():
+    site, cables, expected = _shared_source_port_fixture()
+    result = validate_fdt_source_ports(site, cables, expected)
+    assert result['source_endpoint_identities'] == 3
+    assert result['unique_source_coordinates'] == 1
+    assert result['linked_cables'] == 4
+
+
+def test_fdt_preserves_unquoted_numeric_looking_cad_handle():
+    site, cables, expected = _shared_source_port_fixture()
+    ports = json.loads(site['SITE_SOURCE_PORTS'])
+    ports[0]['cable_handle'] = '100713E2'
+    site['SITE_SOURCE_PORTS'] = json.dumps(ports)
+    expected['source_endpoint_identities'][0] = '100713E2:START'
+    cables.loc[0, 'SOURCE_CABLE_HANDLES'] = None
+    cables.loc[0, 'HANDLE'] = '100713E2'
+    assert validate_fdt_source_ports(site, cables, expected)['source_endpoint_identities'] == 3
+
+
+@pytest.mark.parametrize('mutation', [
+    'missing_all', 'missing_one', 'duplicate', 'forged_handle', 'wrong_end',
+    'bad_coordinate', 'missing_wkt', 'wrong_wkt', 'missing_cable_link',
+    'wrong_cable_endpoint', 'wrong_cable_coordinate', 'wrong_count',
+])
+def test_fdt_validator_rejects_missing_or_forged_source_evidence(mutation):
+    site, cables, expected = _shared_source_port_fixture()
+    ports = json.loads(site['SITE_SOURCE_PORTS'])
+    if mutation == 'missing_all':
+        site = pd.Series(dtype=object)
+    elif mutation == 'missing_one':
+        ports.pop()
+        site['SITE_SOURCE_PORT_COUNT'] = 2
+    elif mutation == 'duplicate':
+        ports[-1] = ports[0]
+    elif mutation == 'forged_handle':
+        ports[0]['cable_handle'] = 'fabricated'
+    elif mutation == 'wrong_end':
+        ports[0]['endpoint'] = 'END'
+    elif mutation == 'bad_coordinate':
+        ports[0]['x'] = float('nan')
+    elif mutation == 'missing_wkt':
+        site['SITE_SOURCE_PORTS_WKT'] = None
+    elif mutation == 'wrong_wkt':
+        site['SITE_SOURCE_PORTS_WKT'] = 'MULTIPOINT ((12 34))'
+    elif mutation == 'missing_cable_link':
+        cables.loc[0, 'SOURCE_CABLE_HANDLES'] = '["unrelated"]'
+    elif mutation == 'wrong_cable_endpoint':
+        cables.loc[0, 'SOURCE_SITE_PORT_END'] = 'END'
+    elif mutation == 'wrong_cable_coordinate':
+        cables.loc[0, 'SOURCE_SITE_PORT'] = '[12, 35]'
+    elif mutation == 'wrong_count':
+        site['SITE_SOURCE_PORT_COUNT'] = 4
+    if mutation != 'missing_all':
+        site['SITE_SOURCE_PORTS'] = json.dumps(ports)
+    with pytest.raises(AssertionError, match='source'):
+        validate_fdt_source_ports(site, cables, expected)
 
 
 def test_delivery_regression_contract_is_complete_and_consistent():

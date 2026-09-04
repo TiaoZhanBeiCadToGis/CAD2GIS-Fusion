@@ -37,6 +37,18 @@
         "fat_capacity": 16,
         "fdt_business_layer": "SITE",
         "fdt_count": 2,
+        "fdt_source_evidence": {
+          "FDT-01": {
+            "source_endpoint_identities": ["13542:START", "13546:START", "13552:START"],
+            "unique_source_coordinates": 1,
+            "linked_cables": 4
+          },
+          "FDT-02": {
+            "source_endpoint_identities": ["13549:START", "1354C:END", "1354F:END"],
+            "unique_source_coordinates": 1,
+            "linked_cables": 4
+          }
+        },
         "fdt_all_optical_cables_connected": true,
         "service_zone_count_each": 1,
         "homepass_count": 682,
@@ -81,6 +93,13 @@
       "invariants": {
         "fdt_business_layer": "SITE",
         "fdt_count": 1,
+        "fdt_source_evidence": {
+          "AGA-ALB-TR2": {
+            "source_endpoint_identities": ["100713FB:START", "100713E2:START", "100708EA:START", "100708EC:START", "100708ED:START", "10071414:START", "100708EE:START"],
+            "unique_source_coordinates": 7,
+            "linked_cables": 7
+          }
+        },
         "fdt_all_optical_cables_connected": true,
         "fdt_min_linked_cables": 7,
         "fdt_preserve_unique_source_ports": true,
