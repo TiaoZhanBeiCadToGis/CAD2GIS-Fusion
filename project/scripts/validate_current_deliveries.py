@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import math
+from collections import Counter
 from pathlib import Path
 import sys
 
@@ -296,7 +297,9 @@ def _source_cable_handles(row: pd.Series) -> set[str]:
                 continue
             try:
                 decoded = json.loads(text)
-                values = decoded if isinstance(decoded, list) else [decoded]
+                # Bare hexadecimal CAD handles such as 100713E2 are valid
+                # JSON numbers too; never coerce their source identity.
+                values = decoded if isinstance(decoded, list) else [text]
             except (TypeError, ValueError, json.JSONDecodeError):
                 values = text.replace(";", ",").split(",")
         handles.update(
@@ -305,6 +308,80 @@ def _source_cable_handles(row: pd.Series) -> set[str]:
             if str(value).strip().strip("[]\"'")
         )
     return handles
+
+
+def validate_fdt_source_ports(
+    site: pd.Series, linked_cables: pd.DataFrame, expected: dict,
+) -> dict:
+    """Verify source identities independently of collapsed business geometry.
+
+    One source route may produce multiple formal links and several source
+    identities may share a coordinate. Neither is evidence loss. All checks
+    here use source-CRS audit fields, never delivered/reprojected endpoints.
+    """
+    def decode(value):
+        try:
+            return json.loads(value) if isinstance(value, str) else value
+        except (TypeError, ValueError) as exc:
+            raise AssertionError('FDT source evidence is not valid JSON') from exc
+
+    def coordinate(values):
+        if (not isinstance(values, (list, tuple)) or len(values) != 2
+                or any(isinstance(v, bool) or not isinstance(v, (int, float))
+                       or not math.isfinite(v) for v in values)):
+            raise AssertionError('FDT source coordinates are missing or nonfinite')
+        return tuple(float(v) for v in values)
+
+    ports = decode(site.get('SITE_SOURCE_PORTS'))
+    if not isinstance(ports, list) or not ports:
+        raise AssertionError('FDT source endpoint identity evidence is missing')
+    identities = {}
+    for port in ports:
+        if not isinstance(port, dict):
+            raise AssertionError('FDT source port must be an object')
+        handle, endpoint = port.get('cable_handle'), port.get('endpoint')
+        if not isinstance(handle, str) or not handle.strip() or endpoint not in ('START', 'END'):
+            raise AssertionError('FDT source HANDLE/endpoint identity is invalid')
+        key = (handle, endpoint)
+        if key in identities:
+            raise AssertionError('FDT source endpoint identity is duplicated')
+        identities[key] = coordinate([port.get('x'), port.get('y')])
+    declared_count = site.get('SITE_SOURCE_PORT_COUNT')
+    if isinstance(declared_count, bool) or declared_count != len(identities):
+        raise AssertionError('FDT source endpoint count does not match evidence')
+    if {f'{h}:{e}' for h, e in identities} != set(expected['source_endpoint_identities']):
+        raise AssertionError('FDT source endpoint identities differ from frozen contract')
+    try:
+        geometry = wkt.loads(site.get('SITE_SOURCE_PORTS_WKT') or '')
+        points = list(geometry.geoms) if geometry.geom_type == 'MultiPoint' else [geometry]
+        if any(p.geom_type != 'Point' or p.is_empty for p in points):
+            raise ValueError('not source points')
+        coordinates = [coordinate([p.x, p.y]) for p in points]
+    except Exception as exc:
+        raise AssertionError('FDT source port WKT evidence is missing or invalid') from exc
+    if Counter(coordinates) != Counter(identities.values()):
+        raise AssertionError('FDT source port WKT disagrees with identity evidence')
+    if len(set(coordinates)) != expected['unique_source_coordinates']:
+        raise AssertionError('FDT unique source coordinate count changed')
+    if len(linked_cables) != expected['linked_cables']:
+        raise AssertionError('FDT source contract formal connection count changed')
+    matched = set()
+    for _, cable in linked_cables.iterrows():
+        handles = _source_cable_handles(cable)
+        endpoint = cable.get('SOURCE_SITE_PORT_END')
+        xy = coordinate(decode(cable.get('SOURCE_SITE_PORT')))
+        matches = {key for key, value in identities.items()
+                   if key[0] in handles and key[1] == endpoint and value == xy}
+        if not matches:
+            raise AssertionError('FDT linked CABLE lacks matching source endpoint evidence')
+        matched.update(matches)
+    if matched != set(identities):
+        raise AssertionError('FDT source endpoint has no linked CABLE provenance')
+    return {
+        'source_endpoint_identities': len(identities),
+        'unique_source_coordinates': len(set(coordinates)),
+        'linked_cables': len(linked_cables),
+    }
 
 
 def validate_indonesia_fat_cable_evidence(
@@ -617,26 +694,15 @@ def main() -> None:
             footprint = wkt.loads(footprint_wkt)
             if point.geom_type != "Point" or footprint.geom_type != "Polygon":
                 raise AssertionError(f"{country} {node_ref}: invalid point/footprint evidence")
-            ports_wkt = str(
-                fdt_row.get("DELIVERY_PORTS_WKT")
-                or fdt_row.get("TOPOLOGY_PORTS_WKT")
-                or ""
-            )
-            if ports_wkt:
-                port_geometry = wkt.loads(ports_wkt)
-                ports = list(port_geometry.geoms) if port_geometry.geom_type == "MultiPoint" else [port_geometry]
-                unique_source_ports = len({(point.x, point.y) for point in ports})
-            else:
-                ports = []
-                for _, row in linked_frame.iterrows():
-                    coords = list(row.geometry.coords)
-                    ports.append(tuple(coords[0] if row["ORIGINE"] == node_ref else coords[-1]))
-                unique_source_ports = len(set(ports))
+            source_contract = contract['countries'][country]['invariants']['fdt_source_evidence']
+            if node_ref not in source_contract:
+                raise AssertionError(f'{country}: FDT source contract missing for {node_ref}')
+            source_ports = validate_fdt_source_ports(fdt_row, linked_frame, source_contract[node_ref])
             records.append({
                 "code": code_value or None,
                 "topology_node_ref": node_ref,
                 "linked_cables": len(linked_frame),
-                "unique_source_ports": unique_source_ports,
+                **source_ports,
                 "business_layer": delivery_layer,
                 # SOURCE_FOOTPRINT_WKT deliberately stays in source CAD CRS,
                 # while delivery geometry is reprojected.  It is parseable
@@ -717,7 +783,7 @@ def main() -> None:
         raise AssertionError("Morocco Imm 08 lacks unique complete matching evidence")
     fdt_code = morocco_fdts[0]["code"]
     linked_count = morocco_fdts[0]["linked_cables"]
-    unique_ports = morocco_fdts[0]["unique_source_ports"]
+    unique_ports = morocco_fdts[0]["unique_source_coordinates"]
     if linked_count < 2 or unique_ports < 2:
         raise AssertionError(
             f"Morocco FDT source-port evidence missing: linked={linked_count}, unique={unique_ports}"

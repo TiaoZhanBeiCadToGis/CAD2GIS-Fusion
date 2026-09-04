@@ -8,7 +8,7 @@
 - 项目参与方由系统从 DWG 标题栏、纸空间块及 OLE/Logo 可搜索回退文字自动抽取，不依赖用户口头指定。角色采用项目级默认＋对象级覆盖：运营方低等级填写适用资产 `PROPRIETAIRE/GESTIONNAIRE`，对象自有运营方证据优先；FiberHome 等工程/供应单位写入 `COMMENT` 标记，并在 `FIELD_EVIDENCE_JSON` 的独立 `PROJECT_ENGINEERING_SUPPLIER` 项中保留来源与置信度，不覆盖原 COMMENT 证据。
 - 2026-09-03 两套正式包均已按 DWG 自动参与方规则重建。Morocco 仍为 125 要素，自动得到 `INWI + FiberHome`，106 个适用资产填产权/管理方、125 个要素保留供应方证据；Indonesia 仍为 980 要素，自动得到 `PT Eka Mas Republik (MyRepublic) + PT FiberHome Technologies Indonesia`，296 个适用资产填产权/管理方、980 个要素保留供应方证据。两套严格字段门禁均为 0 invalid。Indonesia 发布前旧包已归档到 `20260903_before_project_participants_publish_976ba02_Indonesia/`；983 要素诊断包被明确拒绝，修复后 3 条图例样线均未进入正式业务层。
 - 团队版摩洛哥思路已抽象为通用的 building/service resolver、图纸语义、树形拓扑、rooted delivery 和 QGIS 样式目录。
-- FDT/Rack 全局映射为 SITE；Morocco 1 个 SITE 接 7 条光学 CABLE；Indonesia 组装后的 2 个 SITE 各直接接 4 条正式 CABLE，3 个源端口仍保留为证据。
+- FDT/Rack 全局映射为 SITE；Morocco 1 个 SITE 接 7 条光学 CABLE，并保留 7 个来源端点身份及 7 个源坐标；Indonesia 组装后的 2 个 SITE 各直接接 4 条正式 CABLE，各保留 3 个来源端点身份（HANDLE＋START/END），这 3 个身份共用 1 个源坐标。来源身份数、坐标去重数与正式连接数不可混用。2026-09-04 验证器逐项核对冻结身份清单、来源坐标/WKT 与 CABLE 来源关联，不再用交付几何替代缺失的来源证据。
 - Indonesia DMPH 父树约束、跨视口 HANDLE 去污染、回走轨迹折叠、FAT/PTECH 共点、Sling Wire→INF/AERIEN 和双根 CABLE 定向/CODE 已落地。
 - Indonesia 正式 CABLE 为 43 条 Distribution；全部填写标准 `CODE/NOM/ORIGINE/EXTREMITE/TYPE_CABLE/REF_PM`，CODE 按下游设备稳定派生，`REF_PM` 引用 FDT SITE。未发现可证实的 Transport 或 Raccordement，不按容量猜角色。
 - 字段证据账本区分 `SOURCE_STRICT/TOPOLOGY_STRICT/HUMAN_CONFIRMED/RULE_INFERRED/PROFILE_DEFAULT`；严格 CABLE 字段禁止 default，所有受控推断均可在 GPKG 的 `FIELD_EVIDENCE_JSON` 追溯。
