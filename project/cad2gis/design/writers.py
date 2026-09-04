@@ -78,6 +78,14 @@ def _validate(scenarios, sample_kind, output_crs, evidence, scores, alternatives
         raise ValueError('Unknown sample_kind')
     if not isinstance(scenarios, (list, tuple)) or not all(isinstance(s, Scenario) for s in scenarios):
         raise TypeError('scenarios must be a sequence of Scenario values')
+    # Public dataclasses are mutable. Their serializers call list(...), which
+    # would silently turn a malformed string/mapping into false source IDs.
+    for scenario in scenarios:
+        for candidate in [*scenario.candidate_objects, *scenario.candidate_relations]:
+            if (not isinstance(candidate.source_objects, (list, tuple))
+                    or not candidate.source_objects
+                    or any(not isinstance(ref, str) or not ref.strip() for ref in candidate.source_objects)):
+                raise ValueError('source_objects must be a nonempty sequence of source identifiers')
     copied = [Scenario.from_record(s.to_record()) for s in scenarios]
     spatial = {s.spatial_status for s in copied}
     if SpatialStatus.RELATIVE_SPACE in spatial:
@@ -303,6 +311,8 @@ def load_candidate_package(output_dir):
     scenarios, evidence, scores, alternatives = _validate(
         [Scenario.from_record(s) for s in summary['scenarios']], summary['sample_kind'], summary['output_crs'],
         summary['evidence'], {k: ScoreBreakdown.from_record(v) for k, v in summary['scores'].items()}, summary['alternatives'])
+    if [scenario.to_record() for scenario in scenarios] != summary['scenarios']:
+        raise ValueError('Candidate records require a lossless model roundtrip')
     if manifest.get('scenarios') != _versions(scenarios):
         raise ValueError('Manifest/summary scenario versions mismatch')
     _verify_gpkg(directory/'proposed_design.gpkg', scenarios, summary['output_crs'])

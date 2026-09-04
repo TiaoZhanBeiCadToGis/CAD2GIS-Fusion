@@ -261,3 +261,40 @@ def test_empty_geometry_is_preserved_with_gpkg_empty_flag(api, tmp_path):
     with sqlite3.connect(tmp_path/'out'/'proposed_design.gpkg') as conn:
         blob = conn.execute("SELECT geom FROM candidate_objects WHERE candidate_id='p'").fetchone()[0]
     assert blob[3] & 16
+
+
+@pytest.mark.parametrize('relation', [False, True])
+@pytest.mark.parametrize('references', ['test-source', {'test-source': 'evidence'}])
+def test_writer_does_not_coerce_mutated_source_reference_containers(api, tmp_path, relation, references):
+    scenario = fixture_scenario()
+    candidate = (scenario.candidate_relations if relation else scenario.candidate_objects)[0]
+    candidate.source_objects = references
+    with pytest.raises((ValueError, TypeError), match='source_objects'):
+        api.write_candidate_package([scenario], tmp_path/'out')
+    assert candidate.source_objects == references
+
+
+def test_loader_does_not_normalize_malformed_source_references(api, tmp_path):
+    import hashlib
+    api.write_candidate_package([fixture_scenario()], tmp_path/'out')
+    summary_file = tmp_path/'out'/'design_summary.json'
+    summary = json.loads(summary_file.read_text())
+    summary['scenarios'][0]['candidate_objects'][0]['source_objects'] = 'test-source'
+    summary_file.write_text(json.dumps(summary))
+    # Make the GPKG agree with the silently coerced model too: coherence alone
+    # must not turn a malformed source string into legitimate character IDs.
+    coerced = dict(summary['scenarios'][0]['candidate_objects'][0])
+    coerced['source_objects'] = list('test-source')
+    with sqlite3.connect(tmp_path/'out'/'proposed_design.gpkg') as conn:
+        conn.execute('UPDATE candidate_objects SET source_objects=?,record_json=? WHERE candidate_id=?',
+                     (json.dumps(coerced['source_objects'], ensure_ascii=False, sort_keys=True),
+                      json.dumps(coerced, ensure_ascii=False, sort_keys=True), 'p'))
+    manifest_file = tmp_path/'out'/'run_manifest.json'
+    manifest = json.loads(manifest_file.read_text())
+    data = summary_file.read_bytes()
+    manifest['files']['design_summary.json'] = {'sha256': hashlib.sha256(data).hexdigest(), 'size': len(data)}
+    gpkg_data = (tmp_path/'out'/'proposed_design.gpkg').read_bytes()
+    manifest['files']['proposed_design.gpkg'] = {'sha256': hashlib.sha256(gpkg_data).hexdigest(), 'size': len(gpkg_data)}
+    manifest_file.write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match='lossless'):
+        api.load_candidate_package(tmp_path/'out')
