@@ -27,6 +27,12 @@ def test_delivery_regression_contract_is_complete_and_consistent():
     )
 
     assert contract["schema_version"] == 1
+    assert contract["baseline_revision"] == (
+        "44e7626a34eea45385849b64691d935fa6cdc2aa"
+    )
+    assert contract["semantic_baseline"] == (
+        "project/config/baselines/delivery_44e7626.json"
+    )
     assert contract["layers"] == [
         "SITE",
         "BOITE",

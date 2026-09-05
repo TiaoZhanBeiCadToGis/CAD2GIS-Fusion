@@ -11,6 +11,7 @@
 
 | # | 模块 | 说明 | 验证 |
 |---|---|---|---|
+| 118 | 证据能力组合调度与双国非退化门禁 | 新增 SOURCE/DELIVERY 两阶段能力报告、显式依赖规划器和通用执行适配器；服务关系由 `Imm+建筑边界+PBO`、`Home Number+服务区+FAT` 等完整证据自动选择 building/Homepass/hybrid/conservative，不以国家名选择整条流水线。布局表、支撑语义、标识归一、多维分类和原理表纤芯均由 capability settings 授权。新增版本化 `conversion_manifest.json` 供网站/插件使用，旧 HTTP 字段保持不变。 | 锁定提交 `44e7626a34eea45385849b64691d935fa6cdc2aa` 的字段、规范化几何和 QGIS 语义指纹；从原 DWG 重建 staging 后，Indonesia 981 与 Morocco 125 在八层数量、严格字段、几何、图例/标签/比例尺上均 0 差异。Indonesia 自动选择 `homepass_fat_area`，Morocco 自动选择 `terminal_pbo_building`，均与旧策略一致并启用硬阻断；QGIS 两包 0 invalid layer。全量测试 `821 passed、63 warnings`，`final` 未覆盖。 |
 | 117 | 多服务根 ZPM 拆分与区域引用传播 | 新增通用服务根解析器：由正式 CABLE 端点/`REF_PM`/`CABLE_AMONT`、BOITE 与 IMB 服务关系、PTECH/INF 引用确定 FDT/SRO 归属；一个父 ZPM 覆盖多个唯一服务根时，在父区内按归属种子构造互斥子区，确保并集严格保持父边界。子 ZPM 的 `CODE/REF_SRO/REF_PM` 绑定实际 SITE，并将 `REF_NRO/REF_PLAQUE/REF_PM` 沿唯一图关系传播到八层。检查器统一接受 PM/FDT/SRO 服务根和 PBO/FAT 末端角色，同时避免把 FAT 用户端口总数错误地与上联 PON 芯数比较；多根 CABLE 生成时同步登记 `REF_PM` 拓扑证据。 | Indonesia 由 1 个父 ZPM 拆为 `FDT-01/FDT-02` 两区，`NB_PRISES=477/202`，两区重叠面积 0、并集与 ZNRO 差异 0，总数 981；字段证据 0 invalid、设计检查 0 错误。Morocco 单根保持 1 个 ZPM，设计检查 0 错误，字段门禁仅保留既有 BPE05/BPE07 两条 `CABLE_AMONT` 缺证据。正式交付验证、双 QGIS 图例/计数重载及全量 `783 passed、63 warnings` 均通过。旧包哈希一致后归档至 `20260906_010210_before_fdt_zone_split_9464bf6_Morocco/`（69 文件）与 `20260906_010210_before_fdt_zone_split_9464bf6_Indonesia/`（67 文件）；新 staging 67 文件/国与 final 逐文件哈希一致，Morocco 两个历史额外文件保留。 |
 
 ---

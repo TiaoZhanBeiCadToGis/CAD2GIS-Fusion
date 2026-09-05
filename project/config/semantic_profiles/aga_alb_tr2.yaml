@@ -1,5 +1,49 @@
 # Drawing-specific confirmations for AGA-Al Baraka TR2.
 # The generic engine does not load this file unless the caller passes it.
+capabilities:
+  terminal_building_service:
+    authorized: true
+    annotation_patterns: ["^\\s*Imm\\s*0*\\d{1,4}\\s*$"]
+    boundary_layers: [outline]
+    service_device_patterns: ["\\bPBO?[- _]?\\d", "\\bPB0[- _]?\\d"]
+    service_device_pattern_fields: [block_name, block_type, instance_code, layer, text_content]
+    area_device_tolerance: 0.6
+    # Building faces and terminal ownership are resolved after topology repair;
+    # source detection only proves that the complete evidence dialect exists.
+    defer_relation_uniqueness_to_resolver: true
+  rooted_optical_network:
+    authorized: true
+    evidence_patterns: ["\\bFDT\\b", "\\bODF\\b", "\\bPBO?[- _]?\\d"]
+  support_colocation:
+    authorized: true
+    delivery_relation_types: [site_cable_endpoint]
+    tolerance: 0.01
+  carrier_network:
+    authorized: true
+    source_layers: [GC, BLOCAGE, FACADE, ADDUCTION]
+  legend_codebook:
+    authorized: true
+    evidence_patterns: [LEGENDS, Cable Existing, Micro Cable, Loose Cable]
+  project_participants:
+    authorized: true
+    evidence_patterns: [FiberHome, INWI]
+  service_zone_hierarchy:
+    authorized: true
+    source_layers: [outline]
+  address_context:
+    authorized: true
+    evidence_patterns: [AGA, AL BARAKA]
+  schematic_fibre_allocation:
+    authorized: true
+    evidence_patterns: ["Cable\\s+\\d+\\s+\\d+FO", "Port ODF", Slimbox]
+  multidimensional_classification:
+    authorized: true
+    evidence_patterns: [PBO, Cable, FDT]
+
+capability_planning:
+  execute_plan: true
+  enforce_shadow_equivalence: true
+
 telecom_delivery:
   status_inference:
     enabled: true

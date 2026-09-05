@@ -161,6 +161,35 @@ def test_orchestrator_runs_homepass_resolver_from_settings():
     assert imbs[0].fixed_props["BPE_CODE"] == "FAT-1"
 
 
+def test_orchestrator_uses_capability_plan_instead_of_country_or_explicit_route():
+    features, annotations, primitives = _homepass_evidence()
+
+    class _Plan:
+        service_strategy = "homepass_fat_area"
+
+    result = resolve_service_relationships(
+        features,
+        annotations,
+        primitives,
+        "sample.dxf",
+        3857,
+        settings={
+            "service_resolution_strategy": "conservative",
+            "homepass_annotation_layers": ["Home Number"],
+            "homepass_area_layers": ["FAT AREA FDT 1"],
+            "homepass_service_boite_types": ["FAT"],
+            "homepass_area_boite_tolerance": 0.5,
+            "homepass_code_prefix": "TST-BAT",
+        },
+        strategy_plan=_Plan(),
+    )
+
+    assert result["selected"] == "homepass_fat_area"
+    assert result["strategy"]["selection_source"] == "CAPABILITY_PLAN"
+    assert result["strategy"]["legacy_selected"] == "conservative"
+    assert result["strategy"]["executed_selected"] == "homepass_fat_area"
+
+
 def test_orchestrator_conservative_route_changes_no_business_features():
     features = [_boite("FAT-1", "FAT", Point(5, 5))]
 

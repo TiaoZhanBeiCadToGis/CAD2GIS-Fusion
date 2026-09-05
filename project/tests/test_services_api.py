@@ -68,6 +68,16 @@ def test_convert_upload_dxf(client, small_dxf):
     assert body["total_primitives"] >= 1
     assert body["output_files"]                   # 有产物
     assert body["download_base"] == f"/files/{body['job_id']}"
+    assert body["contract_version"] == "1.0"
+    assert body["conversion_manifest"] == "conversion_manifest.json"
+    assert "conversion_manifest.json" in body["output_files"]
+    manifest = client.get(
+        f"/files/{body['job_id']}/conversion_manifest.json"
+    ).json()
+    assert "conversion_manifest.json" not in manifest["artifacts"].values()
+    assert "capabilities" in body
+    assert "strategy_plan" in body
+    assert body["publication_status"] == "STAGING"
     # health 可能 None(无 design_checker 数据),但键存在
     assert "health" in body
     # summary 的 9 个 key 都在

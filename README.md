@@ -56,6 +56,8 @@ skills/
 
 `drawing_semantics.py`、`topology_tree.py`、`service_strategy.py`、`homepass_service_resolver.py`、`rooted_network_delivery.py` 等模块是通用能力；摩洛哥、印尼的特殊事实进入 `config/semantic_profiles/*.yaml`，不得复制成 `aga_*` 或 `gorontalo_*` 的一次性流水线。
 
+当前调度器先从 DWG 的图层、块、文字、几何和正式拓扑检测能力，再按依赖顺序组合执行；不会先判断“摩洛哥还是印尼”。已锁定 `44e7626a34eea45385849b64691d935fa6cdc2aa` 的双国语义指纹，重建只要出现八层数量、严格字段、几何或 QGIS 图例/标签语义退化就拒绝发布。每次转换同时生成 `conversion_manifest.json`（契约版本 `1.0`），供网站和插件读取能力状态、策略、图层数量、产物和验收状态。
+
 ## 快速运行
 
 Python 3.10+，在仓库根执行：
@@ -72,7 +74,7 @@ python project/scripts/validate_current_deliveries.py
 $env:PYTHONPATH = "$PWD\project"
 python project/scripts/build_template_delivery.py `
   "<输入 DWG 或 DXF>" `
-  "project/data/output/final/<数据集>" `
+  "project/data/output/staging/<数据集>" `
   --profile auto `
   --basemap auto
 ```

@@ -1,5 +1,7 @@
 {
   "schema_version": 1,
+  "baseline_revision": "44e7626a34eea45385849b64691d935fa6cdc2aa",
+  "semantic_baseline": "project/config/baselines/delivery_44e7626.json",
   "baseline_date": "2026-09-06",
   "purpose": "Protect evidence-bounded semantics while allowing unseen drawings to use the generic engine",
   "source_of_truth": "Current locally verified final packages plus project-specific semantic evidence",

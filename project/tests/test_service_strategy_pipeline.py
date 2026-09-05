@@ -81,10 +81,20 @@ def test_network_finalize_records_homepass_service_strategy_result():
         "fat_wkt": fat.geometry.wkt,
     }
     assert ctx.stats["drawing_profile"] == "generic"
+    assert ctx.stats["capabilities"]["delivery"]
+    assert ctx.stats["capabilities"]["merged"]
+    assert ctx.stats["strategy_plan"]["service_strategy"] == "conservative"
+    assert ctx.stats["strategy_shadow_comparison"] == {
+        "actual": "homepass_fat_area",
+        "planned": "conservative",
+        "match": False,
+        "enforced": False,
+    }
 
 
 def test_service_resolution_runs_after_boite_support_colocation(monkeypatch):
     config = AppConfig().load()
+    config._raw["capability_planning"]["execute_plan"] = True
     pipeline = Pipeline(config)
     ctx = PipelineContext(
         input_path="sample.dxf",
@@ -103,8 +113,13 @@ def test_service_resolution_runs_after_boite_support_colocation(monkeypatch):
 
     def fake_service(*args, **kwargs):
         calls.append("service_resolution")
+        assert kwargs["strategy_plan"].service_strategy == "conservative"
         return {
             "selected": "conservative",
+            "strategy": {
+                "legacy_selected": "homepass_fat_area",
+                "executed_selected": "conservative",
+            },
             "homepass": {"matched_homepasses": 0},
             "building": {"matched_labels": 0},
             "added": 0,
@@ -122,6 +137,12 @@ def test_service_resolution_runs_after_boite_support_colocation(monkeypatch):
     pipeline._stage3f_network_finalize(ctx)
 
     assert calls == ["support_colocation", "service_resolution"]
+    assert ctx.stats["strategy_shadow_comparison"] == {
+        "actual": "homepass_fat_area",
+        "planned": "conservative",
+        "match": False,
+        "enforced": False,
+    }
 
 
 def test_network_finalize_routes_cleaned_primitives_to_building_resolver(monkeypatch):

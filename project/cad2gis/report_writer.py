@@ -215,6 +215,11 @@ class ReportWriter:
             # strict-field migrations and evidence-gate results are visible
             # without inspecting the transient PipelineContext.
             "field_fill_report": ctx.stats.get("field_fill_report", {}),
+            "capabilities": ctx.stats.get("capabilities", {}),
+            "strategy_plan": ctx.stats.get("strategy_plan", {}),
+            "strategy_shadow_comparison": ctx.stats.get(
+                "strategy_shadow_comparison", {}
+            ),
             "empty_fields_explanation": self._build_empty_fields_doc(ctx),
         }
         fusion_audit = ctx.stats.get("fusion_audit")
