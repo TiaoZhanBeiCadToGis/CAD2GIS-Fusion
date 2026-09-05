@@ -269,3 +269,22 @@ def test_cli_report_output_is_exclusive_and_outside_input(tmp_path):
     assert output.read_bytes() == original
     assert cli(path, "--output", path / "report.json").returncode == 2
     assert not (path / "report.json").exists()
+
+
+def test_oversized_numeric_score_is_a_structured_package_error(validate, tmp_path):
+    import hashlib
+    path = package(tmp_path)
+    summary_path = path / "design_summary.json"
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    summary["scores"] = {"demo": {"eligible": True, "components": {"coverage": 10**1000}, "total_score": None}}
+    payload = json.dumps(summary).encode("utf-8")
+    summary_path.write_bytes(payload)
+    manifest_path = path / "run_manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["files"]["design_summary.json"] = {"sha256": hashlib.sha256(payload).hexdigest(), "size": len(payload)}
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    report = validate(path)
+    assert not report["ok"] and "INVALID_PACKAGE" in codes(report)
+    result = cli(path)
+    assert result.returncode == 1 and not json.loads(result.stdout)["ok"]
+    assert "Traceback" not in result.stderr

@@ -150,7 +150,7 @@ def validate_design_delivery(directory):
         package = load_candidate_package(directory)
         # Also validate the review consumer's stricter alternative-group contract.
         ReviewService(package.scenarios, alternatives=package.alternatives)
-    except (OSError, ValueError, TypeError, KeyError, AttributeError, IndexError, RecursionError, ShapelyError) as exc:
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, IndexError, OverflowError, RecursionError, ShapelyError) as exc:
         report["errors"].append(_issue("INVALID_PACKAGE", f"{type(exc).__name__}: {exc}"))
         return report
     report.update(sample_kind=package.sample_kind, publication_status=package.manifest["publication_status"])
