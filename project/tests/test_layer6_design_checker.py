@@ -9,7 +9,7 @@
   - score = max(0, 1 - err*0.05 - warn*0.01)
 """
 
-from shapely.geometry import LineString, Point
+from shapely.geometry import LineString, Point, Polygon
 
 from cad2gis.design_checker import DesignChecker, ValidationItem
 from cad2gis.models import GISFeature
@@ -184,7 +184,12 @@ class TestDeviceCode:
         fat = GISFeature(
             handle="b1", feature_type="箱体", standard_code="4103011",
             layer="BOITE", instance_id="DMPH-1.010.A01", geometry=Point(10, 0),
-            fixed_props={"CODE": "DMPH-1.010.A01", "TYPE": "FAT"},
+            fixed_props={
+                "CODE": "DMPH-1.010.A01",
+                "TYPE": "FAT",
+                "REF_PM": "FDT-01",
+                "CAPACITE": 16,
+            },
         )
         cable = GISFeature(
             handle="c1", feature_type="光缆", standard_code="4203011",
@@ -196,6 +201,7 @@ class TestDeviceCode:
                 "REF_PM": "FDT-01",
                 "ORIGINE": "FDT-01",
                 "EXTREMITE": "DMPH-1.010.A01",
+                "CAPACITE": 1,
             },
         )
 
@@ -204,7 +210,33 @@ class TestDeviceCode:
             {"SITE": [site], "BOITE": [fat], "CABLE": [cable]}
         )
 
-        assert [item for item in items if item.rule_id in {"5.30", "5.40"}] == []
+        assert [
+            item for item in items
+            if item.rule_id in {"5.20", "5.30", "5.40", "6.40", "6.60", "7.10", "7.20"}
+        ] == []
+
+    def test_fdt_site_is_a_valid_zpm_and_pbo_service_root(self):
+        """统一SITE语义下，FDT可作为ZPM和PBO的实际PM/SRO服务根。"""
+        site = GISFeature(
+            handle="s1", feature_type="站点", standard_code="4102011",
+            layer="SITE", instance_id="FDT-01", geometry=Point(1, 1),
+            fixed_props={"CODE": "FDT-01", "TYPE": "FDT"},
+        )
+        zone = GISFeature(
+            handle="z1", feature_type="ZPM", standard_code="4304011",
+            layer="ZPM", geometry=Polygon([(0, 0), (2, 0), (2, 2), (0, 2)]),
+            fixed_props={"CODE": "FDT-01", "REF_SRO": "FDT-01"},
+        )
+        box = GISFeature(
+            handle="b1", feature_type="箱体", standard_code="4103011",
+            layer="BOITE", instance_id="PBO-01", geometry=Point(1, 1),
+            fixed_props={"CODE": "PBO-01", "TYPE": "PBO", "REF_PM": "FDT-01"},
+        )
+
+        checker = DesignChecker()
+        _, items = checker.check_all({"SITE": [site], "ZPM": [zone], "BOITE": [box]})
+
+        assert [item for item in items if item.rule_id in {"5.10", "5.20"}] == []
 
 
 # ── 6.6 端点重合检查容差(与 link_endpoints 共用)──

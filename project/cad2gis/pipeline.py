@@ -26,6 +26,7 @@ import json
 import logging
 import os
 import re
+from dataclasses import asdict
 from pathlib import Path
 from typing import Dict, List, Optional
 
@@ -94,8 +95,9 @@ from .network_postprocessor import (
     remove_degenerate_network_edges,
     snap_network_topology,
 )
-from .service_strategy import resolve_service_relationships
+from .service_strategy import resolve_pipeline_capabilities, resolve_service_relationships
 from .homepass_service_resolver import backfill_service_relation_codes
+from .boite_field_enrichment import enrich_boite_fields
 from .rooted_network_delivery import (
     connect_fdt_sites_to_owned_cables,
     promote_fdt_devices_to_sites,
@@ -112,6 +114,10 @@ from .project_participants import (
     apply_project_participant_fields,
     extract_project_participants,
 )
+from .auxiliary_field_enrichment import enrich_auxiliary_fields
+from .drawing_address import annotation_rows, extract_drawing_address, apply_drawing_address
+from .evidence_inference_enrichment import enrich_evidence_inferred_fields
+from .zone_relationship_enrichment import enrich_zone_relationships
 from .spatial_zone import detect_stacked_schematic_zone, finalize_spatial_partition
 from .topology_builder import TopologyBuilder
 from .topology_layout import build_topology_layout_framework
@@ -890,12 +896,43 @@ class Pipeline:
             )
         # Rooted finalizers can replace derived CABLE/INF objects.  Apply the
         # drawing-level participants only after the final object set exists.
+        from .deployment_status import apply_deployment_status
+        report['final_deployment_status_inference'] = asdict(
+            apply_deployment_status(ctx.gis_features, status_inference))
         report["project_participant_field_fill"] = apply_project_participant_fields(
             ctx.gis_features,
             ctx.stats.get("project_participants", {}),
         )
         relation_code_stats = backfill_service_relation_codes(ctx.gis_features)
         report["service_relation_code_backfill"] = relation_code_stats
+        report["boite_field_enrichment"] = enrich_boite_fields(
+            ctx.gis_features,
+            (self.config.get("telecom_delivery", {}) or {}).get("boite_enrichment"),
+        )
+        report["auxiliary_field_enrichment"] = enrich_auxiliary_fields(
+            ctx.gis_features,
+            config=settings.get("auxiliary_enrichment"),
+            text_rows=ctx.stats.get("embedded_text_evidence", []),
+        )
+        extracted_address = extract_drawing_address([
+            *annotation_rows(ctx.annotations), *ctx.stats.get("embedded_text_evidence", []),
+        ])
+        report["evidence_inference_enrichment"] = enrich_evidence_inferred_fields(
+            ctx.gis_features,
+            settings.get("evidence_inference"),
+            extracted_address=extracted_address,
+        )
+        zone_settings = (
+            ((settings.get("evidence_inference") or {}).get("zones") or {})
+            .get("relationships") or {}
+        )
+        report["zone_relationship_enrichment"] = enrich_zone_relationships(
+            ctx.gis_features, zone_settings,
+        )
+        report["drawing_address_enrichment"] = apply_drawing_address(
+            ctx.gis_features, extracted_address,
+        )
+        refresh_field_fill_summary(ctx.gis_features, report)
         telecom_stats = ctx.stats.get("telecom_delivery")
         if isinstance(telecom_stats, dict):
             telecom_stats["service_relation_code_backfill"] = relation_code_stats
@@ -1205,6 +1242,7 @@ class Pipeline:
         profile = str(ctx.stats.get("drawing_profile") or "").lower()
         rooted_delivery = settings.get("rooted_delivery", {}) or {}
         cable_delivery = settings.get("cable_delivery", {}) or {}
+        capabilities = resolve_pipeline_capabilities(settings)
         configured_region = str(settings.get("region_code") or "").upper()
         region = str(configured_region or "UNSPECIFIED").upper()
         id_stats = normalize_telecom_identifiers(
@@ -1228,10 +1266,10 @@ class Pipeline:
         # Generic room/grid captions such as "Imm 01" describe drawing
         # partitions, not standalone buildings.  Keep the legacy recovery
         # routine opt-in for a drawing profile with explicit evidence only.
-        derive_imb = bool(settings.get("derive_immeubles_from_text", False))
+        derive_imb = capabilities["derive_immeubles_from_text"]
         legacy_imb_stats = derive_immeubles_from_annotations(
             ctx.gis_features, ctx.annotations, ctx.input_path, ctx.source_epsg,
-        ) if profile != "indonesia" and derive_imb else {
+        ) if derive_imb else {
             "matched_labels": 0,
             "added": 0,
             "duplicates": [],
@@ -1266,7 +1304,7 @@ class Pipeline:
                     settings.get("network_retrace_corridor_tolerance", 2.0)
                 ),
             )
-            if profile == "indonesia"
+            if capabilities["collapse_retraced_network_routes"]
             else {
                 "scanned_routes": 0, "repaired_routes": 0,
                 "output_parts": 0, "collapsed_duplicate_edges": 0,
@@ -1321,11 +1359,8 @@ class Pipeline:
             max_distance=float(settings.get("boite_to_pole_distance", 1.0)),
             ambiguity_margin=float(settings.get("pole_support_ambiguity_margin", 0.25)),
             mount_snap_distance=float(settings.get("boite_pole_mount_snap_distance", 8.0)),
-            require_fat_pole_colocation=(
-                profile == "indonesia"
-                and bool(settings.get("indonesia_require_fat_ptech_colocation", True))
-            ),
-            fat_max_distance=float(settings.get("indonesia_fat_ptech_distance", 15.0)),
+            require_fat_pole_colocation=capabilities["require_fat_ptech_colocation"],
+            fat_max_distance=capabilities["fat_ptech_distance"],
         )
         # Service equipment geometry is authoritative only after cable/support
         # colocation.  Resolving FAT areas earlier creates avoidable near-ties
@@ -1393,7 +1428,7 @@ class Pipeline:
             tolerance=float(settings.get("cable_split_review_tolerance", 0.05)),
         )
         ctx.review_features.extend(split_candidates)
-        if profile != "indonesia":
+        if capabilities["emit_ptech_review_candidates"]:
             ctx.review_features.extend(
                 derive_ptech_review_candidates(
                     ctx.gis_features, ctx.input_path, ctx.source_epsg,

@@ -7,7 +7,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from typing import Any, Iterable, Mapping
 
-from .field_evidence import FieldEvidence, attach_field_evidence, evidence_for
+from .field_evidence import FieldEvidence, attach_field_evidence, evidence_for, invalidate_field_evidence
 from .models import GISFeature
 
 
@@ -118,7 +118,12 @@ def apply_deployment_status(
         matches, source_refs = _source_matches(feature, config)
         statuses = sorted(matches)
         if len(statuses) > 1:
-            feature.fixed_props.pop("STATUT", None)
+            prior = evidence_for(feature, "STATUT")
+            if (prior and prior.rule_id == "PLANNING_DRAWING_DEFAULT"
+                    and prior.evidence_level == "PROFILE_DEFAULT"
+                    and feature.fixed_props.get("STATUT") == prior.value):
+                invalidate_field_evidence(feature, "STATUT")
+                feature.fixed_props.pop("STATUT", None)
             report.conflicts.append({
                 "layer": layer,
                 "handle": feature.handle,
@@ -149,11 +154,16 @@ def apply_deployment_status(
 
         current = evidence_for(feature, "STATUT")
         current_value = _text(feature.fixed_props.get("STATUT")).upper()
+        if current_value == status and ((current is None and evidence.evidence_level != "SOURCE_STRICT") or (current and current.evidence_level in {
+            "SOURCE_STRICT", "TOPOLOGY_STRICT", "HUMAN_CONFIRMED",
+        })):
+            report.skipped += 1
+            continue
         if (
-            current_value and current_value != status and current is not None
-            and current.evidence_level in {
+            current_value and current_value != status and (current is None
+            or current.evidence_level in {
                 "SOURCE_STRICT", "TOPOLOGY_STRICT", "HUMAN_CONFIRMED",
-            }
+            })
         ):
             report.conflicts.append({
                 "layer": layer,
@@ -170,4 +180,3 @@ def apply_deployment_status(
     report.by_status = dict(sorted(status_counts.items()))
     report.by_level = dict(sorted(level_counts.items()))
     return report
-

@@ -100,6 +100,105 @@ def validate_delivery_contract(country: str, gpkg: Path, contract: dict) -> dict
     return {"total_features": total, "layer_counts": counts, "crs": expected["crs"]}
 
 
+def validate_zone_reference_frames(
+    frames: dict[str, gpd.GeoDataFrame], expected: dict,
+) -> dict:
+    """Require service-zone identity to reach every layer that owns a reference."""
+
+    zpm = frames["ZPM"]
+    znro = frames["ZNRO"]
+    if len(zpm) != int(expected.get("zpm_count", len(zpm))):
+        raise AssertionError(f"ZPM count changed: {len(zpm)}")
+    if len(znro) != int(expected.get("znro_count", len(znro))):
+        raise AssertionError(f"ZNRO count changed: {len(znro)}")
+
+    required = {
+        "SITE": ("REF_PLAQUE", "REF_NRO"),
+        "BOITE": ("REF_PLAQUE", "REF_NRO", "REF_PM"),
+        "CABLE": ("REF_PLAQUE", "REF_NRO", "REF_PM"),
+        "IMB": ("REF_PLAQUE",),
+        "PTECH": ("REF_PLAQUE",),
+        "INFRASTRUCTURE": ("REF_PLAQUE",),
+        "ZPM": ("REF_PLAQUE", "REF_NRO", "REF_SRO"),
+        "ZNRO": ("REF_PLAQUE", "REF_NRO"),
+    }
+    for layer, fields in required.items():
+        frame = frames[layer]
+        for field in fields:
+            if field not in frame.columns:
+                raise AssertionError(f"{layer} missing field {field}")
+            values = frame[field].fillna("").astype(str).str.strip()
+            if values.eq("").any():
+                raise AssertionError(f"{layer} has empty {field}")
+
+    zpm_codes = set(zpm["CODE"].fillna("").astype(str).str.strip()) - {""}
+    site_codes = set(
+        frames["SITE"]["CODE"].fillna("").astype(str).str.strip()
+    ) - {""}
+    zpm_roots = set(zpm["REF_SRO"].fillna("").astype(str).str.strip()) - {""}
+    if expected.get("zpm_one_per_fdt"):
+        if zpm_codes != site_codes or zpm_roots != site_codes:
+            raise AssertionError(
+                "ZPM CODE/REF_SRO does not form one service zone per SITE root: "
+                f"zpm={sorted(zpm_codes)}, roots={sorted(zpm_roots)}, "
+                f"sites={sorted(site_codes)}"
+            )
+    for layer in ("BOITE", "CABLE"):
+        refs = set(
+            frames[layer]["REF_PM"].fillna("").astype(str).str.strip()
+        ) - {""}
+        if not refs.issubset(site_codes & zpm_codes):
+            raise AssertionError(
+                f"{layer} REF_PM references unknown service roots: "
+                f"{sorted(refs - (site_codes & zpm_codes))}"
+            )
+
+    plaques = set(zpm["REF_PLAQUE"].astype(str).str.strip())
+    nros = set(zpm["REF_NRO"].astype(str).str.strip())
+    for layer, fields in required.items():
+        frame = frames[layer]
+        if "REF_PLAQUE" in fields:
+            values = set(frame["REF_PLAQUE"].fillna("").astype(str).str.strip()) - {""}
+            if not values.issubset(plaques):
+                raise AssertionError(f"{layer} REF_PLAQUE is inconsistent with ZPM")
+        if "REF_NRO" in fields:
+            values = set(frame["REF_NRO"].fillna("").astype(str).str.strip()) - {""}
+            if not values.issubset(nros):
+                raise AssertionError(f"{layer} REF_NRO is inconsistent with ZPM")
+
+    expected_counts = expected.get("zpm_service_counts") or {}
+    if expected_counts:
+        actual_counts = {
+            str(row["CODE"]): int(row.get("NB_PRISES") or 0)
+            for _, row in zpm.iterrows()
+        }
+        if actual_counts != expected_counts:
+            raise AssertionError(
+                f"ZPM service counts changed: expected={expected_counts}, actual={actual_counts}"
+            )
+
+    if expected.get("zpm_partition_covers_znro"):
+        zone_union = unary_union(list(zpm.geometry))
+        nro_union = unary_union(list(znro.geometry))
+        tolerance = max(1e-18, float(nro_union.area) * 1e-9)
+        if zone_union.symmetric_difference(nro_union).area > tolerance:
+            raise AssertionError("ZPM partition no longer covers the ZNRO geometry")
+        overlap = 0.0
+        for left in range(len(zpm)):
+            for right in range(left + 1, len(zpm)):
+                overlap += zpm.geometry.iloc[left].intersection(
+                    zpm.geometry.iloc[right]
+                ).area
+        if overlap > tolerance:
+            raise AssertionError("ZPM service zones overlap")
+
+    return {
+        "zpm_codes": sorted(zpm_codes),
+        "site_codes": sorted(site_codes),
+        "all_reference_fields_complete": True,
+    }
+
+
 def validate_indonesia_cable_frames(
     cable: pd.DataFrame,
     infrastructure: pd.DataFrame,
@@ -758,6 +857,52 @@ def main() -> None:
     isite = gpd.read_file(indonesia, layer="SITE")
     iboite = gpd.read_file(indonesia, layer="BOITE")
     iimb = gpd.read_file(indonesia, layer="IMB")
+    if not cable["TYPE_PROP"].fillna("").eq("CONSTRUCTION").all():
+        raise AssertionError("Indonesia planned CABLE TYPE_PROP is incomplete")
+    if cable["DIAMETRE"].notna().any():
+        raise AssertionError("Indonesia CABLE diameter was filled without a matched product spec")
+    if not isite["COMMUNE"].fillna("").eq("HUTABOHU").all():
+        raise AssertionError("Indonesia SITE commune extraction changed")
+    if not isite["FABRIQUANT"].fillna("").eq("FiberHome").all():
+        raise AssertionError("Indonesia SITE reviewed manufacturer default changed")
+    if set(isite["REF_PRODUIT"].fillna("")) != {"FDT 48F", "FDT 72F"}:
+        raise AssertionError("Indonesia FDT block-capacity product descriptions changed")
+    if not isite["MODE_POSE"].fillna("").eq("AERIEN").all():
+        raise AssertionError("Indonesia SITE exact APPUI co-location should map to AERIEN")
+    if not iboite["VILLE"].fillna("").eq("LIMBOTO BARAT").all():
+        raise AssertionError("Indonesia BOITE city hierarchy extraction changed")
+    if not iboite["REF_BPE"].fillna("").eq("FAT 16F").all():
+        raise AssertionError("Indonesia BOITE generic product description changed")
+    for field in ("NB_LOGEMENT", "NB_FIBRE_UTIL"):
+        if iboite[field].isna().any():
+            raise AssertionError(f"Indonesia BOITE {field} still has unresolved service sets")
+    if not ptech["VILLE"].fillna("").eq("LIMBOTO BARAT").all():
+        raise AssertionError("Indonesia PTECH city hierarchy extraction changed")
+    if not ptech["NATURE"].fillna("").eq("AUTRE").all():
+        raise AssertionError("Indonesia PTECH reviewed nature default changed")
+    if not ptech["TYPE_APPUI"].fillna("").eq("S").all():
+        raise AssertionError("Indonesia PTECH reviewed support type default changed")
+    planned_poles = ptech[ptech["SOURCE_LAYER"].fillna("").str.match(r"(?i)^NEW POLE 7-")]
+    existing_poles = ptech[ptech["SOURCE_LAYER"].fillna("").str.match(r"(?i)^EXISTING POLE$")]
+    if len(planned_poles) != 118 or not planned_poles["HAUTEUR_APPUI"].fillna(-1).eq(7).all():
+        raise AssertionError("Indonesia source-layer pole height extraction changed")
+    if len(existing_poles) != 49 or existing_poles["HAUTEUR_APPUI"].notna().any():
+        raise AssertionError("Indonesia existing poles received an invented height")
+    if ptech["EFFORT_APPUI"].notna().any():
+        raise AssertionError("Indonesia pole effort was filled without direct evidence")
+    for field, expected in (
+        ("VILLE", "LIMBOTO BARAT"), ("COMMUNE", "HUTABOHU"),
+        ("PROVINCE", "GORONTALO REGENCY"), ("REGION", "GORONTALO"),
+        ("RACCORDEMENT", "AERIEN"),
+    ):
+        if not iimb[field].fillna("").eq(expected).all():
+            raise AssertionError(f"Indonesia IMB {field} enrichment changed")
+    residential = iimb[iimb["SOURCE_PREMISE_LABEL"].fillna("").str.fullmatch(r"\d+")]
+    public = iimb[~iimb.index.isin(residential.index)]
+    if len(residential) != 679 or not residential["TYPE_CLIENT"].fillna("").eq("RESIDENTIEL").all():
+        raise AssertionError("Indonesia numeric Homepass classification changed")
+    if len(public) != 3 or not public["TYPE_CLIENT"].fillna("").eq("ADMINISTRATION").all():
+        raise AssertionError("Indonesia named public-service classification changed")
     indonesia_cable_delivery = validate_indonesia_cable_frames(
         cable,
         infrastructure,
@@ -839,16 +984,25 @@ def main() -> None:
         ("Morocco", morocco, mshape),
         ("Indonesia", indonesia, ishape),
     ):
-        zone_counts[country.lower()] = {}
-        for layer_name in ("ZPM", "ZNRO"):
-            rich = gpd.read_file(gpkg, layer=layer_name)
+        frames = {
+            layer_name: gpd.read_file(gpkg, layer=layer_name)
+            for layer_name in LAYERS
+        }
+        for layer_name in LAYERS:
             portable = gpd.read_file(shape_dir / f"{layer_name}.shp")
-            if len(rich) != 1 or len(portable) != 1:
+            if len(frames[layer_name]) != len(portable):
                 raise AssertionError(
                     f"{country} {layer_name} count changed: "
-                    f"GPKG={len(rich)}, Shapefile={len(portable)}"
+                    f"GPKG={len(frames[layer_name])}, Shapefile={len(portable)}"
                 )
-            zone_counts[country.lower()][layer_name] = 1
+        expected_zone = {
+            **contract["countries"][country]["invariants"],
+            "zpm_count": contract["countries"][country]["layer_counts"]["ZPM"],
+            "znro_count": contract["countries"][country]["layer_counts"]["ZNRO"],
+        }
+        zone_counts[country.lower()] = validate_zone_reference_frames(
+            frames, expected_zone,
+        )
 
     report = {
         "regression_contract": {

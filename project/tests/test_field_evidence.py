@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 
-from shapely.geometry import LineString
+from shapely.geometry import LineString, Point
 
 from cad2gis.field_evidence import (
     FieldEvidence,
@@ -204,3 +204,84 @@ def test_does_not_backfill_strict_evidence_from_value_without_audit_markers():
     assert result["attached"] == 0
     assert evidence_for(cable, "CODE") is None
     assert evidence_for(cable, "CAPACITE") is None
+
+
+def test_formal_registry_governs_the_canonical_imb_total_field():
+    imb = feature("IMB", "I1", Point(0, 0), {"NB_LOC_TOT": 1})
+
+    report = validate_field_evidence([imb], {
+        "enforce_all_formal_nonempty": True,
+        "field_rules": {},
+    })
+
+    assert report["invalid"] == [{
+        "layer": "IMB",
+        "handle": "I1",
+        "field": "NB_LOC_TOT",
+        "reason": "MISSING_EVIDENCE",
+        "evidence_level": "",
+    }]
+
+
+def test_formal_registry_governs_all_canonical_imb_address_and_building_fields():
+    values = {
+        "COMPLEMENT_NUM": "BIS",
+        "CODE_VOIE": "R01",
+        "NUM_GESTIONNAIRE": "0600000000",
+        "NB_ETAGE": 2,
+        "COL_MONTANTE": "OUI",
+        "SOUS_SOL_COMMUN": "NON",
+    }
+    imb = feature("IMB", "I2", Point(0, 0), values)
+
+    report = validate_field_evidence([imb], {
+        "enforce_all_formal_nonempty": True,
+        "field_rules": {},
+    })
+
+    assert {item["field"] for item in report["invalid"]} == set(values)
+    assert {item["reason"] for item in report["invalid"]} == {"MISSING_EVIDENCE"}
+
+
+def test_default_policy_rejects_an_unresolved_formal_zone_reference():
+    zpm = feature("ZPM", "Z1", Point(0, 0), {"REF_NRO": "NRO-PLAQUE"})
+    attach_field_evidence(zpm, FieldEvidence(
+        field="REF_NRO",
+        value="NRO-PLAQUE",
+        evidence_level="UNRESOLVED",
+        source_type="UNAVAILABLE",
+        rule_id="AMBIGUOUS_CODE_GRAMMAR",
+        source_refs=("ZONE_CODE:PLAQUE-PM01",),
+        confidence=0.0,
+        scope="PROJECT_CODE_FAMILY",
+        decision_status="UNRESOLVED",
+    ))
+
+    report = validate_field_evidence([zpm])
+
+    assert report["invalid"] == [{
+        "layer": "ZPM",
+        "handle": "Z1",
+        "field": "REF_NRO",
+        "reason": "NO_ACCEPTED_EVIDENCE",
+        "evidence_level": "",
+    }]
+
+
+def test_default_policy_audits_a_topology_propagated_site_reference():
+    site = feature("SITE", "S1", Point(0, 0), {"REF_PLAQUE": "P"})
+    attach_field_evidence(site, FieldEvidence(
+        field="REF_PLAQUE",
+        value="P",
+        evidence_level="TOPOLOGY_STRICT",
+        source_type="PROJECT",
+        rule_id="FINAL_ZONE_RELATION_PLAQUE_FROM_SERVICE_TREE",
+        source_refs=("SITE:S1", "SERVICE_ROOT:FDT-01", "ZPM:Z1"),
+        confidence=0.95,
+        scope="SERVICE_TREE",
+    ))
+
+    report = validate_field_evidence([site])
+
+    assert report["invalid"] == []
+    assert report["accepted_by_level"] == {"TOPOLOGY_STRICT": 1}

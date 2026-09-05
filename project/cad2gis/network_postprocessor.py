@@ -2633,7 +2633,6 @@ def ensure_infrastructure_coverage(
         explicit_mode = "FACADE" if "FACADE" in family_text else (
             "AERIEN" if "ADSS" in family_text or "AERIEN" in family_text else None
         )
-        infra_type = explicit_mode or "UNDERGROUND"
         derived_props = {
             "SOURCE_CABLE": cprops.get("CODE"),
             "SOURCE_CABLE_HANDLE": cable.handle,
@@ -2661,7 +2660,11 @@ def ensure_infrastructure_coverage(
                     "CARRIER_CONFIRMED_INSTALLATION_MODE_UNPROVEN"
                 )
         else:
-            derived_props["TYPE"] = infra_type
+            if explicit_mode:
+                derived_props["TYPE"] = explicit_mode
+                derived_props["TYPE_SOURCE"] = "EXPLICIT_CABLE_LAYER_MODE"
+            else:
+                derived_props["TYPE_NULL_REASON"] = "CARRIER_INSTALLATION_MODE_UNPROVEN"
         feature = GISFeature(
             handle=f"INF-{cable.handle}",
             feature_type="INFRASTRUCTURE",

@@ -2,14 +2,14 @@
 
 面向通信工程 DWG/DXF 的证据驱动 CAD→GIS 转换系统。系统从图层、块、文字、图例、材料表、纸空间 TOPOLOGY、几何接触和网络上下文中提取语义，输出可在 QGIS 中直接核验的八图层交付包。
 
-> 当前口径日期：2026-09-03。历史文档和历史产物不能覆盖本页、`project/docs/progress/HANDOFF.md` 与仓库 Skill 的现行规则。
+> 当前口径日期：2026-09-06。历史文档和历史产物不能覆盖本页、`project/docs/progress/HANDOFF.md` 与仓库 Skill 的现行规则。
 
 ## 当前可交付基线
 
 | 数据集 | SITE | BOITE | PTECH | IMB | CABLE | INFRASTRUCTURE（文中简称 INF） | ZPM | ZNRO | 合计 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Morocco / AGA-ALB-TR2 | 1 | 46 | 0 | 17 | 25 | 34 | 1 | 1 | 125 |
-| Indonesia / Gorontalo | 2 | 43 | 167 | 682 | 43 | 41 | 1 | 1 | 980 |
+| Indonesia / Gorontalo | 2 | 43 | 167 | 682 | 43 | 41 | 2 | 1 | 981 |
 
 权威成品：
 
@@ -31,6 +31,7 @@
 9. `IMB.BPE_CODE` 表达可追溯的服务关系；当 IMB 与其唯一引用的 PBO 精确共点、建筑面和末端网络证据完整时，可据项目负责人确认写入 `BOITE.MODE_POSE=IMMEUBLE` 与建筑接入角色。普通邻近、多候选或未解析关系不得反推；标注碰撞时 IMB 优先于 BOITE，符号和属性仍全部保留。
 10. 新图纸的服务关系由结构证据选择策略：`Imm + 建筑边界 + PBO` 走终端建筑关系，`Home Number + FAT AREA + FAT` 走 Homepass 区域关系，两套证据同时完整才走混合策略；证据不完整时保持保守，不按国家名强行套路线。
 11. 项目参与方由系统从 DWG 标题栏文字、块属性、纸空间嵌套块及可搜索的 Logo/OLE 回退文字提取，不依赖用户口头指定。`CLIENT/MASTER OF WORK/ENTREPRISE` 等角色栏关系优先于公司词典；唯一运营方可低等级填充 `PROPRIETAIRE/GESTIONNAIRE`，对象级明确运营方覆盖项目默认。设计或供应单位只写备注并保存独立证据链，不能冒充产权方或管理方。
+12. 一个父 ZPM 覆盖多个可证实 FDT/SRO 服务根时，先按 CABLE 端点、`REF_PM`、`CABLE_AMONT`、`BPE_CODE`、`CODE_PTC` 和 `CODE_INFRA` 解析服务树，再在父边界内生成互不重叠且并集严格等于父区的子 ZPM。子区 `CODE/REF_SRO/REF_PM` 指向实际服务根；冲突关系不按距离强分。
 
 更完整的方法论见 `skills/cad2gis-semantic-enrichment/SKILL.md`。
 
@@ -80,7 +81,7 @@ DWG 需要 AutoCAD accoreconsole、ODA File Converter 或 LibreDWG；生成完�
 
 ## 当前验证
 
-- 交付回归契约：Morocco 125、Indonesia 980，八层数量与 EPSG:4326 输出一致。
+- 交付回归契约：Morocco 125、Indonesia 981，八层数量与 EPSG:4326 输出一致；Indonesia 两个 ZPM 不重叠且并集等于上级 ZNRO。
 - FDT/SITE：Morocco 1 个 SITE 连接 7 条光缆并保留 7 个源端口；Indonesia 2 个 SITE 各直接连接 4 条正式光缆，3 个源端口仍保留为来源证据。
 - 印尼 FAT/PTECH/CABLE：43/43 FAT 与 PTECH 几何完全重合、容量均为 16；43/43 FAT 既与记录光缆 HANDLE 共点，也是正式 CABLE 的精确端点。7 个来源路线尾端和 36 个来源路线内部节点按同 HANDLE 精确节点证据共点，未改动不同 HANDLE 的交叉线。
 - 印尼 CABLE/INF 覆盖：43/43 正式 CABLE 的 `CODE/NOM/CAPACITE/TUBE_COUNT/LONGUEUR/TOPOLOGY_TREE_ROOT/ORIGINE/EXTREMITE/REF_PM` 均完整，两端设备为 43、单端 0、无端点 0。41/41 INF 的 `CODE/NOM/TYPE/LONGUEUR/TYPE_LOG/ORIGINE/EXTREMITE` 均完整且两端精确引用 PTECH；其中 16 条来源句柄可追溯的派生 INF 连续覆盖 43/43 正式 CABLE，最大未覆盖长度 0 m，25 条 Sling Wire 不参与该派生同步。
@@ -95,7 +96,7 @@ DWG 需要 AutoCAD accoreconsole、ODA File Converter 或 LibreDWG；生成完�
 - 两国尚无满足 `project/data/ground_truth/` 冻结契约的 GIS 人工 ground truth，不能宣称“转换准确率 100%”。历史人工表只能作为重新抽检的种子，不是当前版本的正确率分母。
 - 摩洛哥 17 个 `Imm xx` 均按源文字保留。共享边界文字先保留全部候选面，再仅在全体 `Imm` 标签与可服务建筑面存在唯一完整一一匹配时消歧；因此 `Imm 08` 可由图结构唯一落到 `PBO-AGA-ALB-TR2-241`，二者精确共点。该规则不依赖工程名、编号、HANDLE 或坐标。17 个唯一引用且精确共点的 PBO 按项目负责人确认写入 `MODE_POSE=IMMEUBLE`。
 - 印尼 43 个 DMPH/PTECH 是 FAT 共点锚点，不应为了“必须落在 INF 上”而移动。P056/P057 已由模型空间共同端点形成节点，不应仅凭纸空间布局观感再次切线或制造新边。
-- 两国 ZPM/ZNRO 当前各 1 个，属于现有规则生成的待复核服务区，不得冒充运营商权威边界。
+- Morocco 当前 1 个 ZPM/1 个 ZNRO；Indonesia 当前按两个可证实 FDT 服务树拆为 2 个 ZPM，并共同覆盖 1 个 ZNRO。它们仍是源边界内的设计服务区，不冒充运营商权威行政边界。
 - 大量业务属性在 CAD 和现有参考中没有证据，NULL 是正确结果；候选值必须写入 candidate/provenance 字段。
 - 远程底图仍受网络、服务端和 QGIS 缓存影响；地图钩子已隔离标签刷新，但不能消除瓦片下载本身的延迟。
 - 当前工作树基于旧本地提交积累改造，远端分支同步方式见 `project/docs/progress/GIT_SYNC_GUIDE.md`，不能直接 pull 覆盖。

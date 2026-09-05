@@ -39996,132 +39996,72 @@
     }
   ],
   "null_summary": {
-    "OTHER_FIELDS_REQUIRE_SOURCE_OR_EXTERNAL_DATA": 977,
+    "OTHER_FIELDS_REQUIRE_SOURCE_OR_EXTERNAL_DATA": 978,
     "NO_CONFIRMED_SOURCE": 3
   },
   "field_null_summary": {
     "SITE": {
       "features": 2,
-      "missing": {
-        "REF_PLAQUE": 2,
-        "REF_NRO": 2,
-        "FABRIQUANT": 2,
-        "REF_PRODUIT": 2,
-        "MODE_POSE": 2,
-        "ADRESSE": 2,
-        "COMMUNE": 2,
-        "CODE_POSTAL": 2
-      },
+      "missing": {},
       "reason": "NO_SOURCE_OR_CONFIRMED_PROJECT_DATA"
     },
     "BOITE": {
       "features": 43,
       "missing": {
-        "REF_PLAQUE": 43,
-        "REF_NRO": 43,
-        "REF_PM": 43,
-        "TYPE_STRUC": 43,
-        "NB_LOGEMENTS": 43,
-        "NB_SPLICES": 43,
-        "NB_FIBRES_UTILISEES": 43,
-        "FABRIQUANT": 43,
-        "REF_BPE": 43,
-        "NB_CASSETTES": 43,
-        "CABLE_AMONT": 43,
-        "ADRESSE": 43,
-        "VILLE": 43,
-        "CODE_POSTAL": 43
+        "NB_CASSETTES_MAX": 43
       },
       "reason": "NO_SOURCE_OR_CONFIRMED_PROJECT_DATA"
     },
     "INFRASTRUCTURE": {
       "features": 41,
       "missing": {
-        "REF_PLAQUE": 41,
-        "COMPOSITION": 41
+        "COMPOSITION": 16
       },
       "reason": "NO_SOURCE_OR_CONFIRMED_PROJECT_DATA"
     },
     "PTECH": {
       "features": 167,
       "missing": {
-        "REF_PLAQUE": 167,
-        "NATURE": 167,
-        "HAUTEUR_APPUI": 167,
-        "TYPE_APPUI": 167,
-        "EFFORT_APPUI": 167,
-        "ADRESSE": 167,
-        "VILLE": 167,
-        "CODE_POSTAL": 167
+        "HAUTEUR_APPUI": 49,
+        "EFFORT_APPUI": 167
       },
       "reason": "NO_SOURCE_OR_CONFIRMED_PROJECT_DATA"
     },
     "ZNRO": {
       "features": 1,
-      "missing": {
-        "REF_PLAQUE": 1,
-        "REF_NRO": 1,
-        "NB_PRISES": 1
-      },
-      "reason": "NO_SOURCE_OR_CONFIRMED_PROJECT_DATA"
-    },
-    "ZPM": {
-      "features": 1,
-      "missing": {
-        "REF_PLAQUE": 1,
-        "REF_NRO": 1,
-        "REF_SRO": 1,
-        "REF_PM": 1,
-        "NB_PRISES": 1
-      },
+      "missing": {},
       "reason": "NO_SOURCE_OR_CONFIRMED_PROJECT_DATA"
     },
     "IMB": {
       "features": 682,
       "missing": {
         "CODE": 3,
-        "REF_PLAQUE": 682,
-        "REGION": 682,
-        "PROVINCE": 682,
-        "VILLE": 682,
-        "COMMUNE": 682,
         "QUARTIER": 682,
-        "CODE_POSTAL": 682,
         "NUMERO_VOIE": 3,
-        "COMPLEMENT_NUMERO": 682,
+        "COMPLEMENT_NUM": 682,
+        "CODE_VOIE": 682,
         "TYPE_VOIE": 682,
         "NOM_VOIE": 682,
         "COMPLEMENT_VOIE": 682,
-        "TYPE_BATIMENT": 682,
-        "TYPE_CLIENT": 682,
-        "NB_LOC_RES": 682,
-        "NB_LOC_PRO": 682,
-        "NB_LOC_TOTAL": 682,
-        "RACCORDEMENT": 682,
         "GESTION": 682,
-        "NUM_GESTION": 682,
-        "NB_ETAGES": 682,
-        "COLONNE_MONTANTE": 682,
+        "NUM_GESTIONNAIRE": 682,
+        "NB_ETAGE": 682,
+        "COL_MONTANTE": 682,
         "SOUS_SOL": 682,
-        "SOUS_SOL_CABLE": 682
+        "SOUS_SOL_COMMUN": 682
       },
       "reason": "NO_SOURCE_OR_CONFIRMED_PROJECT_DATA"
     },
     "CABLE": {
       "features": 43,
       "missing": {
-        "REF_PLAQUE": 43,
-        "REF_NRO": 43,
-        "CODE_INFRA": 43,
-        "DIAMETRE": 43,
-        "MODE_POSE": 43,
-        "FABRIQUANT": 43,
-        "REF_PRODUIT": 43,
-        "TYPE_FIBRE": 43,
-        "NB_FIBRES_UTILISEES": 43,
-        "NB_FIBRES_DISPONIBLES": 43,
-        "TYPE_PROPRIETE": 43
+        "DIAMETRE": 43
       },
+      "reason": "NO_SOURCE_OR_CONFIRMED_PROJECT_DATA"
+    },
+    "ZPM": {
+      "features": 2,
+      "missing": {},
       "reason": "NO_SOURCE_OR_CONFIRMED_PROJECT_DATA"
     }
   },
@@ -41184,11 +41124,22 @@
     "invalid": [],
     "accepted_by_level": {
       "HUMAN_CONFIRMED": 43,
-      "PROFILE_DEFAULT": 899,
-      "RULE_INFERRED": 674,
-      "SOURCE_STRICT": 251,
-      "TOPOLOGY_STRICT": 295
+      "PROFILE_DEFAULT": 986,
+      "RULE_INFERRED": 1606,
+      "SOURCE_STRICT": 235,
+      "TOPOLOGY_STRICT": 1352
     }
+  },
+  "final_deployment_status_inference": {
+    "assigned": 0,
+    "by_status": {
+      "EN PROJET": 813
+    },
+    "by_level": {
+      "PROFILE_DEFAULT": 813
+    },
+    "conflicts": [],
+    "skipped": 167
   },
   "project_participant_field_fill": {
     "project_defaults": 296,
@@ -41200,6 +41151,327 @@
     "unchanged": 682,
     "conflicts": 0,
     "unresolved": 0
+  },
+  "boite_field_enrichment": {
+    "filled": 258,
+    "invalidated": 0,
+    "conflicts": [],
+    "unresolved": [],
+    "by_field": {
+      "CABLE_AMONT": 43,
+      "REF_PM": 43,
+      "TYPE_STRUCTURE": 43,
+      "NB_LOGEMENT": 43,
+      "NB_FIBRE_UTIL": 43,
+      "NB_SPLICES": 43
+    }
+  },
+  "auxiliary_field_enrichment": {
+    "filled": 299,
+    "invalidated": 0,
+    "by_field": {
+      "COMPOSITION": 25,
+      "TYPE": 16,
+      "FABRIQUANT": 86,
+      "CODE_INFRA": 43,
+      "MODE_POSE": 43,
+      "TYPE_FIBRE": 43,
+      "REF_PRODUIT": 43
+    },
+    "conflicts": [],
+    "unresolved": [
+      {
+        "handle": "CABLE-ASM-34D2B6B122AC45B8",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-450D1A9DB818D251",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-C70E08C112872412",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-6B08DE9078AD9536",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-36E37F32E56FAFB1",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-E99D9DD02611F225",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-66306BCFCF0F9DA0",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-82E13B51FC5376EA",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-3200F1C4D80C068A",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-DACBBD85791C7087",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-B73A41E29B041005",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-E106480D91C09BFA",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-9C53A904D0F32933",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-8232C967C0EE0831",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-9E8BD687FCE85DA9",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-76C93D168412F151",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-A4F912B2031EA2DC",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-EB69EDEC800E0E3D",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-F7432438C463DCF2",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-B7C5EBE3F57ABD33",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-47420A1ED28D9FAD",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-B9386E79B8CFE9FD",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-3AE51F81F66E1B1F",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-CCC74747AAEAD2F1",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-2FDE905A7ACCA7A9",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-4667D20BB1221CA7",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-B3036D693C862134",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-50300CB0628E821F",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-CEBA310F54785363",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-B2C1D2D1DA0ACDD0",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-C9D95174F8EE62B4",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-059CC1DC10008B13",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-9A14FB3082975CC5",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-E0176879B0C42E06",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-C996755794C4DA45",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-9849048057BE42B1",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-0EDEEDB93B5152E2",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-BA7F4334F3B6B367",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-CD9D0D201CFC832C",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-5F808C5A863CBD2B",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-8F92D1E2C4EBFD1A",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-833043CB29D45B4A",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "CABLE-ASM-F85DCA8CA8681F13",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      }
+    ]
+  },
+  "evidence_inference_enrichment": {
+    "filled": 7582,
+    "invalidated": 0,
+    "by_field": {
+      "COMMUNE": 684,
+      "VILLE": 892,
+      "PROVINCE": 682,
+      "REGION": 682,
+      "TYPE_PROP": 43,
+      "NATURE": 167,
+      "TYPE_APPUI": 167,
+      "HAUTEUR_APPUI": 118,
+      "FABRIQUANT": 2,
+      "REF_PRODUIT": 2,
+      "MODE_POSE": 2,
+      "REF_BPE": 43,
+      "TYPE_CLIENT": 682,
+      "TYPE_BATIMENT": 682,
+      "NB_LOC_RES": 682,
+      "NB_LOC_PRO": 682,
+      "NB_LOC_TOT": 682,
+      "RACCORDEMENT": 682,
+      "REF_PLAQUE": 2,
+      "REF_NRO": 2,
+      "NB_PRISES": 2
+    },
+    "conflicts": [],
+    "unresolved": [
+      {
+        "layer": "ZPM",
+        "handle": "ZPM-10F07",
+        "field": "REF_SRO",
+        "reason": "NO_UNIQUE_PM_SITE_CODE_MATCH",
+        "zone_code": "IDN-GOR",
+        "matching_site_handles": []
+      }
+    ],
+    "classified_homepass": 682
+  },
+  "zone_relationship_enrichment": {
+    "filled": 1078,
+    "invalidated": 0,
+    "by_field": {
+      "CODE": 2,
+      "REF_PLAQUE": 980,
+      "REF_NRO": 90,
+      "REF_SRO": 2,
+      "REF_PM": 2,
+      "NB_PRISES": 2
+    },
+    "conflicts": [],
+    "unresolved": [],
+    "split_zpm": 2,
+    "replaced_parent_zpm": 1,
+    "root_site_count": 2,
+    "resolved_feature_roots": 826
+  },
+  "drawing_address_enrichment": {
+    "filled": 1106,
+    "invalidated": 0,
+    "by_field": {
+      "CODE_POSTAL": 894,
+      "ADRESSSE": 212
+    },
+    "conflicts": [],
+    "unresolved": [],
+    "source": {
+      "city": null,
+      "address": "HUTABOHU, LIMBOTO BARAT, GORONTALO REGENCY, GORONTALO 96218",
+      "postcode": "96218",
+      "source_refs": [
+        "LAYOUT:FDT-ALL:TEXT:636C"
+      ],
+      "conflicts": []
+    }
   },
   "project_participants": {
     "source": "DWG_TITLE_BLOCK",

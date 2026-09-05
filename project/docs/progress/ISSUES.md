@@ -1,6 +1,29 @@
 # 当前问题与验收缺口
 
-> 更新时间：2026-09-03。只列仍未解决或仍需外部确认的问题；历史项见 `CHANGELOG.md` 与 `archive/`。
+> 更新时间：2026-09-06。只列仍未解决或仍需外部确认的问题；历史项见 `CHANGELOG.md` 与 `archive/`。
+
+## 2026-09-06 多服务根 ZPM 与引用链
+
+- **Indonesia 父 ZPM 已按服务树拆分**：先用 CABLE `REF_PM/ORIGINE/EXTREMITE/CABLE_AMONT`、IMB `BPE_CODE`、PTECH `CODE_PTC` 和 INF `CODE_INFRA` 解析实际 FDT 归属，再以唯一归属的 SITE/BOITE/IMB/路线节点为种子，在原父边界内生成 `FDT-01`、`FDT-02` 两个子 ZPM。两区不重叠、并集等于原父区；不是按国家名、左右方向或单纯最近距离硬切。
+- **区域引用已形成通用传播链**：ZPM `CODE/REF_SRO/REF_PM` 指向实际 SITE 服务根；两区共同使用 `REF_NRO=NRO-IDN-GOR`、`REF_PLAQUE=IDN-GOR`。SITE、BOITE、CABLE、IMB、PTECH、INFRASTRUCTURE 的正式区域引用沿唯一拓扑关系回填；原值和人工值优先，跨根冲突保持未解析。
+- **FAT/PBO 角色已统一，容量口径不混淆**：Indonesia `FAT` 与 Morocco `PBO` 都是末端服务设备，可用于 FDT 服务树和 ZPM 归属检查；但 FAT 的 `CAPACITE` 是用户/分光端口数，不能与上联光缆芯数直接做总量上限比较。
+- **仍需人工看一处源边界异常**：有 1 个已由拓扑唯一归属 `FDT-01` 的 IMB 点位于原始父服务区外约 4 m。正式算法不扩张或伪造边界，只保留拓扑归属和源边界例外供复核。
+
+## 2026-09-05 分级证据回填
+
+- **标准字段与区域身份已同步发布到双国成品**：IMB 合计户数统一使用赛方字段 `NB_LOC_TOT`，字段登记同步恢复 `COMPLEMENT_NUM/CODE_VOIE/NUM_GESTIONNAIRE/NB_ETAGE/COL_MONTANTE/SOUS_SOL_COMMUN`。ZPM/ZNRO 可按经审核的项目 CODE 语法回填 `REF_PLAQUE/REF_NRO`；ZPM 只有在唯一 PM/SITE 对象关系成立时才填 `REF_SRO/REF_PM`。Morocco 本轮区域身份共回填 5 项，Indonesia 回填 4 项；不从 CODE 推断 `NB_PRISES`。
+- **已解决“有证据但被门禁拦截”**：新增通用、profile 驱动的软字段推断器。DWG 项目地址按已审核的行政层级拆分；规划状态、源图层、块属性、精确共点、唯一服务关系和具名公共设施均可形成可复算字段证据。每个值保留等级、来源、规则、引用、置信度和范围；源/人工值仍优先，冲突仍拒绝自动覆盖。
+- **Indonesia 已补齐**：BOITE/PTECH/IMB 的 `VILLE`，IMB 的行政层级、客户/楼栋类型、住宅/专业/合计户数及 `RACCORDEMENT`，CABLE 的 `TYPE_PROP`，118 根新杆的 `HAUTEUR_APPUI`，全部 PTECH 的低置信 `NATURE/TYPE_APPUI`，两个 SITE 的厂商、通用产品描述和精确共杆敷设方式，以及 ZPM/ZNRO 的服务数。SITE 共点支撑物是 `APPUI` 时，正式 `MODE_POSE` 使用该字段合法枚举 `AERIEN`。43 个含学校/住宅的 BOITE 服务集合现按“数字门牌计住宅、学校计占用纤芯”完成 `NB_LOGEMENT/NB_FIBRE_UTIL`。
+- **仍保持空值的严格项**：CABLE `DIAMETRE` 没有匹配产品规格；49 根 Existing 杆没有源高度；全部杆的 `EFFORT_APPUI` 没有额定荷载证据；BOITE `NB_CASSETTES_MAX` 及对象级 BOITE/CABLE 网络引用仍无权威来源。`REF_BPE=FAT 16F`、`FDT 48F/72F` 是低等级通用描述，不是厂家 SKU。
+- **自动化边界**：GPT/人工讨论用于发现并审核规则，不作为运行时答案库。正式重建由确定性程序重新读取 DWG/拓扑；下一张图只有再次满足相同证据链和 profile 授权才会自动填写，否则保持空值或复核。
+
+## 2026-09-04 字段补全验收补充
+
+- 方案与执行说明见 [通用字段补全与地址工具](../gis/20260904_通用字段补全与地址工具.md)。规则、离线测试已实施，最终包发布状态以 HANDOFF 的本轮验收记录为准。
+- **Morocco 两条历史入缆引用待核验**：BPE05 (`100713D2`)、BPE07 (`100713EC`) 原有 CABLE_AMONT 保留，但新纳入 BOITE 字段门禁后，缺少唯一入缆/源接触账本支持，明确报 MISSING_EVIDENCE。不是本轮修改了 CABLE 端点，也不能沿用旧文档“所有字段0 invalid”描述新增门禁。其他44个箱体引用可通过正式末端或已有可定位的中段源接触证据核验。本轮不代替队友修这两条拓扑关系。
+- **真实器材规格仍缺**：CABLE 直径、确切 SKU、杆额定荷载、盒内最大盘纤盒数及部分 INF 管孔组成不可由 logo/容量单独确定。FiberHome、G652、SM SIMPLE MODE、FAT 16F 和 FDT 48F/72F 是获批可复核辅助默认/通用描述，不是现场器材证明。
+- **在线地址尚未实测**：Google/OSM 适配和副本空值回填已实现，默认离线；未调用外部服务，没有邮编准确率结论。印尼96218来自原DWG项目摘要，摩洛哥城市Agadir来自原DWG行政标题；两者不是逐设备场勘地址。
+- **阶段后写入修复**：STATUT 在最终对象集合形成后重应用，避免中间对象替换丢失状态；已存在/人工状态保留且明文可补证据，不被规划默认降级覆盖。
 
 ## P0：正式验收前
 
@@ -19,6 +42,7 @@
 2. **跨布局共享 HANDLE**：仍需扩充父树和 TOPOLOGY 正反样本，防止同一对象在多个视口重复归属。
 3. **Homepass 关系尚未人工签字**：682 条均有源文字、唯一区域和唯一 FAT 关系，自动结构门禁已通过，但 `HUMAN_VERIFICATION_STATUS` 仍为 `NOT_VERIFIED`。需按 43 个服务区分层抽检，特别覆盖 11 个 profile 授权闭合区域、3 个具名学校和边界附近门牌。
 4. **设备间 CABLE 仍需人工拓扑抽检**：自动门禁已把组装/定向复核层降为 0，并生成 43 条设备间逻辑 CABLE，但它们来自 16 条来源路线对象；其中 5 条物理树边被多个下游链路共享。需重点抽查分叉方向、共享干线表达和 43 个端点，不能把“机器可解析”写成“人工正确率 100%”。
+5. **服务边界仍非运营商权威区划**：Indonesia 已按 `FDT-01/FDT-02` 两棵唯一拓扑树拆为两个设计 ZPM，但其外边界仍继承原 CAD 服务区，不应宣传为运营商权威规划边界；上述 1 个边界外 IMB 仍待人工复核。
 
 ## P2：工程技术债
 
@@ -47,7 +71,7 @@
 
 - Indonesia DMPH 第一版尾部短断口修复曾只移动唯一尾端；该历史实现随后被 CABLE 重组覆盖，现已由 2026-09-02 的“同 HANDLE 精确路线节点 + 正式端点门禁”替代。
 - P056/P057 不是待修复的漏交叉：当前正式 CABLE 在 P056 保留 3 个 `13546` 分段端点，在 P057 保留 `13542/13546/13552` 三条源线共同端点。`FDT-ALL` 是纸空间布局证据，不作为覆盖模型空间物理证据的独立新业务线。
-- 设计检查器已把 FDT SITE 纳入 CABLE 合法根节点，同时保持 ZPM/PBO 专属规则仍只接受 PM，Morocco 原 7 条 FDT 端点假阳性已消除。
+- 设计检查器已把 FDT/SRO SITE 纳入 CABLE 与 ZPM 合法服务根；PBO/FAT 按末端服务角色统一检查，同时保持各自容量语义，Morocco 原 7 条 FDT 端点假阳性已消除。
 
 ## 本轮已解决（2026-08-31）
 

@@ -22,6 +22,26 @@ SERVICE_STRATEGIES = {
 _BUILDING_LABEL_RE = re.compile(r"^\s*Imm\s*0*\d{1,4}\s*$", re.I)
 
 
+def resolve_pipeline_capabilities(settings: Optional[Mapping[str, Any]] = None) -> Dict[str, Any]:
+    """Resolve drawing capabilities without consulting a country/profile name."""
+    config = dict(settings or {})
+    return {
+        "derive_immeubles_from_text": bool(
+            config.get("derive_immeubles_from_text", False)
+        ),
+        "collapse_retraced_network_routes": bool(
+            config.get("collapse_retraced_network_routes", False)
+        ),
+        "require_fat_ptech_colocation": bool(
+            config.get("require_fat_ptech_colocation", False)
+        ),
+        "fat_ptech_distance": float(config.get("fat_ptech_distance", 15.0)),
+        "emit_ptech_review_candidates": bool(
+            config.get("emit_ptech_review_candidates", True)
+        ),
+    }
+
+
 def _key(value: Any) -> str:
     return str(value or "").strip().casefold()
 

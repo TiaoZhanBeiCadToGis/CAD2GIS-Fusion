@@ -88,7 +88,7 @@ layers:
     source_building_label_patterns: ['^IMM[- _]?[0-9]+$', '^IMMEUBLE[- _]?[0-9]+$']
     source_label_types: [SOURCE_TEXT_IMM, SOURCE_TEXT_IMMEUBLE]
     building_face_evidence: [POLYGONIZED_SOURCE_BOUNDARY]
-    forbidden_inferences: [TYPE_CLIENT, RACCORDEMENT, NB_LOC_RES, NB_LOC_PRO, NB_LOC_TOTAL]
+    forbidden_inferences: [TYPE_CLIENT, RACCORDEMENT, NB_LOC_RES, NB_LOC_PRO, NB_LOC_TOT]
     profile_gated_inferences: [STATUT]
 
   CABLE:

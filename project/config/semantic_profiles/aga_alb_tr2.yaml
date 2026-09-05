@@ -1,6 +1,43 @@
 # Drawing-specific confirmations for AGA-Al Baraka TR2.
 # The generic engine does not load this file unless the caller passes it.
 telecom_delivery:
+  status_inference:
+    enabled: true
+    drawing_context: PLANNING_DESIGN
+    design_default: EN PROJET
+    default_layers: [SITE, BOITE, PTECH, IMB, CABLE, INFRASTRUCTURE, ZPM, ZNRO]
+    source_fields: [SOURCE_STATUS, STATUS_LABEL, SOURCE_LAYER, LAYER]
+    source_terms:
+      DEPLOYE: [EXISTING, EXIST, EKSISTING]
+      EN PROJET: [NEW, PROPOSED, PLANNED]
+      EN COURS DE DEPLOIEMENT: [UNDER CONSTRUCTION, CONSTRUCTION IN PROGRESS]
+  auxiliary_enrichment:
+    decision_source: USER_APPROVED_AUXILIARY_INFERENCE_20260904
+    defaults:
+      CABLE: {FABRIQUANT: FiberHome, TYPE_FIBRE: G652, REF_PRODUIT: SM SIMPLE MODE}
+      BOITE: {FABRIQUANT: FiberHome}
+    catalog: []
+  boite_enrichment:
+    decision_source: USER_APPROVED_AUXILIARY_INFERENCE_20260904
+    # Building points do not state household totals.
+    household_counting: false
+    default_splices: 0
+  evidence_inference:
+    decision_source: USER_APPROVED_TIERED_FIELD_INFERENCE_20260905
+    zones:
+      relationships:
+        enabled: true
+        split_multi_root_zpm: true
+        single_nro_fallback: true
+        single_pm_fallback: true
+        pm_site_types: [PM, FDT, SRO]
+        decision_source: USER_APPROVED_ZONE_RELATIONSHIP_20260905
+      identity:
+        plate_code_patterns:
+          - "^(?P<plate>.+)-TR\\d+$"
+          - "^(?P<plate>AGA-ALB)$"
+        nro_code_template: "UNF-NRO-{plate_code}"
+        match_pm_site_by_code: true
   region_code: "AGA-ALB"
   rooted_delivery:
     project_code: "AGA-ALB-TR2"

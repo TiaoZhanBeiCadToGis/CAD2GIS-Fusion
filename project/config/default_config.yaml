@@ -181,10 +181,12 @@ telecom_delivery:
   pole_support_ambiguity_margin: 0.25
   # 源块外框明确重合时，允许 BOITE/PTECH 在已关联光缆上收敛为同一点。
   boite_pole_mount_snap_distance: 8.0
-  # 印尼图例的 [16] DMPH/FAT 符号绘在 MR.DMPH 电杆符号内部；这是图纸级
-  # 不变量，不适用于 FDT、摩洛哥 PBO/BPE 或普通最近邻箱体。
-  indonesia_require_fat_ptech_colocation: true
-  indonesia_fat_ptech_distance: 15.0
+  # 图纸能力默认关闭；只有画像确认 FAT/电杆共位关系时才启用。
+  require_fat_ptech_colocation: false
+  fat_ptech_distance: 15.0
+  # 重描线路折叠同样是图纸能力，不能按国家自动启用。
+  collapse_retraced_network_routes: false
+  emit_ptech_review_candidates: true
   # 光缆穿过 BOITE 时只输出复核拆分候选，不直接改写正式 CABLE。
   cable_split_review_tolerance: 0.05
   zone_frame_minimum_area: 1000.0
