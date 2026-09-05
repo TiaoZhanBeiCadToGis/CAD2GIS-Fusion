@@ -1,6 +1,81 @@
 # Drawing-specific identity for the validated Gorontalo DMPH delivery.
 # DMPH tree ownership remains a generic Indonesia-dialect rule; this overlay
 # supplies only the confirmed internal project region code.
+capabilities:
+  homepass_area_service:
+    authorized: true
+    annotation_layers: [Home Number]
+    area_layers: [FAT AREA FDT 1]
+    service_device_patterns: ["\\bFAT\\b", "\\bDMPH[-.]\\d"]
+    area_device_tolerance: 8.0
+    allow_ordered_open_area_closure: true
+  rooted_optical_network:
+    authorized: true
+    source_layers: [FO 24 CORE, FO 48 CORE]
+    evidence_patterns: ["\\bFDT[- ]?0?[12]\\b"]
+    identifier_normalization:
+      recover_displaced_source_identifiers: true
+      source_asset_pattern: '(?:\b(?:EXT\.)?MR[.\-_ ]+[A-Z0-9.\-_]*P\d{2,4}\b|\bDMPH[-.\-_ ]*\d+[.\-_ ]*\d+[.\-_ ]*[A-Z]\d{2}\b)'
+      terminal_asset_pattern: '\bDMPH[-.\-_ ]*\d+[.\-_ ]*\d+[.\-_ ]*[A-Z]\d{2}\b'
+      pole_layer_pattern: '\bPOLE\b'
+      terminal_label_distance: 18.0
+      pole_label_distance: 30.0
+      generate_standard_codes: false
+      source_pole_semantics: true
+      reject_support_identifiers_as_cable_codes: true
+      layout_root_identifiers: true
+  support_colocation:
+    authorized: true
+    source_layers: [NEW POLE, EXISTING POLE, EXT POLE]
+    tolerance: 15.0
+    delivery_relation_types: [boite_ptech]
+    semantic_rules:
+      - rule_id: pole_physical_support_v1
+        source_layer_patterns: ['^(?:NEW|EXISTING|EXT)\s+POLE(?:\s+.*)?$']
+        standard_code: '4104011'
+        attributes: {TYPE: APPUI, TOPOLOGY_ROLE: PHYSICAL_SUPPORT}
+  carrier_network:
+    authorized: true
+    source_layers: [SLING WIRE, DROP DUCT, FEEDER CABLE ROUTE]
+    semantic_rules:
+      - rule_id: sling_wire_non_optical_support_v2
+        source_layers: [SLING WIRE]
+        standard_code: '4203011'
+        attributes:
+          {TYPE_CABLE: SLING_WIRE, TOPOLOGY_ROLE: NON_OPTICAL_SUPPORT, CAPACITY_STATUS: NOT_APPLICABLE}
+      - rule_id: drop_duct_non_optical_route_v2
+        source_layers: [DROP DUCT]
+        standard_code: '4203011'
+        attributes:
+          {TYPE_CABLE: DROP_DUCT, TOPOLOGY_ROLE: NON_OPTICAL_ROUTE, CAPACITY_STATUS: NOT_APPLICABLE}
+      - rule_id: feeder_route_non_optical_route_v2
+        source_layers: [FEEDER CABLE ROUTE]
+        standard_code: '4203011'
+        attributes:
+          {TYPE_CABLE: FEEDER_CABLE_ROUTE, TOPOLOGY_ROLE: NON_OPTICAL_ROUTE, CAPACITY_STATUS: NOT_APPLICABLE}
+  legend_codebook:
+    authorized: true
+    evidence_patterns: [CABLE TYPE, SLING WIRE, DROP DUCT, FEEDER CABLE ROUTE]
+    layout_table_rules:
+      authorized: true
+      rule_id: exploded_splicing_grid_v1
+      source_layers: ['0']
+      minimum_candidates: 8
+      fallback_all_source_lines: true
+  project_participants:
+    authorized: true
+    evidence_patterns: [FiberHome, MyRepublic, PT. EKA MAS REPUBLIK]
+  service_zone_hierarchy:
+    authorized: true
+    source_layers: [FAT AREA FDT 1]
+  address_context:
+    authorized: true
+    evidence_patterns: [GORONTALO, LIMBOTO, HUTABOHU]
+
+capability_planning:
+  execute_plan: true
+  enforce_shadow_equivalence: true
+
 telecom_delivery:
   auxiliary_enrichment:
     decision_source: USER_APPROVED_AUXILIARY_INFERENCE_20260904

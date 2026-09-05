@@ -38,6 +38,13 @@ from .annotation_processor import (
 )
 from .auto_rate_metrics import compute_auto_rate_metrics
 from .config import AppConfig
+from .conversion_manifest import build_conversion_manifest, write_conversion_manifest
+from .capability_detection import (
+    detect_delivery_capabilities,
+    detect_source_capabilities,
+)
+from .capability_plan import build_strategy_plan
+from .capability_model import CapabilityName
 from .context_inference import ContextInferenceEngine, UNCLASSIFIED_CODES, detect_profile
 from .context import PipelineContext
 from .design_checker import DesignChecker
@@ -349,6 +356,9 @@ class Pipeline:
         profile_rules = (cfg.get("drawing_profiles") or {}).get(profile, {})
         if not isinstance(profile_rules, dict):
             profile_rules = {}
+        legend_capability = (
+            (cfg.get("capabilities") or {}).get("legend_codebook") or {}
+        )
         legend_cfg = (cfg.rules or {}).get("legend", {}) or {}
         embedded_title_texts = [
             str(row.get("text") or "")
@@ -384,6 +394,7 @@ class Pipeline:
             polygon_layout_layers=profile_rules.get("polygon_layout_layers"),
             detail_paper_layouts=profile_rules.get("detail_paper_layouts"),
             business_paper_layouts=profile_rules.get("business_paper_layouts"),
+            layout_table_rules=legend_capability.get("layout_table_rules"),
             on_progress=ctx.on_progress,
         )
         ctx.cleaned_primitives = cleaned
@@ -395,6 +406,17 @@ class Pipeline:
         if precheck.profile_layout_marked:
             ctx.stats["profile_layout_marked"] = precheck.profile_layout_marked
         ctx.stats["drawing_profile"] = profile
+        source_capabilities = detect_source_capabilities(
+            ctx.cleaned_primitives,
+            ctx.annotations,
+            self.config,
+        )
+        # Keep the immutable report on the in-memory context and expose only
+        # its JSON-safe representation through stats/report artifacts.
+        ctx._source_capability_report = source_capabilities
+        ctx.stats["capabilities"] = {
+            "source": source_capabilities.to_dict(),
+        }
         ctx.report_progress(
             f"[层2] 预处理完成: {len(cleaned)} 图元, 预检 {precheck.issue_count} 问题"
         )
@@ -947,10 +969,11 @@ class Pipeline:
 
     def _stage4c_multidimensional_classification(self, ctx: PipelineContext) -> None:
         """Populate only evidence-backed semantic dimensions after final CODEs."""
-        profile = str(ctx.stats.get("drawing_profile") or "").lower()
-        if profile != "morocco":
+        if not self._strategy_step_enabled(
+            ctx, "multidimensional_classification"
+        ):
             ctx.stats["multidimensional_classification"] = {
-                "status": "DISABLED_NON_MOROCCO",
+                "status": "DISABLED_WITHOUT_CAPABILITY",
             }
             return
         settings = self.config.get("multidimensional_classification", {}) or {}
@@ -980,8 +1003,7 @@ class Pipeline:
 
     def _stage4d_fusion_fibre_audit(self, ctx: PipelineContext) -> None:
         """Apply unique schematic allocations, then run optional audit."""
-        profile = str(ctx.stats.get("drawing_profile") or "").lower()
-        if profile == "morocco":
+        if self._strategy_step_enabled(ctx, "schematic_fibre_allocation"):
             result = apply_schematic_fibre_fields(ctx.annotations, ctx.gis_features)
             ctx.stats["schematic_fibre_field_fill"] = result
             ctx.report_progress(
@@ -998,6 +1020,15 @@ class Pipeline:
             "[融合审计] 纤芯候选完成: "
             f"候选 {len(result['candidates'])}, "
             f"未解析 {len(result['unresolved'])}"
+        )
+
+    @staticmethod
+    def _strategy_step_enabled(ctx: PipelineContext, step_id: str) -> bool:
+        plan = ctx.stats.get("strategy_plan") or {}
+        return any(
+            str(step.get("step_id")) == step_id and bool(step.get("enabled"))
+            for step in (plan.get("steps") or [])
+            if isinstance(step, dict)
         )
 
     def _stage4e_finalize_field_evidence(self, ctx: PipelineContext) -> None:
@@ -1239,7 +1270,22 @@ class Pipeline:
     def _stage3f_network_finalize(self, ctx: PipelineContext) -> None:
         """Normalise IDs, repair topology, and enforce the clean eight layers."""
         settings = self.config.get("telecom_delivery", {}) or {}
-        profile = str(ctx.stats.get("drawing_profile") or "").lower()
+        source_capability_report = getattr(
+            ctx, "_source_capability_report", None
+        )
+        if source_capability_report is None:
+            source_capability_report = detect_source_capabilities(
+                ctx.cleaned_primitives or ctx.primitives,
+                ctx.annotations,
+                self.config,
+            )
+            ctx._source_capability_report = source_capability_report
+        rooted_capability_settings = source_capability_report.require(
+            CapabilityName.ROOTED_OPTICAL_NETWORK
+        ).settings
+        identifier_settings = rooted_capability_settings.get(
+            "identifier_normalization", {}
+        )
         rooted_delivery = settings.get("rooted_delivery", {}) or {}
         cable_delivery = settings.get("cable_delivery", {}) or {}
         capabilities = resolve_pipeline_capabilities(settings)
@@ -1251,7 +1297,7 @@ class Pipeline:
             region,
             schematic_hints=ctx.stats.get("schematic_hints"),
             annotation_distance=float(settings.get("identifier_annotation_distance", 8.0)),
-            drawing_profile=profile,
+            identifier_settings=identifier_settings,
         )
         tree_stats = apply_dmph_tree_constraints(
             ctx.gis_features,
@@ -1370,6 +1416,21 @@ class Pipeline:
             if item.standard_code == "4102011"
             and item.geometry is not None and not item.geometry.is_empty
         ]
+        preliminary_delivery_capabilities = detect_delivery_capabilities(
+            ctx.gis_features,
+            source_capability_report,
+            self.config,
+        )
+        preliminary_capabilities = source_capability_report.merged_with(
+            preliminary_delivery_capabilities
+        )
+        preliminary_strategy_plan = build_strategy_plan(
+            preliminary_capabilities
+        )
+        planning_settings = self.config.get("capability_planning", {}) or {}
+        execute_capability_plan = bool(
+            planning_settings.get("execute_plan", False)
+        )
         service_relationship_stats = resolve_service_relationships(
             ctx.gis_features,
             ctx.annotations,
@@ -1383,6 +1444,9 @@ class Pipeline:
                 if len(root_candidates) == 1 else None
             ),
             building_primitives=ctx.cleaned_primitives,
+            strategy_plan=(
+                preliminary_strategy_plan if execute_capability_plan else None
+            ),
         )
         imb_stats = {
             **service_relationship_stats,
@@ -1458,6 +1522,45 @@ class Pipeline:
             "business_features": len(ctx.gis_features),
             "review_features": len(ctx.review_features),
         }
+        delivery_capability_report = detect_delivery_capabilities(
+            ctx.gis_features,
+            source_capability_report,
+            self.config,
+        )
+        merged_capability_report = source_capability_report.merged_with(
+            delivery_capability_report
+        )
+        strategy_plan = build_strategy_plan(merged_capability_report)
+        capability_stats = ctx.stats.setdefault("capabilities", {})
+        capability_stats.update({
+            "source": source_capability_report.to_dict(),
+            "delivery": delivery_capability_report.to_dict(),
+            "merged": merged_capability_report.to_dict(),
+        })
+        ctx.stats["strategy_plan"] = strategy_plan.to_dict()
+        service_decision = service_relationship_stats.get("strategy") or {}
+        actual_strategy = str(
+            service_decision.get("legacy_selected")
+            or service_relationship_stats.get("selected")
+            or ""
+        )
+        planned_strategy = strategy_plan.service_strategy
+        enforce_shadow = bool(planning_settings.get(
+            "enforce_shadow_equivalence", False
+        ))
+        comparison = {
+            "actual": actual_strategy,
+            "planned": planned_strategy,
+            "match": actual_strategy == planned_strategy,
+            "enforced": enforce_shadow,
+        }
+        ctx.stats["strategy_shadow_comparison"] = comparison
+        if enforce_shadow and not comparison["match"]:
+            raise CAD2GISError(
+                "Capability planner service strategy differs from verified execution: "
+                f"{actual_strategy} != {planned_strategy}",
+                source_file=ctx.input_path,
+            )
         ctx.report_progress(
             f"[层3f] 八层净化完成: {len(ctx.gis_features)} 要素, "
             f"PBO落缆 {pbo_stats['pbos'] - len(pbo_stats['unresolved'])}/{pbo_stats['pbos']}, "
@@ -1613,6 +1716,28 @@ class Pipeline:
             )
         except Exception as ex:
             logger.warning("审计报告生成失败(不影响主输出): %s", ex)
+
+        output_value = Path(ctx.output_path)
+        artifact_root = output_value.parent if output_value.is_file() else output_value
+        artifact_files = [
+            path for path in sorted(artifact_root.rglob("*"))
+            if path.is_file() and path.name != "conversion_manifest.json"
+        ]
+        artifacts = {
+            f"file_{index:03d}": path.relative_to(artifact_root)
+            for index, path in enumerate(artifact_files, start=1)
+        }
+        manifest_payload = build_conversion_manifest(
+            ctx,
+            artifacts,
+            publication_status="STAGING",
+        )
+        manifest_path = write_conversion_manifest(
+            artifact_root / "conversion_manifest.json",
+            manifest_payload,
+        )
+        ctx.stats["conversion_manifest"] = str(manifest_path)
+        ctx.stats["publication_status"] = "STAGING"
 
 
 # ──────────────────────────────────────────────────────────────

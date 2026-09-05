@@ -783,14 +783,15 @@ def _mark_profile_layout_elements(
     This function is deliberately opt-in by profile. Morocco keeps the
     existing table/ODF detectors and global semantic rules unchanged.
     """
-    if keep_legend or str(profile or "").lower() != "indonesia":
+    if keep_legend:
         return 0
     # Carry the detected profile into the primitive so the rule engine can
     # apply profile-local exact layer rules without changing Morocco/global
     # semantics.  This is metadata only and does not alter source geometry.
     for prim in prims:
         attrs = prim.block_attrs if isinstance(prim.block_attrs, dict) else {}
-        attrs.setdefault("drawing_profile", "indonesia")
+        if str(profile or "").strip():
+            attrs.setdefault("drawing_profile", str(profile).strip().lower())
         prim.block_attrs = attrs
     layer_names = {
         str(value).strip().upper()
@@ -848,11 +849,12 @@ def _mark_profile_layout_elements(
     return marked
 
 
-def _mark_indonesia_layout_tables(
+def _mark_profile_layout_tables(
     prims: List[CADPrimitive],
+    table_rules: Optional[Dict] = None,
     keep_legend: bool = False,
 ) -> int:
-    """Mark Indonesian model-space ``0``-layer orthogonal tables as evidence.
+    """Mark authorized model-space orthogonal tables as evidence.
 
     The FDT splicing sheets contain an exploded grid whose lines are on the
     generic CAD layer ``0`` and have no block/layer semantics.  Requiring a
@@ -860,11 +862,21 @@ def _mark_indonesia_layout_tables(
     being promoted to a table.  The detector is explicitly Indonesian-only
     and therefore cannot change Morocco's 0-layer ODF handling.
     """
-    if keep_legend:
+    rules = dict(table_rules or {})
+    if keep_legend or not bool(rules.get("authorized", False)):
         return 0
+    source_layers = {
+        str(value).strip().upper()
+        for value in (rules.get("source_layers") or ["0"])
+    }
+    minimum_candidates = int(rules.get("minimum_candidates", 8))
+    fallback_all_source_lines = bool(
+        rules.get("fallback_all_source_lines", False)
+    )
+    detector_prefix = str(rules.get("rule_id") or "profile_orthogonal_grid")
     candidates: List[Tuple[CADPrimitive, Tuple[float, float, float, float], bool, bool]] = []
     for prim in prims:
-        if (prim.layer or "").strip().upper() != "0":
+        if (prim.layer or "").strip().upper() not in source_layers:
             continue
         attrs = prim.block_attrs if isinstance(prim.block_attrs, dict) else {}
         if attrs.get("layout_role"):
@@ -875,7 +887,7 @@ def _mark_indonesia_layout_tables(
         h, v = _axis_flags(prim)
         if h or v:
             candidates.append((prim, tuple(float(x) for x in g.bounds), h, v))
-    if len(candidates) < 8:
+    if len(candidates) < minimum_candidates:
         return 0
 
     short_dims = [
@@ -908,7 +920,7 @@ def _mark_indonesia_layout_tables(
 
     marked = 0
     for indexes in groups.values():
-        if len(indexes) < 8:
+        if len(indexes) < minimum_candidates:
             continue
         hs = sum(1 for i in indexes if candidates[i][2])
         vs = sum(1 for i in indexes if candidates[i][3])
@@ -918,20 +930,23 @@ def _mark_indonesia_layout_tables(
         if hs < 4 or vs < 2 or width <= _DEGEN_TOL or height <= _DEGEN_TOL:
             continue
         for i in indexes:
-            if _set_layout_role(candidates[i][0], "TABLE", "indonesia_orthogonal_grid"):
+            if _set_layout_role(candidates[i][0], "TABLE", detector_prefix):
                 marked += 1
 
     # Any remaining Indonesian layer-0 line has no reliable device/cable
     # identity.  It is safer to retain it as CAD_LAYOUT evidence than to let
     # the geometry fallback manufacture a business object.  This is the
     # profile's explicit abstention policy, not a global rule for Morocco.
-    for prim in prims:
-        if (prim.layer or "").strip().upper() != "0":
-            continue
-        if prim.geometry is None or prim.geometry.is_empty:
-            continue
-        if _set_layout_role(prim, "TABLE", "indonesia_default_layer_evidence"):
-            marked += 1
+    if fallback_all_source_lines:
+        for prim in prims:
+            if (prim.layer or "").strip().upper() not in source_layers:
+                continue
+            if prim.geometry is None or prim.geometry.is_empty:
+                continue
+            if _set_layout_role(
+                prim, "TABLE", f"{detector_prefix}_default_layer_evidence"
+            ):
+                marked += 1
     return marked
 
 
@@ -1130,6 +1145,7 @@ def preprocess(
     polygon_layout_layers: Optional[List[str]] = None,
     detail_paper_layouts: Optional[List[str]] = None,
     business_paper_layouts: Optional[List[str]] = None,
+    layout_table_rules: Optional[Dict] = None,
     enable_zone_detection: bool = True,
     zone_eps: Optional[float] = None,
     zone_eps_factor: float = 0.05,
@@ -1253,15 +1269,15 @@ def preprocess(
     if n_profile_layout:
         _progress(f"[preprocess] {profile} 详图/版面标记: {n_profile_layout} 个")
 
-    # Indonesian FDT-ALL also contains an exploded, semantic-free grid on
-    # layer 0.  Keep it as CAD_LAYOUT evidence before rule matching.
-    if str(profile or "").lower() == "indonesia":
-        n_indonesia_table = _mark_indonesia_layout_tables(
-            cleaned, keep_legend=keep_legend,
-        )
-        report.table_filtered += n_indonesia_table
-        if n_indonesia_table:
-            _progress(f"[preprocess] 印尼 0 层表格证据标记: {n_indonesia_table} 个")
+    # Drawing-authorized exploded grids remain evidence before rule matching.
+    n_profile_table = _mark_profile_layout_tables(
+        cleaned,
+        table_rules=layout_table_rules,
+        keep_legend=keep_legend,
+    )
+    report.table_filtered += n_profile_table
+    if n_profile_table:
+        _progress(f"[preprocess] 画像表格证据标记: {n_profile_table} 个")
 
     # 步骤5：坐标转换（可由 do_reproject 关关；pipeline 推迟到 semantic_map 后执行，
     # 保证步骤2 面积阈值与 rule_engine 的 area_min/area>50 按源投影坐标系米²比较）

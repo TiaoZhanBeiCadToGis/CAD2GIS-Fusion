@@ -129,6 +129,30 @@ drawing_profiles:
         target_code: "4203011"
         target_name: "CABLE"
 
+# ── Evidence capability planning ──
+# These defaults describe what the generic engine is allowed to inspect.  A
+# drawing profile may authorize a capability and supply selectors/tolerances,
+# but no country or profile name selects a complete conversion pipeline.
+capabilities:
+  terminal_building_service: {mode: auto, authorized: false}
+  homepass_area_service: {mode: auto, authorized: false}
+  rooted_optical_network: {mode: auto, authorized: false}
+  support_colocation: {mode: auto, authorized: false}
+  carrier_network: {mode: auto, authorized: false}
+  legend_codebook: {mode: auto, authorized: false}
+  project_participants: {mode: auto, authorized: false}
+  service_zone_hierarchy: {mode: auto, authorized: false}
+  address_context: {mode: auto, authorized: false}
+  schematic_fibre_allocation: {mode: auto, authorized: false}
+  multidimensional_classification: {mode: auto, authorized: false}
+
+capability_planning:
+  # Shadow mode records the planned decisions while verified legacy
+  # executors still run. Profiles enable strict equality only after their
+  # capability report is proven equivalent.
+  enforce_shadow_equivalence: false
+  execute_plan: false
+
 # ── 语义映射 ──
 confidence_threshold: 0.6   # 低置信度阈值，低于此值触发LLM [STD-15]
 annotation_max_distance: 5.0  # 标注空间关联的最大搜索距离（图层单位）

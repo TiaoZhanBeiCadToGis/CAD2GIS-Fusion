@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from cad2gis.config import AppConfig
+from cad2gis.capability_model import CapabilityName
 
 
 def test_semantic_profile_deep_merges_without_replacing_global_config(tmp_path: Path) -> None:
@@ -39,6 +40,16 @@ def test_default_config_contains_no_project_specific_rooted_delivery() -> None:
     assert delivery["service_resolution_strategy"] == "auto"
     assert delivery["homepass_allow_ordered_open_area_closure"] is False
     assert delivery["homepass_code_prefix"] == ""
+    capabilities = config.get("capabilities")
+    assert set(capabilities) == {item.value for item in CapabilityName}
+    assert all(
+        value["mode"] in {"auto", "disabled"}
+        for value in capabilities.values()
+    )
+    assert not any(
+        value.get("authorized", False)
+        for value in capabilities.values()
+    )
 
 
 def test_gorontalo_profile_enables_validated_homepass_area_contract() -> None:
@@ -85,4 +96,32 @@ def test_gorontalo_profile_enables_validated_homepass_area_contract() -> None:
             "legend_cable_spec": "FIBER 48C/4T",
             "legend_tube_count": 4,
         },
+    }
+    capabilities = config.get("capabilities")
+    assert capabilities["homepass_area_service"]["authorized"] is True
+    assert capabilities["rooted_optical_network"]["authorized"] is True
+    assert capabilities["carrier_network"]["authorized"] is True
+    assert config.get("capability_planning") == {
+        "execute_plan": True,
+        "enforce_shadow_equivalence": True,
+    }
+
+
+def test_aga_profile_authorizes_building_and_schematic_capabilities() -> None:
+    root = Path(__file__).resolve().parents[1]
+    config = AppConfig().load().apply_semantic_profile(
+        root / "config" / "semantic_profiles" / "aga_alb_tr2.yaml"
+    )
+
+    capabilities = config.get("capabilities")
+    assert capabilities["terminal_building_service"]["authorized"] is True
+    assert capabilities["rooted_optical_network"]["authorized"] is True
+    assert capabilities["schematic_fibre_allocation"]["authorized"] is True
+    assert capabilities["multidimensional_classification"]["authorized"] is True
+    assert capabilities["terminal_building_service"][
+        "defer_relation_uniqueness_to_resolver"
+    ] is True
+    assert config.get("capability_planning") == {
+        "execute_plan": True,
+        "enforce_shadow_equivalence": True,
     }

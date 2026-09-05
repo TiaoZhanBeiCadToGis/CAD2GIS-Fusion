@@ -16,6 +16,7 @@ from cad2gis.models import CADPrimitive, GISFeature, PrecheckReport
 from cad2gis.preprocessor import (
     _filter_legend_elements,
     _mark_profile_layout_elements,
+    _mark_profile_layout_tables,
     _mark_table_like_elements,
     create_hole_polygon,
     fix_closed_polyline,
@@ -433,15 +434,42 @@ class TestProfileLayoutDetection:
             for prim in prims
         )
 
-    def test_morocco_does_not_use_indonesia_detail_layers(self):
+    def test_configured_detail_layers_do_not_depend_on_profile_name(self):
         prim = CADPrimitive(
             handle="structure", entity_type="LINE", layer="FDT STRUCTURE",
             geometry=LineString([(0, 0), (1, 0)]),
         )
         assert _mark_profile_layout_elements(
             [prim], profile="morocco", detail_layout_layers=["FDT STRUCTURE"]
-        ) == 0
-        assert "layout_role" not in prim.block_attrs
+        ) == 1
+        assert prim.block_attrs["layout_role"] == "DETAIL_LAYOUT"
+
+    def test_exploded_grid_requires_explicit_capability_authorization(self):
+        prims = [
+            CADPrimitive(
+                handle=f"h-{index}", entity_type="LINE", layer="0",
+                geometry=LineString(coords),
+            )
+            for index, coords in enumerate((
+                [(0, 0), (10, 0)], [(0, 5), (10, 5)],
+                [(0, 10), (10, 10)], [(0, 0), (0, 10)],
+                [(5, 0), (5, 10)], [(10, 0), (10, 10)],
+                [(2, 0), (2, 10)], [(8, 0), (8, 10)],
+            ))
+        ]
+
+        assert _mark_profile_layout_tables(prims, {}) == 0
+        assert _mark_profile_layout_tables(
+            prims,
+            {
+                "authorized": True,
+                "source_layers": ["0"],
+                "minimum_candidates": 8,
+                "fallback_all_source_lines": True,
+                "rule_id": "synthetic_grid",
+            },
+        ) == 8
+        assert all(item.block_attrs["layout_role"] == "TABLE" for item in prims)
 
     def test_indonesia_boundary_fat_is_layout_evidence(self):
         prim = CADPrimitive(

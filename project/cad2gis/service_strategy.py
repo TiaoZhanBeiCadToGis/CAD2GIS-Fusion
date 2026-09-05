@@ -162,6 +162,7 @@ def resolve_service_relationships(
     settings: Optional[Mapping[str, Any]] = None,
     network_root_geometry: Any = None,
     building_primitives: Optional[Sequence[CADPrimitive]] = None,
+    strategy_plan: Any = None,
 ) -> Dict[str, Any]:
     """Select and run service resolvers while preserving audit statistics.
 
@@ -177,7 +178,13 @@ def resolve_service_relationships(
         str(config.get("building_boundary_layer") or "outline")
     ]
     building_types = config.get("building_service_boite_types") or ["PBO"]
-    decision = detect_service_strategy(
+    planned_strategy = (
+        str(getattr(strategy_plan, "service_strategy", "") or "")
+        if strategy_plan is not None else ""
+    )
+    if planned_strategy and planned_strategy not in SERVICE_STRATEGIES:
+        raise ValueError(f"Unsupported planned service strategy: {planned_strategy}")
+    legacy_decision = detect_service_strategy(
         features,
         annotations,
         primitives,
@@ -188,6 +195,24 @@ def resolve_service_relationships(
         building_boundary_layers=building_layers,
         building_boite_types=building_types,
     )
+    if planned_strategy:
+        decision = detect_service_strategy(
+            features,
+            annotations,
+            primitives,
+            configured=planned_strategy,
+            homepass_layers=homepass_layers,
+            fat_area_layers=fat_area_layers,
+            fat_boite_types=fat_types,
+            building_boundary_layers=building_layers,
+            building_boite_types=building_types,
+        )
+        decision["selection_source"] = "CAPABILITY_PLAN"
+        decision["reason"] = "CAPABILITY_DEPENDENCY_PLAN"
+    else:
+        decision = legacy_decision
+    decision["legacy_selected"] = legacy_decision["selected"]
+    decision["executed_selected"] = decision["selected"]
     selected = decision["selected"]
     reviews = review_features if review_features is not None else []
     review_before = len(reviews)

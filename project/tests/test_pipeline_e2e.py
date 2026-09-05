@@ -10,6 +10,7 @@
 """
 
 import os
+from pathlib import Path
 
 
 from cad2gis.config import AppConfig
@@ -28,6 +29,13 @@ class TestPipelineE2E:
         assert os.path.exists(ctx.output_path)
         assert ctx.health_report is not None
         assert ctx.health_report.mapping_rate > 0
+        assert "source" in ctx.stats["capabilities"]
+        assert "delivery" in ctx.stats["capabilities"]
+        assert "strategy_plan" in ctx.stats
+        manifest = Path(ctx.stats["conversion_manifest"])
+        assert manifest.is_file()
+        assert manifest.name == "conversion_manifest.json"
+        assert ctx.stats["publication_status"] == "STAGING"
 
     def test_reproject_when_explicitly_enabled(self, small_dxf, tmp_path):
         """显式指定 source+target 时坐标转 WGS84（reproject 为可选能力，默认透传不转）"""

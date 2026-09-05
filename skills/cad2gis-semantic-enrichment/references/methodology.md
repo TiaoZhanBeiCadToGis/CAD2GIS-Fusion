@@ -249,6 +249,16 @@ not proof that conversion lost the text.
 
 ## Quality gates
 
+- Detect source and delivery capabilities first, then execute a dependency-ordered
+  capability plan.  A drawing profile may authorize evidence selectors and
+  reviewed defaults, but must not choose an entire country pipeline.
+- Keep a locked semantic fingerprint for accepted deliveries.  Before publication,
+  compare eight-layer counts, strict fields, normalized geometry and QGIS layer-tree,
+  renderer, label, alias and scale semantics; ignore only proven generated UUIDs and
+  container timestamps.
+- Emit a versioned, relative-path-only `conversion_manifest.json` so external UI and
+  plugin clients consume stable results rather than internal country routes.
+
 - Eight Shapefile families each have `.shp/.shx/.dbf/.prj/.cpg/.qml/.qmd`.
 - QGZ reopens with zero invalid business layers.
 - Physical objects have populated attribute rows; schema existence alone is not

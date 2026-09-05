@@ -2,6 +2,14 @@
 
 > 状态日期：2026-09-06。本文替代旧 v4/v6、173/173、253/253、277/959 要素和旧 tests 口径。
 
+## 2026-09-06 能力组合转换器（未覆盖 final）
+
+- 主流水线现先检测图纸具备的原子能力，再按依赖组合执行，不再选择一条“摩洛哥路线”或“印尼路线”。未知图纸证据完整即可复用对应算法；证据不足时只跳过相关能力并保留复核信息。
+- 两张已验证图启用新旧策略硬核对：Indonesia 计划与旧逻辑均为 `homepass_fat_area`，Morocco 均为 `terminal_pbo_building`。任何不一致会在发布前中止。
+- 已从两份原始 DWG 重建到 `project/data/output/staging/capability_composition_20260906/`。锁定基线比较结果为双国 `ok=true`：Indonesia 981、Morocco 125 的八层数量、严格字段、规范化几何和 QGIS 图例/标签/比例尺语义均无变化，两个 QGIS 工程均 0 invalid layer。
+- 新增 `conversion_manifest.json` 契约 `1.0`，记录源文件摘要、CRS、八层数量、能力、策略、产物、未解析数量和 `STAGING/VALIDATED/PUBLISHED/REJECTED` 状态。HTTP 返回只增加字段，不移除旧字段，队友可据此适配插件/网站。
+- 当前全量测试 `821 passed、63 warnings`；正式 `final/Indonesia` 与 `final/Morocco` 没有被本轮覆盖。待检查提交范围后形成一个实现提交；暂不远程推送。
+
 ## 2026-09-06 双 FDT 服务树拆区与区域引用传播
 
 - Indonesia 原单一父 ZPM 已按正式拓扑拆为 `FDT-01`、`FDT-02` 两个子区。归属先由 CABLE/BOITE/IMB/PTECH/INF 的唯一服务关系确定，空间边界随后在父区内构造；不按左右位置或最近点先猜归属。

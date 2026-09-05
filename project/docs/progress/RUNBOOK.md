@@ -22,14 +22,14 @@ python -c "import cad2gis; print(cad2gis.__file__)"
 
 ## 2. 构建
 
-覆盖正式成品前，必须先归档当前 `final/<数据集>`。归档统一放在
+所有新图和规则修改必须先输出到 `staging/<数据集>`；不得把 `final` 当试运行目录。覆盖正式成品前，必须先归档当前 `final/<数据集>`。归档统一放在
 `project/data/archive/final_snapshots/<时间>_<数据集>_<基线提交>/`（也可压缩为同名 ZIP），
 确认快照可读后才能执行覆盖。该目录仅用于本地恢复，不提交远端；远端只保留最新正式成品。
 
 ```powershell
 python project/scripts/build_template_delivery.py `
   "<输入 DWG 或 DXF>" `
-  "project/data/output/final/<数据集>" `
+  "project/data/output/staging/<数据集>" `
   --project-name "<稳定项目名>" `
   --profile auto `
   --basemap auto
@@ -37,12 +37,24 @@ python project/scripts/build_template_delivery.py `
 
 只有在证据已经冻结时才显式传 `--semantic-profile project/config/semantic_profiles/<profile>.yaml`。新图先用 `auto`，不要复制旧图专用代码。
 
+转换会生成契约版本 `1.0` 的 `conversion_manifest.json`。构建成功时为 `VALIDATED`；只有显式发布流程可以改为 `PUBLISHED`。网站/插件读取该清单，不应依赖内部 Python 类或按国家选择接口。
+
 ## 3. 自动验收
 
 ```powershell
 python project/scripts/validate_current_deliveries.py
 python -m pytest project/tests -q
 ```
+
+修改转换器后还必须用锁定基线比较完整 staging：
+
+```powershell
+python project/scripts/compare_delivery_baseline.py `
+  --baseline project/config/baselines/delivery_44e7626.json `
+  --candidate-root project/data/output/staging/capability_composition_20260906
+```
+
+只有输出 `ok=true` 才能进入人工验收或发布；`created_at/source_root` 是允许变化的元数据，图层数量、严格字段、几何和 QGIS 语义均为硬门禁。
 
 图例验证必须使用 QGIS 自带 Python，并显式传入 QGZ：
 
