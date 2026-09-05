@@ -41437,14 +41437,14 @@
     "classified_homepass": 682
   },
   "zone_relationship_enrichment": {
-    "filled": 1078,
+    "filled": 1086,
     "invalidated": 0,
     "by_field": {
       "CODE": 2,
-      "REF_PLAQUE": 980,
-      "REF_NRO": 90,
-      "REF_SRO": 2,
-      "REF_PM": 2,
+      "REF_PLAQUE": 982,
+      "REF_NRO": 92,
+      "REF_SRO": 4,
+      "REF_PM": 4,
       "NB_PRISES": 2
     },
     "conflicts": [],
