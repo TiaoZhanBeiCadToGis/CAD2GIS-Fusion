@@ -1,6 +1,45 @@
 # 当前开发交接
 
-> 状态日期：2026-09-03。本文替代旧 v4/v6、173/173、253/253、277/959 要素和旧 tests 口径。
+> 状态日期：2026-09-06。本文替代旧 v4/v6、173/173、253/253、277/959 要素和旧 tests 口径。
+
+## 2026-09-06 双 FDT 服务树拆区与区域引用传播
+
+- Indonesia 原单一父 ZPM 已按正式拓扑拆为 `FDT-01`、`FDT-02` 两个子区。归属先由 CABLE/BOITE/IMB/PTECH/INF 的唯一服务关系确定，空间边界随后在父区内构造；不按左右位置或最近点先猜归属。
+- 子区 `CODE/REF_SRO/REF_PM` 分别等于实际 FDT CODE，`REF_NRO=NRO-IDN-GOR`、`REF_PLAQUE=IDN-GOR`。`NB_PRISES` 分别为 477、202；两区无重叠，并集严格等于上级 ZNRO/原父边界。
+- 区域引用已沿图关系传播至八层：SITE、BOITE、CABLE 的 NRO/板块引用，BOITE/CABLE 的 PM 引用，以及 IMB/PTECH/INFRASTRUCTURE 的板块引用均按唯一根回填；冲突不覆盖人工值、不强行选择。
+- Morocco 使用同一通用模块；由于仅有一个可证实 SITE 服务根，保持 1 个 ZPM，不发生无意义拆分，但相关引用同步补齐。
+- 设计检查器现将 `FDT/SRO/PM` 统一视为服务根，并将 `FAT/PBO` 统一视为末端服务角色；FAT 端口容量不再错误地与上联光纤芯数做总量比较。
+- 已从两份原始 DWG 重建并发布 final：Indonesia 981、Morocco 125，设计检查均 0 错误；Indonesia 字段证据 0 invalid，Morocco 仅保留既有 BPE05/BPE07 两条 `CABLE_AMONT` 缺证据。正式交付验证、双 QGIS 图例重载和全量 `783 passed、63 warnings` 通过。
+- 覆盖前快照已验证并保存为 `20260906_010210_before_fdt_zone_split_9464bf6_Morocco/`（69 文件）和 `20260906_010210_before_fdt_zone_split_9464bf6_Indonesia/`（67 文件）。新 staging 每国 67 文件均与 final 哈希一致；Morocco 原有两个历史额外文件未删除。当前未 commit/push。
+
+## 2026-09-05 标准字段与区域身份双国发布
+
+- IMB 合计户数统一为赛方 `NB_LOC_TOT`；字段来源登记恢复 `COMPLEMENT_NUM/CODE_VOIE/NUM_GESTIONNAIRE/NB_ETAGE/COL_MONTANTE/SOUS_SOL_COMMUN`，不再因内部别名导致有证据却无法回填。
+- 新增通用、能力配置驱动的区域身份推断：项目画像审核 CODE 语法和 NRO 模板，引擎只在关系唯一时绑定实际 PM/SITE。Morocco ZPM/ZNRO 使用 `REF_PLAQUE=AGA-ALB`、`REF_NRO=UNF-NRO-AGA-ALB`，ZPM `REF_PM=AGA-ALB-TR2`；Indonesia 后续已于 2026-09-06 按两个 FDT 服务树拆区并解析 `REF_SRO/REF_PM`，不再沿用“单父区二选一”的旧状态。
+- 主流水线不再用 `profile == indonesia` 一类国家名判断控制密集路由、FAT/PTECH 共点和候选输出，改由 semantic profile 声明能力。新图若呈现相同证据结构，可复用同一算法；没有能力授权时保持保守路径。
+- 从原始 DWG 同轮重建 Morocco 125 / Indonesia 980 个要素。相对覆盖前 final，两国各层数量、全部几何以及 CABLE `CODE/NOM/ORIGINE/EXTREMITE/TYPE_CABLE/CAPACITE/LONGUEUR` 均零变化。Indonesia 682 个 IMB 的 `NB_LOC_TOT=1`；679 个数字门牌有正式 CODE，3 个具名学校继续只保留候选码。
+- 验收：775 passed、63 warnings；`validate_current_deliveries.py` 与 QGIS 双项目计数图例校验通过。覆盖前旧包已逐文件 SHA-256 验证后归档到 `20260905_174725_before_canonical_zone_identity_Morocco_9464bf6/`（69 文件）和 `20260905_174725_before_canonical_zone_identity_Indonesia_9464bf6/`（67 文件）；发布的标准 67 文件/包与 staging 哈希一致。未删除 Morocco 的两个历史额外文件，未 commit/push。
+
+## 2026-09-05 分级证据软字段正式发布
+
+- 新增通用 `evidence_inference_enrichment`：只执行图纸 profile 明确批准的地址层级、规划属性、源图层参数、块属性、精确共点和唯一服务关系规则。GPT/人工用于规则发现与审核；正式转换不调用 GPT 生成这些值，所有结果进入 `FIELD_EVIDENCE_JSON`，冲突和缺证据仍停止。
+- Indonesia 正式包仍为 980 要素，八层数量、全部几何、CABLE `CODE/ORIGINE/EXTREMITE/TYPE_CABLE/CAPACITE` 与上一版逐项一致。新增/补齐：892 个 `VILLE`、43 个 CABLE `TYPE_PROP=CONSTRUCTION`、118 个新杆高度 7、167 个 PTECH `NATURE=AUTRE/TYPE_APPUI=S`、682 个 IMB 行政/客户/户数/接入字段、43 个 BOITE 通用 `REF_BPE`、2 个 SITE 产品/共杆字段，以及 ZPM 679、ZNRO 682 个服务数。SITE 与 `APPUI` 精确共点时，支撑证据按 SITE 官方安装方式枚举写为 `MODE_POSE=AERIEN`，不混写物理支撑类型。
+- 43 个 BOITE 的 `NB_LOGEMENT/NB_FIBRE_UTIL` 均已完成；3 个含学校区域按数字门牌计住宅，具名学校只增加占用纤芯。严格空值仍保留：CABLE 直径、49 根 Existing 杆高度、全部杆额定荷载、盒内最大盘纤盒数及权威网络引用。
+- 验收：768 passed、63 warnings；正式双国交付验证和 QGIS 双项目图例重载通过；Indonesia 字段证据门禁 0 invalid。Shapefile 的 COMMENT 仍受 254 字符限制，完整证据以 GPKG/JSON 为准。
+- 覆盖前旧 Indonesia 已归档到 `data/archive/final_snapshots/20260905_before_soft_field_inference_9464bf6_Indonesia/`（67 文件）。发布时两个无窗口 QGIS 残留进程锁住 16 个 SHP/DBF；旧文件先补齐归档，再发布 67 文件，并与 staging 逐文件 SHA-256 一致。SITE 值域收口前版本又完整归档到 `data/archive/final_snapshots/20260905_before_site_mode_domain_fix_Indonesia/`（67 文件）。
+
+## 2026-09-04 本轮验收与正式包
+
+已在当前分支实现并更新两套 final，未 commit/push。完整方案和边界见 [通用字段补全与地址工具](../gis/20260904_通用字段补全与地址工具.md)，执行记录见 [实施计划](../superpowers/plans/2026-09-04-shared-field-enrichment.md)。用户要求停止子智能体后，后续工作全部由主智能体完成。
+
+- **Indonesia**：43个 BOITE 的 CABLE_AMONT、REF_PM、TYPE_STRUCTURE 完整；40个有完整户级集合的 NB_LOGEMENT/NB_FIBRE_UTIL 已填，3个包含学校的服务区仍空。43条 CABLE 的 CODE_INFRA、MODE_POSE、FABRIQUANT、TYPE_FIBRE、通用 REF_PRODUIT 已填，DIAMETRE 无适配规格仍空。41条 INF 均为有原图/载体支持的 AERIEN，25条吊线 COMPOSITION=SLING WIRE，其余管孔结构不猜。43个 BOITE 地址和96218项目邮编来自原DWG；VILLE不把省/县强当城市。
+- **Morocco**：城市Agadir由原DWG行政标题提取，46个 BOITE 的粗略 ADRESSSE/VILLE 已填，邮编仍空。25条 CABLE 主载体完整；默认厂商/单模类型已填，实际直径及缺少敷设证据的 MODE_POSE 不猜。44/46个 BOITE 入缆引用可核验，原有46个引用值均保留；BPE05/BPE07仍缺充分证据。REF_PM没有确证项目引用仍空，楼栋点不计作住户。
+- **STATUT 同步**：Morocco125个正式对象均 EN PROJET；Indonesia49个源 Existing 电杆 DEPLOYE，其余931个 EN PROJET。明确施工中才用 EN COURS DE DEPLOIEMENT；默认不覆写源/人工状态。
+- **验收**：763 passed、63 warnings；两套结构回归、QGIS重载/计数图例、GPKG integrity_check 通过。125/980数量、严格字段和逐对象几何与旧final完全一致。新字段证据门禁为Indonesia0 invalid、Morocco2条上述历史BOITE引用；不能沿用旧文档“所有字段0 invalid”概括本轮。
+- **归档**：`data/archive/final_snapshots/20260904_1632_before_shared_fields_Morocco_9464bf6/`（69文件）和 `20260904_1632_before_shared_fields_Indonesia_9464bf6/`（67文件），逐文件SHA256已核验。发布的67文件/包与staging逐文件一致，未删除旧有额外文件。未强关QGIS。
+- **外部查询**：Google/OSM工具已提供，默认离线，真实GPKG测试只用隔离副本及虚构测试响应，未查询外网、未把测试值写入final；不能宣称实际邮编查询精度。
+
+余项：两条历史入缆证据、3个学校服务区户数、精确器材规格、现场/在线地址核验、交互式智能设计联动UI。新图泛化仍需独立样本，不把两幅回归图当通用准确率。
 
 ## 已完成
 
@@ -33,7 +72,7 @@
 | 数据集 | 总数 | SITE | BOITE | PTECH | IMB | CABLE | INF | ZPM | ZNRO |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Morocco | 125 | 1 | 46 | 0 | 17 | 25 | 34 | 1 | 1 |
-| Indonesia | 980 | 2 | 43 | 167 | 682 | 43 | 41 | 1 | 1 |
+| Indonesia | 981 | 2 | 43 | 167 | 682 | 43 | 41 | 2 | 1 |
 
 验证入口：
 

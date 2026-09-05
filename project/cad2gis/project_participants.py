@@ -98,6 +98,7 @@ def _block_text_rows(
                 "context": context,
                 "layout": layout,
                 "block": block_name,
+                "layer": _text(getattr(entity.dxf, "layer", "")),
                 "root_block": root_block,
                 "point": _entity_point(entity),
                 "source_ref": f"LAYOUT:{layout or '-'}:BLOCK:{block_name}:{kind}:{handle}",
@@ -114,6 +115,7 @@ def _block_text_rows(
                     "context": context,
                     "layout": layout,
                     "block": nested or block_name,
+                    "layer": _text(getattr(attribute.dxf, "layer", "")),
                     "root_block": root_block,
                     "point": _entity_point(attribute),
                     "source_ref": (
@@ -135,6 +137,15 @@ def extract_embedded_text_evidence(doc: Any) -> list[dict[str, Any]]:
         layout_name = _text(getattr(layout, "name", ""))
         if layout_name.casefold() == "model":
             continue
+        for entity in layout:
+            value = _entity_text(entity)
+            if value:
+                rows.append({
+                    "text": value, "context": "PAPERSPACE_TEXT", "layout": layout_name,
+                    "block": "", "root_block": "", "point": _entity_point(entity),
+                    "layer": _text(getattr(entity.dxf, "layer", "")),
+                    "source_ref": f"LAYOUT:{layout_name}:{entity.dxftype()}:{entity.dxf.handle}",
+                })
         for insert in layout.query("INSERT"):
             block_name = _text(getattr(insert.dxf, "name", ""))
             if not block_name:

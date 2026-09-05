@@ -4,6 +4,7 @@ from shapely.geometry import Point, Polygon
 from cad2gis.models import CADPrimitive, GISFeature
 from cad2gis.service_strategy import (
     detect_service_strategy,
+    resolve_pipeline_capabilities,
     resolve_service_relationships,
 )
 
@@ -175,3 +176,29 @@ def test_orchestrator_conservative_route_changes_no_business_features():
     assert result["selected"] == "conservative"
     assert result["added"] == 0
     assert len(features) == 1
+
+
+def test_pipeline_capabilities_are_opt_in_and_country_independent():
+    defaults = resolve_pipeline_capabilities({})
+    reviewed = resolve_pipeline_capabilities({
+        "derive_immeubles_from_text": True,
+        "collapse_retraced_network_routes": True,
+        "require_fat_ptech_colocation": True,
+        "fat_ptech_distance": 12.5,
+        "emit_ptech_review_candidates": False,
+    })
+
+    assert defaults == {
+        "derive_immeubles_from_text": False,
+        "collapse_retraced_network_routes": False,
+        "require_fat_ptech_colocation": False,
+        "fat_ptech_distance": 15.0,
+        "emit_ptech_review_candidates": True,
+    }
+    assert reviewed == {
+        "derive_immeubles_from_text": True,
+        "collapse_retraced_network_routes": True,
+        "require_fat_ptech_colocation": True,
+        "fat_ptech_distance": 12.5,
+        "emit_ptech_review_candidates": False,
+    }

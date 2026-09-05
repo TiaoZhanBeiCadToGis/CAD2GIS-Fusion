@@ -767,6 +767,10 @@ def _fill_topology(features: List[GISFeature], events: List[Dict[str, Any]]) -> 
         layer, props = feature_layer(feature), feature.fixed_props
         if layer == "BOITE":
             for field_name, allowed in (("CABLE_AMONT", {"CABLE"}), ("CODE_PTC", {"PTECH"})):
+                if field_name == "CABLE_AMONT" and _text(props.get(field_name)):
+                    # Final BOITE enrichment reconciles its own generated values.
+                    # An unresolved source/manual reference must survive this pass.
+                    continue
                 value = resolve(props.get(field_name) or props.get("CONNECTED_CABLE") if field_name == "CABLE_AMONT" else props.get(field_name), allowed)
                 if value:
                     props[field_name] = value

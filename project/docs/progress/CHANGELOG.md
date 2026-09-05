@@ -5,6 +5,28 @@
 
 ---
 
+## 2026-09-06
+
+### 已完成
+
+| # | 模块 | 说明 | 验证 |
+|---|---|---|---|
+| 117 | 多服务根 ZPM 拆分与区域引用传播 | 新增通用服务根解析器：由正式 CABLE 端点/`REF_PM`/`CABLE_AMONT`、BOITE 与 IMB 服务关系、PTECH/INF 引用确定 FDT/SRO 归属；一个父 ZPM 覆盖多个唯一服务根时，在父区内按归属种子构造互斥子区，确保并集严格保持父边界。子 ZPM 的 `CODE/REF_SRO/REF_PM` 绑定实际 SITE，并将 `REF_NRO/REF_PLAQUE/REF_PM` 沿唯一图关系传播到八层。检查器统一接受 PM/FDT/SRO 服务根和 PBO/FAT 末端角色，同时避免把 FAT 用户端口总数错误地与上联 PON 芯数比较；多根 CABLE 生成时同步登记 `REF_PM` 拓扑证据。 | Indonesia 由 1 个父 ZPM 拆为 `FDT-01/FDT-02` 两区，`NB_PRISES=477/202`，两区重叠面积 0、并集与 ZNRO 差异 0，总数 981；字段证据 0 invalid、设计检查 0 错误。Morocco 单根保持 1 个 ZPM，设计检查 0 错误，字段门禁仅保留既有 BPE05/BPE07 两条 `CABLE_AMONT` 缺证据。正式交付验证、双 QGIS 图例/计数重载及全量 `783 passed、63 warnings` 均通过。旧包哈希一致后归档至 `20260906_010210_before_fdt_zone_split_9464bf6_Morocco/`（69 文件）与 `20260906_010210_before_fdt_zone_split_9464bf6_Indonesia/`（67 文件）；新 staging 67 文件/国与 final 逐文件哈希一致，Morocco 两个历史额外文件保留。 |
+
+---
+
+## 2026-09-05
+
+### 已完成
+
+| # | 模块 | 说明 | 验证 |
+|---|---|---|---|
+| 116 | 标准字段、区域身份与能力化流水线 | IMB 总户数字段统一为赛方 `NB_LOC_TOT`，修复字段来源登记中的六个非标准别名；新增由审核 CODE 语法、NRO 模板和唯一 PM/SITE 关系共同驱动的 ZPM/ZNRO 身份回填。原先以 `profile == indonesia` 控制的密集路由折叠、FAT/PTECH 共点和候选输出改为 semantic profile 能力开关，核心不依赖国家名。源/人工值优先，模板错误、多对象或无唯一对象关系时不覆盖。 | 先获得 6 个定向失败再完成实现；定向 127 passed，全量 775 passed、63 warnings。原 DWG 双国重建保持 Morocco125/Indonesia980，所有几何及 CABLE 七个严格/核心字段零变化；Morocco 区域身份回填5项，Indonesia回填4项且 ZPM `REF_SRO` 因双 FDT 保持未解析。交付验证和 QGIS 计数图例通过；旧 final 69/67 文件完整归档，新标准67文件逐文件哈希一致。 |
+| 115 | SITE 共杆安装值域收口 | 精确共点仍以 PTECH `APPUI` 作为物理支撑证据，但写入 SITE `MODE_POSE` 时转换为官方安装方式枚举 `AERIEN`；不再把支撑物类型混写进 SITE 安装方式。 | 从原 DWG 重建 980 要素；八层几何及 CABLE 五个严格字段与上一版逐项一致，2/2 SITE 为 `AERIEN`。旧 67 文件完整归档，新 67 文件与 staging 逐文件 SHA-256 一致。 |
+| 114 | 分级证据软字段推断与 Indonesia 正式发布 | 新增通用 profile 驱动字段推断器，把 DWG 地址层级、规划状态、源图层杆高、块属性、精确共点、唯一 Homepass/FAT 关系和具名公共设施转成带来源/规则/置信度/范围的可复算证据；项目事实只保留在 `gorontalo_dmph.yaml`。43 个含学校服务集合按“学校不计住宅但计占用纤芯”收口。CABLE 直径、Existing 杆高、杆额定荷载等无证据严格项继续为空。人工/LLM 只做规则发现与审核，正式重建由确定性程序执行。 | 原 DWG 全量重建仍为 980 要素；八层数量、几何和 CABLE 严格字段与旧 final 完全一致。`VILLE` 892/892、CABLE `TYPE_PROP` 43/43、PTECH 新杆高度 118/118、IMB 分类/户数/接入 682/682、ZPM/ZNRO `NB_PRISES=679/682`；字段证据 0 invalid。双国交付与 QGIS 图例验证通过，全量 768 passed、63 warnings。旧 Indonesia 67 文件完整归档后，新包与 staging 逐文件 SHA-256 一致。 |
+
+---
+
 ## 2026-09-03
 
 ### 已完成

@@ -94,6 +94,15 @@ overwritten and instead produce a conflict for review. The current release
 implements this dependency core and evidence report; QGIS form-side cascading
 editing belongs to the later intelligent-design stage.
 
+Treat repeated human/LLM analysis as rule discovery, not as a hidden runtime
+answer key. Once a drawing dialect has been reviewed, encode the decision as a
+generic deterministic extractor plus a drawing-scoped profile, add positive and
+negative regression samples, and write every accepted value to the field
+evidence ledger. A future drawing may reuse the rule only when the same source,
+topology and conflict gates pass. LLM output may propose a candidate for
+ambiguous legend or text semantics, but it does not bypass a strict field gate
+or directly mutate a formal delivery value without an accepted evidence path.
+
 Project participants must be extracted by the system from the drawing, not
 entered as an undocumented operator hint. Inspect title-block TEXT/MTEXT,
 attributes, nested paper-space blocks and searchable text preserved beside
@@ -254,3 +263,28 @@ not proof that conversion lost the text.
   output, while non-physical regions are absent from business geometry.
 - Tests and fixed Morocco/Indonesia regression samples pass.
 - Human GT remains separate from algorithm candidates.
+
+## Canonical fields and zone identity
+
+- Write only the official delivery field name in formal layers. Normalize aliases at ingestion; do not create a second semantic field such as `NB_LOC_TOTAL` when the official IMB field is `NB_LOC_TOT`.
+- Zone references may be derived from a reviewed project CODE grammar, but the parser and relation engine remain generic. Keep the grammar, plate pattern and NRO template in the drawing semantic profile rather than checking a country or drawing name in code.
+- `REF_SRO/REF_PM` must identify an actual, unique PM/SITE object. A matching string alone is insufficient when multiple or no objects qualify. `REF_PLAQUE` and a profile-approved NRO template must retain their rule, source references and confidence in the evidence ledger.
+- Existing source/manual values take precedence. Malformed templates, ambiguous object matches and conflicts stay unresolved. Never derive service counts or capacities from an identifier substring.
+- When one source ZPM contains several unique PM/FDT/SRO SITE roots, a reviewed
+  profile may partition it into one ZPM per service tree.  Determine membership
+  first from formal network relations (`REF_PM`, CABLE endpoints and
+  `CABLE_AMONT`, BOITE `BPE_CODE`/`CODE_PTC`, and CABLE `CODE_INFRA`), never
+  from country names or a left/right drawing cut.  Use the related SITE CODE as
+  the child ZPM `CODE` and `REF_SRO/REF_PM`; inherit `REF_PLAQUE/REF_NRO` from
+  the parent zone with field evidence.  A deterministic Voronoi partition of
+  uniquely owned SITE/BOITE/IMB and route-vertex seeds may divide the remaining
+  parent area only after service-tree ownership is fixed.  Child polygons must
+  be non-overlapping and their union must equal the parent polygon.  Shared or
+  conflicting roots stay unresolved rather than being forced into a child.
+- Propagate the accepted zone identity through the same formal graph: SITE,
+  BOITE and CABLE receive `REF_PLAQUE/REF_NRO`; BOITE and CABLE receive the
+  unique `REF_PM`; IMB, PTECH and INFRASTRUCTURE receive `REF_PLAQUE` through
+  their explicit service/support/carrier relations.  A profile-approved unique
+  drawing-zone fallback may supply only an identity on disconnected objects;
+  it must not choose between several PM roots.  FDT and SRO are valid SITE
+  service-root dialects alongside the literal PM type.
