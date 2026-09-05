@@ -288,3 +288,36 @@ def test_oversized_numeric_score_is_a_structured_package_error(validate, tmp_pat
     result = cli(path)
     assert result.returncode == 1 and not json.loads(result.stdout)["ok"]
     assert "Traceback" not in result.stderr
+
+
+def test_invalid_crs_returns_readonly_structured_api_and_cli_report(validate, tmp_path):
+    import hashlib
+    from cad2gis.design.models import SpatialStatus
+
+    value = scenario()
+    value.spatial_status = SpatialStatus.GEOREFERENCED
+    path = package(tmp_path, value, output_crs="EPSG:4326")
+    summary_path = path / "design_summary.json"
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    summary["output_crs"] = "NOT_A_VALID_CRS"
+    payload = json.dumps(summary).encode("utf-8")
+    summary_path.write_bytes(payload)
+    manifest_path = path / "run_manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["output_crs"] = summary["output_crs"]
+    manifest["files"]["design_summary.json"] = {
+        "sha256": hashlib.sha256(payload).hexdigest(), "size": len(payload)}
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    before = {p.name: p.read_bytes() for p in path.iterdir()}
+
+    report = validate(path)
+    assert not report["ok"] and not report["all_candidates_acceptable"]
+    assert "INVALID_PACKAGE" in codes(report)
+    assert "CRSError" in report["errors"][0]["message"]
+    json.dumps(report, allow_nan=False)
+    output = tmp_path / "invalid-crs-report.json"
+    result = cli(path, "--output", output)
+    assert result.returncode == 1 and json.loads(result.stdout) == report
+    assert json.loads(output.read_text(encoding="utf-8")) == report
+    assert "Traceback" not in result.stderr
+    assert before == {p.name: p.read_bytes() for p in path.iterdir()}
