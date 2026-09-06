@@ -2,6 +2,12 @@
 
 > 状态日期：2026-09-06。本文替代旧 v4/v6、173/173、253/253、277/959 要素和旧 tests 口径。
 
+## 2026-09-06 CABLE 推断值审计标记（已发布 final）
+
+- QGZ 读取 Shapefile，无法直接显示 GPKG 的 `FIELD_EVIDENCE_JSON`。现在最终收敛会按 CABLE 的实际证据等级判断，不再依赖某个旧规则名前缀；存在低置信规则推断/项目默认时，在 COMMENT 保留 `INFERRED_DEFAULTS=REVIEWABLE`。
+- 标记不超过 Shapefile 254字符约束，不覆盖已有工程供应方和产品说明；完整来源、规则、置信度仍只在 GPKG/JSON 账本保存。
+- 从原 DWG 重建并发布：Morocco 25/25 CABLE COMMENT 长度188，Indonesia 43/43长度214，均可在QGIS完整看到。相对归档 `20260906_before_reviewable_comment_fix_52dc46a/`，两国对象数、全部几何和除 COMMENT 外标准业务字段变化均为0。
+
 ## 2026-09-06 跨图纸字段后置收敛（已发布 final）
 
 - 已新增统一的最终字段收敛层，执行位置在拓扑重组、多维分类和严格证据迁移之后。相同证据在 Morocco、Indonesia 或未来新图上走同一规则，不再要求某个国家 profile 重复声明同一字段默认。
