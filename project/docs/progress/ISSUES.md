@@ -4,6 +4,7 @@
 
 ## 2026-09-06 跨图纸字段收敛后的剩余边界
 
+- **CABLE 的低置信默认已在 QGIS 可见**：QGZ 所用 Shapefile COMMENT 现在以紧凑标记 `INFERRED_DEFAULTS=REVIEWABLE` 标识存在可复核推断；完整字段级证据仍以 GPKG/JSON 为准。其他图层的长 COMMENT 仍可能触及254字符限制，属于后续统一审计摘要优化范围。
 - **两国同步漏填已解决**：同一套后置收敛现在作用于最终对象集合。Morocco 的 CABLE `MODULO/TUBE_COUNT/TYPE_PROP` 与 INF `NOM/LONGUEUR/TYPE_LOG` 已补齐；Indonesia 同字段保持完整且严格语义指纹无退化。
 - **12芯/管是可复核工程默认，不是源事实**：仅当正式光缆 `CAPACITE` 有严格证据、为正且可整除时启用，证据等级为 `PROFILE_DEFAULT`、置信度0.55。来源或人工给出的其他 MODULO 永远优先；不可整除、容量无严格证据或非光学对象保持空值/复核。
 - **仍不能默认的器材/现场字段**：`DIAMETRE`、厂家精确 SKU、PTECH `EFFORT_APPUI`、BOITE `NB_CASSETTES_MAX`、逐对象邮编、无唯一关系的端点/承载方式仍需产品表、场勘或唯一拓扑证据。字段收敛不会为了“填满”而制造这些事实。

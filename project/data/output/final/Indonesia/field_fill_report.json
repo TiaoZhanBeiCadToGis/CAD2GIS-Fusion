@@ -41880,6 +41880,10 @@
     "strict_evidence_migration": {
       "attached": 0,
       "by_field": {}
+    },
+    "reviewable_comment_markers": {
+      "updated": 43,
+      "omitted_due_length": 0
     }
   }
 }

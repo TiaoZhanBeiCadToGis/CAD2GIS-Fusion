@@ -20,12 +20,18 @@ from .field_evidence import (
     FieldEvidence,
     backfill_audited_strict_field_evidence,
     evidence_for,
+    field_evidence_index,
 )
 from .models import GISFeature
 from .project_profile import feature_layer
 
 
 PREFIX = "FINAL_CONVERGENCE_"
+REVIEWABLE_COMMENT = "INFERRED_DEFAULTS=REVIEWABLE"
+LEGACY_REVIEWABLE_COMMENT = (
+    "SOFT_FIELD_INFERENCE=audited profile rule; reviewable and overridable"
+)
+COMMENT_LIMIT = 254
 
 
 def _evidence(
@@ -138,6 +144,29 @@ def _merge_dependency_report(report: dict[str, Any], dependency_report) -> None:
     } for conflict in dependency_report.conflicts)
 
 
+def _mark_reviewable_cable_comment(cable: GISFeature) -> str:
+    has_reviewable_default = any(
+        evidence.evidence_level in {"RULE_INFERRED", "PROFILE_DEFAULT"}
+        and evidence.confidence < 1.0
+        for evidence in field_evidence_index(cable).values()
+    )
+    if not has_reviewable_default:
+        return "unchanged"
+    current = text(cable.fixed_props.get("COMMENT"))
+    if REVIEWABLE_COMMENT in current:
+        return "unchanged"
+    if LEGACY_REVIEWABLE_COMMENT in current:
+        candidate = current.replace(LEGACY_REVIEWABLE_COMMENT, REVIEWABLE_COMMENT)
+    else:
+        candidate = "; ".join(
+            part for part in (current, REVIEWABLE_COMMENT) if part
+        )
+    if len(candidate) > COMMENT_LIMIT:
+        return "omitted_due_length"
+    cable.fixed_props["COMMENT"] = candidate
+    return "updated"
+
+
 def converge_final_fields(
     features: list[GISFeature],
     geometry_epsg: int | str | None,
@@ -152,6 +181,11 @@ def converge_final_fields(
     )
 
     cables = [item for item in features if feature_layer(item) == "CABLE"]
+    marker_statuses = [_mark_reviewable_cable_comment(item) for item in cables]
+    report["reviewable_comment_markers"] = {
+        "updated": marker_statuses.count("updated"),
+        "omitted_due_length": marker_statuses.count("omitted_due_length"),
+    }
     cable_by_code: dict[str, list[GISFeature]] = defaultdict(list)
     cable_by_handle: dict[str, list[GISFeature]] = defaultdict(list)
     for cable in cables:

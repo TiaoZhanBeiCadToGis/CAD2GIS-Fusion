@@ -1,6 +1,6 @@
 {
   "input_file": "D:\\挑战杯\\2026年挑战杯\\CAD2GIS\\project\\data\\cad_input\\AGA-Al Baraka TR2-含坐标系.dwg",
-  "output_path": "D:\\挑战杯\\2026年挑战杯\\CAD2GIS\\project\\data\\output\\staging\\cross_drawing_field_convergence_20260906\\Morocco",
+  "output_path": "D:\\挑战杯\\2026年挑战杯\\CAD2GIS\\project\\data\\output\\staging\\reviewable_comment_fix_20260906\\Morocco",
   "crs": {
     "source_epsg": 26192,
     "target_epsg": 4326,
@@ -14606,6 +14606,10 @@
       "strict_evidence_migration": {
         "attached": 0,
         "by_field": {}
+      },
+      "reviewable_comment_markers": {
+        "updated": 25,
+        "omitted_due_length": 0
       }
     }
   },

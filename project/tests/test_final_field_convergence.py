@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from shapely.geometry import LineString
 
-from cad2gis.field_evidence import evidence_for
+from cad2gis.field_evidence import FieldEvidence, attach_field_evidence, evidence_for
 from cad2gis.final_field_convergence import converge_final_fields
 from fusion_test_helpers import feature
 
@@ -104,3 +104,33 @@ def test_convergence_migrates_source_capacity_evidence_before_defaults() -> None
     assert cable.fixed_props["TUBE_COUNT"] == 4
     assert evidence_for(cable, "CAPACITE").evidence_level == "SOURCE_STRICT"
     assert report["strict_evidence_migration"]["attached"] >= 1
+
+
+def test_convergence_keeps_reviewable_cable_defaults_visible_in_comment() -> None:
+    base_comment = (
+        "PROJECT_ENGINEERING_SUPPLIER=PT FiberHome Technologies Indonesia; "
+        "FABRIQUANT=project default; verify selected product; "
+        "REF_PRODUIT=generic single-mode description, not manufacturer SKU"
+    )
+    cable = feature("CABLE", "C48", LineString([(0, 0), (10, 0)]), {
+        "COMMENT": base_comment,
+        "STATUT": "EN PROJET",
+        "TYPE_PROP": "CONSTRUCTION",
+    })
+    attach_field_evidence(cable, FieldEvidence(
+        field="TYPE_PROP",
+        value="CONSTRUCTION",
+        evidence_level="PROFILE_DEFAULT",
+        source_type="PROJECT",
+        rule_id="PLANNED_CONSTRUCTION_PROPERTY",
+        source_refs=("STATUT", "FIELD_DEPENDENCY_CONTRACT"),
+        confidence=0.55,
+        scope="DRAWING_PROFILE",
+    ))
+
+    converge_final_fields([cable], geometry_epsg=3857)
+
+    assert cable.fixed_props["COMMENT"] == (
+        base_comment + "; INFERRED_DEFAULTS=REVIEWABLE"
+    )
+    assert len(cable.fixed_props["COMMENT"]) <= 254
