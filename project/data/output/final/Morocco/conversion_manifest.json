@@ -2621,7 +2621,7 @@
   "quality_gate": {
     "passed": true,
     "error_count": 0,
-    "validation_item_count": 780
+    "validation_item_count": 687
   },
   "unresolved": {
     "review_feature_count": 86,

@@ -32,7 +32,7 @@
 - Consumes: `reconcile_cable_material_fields(features, contract=None)` and existing field evidence ledgers.
 - Produces: audited `MODULO`, `TUBE_COUNT`, `TYPE_PROP`, `NB_FIBRE_UTIL`, and `NB_FIBRE_DISP` values for eligible optical cables.
 
-- [ ] **Step 1: Write failing tests for the shared defaults**
+- [x] **Step 1: Write failing tests for the shared defaults**
 
 ```python
 def test_reconcile_defaults_module_and_planned_property_for_optical_cable():
@@ -52,13 +52,13 @@ def test_reconcile_does_not_override_reviewed_module_or_default_non_optical_rout
     # A reviewed 6-fibre module stays 6; Sling Wire receives no optical defaults.
 ```
 
-- [ ] **Step 2: Run the tests and verify RED**
+- [x] **Step 2: Run the tests and verify RED**
 
 Run: `project/.venv/Scripts/python.exe -m pytest project/tests/test_field_dependencies.py -q`
 
 Expected: missing `MODULO`/`TYPE_PROP` assertions fail while existing dependency tests pass.
 
-- [ ] **Step 3: Implement the contract-driven defaults**
+- [x] **Step 3: Implement the contract-driven defaults**
 
 Add the following contract entries and consume them inside `_reconcile_cable_materials` only when `is_optical_cable(feature)` is true:
 
@@ -76,7 +76,7 @@ planned_property:
 
 Attach `PROFILE_DEFAULT` evidence for default module/property and keep `TUBE_COUNT` as `RULE_INFERRED` from `CAPACITE` and `MODULO`. A non-divisible capacity remains unresolved; a source/manual module remains authoritative.
 
-- [ ] **Step 4: Run focused tests and verify GREEN**
+- [x] **Step 4: Run focused tests and verify GREEN**
 
 Run: `project/.venv/Scripts/python.exe -m pytest project/tests/test_field_dependencies.py project/tests/test_field_evidence.py -q`
 
@@ -93,7 +93,7 @@ Expected: all tests pass and the reviewed Gorontalo module evidence remains `HUM
 - Consumes: final `list[GISFeature]`, final geometry CRS, and existing relation/evidence properties.
 - Produces: `converge_final_fields(features, geometry_epsg) -> dict[str, Any]` report with `filled`, `invalidated`, `by_field`, `conflicts`, and `unresolved`.
 
-- [ ] **Step 1: Write failing tests for late-created infrastructure**
+- [x] **Step 1: Write failing tests for late-created infrastructure**
 
 ```python
 def test_convergence_completes_late_infrastructure_from_formal_relations():
@@ -109,13 +109,13 @@ def test_convergence_is_idempotent_and_rejects_conflicting_carried_roles():
     # A second run produces no mutations; two different cable roles leave TYPE_LOG empty.
 ```
 
-- [ ] **Step 2: Run the tests and verify RED**
+- [x] **Step 2: Run the tests and verify RED**
 
 Run: `project/.venv/Scripts/python.exe -m pytest project/tests/test_final_field_convergence.py -q`
 
 Expected: import/function absence fails before production code exists.
 
-- [ ] **Step 3: Implement the convergence module**
+- [x] **Step 3: Implement the convergence module**
 
 Implement country-neutral helpers that:
 
@@ -126,11 +126,11 @@ Implement country-neutral helpers that:
 - use the shared `reconcile` barrier and `FINAL_CONVERGENCE_` evidence rules so reruns are stable and source/manual values win;
 - invoke `reconcile_cable_material_fields` after topology has stopped replacing objects.
 
-- [ ] **Step 4: Insert exactly one final convergence call**
+- [x] **Step 4: Insert exactly one final convergence call**
 
 Call `converge_final_fields` in pipeline stage 4b after rooted/multi-root infrastructure rebuilding and the existing topology/address/zone enrichers, but before refreshing field-fill reports and output serialization. Store its report as `final_field_convergence`.
 
-- [ ] **Step 5: Run focused tests and verify GREEN**
+- [x] **Step 5: Run focused tests and verify GREEN**
 
 Run: `project/.venv/Scripts/python.exe -m pytest project/tests/test_final_field_convergence.py project/tests/test_rooted_network_delivery.py project/tests/test_field_dependencies.py -q`
 
@@ -151,21 +151,21 @@ Expected: all tests pass; late infrastructure is completed without altering stri
 - Consumes: the two locked source drawings and `project/config/baselines/delivery_44e7626.json`.
 - Produces: verified dual-country deliveries, updated manifests/reports, and explicit field-fill assertions.
 
-- [ ] **Step 1: Add a candidate-root delivery-validation test**
+- [x] **Step 1: Add a candidate-root delivery-validation test**
 
 Refactor `validate_current_deliveries.py` so its package root is injectable and add a CLI `--candidate-root`. Keep the canonical `final` root as the default. Test that an explicit candidate root is used rather than silently validating the current published files.
 
-- [ ] **Step 2: Verify the validation test fails before implementation**
+- [x] **Step 2: Verify the validation test fails before implementation**
 
 Run: `project/.venv/Scripts/python.exe -m pytest project/tests/test_delivery_regression_contract.py -q`
 
 Expected: the candidate-root entry point is absent or the supplied candidate path is ignored.
 
-- [ ] **Step 3: Build both drawings into one staging run**
+- [x] **Step 3: Build both drawings into one staging run**
 
 Run both fixed builders with their existing semantic profiles into `cross_drawing_field_convergence_20260906`. Do not write canonical final during construction.
 
-- [ ] **Step 4: Verify staging**
+- [x] **Step 4: Verify staging**
 
 Run:
 
@@ -176,10 +176,10 @@ project/.venv/Scripts/python.exe -m pytest project/tests -q --basetemp project/d
 
 Inspect the old and candidate fingerprints directly. Indonesia must compare equal to the locked baseline. Morocco's layer counts, geometry hashes, QGIS semantic hashes, and existing strict-field values must compare equal; only the approved newly populated soft fields may differ. Record these differences explicitly rather than weakening or bypassing the comparison.
 
-- [ ] **Step 5: Archive and publish**
+- [x] **Step 5: Archive and publish**
 
-Hash-check the staging artifacts, archive the current canonical final under `project/data/archive/final_snapshots`, atomically promote both country directories, set manifests to `PUBLISHED`, and rerun delivery validation and full tests against canonical final. Generate a new semantic baseline revision from the verified published result and preserve `delivery_44e7626.json` as the historical pre-convergence baseline; do not rewrite or relax it.
+Hash-check the staging artifacts, archive the current canonical final under `project/data/archive/final_snapshots`, atomically promote both country directories, set manifests to `PUBLISHED`, and rerun delivery validation and full tests against canonical final. Generate a new semantic baseline revision only if the verified semantic fingerprint changes; preserve `delivery_44e7626.json` and do not rewrite or relax it when the fingerprint remains identical.
 
-- [ ] **Step 6: Record and commit the result**
+- [x] **Step 6: Record and commit the result**
 
-Document exact before/after field counts, evidence rules, and the old/new fingerprint comparison in CHANGELOG/HANDOFF/ISSUES. Commit code, tests, new baseline contract, and both verified final deliveries as one reviewable implementation commit. Do not push without explicit user authorization.
+Document exact before/after field counts, evidence rules, and the old/new fingerprint comparison in CHANGELOG/HANDOFF/ISSUES. Commit code, tests, and both verified final deliveries as one reviewable implementation commit. Do not push without explicit user authorization.

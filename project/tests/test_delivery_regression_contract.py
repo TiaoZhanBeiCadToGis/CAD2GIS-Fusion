@@ -11,11 +11,50 @@ import pytest
 from shapely.geometry import LineString, Point, Polygon
 
 from scripts.validate_current_deliveries import (
+    main as validate_current_deliveries,
     validate_indonesia_cable_frames,
     validate_indonesia_fat_cable_evidence,
     validate_indonesia_infrastructure_frames,
+    validate_shared_field_convergence_frames,
     validate_zone_reference_frames,
 )
+
+
+def test_delivery_validator_uses_explicit_candidate_root(tmp_path: Path) -> None:
+    candidate = tmp_path / "candidate"
+    candidate.mkdir()
+
+    with pytest.raises(AssertionError) as error:
+        validate_current_deliveries(candidate_root=candidate)
+
+    assert str(candidate / "Morocco") in str(error.value)
+
+
+def test_shared_delivery_validator_requires_material_and_late_infra_convergence() -> None:
+    cable = pd.DataFrame([{
+        "CODE": "CDI-X-0001", "CAPACITE": 48, "MODULO": 12,
+        "TUBE_COUNT": 4, "STATUT": "EN PROJET", "TYPE_PROP": "CONSTRUCTION",
+    }])
+    infrastructure = pd.DataFrame([{
+        "CODE": "INF-X-0001", "NOM": "INF-X-0001", "LONGUEUR": 10.0,
+        "TYPE_LOG": "DISTRIBUTION",
+    }])
+
+    result = validate_shared_field_convergence_frames(
+        "Synthetic", cable, infrastructure,
+    )
+
+    assert result == {
+        "optical_material_complete": 1,
+        "planned_property_complete": 1,
+        "infrastructure_identity_length_role_complete": 1,
+    }
+    bad = cable.copy()
+    bad.loc[0, "TUBE_COUNT"] = 2
+    with pytest.raises(AssertionError, match="TUBE_COUNT"):
+        validate_shared_field_convergence_frames(
+            "Synthetic", bad, infrastructure,
+        )
 
 
 def test_delivery_regression_contract_is_complete_and_consistent():

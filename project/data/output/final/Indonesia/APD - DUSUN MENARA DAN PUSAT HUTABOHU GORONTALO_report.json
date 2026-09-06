@@ -1,6 +1,6 @@
 {
   "input_file": "D:\\挑战杯\\2026年挑战杯\\CAD2GIS\\project\\data\\cad_input\\APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
-  "output_path": "D:\\挑战杯\\2026年挑战杯\\CAD2GIS\\project\\data\\output\\final\\Indonesia",
+  "output_path": "D:\\挑战杯\\2026年挑战杯\\CAD2GIS\\project\\data\\output\\staging\\cross_drawing_field_convergence_20260906\\Indonesia",
   "crs": {
     "source_epsg": 3857,
     "target_epsg": 4326,
@@ -91217,6 +91217,13 @@
       "mutations": [
         {
           "stable_key": "d83e392029c9775c9dec9c5d",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "d83e392029c9775c9dec9c5d",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91231,6 +91238,13 @@
         },
         {
           "stable_key": "e23f887290e1bc65662685f0",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "e23f887290e1bc65662685f0",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91245,6 +91259,13 @@
         },
         {
           "stable_key": "c11fab4978a0cd930f6dbacd",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "c11fab4978a0cd930f6dbacd",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91259,6 +91280,13 @@
         },
         {
           "stable_key": "e593891ee9fa2fb0cd79ccb9",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "e593891ee9fa2fb0cd79ccb9",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91273,6 +91301,13 @@
         },
         {
           "stable_key": "ef4a1a429d2dbc2eae6b3d8f",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "ef4a1a429d2dbc2eae6b3d8f",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91287,6 +91322,13 @@
         },
         {
           "stable_key": "92d1fdf070eb38b67c7cf73b",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "92d1fdf070eb38b67c7cf73b",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91301,6 +91343,13 @@
         },
         {
           "stable_key": "7c6809d6c207b2cd64040594",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "7c6809d6c207b2cd64040594",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91315,6 +91364,13 @@
         },
         {
           "stable_key": "ce11586a8595625c33b35008",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "ce11586a8595625c33b35008",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91329,6 +91385,13 @@
         },
         {
           "stable_key": "e2e31eb901d6b8d5f5a94819",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "e2e31eb901d6b8d5f5a94819",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91343,6 +91406,13 @@
         },
         {
           "stable_key": "c7298495a359c5e377e4296c",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "c7298495a359c5e377e4296c",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91357,6 +91427,13 @@
         },
         {
           "stable_key": "69e2865e9a22b8e69f090d6c",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "69e2865e9a22b8e69f090d6c",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91371,6 +91448,13 @@
         },
         {
           "stable_key": "e56b2c7cc5feb17666e77740",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "e56b2c7cc5feb17666e77740",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91385,6 +91469,13 @@
         },
         {
           "stable_key": "cd9b7e671214d3531631b4f5",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "cd9b7e671214d3531631b4f5",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91399,6 +91490,13 @@
         },
         {
           "stable_key": "c93e1ed11d0ec2b8a2aadac0",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "c93e1ed11d0ec2b8a2aadac0",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91413,6 +91511,13 @@
         },
         {
           "stable_key": "d17ade91671f796bed594273",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "d17ade91671f796bed594273",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91427,6 +91532,13 @@
         },
         {
           "stable_key": "cbe71d305a5b515caad1a35f",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "cbe71d305a5b515caad1a35f",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91441,6 +91553,13 @@
         },
         {
           "stable_key": "9697e010d110db0e25d8100e",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "9697e010d110db0e25d8100e",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91455,6 +91574,13 @@
         },
         {
           "stable_key": "f0ae1d1426fc0c73c74012a3",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "f0ae1d1426fc0c73c74012a3",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91469,6 +91595,13 @@
         },
         {
           "stable_key": "238894ee33dedf1be0091ee8",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "238894ee33dedf1be0091ee8",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91483,6 +91616,13 @@
         },
         {
           "stable_key": "47d72a2b17944a2e0ec9bd9c",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "47d72a2b17944a2e0ec9bd9c",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91497,6 +91637,13 @@
         },
         {
           "stable_key": "782e861156e6de36332aeaee",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "782e861156e6de36332aeaee",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91511,6 +91658,13 @@
         },
         {
           "stable_key": "92152c21c77406be38bfcbc0",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "92152c21c77406be38bfcbc0",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91525,6 +91679,13 @@
         },
         {
           "stable_key": "ebcfed107c63230c6fdeddd7",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "ebcfed107c63230c6fdeddd7",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91539,6 +91700,13 @@
         },
         {
           "stable_key": "c9d47b55a7c24f915188e71e",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "c9d47b55a7c24f915188e71e",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91553,6 +91721,13 @@
         },
         {
           "stable_key": "2a5d30373838f756e1f1fc4f",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "2a5d30373838f756e1f1fc4f",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91567,6 +91742,13 @@
         },
         {
           "stable_key": "1224676d03b653150389bbd9",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "1224676d03b653150389bbd9",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91581,6 +91763,13 @@
         },
         {
           "stable_key": "87eeb19d82145fad8d88a96f",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "87eeb19d82145fad8d88a96f",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91595,6 +91784,13 @@
         },
         {
           "stable_key": "e55d333101069e79c087092d",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "e55d333101069e79c087092d",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91609,6 +91805,13 @@
         },
         {
           "stable_key": "8cb256ef52c5eaaa8734bafb",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "8cb256ef52c5eaaa8734bafb",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91623,6 +91826,13 @@
         },
         {
           "stable_key": "38b41fddff715baceac0265d",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "38b41fddff715baceac0265d",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91637,6 +91847,13 @@
         },
         {
           "stable_key": "ed737d2a1d8908d68e4da5e3",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "ed737d2a1d8908d68e4da5e3",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91651,6 +91868,13 @@
         },
         {
           "stable_key": "f8cb4ea2099f43fc34e212bd",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "f8cb4ea2099f43fc34e212bd",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91665,6 +91889,13 @@
         },
         {
           "stable_key": "495395656f6e7ece07ff04b6",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "495395656f6e7ece07ff04b6",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91679,6 +91910,13 @@
         },
         {
           "stable_key": "f77a86ca9bdb5a56a4ccb243",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "f77a86ca9bdb5a56a4ccb243",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91693,6 +91931,13 @@
         },
         {
           "stable_key": "e0293fdf83a746783e727f93",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "e0293fdf83a746783e727f93",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91707,6 +91952,13 @@
         },
         {
           "stable_key": "1b3ce7dc510436f85665e57b",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "1b3ce7dc510436f85665e57b",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91721,6 +91973,13 @@
         },
         {
           "stable_key": "d82770ce4b8ddcfb3c124e46",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "d82770ce4b8ddcfb3c124e46",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91735,6 +91994,13 @@
         },
         {
           "stable_key": "0abb897c3f97321391b1df84",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "0abb897c3f97321391b1df84",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91749,6 +92015,13 @@
         },
         {
           "stable_key": "cfe563cfa728745b746ec97b",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "cfe563cfa728745b746ec97b",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91763,6 +92036,13 @@
         },
         {
           "stable_key": "352222a18698b1b65606c40e",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "352222a18698b1b65606c40e",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91777,6 +92057,13 @@
         },
         {
           "stable_key": "af793775a535089f82dc881a",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "af793775a535089f82dc881a",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91791,6 +92078,13 @@
         },
         {
           "stable_key": "080601b549472476aeff6f9b",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "080601b549472476aeff6f9b",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -91802,6 +92096,13 @@
           "old_value": null,
           "new_value": 48,
           "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+        },
+        {
+          "stable_key": "c74f7837aed56ccab1150bb9",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
         },
         {
           "stable_key": "c74f7837aed56ccab1150bb9",
@@ -92099,14 +92400,13 @@
       ]
     },
     "evidence_inference_enrichment": {
-      "filled": 7582,
+      "filled": 7539,
       "invalidated": 0,
       "by_field": {
         "COMMUNE": 684,
         "VILLE": 892,
         "PROVINCE": 682,
         "REGION": 682,
-        "TYPE_PROP": 43,
         "NATURE": 167,
         "TYPE_APPUI": 167,
         "HAUTEUR_APPUI": 118,
@@ -92271,6 +92571,17 @@
     "strict_evidence_migration": {
       "attached": 0,
       "by_field": {}
+    },
+    "final_field_convergence": {
+      "filled": 0,
+      "invalidated": 0,
+      "by_field": {},
+      "conflicts": [],
+      "unresolved": [],
+      "strict_evidence_migration": {
+        "attached": 0,
+        "by_field": {}
+      }
     }
   },
   "capabilities": {

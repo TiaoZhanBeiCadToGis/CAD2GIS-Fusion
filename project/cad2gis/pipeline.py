@@ -55,6 +55,7 @@ from .field_evidence import (
     backfill_audited_strict_field_evidence,
     validate_field_evidence,
 )
+from .final_field_convergence import converge_final_fields
 from .fusion_audit import (
     run_code_dependency_audit,
     run_field_decision_audit,
@@ -1037,6 +1038,9 @@ class Pipeline:
         report["project_participants"] = ctx.stats.get("project_participants", {})
         report["strict_evidence_migration"] = backfill_audited_strict_field_evidence(
             ctx.gis_features,
+        )
+        report["final_field_convergence"] = converge_final_fields(
+            ctx.gis_features, ctx.target_epsg or ctx.source_epsg,
         )
         refresh_field_fill_summary(ctx.gis_features, report)
         report["field_evidence_validation"] = validate_field_evidence(

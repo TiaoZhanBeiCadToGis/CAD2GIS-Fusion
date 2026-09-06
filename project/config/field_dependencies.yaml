@@ -1,5 +1,14 @@
 version: FIELD-DEPENDENCY-1.0.0
 planned_status: EN PROJET
+default_module:
+  value: 12
+  rule_id: DEFAULT_12_FIBRES_PER_TUBE
+  confidence: 0.55
+planned_property:
+  field: TYPE_PROP
+  value: CONSTRUCTION
+  rule_id: PLANNED_CONSTRUCTION_PROPERTY
+  confidence: 0.55
 material_fields:
   capacity: CAPACITE
   module: MODULO

@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
 from pathlib import Path
@@ -45,8 +46,10 @@ def geometry_tolerance(crs, geometry, metres: float = 0.001) -> float:
     return metres / min(metres_per_degree_latitude, metres_per_degree_longitude)
 
 
-def package(name: str, qgz_name: str) -> tuple[Path, Path]:
-    base = ROOT / name
+def package(
+    name: str, qgz_name: str, *, root: Path = ROOT,
+) -> tuple[Path, Path]:
+    base = root / name
     shape = base / "Shape"
     missing = [
         str(shape / f"{layer}{extension}")
@@ -98,6 +101,63 @@ def validate_delivery_contract(country: str, gpkg: Path, contract: dict) -> dict
             f"actual={sorted(crs_values)}"
         )
     return {"total_features": total, "layer_counts": counts, "crs": expected["crs"]}
+
+
+def validate_shared_field_convergence_frames(
+    country: str,
+    cable: pd.DataFrame,
+    infrastructure: pd.DataFrame,
+) -> dict[str, int]:
+    """Require the country-neutral post-finalizer field contract."""
+    required_cable = {
+        "CAPACITE", "MODULO", "TUBE_COUNT", "STATUT", "TYPE_PROP",
+    }
+    required_infrastructure = {"CODE", "NOM", "LONGUEUR", "TYPE_LOG"}
+    missing = sorted(required_cable - set(cable.columns))
+    if missing:
+        raise AssertionError(f"{country} CABLE missing convergence fields: {missing}")
+    missing = sorted(required_infrastructure - set(infrastructure.columns))
+    if missing:
+        raise AssertionError(
+            f"{country} INFRASTRUCTURE missing convergence fields: {missing}"
+        )
+
+    capacity = pd.to_numeric(cable["CAPACITE"], errors="coerce")
+    module = pd.to_numeric(cable["MODULO"], errors="coerce")
+    tubes = pd.to_numeric(cable["TUBE_COUNT"], errors="coerce")
+    material_ok = (
+        capacity.gt(0)
+        & module.gt(0)
+        & (capacity % module).eq(0)
+        & tubes.eq(capacity / module)
+    )
+    if not material_ok.all():
+        raise AssertionError(
+            f"{country} CABLE MODULO/TUBE_COUNT convergence is incomplete"
+        )
+
+    planned = cable["STATUT"].fillna("").astype(str).str.upper().eq("EN PROJET")
+    construction = cable["TYPE_PROP"].fillna("").astype(str).str.upper().eq(
+        "CONSTRUCTION"
+    )
+    if not construction[planned].all():
+        raise AssertionError(f"{country} planned CABLE TYPE_PROP is incomplete")
+
+    infra_complete = (
+        infrastructure["CODE"].fillna("").astype(str).str.strip().ne("")
+        & infrastructure["NOM"].fillna("").astype(str).str.strip().ne("")
+        & pd.to_numeric(infrastructure["LONGUEUR"], errors="coerce").gt(0)
+        & infrastructure["TYPE_LOG"].fillna("").astype(str).str.strip().ne("")
+    )
+    if not infra_complete.all():
+        raise AssertionError(
+            f"{country} INFRASTRUCTURE NOM/LONGUEUR/TYPE_LOG convergence is incomplete"
+        )
+    return {
+        "optical_material_complete": int(material_ok.sum()),
+        "planned_property_complete": int(construction[planned].sum()),
+        "infrastructure_identity_length_role_complete": int(infra_complete.sum()),
+    }
 
 
 def validate_zone_reference_frames(
@@ -627,14 +687,19 @@ def validate_indonesia_homepass(gpkg: Path, expected: dict) -> dict:
     }
 
 
-def main() -> None:
+def main(candidate_root: Path | None = None) -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    delivery_root = Path(candidate_root) if candidate_root is not None else ROOT
     contract = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
     if contract.get("schema_version") != 1:
         raise AssertionError("Unsupported delivery regression contract schema")
-    mshape, morocco = package("Morocco", "AGA_Morocco.qgz")
-    ishape, indonesia = package("Indonesia", "Gorontalo_Indonesia.qgz")
+    mshape, morocco = package(
+        "Morocco", "AGA_Morocco.qgz", root=delivery_root,
+    )
+    ishape, indonesia = package(
+        "Indonesia", "Gorontalo_Indonesia.qgz", root=delivery_root,
+    )
     contract_result = {
         "Indonesia": validate_delivery_contract("Indonesia", indonesia, contract),
         "Morocco": validate_delivery_contract("Morocco", morocco, contract),
@@ -823,6 +888,9 @@ def main() -> None:
         )
     morocco_cable = gpd.read_file(morocco, layer="CABLE")
     morocco_infrastructure = gpd.read_file(morocco, layer="INFRASTRUCTURE")
+    morocco_field_convergence = validate_shared_field_convergence_frames(
+        "Morocco", morocco_cable, morocco_infrastructure,
+    )
     if not morocco_infrastructure["DERIVATION_RULE_VERSION"].fillna("").eq(
         "INF-CARRIER-v4-NODED-NETWORK"
     ).all():
@@ -857,6 +925,9 @@ def main() -> None:
     isite = gpd.read_file(indonesia, layer="SITE")
     iboite = gpd.read_file(indonesia, layer="BOITE")
     iimb = gpd.read_file(indonesia, layer="IMB")
+    indonesia_field_convergence = validate_shared_field_convergence_frames(
+        "Indonesia", cable, infrastructure,
+    )
     if not cable["TYPE_PROP"].fillna("").eq("CONSTRUCTION").all():
         raise AssertionError("Indonesia planned CABLE TYPE_PROP is incomplete")
     if cable["DIAMETRE"].notna().any():
@@ -1029,6 +1100,7 @@ def main() -> None:
             "noded_infrastructure": len(morocco_infrastructure),
             "max_uncovered_cable_length": max(uncovered_lengths, default=0.0),
             "service_zones": zone_counts["morocco"],
+            "field_convergence": morocco_field_convergence,
         },
         "indonesia": {
             "homepass_service_relationships": indonesia_homepass,
@@ -1050,10 +1122,19 @@ def main() -> None:
             "fat_capacity_16": int(fats["CAPACITE"].eq(16).sum()),
             "service_zones": zone_counts["indonesia"],
             "fdts": indonesia_fdts,
+            "field_convergence": indonesia_field_convergence,
         },
     }
     print(json.dumps(report, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(
+        description="Validate canonical or staged Indonesia/Morocco deliveries.",
+    )
+    parser.add_argument(
+        "--candidate-root", type=Path,
+        help="Delivery root containing Indonesia and Morocco; defaults to final.",
+    )
+    arguments = parser.parse_args()
+    main(candidate_root=arguments.candidate_root)

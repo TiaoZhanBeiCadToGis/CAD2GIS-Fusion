@@ -15,6 +15,7 @@ from .field_evidence import (
     invalidate_field_evidence,
 )
 from .models import GISFeature
+from .multi_root_cable_delivery import is_optical_cable
 
 
 AUTOMATIC_LEVELS = {"RULE_INFERRED", "PROFILE_DEFAULT"}
@@ -116,6 +117,7 @@ def _derived_evidence(
     level: str,
     rule_id: str,
     source_refs: Iterable[str],
+    confidence: float = 1.0,
 ) -> FieldEvidence:
     return FieldEvidence(
         field=field_name,
@@ -124,14 +126,23 @@ def _derived_evidence(
         source_type="PROJECT" if level == "PROFILE_DEFAULT" else "TOPOLOGY",
         rule_id=rule_id,
         source_refs=tuple(source_refs) or (_stable_key(feature),),
-        confidence=1.0,
+        confidence=confidence,
         scope="DRAWING_PROFILE" if level == "PROFILE_DEFAULT" else "OBJECT",
     )
 
 
 def _is_automatic(feature: GISFeature, field_name: str) -> bool:
     current = evidence_for(feature, field_name)
-    return current is None or current.evidence_level in AUTOMATIC_LEVELS
+    if current is None:
+        return feature.fixed_props.get(field_name) in (None, "")
+    return current.evidence_level in AUTOMATIC_LEVELS
+
+
+def _strictly_evidenced(feature: GISFeature, field_name: str) -> bool:
+    current = evidence_for(feature, field_name)
+    return current is not None and current.evidence_level in {
+        "SOURCE_STRICT", "TOPOLOGY_STRICT", "HUMAN_CONFIRMED",
+    }
 
 
 def _conflict(
@@ -161,6 +172,31 @@ def _reconcile_cable_materials(
     props = cable.fixed_props
     capacity = _positive_int(props.get(capacity_field))
     module = _positive_int(props.get(module_field))
+    optical = is_optical_cable(cable)
+
+    module_default = contract.get("default_module") or {}
+    default_module = _positive_int(module_default.get("value"))
+    if (
+        optical
+        and capacity
+        and default_module
+        and capacity % default_module == 0
+        and _strictly_evidenced(cable, capacity_field)
+        and _is_automatic(cable, module_field)
+    ):
+        _record_mutation(
+            cable, module_field, default_module,
+            _derived_evidence(
+                cable, module_field, default_module, level="PROFILE_DEFAULT",
+                rule_id=_text(
+                    module_default.get("rule_id")
+                    or "DEFAULT_12_FIBRES_PER_TUBE"
+                ),
+                source_refs=(capacity_field, "FIELD_DEPENDENCY_CONTRACT"),
+                confidence=float(module_default.get("confidence", 0.55)),
+            ), report,
+        )
+        module = default_module
 
     if capacity and module:
         if capacity % module == 0:
@@ -181,13 +217,30 @@ def _reconcile_cable_materials(
 
     planned_status = _text(contract.get("planned_status") or "EN PROJET").upper()
     status = _text(props.get("STATUT")).upper()
+    planned_property = contract.get("planned_property") or {}
+    property_field = _text(planned_property.get("field") or "TYPE_PROP")
     if status != planned_status:
-        for field_name in (used_field, available_field):
+        for field_name in (used_field, available_field, property_field):
             current = evidence_for(cable, field_name)
             if current and current.evidence_level == "PROFILE_DEFAULT":
                 report.invalidated.extend(invalidate_field_evidence(cable, field_name))
                 props.pop(field_name, None)
         return
+
+    property_value = _text(planned_property.get("value"))
+    if optical and property_value and _is_automatic(cable, property_field):
+        _record_mutation(
+            cable, property_field, property_value,
+            _derived_evidence(
+                cable, property_field, property_value, level="PROFILE_DEFAULT",
+                rule_id=_text(
+                    planned_property.get("rule_id")
+                    or "PLANNED_CONSTRUCTION_PROPERTY"
+                ),
+                source_refs=("STATUT", "FIELD_DEPENDENCY_CONTRACT"),
+                confidence=float(planned_property.get("confidence", 0.55)),
+            ), report,
+        )
     if capacity is None:
         return
 

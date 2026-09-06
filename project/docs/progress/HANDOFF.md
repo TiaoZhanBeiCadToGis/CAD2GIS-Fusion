@@ -2,6 +2,15 @@
 
 > 状态日期：2026-09-06。本文替代旧 v4/v6、173/173、253/253、277/959 要素和旧 tests 口径。
 
+## 2026-09-06 跨图纸字段后置收敛（已发布 final）
+
+- 已新增统一的最终字段收敛层，执行位置在拓扑重组、多维分类和严格证据迁移之后。相同证据在 Morocco、Indonesia 或未来新图上走同一规则，不再要求某个国家 profile 重复声明同一字段默认。
+- CABLE 的严格字段仍保持强门禁；只有光缆容量具备严格证据、为正数且能被12整除时，才以低置信、可覆写的 `PROFILE_DEFAULT` 写 `MODULO=12`，随后推导束管数。规划状态同时推导 `TYPE_PROP=CONSTRUCTION`；源值和人工裁决始终优先。
+- 晚生成的 INFRASTRUCTURE 现在按正式 CODE、声明 CRS 和唯一承载光缆关系补齐 `NOM/LONGUEUR/TYPE_LOG`。无唯一角色、无 CRS 或有人工值时不强填；`TYPE/COMPOSITION/MODE_POSE` 仍需各自证据。
+- Morocco 实际新增：25/25 CABLE 的 `MODULO/TUBE_COUNT/TYPE_PROP`，34/34 INF 的 `NOM/LONGUEUR/TYPE_LOG`。48芯为4管，144芯为12管。Indonesia 的43/43 CABLE、41/41 INF维持上一版完整结果，18条48芯仍为4管，未发生回退。
+- 两国从原 DWG 重建到 `staging/cross_drawing_field_convergence_20260906/` 后，锁定严格字段、规范化几何和 QGIS 语义指纹均 `ok=true`；候选目录与发布后 final 均通过完整交付校验。全量测试为 `831 passed、63 warnings`。
+- 覆盖前双国各68个文件已逐文件校验并归档到 `data/archive/final_snapshots/20260906_before_cross_drawing_field_convergence_0717823/`；当前两个 manifest 均为 `PUBLISHED`。锁定语义指纹完全一致，因此继续沿用历史基线，不伪造一个内容相同的新基线版本。当前尚未远程推送。
+
 ## 2026-09-06 能力组合转换器（已发布 final）
 
 - 主流水线现先检测图纸具备的原子能力，再按依赖组合执行，不再选择一条“摩洛哥路线”或“印尼路线”。未知图纸证据完整即可复用对应算法；证据不足时只跳过相关能力并保留复核信息。
