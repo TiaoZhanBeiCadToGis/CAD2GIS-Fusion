@@ -291,3 +291,22 @@ class TestLinkEndpoints:
         assert "ORIGINE" not in sling.fixed_props
         assert "EXTREMITE" not in sling.fixed_props
         assert stats["skipped_non_routing"] == 1
+
+    def test_legacy_sling_wire_cable_gets_no_optical_device_endpoints(self):
+        """类别覆盖漏跑时，旧 CABLE Sling Wire 也不能伪造光网络端点。"""
+        boite = _dev_feat("b1", 0, 0, instance_id="FAT-01")
+        immeuble = _dev_feat("i1", 10, 0, instance_id="IMB-01")
+        immeuble.standard_code = "4101011"
+        immeuble.layer = "IMB"
+        sling = _line_feat("s1", [(0, 0), (10, 0)])
+        sling.fixed_props["TYPE_CABLE"] = "SLING_WIRE"
+        stats = {}
+
+        n = link_endpoints_to_devices(
+            [boite, immeuble, sling], tolerance=0.5, audit_stats=stats,
+        )
+
+        assert n == 0
+        assert "ORIGINE" not in sling.fixed_props
+        assert "EXTREMITE" not in sling.fixed_props
+        assert stats["skipped_non_routing"] == 1

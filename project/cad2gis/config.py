@@ -15,7 +15,7 @@ import json
 import logging
 import os
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Mapping, Optional
 
 import yaml
 
@@ -61,6 +61,18 @@ def load_json(filename: str, config_dir: Optional[str] = None) -> Dict[str, Any]
             return data if isinstance(data, dict) else {}
     except Exception as ex:
         raise ConfigError(f"JSON加载失败: {path} → {ex}", source_file=str(path))
+
+
+def _deep_merge(base: Mapping[str, Any], overlay: Mapping[str, Any]) -> Dict[str, Any]:
+    """Recursively merge a drawing profile without discarding global rules."""
+    merged: Dict[str, Any] = dict(base)
+    for key, value in overlay.items():
+        current = merged.get(key)
+        if isinstance(current, Mapping) and isinstance(value, Mapping):
+            merged[key] = _deep_merge(current, value)
+        else:
+            merged[key] = value
+    return merged
 
 
 def load_layer_mapping(filename: str = "layer_mapping.csv",
@@ -164,6 +176,32 @@ class AppConfig:
             logger.warning("default_rules.json 未找到，使用空规则集")
             self.rules = {}
 
+        return self
+
+    def apply_semantic_profile(self, path: str | Path) -> "AppConfig":
+        """Overlay drawing-specific evidence onto the generic configuration.
+
+        Profiles are explicit inputs, so project identifiers and confirmed
+        source handles never leak into the default engine or unseen drawings.
+        """
+        source = Path(path).expanduser().resolve()
+        if not source.is_file():
+            raise ConfigError(
+                f"语义配置未找到: {source}", source_file=str(source)
+            )
+        try:
+            with source.open("r", encoding="utf-8") as stream:
+                overlay = yaml.safe_load(stream)
+        except Exception as ex:
+            raise ConfigError(
+                f"语义配置加载失败: {source} → {ex}", source_file=str(source)
+            ) from ex
+        if not isinstance(overlay, dict):
+            raise ConfigError(
+                f"语义配置根节点必须是对象: {source}", source_file=str(source)
+            )
+        self._raw = _deep_merge(self._raw, overlay)
+        self._raw["semantic_profile_source"] = str(source)
         return self
 
     # ── 便捷属性 ──

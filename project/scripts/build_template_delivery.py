@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Run CAD2GIS and produce one complete Morocco-template delivery package.
+"""Run CAD2GIS and produce one complete eight-layer QGIS delivery package.
 
 The command is intentionally strict: success means ``Shape`` contains eight
 Shapefile families, eight QML files, eight QMD files and one portable QGZ.
@@ -21,6 +21,11 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from cad2gis.config import AppConfig
+from cad2gis.conversion_manifest import (
+    build_conversion_manifest,
+    write_conversion_manifest,
+)
+from cad2gis.context import PipelineContext
 from cad2gis.pipeline import run
 
 
@@ -37,6 +42,7 @@ def _find_qgis_python(explicit: Path | None) -> Path:
     if discovered:
         candidates.append(Path(discovered))
     candidates.extend(Path("D:/").glob("QGIS */bin/python-qgis-ltr.bat"))
+    candidates.extend(Path("D:/Tools").glob("QGIS */bin/python-qgis-ltr.bat"))
     candidates.extend(Path("C:/Program Files").glob("QGIS */bin/python-qgis-ltr.bat"))
     for candidate in candidates:
         if candidate and candidate.is_file():
@@ -59,6 +65,46 @@ def _validate_shape(shape_dir: Path, qgz: Path) -> None:
         raise RuntimeError("Incomplete template package: " + ", ".join(missing))
 
 
+def _write_validated_manifest(
+    context: PipelineContext,
+    output: Path,
+    gpkg: Path,
+    qgz: Path,
+    preview: Path,
+) -> Path:
+    """Publish a UI-neutral manifest only after package validation passes."""
+
+    root = output.resolve()
+    candidates = {
+        "geopackage": gpkg,
+        "qgis_project": qgz,
+        "preview": preview,
+    }
+    for name, value in (
+        ("audit_report_json", context.stats.get("report_json")),
+        ("audit_report_html", context.stats.get("report_html")),
+    ):
+        if value and Path(value).is_file():
+            candidates[name] = Path(value)
+    artifacts = {
+        name: path.resolve().relative_to(root)
+        for name, path in candidates.items()
+        if path.is_file()
+    }
+    payload = build_conversion_manifest(
+        context,
+        artifacts,
+        conversion_run_id=output.name,
+        publication_status="VALIDATED",
+    )
+    destination = write_conversion_manifest(
+        output / "conversion_manifest.json", payload,
+    )
+    context.stats["conversion_manifest"] = str(destination)
+    context.stats["publication_status"] = "VALIDATED"
+    return destination
+
+
 def main() -> int:
     # Windows terminals may inherit a legacy cp1252 code page even when paths
     # contain Chinese drawing names.  Delivery has already succeeded at this
@@ -71,6 +117,8 @@ def main() -> int:
     parser.add_argument("output", type=Path)
     parser.add_argument("--project-name")
     parser.add_argument("--profile", choices=("auto", "morocco", "indonesia"), default="auto")
+    parser.add_argument("--semantic-profile", type=Path,
+                        help="drawing-specific semantic evidence YAML")
     parser.add_argument("--basemap", choices=("auto", "on", "off"), default="auto")
     parser.add_argument("--qgis-python", type=Path)
     args = parser.parse_args()
@@ -80,6 +128,8 @@ def main() -> int:
     output.mkdir(parents=True, exist_ok=True)
     project_root = PROJECT_ROOT
     config = AppConfig(config_dir=project_root / "config").load()
+    if args.semantic_profile:
+        config.apply_semantic_profile(args.semantic_profile)
     started = time.perf_counter()
 
     def show_progress(message: str) -> None:
@@ -89,7 +139,7 @@ def main() -> int:
     show_progress(
         "开始 CAD 解析与语义流水线。大型 DWG 的转换、解析和空间分区可能需要数分钟。"
     )
-    run(
+    context = run(
         str(input_path),
         str(output),
         config,
@@ -109,19 +159,26 @@ def main() -> int:
     qgz = shape_dir / f"{project_name}.qgz"
     preview = output / f"{project_name}_preview.png"
     qgis_python = _find_qgis_python(args.qgis_python)
+    qgis_profile = (
+        args.profile
+        if args.profile != "auto"
+        else str(context.stats.get("drawing_profile") or "generic")
+    )
     command = [
         str(qgis_python), str(project_root / "scripts" / "build_qgis_project.py"),
         str(gpkg), str(qgz), "--shape-dir", str(shape_dir),
-        "--preview", str(preview), "--profile", args.profile,
+        "--preview", str(preview), "--profile", qgis_profile,
         "--basemap", args.basemap,
     ]
     show_progress("业务数据已生成，开始构建 QGIS 工程、样式和预览图。")
     subprocess.run(subprocess.list2cmdline(command), cwd=project_root, check=True, shell=True)
     _validate_shape(shape_dir, qgz)
+    manifest = _write_validated_manifest(context, output, gpkg, qgz, preview)
     show_progress("模板式交付包验证通过。")
     print(f"QGIS: {qgz}")
     print(f"Shape files: {len(list(shape_dir.iterdir()))}")
     print(f"GeoPackage: {gpkg}")
+    print(f"Manifest: {manifest}")
     return 0
 
 

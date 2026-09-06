@@ -74,6 +74,7 @@ data/output/*_accuracy_recheck.json
 
 # Recoverable local archives and converted DXF intermediates.
 data/archive/output_cleanup_*/
+data/archive/final_snapshots/
 data/temp/*.dxf
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -190,3 +191,9 @@ data/output/legend_test/
 data/output/small/
 data/output/input/
 data/output/AGA-Al Baraka TR2-*/
+
+# 可重复生成的工作区。正式交付只进入 final/，人工抽检只进入 inspection/。
+data/output/staging/
+data/output/validation/
+data/output/label_validation_final/
+data/output/final/*/review/*.png

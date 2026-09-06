@@ -13,6 +13,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import ezdxf
 import pytest
 
@@ -40,9 +42,13 @@ class TestProjectedMeters:
 
     def test_morocco_dxf_regression(self):
         """真实 morocco.dxf 回归(若存在)"""
-        import os
-        path = "data/temp/morocco.dxf"
-        if not os.path.exists(path):
+        path = (
+            Path(__file__).resolve().parents[1]
+            / "data"
+            / "temp"
+            / "morocco.dxf"
+        )
+        if not path.exists():
             pytest.skip("data/temp/morocco.dxf 不存在(大文件,可选回归)")
         doc = ezdxf.readfile(path)
         r = detect_crs(doc)

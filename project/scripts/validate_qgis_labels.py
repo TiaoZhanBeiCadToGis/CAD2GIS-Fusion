@@ -4,9 +4,32 @@
 from __future__ import annotations
 
 import argparse
+import os
 import time
 from collections import Counter
 from pathlib import Path
+
+# Python 3.8+ does not search PATH for extension-module dependencies.  Mirror
+# the delivery builder's Windows/QGIS bootstrap so this validator works under
+# the same python-qgis batch launcher.
+_QGIS_DLL_HANDLES = []
+if os.name == "nt" and hasattr(os, "add_dll_directory"):
+    qgis_root = os.environ.get("OSGEO4W_ROOT")
+    qgis_prefix = os.environ.get("QGIS_PREFIX_PATH")
+    if not qgis_root and qgis_prefix:
+        prefix_path = Path(qgis_prefix)
+        if len(prefix_path.parents) >= 2:
+            qgis_root = str(prefix_path.parents[1])
+    if qgis_root:
+        root_path = Path(qgis_root)
+        for dll_dir in (
+            root_path / "bin",
+            root_path / "apps" / "qt5" / "bin",
+            root_path / "apps" / "qgis-ltr" / "bin",
+            root_path / "apps" / "Python312",
+        ):
+            if dll_dir.is_dir():
+                _QGIS_DLL_HANDLES.append(os.add_dll_directory(str(dll_dir)))
 
 from qgis.PyQt.QtCore import QSize
 from qgis.PyQt.QtGui import QColor, QImage, QPainter
@@ -139,12 +162,32 @@ def main() -> int:
 
         results = job.takeLabelingResults()
         positions = results.allLabels() if results is not None else []
+        # Use PAL's exact rotated label polygons, not axis-aligned text boxes.
+        # Touching boundaries are allowed; only positive-area intersections
+        # indicate a real semantic-label collision.
+        overlap_pairs = []
+        placed = [position for position in positions if not position.isUnplaced]
+        for left_index, left in enumerate(placed):
+            left_geometry = left.labelGeometry
+            if left_geometry is None or left_geometry.isEmpty():
+                continue
+            for right in placed[left_index + 1:]:
+                right_geometry = right.labelGeometry
+                if right_geometry is None or right_geometry.isEmpty():
+                    continue
+                if not left_geometry.boundingBoxIntersects(right_geometry):
+                    continue
+                intersection = left_geometry.intersection(right_geometry)
+                if not intersection.isEmpty() and intersection.area() > 1e-12:
+                    overlap_pairs.append((left.labelText, right.labelText))
         layer_names = {layer.id(): layer.name() for layer in vector_layers}
         counts = Counter(layer_names.get(pos.layerID, pos.layerID) for pos in positions)
         print({
             "target_scale": target,
             "actual_scale": settings.scale(),
             "label_count": len(positions),
+            "label_overlap_count": len(overlap_pairs),
+            "label_overlap_examples": overlap_pairs[:5],
             "render_seconds": round(elapsed, 3),
             "render_layers": [layer.name() for layer in layers],
             "by_layer": dict(sorted(counts.items())),

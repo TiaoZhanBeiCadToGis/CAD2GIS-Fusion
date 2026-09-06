@@ -297,6 +297,11 @@ class LegendEntry:
     linetype: Optional[str] = None # 有效线型（含 ByLayer 回退）
     geometry_type: str = ""        # Point / LineString / Polygon
     handle: str = ""
+    target_layer: str = ""         # explicit eight-layer interpretation
+    subtype: str = ""              # drawing-local legend subtype
+    mapping_confidence: float = 0.0
+    technical_attributes: Dict[str, Any] = field(default_factory=dict)
+    mapping_rule: str = ""
 
 
 @dataclass
@@ -330,6 +335,11 @@ class LegendDictionary:
                 "color": e.color,
                 "linetype": e.linetype,
                 "geometry": e.geometry_type,
+                "target_layer": e.target_layer,
+                "subtype": e.subtype,
+                "mapping_confidence": e.mapping_confidence,
+                "technical_attributes": dict(e.technical_attributes),
+                "mapping_rule": e.mapping_rule,
             }
             for e in self.entries
             if e.near_text

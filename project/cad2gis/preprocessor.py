@@ -28,7 +28,7 @@ import logging
 import math
 import re
 import statistics
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from shapely.geometry import (
     LineString,
@@ -535,14 +535,11 @@ def reproject(
 
 
 # ──────────────────────────────────────────────────────────────
-# 图例符号过滤（硬编码 AGA bbox，后续升级为自动识别）
+# 图例符号过滤（坐标由图例识别器提供）
 # ──────────────────────────────────────────────────────────────
 
-# AGA-Al Baraka TR2-含坐标系.dwg 图例区 bbox（制图框内线型样本+点符号+材料表）
-# 所有图例线长度恰好 1.41m（CAD 1×1 方格斜边），真实缆段中位数 18.7m
-_AGA_LEGEND_BBOX = (617888, 3706850, 617906, 3706910)
 _LEGEND_MAX_LINE_LENGTH = 2.0  # 米
-_AGA_CABLE_LAYER_RE = re.compile(
+_OPTICAL_CABLE_LAYER_RE = re.compile(
     r"\b(?:MICRO|LOOSE|ADSS)\s+CABLE\b",
     re.IGNORECASE,
 )
@@ -562,7 +559,7 @@ def _filter_legend_elements(
     过滤规则：
     - bbox 内的 Point → 过滤
     - bbox 内长度 < _LEGEND_MAX_LINE_LENGTH 的 LineString → 过滤
-    - bbox 外、但属于 AGA 明确光缆族图层且长度不足 2m 的 LineString → 过滤
+    - bbox 外、但属于明确光缆族图层且长度不足 2m 的 LineString → 过滤
     - 其他（bbox 外 / 长线 / Polygon）→ 保留
 
     Args:
@@ -602,12 +599,12 @@ def _filter_legend_elements(
                 xmin <= geom.centroid.x <= xmax
                 and ymin <= geom.centroid.y <= ymax
             )
-            short_confirmed_aga_cable = (
+            short_confirmed_optical_cable = (
                 geom.length < _LEGEND_MAX_LINE_LENGTH
-                and _AGA_CABLE_LAYER_RE.search(str(prim.layer or "")) is not None
+                and _OPTICAL_CABLE_LAYER_RE.search(str(prim.layer or "")) is not None
             )
             if geom.length < _LEGEND_MAX_LINE_LENGTH and (
-                in_legend_bbox or short_confirmed_aga_cable
+                in_legend_bbox or short_confirmed_optical_cable
             ):
                 filtered += 1
                 continue
@@ -663,7 +660,7 @@ def _mark_table_like_elements(
 ) -> int:
     """识别 BOM/材料表等密集正交网格，并标记为版面元素。
 
-    该检测器只使用局部几何关系，不使用 AGA 的坐标框。BOM 图层本身
+    该检测器只使用局部几何关系，不使用任何样图坐标框。BOM 图层本身
     允许短线既表示箱体符号又表示表格边框，所以单个短线不能直接映射
     为 BOITE；只有当多个正交线/矩形形成密集网格时才整体标记为 TABLE。
     原始图元不删除，便于审计；规则引擎会根据 layout_role 跳过业务映射。
@@ -671,7 +668,7 @@ def _mark_table_like_elements(
     if keep_legend:
         return 0
 
-    # AGA 的 Cable FO 表横线/面在 BOM，竖线却落在 CAD 默认层 0。
+    # 有些 Cable FO 表横线/面在 BOM，竖线却落在 CAD 默认层 0。
     # 只扫描 BOM 会漏掉这类竖线，因此这里允许 BOM + 0 共同组成一个局部网格；
     # 后续仍要求密集、正交、同时含横/竖方向，避免把普通 0 层业务线整体过滤。
     table_layers = {"BOM", "0"}
@@ -786,14 +783,15 @@ def _mark_profile_layout_elements(
     This function is deliberately opt-in by profile. Morocco keeps the
     existing table/ODF detectors and global semantic rules unchanged.
     """
-    if keep_legend or str(profile or "").lower() != "indonesia":
+    if keep_legend:
         return 0
     # Carry the detected profile into the primitive so the rule engine can
     # apply profile-local exact layer rules without changing Morocco/global
     # semantics.  This is metadata only and does not alter source geometry.
     for prim in prims:
         attrs = prim.block_attrs if isinstance(prim.block_attrs, dict) else {}
-        attrs.setdefault("drawing_profile", "indonesia")
+        if str(profile or "").strip():
+            attrs.setdefault("drawing_profile", str(profile).strip().lower())
         prim.block_attrs = attrs
     layer_names = {
         str(value).strip().upper()
@@ -851,11 +849,12 @@ def _mark_profile_layout_elements(
     return marked
 
 
-def _mark_indonesia_layout_tables(
+def _mark_profile_layout_tables(
     prims: List[CADPrimitive],
+    table_rules: Optional[Dict] = None,
     keep_legend: bool = False,
 ) -> int:
-    """Mark Indonesian model-space ``0``-layer orthogonal tables as evidence.
+    """Mark authorized model-space orthogonal tables as evidence.
 
     The FDT splicing sheets contain an exploded grid whose lines are on the
     generic CAD layer ``0`` and have no block/layer semantics.  Requiring a
@@ -863,11 +862,21 @@ def _mark_indonesia_layout_tables(
     being promoted to a table.  The detector is explicitly Indonesian-only
     and therefore cannot change Morocco's 0-layer ODF handling.
     """
-    if keep_legend:
+    rules = dict(table_rules or {})
+    if keep_legend or not bool(rules.get("authorized", False)):
         return 0
+    source_layers = {
+        str(value).strip().upper()
+        for value in (rules.get("source_layers") or ["0"])
+    }
+    minimum_candidates = int(rules.get("minimum_candidates", 8))
+    fallback_all_source_lines = bool(
+        rules.get("fallback_all_source_lines", False)
+    )
+    detector_prefix = str(rules.get("rule_id") or "profile_orthogonal_grid")
     candidates: List[Tuple[CADPrimitive, Tuple[float, float, float, float], bool, bool]] = []
     for prim in prims:
-        if (prim.layer or "").strip().upper() != "0":
+        if (prim.layer or "").strip().upper() not in source_layers:
             continue
         attrs = prim.block_attrs if isinstance(prim.block_attrs, dict) else {}
         if attrs.get("layout_role"):
@@ -878,7 +887,7 @@ def _mark_indonesia_layout_tables(
         h, v = _axis_flags(prim)
         if h or v:
             candidates.append((prim, tuple(float(x) for x in g.bounds), h, v))
-    if len(candidates) < 8:
+    if len(candidates) < minimum_candidates:
         return 0
 
     short_dims = [
@@ -911,7 +920,7 @@ def _mark_indonesia_layout_tables(
 
     marked = 0
     for indexes in groups.values():
-        if len(indexes) < 8:
+        if len(indexes) < minimum_candidates:
             continue
         hs = sum(1 for i in indexes if candidates[i][2])
         vs = sum(1 for i in indexes if candidates[i][3])
@@ -921,20 +930,23 @@ def _mark_indonesia_layout_tables(
         if hs < 4 or vs < 2 or width <= _DEGEN_TOL or height <= _DEGEN_TOL:
             continue
         for i in indexes:
-            if _set_layout_role(candidates[i][0], "TABLE", "indonesia_orthogonal_grid"):
+            if _set_layout_role(candidates[i][0], "TABLE", detector_prefix):
                 marked += 1
 
     # Any remaining Indonesian layer-0 line has no reliable device/cable
     # identity.  It is safer to retain it as CAD_LAYOUT evidence than to let
     # the geometry fallback manufacture a business object.  This is the
     # profile's explicit abstention policy, not a global rule for Morocco.
-    for prim in prims:
-        if (prim.layer or "").strip().upper() != "0":
-            continue
-        if prim.geometry is None or prim.geometry.is_empty:
-            continue
-        if _set_layout_role(prim, "TABLE", "indonesia_default_layer_evidence"):
-            marked += 1
+    if fallback_all_source_lines:
+        for prim in prims:
+            if (prim.layer or "").strip().upper() not in source_layers:
+                continue
+            if prim.geometry is None or prim.geometry.is_empty:
+                continue
+            if _set_layout_role(
+                prim, "TABLE", f"{detector_prefix}_default_layer_evidence"
+            ):
+                marked += 1
     return marked
 
 
@@ -956,8 +968,8 @@ def _mark_table_leaders(
 ) -> int:
     """过滤 Cable FO 表连接到闭合/箱体符号的引线。
 
-    AGA 中 9 条 BOM 斜线长度约 33.7m，原规则把 ``BOM + length>=2``
-    直接判为 CABLE。它们一端贴着 TABLE，另一端贴着闭合盒 INSERT，
+    某些图纸的 BOM 斜线会被宽泛的 ``BOM + length>=2`` 规则误判为
+    CABLE。它们一端贴着 TABLE，另一端贴着闭合盒 INSERT，
     是表格引线而非光缆。这里使用局部拓扑关系，不使用固定坐标。
     """
     if keep_legend:
@@ -1013,8 +1025,8 @@ def _mark_odf_schematic_lines(
 ) -> int:
     """识别 ODF 主干/分支示意线，避免落入 0 或 CABLE。
 
-    摩洛哥 Rack01 图中，7 个同尺寸的 0 层矩形是 ODF01-ODF07；
-    7 条水平分支线连接到这些矩形，另有 2 条公共竖向干线连接 Rack/FDT。
+    重复的同尺寸 0 层矩形及其分支线可表示 ODF 阵列；公共干线再连接
+    Rack/FDT。
     只有在发现至少 5 个同尺寸矩形且至少 5 条线端点接触这些矩形时，
     才沿端点拓扑扩展标记，避免把普通 0 层数据全部当成版面。
     ODF 矩形本身保留，供后续 ODF/机房语义与审计使用。
@@ -1083,7 +1095,7 @@ def _mark_odf_schematic_lines(
             line.block_attrs = attrs
             marked += 1
 
-    # 沿端点邻接扩展到公共干线；当前 AGA 正好得到 2 条竖向干线。
+    # 沿端点邻接扩展到公共干线，数量完全由局部拓扑决定。
     changed = True
     while changed:
         changed = False
@@ -1127,11 +1139,13 @@ def preprocess(
     closed_to_polygon_area_threshold: float = 50.0,
     do_reproject: bool = True,
     keep_legend: bool = False,
+    legend_bboxes: Optional[Sequence[Tuple[float, float, float, float]]] = None,
     profile: str = "generic",
     detail_layout_layers: Optional[List[str]] = None,
     polygon_layout_layers: Optional[List[str]] = None,
     detail_paper_layouts: Optional[List[str]] = None,
     business_paper_layouts: Optional[List[str]] = None,
+    layout_table_rules: Optional[Dict] = None,
     enable_zone_detection: bool = True,
     zone_eps: Optional[float] = None,
     zone_eps_factor: float = 0.05,
@@ -1146,7 +1160,8 @@ def preprocess(
         do_reproject: 是否在末尾执行坐标转换。pipeline 传 False 以把 reproject
             推迟到 semantic_map 之后（保证面积阈值按源投影坐标系米²比较）。
             直接调用默认 True，保持旧行为。
-        keep_legend: True 时不过滤图例区符号（默认 False，过滤图框内线型样本和点符号）。
+        keep_legend: True 时不过滤图例区符号。
+        legend_bboxes: 上游图例识别器返回的区域；为空时不做任何固定坐标判断。
         enable_zone_detection: 是否启用空间区域自动检测 [STD-32]。该步骤在现有
             特化检测器之前执行（不删除旧检测器），对非物理簇写 layout_role。
         zone_eps / zone_eps_factor / zone_eps_mode / zone_min_samples:
@@ -1213,11 +1228,13 @@ def preprocess(
         if n_zone:
             _progress(f"[preprocess] 空间区域检测: {n_zone} 个非物理标记")
 
-    # 图例符号过滤：移除制图框内线型样本和点符号（非 FTTH 网络要素）
-    # bbox 基于 AGA-Al Baraka TR2-含坐标系.dwg 实测，后续升级为自动识别
-    cleaned, n_legend = _filter_legend_elements(
-        cleaned, bbox=_AGA_LEGEND_BBOX, keep_legend=keep_legend,
-    )
+    # 图例符号过滤：只消费上游自动检测出的区域，不保存任何样图坐标。
+    n_legend = 0
+    for legend_bbox in legend_bboxes or []:
+        cleaned, filtered = _filter_legend_elements(
+            cleaned, bbox=legend_bbox, keep_legend=keep_legend,
+        )
+        n_legend += filtered
     report.legend_filtered = n_legend
     if n_legend:
         _progress(f"[preprocess] 图例过滤: {n_legend} 个")
@@ -1228,7 +1245,7 @@ def preprocess(
     if n_table:
         _progress(f"[preprocess] 表格网格标记: {n_table} 个")
 
-    # 摩洛哥 Rack01/ODF 结构：Cable FO 表斜引线与 ODF 主干线均属于
+    # Rack/ODF 结构：Cable FO 表斜引线与 ODF 主干线均属于
     # 制图示意，不进入 CABLE 或 0 噪声业务层；保留原图元和角色供审计。
     n_leader = _mark_table_leaders(cleaned, keep_legend=keep_legend)
     n_odf = _mark_odf_schematic_lines(cleaned, keep_legend=keep_legend)
@@ -1252,15 +1269,15 @@ def preprocess(
     if n_profile_layout:
         _progress(f"[preprocess] {profile} 详图/版面标记: {n_profile_layout} 个")
 
-    # Indonesian FDT-ALL also contains an exploded, semantic-free grid on
-    # layer 0.  Keep it as CAD_LAYOUT evidence before rule matching.
-    if str(profile or "").lower() == "indonesia":
-        n_indonesia_table = _mark_indonesia_layout_tables(
-            cleaned, keep_legend=keep_legend,
-        )
-        report.table_filtered += n_indonesia_table
-        if n_indonesia_table:
-            _progress(f"[preprocess] 印尼 0 层表格证据标记: {n_indonesia_table} 个")
+    # Drawing-authorized exploded grids remain evidence before rule matching.
+    n_profile_table = _mark_profile_layout_tables(
+        cleaned,
+        table_rules=layout_table_rules,
+        keep_legend=keep_legend,
+    )
+    report.table_filtered += n_profile_table
+    if n_profile_table:
+        _progress(f"[preprocess] 画像表格证据标记: {n_profile_table} 个")
 
     # 步骤5：坐标转换（可由 do_reproject 关关；pipeline 推迟到 semantic_map 后执行，
     # 保证步骤2 面积阈值与 rule_engine 的 area_min/area>50 按源投影坐标系米²比较）

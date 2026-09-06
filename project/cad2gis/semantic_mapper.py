@@ -23,8 +23,14 @@ from __future__ import annotations
 
 import logging
 import re
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+from .drawing_semantics import (
+    TARGET_CODE_BY_LAYER,
+    map_legend_text,
+    parse_cable_specification,
+)
+from .llm_engine import LLMEngine
 from .models import (
     CADPrimitive,
     ConfidenceFramework,
@@ -34,7 +40,6 @@ from .models import (
     SemanticResult,
 )
 from .rule_engine import RuleEngine, extract_subtype
-from .llm_engine import LLMEngine
 from .utils import _CODE_VALUE_RE, extract_instance_code
 
 logger = logging.getLogger(__name__)
@@ -51,6 +56,7 @@ SEMANTIC_HIT_MATCH_TYPES = frozenset({
     "layer_keyword",    # R=0.80 图层名关键词
     "xdata_pattern",    # R=0.80 XData 应用名
     "text_pattern",     # R=0.65 文字模式
+    "legend_local",     # drawing-local legend exact visual match
 })
 
 
@@ -69,11 +75,20 @@ def _should_review(rule_match: RuleMatch, has_conflict: bool = False) -> bool:
 
 # ── 技术字段提取(方案1+2:层名/块名芯数 + 块属性→标准字段) ──
 
-# 从图层名/块名提取芯数: "MICRO CABLE 48FO" → 48, "Slimbox 12fo" → 12
-_FIBER_COUNT_RE = re.compile(r'(\d+)\s*(?:FO|fo)\b')
-
 # 从块属性 tag/value 提取容量: att_12C / "12C"
 _CAPACITY_TAG_RE = re.compile(r'^(\d+)C$')
+
+# Only drawing-legend fields with an explicit, reviewed meaning may cross the
+# primitive/result boundary.  Keeping this allowlist narrow prevents arbitrary
+# legend text or future parser metadata from leaking into delivery attributes.
+_LEGEND_TECHNICAL_FIELD_MAP = {
+    "_legend_statut": "STATUT",
+    "_legend_source_status_label": "SOURCE_STATUS_LABEL",
+    "_legend_status_source": "STATUS_SOURCE",
+    "_legend_condition_status": "CONDITION_STATUS",
+    "_legend_comment": "COMMENT",
+    "_legend_operator_label": "OPERATOR_LABEL",
+}
 
 
 def _fill_technical_fields(
@@ -87,6 +102,7 @@ def _fill_technical_fields(
     覆盖 CAD 制图图纸实际自带的业务数据:箱体编码(PB242)、芯数(12C/48FO)。
     """
     block_attrs: Dict[str, Any] = getattr(prim, "block_attrs", {}) or {}
+    primitive_attrs: Dict[str, Any] = getattr(prim, "attributes", {}) or {}
     layer_name: str = prim.layer or ""
     block_name: str = getattr(prim, "block_name", "") or ""
     linked_text = (getattr(prim, "attributes", {}) or {}).get(
@@ -99,6 +115,60 @@ def _fill_technical_fields(
         value for value in (layer_name, block_name, prim.text_content or "", semantic_text)
         if value
     )
+
+    promoted_legend_fields: List[str] = []
+    for source_field, target_field in _LEGEND_TECHNICAL_FIELD_MAP.items():
+        value = primitive_attrs.get(source_field)
+        if value in (None, "") or target_field in result.attributes:
+            continue
+        result.attributes[target_field] = value
+        promoted_legend_fields.append(target_field)
+    if promoted_legend_fields:
+        handles = primitive_attrs.get("_legend_semantic_source_handles") or []
+        if not isinstance(handles, list):
+            handles = [handles]
+        result.attributes.setdefault("LEGEND_SOURCE_HANDLES", handles)
+        result.attributes.setdefault(
+            "LEGEND_MAPPING_RULE", primitive_attrs.get("_legend_mapping_rule") or ""
+        )
+        confidence = primitive_attrs.get("_legend_mapping_confidence")
+        if confidence not in (None, ""):
+            result.attributes.setdefault("LEGEND_MAPPING_CONFIDENCE", confidence)
+        result.evidence.append(Evidence(
+            "legend_technical_field",
+            ",".join(promoted_legend_fields),
+            primitive_attrs.get("_legend_mapping_rule") or "legend_exact_visual_match",
+            tuple(str(handle) for handle in handles if handle),
+        ))
+
+    # An object's own CAD layer is stronger evidence than a visual legend
+    # association.  Promote only the same reviewed technical allowlist, and
+    # only when the layer text maps to the already-selected business class.
+    # This handles drawings where a legend sample is BYLAYER-coloured while
+    # physical instances override the colour (for example EXISTING POLE).
+    layer_mapping = map_legend_text(layer_name)
+    expected_code = TARGET_CODE_BY_LAYER.get(layer_mapping.target_layer)
+    if expected_code and expected_code == result.standard_code:
+        layer_attrs = dict(layer_mapping.attributes)
+        if layer_attrs.get("STATUS_SOURCE") == "LEGEND_EXPLICIT_STATUS":
+            layer_attrs["STATUS_SOURCE"] = "CAD_LAYER_EXPLICIT_STATUS"
+        promoted_layer_fields: List[str] = []
+        for target_field in _LEGEND_TECHNICAL_FIELD_MAP.values():
+            value = layer_attrs.get(target_field)
+            if value in (None, "") or target_field in result.attributes:
+                continue
+            result.attributes[target_field] = value
+            promoted_layer_fields.append(target_field)
+        if promoted_layer_fields:
+            result.attributes.setdefault(
+                "LAYER_TECHNICAL_MAPPING_RULE", layer_mapping.evidence_rule
+            )
+            result.evidence.append(Evidence(
+                "cad_layer_technical_field",
+                ",".join(promoted_layer_fields),
+                layer_mapping.evidence_rule,
+                (prim.handle,),
+            ))
 
     # ── CAPACITE: 芯数/容量 ──
     capacity: Optional[int] = None
@@ -122,23 +192,31 @@ def _fill_technical_fields(
                 break
 
     # 2) 图层名: "MICRO CABLE 48FO" → 48
+    tube_count: Optional[int] = None
+    cable_spec = ""
     if capacity is None:
-        m = _FIBER_COUNT_RE.search(layer_name)
-        if m:
-            capacity = int(m.group(1))
+        spec = parse_cable_specification(layer_name)
+        if spec:
+            capacity = spec.capacity
+            tube_count = spec.tube_count
+            cable_spec = spec.raw_text
             capacity_source = "CAD_LAYER"
 
     # 3) 块名: "Slimbox 24fo" → 24
     if capacity is None and block_name:
-        m = _FIBER_COUNT_RE.search(block_name)
-        if m:
-            capacity = int(m.group(1))
+        spec = parse_cable_specification(block_name)
+        if spec:
+            capacity = spec.capacity
+            tube_count = spec.tube_count
+            cable_spec = spec.raw_text
             capacity_source = "CAD_BLOCK_NAME"
 
     if capacity is None and semantic_text:
-        m = _FIBER_COUNT_RE.search(semantic_text)
-        if m:
-            capacity = int(m.group(1))
+        spec = parse_cable_specification(semantic_text)
+        if spec:
+            capacity = spec.capacity
+            tube_count = spec.tube_count
+            cable_spec = spec.raw_text
             capacity_source = "OBJECT_LINKED_TEXT"
 
     if capacity is None:
@@ -147,12 +225,23 @@ def _fill_technical_fields(
             if legend_capacity not in (None, ""):
                 capacity = int(legend_capacity)
                 capacity_source = "LEGEND_SYMBOL_UNIQUE_MATCH"
+                tube_value = (getattr(prim, "attributes", {}) or {}).get(
+                    "_legend_tube_count"
+                )
+                tube_count = int(tube_value) if tube_value not in (None, "") else None
+                cable_spec = str(
+                    (getattr(prim, "attributes", {}) or {}).get("_legend_cable_spec") or ""
+                )
         except (TypeError, ValueError):
             pass
 
     if capacity is not None and "CAPACITE" not in result.attributes:
         result.attributes["CAPACITE"] = capacity
         result.attributes.setdefault("CAPACITY_SOURCE", capacity_source)
+        if tube_count is not None:
+            result.attributes.setdefault("TUBE_COUNT", tube_count)
+        if cable_spec:
+            result.attributes.setdefault("CABLE_SPEC", cable_spec)
         result.evidence.append(
             Evidence("capacity_inference", str(capacity), "capacity_rule", (prim.handle,))
         )
@@ -415,34 +504,77 @@ def _fill_subtype(
         )
 
 
-def _fill_profile_support_attributes(
+def _matches_support_rule(
+    prim: CADPrimitive,
+    rule: Dict,
+) -> bool:
+    if not bool(rule.get("authorized", False)):
+        return False
+    layer = str(prim.layer or "").strip().upper()
+    layers = {
+        str(value).strip().upper()
+        for value in (rule.get("source_layers") or ())
+    }
+    patterns = rule.get("source_layer_patterns") or ()
+    return layer in layers or any(
+        re.search(str(pattern), layer, re.I) for pattern in patterns
+    )
+
+
+def _fill_capability_support_attributes(
+    result: SemanticResult,
+    prim: CADPrimitive,
+    support_rules: Sequence[Dict],
+) -> None:
+    """Apply an authorized source-semantic rule without country dispatch."""
+    for rule in support_rules:
+        if not _matches_support_rule(prim, rule):
+            continue
+        if result.standard_code != str(rule.get("standard_code") or ""):
+            continue
+        for field_name, value in dict(rule.get("attributes") or {}).items():
+            result.attributes.setdefault(str(field_name), value)
+        result.evidence.append(Evidence(
+            "capability_support_semantics",
+            str(prim.layer or ""),
+            str(rule.get("rule_id") or "configured_support_rule"),
+            (prim.handle,),
+        ))
+        return
+
+
+def _fill_topology_layout_attributes(
     result: SemanticResult, prim: CADPrimitive,
 ) -> None:
-    """补充印尼物理支撑语义，不把支撑关系混入光网络拓扑。"""
-    attrs = getattr(prim, "block_attrs", {}) or {}
-    if str(attrs.get("drawing_profile") or "").strip().lower() != "indonesia":
-        return
-    layer = str(prim.layer or "").strip().upper()
-    if (
-        result.standard_code == "4104011"
-        and re.fullmatch(r"(?:NEW|EXISTING|EXT)\s+POLE(?:\s+.*)?", layer)
-    ):
-        result.attributes.setdefault("TYPE", "APPUI")
-        result.attributes.setdefault("TOPOLOGY_ROLE", "PHYSICAL_SUPPORT")
+    """Expose topology-layout evidence as auditable GIS attributes."""
+    attrs = prim.attributes if isinstance(prim.attributes, dict) else {}
+    layouts = attrs.get("_topology_layouts") or []
+    frameworks = attrs.get("_topology_framework_ids") or []
+    source_handles = attrs.get("_topology_framework_source_handles") or []
+    if layouts:
+        result.attributes.setdefault("TOPOLOGY_LAYOUTS", "|".join(map(str, layouts)))
+        result.attributes.setdefault(
+            "TOPOLOGY_LAYOUT_SOURCE",
+            str(attrs.get("_topology_layout_source") or "PAPER_LAYOUT_VIEWPORT"),
+        )
+    if frameworks:
+        result.attributes.setdefault(
+            "TOPOLOGY_FRAMEWORK_IDS", "|".join(map(str, frameworks))
+        )
+        result.attributes.setdefault(
+            "TOPOLOGY_FRAMEWORK_CONFIDENCE",
+            float(attrs.get("_topology_framework_confidence") or 0.0),
+        )
+        if source_handles:
+            result.attributes.setdefault(
+                "TOPOLOGY_FRAMEWORK_SOURCE_HANDLES",
+                "|".join(map(str, source_handles)),
+            )
         result.evidence.append(Evidence(
-            "profile_support_semantics", layer,
-            "indonesia_pole_physical_support_v1", (prim.handle,),
-        ))
-    elif (
-        result.standard_code == "4204011"
-        and re.fullmatch(r"SLING\s+WIRE", layer)
-    ):
-        result.attributes.setdefault("TYPE", "AERIEN")
-        result.attributes.setdefault("COMPOSITION", "SLING_WIRE")
-        result.attributes.setdefault("TOPOLOGY_ROLE", "NON_ROUTING_SUPPORT")
-        result.evidence.append(Evidence(
-            "profile_support_semantics", layer,
-            "indonesia_sling_wire_non_routing_v1", (prim.handle,),
+            "topology_layout_framework",
+            result.attributes["TOPOLOGY_FRAMEWORK_IDS"],
+            str(attrs.get("_topology_framework_rule") or "named_topology_layout"),
+            (prim.handle,),
         ))
 
 
@@ -528,6 +660,16 @@ class SemanticMapper:
                 logger.warning("LLM 引擎初始化失败，降级为纯规则: %s", ex)
                 self.enable_llm = False
         self.llm_engine = llm_engine
+        self._support_semantic_rules: List[Dict] = []
+        capability_config = config.get("capabilities") or {}
+        for capability_name in ("support_colocation", "carrier_network"):
+            capability = capability_config.get(capability_name) or {}
+            if not bool(capability.get("authorized", False)):
+                continue
+            for configured_rule in capability.get("semantic_rules") or ():
+                rule = dict(configured_rule)
+                rule["authorized"] = True
+                self._support_semantic_rules.append(rule)
 
     def map_one(self, prim: CADPrimitive) -> SemanticResult:
         """单图元映射：规则→置信度→(LLM)→融合"""
@@ -585,7 +727,10 @@ class SemanticMapper:
             code_to_name=self._code_to_name,
             subtype_rules=subtype_rules,
         )
-        _fill_profile_support_attributes(result, prim)
+        _fill_capability_support_attributes(
+            result, prim, self._support_semantic_rules
+        )
+        _fill_topology_layout_attributes(result, prim)
         return result
 
     def map_all(

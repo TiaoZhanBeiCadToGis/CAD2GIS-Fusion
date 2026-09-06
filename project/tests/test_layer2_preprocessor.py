@@ -16,6 +16,7 @@ from cad2gis.models import CADPrimitive, GISFeature, PrecheckReport
 from cad2gis.preprocessor import (
     _filter_legend_elements,
     _mark_profile_layout_elements,
+    _mark_profile_layout_tables,
     _mark_table_like_elements,
     create_hole_polygon,
     fix_closed_polyline,
@@ -227,7 +228,7 @@ class TestReproject:
 
 # ── 图例符号过滤 ───────────────────────────────
 
-# AGA 图例区 bbox（与 preprocessor._AGA_LEGEND_BBOX 一致）
+# 任意测试图例区；生产代码由图例识别器提供坐标，不保存图纸坐标。
 _TEST_LEGEND_BBOX = (617888, 3706850, 617906, 3706910)
 
 
@@ -366,6 +367,18 @@ class TestFilterLegend:
         assert len(cleaned) >= 1
         assert report.legend_filtered == 0
 
+    def test_preprocess_filters_detector_bbox_at_unseen_coordinates(self, make_point):
+        """预处理只消费检测结果，不依赖某张样图的固定坐标。"""
+        prim = make_point("new-drawing-symbol", "UNKNOWN-SYMBOL", 912345, 123456)
+
+        cleaned, report = preprocess(
+            [prim], do_reproject=False,
+            legend_bboxes=[(912340, 123450, 912350, 123460)],
+        )
+
+        assert cleaned == []
+        assert report.legend_filtered == 1
+
 
 class TestTableLayoutDetection:
     def test_dense_bom_grid_is_marked_as_layout(self):
@@ -421,15 +434,42 @@ class TestProfileLayoutDetection:
             for prim in prims
         )
 
-    def test_morocco_does_not_use_indonesia_detail_layers(self):
+    def test_configured_detail_layers_do_not_depend_on_profile_name(self):
         prim = CADPrimitive(
             handle="structure", entity_type="LINE", layer="FDT STRUCTURE",
             geometry=LineString([(0, 0), (1, 0)]),
         )
         assert _mark_profile_layout_elements(
             [prim], profile="morocco", detail_layout_layers=["FDT STRUCTURE"]
-        ) == 0
-        assert "layout_role" not in prim.block_attrs
+        ) == 1
+        assert prim.block_attrs["layout_role"] == "DETAIL_LAYOUT"
+
+    def test_exploded_grid_requires_explicit_capability_authorization(self):
+        prims = [
+            CADPrimitive(
+                handle=f"h-{index}", entity_type="LINE", layer="0",
+                geometry=LineString(coords),
+            )
+            for index, coords in enumerate((
+                [(0, 0), (10, 0)], [(0, 5), (10, 5)],
+                [(0, 10), (10, 10)], [(0, 0), (0, 10)],
+                [(5, 0), (5, 10)], [(10, 0), (10, 10)],
+                [(2, 0), (2, 10)], [(8, 0), (8, 10)],
+            ))
+        ]
+
+        assert _mark_profile_layout_tables(prims, {}) == 0
+        assert _mark_profile_layout_tables(
+            prims,
+            {
+                "authorized": True,
+                "source_layers": ["0"],
+                "minimum_candidates": 8,
+                "fallback_all_source_lines": True,
+                "rule_id": "synthetic_grid",
+            },
+        ) == 8
+        assert all(item.block_attrs["layout_role"] == "TABLE" for item in prims)
 
     def test_indonesia_boundary_fat_is_layout_evidence(self):
         prim = CADPrimitive(

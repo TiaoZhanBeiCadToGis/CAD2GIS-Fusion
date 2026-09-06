@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 import geopandas as gpd
+from shapely import wkt
 from shapely.geometry import LineString, Point, Polygon
 
 from cad2gis.exceptions import OutputError
@@ -41,6 +42,43 @@ def _feat(make_point):
     return build_gis_feature(prim, sem)
 
 
+def test_imb_shapefile_comment_marks_only_review_exceptions(tmp_path):
+    resolved = GISFeature(
+        handle="resolved", feature_type="楼栋", standard_code="4101011",
+        layer="IMB", geometry=Point(1, 1),
+        fixed_props={
+            "CODE": "IMB-001",
+            "BPE_CODE": "PBO-001",
+            "COMMENT": "source note",
+            "SEMANTIC_STATUS": "DERIVED_CANDIDATE",
+            "HUMAN_VERIFICATION_STATUS": "NOT_VERIFIED",
+            "SERVICE_RELATION_STATUS": "UNIQUE_CANDIDATE",
+        },
+    )
+    pending = GISFeature(
+        handle="pending", feature_type="楼栋", standard_code="4101011",
+        layer="IMB", geometry=Point(2, 2),
+        fixed_props={
+            "CODE": "IMB-002",
+            "BPE_CODE": "",
+            "COMMENT": "field note",
+            "SEMANTIC_STATUS": "DERIVED_CANDIDATE",
+            "HUMAN_VERIFICATION_STATUS": "NOT_VERIFIED",
+            "SERVICE_RELATION_STATUS": "PENDING_REVIEW",
+            "REVIEW_REASON": "AMBIGUOUS_HOME_LABEL_AREA",
+        },
+    )
+
+    shape_dir = tmp_path / "Shape"
+    write_shapefile_by_layer([resolved, pending], str(shape_dir), crs=4326)
+    result = gpd.read_file(shape_dir / "IMB.shp").set_index("CODE")
+
+    assert result.loc["IMB-001", "COMMENT"] == "source note"
+    pending_comment = result.loc["IMB-002", "COMMENT"]
+    assert pending_comment.startswith("field note")
+    assert "IMB_REVIEW=PENDING" in pending_comment
+
+
 # ── build_gis_feature ───────────────────────────────
 
 class TestBuildGisFeature:
@@ -56,6 +94,7 @@ class TestBuildGisFeature:
     def test_attributes_to_fixed_props(self, make_point):
         feat = _feat(make_point)
         assert feat.fixed_props["CAPACITE"] == "24"
+        assert feat.fixed_props["SOURCE_LAYER"] == "IMB"
 
     def test_json_fallback_fields(self, make_point):
         feat = _feat(make_point)
@@ -206,13 +245,16 @@ class TestWriteShapefileByLayer:
         assert len(result) == 2
         assert set(result.geom_type) == {"Point"}
 
-    def test_fdt_delivery_keeps_footprint_and_distinct_source_ports(self, tmp_path):
-        """Shape FDT 位于面中心，QGIS 可从 COMMENT 复原原始机架面。"""
+    def test_fdt_delivery_uses_site_point_without_rendering_source_box(self, tmp_path):
+        """FDT 的交付几何是 SITE 点，源足迹不塞进 COMMENT 重新绘制。"""
         footprint = Polygon([(0, 0), (4, 0), (4, 2), (0, 2)])
         fdt = GISFeature(
-            handle="rack-1", feature_type="箱体", standard_code="4103011",
-            layer="BOITE", geometry=footprint,
-            fixed_props={"TYPE": "FDT", "CODE": "FDT-TEST-0001"},
+            handle="rack-1", feature_type="站点", standard_code="4102011",
+            layer="SITE", geometry=footprint.centroid,
+            fixed_props={
+                "TYPE": "FDT", "EQUIPMENT_TYPE": "FDT",
+                "CODE": "FDT-TEST-0001", "SOURCE_FOOTPRINT_WKT": footprint.wkt,
+            },
         )
         cable_a = GISFeature(
             handle="cable-1", feature_type="光缆", standard_code="4203011",
@@ -227,15 +269,40 @@ class TestWriteShapefileByLayer:
         shp_dir = str(tmp_path / "Shape")
         write_shapefile_by_layer([fdt, cable_a, cable_b], shp_dir, crs=4326)
 
-        boite_out = gpd.read_file(os.path.join(shp_dir, "BOITE.shp"))
+        site_out = gpd.read_file(os.path.join(shp_dir, "SITE.shp"))
         cable_out = gpd.read_file(os.path.join(shp_dir, "CABLE.shp"))
-        assert boite_out.geometry.iloc[0].geom_type == "Point"
-        assert boite_out.geometry.iloc[0].equals(footprint.centroid)
-        assert boite_out.iloc[0]["COMMENT"].startswith("FDT_WKT=POLYGON")
+        assert site_out.geometry.iloc[0].geom_type == "Point"
+        assert site_out.geometry.iloc[0].equals(footprint.centroid)
+        assert not str(site_out.iloc[0]["COMMENT"] or "").startswith("FDT_WKT=")
         first_vertices = [tuple(geometry.coords[0]) for geometry in cable_out.geometry]
         assert set(first_vertices) == {(0.0, 0.5), (4.0, 1.5)}
         assert len(set(first_vertices)) == 2
-        assert fdt.geometry.equals(footprint)
+        assert fdt.geometry.equals(footprint.centroid)
+
+    def test_point_fdt_keeps_footprint_out_of_cartographic_comment(self, tmp_path):
+        """源足迹留在丰富证据字段，不驱动便携 Shape/QGIS 画大箱体。"""
+        footprint = Polygon([
+            (-9.558020000, 30.437010000),
+            (-9.557995000, 30.437010000),
+            (-9.557995000, 30.437030000),
+            (-9.558020000, 30.437030000),
+        ])
+        fdt = GISFeature(
+            handle="rack-point-1", feature_type="站点", standard_code="4102011",
+            layer="SITE", geometry=Point(-9.5580075, 30.4370200),
+            fixed_props={
+                "TYPE": "FDT",
+                "CODE": "FDT-TEST-0002",
+                "SOURCE_FOOTPRINT_WKT": "POLYGON ((0 0, 4 0, 4 2, 0 2, 0 0))",
+                "DELIVERY_FOOTPRINT_WKT": footprint.wkt,
+            },
+        )
+        shp_dir = str(tmp_path / "Shape")
+        write_shapefile_by_layer([fdt], shp_dir, crs=4326)
+
+        site_out = gpd.read_file(os.path.join(shp_dir, "SITE.shp"))
+        assert site_out.geometry.iloc[0].equals(fdt.geometry)
+        assert not str(site_out.iloc[0]["COMMENT"] or "").startswith("FDT_WKT=")
 
     def test_single_geom_type_no_split(self, tmp_path):
         """单一几何类型不触发拆分"""
@@ -256,6 +323,35 @@ class TestWriteShapefileByLayer:
         for layer in expected:
             for extension in (".shp", ".shx", ".dbf", ".prj", ".cpg"):
                 assert Path(shp_dir, layer + extension).exists()
+
+    def test_template_shapefile_preserves_standard_cable_field_names_and_values(self, tmp_path):
+        """标准全名必须映射为约定 DBF 短名，且不能在改名时丢值。"""
+        cable = GISFeature(
+            handle="c1", feature_type="光缆", standard_code="4203011",
+            layer="CABLE", geometry=LineString([(0, 0), (1, 1)]),
+            fixed_props={
+                "CODE": "CDI-TEST-01",
+                "NOM": "CDI-TEST-01",
+                "ORIGINE": "SITE-01",
+                "EXTREMITE": "PBO-01",
+                "NB_FIBRE_UTIL": 72,
+                "NB_FIBRE_DISP": 72,
+                "TYPE_PROP": "OPERATEUR",
+            },
+        )
+        shp_dir = str(tmp_path / "Shape")
+        write_shapefile_by_layer([cable], shp_dir, crs=4326)
+        result = gpd.read_file(Path(shp_dir, "CABLE.shp"))
+
+        assert "ORIGINE" in result.columns
+        assert "EXTREMITE" in result.columns
+        assert "NB_FIBRE_U" in result.columns
+        assert "NB_FIBRE_D" in result.columns
+        assert "TYPE_PROP" in result.columns
+        assert "NB_FIBRES_" not in result.columns
+        assert "NB_FIBRE_1" not in result.columns
+        assert result.iloc[0]["NB_FIBRE_U"] == 72
+        assert result.iloc[0]["NB_FIBRE_D"] == 72
 
 
 class TestWriteGpkgByLayerMap:

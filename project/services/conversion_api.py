@@ -36,6 +36,10 @@ if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
 from cad2gis.config import AppConfig
+from cad2gis.conversion_manifest import (
+    build_conversion_manifest,
+    write_conversion_manifest,
+)
 from cad2gis.pipeline import Pipeline
 from cad2gis.utils import dump_json
 
@@ -101,6 +105,23 @@ def _run_pipeline(
     pipe = Pipeline(config, enable_llm=enable_llm)
     ctx = pipe.run(input_path, run_output, output_format=output_format)
 
+    manifest_name = "conversion_manifest.json"
+    existing_outputs = [
+        relative_path
+        for relative_path in _list_outputs(out_dir)
+        if relative_path != manifest_name
+    ]
+    manifest_payload = build_conversion_manifest(
+        ctx,
+        {
+            f"file_{index:03d}": Path(relative_path)
+            for index, relative_path in enumerate(existing_outputs, start=1)
+        },
+        conversion_run_id=job_id,
+        publication_status="STAGING",
+    )
+    write_conversion_manifest(Path(out_dir) / manifest_name, manifest_payload)
+
     # 只取 summary() + health + 产物路径,不暴露 gis_features 原始对象
     resp = ctx.summary()
     resp["job_id"] = job_id
@@ -112,6 +133,11 @@ def _run_pipeline(
     resp["report_json"] = ctx.stats.get("report_json")
     resp["download_base"] = f"/files/{job_id}"
     resp["health"] = ctx.health_report  # dataclass,交给 _serialize_response 兜底
+    resp["contract_version"] = manifest_payload["contract_version"]
+    resp["conversion_manifest"] = manifest_name
+    resp["capabilities"] = manifest_payload["capabilities"]
+    resp["strategy_plan"] = manifest_payload["strategy_plan"]
+    resp["publication_status"] = manifest_payload["publication_status"]
     return _serialize_response(resp)
 
 

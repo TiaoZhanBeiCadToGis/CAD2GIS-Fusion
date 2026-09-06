@@ -90,6 +90,46 @@ def _make_ctx(tmp_path) -> PipelineContext:
 
 
 class TestReportWriter:
+    def test_fusion_audit_section_is_absent_when_mode_did_not_run(self, tmp_path):
+        ctx = _make_ctx(tmp_path)
+        ctx.stats["review_queue"] = []
+
+        json_path, _ = ReportWriter().write(ctx=ctx, output_path=str(tmp_path))
+        report = json.loads(json_path.read_text(encoding="utf-8"))
+
+        assert "fusion_audit" not in report
+
+    def test_json_exposes_final_field_fill_and_dwg_participant_audit(self, tmp_path):
+        ctx = _make_ctx(tmp_path)
+        ctx.stats["review_queue"] = []
+        ctx.stats["field_fill_report"] = {
+            "project_participants": {
+                "source": "DWG_TITLE_BLOCK",
+                "participants": [{"canonical_name": "FiberHome"}],
+            },
+            "strict_evidence_migration": {"attached": 3},
+            "field_evidence_validation": {"invalid": 0},
+        }
+
+        json_path, _ = ReportWriter().write(ctx=ctx, output_path=str(tmp_path))
+        report = json.loads(json_path.read_text(encoding="utf-8"))
+
+        assert report["field_fill_report"] == ctx.stats["field_fill_report"]
+        assert report["field_fill_report"]["project_participants"]["source"] == "DWG_TITLE_BLOCK"
+
+    def test_fusion_audit_section_is_present_after_explicit_run(self, tmp_path):
+        ctx = _make_ctx(tmp_path)
+        ctx.stats["review_queue"] = []
+        ctx.stats["fusion_audit"] = {"relations": {"issues": []}}
+
+        json_path, html_path = ReportWriter().write(
+            ctx=ctx, output_path=str(tmp_path),
+        )
+        report = json.loads(json_path.read_text(encoding="utf-8"))
+
+        assert report["fusion_audit"] == {"relations": {"issues": []}}
+        assert "Fusion 融合审计" in html_path.read_text(encoding="utf-8")
+
     def test_writes_json_and_html(self, tmp_path):
         ctx = _make_ctx(tmp_path)
         # review_queue 由 pipeline.stage7 填,这里手动填(测试 ReportWriter 本身)
@@ -117,7 +157,7 @@ class TestReportWriter:
         assert report["text_inventory"]["nonempty_annotations"] == 1
         assert report["text_inventory"]["geometry_representation"] == "INTERNAL_CAD_PRIMITIVE_ANCHORS"
         assert "coordinate_transform" in report
-        assert "morocco_delivery" in report
+        assert "telecom_delivery" in report
         assert report["entity_inventory"]["all"]["POINT"] == 1
         assert report["entity_inventory"]["unsupported"]["RAY"] == 1
         assert "counters" in report

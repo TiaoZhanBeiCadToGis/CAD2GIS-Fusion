@@ -26,6 +26,7 @@ from typing import Any, Dict, List, Optional
 
 from .exceptions import OutputError
 from .models import CADPrimitive, GISFeature, SemanticResult
+from .qgis_style_catalog import IMB_REVIEW_COMMENT_TOKEN, imb_requires_review
 
 logger = logging.getLogger(__name__)
 
@@ -83,6 +84,13 @@ def build_gis_feature(
 
     # 语义属性 → fixed_props
     feat.fixed_props = dict(sem_result.attributes) if sem_result.attributes else {}
+    # ``feat.layer`` is normally the eight-layer OUTPUT_LAYER.  Keep the
+    # drawing's real CAD layer separately before that semantic projection so
+    # later evidence matching can still require FAT text to match FAT blocks,
+    # pole identifiers to match pole symbols, etc.  Losing this distinction
+    # previously made otherwise valid Indonesian model-space labels
+    # impossible to recover.
+    feat.fixed_props.setdefault("SOURCE_LAYER", prim.layer)
 
     # JSON 兜底字段 [STD-10]
     feat.cad_xdata_json = _safe_json(prim.xdata)
@@ -161,6 +169,43 @@ def _load_morocco_template_schema() -> Dict[str, Dict[str, List[Any]]]:
 
 _MOROCCO_TEMPLATE_SCHEMA = _load_morocco_template_schema()
 
+
+def _load_shapefile_field_names() -> Dict[str, str]:
+    """Return the canonical-to-DBF field-name contract used by references."""
+    path = Path(__file__).resolve().parents[1] / "config" / "field_truncation_aliases.json"
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as ex:
+        logger.warning("Shapefile field aliases unavailable: %s", ex)
+        return {}
+    raw.pop("_meta", None)
+    reverse: Dict[str, str] = {}
+    for short_name, canonical_name in raw.items():
+        reverse.setdefault(str(canonical_name), str(short_name))
+    # Some historic inputs contain more than one spelling for the same field.
+    # The selected names are the stable names shared by the supplied outputs.
+    reverse.update({
+        "NB_CASSETTES_MAX": "NB_CASSETT",
+        "COMPLEMENT_VOIE": "COMPL_VOIE",
+        "RACCORDEMENT": "RACCORDEME",
+    })
+    return reverse
+
+
+_SHAPEFILE_FIELD_NAMES = _load_shapefile_field_names()
+
+
+def _shapefile_field_name(canonical_name: str) -> str:
+    """Resolve one standard field to a deterministic <=10-character DBF name."""
+    if len(canonical_name) <= 10:
+        return canonical_name
+    short_name = _SHAPEFILE_FIELD_NAMES.get(canonical_name)
+    if not short_name or len(short_name) > 10:
+        raise OutputError(
+            f"Missing explicit Shapefile field mapping for {canonical_name}"
+        )
+    return short_name
+
 # The four supplied Morocco deliveries agree on this physical contract.  It is
 # deliberately kept separate from the richer GeoPackage model: Shapefile is the
 # portable/client-facing package, while GPKG retains CAD evidence and provenance.
@@ -220,37 +265,6 @@ def _apply_morocco_template_schema(gdf, layer_name: Optional[str]):
         # CAD handles or row order into convincing-looking business values.
 
         if "COMMENT" in gdf.columns:
-            # BOITE is a point Shapefile in the reference contract, whereas an
-            # FDT/rack is an oriented area with several distinct cable ports.
-            # Preserve its exact delivery-CRS footprint in COMMENT so QGIS can
-            # render the CAD-sized rack while retaining a template-valid point
-            # business geometry. Three decimals keep this below DBF's 254 chars.
-            from shapely import wkt
-
-            fdt_polygons = gdf.geometry.geom_type.isin([])
-            if "TYPE" in gdf.columns:
-                fdt_polygons = (
-                    gdf["TYPE"].astype(str).str.upper().eq("FDT")
-                    & gdf.geometry.geom_type.isin(["Polygon", "MultiPolygon"])
-                )
-            if fdt_polygons.any():
-                # Geographic delivery coordinates require nanodegree precision
-                # (millimetre/centimetre scale); projected metric CRSs only need
-                # millimetres. Using 3 decimals for EPSG:4326 would collapse the
-                # entire rack polygon to a single coordinate.
-                rounding_precision = (
-                    9 if gdf.crs is not None and gdf.crs.is_geographic else 3
-                )
-                gdf.loc[fdt_polygons, "COMMENT"] = gdf.loc[
-                    fdt_polygons, "geometry"
-                ].apply(
-                    lambda geometry: "FDT_WKT=" + wkt.dumps(
-                        geometry,
-                        rounding_precision=rounding_precision,
-                        trim=True,
-                    )
-                )
-
             def evidence_comment(row) -> str:
                 parts = []
                 for field, label in (
@@ -265,6 +279,25 @@ def _apply_morocco_template_schema(gdf, layer_name: Optional[str]):
             comments = gdf.apply(evidence_comment, axis=1)
             missing = gdf["COMMENT"].isna() | (gdf["COMMENT"].astype(str).str.strip() == "")
             gdf.loc[missing, "COMMENT"] = comments.loc[missing]
+            if layer == "IMB":
+                for index, row in gdf.iterrows():
+                    if not imb_requires_review(row):
+                        continue
+                    current = row.get("COMMENT")
+                    current_text = "" if current is None else str(current).strip()
+                    if current_text in {"nan", "<NA>"}:
+                        current_text = ""
+                    if IMB_REVIEW_COMMENT_TOKEN in current_text:
+                        continue
+                    candidate = (
+                        f"{current_text}; {IMB_REVIEW_COMMENT_TOKEN}"
+                        if current_text else IMB_REVIEW_COMMENT_TOKEN
+                    )
+                    # Never truncate source/user evidence merely to carry a
+                    # presentation token.  The rich GPKG and review layer keep
+                    # the full status even when a full DBF COMMENT has no room.
+                    if len(candidate) <= 254:
+                        gdf.at[index, "COMMENT"] = candidate
 
     # The attribute table now opens in the same business-first order as the
     # references, with CAD evidence following rather than obscuring it.
@@ -500,9 +533,8 @@ def write_shapefile_by_layer(
     带完整业务字段和正确几何类型，因此 QGIS 中“0 条记录”不会被误解为
     丢层。Shapefile 只保留模板业务字段；完整 CAD 证据保留在 GeoPackage。
 
-    参考模板的 BOITE 是点层。源图中的面状 FDT 在 Shape 交付中以面内代表
-    点表示，原面几何仍原样保存在 GPKG，避免生成模板之外的
-    ``BOITE_point``/``BOITE_polygon`` 文件。
+    FDT/Rack 已在上游统一映射为 SITE Point；原足迹和端口只保存在丰富的
+    GPKG 证据字段中，不通过 COMMENT 或 QGIS Geometry Generator 还原大箱体。
 
     Args:
         out_dir: 输出目录（固定命名为 Shape/）
@@ -637,9 +669,9 @@ def _write_template_shapefile(
         gdf.geometry = gdf.apply(normalise, axis=1)
         gdf = gdf[gdf.geometry.notna()].copy()
 
-    # The supplied Shape DBFs contain operational fields only.  Long source
-    # names are intentionally laundered to the standard <=10 character DBF
-    # names by OGR, just like the references (e.g. REF_PRODUIT -> REF_PRODUI).
+    # The supplied Shape DBFs contain operational fields only.  Resolve every
+    # long name explicitly so OGR cannot silently invent a different DBF name
+    # or disconnect a populated canonical column from an empty template field.
     business_fields = [
         field for field in _MOROCCO_TEMPLATE_SCHEMA[layer_name]
         if field in gdf.columns
@@ -649,6 +681,15 @@ def _write_template_shapefile(
         geometry=gdf.geometry,
         crs=gdf.crs,
     )
+    shape_names = {
+        field: _shapefile_field_name(field)
+        for field in business_fields
+    }
+    if len(set(shape_names.values())) != len(shape_names):
+        raise OutputError(
+            f"Duplicate Shapefile field names for {layer_name}: {shape_names}"
+        )
+    gdf = gdf.rename(columns=shape_names)
     shp_path.parent.mkdir(parents=True, exist_ok=True)
     try:
         pyogrio.write_dataframe(

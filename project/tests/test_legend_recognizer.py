@@ -14,18 +14,17 @@
   - legend_local 回退：全局规则未命中但图例字典命中 → 兜底分类(必须 review)
 """
 
-import pytest
-from shapely.geometry import Point, Polygon
-
 from cad2gis.legend_recognizer import (
     LegendDictionary,
     LegendRegion,
+    apply_legend_technical_hints,
     build_legend_dictionary,
     detect_legend_regions,
     legend_contains,
 )
-from cad2gis.models import CADPrimitive
+from cad2gis.models import CADPrimitive, LegendEntry
 from cad2gis.rule_engine import RuleEngine
+from shapely.geometry import LineString, Point, Polygon
 
 
 def _symbols(n, layer_prefix="MICRO", color=1, linetype="Continuous"):
@@ -108,6 +107,151 @@ class TestDetectLegendRegions:
         # cell=100 时全部聚成 1 簇 → 1 区
         assert len(detect_legend_regions(far, _annotations(), cell=100.0)) == 1
 
+    def test_recognizes_long_line_samples_from_aligned_semantic_labels(self):
+        """图例线可长于短线阈值；成列的强语义标签应圈定对应样例行。"""
+        labels = [
+            "CABLE ADSS 288C/24T",
+            "CABLE ADSS 144C/12T",
+            "CABLE ADSS 24C/2T",
+            "CABLE ADSS 36C/3T",
+            "SLING WIRE",
+            "BOUNDARY FAT",
+        ]
+        samples = [
+            CADPrimitive(
+                handle=f"sample-{index}", entity_type="LINE",
+                layer=f"LEGEND-LAYER-{index}",
+                geometry=LineString([(0, index * 10), (25, index * 10)]),
+            )
+            for index in range(len(labels))
+        ]
+        annotations = [
+            CADPrimitive(
+                handle=f"label-{index}", entity_type="TEXT", layer="BOM",
+                geometry=Point(55, index * 10), text_content=label,
+            )
+            for index, label in enumerate(labels)
+        ]
+        annotations.append(CADPrimitive(
+            handle="heading", entity_type="TEXT", layer="BOM",
+            geometry=Point(55, 60), text_content="CABLE TYPE",
+        ))
+        physical = CADPrimitive(
+            handle="physical", entity_type="LINE", layer="LEGEND-LAYER-0",
+            geometry=LineString([(0, 200), (25, 200)]),
+        )
+
+        regions = detect_legend_regions([*samples, physical], annotations)
+
+        assert len(regions) == 1
+        assert all(legend_contains(sample, regions) for sample in samples)
+        assert legend_contains(physical, regions) is False
+
+    def test_long_line_column_does_not_bridge_separate_dense_text_runs(self):
+        """A nearby semantic table must not stretch a real legend over business objects."""
+        false_labels = [
+            CADPrimitive(
+                handle=f"false-label-{index}", entity_type="TEXT", layer="BOM",
+                geometry=Point(55, index), text_content="MICRO CABLE 12FO",
+            )
+            for index in range(9)
+        ]
+        legend_labels = [
+            CADPrimitive(
+                handle=f"legend-label-{index}", entity_type="TEXT", layer="BOM",
+                geometry=Point(55, 20 + index), text_content="SLING WIRE",
+            )
+            for index in range(10)
+        ]
+        samples = [
+            CADPrimitive(
+                handle=f"sample-{index}", entity_type="LINE",
+                layer=f"LEGEND-LAYER-{index}",
+                geometry=LineString([(0, 20 + index), (25, 20 + index)]),
+            )
+            for index in range(10)
+        ]
+        distractors = [
+            CADPrimitive(
+                handle=f"business-{index}", entity_type="LINE",
+                layer=f"BUSINESS-LAYER-{index}",
+                geometry=LineString([(90, index), (115, index)]),
+            )
+            for index in range(5)
+        ]
+        heading = CADPrimitive(
+            handle="legend-heading", entity_type="TEXT", layer="BOM",
+            geometry=Point(55, 31), text_content="CABLE TYPE",
+        )
+
+        regions = detect_legend_regions(
+            [*samples, *distractors], [heading, *false_labels, *legend_labels],
+        )
+
+        assert all(legend_contains(sample, regions) for sample in samples)
+        assert all(not legend_contains(item, regions) for item in distractors)
+
+    def test_long_line_column_requires_legend_heading_and_line_samples(self):
+        labels = [
+            CADPrimitive(
+                handle=f"label-{index}", entity_type="TEXT", layer="BOM",
+                geometry=Point(55, index * 2), text_content="MICRO CABLE 12FO",
+            )
+            for index in range(9)
+        ]
+        physical_lines = [
+            CADPrimitive(
+                handle=f"physical-{index}", entity_type="LINE",
+                layer=f"PHYSICAL-{index}",
+                geometry=LineString([(0, index * 2), (25, index * 2)]),
+            )
+            # Some two-column legends expose only three parseable strokes on
+            # one side after DWG conversion.  The embedded title-block heading
+            # is therefore the additional evidence needed to accept the run.
+            for index in range(3)
+        ]
+
+        regions = detect_legend_regions(physical_lines, labels)
+
+        assert regions == []
+
+        regions = detect_legend_regions(
+            physical_lines, labels, title_texts=["CABLE TYPE"],
+        )
+        assert len(regions) == 1
+
+    def test_long_line_legend_survives_mixed_neighbouring_row_rhythms(self):
+        noise = [
+            CADPrimitive(
+                handle=f"noise-{index}", entity_type="TEXT", layer="BOM",
+                geometry=Point(55, index), text_content="MICRO CABLE 12FO",
+            )
+            for index in range(9)
+        ]
+        legend_labels = [
+            CADPrimitive(
+                handle=f"legend-{index}", entity_type="TEXT", layer="BOM",
+                geometry=Point(55, 30 + index * 10), text_content="SLING WIRE",
+            )
+            for index in range(6)
+        ]
+        samples = [
+            CADPrimitive(
+                handle=f"sample-{index}", entity_type="LINE",
+                layer=f"LEGEND-LAYER-{index}",
+                geometry=LineString([(0, 30 + index * 10), (25, 30 + index * 10)]),
+            )
+            for index in range(6)
+        ]
+        heading = CADPrimitive(
+            handle="heading", entity_type="TEXT", layer="BOM",
+            geometry=Point(55, 90), text_content="CABLE TYPE",
+        )
+
+        regions = detect_legend_regions(samples, [heading, *noise, *legend_labels])
+
+        assert all(legend_contains(sample, regions) for sample in samples)
+
 
 # ── build_legend_dictionary ───────────────────────────
 
@@ -155,6 +299,83 @@ class TestBuildLegendDictionary:
         # 无 near_text → layer_hints 为空
         assert legend.layer_hints == {}
         assert all(e.near_text == "" for e in legend.entries)
+
+    def test_indonesia_cable_table_fills_capacity_and_tube_count_by_exact_style(self):
+        legend = LegendDictionary(entries=[LegendEntry(
+            layer="LEG-CABLE", entity_type="LINE", near_text="FIBER 48C/4T",
+            color=6, linetype="CONTINUOUS", geometry_type="LineString",
+            handle="legend-48", target_layer="CABLE", subtype="FIBER",
+            mapping_confidence=0.98,
+            technical_attributes={
+                "CAPACITE": 48, "TUBE_COUNT": 4, "CABLE_SPEC": "FIBER 48C/4T",
+            },
+            mapping_rule="LEGEND_EXPLICIT_CABLE_SPEC",
+        )])
+        physical = CADPrimitive(
+            handle="model-48", entity_type="LINE", layer="LEG-CABLE",
+            geometry=LineString([(0, 0), (10, 0)]),
+            color=6, linetype="Continuous",
+        )
+        assert apply_legend_technical_hints([physical], legend) == 1
+        assert physical.attributes["_legend_capacity"] == 48
+        assert physical.attributes["_legend_tube_count"] == 4
+        assert physical.attributes["_legend_capacity_source_handles"] == ["legend-48"]
+
+    def test_exact_unique_visual_match_carries_explicit_status_and_provenance(self):
+        legend = LegendDictionary(entries=[LegendEntry(
+            layer="LEG-STATUS", entity_type="LINE", near_text="Cable Existing",
+            color=8, linetype="DASHED", geometry_type="LineString",
+            handle="legend-existing", target_layer="CABLE", subtype="EXISTING_FIBER",
+            mapping_confidence=0.98,
+            technical_attributes={
+                "STATUT": "DEPLOYE",
+                "SOURCE_STATUS_LABEL": "Existing",
+                "STATUS_SOURCE": "LEGEND_EXPLICIT_STATUS",
+            },
+            mapping_rule="LEGEND_EXPLICIT_CABLE_WITHOUT_CAPACITY",
+        )])
+        physical = CADPrimitive(
+            handle="model-existing", entity_type="LINE", layer="LEG-STATUS",
+            geometry=LineString([(0, 0), (10, 0)]),
+            color=8, linetype="Dashed",
+        )
+
+        applied = apply_legend_technical_hints([physical], legend)
+
+        assert applied == 1
+        assert physical.attributes["_legend_statut"] == "DEPLOYE"
+        assert physical.attributes["_legend_source_status_label"] == "Existing"
+        assert physical.attributes["_legend_status_source"] == "LEGEND_EXPLICIT_STATUS"
+        assert physical.attributes["_legend_semantic_source_handles"] == ["legend-existing"]
+
+    def test_conflicting_technical_meanings_with_same_visual_signature_are_not_applied(self):
+        common = {
+            "layer": "LEG-STATUS", "entity_type": "LINE", "color": 8,
+            "linetype": "DASHED", "geometry_type": "LineString",
+            "target_layer": "CABLE", "subtype": "EXISTING_FIBER",
+            "mapping_confidence": 0.98,
+            "mapping_rule": "LEGEND_EXPLICIT_CABLE_WITHOUT_CAPACITY",
+        }
+        legend = LegendDictionary(entries=[
+            LegendEntry(
+                near_text="Cable Existing", handle="legend-deployed",
+                technical_attributes={"STATUT": "DEPLOYE"}, **common,
+            ),
+            LegendEntry(
+                near_text="Cable Planned", handle="legend-planned",
+                technical_attributes={"STATUT": "EN PROJET"}, **common,
+            ),
+        ])
+        physical = CADPrimitive(
+            handle="model-ambiguous", entity_type="LINE", layer="LEG-STATUS",
+            geometry=LineString([(0, 0), (10, 0)]),
+            color=8, linetype="Dashed",
+        )
+
+        apply_legend_technical_hints([physical], legend)
+
+        assert "_legend_target_layer" not in physical.attributes
+        assert "_legend_statut" not in physical.attributes
 
 
 # ── legend_contains ───────────────────────────────────

@@ -10,18 +10,56 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
+import sys
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from cad2gis.qgis_style_catalog import (
+    imb_anomaly_symbol_properties,
+    imb_review_filter_expression,
+    load_legend_catalog,
+    observed_legend_entries,
+    point_label_expression,
+    point_label_minimum_scale,
+    point_label_show_expression,
+    resolve_qgis_filter_expression,
+)
+
+# Python 3.8+ no longer searches PATH for dependent DLLs of extension
+# modules.  Some OSGeo/QGIS batch launchers therefore locate Python itself
+# but still fail while importing PyQt5.QtCore.  Register the installation
+# DLL directories before importing qgis/PyQt and keep the handles alive.
+_QGIS_DLL_HANDLES = []
+if os.name == "nt" and hasattr(os, "add_dll_directory"):
+    qgis_root = os.environ.get("OSGEO4W_ROOT")
+    qgis_prefix = os.environ.get("QGIS_PREFIX_PATH")
+    if not qgis_root and qgis_prefix:
+        prefix_path = Path(qgis_prefix)
+        if len(prefix_path.parents) >= 2:
+            qgis_root = str(prefix_path.parents[1])
+    if qgis_root:
+        root_path = Path(qgis_root)
+        for dll_dir in (
+            root_path / "bin",
+            root_path / "apps" / "qt5" / "bin",
+            root_path / "apps" / "qgis-ltr" / "bin",
+            root_path / "apps" / "Python312",
+        ):
+            if dll_dir.is_dir():
+                _QGIS_DLL_HANDLES.append(os.add_dll_directory(str(dll_dir)))
 
 from qgis.PyQt.QtCore import QSize
 from qgis.PyQt.QtGui import QColor, QFont, QImage, QPainter
 from qgis.core import (
     Qgis,
     QgsApplication,
-    QgsCategorizedSymbolRenderer,
     QgsCoordinateReferenceSystem,
     QgsCoordinateTransform,
     QgsFillSymbol,
-    QgsGeometryGeneratorSymbolLayer,
     QgsLayerTreeGroup,
     QgsLineSymbol,
     QgsMapRendererCustomPainterJob,
@@ -32,9 +70,9 @@ from qgis.core import (
     QgsProject,
     QgsRasterLayer,
     QgsReferencedRectangle,
-    QgsRendererCategory,
     QgsRuleBasedRenderer,
     QgsSimpleLineCallout,
+    QgsSymbolLayer,
     QgsTextBufferSettings,
     QgsTextFormat,
     QgsVectorLayer,
@@ -42,15 +80,30 @@ from qgis.core import (
 )
 
 
+LEGEND_CATALOG = load_legend_catalog()
+FIELD_NAME_ALIASES = json.loads(
+    (PROJECT_ROOT / "config" / "field_truncation_aliases.json").read_text(
+        encoding="utf-8"
+    )
+)
+FIELD_NAME_ALIASES.pop("_meta", None)
+
+
 # QGIS layer-tree order is top to bottom.  Infrastructure deliberately sits
 # above cable, matching all four supplied Morocco reference projects.
 BUSINESS_ORDER = ["PTECH", "SITE", "IMB", "BOITE", "INFRASTRUCTURE", "CABLE", "ZPM", "ZNRO"]
 
-FIELD_ALIASES = {
+FIELD_COMMENTS = {
     "CODE": "Asset ID",
     "DISPLAY_LABEL": "Map Label",
     "TYPE": "Asset Type",
     "TYPE_CABLE": "Cable Role",
+    "MODE_POSE": "Installation / Mounting",
+    "TYPE_BATIMENT": "Building Type",
+    "SITE_ROLE": "Site Role",
+    "FUNCTION_ROLE": "Enclosure Function",
+    "FACILITY_ROLE": "Facility Role",
+    "BOUNDARY_STATUS": "Boundary Evidence",
     "CAPACITE": "Capacity (FO)",
     "ORIGINE": "From Asset",
     "EXTREMITE": "To Asset",
@@ -69,12 +122,46 @@ FIELD_ALIASES = {
 }
 
 ATTRIBUTE_ORDER = [
-    "CODE", "DISPLAY_LABEL", "TYPE", "TYPE_CABLE", "CAPACITE",
+    "CODE", "DISPLAY_LABEL", "TYPE", "TYPE_CABLE", "MODE_POSE",
+    "TYPE_BATIMENT", "SITE_ROLE", "FUNCTION_ROLE", "FACILITY_ROLE",
+    "BOUNDARY_STATUS", "CAPACITE",
     "ORIGINE", "EXTREMITE", "CONNECTED_CABLE", "SOURCE_CABLE",
     "ORIGINAL_ID", "SEMANTIC_STATUS", "LABEL_SOURCE", "LABEL_CONFIDENCE",
     "CONFIDENCE", "FEATURE_TYPE", "STANDARD_CODE", "HANDLE", "LAYER",
     "SOURCE_CRS", "SOURCE_FILE",
 ]
+
+# One policy hook controls interactive PAL behaviour for every semantic layer.
+# Keeping it centralized prevents one layer from silently re-enabling forced
+# overlaps or an expensive "show everything" placement pass.
+INTERACTIVE_LABEL_POLICY = {
+    "prevent_overlap": True,
+    "allow_degraded_candidates": True,
+    "point_distance_mm": 1.6,
+    "use_partial_candidates": True,
+    # Screen-unit steps keep overview labels compact and enlarge them only
+    # when the user reaches engineering detail; no layer or source is changed.
+    "size_steps": ((150, 2.6), (650, 1.6), (1600, 0.8), (5000, 0.0)),
+}
+
+
+def _install_interactive_canvas_hook(project: QgsProject) -> str:
+    """Embed the portable label-first canvas hook in the QGZ.
+
+    QGIS commits PAL results only when its unified render job finishes.  A slow
+    remote XYZ request can therefore delay labels even though vector features
+    are already visible in a partial canvas update.  The hook performs a
+    transparent label-only pass for the existing business layers and removes
+    it after the normal render; it never changes the layer tree or data source.
+    """
+
+    hook_path = Path(__file__).with_name("qgis_interactive_label_hook.py")
+    hook_code = hook_path.read_text(encoding="utf-8")
+    project.writeEntry("Macros", "/pythonCode", hook_code)
+    project.writeEntry(
+        "cad2gis", "/interactive_canvas_hook", "remote_xyz_label_first_v1"
+    )
+    return hook_path.name
 
 
 def _apply_gpkg_field_definitions(gpkg: Path) -> None:
@@ -103,7 +190,7 @@ def _apply_gpkg_field_definitions(gpkg: Path) -> None:
             continue
         for name, (kind, width, precision) in fields.items():
             index = layer.GetLayerDefn().GetFieldIndex(name)
-            comment = FIELD_ALIASES.get(name, name.replace("_", " ").title())
+            comment = FIELD_COMMENTS.get(name, name.replace("_", " ").title())
             if index < 0:
                 definition = ogr.FieldDefn(name, type_map[kind])
                 definition.SetWidth(int(width))
@@ -127,10 +214,6 @@ def _apply_gpkg_field_definitions(gpkg: Path) -> None:
 
 def _configure_attribute_table(layer: QgsVectorLayer) -> None:
     """Expose business values first and keep raw evidence available but quiet."""
-    for field_name, alias in FIELD_ALIASES.items():
-        index = layer.fields().indexOf(field_name)
-        if index >= 0:
-            layer.setFieldAlias(index, alias)
     if layer.fields().indexOf("DISPLAY_LABEL") >= 0:
         layer.setDisplayExpression('coalesce("DISPLAY_LABEL", "CODE", "HANDLE")')
     elif layer.fields().indexOf("CODE") >= 0:
@@ -158,6 +241,18 @@ def _configure_attribute_table(layer: QgsVectorLayer) -> None:
     layer.setCustomProperty("cad2gis/record_count", layer.featureCount())
 
 
+def _clear_display_aliases(layer: QgsVectorLayer) -> None:
+    """Keep canonical delivery field names visible in QML and QGZ.
+
+    Loading a Shapefile can automatically apply its existing sidecar QML.
+    Without an explicit reset, legacy aliases such as ``From Asset`` are then
+    serialized back into every rebuilt style and project.
+    """
+    for index in range(len(layer.fields())):
+        if str(layer.attributeAlias(index) or "").strip():
+            layer.setFieldAlias(index, "")
+
+
 def _label(
     layer: QgsVectorLayer,
     expression: str,
@@ -168,9 +263,9 @@ def _label(
     bold: bool = False,
     italic: bool = False,
     priority: int = 7,
-    show_expression: str = "@map_scale <= 5000",
-    always_expression: str = "@map_scale <= 180",
-    max_labels: int = 250,
+    show_expression: str = "TRUE",
+    max_labels: int = 0,
+    minimum_scale: float = 0.0,
 ) -> None:
     if layer.fields().indexOf(expression) < 0 and not expression.lstrip().upper().startswith("CASE"):
         return
@@ -179,49 +274,22 @@ def _label(
     settings.isExpression = expression.lstrip().upper().startswith("CASE")
     # Labels use a paper/screen unit, never map units.  Their visual size thus
     # remains stable while zooming instead of scaling with geographic degrees.
-    settings.scaleVisibility = False
-    settings.minimumScale = 0.0
+    settings.scaleVisibility = minimum_scale > 0
+    settings.minimumScale = minimum_scale
     settings.maximumScale = 0.0
     settings.fontLimitPixelSize = False
     settings.fontMinPixelSize = 0
     settings.fontMaxPixelSize = 10000
-    # Do not force every label through PAL.  UseAllLabels/displayAll combined
-    # with AlwaysShow=TRUE caused QGIS to recompute thousands of colliding
-    # candidates after every wheel event.  The reference projects instead let
-    # PAL thin conflicting candidates while retaining operational labels at
-    # ordinary engineering scales.
+    # All identifiers remain in the attribute table, while PAL dynamically
+    # exposes the collision-free subset for the current scale. Forcing every
+    # label made dense maps overlap and magnified the wait for remote XYZ jobs.
     settings.displayAll = False
-    settings.limitNumLabels = True
-    settings.maxNumLabels = max_labels
+    settings.limitNumLabels = max_labels > 0
+    settings.maxNumLabels = max_labels if max_labels > 0 else 0
     settings.labelPerPart = False
-    settings.obstacle = False
+    settings.obstacle = outside
     settings.priority = priority
-    # Force the per-feature Show property on.  Besides documenting the intent
-    # in the QGZ, this prevents an old GUI/session scale filter from being
-    # inherited when the project is reopened and resaved.
-    settings.dataDefinedProperties().setProperty(
-        QgsPalLayerSettings.Property.Show,
-        QgsProperty.fromExpression(show_expression),
-    )
-    settings.dataDefinedProperties().setProperty(
-        QgsPalLayerSettings.Property.AlwaysShow,
-        QgsProperty.fromExpression(always_expression),
-    )
-    # A restrained stepped size is cheaper and more legible than scaling text
-    # in map units.  Points remain crisp, get slightly larger at close scales,
-    # and do not explode when a user reaches 1:1.
-    size_expression = (
-        "CASE "
-        f"WHEN @map_scale <= 150 THEN {size + 2.6:.2f} "
-        f"WHEN @map_scale <= 650 THEN {size + 1.6:.2f} "
-        f"WHEN @map_scale <= 1600 THEN {size + 0.8:.2f} "
-        f"WHEN @map_scale <= 5000 THEN {size:.2f} "
-        f"ELSE {max(5.0, size - 0.8):.2f} END"
-    )
-    settings.dataDefinedProperties().setProperty(
-        QgsPalLayerSettings.Property.Size,
-        QgsProperty.fromExpression(size_expression),
-    )
+    settings.zIndex = priority
     if curved:
         # Parallel line labels stay sharp and are more robust than curved PAL
         # candidates when a user zooms to engineering scales such as 1:1.
@@ -236,7 +304,8 @@ def _label(
     elif outside:
         # QGIS API name for the GUI's "Cartographic" point placement.
         settings.placement = Qgis.LabelPlacement.OrderedPositionsAroundPoint
-        settings.dist = 1.3
+        settings.dist = INTERACTIVE_LABEL_POLICY["point_distance_mm"]
+        settings.distUnits = Qgis.RenderUnit.Millimeters
     else:
         settings.placement = Qgis.LabelPlacement.OverPoint
     fmt = QgsTextFormat()
@@ -255,11 +324,29 @@ def _label(
     fmt.setBuffer(buffer)
     settings.setFormat(fmt)
     placement = settings.placementSettings()
-    placement.setAllowDegradedPlacement(True)
-    # Clean collision-aware placement is both faster and clearer.  At close
-    # scales AlwaysShow is enabled by expression because the viewport contains
-    # only a small subset of the network.
-    placement.setOverlapHandling(Qgis.LabelOverlapHandling.PreventOverlap)
+    placement.setAllowDegradedPlacement(
+        INTERACTIVE_LABEL_POLICY["allow_degraded_candidates"]
+    )
+    placement.setOverlapHandling(
+        Qgis.LabelOverlapHandling.PreventOverlap
+        if INTERACTIVE_LABEL_POLICY["prevent_overlap"]
+        else Qgis.LabelOverlapHandling.AllowOverlapIfRequired
+    )
+    properties = settings.dataDefinedProperties()
+    properties.setProperty(
+        QgsPalLayerSettings.Show, QgsProperty.fromExpression(show_expression),
+    )
+    size_cases = " ".join(
+        f"WHEN @map_scale <= {scale} THEN {size + delta:.2f}"
+        for scale, delta in INTERACTIVE_LABEL_POLICY["size_steps"]
+    )
+    properties.setProperty(
+        QgsPalLayerSettings.Size,
+        QgsProperty.fromExpression(
+            f"CASE {size_cases} ELSE {max(5.0, size - 0.8):.2f} END"
+        ),
+    )
+    settings.setDataDefinedProperties(properties)
     if outside:
         callout = QgsSimpleLineCallout()
         callout.setEnabled(True)
@@ -278,141 +365,209 @@ def _label(
     layer.setMaximumScale(0.0)
 
 
-def _line_style(layer: QgsVectorLayer) -> None:
-    if layer.name() == "CABLE" and layer.fields().indexOf("CAPACITE") >= 0:
-        colors = {144: "#1746D1", 72: "#E53935", 64: "#6A1B9A", 48: "#20B848", 24: "#D94FD5", 12: "#F57C00"}
-        categories = []
-        for value, color in colors.items():
-            symbol = QgsLineSymbol.createSimple({"color": color, "width": "0.85"})
-            categories.append(QgsRendererCategory(value, symbol, f"{value} FO"))
-        categories.append(QgsRendererCategory(None, QgsLineSymbol.createSimple({"color": "#607D8B", "width": "0.70"}), "Capacity unknown"))
-        layer.setRenderer(QgsCategorizedSymbolRenderer("CAPACITE", categories))
-        # Fibre count is already encoded by the categorized legend. Repeating
-        # it on every route adds clutter and increases PAL placement work.
-        layer.setLabelsEnabled(False)
-    elif layer.name() == "INFRASTRUCTURE":
-        layer.setRenderer(QgsCategorizedSymbolRenderer(
-            "TYPE",
-            [
-                QgsRendererCategory("UNDERGROUND", QgsLineSymbol.createSimple({"color": "#6A1B9A", "width": "0.95"}), "Underground"),
-                QgsRendererCategory("AERIAL", QgsLineSymbol.createSimple({"color": "#0288D1", "width": "0.95", "line_style": "dash"}), "Aerial"),
-                QgsRendererCategory("FACADE", QgsLineSymbol.createSimple({"color": "#EF6C00", "width": "0.95", "line_style": "dash"}), "Facade"),
-                QgsRendererCategory("BUILDING", QgsLineSymbol.createSimple({"color": "#20B848", "width": "0.95", "line_style": "dash"}), "Building"),
-                QgsRendererCategory(None, QgsLineSymbol.createSimple({"color": "#78909C", "width": "0.85"}), "Other"),
-            ],
-        ))
+def _plain_records(layer: QgsVectorLayer) -> list[dict[str, object]]:
+    names = [field.name() for field in layer.fields()]
+    records = []
+    for feature in layer.getFeatures():
+        row = {}
+        comment_fields = set()
+        for name in names:
+            value = feature[name]
+            try:
+                if value is None or value.isNull():
+                    value = None
+            except AttributeError:
+                pass
+            row[name] = value
+            canonical = FIELD_NAME_ALIASES.get(name)
+            if canonical and canonical not in row:
+                row[canonical] = value
+        # Shapefile cannot carry the rich extension schema.  output_writer
+        # therefore preserves selected provenance as KEY=VALUE pairs in
+        # COMMENT.  Rehydrate those presentation keys for generic legend
+        # selection; the underlying business table remains untouched.
+        for token in str(row.get("COMMENT") or "").split(";"):
+            if "=" not in token:
+                continue
+            key, value = (part.strip() for part in token.split("=", 1))
+            if key and value and not row.get(key):
+                row[key] = value
+                comment_fields.add(key)
+        row["__COMMENT_FIELDS__"] = comment_fields
+        records.append(row)
+    return records
 
 
-def _mixed_boite_style(layer: QgsVectorLayer) -> None:
-    root = QgsRuleBasedRenderer.Rule(None)
-    if layer.geometryType() == Qgis.GeometryType.Polygon:
-        fdt_area = QgsFillSymbol.createSimple({
-            "color": "#111111", "outline_color": "#7A0018",
-            "outline_width": "0.8", "style": "solid",
+def _catalog_symbol(
+    layer: QgsVectorLayer,
+    spec: dict[str, object],
+    imb_review_expression: str = "",
+):
+    color = str(spec.get("color") or "#78909C")
+    line_style = str(spec.get("line_style") or "solid").replace("_", " ")
+    if layer.geometryType() == Qgis.GeometryType.Line:
+        symbol = QgsLineSymbol.createSimple({
+            "color": color,
+            "width": str(spec.get("width") or 0.90),
+            "line_style": line_style,
         })
-        root.appendChild(QgsRuleBasedRenderer.Rule(
-            fdt_area,
-            filterExp="\"TYPE\"='FDT'",
-            label="FDT / Rack",
-        ))
-    point_colors = {
-        "FDT": "#C62828", "FAT": "#20C953",
-        "PBO": "#20C953", "BPE": "#FFB300",
-    }
-    point_shapes = {"FDT": "square", "FAT": "circle", "PBO": "circle", "BPE": "diamond"}
-    for subtype, color in point_colors.items():
-        if subtype == "FDT":
-            # Reconstruct the exact CAD footprint stored by output_writer.
-            # Geometry generator output uses map coordinates, so cable/rack
-            # contact cannot drift with symbol millimetres or map scale.
-            rack_fill = QgsFillSymbol.createSimple({
-                "color": "#111111", "outline_color": "#7A0018",
-                "outline_width": "0.45",
-            })
-            marker = QgsGeometryGeneratorSymbolLayer.create({
-                "geometryModifier": (
-                    "CASE WHEN \"COMMENT\" LIKE 'FDT_WKT=%' "
-                    "THEN geom_from_wkt(substr(\"COMMENT\", 9)) "
-                    "ELSE buffer($geometry, 1.5) END"
-                ),
-                "SymbolType": "Fill",
-            })
-            marker.setSymbolType(Qgis.SymbolType.Fill)
-            marker.setSubSymbol(rack_fill)
-            symbol = QgsMarkerSymbol([marker])
-            label = "FDT / Rack"
-        else:
-            symbol = QgsMarkerSymbol.createSimple({"name": point_shapes[subtype], "color": color, "outline_color": "#7A0018", "outline_width": "0.45", "size": "5.2"})
-            label = subtype
-        root.appendChild(QgsRuleBasedRenderer.Rule(symbol, filterExp=f"geometry_type($geometry)='Point' AND \"TYPE\"='{subtype}'", label=label))
-    other = QgsMarkerSymbol.createSimple({"name": "diamond", "color": "#546E7A", "outline_color": "#FFFFFF", "size": "5.0"})
-    root.appendChild(QgsRuleBasedRenderer.Rule(other, filterExp="geometry_type($geometry)='Point' AND coalesce(\"TYPE\",'') NOT IN ('FDT','FAT','PBO','BPE')", label="Other enclosure"))
-    layer.setRenderer(QgsRuleBasedRenderer(root))
-    # Morocco templates place BOITE identifiers outside the device symbol in
-    # a strong blue italic label.  Cartographic placement gives QGIS eight
-    # candidate positions and respects the symbol as an obstacle.
-    label_field = "DISPLAY_LABEL" if layer.fields().indexOf("DISPLAY_LABEL") >= 0 else "CODE"
-    _label(
-        layer, label_field, size=7.9, color="#084BC4",
-        outside=True, bold=True, italic=False, priority=10,
-        show_expression="@map_scale <= 5000", max_labels=220,
+        symbol.setOpacity(float(spec.get("opacity") or 1.0))
+        return symbol
+    if layer.geometryType() == Qgis.GeometryType.Polygon:
+        symbol = QgsFillSymbol.createSimple({
+            "color": color,
+            "style": "solid",
+            "outline_color": str(spec.get("outline_color") or color),
+            "outline_width": str(spec.get("outline_width") or 1.10),
+            "outline_style": line_style,
+        })
+        symbol.setOpacity(float(spec.get("fill_opacity") or spec.get("opacity") or 0.10))
+        return symbol
+    symbol = QgsMarkerSymbol.createSimple({
+        "name": str(spec.get("shape") or "circle"),
+        "color": color,
+        "outline_color": str(spec.get("outline_color") or "#FFFFFF"),
+        "outline_width": str(spec.get("outline_width") or 0.45),
+        "size": str(spec.get("size") or (5.2 if layer.name() == "BOITE" else 4.8)),
+    })
+    if layer.name() == "IMB" and imb_review_expression:
+        anomaly_style = LEGEND_CATALOG["layers"]["IMB"]["anomaly_style"]
+        properties = imb_anomaly_symbol_properties(
+            imb_review_expression, spec, anomaly_style,
+        )
+        symbol_layer = symbol.symbolLayer(0)
+        symbol_layer.setDataDefinedProperty(
+            QgsSymbolLayer.PropertySize,
+            QgsProperty.fromExpression(properties["size"]),
+        )
+        symbol_layer.setDataDefinedProperty(
+            QgsSymbolLayer.PropertyStrokeColor,
+            QgsProperty.fromExpression(properties["outline_color"]),
+        )
+        symbol_layer.setDataDefinedProperty(
+            QgsSymbolLayer.PropertyStrokeWidth,
+            QgsProperty.fromExpression(properties["outline_width"]),
+        )
+    return symbol
+
+
+def _catalog_renderer(layer: QgsVectorLayer) -> list[dict[str, object]]:
+    records = _plain_records(layer)
+    entries = observed_legend_entries(
+        layer.name(),
+        records,
+        LEGEND_CATALOG,
+        include_empty=bool(
+            LEGEND_CATALOG["display"]["retain_zero_count_categories"]
+        ),
     )
+    available_fields = {field.name() for field in layer.fields()}
+    comment_fields = {
+        field
+        for record in records
+        for field in record.get("__COMMENT_FIELDS__", set())
+    }
+    imb_review_expression = (
+        imb_review_filter_expression(available_fields, FIELD_NAME_ALIASES)
+        if layer.name() == "IMB" else ""
+    )
+    root = QgsRuleBasedRenderer.Rule(None)
+    parents = {}
+    for entry in entries:
+        expression = resolve_qgis_filter_expression(
+            str(entry["filter_expression"]),
+            available_fields,
+            FIELD_NAME_ALIASES,
+            comment_fields,
+        )
+        if entry.get("is_parent"):
+            parent_label = str(entry["label"])
+            parents[parent_label] = QgsRuleBasedRenderer.Rule(
+                None, filterExp=expression, label=parent_label,
+            )
+            root.appendChild(parents[parent_label])
+            continue
+        target = root
+        parent_label = str(entry.get("parent_label") or "")
+        if parent_label:
+            if parent_label not in parents:
+                parents[parent_label] = QgsRuleBasedRenderer.Rule(
+                    None, filterExp="TRUE", label=parent_label,
+                )
+                root.appendChild(parents[parent_label])
+            target = parents[parent_label]
+        target.appendChild(QgsRuleBasedRenderer.Rule(
+            _catalog_symbol(
+                layer,
+                dict(entry["spec"]),
+                imb_review_expression=imb_review_expression,
+            ),
+            filterExp=expression,
+            label=str(entry["label"]),
+        ))
+    layer.setRenderer(QgsRuleBasedRenderer(root))
+    return entries
 
 
 def _default_style(layer: QgsVectorLayer) -> None:
+    """Apply the shared eight-layer legend without drawing-name branches."""
+    _catalog_renderer(layer)
+    if layer.name() in {"CABLE", "INFRASTRUCTURE", "ZPM", "ZNRO"}:
+        layer.setLabelsEnabled(False)
+        return
+    label_field = point_label_expression(
+        layer.name(),
+        layer.featureCount(),
+        {field.name() for field in layer.fields()},
+        FIELD_NAME_ALIASES,
+    )
+    point_priorities = LEGEND_CATALOG["display"]["point_label_priorities"]
+    show_expression = point_label_show_expression(
+        layer.name(), layer.featureCount(), label_field,
+    )
+    minimum_label_scale = point_label_minimum_scale(
+        layer.name(), layer.featureCount(),
+    )
     if layer.name() == "BOITE":
-        _mixed_boite_style(layer)
-        return
-    if layer.geometryType() == Qgis.GeometryType.Line:
-        _line_style(layer)
-        return
-    if layer.geometryType() == Qgis.GeometryType.Point:
-        colors = {"PTECH": "#D7193F", "SITE": "#8D5524", "IMB": "#111111"}
-        shapes = {"PTECH": "diamond", "SITE": "hexagon", "IMB": "square"}
-        layer.renderer().setSymbol(QgsMarkerSymbol.createSimple({
-            "name": shapes.get(layer.name(), "circle"),
-            "color": colors.get(layer.name(), "#1565C0"),
-            "outline_color": "#FFFFFF",
-            "outline_width": "0.45",
-            "size": "4.8",
-        }))
-        if layer.name() == "PTECH":
-            label_field = "DISPLAY_LABEL" if layer.fields().indexOf("DISPLAY_LABEL") >= 0 else "CODE"
-            _label(
-                layer, label_field, size=8.0, color="#30343B",
-                outside=True, italic=True, priority=6,
-                show_expression=f'coalesce("{label_field}",\'\') <> \'\' AND @map_scale <= 7500',
-                max_labels=240,
-            )
-        elif layer.name() == "SITE":
-            label_field = "DISPLAY_LABEL" if layer.fields().indexOf("DISPLAY_LABEL") >= 0 else "CODE"
-            _label(
-                layer, label_field, size=8.4, color="#8A1018",
-                outside=True, bold=True, priority=9,
-                show_expression="@map_scale <= 7500", max_labels=80,
-            )
-        else:
-            label_field = "DISPLAY_LABEL" if layer.fields().indexOf("DISPLAY_LABEL") >= 0 else "CODE"
-            _label(
-                layer, label_field, size=7.4, color="#30343B",
-                outside=True, priority=4,
-                show_expression="@map_scale <= 1800", max_labels=160,
-            )
-        return
-    if layer.geometryType() == Qgis.GeometryType.Polygon:
-        if layer.name() == "ZPM":
-            symbol = QgsFillSymbol.createSimple({
-                "color": "#2F8EDB", "style": "solid",
-                "outline_color": "#2F8EDB", "outline_width": "0.7",
-            })
-            symbol.setOpacity(0.055)
-        else:
-            symbol = QgsFillSymbol.createSimple({
-                "color": "#D45A2A", "style": "solid",
-                "outline_color": "#D32F2F", "outline_width": "0.8",
-            })
-            symbol.setOpacity(0.045)
-        layer.renderer().setSymbol(symbol)
+        _label(
+            layer, label_field, size=7.9, color="#084BC4",
+            outside=True, bold=True, priority=point_priorities["BOITE"],
+            show_expression=show_expression,
+            max_labels=0,
+            minimum_scale=minimum_label_scale,
+        )
+    elif layer.name() == "SITE":
+        _label(
+            layer, label_field, size=8.4, color="#8A1018",
+            outside=True, bold=True, priority=point_priorities["SITE"],
+            show_expression=show_expression,
+            max_labels=0,
+            minimum_scale=minimum_label_scale,
+        )
+    elif layer.name() == "PTECH":
+        _label(
+            layer, label_field, size=8.0, color="#30343B",
+            outside=True, italic=True, priority=point_priorities["PTECH"],
+            show_expression=show_expression,
+            max_labels=0,
+            minimum_scale=minimum_label_scale,
+        )
+    elif layer.name() == "IMB":
+        _label(
+            layer, label_field, size=7.4, color="#30343B",
+            outside=True, priority=point_priorities["IMB"],
+            show_expression=show_expression,
+            max_labels=0,
+            minimum_scale=minimum_label_scale,
+        )
+    else:
+        _label(
+            layer, label_field, size=7.4, color="#30343B",
+            outside=True, priority=4,
+            show_expression=show_expression,
+            max_labels=0,
+            minimum_scale=minimum_label_scale,
+        )
 
 
 def _add_layer(
@@ -431,6 +586,10 @@ def _add_layer(
     project.addMapLayer(layer, False)
     node = group.addLayer(layer)
     node.setItemVisibilityChecked(visible)
+    node.setCustomProperty(
+        "showFeatureCount",
+        bool(LEGEND_CATALOG["display"]["show_feature_counts"]),
+    )
     return layer
 
 
@@ -441,8 +600,9 @@ def _add_xyz(
     visible: bool,
     attribution: str = "",
     attribution_url: str = "",
+    max_zoom: int = 20,
 ) -> QgsRasterLayer | None:
-    uri = f"type=xyz&url={url}&zmin=0&zmax=20"
+    uri = f"type=xyz&url={url}&zmin=0&zmax={max_zoom}"
     layer = QgsRasterLayer(uri, name, "wms")
     if not layer.isValid():
         return None
@@ -482,10 +642,10 @@ def _add_local_raster(
 def _profile_for(gpkg: Path, requested: str) -> str:
     if requested != "auto":
         return requested
-    token = gpkg.stem.upper()
-    if any(part in token for part in ("GORONTALO", "HUTABOHU", "DUSUN MENARA")):
-        return "indonesia"
-    return "morocco"
+    # Direct QGIS builds have no reliable drawing-profile evidence.  Never
+    # infer business semantics from a filename; the complete-delivery wrapper
+    # passes the profile detected by the CAD pipeline.
+    return "generic"
 
 
 def build(
@@ -509,7 +669,10 @@ def build(
     project.setTitle(f"{gpkg.stem} - FTTH Routing Plan")
     engine = project.labelingEngineSettings()
     engine.setFlag(Qgis.LabelingFlag.UseAllLabels, False)
-    engine.setFlag(Qgis.LabelingFlag.UsePartialCandidates, True)
+    engine.setFlag(
+        Qgis.LabelingFlag.UsePartialCandidates,
+        INTERACTIVE_LABEL_POLICY["use_partial_candidates"],
+    )
     project.setLabelingEngineSettings(engine)
     root = project.layerTreeRoot()
 
@@ -520,6 +683,7 @@ def build(
         )
         if layer:
             _default_style(layer)
+            _clear_display_aliases(layer)
             _configure_attribute_table(layer)
             visible_layers.append(layer)
     data_crs = next(
@@ -570,9 +734,14 @@ def build(
             "https://tile.openstreetmap.org/{z}/{x}/{y}.png", visible=True,
             attribution="© OpenStreetMap contributors",
             attribution_url="https://www.openstreetmap.org/copyright",
+            # The public standard tile service is defined for zooms 0..19.
+            # Requesting z20 at engineering scales kept the unified QGIS render
+            # job open while invalid/missing tiles retried, delaying final labels.
+            max_zoom=19,
         )
         if osm:
             basemaps.append(osm)
+    interactive_hook = _install_interactive_canvas_hook(project) if osm else None
     # 独立 PyQGIS 生成工程时没有 GUI 画布；若不显式保存默认范围，QGIS
     # 首次打开会停在世界/空白范围，看起来像“没有数据”。
     extent = None
@@ -664,6 +833,7 @@ def build(
         "data_crs": data_crs.authid() if data_crs is not None and data_crs.isValid() else None,
         "project_crs": project.crs().authid() if project.crs().isValid() else None,
         "basemaps_added": [layer.name() for layer in basemaps],
+        "interactive_canvas_hook": interactive_hook,
         "shape_dir": str(shape_dir) if shape_dir else None,
         "qml_count": len(style_files),
         "qmd_count": len(metadata_files),
@@ -675,7 +845,10 @@ def main() -> int:
     parser.add_argument("gpkg", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--preview", type=Path)
-    parser.add_argument("--profile", choices=("auto", "morocco", "indonesia"), default="auto")
+    parser.add_argument(
+        "--profile", choices=("auto", "generic", "morocco", "indonesia"),
+        default="auto",
+    )
     parser.add_argument("--basemap", choices=("auto", "on", "off"), default="auto")
     parser.add_argument(
         "--shape-dir", type=Path,

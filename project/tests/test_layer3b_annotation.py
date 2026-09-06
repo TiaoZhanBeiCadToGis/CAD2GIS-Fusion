@@ -33,7 +33,7 @@ class TestClassify:
     def test_floor(self):
         cat, parsed = classify_annotation("3层")
         assert cat == "floor"
-        assert parsed == {"NB_ETAGES": "3"}
+        assert parsed == {"NB_ETAGE": "3"}
 
     def test_structure(self):
         cat, parsed = classify_annotation("砖混")

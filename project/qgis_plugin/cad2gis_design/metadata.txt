@@ -1,0 +1,10 @@
+[general]
+name=CAD2GIS 候选审核技术预览
+description=本地候选审核技术预览；NOT_PUBLISHED；不是正式发布或多人审批
+version=0.1.0
+qgisMinimumVersion=3.44
+author=CAD2GIS team
+email=
+category=Vector
+experimental=True
+hasProcessingProvider=no

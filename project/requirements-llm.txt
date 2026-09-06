@@ -1,4 +1,0 @@
-# 可选：调用独立的 llama.cpp/Ollama/vLLM OpenAI-compatible endpoint。
-# 模型服务与主应用分离，因此这里不强制安装 GPU/PyTorch。
--r requirements.txt
-httpx>=0.27,<1

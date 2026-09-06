@@ -9,7 +9,7 @@
   - score = max(0, 1 - err*0.05 - warn*0.01)
 """
 
-from shapely.geometry import LineString, Point
+from shapely.geometry import LineString, Point, Polygon
 
 from cad2gis.design_checker import DesignChecker, ValidationItem
 from cad2gis.models import GISFeature
@@ -174,6 +174,70 @@ class TestDeviceCode:
                          if it.rule_id == "5.40"]
         assert isolation_540 == []  # 既不报悬空也不报箱体无光缆
 
+    def test_fdt_site_is_a_valid_distribution_root_and_endpoint(self):
+        """FDT 已统一进入 SITE，也必须能承载 REF_PM 和光缆端点引用。"""
+        site = GISFeature(
+            handle="s1", feature_type="站点", standard_code="4102011",
+            layer="SITE", instance_id="FDT-01", geometry=Point(0, 0),
+            fixed_props={"CODE": "FDT-01", "TYPE": "FDT"},
+        )
+        fat = GISFeature(
+            handle="b1", feature_type="箱体", standard_code="4103011",
+            layer="BOITE", instance_id="DMPH-1.010.A01", geometry=Point(10, 0),
+            fixed_props={
+                "CODE": "DMPH-1.010.A01",
+                "TYPE": "FAT",
+                "REF_PM": "FDT-01",
+                "CAPACITE": 16,
+            },
+        )
+        cable = GISFeature(
+            handle="c1", feature_type="光缆", standard_code="4203011",
+            layer="CABLE", instance_id="CDI-IDN-GOR-DMPH-1.010.A01",
+            geometry=LineString([(0, 0), (10, 0)]),
+            fixed_props={
+                "CODE": "CDI-IDN-GOR-DMPH-1.010.A01",
+                "TYPE_CABLE": "DISTRIBUTION",
+                "REF_PM": "FDT-01",
+                "ORIGINE": "FDT-01",
+                "EXTREMITE": "DMPH-1.010.A01",
+                "CAPACITE": 1,
+            },
+        )
+
+        checker = DesignChecker()
+        _, items = checker.check_all(
+            {"SITE": [site], "BOITE": [fat], "CABLE": [cable]}
+        )
+
+        assert [
+            item for item in items
+            if item.rule_id in {"5.20", "5.30", "5.40", "6.40", "6.60", "7.10", "7.20"}
+        ] == []
+
+    def test_fdt_site_is_a_valid_zpm_and_pbo_service_root(self):
+        """统一SITE语义下，FDT可作为ZPM和PBO的实际PM/SRO服务根。"""
+        site = GISFeature(
+            handle="s1", feature_type="站点", standard_code="4102011",
+            layer="SITE", instance_id="FDT-01", geometry=Point(1, 1),
+            fixed_props={"CODE": "FDT-01", "TYPE": "FDT"},
+        )
+        zone = GISFeature(
+            handle="z1", feature_type="ZPM", standard_code="4304011",
+            layer="ZPM", geometry=Polygon([(0, 0), (2, 0), (2, 2), (0, 2)]),
+            fixed_props={"CODE": "FDT-01", "REF_SRO": "FDT-01"},
+        )
+        box = GISFeature(
+            handle="b1", feature_type="箱体", standard_code="4103011",
+            layer="BOITE", instance_id="PBO-01", geometry=Point(1, 1),
+            fixed_props={"CODE": "PBO-01", "TYPE": "PBO", "REF_PM": "FDT-01"},
+        )
+
+        checker = DesignChecker()
+        _, items = checker.check_all({"SITE": [site], "ZPM": [zone], "BOITE": [box]})
+
+        assert [item for item in items if item.rule_id in {"5.10", "5.20"}] == []
+
 
 # ── 6.6 端点重合检查容差(与 link_endpoints 共用)──
 
@@ -224,6 +288,41 @@ class TestEndpointTolerance:
         not_coincide = [it for it in items
                         if it.rule_id == "6.60" and "不重合" in it.message]
         assert len(not_coincide) >= 1
+
+    def test_wgs84_interior_incidence_uses_meter_tolerance(self):
+        """重投影后，米制拓扑容差必须换算为经纬度单位。
+
+        摩洛哥 BPE 符号锚点与光缆中心线仅有约 7e-8 度的浮点偏差，
+        明显小于 1 米；不能继续用硬编码 1e-8 度把它误判为孤立箱体。
+        """
+        boite = _dev_point("bpe", -9.557871408, 30.436742797,
+                           "BPE-AGA-ALB-0002", btype="BPE")
+        cable = GISFeature(
+            handle="cable",
+            feature_type="光缆",
+            standard_code="4203011",
+            layer="CABLE",
+            instance_id="CDI-001",
+            geometry=LineString([
+                (-9.5581, 30.436742728),
+                (-9.5576, 30.436742728),
+            ]),
+            fixed_props={"TYPE_CABLE": "DISTRIBUTION"},
+        )
+
+        checker = DesignChecker()
+        _, items = checker.check_all(
+            {"BOITE": [boite], "CABLE": [cable]},
+            source_epsg=26192,
+            expected_epsg=4326,
+            endpoint_tolerance=1.0,
+        )
+
+        isolated = [
+            item for item in items
+            if item.rule_id == "5.40" and "孤立无效箱体" in item.message
+        ]
+        assert isolated == []
 
 
 # ── dtype 校准(layer_fields.json 字段类型/命名对齐 4 份成品)──
