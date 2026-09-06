@@ -2,6 +2,13 @@
 
 > 更新时间：2026-09-06。只列仍未解决或仍需外部确认的问题；历史项见 `CHANGELOG.md` 与 `archive/`。
 
+## 2026-09-06 跨图纸字段收敛后的剩余边界
+
+- **两国同步漏填已解决**：同一套后置收敛现在作用于最终对象集合。Morocco 的 CABLE `MODULO/TUBE_COUNT/TYPE_PROP` 与 INF `NOM/LONGUEUR/TYPE_LOG` 已补齐；Indonesia 同字段保持完整且严格语义指纹无退化。
+- **12芯/管是可复核工程默认，不是源事实**：仅当正式光缆 `CAPACITE` 有严格证据、为正且可整除时启用，证据等级为 `PROFILE_DEFAULT`、置信度0.55。来源或人工给出的其他 MODULO 永远优先；不可整除、容量无严格证据或非光学对象保持空值/复核。
+- **仍不能默认的器材/现场字段**：`DIAMETRE`、厂家精确 SKU、PTECH `EFFORT_APPUI`、BOITE `NB_CASSETTES_MAX`、逐对象邮编、无唯一关系的端点/承载方式仍需产品表、场勘或唯一拓扑证据。字段收敛不会为了“填满”而制造这些事实。
+- **服务数量仍遵守业务证据**：Morocco 的 IMB 点不能自动等同一户，因此 ZPM/ZNRO `NB_PRISES` 不由楼栋个数直接猜测；Indonesia 已有门牌/服务区/FAT 唯一关系时才保留已验证的服务数。
+
 ## 2026-09-06 能力组合转换器后的剩余问题
 
 - **双国回归已解决，未知图泛化仍需样本**：Indonesia 与 Morocco 已从原 DWG 通过能力组合重建，锁定字段/几何/QGIS 指纹均无退化。当前没有第三张未参与规则设计的完整电信 CAD，因此仍不能把“双国 0 差异”宣传为任意图纸准确率。
@@ -70,7 +77,7 @@
 - **Gorontalo 状态推断已扩展到八层且不外泄**：源 `EXISTING→DEPLOYE`、`NEW/PROPOSED/PLANNED→EN PROJET`、明文施工中→`EN COURS DE DEPLOIEMENT`；只有本图 profile 授权的未标对象使用 `EN PROJET` default。
 - **Indonesia INF CODE/NOM 已收口**：25 条 Sling 与 16 条派生设施均按稳定源键生成 `INF-IDN-GOR-xxxxxx`；Sling 仍无光学容量、束管或光学设备关系。INF 的 PTECH 物理端点与 `TYPE_LOG` 只在唯一拓扑关系时填写，歧义保留复核。
 - **智能设计字段联动核心已记录并实现**：容量/MODULO/束管/纤芯状态、状态切换、端点/角色/CODE 引用可执行依赖重算或失效；QGIS 编辑表单的交互式联动留待后期智能设计阶段。
-- **Indonesia 48C 束管冲突已裁决并保留审计链**：业务光缆源图层写 `FO Cable 48C_2T`，图例写 `FIBER 48C/4T`。项目负责人确认 Gorontalo 单图采用 `MODULO=12`，故 48C 正式写 `TUBE_COUNT=4`；原始 2T、图例 4T、计算值、规则来源和人工裁决标识写入 GPKG 审计字段。该规则只存在于 `gorontalo_dmph.yaml`，不会污染 Morocco 或其他新图纸；容量不能被 12 整除时不强填。
+- **Indonesia 48C 束管冲突已裁决并保留审计链**：业务光缆源图层写 `FO Cable 48C_2T`，图例写 `FIBER 48C/4T`。项目负责人确认 Gorontalo 正式值采用 `MODULO=12/TUBE_COUNT=4`；原始2T、图例4T、计算值和人工裁决继续保存在 GPKG。跨图纸共享的只是“严格容量证据 + 可整除时采用12芯/管”的低等级默认，Gorontalo 的冲突裁决仍为更高优先级；容量不能被12整除时不强填。
 
 ## 本轮已解决（2026-09-01）
 

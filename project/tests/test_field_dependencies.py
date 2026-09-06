@@ -18,6 +18,17 @@ from fusion_test_helpers import feature
 
 CONTRACT = {
     "planned_status": "EN PROJET",
+    "default_module": {
+        "value": 12,
+        "rule_id": "DEFAULT_12_FIBRES_PER_TUBE",
+        "confidence": 0.55,
+    },
+    "planned_property": {
+        "field": "TYPE_PROP",
+        "value": "CONSTRUCTION",
+        "rule_id": "PLANNED_CONSTRUCTION_PROPERTY",
+        "confidence": 0.55,
+    },
     "material_fields": {
         "capacity": "CAPACITE",
         "module": "MODULO",
@@ -111,6 +122,71 @@ def test_reconcile_applies_planned_defaults_without_synthetic_change() -> None:
     assert cable.fixed_props["NB_FIBRE_DISP"] == 48
     assert evidence_for(cable, "NB_FIBRE_DISP").evidence_level == "PROFILE_DEFAULT"
     assert report.conflicts == []
+
+
+def test_reconcile_defaults_optical_module_tubes_and_planned_property() -> None:
+    cable = feature("CABLE", "C-MA", LineString([(0, 0), (1, 0)]), {
+        "CODE": "CDI-MAR-AGA-000001",
+        "CAPACITE": 48,
+        "STATUT": "EN PROJET",
+        "TYPE_CABLE": "DISTRIBUTION",
+    })
+    attach_field_evidence(cable, _evidence(
+        "CAPACITE", 48, "SOURCE_STRICT", "CAD_LAYER_48FO",
+    ))
+
+    report = reconcile_cable_material_fields([cable], CONTRACT)
+
+    assert cable.fixed_props["MODULO"] == 12
+    assert cable.fixed_props["TUBE_COUNT"] == 4
+    assert cable.fixed_props["TYPE_PROP"] == "CONSTRUCTION"
+    assert evidence_for(cable, "MODULO").rule_id == "DEFAULT_12_FIBRES_PER_TUBE"
+    assert evidence_for(cable, "MODULO").confidence == 0.55
+    assert evidence_for(cable, "TUBE_COUNT").evidence_level == "RULE_INFERRED"
+    assert evidence_for(cable, "TYPE_PROP").evidence_level == "PROFILE_DEFAULT"
+    assert {item.field for item in report.mutations} >= {
+        "MODULO", "TUBE_COUNT", "TYPE_PROP",
+    }
+
+
+def test_reconcile_preserves_reviewed_module_and_skips_non_optical_route() -> None:
+    reviewed = _planned_cable(capacity=48)
+    reviewed.fixed_props["MODULO"] = 6
+    attach_field_evidence(reviewed, _evidence(
+        "MODULO", 6, "HUMAN_CONFIRMED", "REVIEWED_SIX_FIBRE_MODULE",
+    ))
+    sling = feature("CABLE", "SW1", LineString([(0, 0), (1, 0)]), {
+        "CAPACITE": 48,
+        "STATUT": "EN PROJET",
+        "SOURCE_SUBTYPE": "SLING_WIRE",
+    })
+    attach_field_evidence(sling, _evidence(
+        "CAPACITE", 48, "SOURCE_STRICT", "LEGEND_SAMPLE",
+    ))
+
+    reconcile_cable_material_fields([reviewed, sling], CONTRACT)
+
+    assert reviewed.fixed_props["MODULO"] == 6
+    assert reviewed.fixed_props["TUBE_COUNT"] == 8
+    assert evidence_for(reviewed, "MODULO").evidence_level == "HUMAN_CONFIRMED"
+    for field_name in ("MODULO", "TUBE_COUNT", "TYPE_PROP"):
+        assert sling.fixed_props.get(field_name) is None
+
+
+def test_reconcile_leaves_non_divisible_capacity_without_module_default() -> None:
+    cable = feature("CABLE", "C13", LineString([(0, 0), (1, 0)]), {
+        "CAPACITE": 13,
+        "STATUT": "EN PROJET",
+    })
+    attach_field_evidence(cable, _evidence(
+        "CAPACITE", 13, "SOURCE_STRICT", "CAD_LAYER_13FO",
+    ))
+
+    reconcile_cable_material_fields([cable], CONTRACT)
+
+    assert cable.fixed_props.get("MODULO") is None
+    assert cable.fixed_props.get("TUBE_COUNT") is None
+    assert cable.fixed_props["TYPE_PROP"] == "CONSTRUCTION"
 
 
 def test_deployed_status_invalidates_planned_fibre_default() -> None:

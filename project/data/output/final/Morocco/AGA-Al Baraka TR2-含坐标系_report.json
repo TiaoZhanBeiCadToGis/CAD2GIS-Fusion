@@ -1,6 +1,6 @@
 {
   "input_file": "D:\\挑战杯\\2026年挑战杯\\CAD2GIS\\project\\data\\cad_input\\AGA-Al Baraka TR2-含坐标系.dwg",
-  "output_path": "D:\\挑战杯\\2026年挑战杯\\CAD2GIS\\project\\data\\output\\final\\Morocco",
+  "output_path": "D:\\挑战杯\\2026年挑战杯\\CAD2GIS\\project\\data\\output\\staging\\cross_drawing_field_convergence_20260906\\Morocco",
   "crs": {
     "source_epsg": 26192,
     "target_epsg": 4326,
@@ -97,7 +97,7 @@
     "candidate_review_objects": 0,
     "candidate_coverage_rate": 0.0,
     "validation_errors": 0,
-    "validation_warnings": 780,
+    "validation_warnings": 687,
     "ignored_layout_features": 585,
     "legend_filtered": 73,
     "table_filtered": 306,
@@ -421,55 +421,30 @@
       "目标业务字段 COMMUNE 在 CAD 证据中为空",
       "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
       "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
       "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
       "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
       "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
       "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
       "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
       "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
       "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
       "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
       "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
       "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
       "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
       "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
       "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
       "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
       "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
       "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
       "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
       "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
       "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
       "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
       "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
       "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
       "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
       "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
       "目标业务字段 NB_PRISES 在 CAD 证据中为空",
       "目标业务字段 NB_PRISES 在 CAD 证据中为空",
       "目标业务字段 REGION 在 CAD 证据中为空",
@@ -731,211 +706,143 @@
       "目标业务字段 EXTREMITE 在 CAD 证据中为空",
       "目标业务字段 COMPOSITION 在 CAD 证据中为空",
       "目标业务字段 TYPE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "目标业务字段 ORIGINE 在 CAD 证据中为空",
       "目标业务字段 EXTREMITE 在 CAD 证据中为空",
       "目标业务字段 COMPOSITION 在 CAD 证据中为空",
       "目标业务字段 TYPE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "目标业务字段 ORIGINE 在 CAD 证据中为空",
       "目标业务字段 EXTREMITE 在 CAD 证据中为空",
       "目标业务字段 COMPOSITION 在 CAD 证据中为空",
       "目标业务字段 TYPE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "目标业务字段 ORIGINE 在 CAD 证据中为空",
       "目标业务字段 EXTREMITE 在 CAD 证据中为空",
       "目标业务字段 COMPOSITION 在 CAD 证据中为空",
       "目标业务字段 TYPE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "目标业务字段 ORIGINE 在 CAD 证据中为空",
       "目标业务字段 EXTREMITE 在 CAD 证据中为空",
       "目标业务字段 COMPOSITION 在 CAD 证据中为空",
       "目标业务字段 TYPE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "目标业务字段 ORIGINE 在 CAD 证据中为空",
       "目标业务字段 EXTREMITE 在 CAD 证据中为空",
       "目标业务字段 COMPOSITION 在 CAD 证据中为空",
       "目标业务字段 TYPE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "目标业务字段 ORIGINE 在 CAD 证据中为空",
       "目标业务字段 EXTREMITE 在 CAD 证据中为空",
       "目标业务字段 COMPOSITION 在 CAD 证据中为空",
       "目标业务字段 TYPE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "目标业务字段 ORIGINE 在 CAD 证据中为空",
       "目标业务字段 EXTREMITE 在 CAD 证据中为空",
       "目标业务字段 COMPOSITION 在 CAD 证据中为空",
       "目标业务字段 TYPE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "目标业务字段 ORIGINE 在 CAD 证据中为空",
       "目标业务字段 EXTREMITE 在 CAD 证据中为空",
       "目标业务字段 COMPOSITION 在 CAD 证据中为空",
       "目标业务字段 TYPE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "目标业务字段 ORIGINE 在 CAD 证据中为空",
       "目标业务字段 EXTREMITE 在 CAD 证据中为空",
       "目标业务字段 COMPOSITION 在 CAD 证据中为空",
       "目标业务字段 TYPE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "目标业务字段 ORIGINE 在 CAD 证据中为空",
       "目标业务字段 EXTREMITE 在 CAD 证据中为空",
       "目标业务字段 COMPOSITION 在 CAD 证据中为空",
       "目标业务字段 TYPE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "目标业务字段 ORIGINE 在 CAD 证据中为空",
       "目标业务字段 EXTREMITE 在 CAD 证据中为空",
       "目标业务字段 COMPOSITION 在 CAD 证据中为空",
       "目标业务字段 TYPE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "目标业务字段 ORIGINE 在 CAD 证据中为空",
       "目标业务字段 EXTREMITE 在 CAD 证据中为空",
       "目标业务字段 COMPOSITION 在 CAD 证据中为空",
       "目标业务字段 TYPE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "目标业务字段 ORIGINE 在 CAD 证据中为空",
       "目标业务字段 EXTREMITE 在 CAD 证据中为空",
       "目标业务字段 COMPOSITION 在 CAD 证据中为空",
       "目标业务字段 TYPE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "目标业务字段 ORIGINE 在 CAD 证据中为空",
       "目标业务字段 EXTREMITE 在 CAD 证据中为空",
       "目标业务字段 COMPOSITION 在 CAD 证据中为空",
       "目标业务字段 TYPE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "目标业务字段 ORIGINE 在 CAD 证据中为空",
       "目标业务字段 EXTREMITE 在 CAD 证据中为空",
       "目标业务字段 COMPOSITION 在 CAD 证据中为空",
       "目标业务字段 TYPE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "目标业务字段 ORIGINE 在 CAD 证据中为空",
       "目标业务字段 EXTREMITE 在 CAD 证据中为空",
       "目标业务字段 COMPOSITION 在 CAD 证据中为空",
       "目标业务字段 TYPE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "目标业务字段 ORIGINE 在 CAD 证据中为空",
       "目标业务字段 EXTREMITE 在 CAD 证据中为空",
       "目标业务字段 COMPOSITION 在 CAD 证据中为空",
       "目标业务字段 TYPE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "目标业务字段 ORIGINE 在 CAD 证据中为空",
       "目标业务字段 EXTREMITE 在 CAD 证据中为空",
       "目标业务字段 COMPOSITION 在 CAD 证据中为空",
       "目标业务字段 TYPE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "目标业务字段 ORIGINE 在 CAD 证据中为空",
       "目标业务字段 EXTREMITE 在 CAD 证据中为空",
       "目标业务字段 COMPOSITION 在 CAD 证据中为空",
       "目标业务字段 TYPE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "目标业务字段 ORIGINE 在 CAD 证据中为空",
       "目标业务字段 EXTREMITE 在 CAD 证据中为空",
       "目标业务字段 COMPOSITION 在 CAD 证据中为空",
       "目标业务字段 TYPE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "目标业务字段 ORIGINE 在 CAD 证据中为空",
       "目标业务字段 EXTREMITE 在 CAD 证据中为空",
       "目标业务字段 COMPOSITION 在 CAD 证据中为空",
       "目标业务字段 TYPE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "目标业务字段 ORIGINE 在 CAD 证据中为空",
       "目标业务字段 EXTREMITE 在 CAD 证据中为空",
       "目标业务字段 COMPOSITION 在 CAD 证据中为空",
       "目标业务字段 TYPE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "目标业务字段 ORIGINE 在 CAD 证据中为空",
       "目标业务字段 EXTREMITE 在 CAD 证据中为空",
       "目标业务字段 COMPOSITION 在 CAD 证据中为空",
       "目标业务字段 TYPE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "目标业务字段 ORIGINE 在 CAD 证据中为空",
       "目标业务字段 EXTREMITE 在 CAD 证据中为空",
       "目标业务字段 COMPOSITION 在 CAD 证据中为空",
       "目标业务字段 TYPE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "目标业务字段 ORIGINE 在 CAD 证据中为空",
       "目标业务字段 EXTREMITE 在 CAD 证据中为空",
       "目标业务字段 COMPOSITION 在 CAD 证据中为空",
       "目标业务字段 TYPE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "目标业务字段 ORIGINE 在 CAD 证据中为空",
       "目标业务字段 EXTREMITE 在 CAD 证据中为空",
       "目标业务字段 COMPOSITION 在 CAD 证据中为空",
       "目标业务字段 TYPE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "目标业务字段 ORIGINE 在 CAD 证据中为空",
       "目标业务字段 EXTREMITE 在 CAD 证据中为空",
       "目标业务字段 COMPOSITION 在 CAD 证据中为空",
       "目标业务字段 TYPE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "目标业务字段 ORIGINE 在 CAD 证据中为空",
       "目标业务字段 EXTREMITE 在 CAD 证据中为空",
       "目标业务字段 COMPOSITION 在 CAD 证据中为空",
       "目标业务字段 TYPE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "目标业务字段 ORIGINE 在 CAD 证据中为空",
       "目标业务字段 EXTREMITE 在 CAD 证据中为空",
       "目标业务字段 COMPOSITION 在 CAD 证据中为空",
       "目标业务字段 TYPE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "目标业务字段 ORIGINE 在 CAD 证据中为空",
       "目标业务字段 EXTREMITE 在 CAD 证据中为空",
       "目标业务字段 COMPOSITION 在 CAD 证据中为空",
       "目标业务字段 TYPE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "目标业务字段 ORIGINE 在 CAD 证据中为空",
       "目标业务字段 EXTREMITE 在 CAD 证据中为空",
       "目标业务字段 COMPOSITION 在 CAD 证据中为空",
       "目标业务字段 TYPE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "目标业务字段 ORIGINE 在 CAD 证据中为空",
       "目标业务字段 EXTREMITE 在 CAD 证据中为空",
       "目标业务字段 COMPOSITION 在 CAD 证据中为空",
       "目标业务字段 TYPE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "目标业务字段 ORIGINE 在 CAD 证据中为空",
       "目标业务字段 EXTREMITE 在 CAD 证据中为空",
       "目标业务字段 COMPOSITION 在 CAD 证据中为空",
       "目标业务字段 TYPE 在 CAD 证据中为空",
-      "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "TYPE='ZPM' 不在码表(13个合法值)",
       "TYPE='ZNRO' 不在码表(13个合法值)"
     ],
     "suggestions": [
-      "修复0个错误, 780个警告"
+      "修复0个错误, 687个警告"
     ]
   },
   "findings": [
@@ -3088,23 +2995,7 @@
       "category": "字段检查",
       "layer": "CABLE",
       "severity": "WARNING",
-      "message": "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
-      "handle": "100708EA"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
       "message": "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "handle": "100708EC"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
       "handle": "100708EC"
     },
     {
@@ -3120,23 +3011,7 @@
       "category": "字段检查",
       "layer": "CABLE",
       "severity": "WARNING",
-      "message": "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
-      "handle": "100708ED"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
       "message": "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "handle": "100708EE"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
       "handle": "100708EE"
     },
     {
@@ -3152,23 +3027,7 @@
       "category": "字段检查",
       "layer": "CABLE",
       "severity": "WARNING",
-      "message": "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
-      "handle": "100708F2"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
       "message": "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "handle": "100708F3"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
       "handle": "100708F3"
     },
     {
@@ -3184,23 +3043,7 @@
       "category": "字段检查",
       "layer": "CABLE",
       "severity": "WARNING",
-      "message": "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
-      "handle": "100708F4"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
       "message": "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "handle": "100708F5"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
       "handle": "100708F5"
     },
     {
@@ -3216,23 +3059,7 @@
       "category": "字段检查",
       "layer": "CABLE",
       "severity": "WARNING",
-      "message": "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
-      "handle": "100708F6"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
       "message": "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "handle": "100708F7"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
       "handle": "100708F7"
     },
     {
@@ -3248,23 +3075,7 @@
       "category": "字段检查",
       "layer": "CABLE",
       "severity": "WARNING",
-      "message": "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
-      "handle": "10070910"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
       "message": "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "handle": "10070911"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
       "handle": "10070911"
     },
     {
@@ -3280,23 +3091,7 @@
       "category": "字段检查",
       "layer": "CABLE",
       "severity": "WARNING",
-      "message": "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
-      "handle": "100713E2"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
       "message": "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "handle": "100713FB"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
       "handle": "100713FB"
     },
     {
@@ -3312,23 +3107,7 @@
       "category": "字段检查",
       "layer": "CABLE",
       "severity": "WARNING",
-      "message": "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
-      "handle": "10071414"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
       "message": "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "handle": "1007148A"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
       "handle": "1007148A"
     },
     {
@@ -3344,23 +3123,7 @@
       "category": "字段检查",
       "layer": "CABLE",
       "severity": "WARNING",
-      "message": "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
-      "handle": "1007148B"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
       "message": "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "handle": "100714AC"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
       "handle": "100714AC"
     },
     {
@@ -3376,23 +3139,7 @@
       "category": "字段检查",
       "layer": "CABLE",
       "severity": "WARNING",
-      "message": "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
-      "handle": "100714AD"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
       "message": "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "handle": "100714C2"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
       "handle": "100714C2"
     },
     {
@@ -3408,23 +3155,7 @@
       "category": "字段检查",
       "layer": "CABLE",
       "severity": "WARNING",
-      "message": "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
-      "handle": "100714C3"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
       "message": "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "handle": "100714D8"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
       "handle": "100714D8"
     },
     {
@@ -3440,14 +3171,6 @@
       "category": "字段检查",
       "layer": "CABLE",
       "severity": "WARNING",
-      "message": "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
-      "handle": "100714F8"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
       "message": "目标业务字段 MODE_POSE 在 CAD 证据中为空",
       "handle": "100714F9"
     },
@@ -3456,23 +3179,7 @@
       "category": "字段检查",
       "layer": "CABLE",
       "severity": "WARNING",
-      "message": "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
-      "handle": "100714F9"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
       "message": "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "handle": "1007151C"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "CABLE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_PROP 在 CAD 证据中为空",
       "handle": "1007151C"
     },
     {
@@ -5568,22 +5275,6 @@
       "category": "字段检查",
       "layer": "INFRASTRUCTURE",
       "severity": "WARNING",
-      "message": "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "handle": "INF-NODED-0001-100708EA"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 LONGUEUR 在 CAD 证据中为空",
-      "handle": "INF-NODED-0001-100708EA"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
       "message": "目标业务字段 ORIGINE 在 CAD 证据中为空",
       "handle": "INF-NODED-0002-10070911"
     },
@@ -5609,22 +5300,6 @@
       "layer": "INFRASTRUCTURE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE 在 CAD 证据中为空",
-      "handle": "INF-NODED-0002-10070911"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "handle": "INF-NODED-0002-10070911"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "handle": "INF-NODED-0002-10070911"
     },
     {
@@ -5664,22 +5339,6 @@
       "category": "字段检查",
       "layer": "INFRASTRUCTURE",
       "severity": "WARNING",
-      "message": "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "handle": "INF-NODED-0003-10070910"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 LONGUEUR 在 CAD 证据中为空",
-      "handle": "INF-NODED-0003-10070910"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
       "message": "目标业务字段 ORIGINE 在 CAD 证据中为空",
       "handle": "INF-NODED-0004-100708EC"
     },
@@ -5705,22 +5364,6 @@
       "layer": "INFRASTRUCTURE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE 在 CAD 证据中为空",
-      "handle": "INF-NODED-0004-100708EC"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "handle": "INF-NODED-0004-100708EC"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "handle": "INF-NODED-0004-100708EC"
     },
     {
@@ -5760,22 +5403,6 @@
       "category": "字段检查",
       "layer": "INFRASTRUCTURE",
       "severity": "WARNING",
-      "message": "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "handle": "INF-NODED-0005-100708EC"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 LONGUEUR 在 CAD 证据中为空",
-      "handle": "INF-NODED-0005-100708EC"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
       "message": "目标业务字段 ORIGINE 在 CAD 证据中为空",
       "handle": "INF-NODED-0006-10070910"
     },
@@ -5801,22 +5428,6 @@
       "layer": "INFRASTRUCTURE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE 在 CAD 证据中为空",
-      "handle": "INF-NODED-0006-10070910"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "handle": "INF-NODED-0006-10070910"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "handle": "INF-NODED-0006-10070910"
     },
     {
@@ -5849,22 +5460,6 @@
       "layer": "INFRASTRUCTURE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE 在 CAD 证据中为空",
-      "handle": "INF-NODED-0007-100708ED"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "handle": "INF-NODED-0007-100708ED"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "handle": "INF-NODED-0007-100708ED"
     },
     {
@@ -5897,22 +5492,6 @@
       "layer": "INFRASTRUCTURE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE 在 CAD 证据中为空",
-      "handle": "INF-NODED-0008-100708ED"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "handle": "INF-NODED-0008-100708ED"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "handle": "INF-NODED-0008-100708ED"
     },
     {
@@ -5945,22 +5524,6 @@
       "layer": "INFRASTRUCTURE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE 在 CAD 证据中为空",
-      "handle": "INF-NODED-0009-10070910"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "handle": "INF-NODED-0009-10070910"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "handle": "INF-NODED-0009-10070910"
     },
     {
@@ -5993,22 +5556,6 @@
       "layer": "INFRASTRUCTURE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE 在 CAD 证据中为空",
-      "handle": "INF-NODED-0010-10071414"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "handle": "INF-NODED-0010-10071414"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "handle": "INF-NODED-0010-10071414"
     },
     {
@@ -6041,22 +5588,6 @@
       "layer": "INFRASTRUCTURE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE 在 CAD 证据中为空",
-      "handle": "INF-NODED-0011-10071414"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "handle": "INF-NODED-0011-10071414"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "handle": "INF-NODED-0011-10071414"
     },
     {
@@ -6089,22 +5620,6 @@
       "layer": "INFRASTRUCTURE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE 在 CAD 证据中为空",
-      "handle": "INF-NODED-0012-10070910"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "handle": "INF-NODED-0012-10070910"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "handle": "INF-NODED-0012-10070910"
     },
     {
@@ -6137,22 +5652,6 @@
       "layer": "INFRASTRUCTURE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE 在 CAD 证据中为空",
-      "handle": "INF-NODED-0013-10070910"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "handle": "INF-NODED-0013-10070910"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "handle": "INF-NODED-0013-10070910"
     },
     {
@@ -6185,22 +5684,6 @@
       "layer": "INFRASTRUCTURE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE 在 CAD 证据中为空",
-      "handle": "INF-NODED-0014-100708EE"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "handle": "INF-NODED-0014-100708EE"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "handle": "INF-NODED-0014-100708EE"
     },
     {
@@ -6233,22 +5716,6 @@
       "layer": "INFRASTRUCTURE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE 在 CAD 证据中为空",
-      "handle": "INF-NODED-0015-100708EE"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "handle": "INF-NODED-0015-100708EE"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "handle": "INF-NODED-0015-100708EE"
     },
     {
@@ -6281,22 +5748,6 @@
       "layer": "INFRASTRUCTURE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE 在 CAD 证据中为空",
-      "handle": "INF-NODED-0016-100713E2"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "handle": "INF-NODED-0016-100713E2"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "handle": "INF-NODED-0016-100713E2"
     },
     {
@@ -6329,22 +5780,6 @@
       "layer": "INFRASTRUCTURE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE 在 CAD 证据中为空",
-      "handle": "INF-NODED-0017-100713FB"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "handle": "INF-NODED-0017-100713FB"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "handle": "INF-NODED-0017-100713FB"
     },
     {
@@ -6377,22 +5812,6 @@
       "layer": "INFRASTRUCTURE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE 在 CAD 证据中为空",
-      "handle": "INF-NODED-0018-100708F2"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "handle": "INF-NODED-0018-100708F2"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "handle": "INF-NODED-0018-100708F2"
     },
     {
@@ -6425,22 +5844,6 @@
       "layer": "INFRASTRUCTURE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE 在 CAD 证据中为空",
-      "handle": "INF-NODED-0019-100713E2"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "handle": "INF-NODED-0019-100713E2"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "handle": "INF-NODED-0019-100713E2"
     },
     {
@@ -6473,22 +5876,6 @@
       "layer": "INFRASTRUCTURE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE 在 CAD 证据中为空",
-      "handle": "INF-NODED-0020-1007148B"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "handle": "INF-NODED-0020-1007148B"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "handle": "INF-NODED-0020-1007148B"
     },
     {
@@ -6521,22 +5908,6 @@
       "layer": "INFRASTRUCTURE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE 在 CAD 证据中为空",
-      "handle": "INF-NODED-0021-1007148A"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "handle": "INF-NODED-0021-1007148A"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "handle": "INF-NODED-0021-1007148A"
     },
     {
@@ -6569,22 +5940,6 @@
       "layer": "INFRASTRUCTURE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE 在 CAD 证据中为空",
-      "handle": "INF-NODED-0022-100708F5"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "handle": "INF-NODED-0022-100708F5"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "handle": "INF-NODED-0022-100708F5"
     },
     {
@@ -6617,22 +5972,6 @@
       "layer": "INFRASTRUCTURE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE 在 CAD 证据中为空",
-      "handle": "INF-NODED-0023-100708F4"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "handle": "INF-NODED-0023-100708F4"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "handle": "INF-NODED-0023-100708F4"
     },
     {
@@ -6665,22 +6004,6 @@
       "layer": "INFRASTRUCTURE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE 在 CAD 证据中为空",
-      "handle": "INF-NODED-0024-100708F3"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "handle": "INF-NODED-0024-100708F3"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "handle": "INF-NODED-0024-100708F3"
     },
     {
@@ -6713,22 +6036,6 @@
       "layer": "INFRASTRUCTURE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE 在 CAD 证据中为空",
-      "handle": "INF-NODED-0025-100713FB-100714D8"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "handle": "INF-NODED-0025-100713FB-100714D8"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "handle": "INF-NODED-0025-100713FB-100714D8"
     },
     {
@@ -6761,22 +6068,6 @@
       "layer": "INFRASTRUCTURE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE 在 CAD 证据中为空",
-      "handle": "INF-NODED-0026-100714C3"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "handle": "INF-NODED-0026-100714C3"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "handle": "INF-NODED-0026-100714C3"
     },
     {
@@ -6809,22 +6100,6 @@
       "layer": "INFRASTRUCTURE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE 在 CAD 证据中为空",
-      "handle": "INF-NODED-0027-100714C2"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "handle": "INF-NODED-0027-100714C2"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "handle": "INF-NODED-0027-100714C2"
     },
     {
@@ -6857,22 +6132,6 @@
       "layer": "INFRASTRUCTURE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE 在 CAD 证据中为空",
-      "handle": "INF-NODED-0028-100714AD"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "handle": "INF-NODED-0028-100714AD"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "handle": "INF-NODED-0028-100714AD"
     },
     {
@@ -6905,22 +6164,6 @@
       "layer": "INFRASTRUCTURE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE 在 CAD 证据中为空",
-      "handle": "INF-NODED-0029-100714AC"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "handle": "INF-NODED-0029-100714AC"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "handle": "INF-NODED-0029-100714AC"
     },
     {
@@ -6953,22 +6196,6 @@
       "layer": "INFRASTRUCTURE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE 在 CAD 证据中为空",
-      "handle": "INF-NODED-0030-100708F6"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "handle": "INF-NODED-0030-100708F6"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "handle": "INF-NODED-0030-100708F6"
     },
     {
@@ -7001,22 +6228,6 @@
       "layer": "INFRASTRUCTURE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE 在 CAD 证据中为空",
-      "handle": "INF-NODED-0031-100708F7"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "handle": "INF-NODED-0031-100708F7"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "handle": "INF-NODED-0031-100708F7"
     },
     {
@@ -7049,22 +6260,6 @@
       "layer": "INFRASTRUCTURE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE 在 CAD 证据中为空",
-      "handle": "INF-NODED-0032-100714F8"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "handle": "INF-NODED-0032-100714F8"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "handle": "INF-NODED-0032-100714F8"
     },
     {
@@ -7097,22 +6292,6 @@
       "layer": "INFRASTRUCTURE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE 在 CAD 证据中为空",
-      "handle": "INF-NODED-0033-100714F9"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "handle": "INF-NODED-0033-100714F9"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "handle": "INF-NODED-0033-100714F9"
     },
     {
@@ -7145,22 +6324,6 @@
       "layer": "INFRASTRUCTURE",
       "severity": "WARNING",
       "message": "目标业务字段 TYPE 在 CAD 证据中为空",
-      "handle": "INF-NODED-0034-1007151C"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 TYPE_LOG 在 CAD 证据中为空",
-      "handle": "INF-NODED-0034-1007151C"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "INFRASTRUCTURE",
-      "severity": "WARNING",
-      "message": "目标业务字段 LONGUEUR 在 CAD 证据中为空",
       "handle": "INF-NODED-0034-1007151C"
     },
     {
@@ -13771,9 +12934,7 @@
         "features": 25,
         "missing": {
           "DIAMETRE": 25,
-          "MODE_POSE": 25,
-          "MODULO": 25,
-          "TYPE_PROP": 25
+          "MODE_POSE": 25
         },
         "reason": "NO_SOURCE_OR_CONFIRMED_PROJECT_DATA"
       },
@@ -13822,13 +12983,10 @@
       "INFRASTRUCTURE": {
         "features": 34,
         "missing": {
-          "NOM": 34,
           "ORIGINE": 34,
           "EXTREMITE": 34,
           "COMPOSITION": 34,
-          "TYPE": 34,
-          "TYPE_LOG": 34,
-          "LONGUEUR": 34
+          "TYPE": 34
         },
         "reason": "NO_SOURCE_OR_CONFIRMED_PROJECT_DATA"
       }
@@ -13864,6 +13022,13 @@
       "mutations": [
         {
           "stable_key": "4084a09aa9117fad6ed695aa",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "4084a09aa9117fad6ed695aa",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -13878,6 +13043,13 @@
         },
         {
           "stable_key": "96a731b9faea4426d6ab2de4",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "96a731b9faea4426d6ab2de4",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -13892,6 +13064,13 @@
         },
         {
           "stable_key": "2e9d09b75cb710d03f19211d",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "2e9d09b75cb710d03f19211d",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -13906,6 +13085,13 @@
         },
         {
           "stable_key": "ace145d162aad07fd28e0681",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "ace145d162aad07fd28e0681",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -13920,6 +13106,13 @@
         },
         {
           "stable_key": "02c90bb4571ffff69cfa4987",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "02c90bb4571ffff69cfa4987",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -13934,6 +13127,13 @@
         },
         {
           "stable_key": "ff2308490afa73f4b680ccc9",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "ff2308490afa73f4b680ccc9",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -13948,6 +13148,13 @@
         },
         {
           "stable_key": "640ea0ae563c637d5083bf22",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "640ea0ae563c637d5083bf22",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -13962,6 +13169,13 @@
         },
         {
           "stable_key": "123ac42d37f5a63a46d18288",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "123ac42d37f5a63a46d18288",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -13976,6 +13190,13 @@
         },
         {
           "stable_key": "1b3f42519a63e1774b0156bd",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "1b3f42519a63e1774b0156bd",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -13990,6 +13211,13 @@
         },
         {
           "stable_key": "6724eef993c339c7181bd878",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "6724eef993c339c7181bd878",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -14004,6 +13232,13 @@
         },
         {
           "stable_key": "6e50c0821a7e3321ff7196e5",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "6e50c0821a7e3321ff7196e5",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -14018,6 +13253,13 @@
         },
         {
           "stable_key": "a720e0af801397171b4f3c0c",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "a720e0af801397171b4f3c0c",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -14032,6 +13274,13 @@
         },
         {
           "stable_key": "11f1cbd840561bf9323317d5",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "11f1cbd840561bf9323317d5",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -14046,6 +13295,13 @@
         },
         {
           "stable_key": "0e0105a3d01e4de747004d73",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "0e0105a3d01e4de747004d73",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -14060,6 +13316,13 @@
         },
         {
           "stable_key": "6117f2cb0680313dbd719c57",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "6117f2cb0680313dbd719c57",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -14074,6 +13337,13 @@
         },
         {
           "stable_key": "12632643030b4ba118e8fb84",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "12632643030b4ba118e8fb84",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -14088,6 +13358,13 @@
         },
         {
           "stable_key": "a32427b167cad551f632d470",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "a32427b167cad551f632d470",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -14102,6 +13379,13 @@
         },
         {
           "stable_key": "614d0ae11a1830d346612ee2",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "614d0ae11a1830d346612ee2",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -14116,6 +13400,13 @@
         },
         {
           "stable_key": "2329180d5bf87b9935defeab",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "2329180d5bf87b9935defeab",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -14130,6 +13421,13 @@
         },
         {
           "stable_key": "e5322dc1f174df23b60dfc26",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "e5322dc1f174df23b60dfc26",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -14144,6 +13442,13 @@
         },
         {
           "stable_key": "1a6f79d4bcdde80652816b81",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "1a6f79d4bcdde80652816b81",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -14158,6 +13463,13 @@
         },
         {
           "stable_key": "345047db417f1932b6f99024",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "345047db417f1932b6f99024",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -14172,6 +13484,13 @@
         },
         {
           "stable_key": "5a23b1c80833d774c67815f5",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "5a23b1c80833d774c67815f5",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -14186,6 +13505,13 @@
         },
         {
           "stable_key": "12842662f53a7b4667e1439a",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+        },
+        {
+          "stable_key": "12842662f53a7b4667e1439a",
           "field": "NB_FIBRE_UTIL",
           "old_value": null,
           "new_value": 0,
@@ -14197,6 +13523,13 @@
           "old_value": null,
           "new_value": 48,
           "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+        },
+        {
+          "stable_key": "e07300ed6e1edc1528fbcf26",
+          "field": "TYPE_PROP",
+          "old_value": null,
+          "new_value": "CONSTRUCTION",
+          "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
         },
         {
           "stable_key": "e07300ed6e1edc1528fbcf26",
@@ -14234,8 +13567,8 @@
         }
       ],
       "accepted_by_level": {
-        "PROFILE_DEFAULT": 212,
-        "RULE_INFERRED": 270,
+        "PROFILE_DEFAULT": 237,
+        "RULE_INFERRED": 338,
         "SOURCE_STRICT": 93,
         "TOPOLOGY_STRICT": 377
       }
@@ -15256,6 +14589,23 @@
         "CABLE.ORIGINE": 25,
         "CABLE.TYPE_CABLE": 25,
         "INFRASTRUCTURE.CODE": 34
+      }
+    },
+    "final_field_convergence": {
+      "filled": 152,
+      "invalidated": 0,
+      "by_field": {
+        "LONGUEUR": 34,
+        "MODULO": 25,
+        "NOM": 34,
+        "TUBE_COUNT": 25,
+        "TYPE_LOG": 34
+      },
+      "conflicts": [],
+      "unresolved": [],
+      "strict_evidence_migration": {
+        "attached": 0,
+        "by_field": {}
       }
     }
   },
