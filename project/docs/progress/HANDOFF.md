@@ -2,6 +2,13 @@
 
 > 状态日期：2026-09-06。本文替代旧 v4/v6、173/173、253/253、277/959 要素和旧 tests 口径。
 
+## 2026-09-06 GIS 复核版本决定
+
+- 当前正式图层/字段/拓扑/QGIS 复核锁定 DEV-A `1768c5e`：Morocco 125、Indonesia 981；集成锚点为 `41faa03`，指定交付校验通过。
+- 智能设计输入继续使用 `aga-v31-provisional` 的 124 要素 PROVISIONAL 包。当前 Morocco 125 正式包不得静默替换；`e162c44` / 963 和 final99 仅作历史差异/审计。
+- Indonesia 权威 DXF/完整源图层导出仍缺，109/111 未关闭。两个正式 manifest 的 converter/rule/profile 自描述元数据仍不完整，暂以提交和配置 SHA-256 锁定。
+- 详细文件指纹、版本差异、GIS 计划修正和任务顺序见 [GIS 复核基线与前置资料清单](../gis/20260906_GIS复核基线与前置资料清单.md)。
+
 ## 智能设计分支补充（2026-09-05—09-06）
 
 本轮仅向四条 `codex/feat-design-*` 任务分支集成，不推送 `develop/0-basic-environment`。智能设计技术能力已与 DEV-A `1768c5e` 前向合并；下文转换底座 Git 状态保留为 DEV-A 原交接记录。

@@ -42,6 +42,8 @@
 
 1. **整图人工 ground truth 尚未冻结**：自动回归能证明数量、字段契约和指定关系稳定，不能替代逐对象人工正确率。Morocco/Indonesia 都需冻结源图哈希、输出/配置/代码指纹、对象清单、裁决和容差。此前本地 `work` 中的历史人工表已不作为仓库输入；即使找回也只能迁入 `data/output/inspection/` 作重新裁决种子，不能直接作为当前正式正确率分母。
 2. **新图泛化样本不足**：至少再用一张未参与规则开发的图验证未知层、区域分区、拓扑优先级、能力组合和八层空层行为。
+3. **Indonesia 109/111 尚未关闭**：当前锁定 DWG SHA-256 为 `557E...5557`，但仓库没有权威 Indonesia DXF，转换报告也未保存完整源 `doc.layers` 清单。必须提供绑定该 DWG 指纹的 DXF/等价导出后再做 109 与 111 层集合差异；不得从当前八层输出反推源图层数。
+4. **正式 manifest 自描述元数据不完整**：Morocco/Indonesia 的 `converter.version`、`converter.rule_version` 为 `unversioned`，`converter.semantic_profile` 为空。本轮以 `1768c5e` 和配置 SHA-256 临时锁定；下一次重建须由 DEV-A 自动写入真实提交、规则和 profile，不得手工补写 final。
 
 ## P1：Morocco 仍待处理
 
