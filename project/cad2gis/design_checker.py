@@ -37,6 +37,11 @@ logger = logging.getLogger(__name__)
 
 # 8个标准图层
 REQUIRED_LAYERS = ["IMB", "SITE", "BOITE", "CABLE", "PTECH", "INFRASTRUCTURE", "ZNRO", "ZPM"]
+SERVICE_ROOT_SITE_TYPES = {"PM", "FDT", "SRO"}
+# Morocco uses PBO while Indonesia uses FAT (Fiber Access Terminal) for the
+# same last-level subscriber service role.  Cross-layer checks must follow
+# that semantic role instead of accepting only one country's label.
+SERVICE_TERMINAL_BOITE_TYPES = {"PBO", "FAT"}
 
 # ZPM 字段别名：xlsx校验规则4.11使用 REF_PM，ZPM字段明细使用 REF_SRO。
 # 真实数据两种列名都可能存在，任一非空即视为该字段有值；输出阶段同步两者。
@@ -356,17 +361,15 @@ class DesignChecker:
         cable_codes = self._get_code_map(fbl.get("CABLE", []))
         zpm_codes = self._get_code_map(fbl.get("ZPM", []))
 
-        # 筛选SITE中TYPE=PM的元素
+        # PM、FDT、SRO 都是统一 SITE 模型中的服务区根；图纸使用哪一种
+        # 名称不改变 REF_PM/REF_SRO 的引用语义。
         site_pm_codes = {
             code: feat for code, feat in site_codes.items()
-            if self._get_prop(feat, "TYPE") == "PM"
+            if self._get_prop(feat, "TYPE") in SERVICE_ROOT_SITE_TYPES
         }
-        # FDT/Rack 已统一交付到 SITE，并可作为配线光缆的正式根节点。
-        # ZPM/PBO 的 PM 专属检查仍只使用 site_pm_codes，避免把 FDT
-        # 错误要求成同 CODE 的 ZPM 或 PBO 主从关系。
         site_cable_root_codes = {
             code: feat for code, feat in site_codes.items()
-            if self._get_prop(feat, "TYPE") in {"PM", "FDT"}
+            if self._get_prop(feat, "TYPE") in SERVICE_ROOT_SITE_TYPES
         }
 
         # Physical connectivity uses all source-confirmed cables.  Role-based
@@ -414,7 +417,7 @@ class DesignChecker:
         pm_to_pbos: Dict[str, List[str]] = {}
         for code, feat in boite_codes.items():
             boite_type = self._get_prop(feat, "TYPE")
-            if boite_type == "PBO":
+            if boite_type in SERVICE_TERMINAL_BOITE_TYPES:
                 ref_pm = self._get_prop(feat, "REF_PM")
                 if ref_pm:
                     pm_to_pbos.setdefault(ref_pm, []).append(code)
@@ -451,7 +454,11 @@ class DesignChecker:
         for code, feat in boite_codes.items():
             boite_type = self._get_prop(feat, "TYPE")
             ref_pm = self._get_prop(feat, "REF_PM")
-            if boite_type == "PBO" and ref_pm and ref_pm not in site_pm_codes:
+            if (
+                boite_type in SERVICE_TERMINAL_BOITE_TYPES
+                and ref_pm
+                and ref_pm not in site_pm_codes
+            ):
                 self.items.append(ValidationItem(
                     rule_id="5.20",
                     category="孤立性检查",
@@ -540,7 +547,10 @@ class DesignChecker:
         # 逆向2：所有BPE/PBO的CODE必须在CABLE端点中出现
         for code, feat in boite_codes.items():
             btype = self._get_prop(feat, "TYPE")
-            if btype in ("BPE", "PBO") and code not in connected_asset_codes:
+            if (
+                btype in ({"BPE"} | SERVICE_TERMINAL_BOITE_TYPES)
+                and code not in connected_asset_codes
+            ):
                 self.items.append(ValidationItem(
                     rule_id="5.40",
                     category="孤立性检查",
@@ -612,7 +622,7 @@ class DesignChecker:
         boite_features = fbl.get("BOITE", [])
         for feat in boite_features:
             btype = self._get_prop(feat, "TYPE")
-            if btype != "PBO":
+            if btype not in SERVICE_TERMINAL_BOITE_TYPES:
                 continue
             if feat.geometry is None:
                 continue
@@ -681,7 +691,7 @@ class DesignChecker:
         site_pm_code_coord: Dict[str, Point] = {}
         site_pm_list = [
             f for f in fbl.get("SITE", [])
-            if self._get_prop(f, "TYPE") == "PM"
+            if self._get_prop(f, "TYPE") in SERVICE_ROOT_SITE_TYPES
         ]
         for sf in site_pm_list:
             code = self._device_code(sf)
@@ -755,14 +765,14 @@ class DesignChecker:
 
         site_pm_codes = {
             code: feat for code, feat in site_codes.items()
-            if self._get_prop(feat, "TYPE") == "PM"
+            if self._get_prop(feat, "TYPE") in SERVICE_ROOT_SITE_TYPES
         }
 
         # ── 7.1: PBO的NB_FIBRE_UTIL ≤ CAPACITE ──
         # 分光盒覆盖入户数不超过最大端口数
         for feat in fbl.get("BOITE", []):
             btype = self._get_prop(feat, "TYPE")
-            if btype == "PBO":
+            if btype in SERVICE_TERMINAL_BOITE_TYPES:
                 util = self._get_prop_int(feat, "NB_FIBRE_UTIL")
                 capacite = self._get_prop_int(feat, "CAPACITE")
                 if util > 0 and capacite > 0 and util > capacite:
@@ -783,6 +793,11 @@ class DesignChecker:
         pm_pbo_cap_sum: Dict[str, int] = {}
         for code, feat in boite_codes.items():
             btype = self._get_prop(feat, "TYPE")
+            # Keep the organiser's legacy PBO core/port check scoped to PBO.
+            # An Indonesia FAT is still a subscriber terminal for topology,
+            # but its CAPACITE is the number of subscriber/splitter ports; a
+            # PON design may therefore serve many FAT ports from fewer feeder
+            # fibres.  Comparing those quantities would reject a valid tree.
             if btype == "PBO":
                 ref_pm = self._get_prop(feat, "REF_PM")
                 cap = self._get_prop_int(feat, "CAPACITE")

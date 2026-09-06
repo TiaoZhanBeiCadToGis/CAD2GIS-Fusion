@@ -21,6 +21,11 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from cad2gis.config import AppConfig
+from cad2gis.conversion_manifest import (
+    build_conversion_manifest,
+    write_conversion_manifest,
+)
+from cad2gis.context import PipelineContext
 from cad2gis.pipeline import run
 
 
@@ -58,6 +63,46 @@ def _validate_shape(shape_dir: Path, qgz: Path) -> None:
         missing.append(qgz.name)
     if missing:
         raise RuntimeError("Incomplete template package: " + ", ".join(missing))
+
+
+def _write_validated_manifest(
+    context: PipelineContext,
+    output: Path,
+    gpkg: Path,
+    qgz: Path,
+    preview: Path,
+) -> Path:
+    """Publish a UI-neutral manifest only after package validation passes."""
+
+    root = output.resolve()
+    candidates = {
+        "geopackage": gpkg,
+        "qgis_project": qgz,
+        "preview": preview,
+    }
+    for name, value in (
+        ("audit_report_json", context.stats.get("report_json")),
+        ("audit_report_html", context.stats.get("report_html")),
+    ):
+        if value and Path(value).is_file():
+            candidates[name] = Path(value)
+    artifacts = {
+        name: path.resolve().relative_to(root)
+        for name, path in candidates.items()
+        if path.is_file()
+    }
+    payload = build_conversion_manifest(
+        context,
+        artifacts,
+        conversion_run_id=output.name,
+        publication_status="VALIDATED",
+    )
+    destination = write_conversion_manifest(
+        output / "conversion_manifest.json", payload,
+    )
+    context.stats["conversion_manifest"] = str(destination)
+    context.stats["publication_status"] = "VALIDATED"
+    return destination
 
 
 def main() -> int:
@@ -128,10 +173,12 @@ def main() -> int:
     show_progress("业务数据已生成，开始构建 QGIS 工程、样式和预览图。")
     subprocess.run(subprocess.list2cmdline(command), cwd=project_root, check=True, shell=True)
     _validate_shape(shape_dir, qgz)
+    manifest = _write_validated_manifest(context, output, gpkg, qgz, preview)
     show_progress("模板式交付包验证通过。")
     print(f"QGIS: {qgz}")
     print(f"Shape files: {len(list(shape_dir.iterdir()))}")
     print(f"GeoPackage: {gpkg}")
+    print(f"Manifest: {manifest}")
     return 0
 
 

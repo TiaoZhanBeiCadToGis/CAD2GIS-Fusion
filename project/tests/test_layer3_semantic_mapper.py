@@ -10,6 +10,9 @@
 """
 
 
+from pathlib import Path
+
+from cad2gis.config import AppConfig
 from cad2gis.models import SemanticResult
 from cad2gis.semantic_mapper import SemanticMapper, fuse_results
 
@@ -212,9 +215,17 @@ class TestSubtypeFill:
         assert res.attributes.get("TYPE_CABLE") == "FEEDER"
 
 
-class TestIndonesiaSupportAttributes:
-    def test_indonesia_pole_is_ptech_appui(self, app_config, make_point):
-        mapper = SemanticMapper(app_config)
+class TestCapabilitySupportAttributes:
+    @staticmethod
+    def _configured_mapper():
+        profile = (
+            Path(__file__).resolve().parents[1]
+            / "config" / "semantic_profiles" / "gorontalo_dmph.yaml"
+        )
+        return SemanticMapper(AppConfig().load().apply_semantic_profile(profile))
+
+    def test_authorized_pole_rule_sets_ptech_appui(self, make_point):
+        mapper = self._configured_mapper()
         prim = make_point("pole-1", "EXISTING POLE", 1, 2)
         prim.block_attrs["drawing_profile"] = "indonesia"
 
@@ -224,10 +235,10 @@ class TestIndonesiaSupportAttributes:
         assert res.attributes["TYPE"] == "APPUI"
         assert res.attributes["TOPOLOGY_ROLE"] == "PHYSICAL_SUPPORT"
 
-    def test_indonesia_sling_wire_is_non_optical_cable_support(
-        self, app_config, make_line,
+    def test_authorized_sling_rule_sets_non_optical_cable_support(
+        self, make_line,
     ):
-        mapper = SemanticMapper(app_config)
+        mapper = self._configured_mapper()
         prim = make_line("sling-1", "SLING WIRE", [(0, 0), (10, 0)])
         prim.block_attrs["drawing_profile"] = "indonesia"
 

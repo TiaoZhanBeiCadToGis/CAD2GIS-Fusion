@@ -20,6 +20,23 @@ from cad2gis.network_postprocessor import (
 from cad2gis.topology_tree import apply_dmph_tree_constraints
 
 
+DMPH_IDENTIFIER_SETTINGS = {
+    "recover_displaced_source_identifiers": True,
+    "source_asset_pattern": (
+        r"(?:\b(?:EXT\.)?MR[.\-_ ]+[A-Z0-9.\-_]*P\d{2,4}\b|"
+        r"\bDMPH[-.\-_ ]*\d+[.\-_ ]*\d+[.\-_ ]*[A-Z]\d{2}\b)"
+    ),
+    "terminal_asset_pattern": (
+        r"\bDMPH[-.\-_ ]*\d+[.\-_ ]*\d+[.\-_ ]*[A-Z]\d{2}\b"
+    ),
+    "pole_layer_pattern": r"\bPOLE\b",
+    "generate_standard_codes": False,
+    "source_pole_semantics": True,
+    "reject_support_identifiers_as_cable_codes": True,
+    "layout_root_identifiers": True,
+}
+
+
 def _feature(code, geometry, layer, props=None, instance_id=None):
     return GISFeature(
         handle=f"h-{layer}-{len(str(geometry))}", feature_type=layer,
@@ -388,7 +405,7 @@ def test_indonesia_fat_keeps_local_subtype_code_and_topology_invariant():
     fat = _feature("4103011", Point(5, 1), "FAT DWG", {"TYPE": "FAT"})
     cable = _feature("4203011", LineString([(0, 0), (10, 0)]), "CABLE", {"CODE": "CBL-1"})
     stats = normalize_telecom_identifiers(
-        [fat, cable], [], "IDN-GOR", drawing_profile="indonesia",
+        [fat, cable], [], "IDN-GOR", identifier_settings=DMPH_IDENTIFIER_SETTINGS,
     )
     assert stats["fat"] == 1
     assert fat.fixed_props["TYPE"] == "FAT"
@@ -402,7 +419,7 @@ def test_generic_profile_preserves_explicit_fat_subtype_without_country_gate():
     fat = _feature("4103011", Point(5, 1), "FAT", {"TYPE": "FAT"})
 
     stats = normalize_telecom_identifiers(
-        [fat], [], "GENERIC", drawing_profile="generic",
+        [fat], [], "GENERIC",
     )
 
     assert stats["fat"] == 1
@@ -425,7 +442,7 @@ def test_generic_profile_preserves_source_confirmed_fat_code():
     )
 
     normalize_telecom_identifiers(
-        [fat], [], "GENERIC", drawing_profile="generic",
+        [fat], [], "GENERIC",
     )
 
     assert fat.fixed_props["TYPE"] == "FAT"
@@ -441,7 +458,7 @@ def test_generic_profile_rejects_unproven_fat_code():
     )
 
     normalize_telecom_identifiers(
-        [fat], [], "GENERIC", drawing_profile="generic",
+        [fat], [], "GENERIC",
     )
 
     assert fat.fixed_props["TYPE"] == "FAT"
@@ -458,7 +475,7 @@ def test_indonesia_recovers_displaced_fat_label_on_same_source_layer():
         source_file="apd.dxf",
     )
     normalize_telecom_identifiers(
-        [fat], [annotation], "IDN-GOR", drawing_profile="indonesia",
+        [fat], [annotation], "IDN-GOR", identifier_settings=DMPH_IDENTIFIER_SETTINGS,
     )
     assert fat.fixed_props["CODE"] == "DMPH-2.011.B03"
 
@@ -473,7 +490,7 @@ def test_indonesia_treats_exporter_dwg_suffix_as_same_source_layer():
         geometry=Point(4, 0), text_content="DMPH-2.011.B03",
     )
     normalize_telecom_identifiers(
-        [fat], [annotation], "IDN-GOR", drawing_profile="indonesia",
+        [fat], [annotation], "IDN-GOR", identifier_settings=DMPH_IDENTIFIER_SETTINGS,
     )
     assert fat.fixed_props["CODE"] == "DMPH-2.011.B03"
     assert fat.fixed_props["LABEL_SOURCE"] == "SOURCE_SAME_LAYER_ONE_TO_ONE_TEXT"
@@ -489,7 +506,7 @@ def test_indonesia_ignores_legend_placeholder_asset_identifier():
         source_file="apd.dxf",
     )
     normalize_telecom_identifiers(
-        [fat], [placeholder], "IDN-GOR", drawing_profile="indonesia",
+        [fat], [placeholder], "IDN-GOR", identifier_settings=DMPH_IDENTIFIER_SETTINGS,
     )
     assert "CODE" not in fat.fixed_props
 
@@ -508,7 +525,7 @@ def test_indonesia_pole_handle_adjacency_beats_nearer_wrong_label():
         source_file="apd.dxf",
     )
     normalize_telecom_identifiers(
-        [pole], [correct, nearer_wrong], "IDN-GOR", drawing_profile="indonesia",
+        [pole], [correct, nearer_wrong], "IDN-GOR", identifier_settings=DMPH_IDENTIFIER_SETTINGS,
     )
     assert pole.fixed_props["CODE"] == "EXT.MR.MF.LBB.S02.P057"
     assert pole.fixed_props["LABEL_SOURCE"] == "SOURCE_HANDLE_ADJACENT_TEXT"
@@ -523,7 +540,7 @@ def test_indonesia_fdt_names_are_resolved_by_topology_layout_elimination():
         {"TYPE": "FDT", "TOPOLOGY_LAYOUTS": "FDT-01 TOPOLOGY|FDT-02 TOPOLOGY"},
     )
     normalize_telecom_identifiers(
-        [fdt_01, fdt_02], [], "IDN-GOR", drawing_profile="indonesia",
+        [fdt_01, fdt_02], [], "IDN-GOR", identifier_settings=DMPH_IDENTIFIER_SETTINGS,
     )
     assert fdt_01.fixed_props["CODE"] == "FDT-01"
     assert fdt_02.fixed_props["CODE"] == "FDT-02"
@@ -610,7 +627,7 @@ def test_uncoded_fdt_uses_source_handle_only_as_topology_reference():
     cable = _feature("4203011", LineString([(0, 0.5), (-5, 0.5)]), "CABLE")
     cable.handle = "4B64"
     normalize_telecom_identifiers(
-        [fdt, cable], [], "IDN-GOR", drawing_profile="indonesia",
+        [fdt, cable], [], "IDN-GOR", identifier_settings=DMPH_IDENTIFIER_SETTINGS,
     )
     snap_network_topology([fdt, cable])
     assert "CODE" not in fdt.fixed_props
@@ -738,7 +755,7 @@ def test_physical_zpm_can_gain_a_provisional_coincident_znro():
 def test_indonesia_unlabelled_ptech_uses_source_type_without_fabricated_identifier():
     pole = _feature("4104011", Point(1, 2), "EXISTING POLE")
     stats = normalize_telecom_identifiers(
-        [pole], [], "IDN-GOR", drawing_profile="indonesia",
+        [pole], [], "IDN-GOR", identifier_settings=DMPH_IDENTIFIER_SETTINGS,
     )
     assert stats["ptech"] == 1
     assert "CODE" not in pole.fixed_props
@@ -1084,7 +1101,7 @@ def test_indonesia_sling_normalization_clears_capacity_and_nearby_pole_code():
         "P065",
     )
     normalize_telecom_identifiers(
-        [sling], [], "IDN-GOR", drawing_profile="indonesia",
+        [sling], [], "IDN-GOR", identifier_settings=DMPH_IDENTIFIER_SETTINGS,
     )
     assert sling.fixed_props["TOPOLOGY_ROLE"] == "NON_OPTICAL_SUPPORT"
     assert sling.fixed_props["CAPACITY_STATUS"] == "NOT_APPLICABLE"

@@ -5113,20 +5113,12 @@
       "features": 46,
       "missing": {
         "CODE_PTC": 46,
-        "REF_PLAQUE": 46,
-        "REF_NRO": 46,
-        "REF_PM": 46,
-        "TYPE_STRUC": 46,
+        "TYPE_STRUCTURE": 2,
         "MODE_POSE": 29,
-        "NB_LOGEMENTS": 46,
-        "NB_SPLICES": 46,
-        "NB_FIBRES_UTILISEES": 46,
-        "FABRIQUANT": 46,
+        "NB_LOGEMENT": 46,
+        "NB_FIBRE_UTIL": 46,
         "REF_BPE": 46,
-        "NB_CASSETTES": 46,
-        "STATUT": 46,
-        "ADRESSE": 46,
-        "VILLE": 46,
+        "NB_CASSETTES_MAX": 46,
         "CODE_POSTAL": 46
       },
       "reason": "NO_SOURCE_OR_CONFIRMED_PROJECT_DATA"
@@ -5134,13 +5126,9 @@
     "SITE": {
       "features": 1,
       "missing": {
-        "REF_PLAQUE": 1,
-        "REF_NRO": 1,
         "FABRIQUANT": 1,
         "REF_PRODUIT": 1,
         "MODE_POSE": 1,
-        "STATUT": 1,
-        "ADRESSE": 1,
         "COMMUNE": 1,
         "CODE_POSTAL": 1
       },
@@ -5149,30 +5137,14 @@
     "CABLE": {
       "features": 25,
       "missing": {
-        "REF_PLAQUE": 25,
-        "REF_NRO": 25,
-        "REF_PM": 25,
-        "CODE_INFRA": 25,
         "DIAMETRE": 25,
-        "MODE_POSE": 25,
-        "MODULO": 25,
-        "FABRIQUANT": 25,
-        "REF_PRODUIT": 25,
-        "TYPE_FIBRE": 25,
-        "NB_FIBRES_UTILISEES": 25,
-        "NB_FIBRES_DISPONIBLES": 25,
-        "STATUT": 25,
-        "TYPE_PROPRIETE": 25
+        "MODE_POSE": 25
       },
       "reason": "NO_SOURCE_OR_CONFIRMED_PROJECT_DATA"
     },
     "ZPM": {
       "features": 1,
       "missing": {
-        "REF_PLAQUE": 1,
-        "REF_NRO": 1,
-        "REF_PM": 1,
-        "STATUT": 1,
         "NB_PRISES": 1
       },
       "reason": "NO_SOURCE_OR_CONFIRMED_PROJECT_DATA"
@@ -5180,9 +5152,6 @@
     "ZNRO": {
       "features": 1,
       "missing": {
-        "REF_PLAQUE": 1,
-        "REF_NRO": 1,
-        "STATUT": 1,
         "NB_PRISES": 1
       },
       "reason": "NO_SOURCE_OR_CONFIRMED_PROJECT_DATA"
@@ -5190,45 +5159,38 @@
     "IMB": {
       "features": 17,
       "missing": {
-        "REF_PLAQUE": 17,
         "REGION": 17,
         "PROVINCE": 17,
-        "VILLE": 17,
         "COMMUNE": 17,
         "QUARTIER": 17,
         "CODE_POSTAL": 17,
         "NUMERO_VOIE": 17,
-        "COMPLEMENT_NUMERO": 17,
+        "COMPLEMENT_NUM": 17,
+        "CODE_VOIE": 17,
         "TYPE_VOIE": 17,
         "NOM_VOIE": 17,
         "COMPLEMENT_VOIE": 17,
         "TYPE_CLIENT": 17,
         "NB_LOC_RES": 17,
         "NB_LOC_PRO": 17,
-        "NB_LOC_TOTAL": 17,
+        "NB_LOC_TOT": 17,
         "RACCORDEMENT": 17,
-        "STATUT": 17,
         "GESTION": 17,
-        "NUM_GESTION": 17,
-        "NB_ETAGES": 17,
-        "COLONNE_MONTANTE": 17,
+        "NUM_GESTIONNAIRE": 17,
+        "NB_ETAGE": 17,
+        "COL_MONTANTE": 17,
         "SOUS_SOL": 17,
-        "SOUS_SOL_CABLE": 17
+        "SOUS_SOL_COMMUN": 17
       },
       "reason": "NO_SOURCE_OR_CONFIRMED_PROJECT_DATA"
     },
     "INFRASTRUCTURE": {
       "features": 34,
       "missing": {
-        "NOM": 34,
-        "REF_PLAQUE": 34,
         "ORIGINE": 34,
         "EXTREMITE": 34,
         "COMPOSITION": 34,
-        "TYPE": 34,
-        "TYPE_LOG": 34,
-        "STATUT": 34,
-        "LONGUEUR": 34
+        "TYPE": 34
       },
       "reason": "NO_SOURCE_OR_CONFIRMED_PROJECT_DATA"
     }
@@ -5249,23 +5211,570 @@
   "multi_root_cable_finalization": null,
   "infrastructure_finalization": null,
   "deployment_status_inference": {
-    "assigned": 0,
-    "by_status": {},
-    "by_level": {},
+    "assigned": 125,
+    "by_status": {
+      "EN PROJET": 125
+    },
+    "by_level": {
+      "PROFILE_DEFAULT": 116,
+      "SOURCE_STRICT": 9
+    },
     "conflicts": [],
-    "skipped": 125
+    "skipped": 0
   },
   "field_dependency_reconciliation": {
-    "mutations": [],
+    "mutations": [
+      {
+        "stable_key": "4084a09aa9117fad6ed695aa",
+        "field": "TYPE_PROP",
+        "old_value": null,
+        "new_value": "CONSTRUCTION",
+        "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+      },
+      {
+        "stable_key": "4084a09aa9117fad6ed695aa",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "4084a09aa9117fad6ed695aa",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 144,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "96a731b9faea4426d6ab2de4",
+        "field": "TYPE_PROP",
+        "old_value": null,
+        "new_value": "CONSTRUCTION",
+        "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+      },
+      {
+        "stable_key": "96a731b9faea4426d6ab2de4",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "96a731b9faea4426d6ab2de4",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 144,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "2e9d09b75cb710d03f19211d",
+        "field": "TYPE_PROP",
+        "old_value": null,
+        "new_value": "CONSTRUCTION",
+        "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+      },
+      {
+        "stable_key": "2e9d09b75cb710d03f19211d",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "2e9d09b75cb710d03f19211d",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 144,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "ace145d162aad07fd28e0681",
+        "field": "TYPE_PROP",
+        "old_value": null,
+        "new_value": "CONSTRUCTION",
+        "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+      },
+      {
+        "stable_key": "ace145d162aad07fd28e0681",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "ace145d162aad07fd28e0681",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 144,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "02c90bb4571ffff69cfa4987",
+        "field": "TYPE_PROP",
+        "old_value": null,
+        "new_value": "CONSTRUCTION",
+        "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+      },
+      {
+        "stable_key": "02c90bb4571ffff69cfa4987",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "02c90bb4571ffff69cfa4987",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 48,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "ff2308490afa73f4b680ccc9",
+        "field": "TYPE_PROP",
+        "old_value": null,
+        "new_value": "CONSTRUCTION",
+        "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+      },
+      {
+        "stable_key": "ff2308490afa73f4b680ccc9",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "ff2308490afa73f4b680ccc9",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 48,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "640ea0ae563c637d5083bf22",
+        "field": "TYPE_PROP",
+        "old_value": null,
+        "new_value": "CONSTRUCTION",
+        "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+      },
+      {
+        "stable_key": "640ea0ae563c637d5083bf22",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "640ea0ae563c637d5083bf22",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 48,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "123ac42d37f5a63a46d18288",
+        "field": "TYPE_PROP",
+        "old_value": null,
+        "new_value": "CONSTRUCTION",
+        "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+      },
+      {
+        "stable_key": "123ac42d37f5a63a46d18288",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "123ac42d37f5a63a46d18288",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 48,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "1b3f42519a63e1774b0156bd",
+        "field": "TYPE_PROP",
+        "old_value": null,
+        "new_value": "CONSTRUCTION",
+        "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+      },
+      {
+        "stable_key": "1b3f42519a63e1774b0156bd",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "1b3f42519a63e1774b0156bd",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 48,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "6724eef993c339c7181bd878",
+        "field": "TYPE_PROP",
+        "old_value": null,
+        "new_value": "CONSTRUCTION",
+        "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+      },
+      {
+        "stable_key": "6724eef993c339c7181bd878",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "6724eef993c339c7181bd878",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 48,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "6e50c0821a7e3321ff7196e5",
+        "field": "TYPE_PROP",
+        "old_value": null,
+        "new_value": "CONSTRUCTION",
+        "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+      },
+      {
+        "stable_key": "6e50c0821a7e3321ff7196e5",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "6e50c0821a7e3321ff7196e5",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 48,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "a720e0af801397171b4f3c0c",
+        "field": "TYPE_PROP",
+        "old_value": null,
+        "new_value": "CONSTRUCTION",
+        "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+      },
+      {
+        "stable_key": "a720e0af801397171b4f3c0c",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "a720e0af801397171b4f3c0c",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 48,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "11f1cbd840561bf9323317d5",
+        "field": "TYPE_PROP",
+        "old_value": null,
+        "new_value": "CONSTRUCTION",
+        "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+      },
+      {
+        "stable_key": "11f1cbd840561bf9323317d5",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "11f1cbd840561bf9323317d5",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 144,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "0e0105a3d01e4de747004d73",
+        "field": "TYPE_PROP",
+        "old_value": null,
+        "new_value": "CONSTRUCTION",
+        "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+      },
+      {
+        "stable_key": "0e0105a3d01e4de747004d73",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "0e0105a3d01e4de747004d73",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 144,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "6117f2cb0680313dbd719c57",
+        "field": "TYPE_PROP",
+        "old_value": null,
+        "new_value": "CONSTRUCTION",
+        "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+      },
+      {
+        "stable_key": "6117f2cb0680313dbd719c57",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "6117f2cb0680313dbd719c57",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 144,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "12632643030b4ba118e8fb84",
+        "field": "TYPE_PROP",
+        "old_value": null,
+        "new_value": "CONSTRUCTION",
+        "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+      },
+      {
+        "stable_key": "12632643030b4ba118e8fb84",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "12632643030b4ba118e8fb84",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 48,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "a32427b167cad551f632d470",
+        "field": "TYPE_PROP",
+        "old_value": null,
+        "new_value": "CONSTRUCTION",
+        "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+      },
+      {
+        "stable_key": "a32427b167cad551f632d470",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "a32427b167cad551f632d470",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 48,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "614d0ae11a1830d346612ee2",
+        "field": "TYPE_PROP",
+        "old_value": null,
+        "new_value": "CONSTRUCTION",
+        "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+      },
+      {
+        "stable_key": "614d0ae11a1830d346612ee2",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "614d0ae11a1830d346612ee2",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 48,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "2329180d5bf87b9935defeab",
+        "field": "TYPE_PROP",
+        "old_value": null,
+        "new_value": "CONSTRUCTION",
+        "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+      },
+      {
+        "stable_key": "2329180d5bf87b9935defeab",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "2329180d5bf87b9935defeab",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 48,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "e5322dc1f174df23b60dfc26",
+        "field": "TYPE_PROP",
+        "old_value": null,
+        "new_value": "CONSTRUCTION",
+        "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+      },
+      {
+        "stable_key": "e5322dc1f174df23b60dfc26",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "e5322dc1f174df23b60dfc26",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 48,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "1a6f79d4bcdde80652816b81",
+        "field": "TYPE_PROP",
+        "old_value": null,
+        "new_value": "CONSTRUCTION",
+        "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+      },
+      {
+        "stable_key": "1a6f79d4bcdde80652816b81",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "1a6f79d4bcdde80652816b81",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 48,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "345047db417f1932b6f99024",
+        "field": "TYPE_PROP",
+        "old_value": null,
+        "new_value": "CONSTRUCTION",
+        "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+      },
+      {
+        "stable_key": "345047db417f1932b6f99024",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "345047db417f1932b6f99024",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 48,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "5a23b1c80833d774c67815f5",
+        "field": "TYPE_PROP",
+        "old_value": null,
+        "new_value": "CONSTRUCTION",
+        "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+      },
+      {
+        "stable_key": "5a23b1c80833d774c67815f5",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "5a23b1c80833d774c67815f5",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 48,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "12842662f53a7b4667e1439a",
+        "field": "TYPE_PROP",
+        "old_value": null,
+        "new_value": "CONSTRUCTION",
+        "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+      },
+      {
+        "stable_key": "12842662f53a7b4667e1439a",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "12842662f53a7b4667e1439a",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 48,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "e07300ed6e1edc1528fbcf26",
+        "field": "TYPE_PROP",
+        "old_value": null,
+        "new_value": "CONSTRUCTION",
+        "rule_id": "PLANNED_CONSTRUCTION_PROPERTY"
+      },
+      {
+        "stable_key": "e07300ed6e1edc1528fbcf26",
+        "field": "NB_FIBRE_UTIL",
+        "old_value": null,
+        "new_value": 0,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      },
+      {
+        "stable_key": "e07300ed6e1edc1528fbcf26",
+        "field": "NB_FIBRE_DISP",
+        "old_value": null,
+        "new_value": 48,
+        "rule_id": "PLANNED_UNALLOCATED_FIBRES"
+      }
+    ],
     "conflicts": [],
     "invalidated": []
   },
   "field_evidence_validation": {
-    "invalid": [],
+    "invalid": [
+      {
+        "layer": "BOITE",
+        "handle": "100713D2",
+        "field": "CABLE_AMONT",
+        "reason": "MISSING_EVIDENCE",
+        "evidence_level": ""
+      },
+      {
+        "layer": "BOITE",
+        "handle": "100713EC",
+        "field": "CABLE_AMONT",
+        "reason": "MISSING_EVIDENCE",
+        "evidence_level": ""
+      }
+    ],
     "accepted_by_level": {
-      "RULE_INFERRED": 212,
-      "SOURCE_STRICT": 84,
-      "TOPOLOGY_STRICT": 125
+      "PROFILE_DEFAULT": 237,
+      "RULE_INFERRED": 338,
+      "SOURCE_STRICT": 93,
+      "TOPOLOGY_STRICT": 377
     }
   },
   "quarantined_unresolved": {
@@ -5279,6 +5788,17 @@
     "discarded_pre_quarantine": 34,
     "rebuilt_formal": 34
   },
+  "final_deployment_status_inference": {
+    "assigned": 34,
+    "by_status": {
+      "EN PROJET": 116
+    },
+    "by_level": {
+      "PROFILE_DEFAULT": 116
+    },
+    "conflicts": [],
+    "skipped": 9
+  },
   "project_participant_field_fill": {
     "project_defaults": 106,
     "object_overrides": 0,
@@ -5289,6 +5809,934 @@
     "unchanged": 17,
     "conflicts": 0,
     "unresolved": 0
+  },
+  "boite_field_enrichment": {
+    "filled": 90,
+    "invalidated": 0,
+    "conflicts": [],
+    "unresolved": [
+      {
+        "handle": "100704BF",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "100704CF",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "100707DE",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "100707EE",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "1007080D",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "10070821",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "10070831",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "10070841",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "10070856",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "1007085B",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "10070875",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "1007087A",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "1007087F",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "10070894",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "10070899",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "100708B5",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "100708BA",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "100708CF",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "100708DB",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "100708E7",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "100712B6",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "100712BB",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "100712D0",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "100712D5",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "100712EA",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "100712EF",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "10071304",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "10071309",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "10071323",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "10071328",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "1007132D",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "10071342",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "10071347",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "1007135C",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "10071361",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "1007137D",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "10071382",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "10071397",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "1007139C",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "100713B1",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "100713B6",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "100713D2",
+        "field": "CABLE_AMONT",
+        "reason": "MISSING_OR_AMBIGUOUS_FORMAL_INCOMING_CABLE"
+      },
+      {
+        "handle": "100713D2",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "100713DE",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "100713EC",
+        "field": "CABLE_AMONT",
+        "reason": "MISSING_OR_AMBIGUOUS_FORMAL_INCOMING_CABLE"
+      },
+      {
+        "handle": "100713EC",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "100713F8",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      },
+      {
+        "handle": "10071405",
+        "field": "NB_LOGEMENT",
+        "reason": "NO_VALIDATED_HOUSEHOLDS_OR_PROFILE_AUTHORIZATION",
+        "known_numeric_households": 0
+      }
+    ],
+    "by_field": {
+      "TYPE_STRUCTURE": 44,
+      "NB_SPLICES": 46
+    }
+  },
+  "auxiliary_field_enrichment": {
+    "filled": 146,
+    "invalidated": 0,
+    "by_field": {
+      "FABRIQUANT": 71,
+      "CODE_INFRA": 25,
+      "TYPE_FIBRE": 25,
+      "REF_PRODUIT": 25
+    },
+    "conflicts": [],
+    "unresolved": [
+      {
+        "handle": "100708EA",
+        "field": "MODE_POSE",
+        "reason": "NO_UNAMBIGUOUS_SOURCE_OR_APPROVED_DEFAULT"
+      },
+      {
+        "handle": "100708EA",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "100708EC",
+        "field": "MODE_POSE",
+        "reason": "NO_UNAMBIGUOUS_SOURCE_OR_APPROVED_DEFAULT"
+      },
+      {
+        "handle": "100708EC",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "100708ED",
+        "field": "MODE_POSE",
+        "reason": "NO_UNAMBIGUOUS_SOURCE_OR_APPROVED_DEFAULT"
+      },
+      {
+        "handle": "100708ED",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "100708EE",
+        "field": "MODE_POSE",
+        "reason": "NO_UNAMBIGUOUS_SOURCE_OR_APPROVED_DEFAULT"
+      },
+      {
+        "handle": "100708EE",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "100708F2",
+        "field": "MODE_POSE",
+        "reason": "NO_UNAMBIGUOUS_SOURCE_OR_APPROVED_DEFAULT"
+      },
+      {
+        "handle": "100708F2",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "100708F3",
+        "field": "MODE_POSE",
+        "reason": "NO_UNAMBIGUOUS_SOURCE_OR_APPROVED_DEFAULT"
+      },
+      {
+        "handle": "100708F3",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "100708F4",
+        "field": "MODE_POSE",
+        "reason": "NO_UNAMBIGUOUS_SOURCE_OR_APPROVED_DEFAULT"
+      },
+      {
+        "handle": "100708F4",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "100708F5",
+        "field": "MODE_POSE",
+        "reason": "NO_UNAMBIGUOUS_SOURCE_OR_APPROVED_DEFAULT"
+      },
+      {
+        "handle": "100708F5",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "100708F6",
+        "field": "MODE_POSE",
+        "reason": "NO_UNAMBIGUOUS_SOURCE_OR_APPROVED_DEFAULT"
+      },
+      {
+        "handle": "100708F6",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "100708F7",
+        "field": "MODE_POSE",
+        "reason": "NO_UNAMBIGUOUS_SOURCE_OR_APPROVED_DEFAULT"
+      },
+      {
+        "handle": "100708F7",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "10070910",
+        "field": "MODE_POSE",
+        "reason": "NO_UNAMBIGUOUS_SOURCE_OR_APPROVED_DEFAULT"
+      },
+      {
+        "handle": "10070910",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "10070911",
+        "field": "MODE_POSE",
+        "reason": "NO_UNAMBIGUOUS_SOURCE_OR_APPROVED_DEFAULT"
+      },
+      {
+        "handle": "10070911",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "100713E2",
+        "field": "MODE_POSE",
+        "reason": "NO_UNAMBIGUOUS_SOURCE_OR_APPROVED_DEFAULT"
+      },
+      {
+        "handle": "100713E2",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "100713FB",
+        "field": "MODE_POSE",
+        "reason": "NO_UNAMBIGUOUS_SOURCE_OR_APPROVED_DEFAULT"
+      },
+      {
+        "handle": "100713FB",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "10071414",
+        "field": "MODE_POSE",
+        "reason": "NO_UNAMBIGUOUS_SOURCE_OR_APPROVED_DEFAULT"
+      },
+      {
+        "handle": "10071414",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "1007148A",
+        "field": "MODE_POSE",
+        "reason": "NO_UNAMBIGUOUS_SOURCE_OR_APPROVED_DEFAULT"
+      },
+      {
+        "handle": "1007148A",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "1007148B",
+        "field": "MODE_POSE",
+        "reason": "NO_UNAMBIGUOUS_SOURCE_OR_APPROVED_DEFAULT"
+      },
+      {
+        "handle": "1007148B",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "100714AC",
+        "field": "MODE_POSE",
+        "reason": "NO_UNAMBIGUOUS_SOURCE_OR_APPROVED_DEFAULT"
+      },
+      {
+        "handle": "100714AC",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "100714AD",
+        "field": "MODE_POSE",
+        "reason": "NO_UNAMBIGUOUS_SOURCE_OR_APPROVED_DEFAULT"
+      },
+      {
+        "handle": "100714AD",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "100714C2",
+        "field": "MODE_POSE",
+        "reason": "NO_UNAMBIGUOUS_SOURCE_OR_APPROVED_DEFAULT"
+      },
+      {
+        "handle": "100714C2",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "100714C3",
+        "field": "MODE_POSE",
+        "reason": "NO_UNAMBIGUOUS_SOURCE_OR_APPROVED_DEFAULT"
+      },
+      {
+        "handle": "100714C3",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "100714D8",
+        "field": "MODE_POSE",
+        "reason": "NO_UNAMBIGUOUS_SOURCE_OR_APPROVED_DEFAULT"
+      },
+      {
+        "handle": "100714D8",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "100714F8",
+        "field": "MODE_POSE",
+        "reason": "NO_UNAMBIGUOUS_SOURCE_OR_APPROVED_DEFAULT"
+      },
+      {
+        "handle": "100714F8",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "100714F9",
+        "field": "MODE_POSE",
+        "reason": "NO_UNAMBIGUOUS_SOURCE_OR_APPROVED_DEFAULT"
+      },
+      {
+        "handle": "100714F9",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      },
+      {
+        "handle": "1007151C",
+        "field": "MODE_POSE",
+        "reason": "NO_UNAMBIGUOUS_SOURCE_OR_APPROVED_DEFAULT"
+      },
+      {
+        "handle": "1007151C",
+        "field": "DIAMETRE",
+        "reason": "NO_MATCHING_PRODUCT_SPEC"
+      }
+    ]
+  },
+  "evidence_inference_enrichment": {
+    "filled": 5,
+    "invalidated": 0,
+    "by_field": {
+      "REF_PLAQUE": 2,
+      "REF_NRO": 2,
+      "REF_PM": 1
+    },
+    "conflicts": [],
+    "unresolved": [],
+    "classified_homepass": 0
+  },
+  "zone_relationship_enrichment": {
+    "filled": 266,
+    "invalidated": 0,
+    "by_field": {
+      "REF_PLAQUE": 123,
+      "REF_NRO": 72,
+      "REF_PM": 71
+    },
+    "conflicts": [],
+    "unresolved": [],
+    "split_zpm": 0,
+    "replaced_parent_zpm": 0,
+    "corroborated": 1,
+    "root_site_count": 1,
+    "resolved_feature_roots": 114
+  },
+  "drawing_address_enrichment": {
+    "filled": 110,
+    "invalidated": 0,
+    "by_field": {
+      "ADRESSSE": 47,
+      "VILLE": 63
+    },
+    "conflicts": [],
+    "unresolved": [
+      {
+        "handle": "100704BF",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "100704CF",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "100707DE",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "100707EE",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "10070803",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "1007080D",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "10070821",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "10070831",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "10070841",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "10070856",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "1007085B",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "10070875",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "1007087A",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "1007087F",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "10070894",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "10070899",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "100708B5",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "100708BA",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "100708CF",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "100708DB",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "100708E7",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "100712B6",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "100712BB",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "100712D0",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "100712D5",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "100712EA",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "100712EF",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "10071304",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "10071309",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "10071323",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "10071328",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "1007132D",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "10071342",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "10071347",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "1007135C",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "10071361",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "1007137D",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "10071382",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "10071397",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "1007139C",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "100713B1",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "100713B6",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "100713D2",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "100713DE",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "100713EC",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "100713F8",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "10071405",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "IMB-1007128F",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "IMB-10071287",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "IMB-1007127F",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "IMB-10071277",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "IMB-1007126F",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "IMB-10071267",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "IMB-10071217",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "IMB-10071297",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "IMB-1007121F",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "IMB-10071227",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "IMB-1007122F",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "IMB-10071237",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "IMB-1007123F",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "IMB-10071247",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "IMB-1007124F",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "IMB-1007125F",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      },
+      {
+        "handle": "IMB-10071257",
+        "field": "CODE_POSTAL",
+        "reason": "NO_UNAMBIGUOUS_TITLE_PLACE_OR_ONLINE_QUERY"
+      }
+    ],
+    "source": {
+      "city": "Agadir",
+      "address": null,
+      "postcode": null,
+      "source_refs": [
+        "DWG_TEXT:1007069D"
+      ],
+      "conflicts": []
+    }
   },
   "project_participants": {
     "source": "DWG_TITLE_BLOCK",
@@ -5345,6 +6793,27 @@
       "CABLE.ORIGINE": 25,
       "CABLE.TYPE_CABLE": 25,
       "INFRASTRUCTURE.CODE": 34
+    }
+  },
+  "final_field_convergence": {
+    "filled": 152,
+    "invalidated": 0,
+    "by_field": {
+      "LONGUEUR": 34,
+      "MODULO": 25,
+      "NOM": 34,
+      "TUBE_COUNT": 25,
+      "TYPE_LOG": 34
+    },
+    "conflicts": [],
+    "unresolved": [],
+    "strict_evidence_migration": {
+      "attached": 0,
+      "by_field": {}
+    },
+    "reviewable_comment_markers": {
+      "updated": 25,
+      "omitted_due_length": 0
     }
   }
 }

@@ -160,7 +160,7 @@ def _match_code_prefix(code: str) -> Optional[str]:
 
 _CLASSIFICATION_RULES: List[Tuple[str, "re.Pattern", str]] = [
     ("capacity",      re.compile(r"(\d+)\s*芯"),                       "CAPACITE"),
-    ("floor",         re.compile(r"(\d+)\s*层"),                       "NB_ETAGES"),
+    ("floor",         re.compile(r"(\d+)\s*层"),                       "NB_ETAGE"),
     ("structure",     re.compile(r"(钢结构|混凝土|砖混|钢混|砖|木)"),   "MATERIAL"),
     ("id_number",     re.compile(r"([A-Za-z]+-?\d{3,})"),              "CODE"),
     ("specification", re.compile(r"([A-Za-z]+-\d+[A-Za-z]?\d*)"),      "SPECIFICATION"),

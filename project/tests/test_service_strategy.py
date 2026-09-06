@@ -4,6 +4,7 @@ from shapely.geometry import Point, Polygon
 from cad2gis.models import CADPrimitive, GISFeature
 from cad2gis.service_strategy import (
     detect_service_strategy,
+    resolve_pipeline_capabilities,
     resolve_service_relationships,
 )
 
@@ -160,6 +161,35 @@ def test_orchestrator_runs_homepass_resolver_from_settings():
     assert imbs[0].fixed_props["BPE_CODE"] == "FAT-1"
 
 
+def test_orchestrator_uses_capability_plan_instead_of_country_or_explicit_route():
+    features, annotations, primitives = _homepass_evidence()
+
+    class _Plan:
+        service_strategy = "homepass_fat_area"
+
+    result = resolve_service_relationships(
+        features,
+        annotations,
+        primitives,
+        "sample.dxf",
+        3857,
+        settings={
+            "service_resolution_strategy": "conservative",
+            "homepass_annotation_layers": ["Home Number"],
+            "homepass_area_layers": ["FAT AREA FDT 1"],
+            "homepass_service_boite_types": ["FAT"],
+            "homepass_area_boite_tolerance": 0.5,
+            "homepass_code_prefix": "TST-BAT",
+        },
+        strategy_plan=_Plan(),
+    )
+
+    assert result["selected"] == "homepass_fat_area"
+    assert result["strategy"]["selection_source"] == "CAPABILITY_PLAN"
+    assert result["strategy"]["legacy_selected"] == "conservative"
+    assert result["strategy"]["executed_selected"] == "homepass_fat_area"
+
+
 def test_orchestrator_conservative_route_changes_no_business_features():
     features = [_boite("FAT-1", "FAT", Point(5, 5))]
 
@@ -175,3 +205,29 @@ def test_orchestrator_conservative_route_changes_no_business_features():
     assert result["selected"] == "conservative"
     assert result["added"] == 0
     assert len(features) == 1
+
+
+def test_pipeline_capabilities_are_opt_in_and_country_independent():
+    defaults = resolve_pipeline_capabilities({})
+    reviewed = resolve_pipeline_capabilities({
+        "derive_immeubles_from_text": True,
+        "collapse_retraced_network_routes": True,
+        "require_fat_ptech_colocation": True,
+        "fat_ptech_distance": 12.5,
+        "emit_ptech_review_candidates": False,
+    })
+
+    assert defaults == {
+        "derive_immeubles_from_text": False,
+        "collapse_retraced_network_routes": False,
+        "require_fat_ptech_colocation": False,
+        "fat_ptech_distance": 15.0,
+        "emit_ptech_review_candidates": True,
+    }
+    assert reviewed == {
+        "derive_immeubles_from_text": True,
+        "collapse_retraced_network_routes": True,
+        "require_fat_ptech_colocation": True,
+        "fat_ptech_distance": 12.5,
+        "emit_ptech_review_candidates": False,
+    }

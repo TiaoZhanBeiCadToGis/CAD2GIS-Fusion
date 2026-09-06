@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import logging
 import re
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from .drawing_semantics import (
     TARGET_CODE_BY_LAYER,
@@ -504,38 +504,43 @@ def _fill_subtype(
         )
 
 
-def _fill_profile_support_attributes(
-    result: SemanticResult, prim: CADPrimitive,
-) -> None:
-    """补充印尼物理支撑语义，不把支撑关系混入光网络拓扑。"""
-    attrs = getattr(prim, "block_attrs", {}) or {}
-    if str(attrs.get("drawing_profile") or "").strip().lower() != "indonesia":
-        return
+def _matches_support_rule(
+    prim: CADPrimitive,
+    rule: Dict,
+) -> bool:
+    if not bool(rule.get("authorized", False)):
+        return False
     layer = str(prim.layer or "").strip().upper()
-    if (
-        result.standard_code == "4104011"
-        and re.fullmatch(r"(?:NEW|EXISTING|EXT)\s+POLE(?:\s+.*)?", layer)
-    ):
-        result.attributes.setdefault("TYPE", "APPUI")
-        result.attributes.setdefault("TOPOLOGY_ROLE", "PHYSICAL_SUPPORT")
+    layers = {
+        str(value).strip().upper()
+        for value in (rule.get("source_layers") or ())
+    }
+    patterns = rule.get("source_layer_patterns") or ()
+    return layer in layers or any(
+        re.search(str(pattern), layer, re.I) for pattern in patterns
+    )
+
+
+def _fill_capability_support_attributes(
+    result: SemanticResult,
+    prim: CADPrimitive,
+    support_rules: Sequence[Dict],
+) -> None:
+    """Apply an authorized source-semantic rule without country dispatch."""
+    for rule in support_rules:
+        if not _matches_support_rule(prim, rule):
+            continue
+        if result.standard_code != str(rule.get("standard_code") or ""):
+            continue
+        for field_name, value in dict(rule.get("attributes") or {}).items():
+            result.attributes.setdefault(str(field_name), value)
         result.evidence.append(Evidence(
-            "profile_support_semantics", layer,
-            "indonesia_pole_physical_support_v1", (prim.handle,),
+            "capability_support_semantics",
+            str(prim.layer or ""),
+            str(rule.get("rule_id") or "configured_support_rule"),
+            (prim.handle,),
         ))
-    elif result.standard_code == "4203011" and layer in {
-        "SLING WIRE", "DROP DUCT", "FEEDER CABLE ROUTE",
-    }:
-        subtype = layer.replace(" ", "_")
-        result.attributes.setdefault("TYPE_CABLE", subtype)
-        result.attributes.setdefault(
-            "TOPOLOGY_ROLE",
-            "NON_OPTICAL_SUPPORT" if subtype == "SLING_WIRE" else "NON_OPTICAL_ROUTE",
-        )
-        result.attributes.setdefault("CAPACITY_STATUS", "NOT_APPLICABLE")
-        result.evidence.append(Evidence(
-            "profile_support_semantics", layer,
-            "indonesia_cable_table_non_optical_class_v2", (prim.handle,),
-        ))
+        return
 
 
 def _fill_topology_layout_attributes(
@@ -655,6 +660,16 @@ class SemanticMapper:
                 logger.warning("LLM 引擎初始化失败，降级为纯规则: %s", ex)
                 self.enable_llm = False
         self.llm_engine = llm_engine
+        self._support_semantic_rules: List[Dict] = []
+        capability_config = config.get("capabilities") or {}
+        for capability_name in ("support_colocation", "carrier_network"):
+            capability = capability_config.get(capability_name) or {}
+            if not bool(capability.get("authorized", False)):
+                continue
+            for configured_rule in capability.get("semantic_rules") or ():
+                rule = dict(configured_rule)
+                rule["authorized"] = True
+                self._support_semantic_rules.append(rule)
 
     def map_one(self, prim: CADPrimitive) -> SemanticResult:
         """单图元映射：规则→置信度→(LLM)→融合"""
@@ -712,7 +727,9 @@ class SemanticMapper:
             code_to_name=self._code_to_name,
             subtype_rules=subtype_rules,
         )
-        _fill_profile_support_attributes(result, prim)
+        _fill_capability_support_attributes(
+            result, prim, self._support_semantic_rules
+        )
         _fill_topology_layout_attributes(result, prim)
         return result
 

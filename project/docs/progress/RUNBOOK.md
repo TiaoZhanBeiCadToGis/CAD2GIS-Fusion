@@ -1,5 +1,13 @@
 # 构建与验收手册
 
+## 通用字段补全与地址查询（2026-09-04）
+
+详见 [规则、字段含义与命令](../gis/20260904_通用字段补全与地址工具.md) 和 [器材/提供方政策核对](../gis/20260904_器材字段与地址查询证据核对.md)。当前环境用 `project/.venv/Scripts/python.exe`，测试需写临时目录时可加 `--basetemp=project/data/output/staging/<本轮唯一目录>`。
+
+新一轮字段验收除现有结构脚本外，必须检查 `field_fill_report.json` 的 `field_evidence_validation`、`boite_field_enrichment`、`auxiliary_field_enrichment`、`drawing_address_enrichment`。结构脚本通过不等于全部字段证据通过；Morocco 的 BPE05/BPE07 历史 CABLE_AMONT 已新增为明确待复核项。
+
+`enrich_addresses.py` 不加入默认流水线，网络必须显式启用。批量只写新的 GPKG 副本；Google 查询结果不能直接永久写入。不要在源/正式文件上做地址测试，不要将测试邮编写入 final。
+
 ## 1. 环境
 
 在仓库根执行：
@@ -14,14 +22,14 @@ python -c "import cad2gis; print(cad2gis.__file__)"
 
 ## 2. 构建
 
-覆盖正式成品前，必须先归档当前 `final/<数据集>`。归档统一放在
+所有新图和规则修改必须先输出到 `staging/<数据集>`；不得把 `final` 当试运行目录。覆盖正式成品前，必须先归档当前 `final/<数据集>`。归档统一放在
 `project/data/archive/final_snapshots/<时间>_<数据集>_<基线提交>/`（也可压缩为同名 ZIP），
 确认快照可读后才能执行覆盖。该目录仅用于本地恢复，不提交远端；远端只保留最新正式成品。
 
 ```powershell
 python project/scripts/build_template_delivery.py `
   "<输入 DWG 或 DXF>" `
-  "project/data/output/final/<数据集>" `
+  "project/data/output/staging/<数据集>" `
   --project-name "<稳定项目名>" `
   --profile auto `
   --basemap auto
@@ -29,12 +37,24 @@ python project/scripts/build_template_delivery.py `
 
 只有在证据已经冻结时才显式传 `--semantic-profile project/config/semantic_profiles/<profile>.yaml`。新图先用 `auto`，不要复制旧图专用代码。
 
+转换会生成契约版本 `1.0` 的 `conversion_manifest.json`。构建成功时为 `VALIDATED`；只有显式发布流程可以改为 `PUBLISHED`。网站/插件读取该清单，不应依赖内部 Python 类或按国家选择接口。
+
 ## 3. 自动验收
 
 ```powershell
 python project/scripts/validate_current_deliveries.py
 python -m pytest project/tests -q
 ```
+
+修改转换器后还必须用锁定基线比较完整 staging：
+
+```powershell
+python project/scripts/compare_delivery_baseline.py `
+  --baseline project/config/baselines/delivery_44e7626.json `
+  --candidate-root project/data/output/staging/capability_composition_20260906
+```
+
+只有输出 `ok=true` 才能进入人工验收或发布；`created_at/source_root` 是允许变化的元数据，图层数量、严格字段、几何和 QGIS 语义均为硬门禁。
 
 图例验证必须使用 QGIS 自带 Python，并显式传入 QGZ：
 
@@ -59,6 +79,7 @@ $qgisPython = "<QGIS安装目录>\bin\python-qgis-ltr.bat"
 - Gorontalo 状态应满足源 `EXISTING→DEPLOYE`、源 `NEW→EN PROJET`，其余授权八层对象才可使用规划图默认；检查 `FIELD_EVIDENCE_JSON` 中的等级和来源；
 - 规划 CABLE 无占用表时允许 `NB_FIBRE_UTIL=0`、`NB_FIBRE_DISP=CAPACITE`，但证据等级必须为 `PROFILE_DEFAULT`；
 - Indonesia 682 个 Homepass IMB：682 个源 HANDLE 唯一、43 个服务区与 43 个 FAT 为唯一完整匹配、679 个数字 CODE、3 个具名对象不造 CODE、682 个 BPE_CODE 均可解析；
+- Indonesia 必须有 2 个 ZPM，分别以 `FDT-01/FDT-02` 为 `CODE/REF_SRO/REF_PM`；两区不得重叠，并集必须等于上级 ZNRO。SITE/BOITE/CABLE 的 `REF_NRO/REF_PLAQUE`、BOITE/CABLE 的 `REF_PM` 以及 IMB/PTECH/INFRASTRUCTURE 的 `REF_PLAQUE` 必须完整且引用有效；
 - 八个父图层显示 `图层名 [实际数量]`，标准子类保留并正确显示 `[0]`；
 - 无证据字段仍为 NULL/candidate；
 - 测试运行后真实反馈日志未被污染。

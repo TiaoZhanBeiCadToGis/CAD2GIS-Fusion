@@ -14,7 +14,7 @@ import json
 import re
 from collections import Counter, defaultdict
 from dataclasses import replace
-from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 from shapely.geometry import LineString, MultiPoint, Point, Polygon, box
 from shapely.ops import linemerge, polygonize, substring, unary_union
@@ -44,12 +44,12 @@ NON_PHYSICAL_ROLES = {
 _PB_RE = re.compile(r"\bP?B[O0]?[- _]?(\d{2,6})\b", re.I)
 _BJ_RE = re.compile(r"\bBJ[- _]?0*(\d{1,5})\b", re.I)
 _CAPACITY_RE = re.compile(r"\b(12|24|48|64|72|96|144)\s*(?:C|CL|FO)?\b", re.I)
-_INDONESIA_ASSET_RE = re.compile(
+_DMPH_SOURCE_ASSET_RE = re.compile(
     r"\b(?:EXT\.)?MR[.\-_ ]+[A-Z0-9.\-_]*P\d{2,4}\b"
     r"|\bDMPH[-.\-_ ]*\d+[.\-_ ]*\d+[.\-_ ]*[A-Z]\d{2}\b",
     re.I,
 )
-_INDONESIA_FAT_RE = re.compile(
+_DMPH_TERMINAL_RE = re.compile(
     r"\bDMPH[-.\-_ ]*\d+[.\-_ ]*\d+[.\-_ ]*[A-Z]\d{2}\b",
     re.I,
 )
@@ -640,9 +640,15 @@ def _annotation_point(annotation: CADPrimitive) -> Optional[Point]:
     return geometry if geometry.geom_type == "Point" else geometry.centroid
 
 
-def _assign_indonesia_source_identifiers(
+def _assign_source_identifiers(
     features: Sequence[GISFeature],
     annotations: Sequence[CADPrimitive],
+    *,
+    asset_pattern: re.Pattern,
+    terminal_pattern: re.Pattern,
+    pole_layer_pattern: re.Pattern,
+    terminal_max_distance: float = 18.0,
+    pole_max_distance: float = 30.0,
 ) -> Dict[str, int]:
     """Attach displaced model-space IDs without cross-branch nearest swaps.
 
@@ -658,7 +664,7 @@ def _assign_indonesia_source_identifiers(
         # symbol/type codebook, never asset identifiers for the physical map.
         if "XXX" in text.upper():
             continue
-        match = _INDONESIA_ASSET_RE.search(text)
+        match = asset_pattern.search(text)
         point = _annotation_point(annotation)
         if not match or point is None:
             continue
@@ -677,11 +683,11 @@ def _assign_indonesia_source_identifiers(
         if feature.geometry is None or feature.geometry.is_empty:
             continue
         if feature.standard_code in {"4103011", "4105011"} and subtype == "FAT":
-            kind, max_distance = "FAT", 18.0
-        elif feature.standard_code == "4104011" and re.search(
-            r"\bPOLE\b", _source_layer(feature), re.I
+            kind, max_distance = "FAT", terminal_max_distance
+        elif feature.standard_code == "4104011" and pole_layer_pattern.search(
+            _source_layer(feature)
         ):
-            kind, max_distance = "POLE", 30.0
+            kind, max_distance = "POLE", pole_max_distance
         else:
             continue
         targets.append({
@@ -700,7 +706,7 @@ def _assign_indonesia_source_identifiers(
             != _canonical_source_layer(target["layer"])
         ):
             return False
-        is_fat_text = bool(_INDONESIA_FAT_RE.search(candidate["match"]))
+        is_fat_text = bool(terminal_pattern.search(candidate["match"]))
         return is_fat_text if target["kind"] == "FAT" else not is_fat_text
 
     assigned_features: set[int] = set()
@@ -758,7 +764,7 @@ def _assign_indonesia_source_identifiers(
     return stats
 
 
-def _assign_indonesia_fdt_layout_identifiers(
+def _assign_layout_root_identifiers(
     features: Sequence[GISFeature],
 ) -> int:
     """Resolve FDT names from named TOPOLOGY layout membership only."""
@@ -2013,29 +2019,48 @@ def normalize_telecom_identifiers(
     region_code: str,
     schematic_hints: Optional[Dict[str, Any]] = None,
     annotation_distance: float = 8.0,
-    drawing_profile: str = "morocco",
+    identifier_settings: Optional[Mapping[str, Any]] = None,
 ) -> Dict[str, int]:
     """Normalize source identifiers and types without manufacturing CODEs."""
     all_annotations = list(annotations)
     annotations = physical_annotations(all_annotations)
-    indonesia = str(drawing_profile or "").lower() == "indonesia"
+    rules = dict(identifier_settings or {})
+    source_asset_pattern = str(rules.get("source_asset_pattern") or "").strip()
+    terminal_pattern = str(rules.get("terminal_asset_pattern") or source_asset_pattern).strip()
+    pole_layer_pattern = str(rules.get("pole_layer_pattern") or r"\bPOLE\b")
+    source_asset_re = re.compile(source_asset_pattern, re.I) if source_asset_pattern else None
+    terminal_asset_re = re.compile(terminal_pattern, re.I) if terminal_pattern else None
+    pole_layer_re = re.compile(pole_layer_pattern, re.I)
+    recover_displaced = bool(rules.get("recover_displaced_source_identifiers", False))
+    generate_standard_codes = bool(rules.get("generate_standard_codes", True))
+    source_pole_semantics = bool(rules.get("source_pole_semantics", False))
+    reject_support_cable_codes = bool(rules.get("reject_support_identifiers_as_cable_codes", False))
+    layout_root_identifiers = bool(rules.get("layout_root_identifiers", False))
     hinted = {str(value).upper() for value in (schematic_hints or {}).get("codes", [])}
     stats = {"pbo": 0, "fat": 0, "bpe": 0, "fdt": 0, "ptech": 0, "cable": 0}
 
-    if indonesia:
+    if recover_displaced and source_asset_re is not None and terminal_asset_re is not None:
         # Exact Model-space identifiers may have been assigned an imperfect
         # layout role by the spatial partitioner.  The matcher itself is
         # deliberately strict (exact country pattern, source-layer identity,
         # class compatibility and one-to-one assignment), so retain all text
         # evidence here while explicitly excluding legend placeholders.
-        _assign_indonesia_source_identifiers(features, all_annotations)
+        _assign_source_identifiers(
+            features,
+            all_annotations,
+            asset_pattern=source_asset_re,
+            terminal_pattern=terminal_asset_re,
+            pole_layer_pattern=pole_layer_re,
+            terminal_max_distance=float(rules.get("terminal_label_distance", 18.0)),
+            pole_max_distance=float(rules.get("pole_label_distance", 30.0)),
+        )
 
     for feature in features:
         props = feature.fixed_props if isinstance(feature.fixed_props, dict) else {}
         if feature.standard_code in {"4103011", "4105011"}:
             raw = _raw_identifier(feature)
             all_evidence = _all_identifier_evidence(feature)
-            indonesia_asset = _INDONESIA_ASSET_RE.search(all_evidence) if indonesia else None
+            source_asset = source_asset_re.search(all_evidence) if source_asset_re else None
             subtype = str(props.get("TYPE") or props.get("NATURE") or "").upper()
             is_fdt = subtype == "FDT" or "FDT" in raw.upper()
             # All BOITE records remain point business objects.  An FDT/rack
@@ -2059,10 +2084,10 @@ def normalize_telecom_identifiers(
             if is_fdt:
                 props["TYPE"] = "FDT"
                 match = re.search(r"(?i)\b(?:FDT|RACK)[-_ ]*0*(\d+)\b", raw)
-                if indonesia_asset:
-                    source_code = re.sub(r"[ _]+", "-", indonesia_asset.group(0).upper())
-                    _set_code(feature, source_code, indonesia_asset.group(0), True)
-                elif match and not indonesia:
+                if source_asset:
+                    source_code = re.sub(r"[ _]+", "-", source_asset.group(0).upper())
+                    _set_code(feature, source_code, source_asset.group(0), True)
+                elif match and generate_standard_codes:
                     _set_code(
                         feature,
                         f"FDT-{region_code}-{int(match.group(1)):04d}",
@@ -2080,10 +2105,10 @@ def normalize_telecom_identifiers(
                 # dialects, but they must not rewrite an explicit subtype.
                 local_type = "FAT" if subtype == "FAT" else "PBO"
                 props["TYPE"] = local_type
-                if indonesia_asset:
-                    source_code = re.sub(r"[ _]+", "-", indonesia_asset.group(0).upper())
-                    _set_code(feature, source_code, indonesia_asset.group(0), True)
-                elif pb and not indonesia:
+                if source_asset:
+                    source_code = re.sub(r"[ _]+", "-", source_asset.group(0).upper())
+                    _set_code(feature, source_code, source_asset.group(0), True)
+                elif pb and generate_standard_codes:
                     _set_code(
                         feature,
                         f"PBO-{region_code}-{int(pb.group(1)):04d}",
@@ -2103,10 +2128,10 @@ def normalize_telecom_identifiers(
                 stats[local_type.lower()] += 1
             elif bj or "CLOSURE" in subtype or subtype == "BPE":
                 props["TYPE"] = "BPE"
-                if indonesia_asset:
-                    source_code = re.sub(r"[ _]+", "-", indonesia_asset.group(0).upper())
-                    _set_code(feature, source_code, indonesia_asset.group(0), True)
-                elif bj and not indonesia:
+                if source_asset:
+                    source_code = re.sub(r"[ _]+", "-", source_asset.group(0).upper())
+                    _set_code(feature, source_code, source_asset.group(0), True)
+                elif bj and generate_standard_codes:
                     _set_code(
                         feature,
                         f"BPE-{region_code}-{int(bj.group(1)):04d}",
@@ -2128,8 +2153,8 @@ def normalize_telecom_identifiers(
             source_layer = _source_layer(feature)
             evidence = _all_identifier_evidence(feature)
             explicit = (
-                _INDONESIA_ASSET_RE.search(evidence)
-                if indonesia else re.search(
+                source_asset_re.search(evidence)
+                if source_asset_re else re.search(
                     r"\b(?:PTECH|IAM[-_ ]?(?:FAC|CHA)|INWI[-_ ]?(?:FAC|CHA))[-_ ]?\d+\b",
                     evidence,
                     re.I,
@@ -2139,9 +2164,9 @@ def normalize_telecom_identifiers(
                 source_layer.replace("_", " ").title()
                 if source_layer else "Technical Point"
             )
-            is_indonesia_pole = indonesia and bool(re.search(r"\bPOLE\b", source_layer, re.I))
-            props["TYPE"] = "APPUI" if is_indonesia_pole else source_type_label
-            if is_indonesia_pole:
+            is_source_pole = source_pole_semantics and bool(pole_layer_re.search(source_layer))
+            props["TYPE"] = "APPUI" if is_source_pole else source_type_label
+            if is_source_pole:
                 props["SOURCE_TYPE_LABEL"] = source_type_label
             props["SOURCE_LAYER"] = source_layer
             if explicit:
@@ -2172,7 +2197,7 @@ def normalize_telecom_identifiers(
                 topology_role = "NON_OPTICAL_ROUTE"
                 props["TOPOLOGY_ROLE"] = topology_role
 
-            if indonesia:
+            if reject_support_cable_codes:
                 existing_code = str(props.get("CODE") or "").strip()
                 # Pole labels sit directly beside cable-family polylines in
                 # APD. Pxxx/MR...Pxxx is a support identifier, never CABLE.CODE.
@@ -2243,8 +2268,8 @@ def normalize_telecom_identifiers(
         raw_upper = _raw_identifier(feature).upper()
         if hinted and any(token in raw_upper for token in hinted):
             feature.fixed_props["SCHEMATIC_SUPPORTED"] = True
-    if indonesia:
-        _assign_indonesia_fdt_layout_identifiers(features)
+    if layout_root_identifiers:
+        _assign_layout_root_identifiers(features)
     return stats
 
 
@@ -2633,7 +2658,6 @@ def ensure_infrastructure_coverage(
         explicit_mode = "FACADE" if "FACADE" in family_text else (
             "AERIEN" if "ADSS" in family_text or "AERIEN" in family_text else None
         )
-        infra_type = explicit_mode or "UNDERGROUND"
         derived_props = {
             "SOURCE_CABLE": cprops.get("CODE"),
             "SOURCE_CABLE_HANDLE": cable.handle,
@@ -2661,7 +2685,11 @@ def ensure_infrastructure_coverage(
                     "CARRIER_CONFIRMED_INSTALLATION_MODE_UNPROVEN"
                 )
         else:
-            derived_props["TYPE"] = infra_type
+            if explicit_mode:
+                derived_props["TYPE"] = explicit_mode
+                derived_props["TYPE_SOURCE"] = "EXPLICIT_CABLE_LAYER_MODE"
+            else:
+                derived_props["TYPE_NULL_REASON"] = "CARRIER_INSTALLATION_MODE_UNPROVEN"
         feature = GISFeature(
             handle=f"INF-{cable.handle}",
             feature_type="INFRASTRUCTURE",

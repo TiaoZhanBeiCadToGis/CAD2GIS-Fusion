@@ -1,8 +1,96 @@
 # Drawing-specific identity for the validated Gorontalo DMPH delivery.
 # DMPH tree ownership remains a generic Indonesia-dialect rule; this overlay
 # supplies only the confirmed internal project region code.
+capabilities:
+  homepass_area_service:
+    authorized: true
+    annotation_layers: [Home Number]
+    area_layers: [FAT AREA FDT 1]
+    service_device_patterns: ["\\bFAT\\b", "\\bDMPH[-.]\\d"]
+    area_device_tolerance: 8.0
+    allow_ordered_open_area_closure: true
+  rooted_optical_network:
+    authorized: true
+    source_layers: [FO 24 CORE, FO 48 CORE]
+    evidence_patterns: ["\\bFDT[- ]?0?[12]\\b"]
+    identifier_normalization:
+      recover_displaced_source_identifiers: true
+      source_asset_pattern: '(?:\b(?:EXT\.)?MR[.\-_ ]+[A-Z0-9.\-_]*P\d{2,4}\b|\bDMPH[-.\-_ ]*\d+[.\-_ ]*\d+[.\-_ ]*[A-Z]\d{2}\b)'
+      terminal_asset_pattern: '\bDMPH[-.\-_ ]*\d+[.\-_ ]*\d+[.\-_ ]*[A-Z]\d{2}\b'
+      pole_layer_pattern: '\bPOLE\b'
+      terminal_label_distance: 18.0
+      pole_label_distance: 30.0
+      generate_standard_codes: false
+      source_pole_semantics: true
+      reject_support_identifiers_as_cable_codes: true
+      layout_root_identifiers: true
+  support_colocation:
+    authorized: true
+    source_layers: [NEW POLE, EXISTING POLE, EXT POLE]
+    tolerance: 15.0
+    delivery_relation_types: [boite_ptech]
+    semantic_rules:
+      - rule_id: pole_physical_support_v1
+        source_layer_patterns: ['^(?:NEW|EXISTING|EXT)\s+POLE(?:\s+.*)?$']
+        standard_code: '4104011'
+        attributes: {TYPE: APPUI, TOPOLOGY_ROLE: PHYSICAL_SUPPORT}
+  carrier_network:
+    authorized: true
+    source_layers: [SLING WIRE, DROP DUCT, FEEDER CABLE ROUTE]
+    semantic_rules:
+      - rule_id: sling_wire_non_optical_support_v2
+        source_layers: [SLING WIRE]
+        standard_code: '4203011'
+        attributes:
+          {TYPE_CABLE: SLING_WIRE, TOPOLOGY_ROLE: NON_OPTICAL_SUPPORT, CAPACITY_STATUS: NOT_APPLICABLE}
+      - rule_id: drop_duct_non_optical_route_v2
+        source_layers: [DROP DUCT]
+        standard_code: '4203011'
+        attributes:
+          {TYPE_CABLE: DROP_DUCT, TOPOLOGY_ROLE: NON_OPTICAL_ROUTE, CAPACITY_STATUS: NOT_APPLICABLE}
+      - rule_id: feeder_route_non_optical_route_v2
+        source_layers: [FEEDER CABLE ROUTE]
+        standard_code: '4203011'
+        attributes:
+          {TYPE_CABLE: FEEDER_CABLE_ROUTE, TOPOLOGY_ROLE: NON_OPTICAL_ROUTE, CAPACITY_STATUS: NOT_APPLICABLE}
+  legend_codebook:
+    authorized: true
+    evidence_patterns: [CABLE TYPE, SLING WIRE, DROP DUCT, FEEDER CABLE ROUTE]
+    layout_table_rules:
+      authorized: true
+      rule_id: exploded_splicing_grid_v1
+      source_layers: ['0']
+      minimum_candidates: 8
+      fallback_all_source_lines: true
+  project_participants:
+    authorized: true
+    evidence_patterns: [FiberHome, MyRepublic, PT. EKA MAS REPUBLIK]
+  service_zone_hierarchy:
+    authorized: true
+    source_layers: [FAT AREA FDT 1]
+  address_context:
+    authorized: true
+    evidence_patterns: [GORONTALO, LIMBOTO, HUTABOHU]
+
+capability_planning:
+  execute_plan: true
+  enforce_shadow_equivalence: true
+
 telecom_delivery:
+  auxiliary_enrichment:
+    decision_source: USER_APPROVED_AUXILIARY_INFERENCE_20260904
+    defaults:
+      CABLE: {FABRIQUANT: FiberHome, TYPE_FIBRE: G652, REF_PRODUIT: SM SIMPLE MODE}
+      BOITE: {FABRIQUANT: FiberHome}
+    # No valid24/48-core diameter in four reference packages; never copy zero.
+    catalog: []
   region_code: "IDN-GOR"
+  # Drawing capabilities are evidence-scoped; the generic engine never checks
+  # a country/profile name to activate them.
+  collapse_retraced_network_routes: true
+  require_fat_ptech_colocation: true
+  fat_ptech_distance: 15.0
+  emit_ptech_review_candidates: false
   service_resolution_strategy: "homepass_fat_area"
   homepass_annotation_layers: ["Home Number"]
   homepass_area_layers: ["FAT AREA FDT 1"]
@@ -12,6 +100,70 @@ telecom_delivery:
   # 全部形成有效面，且 682 个 Home Number 各自只落入一个服务区。
   homepass_allow_ordered_open_area_closure: true
   homepass_code_prefix: "IDN-GOR-BAT"
+  # Drawing-scoped planning assumptions, not observed allocation/splice counts.
+  # Numeric-only, uniquely validated service sets may be counted as households;
+  # named schools/unknown premises keep the total unresolved.
+  boite_enrichment:
+    household_counting: true
+    reserve_fibres: 0
+    default_splices: 0
+    decision_source: SHARED_FIELD_ENRICHMENT_REVIEW_20260904
+    named_service_patterns: ["^(?:SDN|SMPN)\\b"]
+    count_named_services_for_fibre: true
+  # Reviewed soft-field rules. Every generated value keeps its source refs,
+  # confidence and scope; missing or contradictory evidence remains blank.
+  evidence_inference:
+    decision_source: USER_APPROVED_TIERED_FIELD_INFERENCE_20260905
+    address_hierarchy:
+      # Drawing summary order: village, district, regency, province+postcode.
+      order: [COMMUNE, VILLE, PROVINCE, REGION]
+    cable:
+      planned_type_prop: CONSTRUCTION
+    ptech:
+      pole_nature_default: AUTRE
+      pole_type_appui_default: S
+      planned_height_pattern: "\\bNEW\\s+POLE\\s+(\\d+(?:\\.\\d+)?)\\b"
+    site:
+      manufacturer_default: FiberHome
+      fdt_product_template: "FDT {capacity}F"
+      # SITE.MODE_POSE follows the official installation-mode vocabulary.
+      # APPUI is the physical support type; the SITE installation is AERIEN.
+      colocated_support_mode: AERIEN
+      colocation_tolerance: 0.0
+    boite:
+      product_template: "{type} {capacity}F"
+    homepass:
+      numeric_pattern: "^\\d+$"
+      public_patterns: ["^(?:SDN|SMPN)\\b"]
+      residential:
+        TYPE_CLIENT: RESIDENTIEL
+        TYPE_BATIMENT: BATIMENT
+        NB_LOC_RES: 1
+        NB_LOC_PRO: 0
+        NB_LOC_TOT: 1
+      public:
+        TYPE_CLIENT: ADMINISTRATION
+        TYPE_BATIMENT: BATIMENT PUBLIC
+        NB_LOC_RES: 0
+        NB_LOC_PRO: 1
+        NB_LOC_TOT: 1
+      infer_aerial_from_upstream: true
+    zones:
+      count_service_points: true
+      # One validated homepass lies outside the rendered boundary by about
+      # four metres; these polygons represent the full drawing service set.
+      count_scope: DRAWING_SERVICE_SET
+      relationships:
+        enabled: true
+        split_multi_root_zpm: true
+        single_nro_fallback: true
+        single_pm_fallback: true
+        pm_site_types: [PM, FDT, SRO]
+        decision_source: USER_APPROVED_ZONE_RELATIONSHIP_20260905
+      identity:
+        plate_code_patterns: ["^(?P<plate>IDN-GOR)$"]
+        nro_code_template: "NRO-{plate_code}"
+        match_pm_site_by_code: true
   # 原图把 Sling Wire 放在 CABLE 表中，但它表达架空承载设施，
   # 不具备光纤容量与光缆端点语义。该纠正仅适用于本已核验图纸。
   class_overrides:

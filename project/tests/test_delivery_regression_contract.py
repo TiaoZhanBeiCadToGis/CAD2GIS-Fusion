@@ -8,13 +8,16 @@ import zipfile
 import geopandas as gpd
 import pandas as pd
 import pytest
-from shapely.geometry import LineString, Point
+from shapely.geometry import LineString, Point, Polygon
 
 from scripts.validate_current_deliveries import (
     validate_fdt_source_ports,
+    main as validate_current_deliveries,
     validate_indonesia_cable_frames,
     validate_indonesia_fat_cable_evidence,
     validate_indonesia_infrastructure_frames,
+    validate_shared_field_convergence_frames,
+    validate_zone_reference_frames,
 )
 
 
@@ -93,6 +96,43 @@ def test_fdt_validator_rejects_missing_or_forged_source_evidence(mutation):
         validate_fdt_source_ports(site, cables, expected)
 
 
+def test_delivery_validator_uses_explicit_candidate_root(tmp_path: Path) -> None:
+    candidate = tmp_path / "candidate"
+    candidate.mkdir()
+
+    with pytest.raises(AssertionError) as error:
+        validate_current_deliveries(candidate_root=candidate)
+
+    assert str(candidate / "Morocco") in str(error.value)
+
+
+def test_shared_delivery_validator_requires_material_and_late_infra_convergence() -> None:
+    cable = pd.DataFrame([{
+        "CODE": "CDI-X-0001", "CAPACITE": 48, "MODULO": 12,
+        "TUBE_COUNT": 4, "STATUT": "EN PROJET", "TYPE_PROP": "CONSTRUCTION",
+    }])
+    infrastructure = pd.DataFrame([{
+        "CODE": "INF-X-0001", "NOM": "INF-X-0001", "LONGUEUR": 10.0,
+        "TYPE_LOG": "DISTRIBUTION",
+    }])
+
+    result = validate_shared_field_convergence_frames(
+        "Synthetic", cable, infrastructure,
+    )
+
+    assert result == {
+        "optical_material_complete": 1,
+        "planned_property_complete": 1,
+        "infrastructure_identity_length_role_complete": 1,
+    }
+    bad = cable.copy()
+    bad.loc[0, "TUBE_COUNT"] = 2
+    with pytest.raises(AssertionError, match="TUBE_COUNT"):
+        validate_shared_field_convergence_frames(
+            "Synthetic", bad, infrastructure,
+        )
+
+
 def test_delivery_regression_contract_is_complete_and_consistent():
     project = Path(__file__).resolve().parents[1]
     contract = json.loads(
@@ -102,6 +142,12 @@ def test_delivery_regression_contract_is_complete_and_consistent():
     )
 
     assert contract["schema_version"] == 1
+    assert contract["baseline_revision"] == (
+        "44e7626a34eea45385849b64691d935fa6cdc2aa"
+    )
+    assert contract["semantic_baseline"] == (
+        "project/config/baselines/delivery_44e7626.json"
+    )
     assert contract["layers"] == [
         "SITE",
         "BOITE",
@@ -112,7 +158,7 @@ def test_delivery_regression_contract_is_complete_and_consistent():
         "ZPM",
         "ZNRO",
     ]
-    for country, expected_total in (("Indonesia", 980), ("Morocco", 125)):
+    for country, expected_total in (("Indonesia", 981), ("Morocco", 125)):
         profile = contract["countries"][country]
         assert set(profile["layer_counts"]) == set(contract["layers"])
         assert sum(profile["layer_counts"].values()) == expected_total
@@ -122,6 +168,7 @@ def test_delivery_regression_contract_is_complete_and_consistent():
     assert indonesia["layer_counts"]["IMB"] == 682
     assert indonesia["layer_counts"]["CABLE"] == 43
     assert indonesia["layer_counts"]["INFRASTRUCTURE"] == 41
+    assert indonesia["layer_counts"]["ZPM"] == 2
     assert indonesia["invariants"]["formal_optical_cable_count"] == 43
     assert indonesia["invariants"]["formal_cable_role_counts"] == {
         "DISTRIBUTION": 43,
@@ -165,6 +212,62 @@ def test_contract_rejects_known_conflicting_upstream_assumptions():
     assert "ZNRO" in rejected
     assert "IMM" in rejected and "unique building face" in rejected
     assert "Home Number" in rejected and "annotation-only" in rejected
+
+
+def test_zone_reference_validator_accepts_two_fdt_service_zones_and_full_propagation():
+    frames = {
+        "ZNRO": gpd.GeoDataFrame(
+            [{"CODE": "P", "REF_PLAQUE": "P", "REF_NRO": "N", "NB_PRISES": 5}],
+            geometry=[Polygon([(0, 0), (10, 0), (10, 5), (0, 5)])], crs="EPSG:4326",
+        ),
+        "ZPM": gpd.GeoDataFrame([
+            {"CODE": "FDT-01", "REF_PLAQUE": "P", "REF_NRO": "N", "REF_SRO": "FDT-01", "NB_PRISES": 2},
+            {"CODE": "FDT-02", "REF_PLAQUE": "P", "REF_NRO": "N", "REF_SRO": "FDT-02", "NB_PRISES": 3},
+        ], geometry=[
+            Polygon([(0, 0), (5, 0), (5, 5), (0, 5)]),
+            Polygon([(5, 0), (10, 0), (10, 5), (5, 5)]),
+        ], crs="EPSG:4326"),
+        "SITE": gpd.GeoDataFrame([
+            {"CODE": "FDT-01", "REF_PLAQUE": "P", "REF_NRO": "N"},
+            {"CODE": "FDT-02", "REF_PLAQUE": "P", "REF_NRO": "N"},
+        ], geometry=[Point(1, 1), Point(9, 1)], crs="EPSG:4326"),
+        "BOITE": gpd.GeoDataFrame([
+            {"CODE": "B1", "REF_PLAQUE": "P", "REF_NRO": "N", "REF_PM": "FDT-01"},
+        ], geometry=[Point(2, 2)], crs="EPSG:4326"),
+        "CABLE": gpd.GeoDataFrame([
+            {"CODE": "C1", "REF_PLAQUE": "P", "REF_NRO": "N", "REF_PM": "FDT-01"},
+        ], geometry=[LineString([(1, 1), (2, 2)])], crs="EPSG:4326"),
+        "IMB": gpd.GeoDataFrame([{"CODE": "H1", "REF_PLAQUE": "P"}], geometry=[Point(2, 3)], crs="EPSG:4326"),
+        "PTECH": gpd.GeoDataFrame([{"CODE": "T1", "REF_PLAQUE": "P"}], geometry=[Point(3, 3)], crs="EPSG:4326"),
+        "INFRASTRUCTURE": gpd.GeoDataFrame([{"CODE": "I1", "REF_PLAQUE": "P"}], geometry=[LineString([(1, 1), (3, 3)])], crs="EPSG:4326"),
+    }
+
+    result = validate_zone_reference_frames(frames, {
+        "zpm_count": 2, "znro_count": 1, "zpm_one_per_fdt": True,
+        "zpm_service_counts": {"FDT-01": 2, "FDT-02": 3},
+        "zpm_partition_covers_znro": True,
+    })
+
+    assert result["zpm_codes"] == ["FDT-01", "FDT-02"]
+    assert result["all_reference_fields_complete"] is True
+
+
+def test_zone_reference_validator_rejects_an_empty_propagated_reference():
+    frames = {
+        "ZNRO": gpd.GeoDataFrame([{"CODE": "P", "REF_PLAQUE": "P", "REF_NRO": "N"}], geometry=[Polygon([(0, 0), (1, 0), (1, 1), (0, 1)])]),
+        "ZPM": gpd.GeoDataFrame([{"CODE": "FDT-01", "REF_PLAQUE": "P", "REF_NRO": "N", "REF_SRO": "FDT-01"}], geometry=[Polygon([(0, 0), (1, 0), (1, 1), (0, 1)])]),
+        "SITE": gpd.GeoDataFrame([{"CODE": "FDT-01", "REF_PLAQUE": "", "REF_NRO": "N"}], geometry=[Point(0.5, 0.5)]),
+        "BOITE": gpd.GeoDataFrame(columns=["CODE", "REF_PLAQUE", "REF_NRO", "REF_PM", "geometry"], geometry="geometry"),
+        "CABLE": gpd.GeoDataFrame(columns=["CODE", "REF_PLAQUE", "REF_NRO", "REF_PM", "geometry"], geometry="geometry"),
+        "IMB": gpd.GeoDataFrame(columns=["CODE", "REF_PLAQUE", "geometry"], geometry="geometry"),
+        "PTECH": gpd.GeoDataFrame(columns=["CODE", "REF_PLAQUE", "geometry"], geometry="geometry"),
+        "INFRASTRUCTURE": gpd.GeoDataFrame(columns=["CODE", "REF_PLAQUE", "geometry"], geometry="geometry"),
+    }
+
+    with pytest.raises(AssertionError, match="SITE has empty REF_PLAQUE"):
+        validate_zone_reference_frames(frames, {
+            "zpm_count": 1, "znro_count": 1, "zpm_one_per_fdt": True,
+        })
 
 
 def test_indonesia_cable_validator_requires_formal_optical_assets_and_sling_in_infrastructure():

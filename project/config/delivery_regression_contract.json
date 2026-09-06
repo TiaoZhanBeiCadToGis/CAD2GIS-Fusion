@@ -1,6 +1,8 @@
 {
   "schema_version": 1,
-  "baseline_date": "2026-09-02",
+  "baseline_revision": "44e7626a34eea45385849b64691d935fa6cdc2aa",
+  "semantic_baseline": "project/config/baselines/delivery_44e7626.json",
+  "baseline_date": "2026-09-06",
   "purpose": "Protect evidence-bounded semantics while allowing unseen drawings to use the generic engine",
   "source_of_truth": "Current locally verified final packages plus project-specific semantic evidence",
   "layers": [
@@ -15,7 +17,7 @@
   ],
   "countries": {
     "Indonesia": {
-      "total_features": 980,
+      "total_features": 981,
       "crs": "EPSG:4326",
       "layer_counts": {
         "SITE": 2,
@@ -24,7 +26,7 @@
         "IMB": 682,
         "CABLE": 43,
         "INFRASTRUCTURE": 41,
-        "ZPM": 1,
+        "ZPM": 2,
         "ZNRO": 1
       },
       "invariants": {
@@ -50,7 +52,14 @@
           }
         },
         "fdt_all_optical_cables_connected": true,
-        "service_zone_count_each": 1,
+        "zpm_count": 2,
+        "znro_count": 1,
+        "zpm_one_per_fdt": true,
+        "zpm_service_counts": {
+          "FDT-01": 477,
+          "FDT-02": 202
+        },
+        "zpm_partition_covers_znro": true,
         "homepass_count": 682,
         "homepass_numeric_count": 679,
         "homepass_named_count": 3,
@@ -103,7 +112,10 @@
         "fdt_all_optical_cables_connected": true,
         "fdt_min_linked_cables": 7,
         "fdt_preserve_unique_source_ports": true,
-        "service_zone_count_each": 1,
+        "zpm_count": 1,
+        "znro_count": 1,
+        "zpm_one_per_fdt": true,
+        "zpm_partition_covers_znro": true,
         "imb_count": 17,
         "imm_original_id_preserved": true,
         "imm_requires_unique_building_face_and_service_route": true,

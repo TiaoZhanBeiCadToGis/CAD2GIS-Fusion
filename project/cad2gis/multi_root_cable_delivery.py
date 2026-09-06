@@ -937,6 +937,7 @@ def finalize_multi_root_cable_fields(
                     ("EXTREMITE", props["EXTREMITE"]),
                     ("TYPE_CABLE", props["TYPE_CABLE"]),
                     ("CODE", props["CODE"]),
+                    ("REF_PM", props["REF_PM"]),
                 ):
                     _attach(
                         cable, field_name, value, level="TOPOLOGY_STRICT",
