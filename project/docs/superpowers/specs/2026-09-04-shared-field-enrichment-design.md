@@ -43,3 +43,58 @@
 - `ZPM.REF_SRO/REF_PM` 指向唯一匹配的 PM/SITE CODE；`REF_PLAQUE` 来自明确画像或通过审核的 CODE 解析结果；`REF_NRO` 可由明确 NRO SITE，或画像批准的 `nro_code_template` 产生。模板字符串缺参、多个匹配对象、已有值冲突均保持不覆盖并进入报告。
 - 不能把参考成品每个值当真值。参考成品中存在跨项目复制错误，算法必须同时通过 CODE 语法和对象关系门禁。`NB_PRISES` 继续只由服务关系统计，不从 CODE 生成。
 - 共享引擎按证据能力运行；摩洛哥和印尼仅配置各自经审核的板块值、NRO 格式及局部词汇。两套固定图必须在同一次集成验证中重建，防止只修一个画像。
+
+## 2026-09-06 补充：跨图纸字段收敛与后置统一回填
+
+### 问题根因
+
+当前能力组合器已经能按源证据选择楼栋、Homepass、拓扑、载体和区域算法，但字段回填还没有完全收敛：
+
+- `MODULO=12` 仍由 Gorontalo 多根光缆终结器写入，采用其他拓扑终结器的图纸不会执行；
+- `TYPE_PROP=CONSTRUCTION`、服务点计数和 BOITE 户数统计仍依赖单份图纸画像开关；
+- Morocco 根树终结器在项目字段、几何长度和名称回填之后才生成 INFRASTRUCTURE，导致后生成对象错过 `NOM`、`LONGUEUR`、`TYPE_LOG` 等共享步骤；
+- 锁定基线只验证“不退化”，不能证明历史空字段已经按新规则补齐。
+
+修复必须基于对象能力和字段证据，而不是给 Morocco 再复制一套 Indonesia 配置。
+
+### 共享收敛阶段
+
+所有源解析器和拓扑/载体终结器完成后，最终正式对象集合统一执行一次幂等的字段收敛阶段。该阶段按固定顺序运行：
+
+1. 几何字段：点要素 WGS84 `X/Y`，线要素可证明单位的 `LONGUEUR`；
+2. 正式 CODE 派生名称：空 `NOM` 使用已确认 `CODE`，不得使用候选 CODE；
+3. 唯一关系：`CODE_INFRA`、允许的端点引用、唯一承载光缆角色对应的 `TYPE_LOG`；
+4. 规划默认与材料依赖：`STATUT`、`TYPE_PROP`、`MODULO`、束管数、已用/可用纤芯；
+5. 唯一服务关系统计：BOITE 服务数量与 ZPM/ZNRO `NB_PRISES`；
+6. 重新生成字段证据账本、NULL 原因和转换报告。
+
+该阶段可重复执行且结果稳定。源值、人工确认值和更高等级证据不可被默认值覆盖；出现冲突时保留原值并写入复核报告。
+
+### 获批的通用软默认
+
+仅对已经确认是光学 CABLE、具有严格 `CAPACITE` 证据且相应字段为空的对象应用：
+
+- 当容量为正整数且可被12整除时，`MODULO=12`，证据等级 `PROFILE_DEFAULT`，规则 `DEFAULT_12_FIBRES_PER_TUBE`，置信度0.55；
+- `TUBE_COUNT=CAPACITE/MODULO` 作为 GPKG/报告中的审计扩展字段，证据等级 `RULE_INFERRED`；
+- 如 CAD、图例、产品表或人工裁决提供不同 `MODULO/TUBE_COUNT`，更高等级值优先，冲突保留；
+- `STATUT=EN PROJET` 且 `TYPE_PROP` 为空时，写 `TYPE_PROP=CONSTRUCTION`，证据等级 `PROFILE_DEFAULT`；
+- 已批准的规划光缆纤芯默认保持：`NB_FIBRE_UTIL=0`、`NB_FIBRE_DISP=CAPACITE`。部署状态不是 `EN PROJET` 时不得应用，并使既有规划默认失效。
+
+`DIAMETRE`、确切产品 SKU、`NB_CASSETTES_MAX`、邮编和没有唯一对象关系的端点不属于通用默认；缺少产品、外部地址或拓扑证据时继续为空。
+
+### 关系型字段
+
+- 后生成 INFRASTRUCTURE 必须参与通用几何和名称回填；只要具有正式 CODE 和可度量线几何，就填写 `NOM`、`LONGUEUR`并记录规则。
+- `TYPE_LOG` 仅在该设施承载的正式光缆角色唯一且全部一致时填写；角色冲突或无光缆关系时为空。
+- `TYPE/COMPOSITION/MODE_POSE` 仍要求源图层、图例、表格或唯一承载关系提供明确安装语义，不能因为“存在 INFRASTRUCTURE”而统一猜地下或架空。
+- BOITE `NB_LOGEMENT/NB_FIBRE_UTIL` 仅统计正式且唯一的服务关系；没有户级证据的 Morocco 建筑点不能自动等同一户。
+- ZPM/ZNRO `NB_PRISES` 仅统计已经归属该服务树的正式 IMB，不按面内点数量、CODE 子串或国家名称估算。
+
+### 验收标准
+
+- 新增失败回归测试必须先证明 Morocco 光缆缺少共享 `MODULO/TYPE_PROP`，后生成 INFRASTRUCTURE 缺少 `NOM/LONGUEUR/TYPE_LOG`；
+- 修复后 Morocco 25条光学 CABLE 在无冲突时全部得到 `MODULO=12` 和按容量计算的 `TUBE_COUNT`，规划光缆得到 `TYPE_PROP=CONSTRUCTION`；
+- Morocco 后生成 INFRASTRUCTURE 的 `NOM/LONGUEUR` 全部回填；`TYPE_LOG` 只在唯一角色证据成立时回填；
+- Indonesia 正式字段、要素数量、拓扑、几何和 QGIS 语义不得退化；原有人工裁决的48C/4T证据不得被通用默认降级或覆盖；
+- 两国 staging 同轮重建，通过完整测试、当前交付校验和锁定业务指纹比较后，才允许归档并覆盖固定 `final`；
+- 锁定指纹需增加“跨画像同证据同字段”的要求，避免以后只修一张测试图。
