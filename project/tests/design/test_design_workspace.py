@@ -6,10 +6,13 @@ from pathlib import Path
 
 import geopandas as gpd
 import pytest
+import yaml
 from shapely.geometry import LineString, Point, Polygon
 
 from cad2gis.design.gaps import GapDecisionStatus
+from cad2gis.design.models import DesignMode
 from cad2gis.design.workspace import DesignWorkspace, DesignWorkspaceError
+from cad2gis.design.writers import load_candidate_package
 
 
 LAYER_RECORDS = {
@@ -208,3 +211,112 @@ def test_existing_frozen_input_is_not_silently_replaced_after_source_change(job_
 
     with pytest.raises(DesignWorkspaceError, match="STALE_DESIGN_INPUT"):
         DesignWorkspace.open(job_dir).analyze()
+
+
+def test_workspace_writes_idempotent_optimization_candidate_without_mutating_facts(
+    job_dir,
+):
+    source = job_dir / "gpkg" / "facts.gpkg"
+    before = _sha256(source)
+    workspace = DesignWorkspace.open(job_dir)
+    inventory = workspace.analyze()
+    cable_gap = next(gap for gap in inventory.gaps if gap.kind.value == "SUSPECT_CABLE")
+
+    first = workspace.generate_optimization_scenario([cable_gap.gap_id])
+    second = DesignWorkspace.open(job_dir).generate_optimization_scenario(
+        [cable_gap.gap_id]
+    )
+    candidate_package = load_candidate_package(
+        workspace.scenarios_dir / first.scenario_id
+    )
+
+    assert first.to_record() == second.to_record()
+    assert first.mode is DesignMode.UPGRADE_OPTIMIZATION
+    assert candidate_package.scenarios[0].to_record() == first.to_record()
+    assert first.candidate_objects[0].extensions["purpose"] == "INPUT_QUALIFICATION"
+    assert candidate_package.manifest["scenarios"][0]["source_bindings"] == {
+        "gap_decision_digest": first.metadata["gap_decision_digest"],
+        "gap_decision_revision": first.metadata["gap_decision_revision"],
+        "inventory_business_digest": first.metadata["inventory_business_digest"],
+        "profile_digest": first.metadata["profile_digest"],
+        "source_gpkg_sha256": first.metadata["source_gpkg_sha256"],
+    }
+    assert _sha256(source) == before
+
+
+def _write_scoped_profile(path, source_digest, *, available_port_fields=None):
+    payload = {
+        "schema_version": "1.0",
+        "name": "scoped-test",
+        "rule_version": "DESIGN-GAPS-SCOPED-1",
+        "source_scope": {
+            "reviewed_drawing_sha256": source_digest,
+            "review_status": "REVIEWED_FOR_DESIGN",
+            "reviewed_decisions": ["SYNTHETIC_TEST_SCOPE"],
+        },
+    }
+    if available_port_fields is not None:
+        payload["capacity"] = {"available_port_fields": available_port_fields}
+    path.write_text(yaml.safe_dump(payload, sort_keys=False), encoding="utf-8")
+
+
+def test_explicit_drawing_profile_must_match_conversion_source_hash(job_dir, tmp_path):
+    profile_path = tmp_path / "wrong-drawing.yaml"
+    _write_scoped_profile(profile_path, "C" * 64)
+
+    with pytest.raises(DesignWorkspaceError, match="DESIGN_PROFILE_SCOPE_MISMATCH"):
+        DesignWorkspace.open(job_dir, profile_path=profile_path).analyze()
+
+
+def test_same_rule_version_profile_content_change_invalidates_frozen_workflow(
+    job_dir, tmp_path
+):
+    profile_path = tmp_path / "scoped.yaml"
+    _write_scoped_profile(profile_path, "B" * 64)
+    workspace = DesignWorkspace.open(job_dir, profile_path=profile_path)
+    inventory = workspace.analyze()
+    original_digest = inventory.profile_digest
+    _write_scoped_profile(
+        profile_path,
+        "B" * 64,
+        available_port_fields=["DIFFERENT_AVAILABLE_PORT_FIELD"],
+    )
+
+    with pytest.raises(DesignWorkspaceError, match="STALE_DESIGN_INPUT|STALE_GAP_INVENTORY"):
+        DesignWorkspace.open(
+            job_dir, profile_path=profile_path
+        ).generate_optimization_scenario([
+            next(
+                gap.gap_id
+                for gap in inventory.gaps
+                if gap.kind.value == "SUSPECT_CABLE"
+            )
+        ])
+
+    assert len(original_digest) == 64
+
+
+def test_review_session_rejects_scenario_after_qualification_journal_changes(job_dir):
+    workspace = DesignWorkspace.open(job_dir)
+    inventory = workspace.analyze()
+    cable_gap = next(
+        gap for gap in inventory.gaps if gap.kind.value == "SUSPECT_CABLE"
+    )
+    scenario = workspace.generate_optimization_scenario([cable_gap.gap_id])
+
+    session = workspace.open_review_session(scenario.scenario_id)
+    assert session.summary()["candidate"] == 1
+    workspace.record_gap_decision(
+        cable_gap.gap_id,
+        "CONFIRMED_VALID",
+        actor="GIS-A",
+        reason="Source drawing and topology ledger checked.",
+    )
+
+    with pytest.raises(DesignWorkspaceError, match="STALE_SCENARIO"):
+        DesignWorkspace.open(job_dir).open_review_session(scenario.scenario_id)
+
+
+def test_review_session_rejects_unsafe_scenario_id(job_dir):
+    with pytest.raises(DesignWorkspaceError, match="SCENARIO_ID_INVALID"):
+        DesignWorkspace.open(job_dir).open_review_session("../escape")

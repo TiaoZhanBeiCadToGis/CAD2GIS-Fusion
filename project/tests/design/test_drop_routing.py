@@ -1,15 +1,21 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from datetime import datetime, timezone
 import hashlib
 import json
+from pathlib import Path
 
+import pytest
 import yaml
+from shapely.geometry import Point
 
 from cad2gis.design.gap_analysis import analyze_engineering_gaps
-from cad2gis.design.gaps import GapKind
+from cad2gis.design.gaps import GapDecision, GapKind
 from cad2gis.design.models import ConstraintStatus
-from cad2gis.design.drop_routing import generate_drop_scenario
+from cad2gis.design.drop_routing import DropRoutingError, generate_drop_scenario
+from cad2gis.design.qgis_adapter import QgisReviewRequest
+from cad2gis.design.review import ReviewError, ReviewService
 from cad2gis.design.workspace import DesignWorkspace
 from cad2gis.design.writers import load_candidate_package
 
@@ -24,6 +30,31 @@ def _only_gap(inventory, kind):
 
 def _constraints(candidate):
     return {item.rule_id: item for item in candidate.constraint_results}
+
+
+def _decision(inventory, gap, status, *, sequence=1, missing_information=()):
+    return GapDecision.create(
+        inventory,
+        gap,
+        status,
+        actor="GIS-A",
+        reason="Checked against the source drawing for this design session.",
+        missing_information=missing_information,
+        sequence=sequence,
+        decided_at=datetime(2026, 9, 9, tzinfo=timezone.utc),
+    )
+
+
+def _accept_request(scenario, candidate):
+    return QgisReviewRequest(
+        scenario_id=scenario.scenario_id,
+        candidate_id=candidate.candidate_id,
+        action="ACCEPT",
+        actor="TL",
+        reason="Candidate evidence and resource budget reviewed.",
+        expected_input_version=scenario.input_version,
+        expected_rule_version=scenario.rule_version,
+    )
 
 
 def test_selected_premise_generates_traceable_unpublished_candidate():
@@ -55,6 +86,10 @@ def test_selected_premise_generates_traceable_unpublished_candidate():
     assert cable.confidence == 0.0
     assert cable.extensions["confidence_status"] == "NOT_CALIBRATED"
     assert cable.extensions["publication_status"] == "NOT_PUBLISHED"
+    assert not Path(scenario.input_manifest_ref).is_absolute()
+    assert scenario.metadata["source_gpkg_sha256"] == inventory.source_gpkg_sha256
+    assert scenario.metadata["inventory_business_digest"] == inventory.business_digest
+    assert scenario.metadata["profile_digest"] == inventory.profile_digest
     assert list(cable.proposed_geometry.coords)[-1] == (10.0, 2.0)
     constraints = _constraints(cable)
     for rule_id in (
@@ -86,10 +121,10 @@ def test_unselected_gaps_create_no_candidate_and_do_not_mutate_facts():
 def test_missing_authorized_carrier_reports_blocker_without_drawing_geometry():
     package = supported_package()
     profile = routing_profile()
-    inventory = analyze_engineering_gaps(package, profile)
-    gap = _only_gap(inventory, "UNCONNECTED_PREMISE")
     profile["carrier"]["allowed_types"] = []
     profile["carrier"]["allowed_source_subtypes"] = []
+    inventory = analyze_engineering_gaps(package, profile)
+    gap = _only_gap(inventory, "UNCONNECTED_PREMISE")
 
     scenario = generate_drop_scenario(package, inventory, [gap.gap_id], profile)
 
@@ -116,7 +151,11 @@ def test_suspect_root_cable_requires_explicit_input_qualification_decision():
         inventory,
         [premise_gap.gap_id],
         profile,
-        gap_decisions={cable_gap.gap_id: "CONFIRMED_VALID"},
+        gap_decisions={
+            cable_gap.gap_id: _decision(
+                inventory, cable_gap, "CONFIRMED_VALID"
+            )
+        },
     )
 
     assert blocked.candidate_objects == []
@@ -124,9 +163,60 @@ def test_suspect_root_cable_requires_explicit_input_qualification_decision():
         "SERVICE_ROOT_REACHABILITY"
     ]
     assert len(qualified.candidate_objects) == 1
-    assert qualified.candidate_objects[0].extensions["qualified_gap_decisions"] == [
-        cable_gap.gap_id
+    qualification = qualified.candidate_objects[0].extensions[
+        "qualified_gap_decisions"
     ]
+    assert [item["gap_id"] for item in qualification] == [cable_gap.gap_id]
+    assert qualified.metadata["gap_decision_revision"] == 1
+
+
+@pytest.mark.parametrize(
+    "unsafe_decision",
+    ["CONFIRMED_VALID", {"status": "CONFIRMED_VALID"}],
+)
+def test_root_qualification_rejects_bare_or_unpinned_decisions(unsafe_decision):
+    package = supported_package()
+    package.layers["CABLE"].loc[0, "TOPOLOGY_STATUS"] = "PARTIAL"
+    profile = routing_profile()
+    inventory = analyze_engineering_gaps(package, profile)
+    premise_gap = _only_gap(inventory, "UNCONNECTED_PREMISE")
+    cable_gap = _only_gap(inventory, "SUSPECT_CABLE")
+
+    with pytest.raises(DropRoutingError, match="GAP_DECISIONS_INVALID"):
+        generate_drop_scenario(
+            package,
+            inventory,
+            [premise_gap.gap_id],
+            profile,
+            gap_decisions={cable_gap.gap_id: unsafe_decision},
+        )
+
+
+def test_selected_premise_needing_information_is_not_generated():
+    package = supported_package()
+    profile = routing_profile()
+    inventory = analyze_engineering_gaps(package, profile)
+    gap = _only_gap(inventory, "UNCONNECTED_PREMISE")
+    decision = _decision(
+        inventory,
+        gap,
+        "NEEDS_INFORMATION",
+        missing_information=["field survey"],
+    )
+
+    scenario = generate_drop_scenario(
+        package,
+        inventory,
+        [gap.gap_id],
+        profile,
+        gap_decisions={gap.gap_id: decision},
+    )
+
+    assert scenario.candidate_objects == []
+    assert scenario.metadata["blocked_gaps"] == [{
+        "gap_id": gap.gap_id,
+        "blocking_inputs": ["GAP_DECISION_NEEDS_INFORMATION"],
+    }]
 
 
 def test_missing_port_evidence_is_unverifiable_and_not_filled_from_capacity_guess():
@@ -142,6 +232,78 @@ def test_missing_port_evidence_is_unverifiable_and_not_filled_from_capacity_gues
     assert capacity.status is ConstraintStatus.UNVERIFIABLE
     assert capacity.hard_constraint is True
     assert capacity.details == {"missing_input": "EXPLICIT_AVAILABLE_PORTS"}
+
+
+@pytest.mark.parametrize("available_ports", [0.5, -1])
+def test_non_integer_or_negative_port_evidence_is_unverifiable(available_ports):
+    package = supported_package()
+    package.layers["BOITE"]["AVAILABLE_PORTS"] = package.layers["BOITE"][
+        "AVAILABLE_PORTS"
+    ].astype(object)
+    package.layers["BOITE"].loc[0, "AVAILABLE_PORTS"] = available_ports
+    profile = routing_profile()
+    inventory = analyze_engineering_gaps(package, profile)
+    gap = _only_gap(inventory, "UNCONNECTED_PREMISE")
+
+    candidate = generate_drop_scenario(
+        package, inventory, [gap.gap_id], profile
+    ).candidate_objects[0]
+    capacity = _constraints(candidate)["CAPACITY_PORT_EVIDENCE"]
+
+    assert capacity.status is ConstraintStatus.UNVERIFIABLE
+    assert capacity.details["invalid_fields"] == ["AVAILABLE_PORTS"]
+
+
+def test_one_available_port_allows_only_one_of_two_premise_candidates():
+    package = supported_package()
+    frame = package.layers["IMB"]
+    frame.loc[len(frame)] = {
+        "CODE": "I-2",
+        "HANDLE": "HI-2",
+        "BPE_CODE": "B-1",
+        "BPE_CODE_STATUS": "CONFIRMED_SERVICE_RELATION",
+        "RACCORDEMENT": "AERIEN",
+        "geometry": Point(10, -2),
+    }
+    profile = routing_profile()
+    inventory = analyze_engineering_gaps(package, profile)
+    premise_gaps = [
+        gap for gap in inventory.gaps if gap.kind is GapKind.UNCONNECTED_PREMISE
+    ]
+
+    scenario = generate_drop_scenario(
+        package,
+        inventory,
+        [gap.gap_id for gap in premise_gaps],
+        profile,
+    )
+    assert len(scenario.candidate_objects) == 2
+    for candidate in scenario.candidate_objects:
+        capacity = _constraints(candidate)["CAPACITY_PORT_EVIDENCE"]
+        assert capacity.details["scenario_candidate_demand"] == 2
+        assert capacity.details["available_ports"] == 1
+
+    service = ReviewService([scenario])
+    first, second = scenario.candidate_objects
+    service.apply(_accept_request(scenario, first), expected_revision=0)
+    with pytest.raises(ReviewError, match="resource budget|available port"):
+        service.apply(_accept_request(scenario, second), expected_revision=1)
+
+
+def test_service_relation_is_revalidated_after_gap_scan():
+    package = supported_package()
+    profile = routing_profile()
+    inventory = analyze_engineering_gaps(package, profile)
+    gap = _only_gap(inventory, "UNCONNECTED_PREMISE")
+    package.layers["IMB"].loc[0, "BPE_CODE"] = "OTHER-BOITE"
+
+    scenario = generate_drop_scenario(package, inventory, [gap.gap_id], profile)
+
+    assert scenario.candidate_objects == []
+    assert scenario.metadata["blocked_gaps"] == [{
+        "gap_id": gap.gap_id,
+        "blocking_inputs": ["EXPLICIT_SERVICE_RELATION"],
+    }]
 
 
 def test_drawing_scoped_premise_mode_rule_blocks_incompatible_route():
@@ -209,8 +371,14 @@ def _completed_job(tmp_path):
         json.dumps(manifest), encoding="utf-8"
     )
     profile_path = tmp_path / "routing-profile.yaml"
+    profile_payload = routing_profile()
+    profile_payload["source_scope"] = {
+        "reviewed_drawing_sha256": "B" * 64,
+        "review_status": "REVIEWED_FOR_DESIGN",
+        "reviewed_decisions": ["SYNTHETIC_SUPPORTED_ROUTE"],
+    }
     profile_path.write_text(
-        yaml.safe_dump(routing_profile(), sort_keys=False), encoding="utf-8"
+        yaml.safe_dump(profile_payload, sort_keys=False), encoding="utf-8"
     )
     return root, profile_path
 

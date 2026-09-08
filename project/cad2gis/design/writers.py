@@ -69,9 +69,23 @@ def _fingerprint(path: Path) -> dict:
 
 
 def _versions(scenarios):
-    return [{k: s.to_record()[k] for k in
-             ('scenario_id', 'input_version', 'rule_version', 'input_manifest_ref', 'profile')}
-            for s in scenarios]
+    provenance_fields = (
+        'source_gpkg_sha256', 'inventory_business_digest', 'profile_digest',
+        'gap_decision_digest', 'gap_decision_revision',
+    )
+    result = []
+    for scenario in scenarios:
+        record = scenario.to_record()
+        version = {key: record[key] for key in
+                   ('scenario_id', 'input_version', 'rule_version',
+                    'input_manifest_ref', 'profile')}
+        version['source_bindings'] = {
+            key: record['metadata'][key]
+            for key in provenance_fields
+            if key in record['metadata']
+        }
+        result.append(version)
+    return result
 
 
 def _validate(scenarios, sample_kind, output_crs, evidence, scores, alternatives):

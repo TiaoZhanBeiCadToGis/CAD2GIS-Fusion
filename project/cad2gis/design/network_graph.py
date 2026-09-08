@@ -21,6 +21,7 @@ from shapely.geometry import LineString, Point
 from shapely.geometry.base import BaseGeometry
 from shapely.ops import substring, transform
 
+from .crs_evidence import confirmed_output_crs
 from .input_package import DesignInputPackage
 
 
@@ -136,10 +137,19 @@ def _alias_index(rows: Mapping[str, Mapping[str, Any]]) -> dict[str, tuple[str, 
     return {alias: tuple(sorted(ids)) for alias, ids in pending.items()}
 
 
-def _first_matching_value(
+def _field_evidence_state(
     row: Mapping[str, Any], fields: Sequence[str], accepted: frozenset[str]
-) -> bool:
-    return any(_upper(row.get(field)) in accepted for field in fields if _text(row.get(field)))
+) -> str:
+    observed = {
+        _upper(row.get(field))
+        for field in fields
+        if _text(row.get(field))
+    }
+    if not observed:
+        return "MISSING"
+    if len(observed) != 1:
+        return "CONFLICT"
+    return "MATCH" if next(iter(observed)) in accepted else "NOT_ACCEPTED"
 
 
 def _point_geometry(row: Mapping[str, Any]) -> Point | None:
@@ -161,18 +171,6 @@ def _line_geometry(row: Mapping[str, Any]) -> LineString | None:
     return None
 
 
-def _confirmed_output_crs(package: DesignInputPackage) -> CRS | None:
-    status = _upper(package.manifest.crs_status)
-    if not package.manifest.output_crs or any(
-        token in status for token in ("UNVERIFIED", "UNKNOWN", "CANDIDATE", "ESTIMATED")
-    ):
-        return None
-    try:
-        return CRS.from_user_input(package.manifest.output_crs)
-    except Exception:
-        return None
-
-
 def _data_center(package: DesignInputPackage) -> Point | None:
     bounds: list[tuple[float, float, float, float]] = []
     for frame in package.layers.values():
@@ -192,7 +190,7 @@ def _data_center(package: DesignInputPackage) -> Point | None:
 def _metric_context(
     package: DesignInputPackage,
 ) -> tuple[str | None, Transformer | None]:
-    source_crs = _confirmed_output_crs(package)
+    source_crs = confirmed_output_crs(package)
     if source_crs is None:
         return None, None
     axes = source_crs.axis_info
@@ -238,6 +236,7 @@ class EvidenceNetworkGraph:
         adjacency: Mapping[str, tuple[_CarrierEdge, ...]],
         working_crs: str | None,
         transformer: Transformer | None,
+        blocking_inputs: Sequence[str] = (),
     ) -> None:
         self.package = package
         self.profile = dict(profile)
@@ -247,6 +246,7 @@ class EvidenceNetworkGraph:
         self._adjacency = dict(adjacency)
         self.working_crs = working_crs
         self._transformer = transformer
+        self._blocking_inputs = tuple(sorted(set(blocking_inputs)))
 
     @classmethod
     def from_input(
@@ -308,37 +308,53 @@ class EvidenceNetworkGraph:
         )
 
         eligible_ptech: set[str] = set()
+        blocking_inputs: set[str] = set()
         for object_id, row in rows["PTECH"].items():
             if _point_geometry(row) is None:
                 continue
-            if accepted_ptech and not _first_matching_value(
-                row, values["ptech_status_fields"], accepted_ptech
-            ):
-                continue
+            if accepted_ptech:
+                state = _field_evidence_state(
+                    row, values["ptech_status_fields"], accepted_ptech
+                )
+                if state == "CONFLICT":
+                    blocking_inputs.add("CONFLICTING_CARRIER_EVIDENCE")
+                if state != "MATCH":
+                    continue
             eligible_ptech.add(object_id)
 
         eligible_infrastructure: dict[str, dict[str, Any]] = {}
         for object_id, row in rows["INFRASTRUCTURE"].items():
             if _line_geometry(row) is None or not (allowed_types or allowed_subtypes):
                 continue
-            type_matches = _first_matching_value(row, values["type_fields"], allowed_types)
-            subtype_matches = _first_matching_value(
+            type_state = _field_evidence_state(
+                row, values["type_fields"], allowed_types
+            )
+            subtype_state = _field_evidence_state(
                 row, values["source_subtype_fields"], allowed_subtypes
             )
-            if allowed_types and not type_matches:
+            topology_state = _field_evidence_state(
+                row, values["topology_status_fields"], accepted_topology
+            )
+            semantic_state = _field_evidence_state(
+                row, values["semantic_status_fields"], accepted_semantic
+            )
+            if "CONFLICT" in {
+                type_state, subtype_state, topology_state, semantic_state
+            }:
+                blocking_inputs.add("CONFLICTING_CARRIER_EVIDENCE")
                 continue
-            if (config.get("require_source_subtype") or not allowed_types) and not subtype_matches:
+            if allowed_types and type_state != "MATCH":
+                continue
+            if (
+                config.get("require_source_subtype") or not allowed_types
+            ) and subtype_state != "MATCH":
                 continue
             if config.get("require_topology_evidence") and (
                 not accepted_topology
-                or not _first_matching_value(
-                    row, values["topology_status_fields"], accepted_topology
-                )
+                or topology_state != "MATCH"
             ):
                 continue
-            if accepted_semantic and not _first_matching_value(
-                row, values["semantic_status_fields"], accepted_semantic
-            ):
+            if accepted_semantic and semantic_state != "MATCH":
                 continue
             eligible_infrastructure[object_id] = row
 
@@ -409,6 +425,7 @@ class EvidenceNetworkGraph:
             adjacency=normalized_adjacency,
             working_crs=working_crs,
             transformer=transformer,
+            blocking_inputs=blocking_inputs,
         )
 
     def _boite_support(self, boite_id: str) -> str | None:
@@ -510,6 +527,16 @@ class EvidenceNetworkGraph:
             )
         source_support = self._boite_support(boite_id)
         if source_support is None:
+            if self._blocking_inputs:
+                return SupportedRoute(
+                    None,
+                    None,
+                    (),
+                    (),
+                    self._blocking_inputs,
+                    self.working_crs,
+                    (),
+                )
             blocker = (
                 "SUPPORTED_CARRIER_PATH" if not self._nodes else "BOITE_SUPPORT_RELATION"
             )
@@ -529,8 +556,9 @@ class EvidenceNetworkGraph:
                 (drop_length, network_length + drop_length, support_id, signature)
             )
         if not ranked:
+            blockers = self._blocking_inputs or ("SUPPORTED_CARRIER_PATH",)
             return SupportedRoute(
-                None, None, (), (), ("SUPPORTED_CARRIER_PATH",), self.working_crs, ()
+                None, None, (), (), blockers, self.working_crs, ()
             )
         drop_length, total_length, target_support, _signature = min(ranked)
         steps = self._steps(source_support, target_support, predecessor)

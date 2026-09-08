@@ -24,17 +24,24 @@ from scripts.freeze_design_input import (
     freeze_design_input,
 )
 
-from .gap_analysis import analyze_engineering_gaps, load_design_profile
+from .gap_analysis import (
+    analyze_engineering_gaps,
+    design_profile_digest,
+    load_design_profile,
+)
 from .drop_routing import generate_drop_scenario as build_drop_scenario
 from .gaps import (
     GapDecision,
     GapDecisionStatus,
     GapInventory,
+    gap_decision_context,
     load_gap_inventory,
     write_gap_inventory,
 )
 from .input_package import DesignInputError, DesignInputPackage, load_design_input
 from .models import Scenario, SpatialStatus
+from .optimization import generate_optimization_scenario as build_optimization_scenario
+from .session import PersistentReviewSession
 from .writers import load_candidate_package, write_candidate_package
 
 
@@ -202,6 +209,10 @@ class DesignWorkspace:
         return self.design_dir / "scenarios"
 
     @property
+    def reviews_dir(self) -> Path:
+        return self.design_dir / "reviews"
+
+    @property
     def fact_gpkg(self) -> Path:
         manifest = self._load_conversion_manifest()
         return self._primary_gpkg(manifest)
@@ -349,12 +360,34 @@ class DesignWorkspace:
     def _load_profile(self, manifest: Mapping[str, Any]) -> tuple[dict[str, Any], Path | None]:
         selected_path = self._selected_profile_path(manifest)
         try:
-            return load_design_profile(selected_path), selected_path
+            profile = load_design_profile(selected_path)
         except (OSError, TypeError, ValueError) as exc:
             raise DesignWorkspaceError(
                 "DESIGN_PROFILE_INVALID", str(exc),
                 path=None if selected_path is None else str(selected_path),
             ) from exc
+        if selected_path is not None and selected_path != _BASE_DESIGN_PROFILE.resolve():
+            source = manifest.get("source")
+            source_digest = (
+                str(source.get("sha256") or "").strip().upper()
+                if isinstance(source, Mapping)
+                else ""
+            )
+            scope = profile.get("source_scope")
+            scoped_digest = (
+                str(scope.get("reviewed_drawing_sha256") or "").strip().upper()
+                if isinstance(scope, Mapping)
+                else ""
+            )
+            if scoped_digest != source_digest:
+                raise DesignWorkspaceError(
+                    "DESIGN_PROFILE_SCOPE_MISMATCH",
+                    "drawing-scoped design profile does not match the conversion source",
+                    source_sha256=source_digest,
+                    reviewed_drawing_sha256=scoped_digest,
+                    path=str(selected_path),
+                )
+        return profile, selected_path
 
     def _snapshot_config_evidence(
         self, selected_profile: Path | None
@@ -450,6 +483,7 @@ class DesignWorkspace:
             "source_crs": source_crs or "UNKNOWN",
             "crs_status": crs_status,
             "layer_counts": dict(manifest["layer_counts"]),
+            "design_profile_digest": design_profile_digest(profile),
         }
         if output_crs:
             freeze_profile["output_crs"] = output_crs
@@ -485,6 +519,8 @@ class DesignWorkspace:
                 package.manifest.conversion_run_id != conversion["conversion_run_id"]
                 or package.manifest.rule_version != expected_rule
                 or package.manifest.project_profile != profile["name"]
+                or package.manifest.extensions.get("design_profile_digest")
+                != design_profile_digest(profile)
                 or len(gpkg_files) != 1
                 or gpkg_files[0].path.resolve() != primary_gpkg
             )
@@ -537,8 +573,14 @@ class DesignWorkspace:
         write_gap_inventory(inventory, self.inventory_path)
         return inventory
 
-    def _validated_inventory(self) -> GapInventory:
-        package, _conversion, _profile = self._load_or_freeze_input()
+    def _validated_inventory(
+        self,
+        package: DesignInputPackage | None = None,
+        profile: Mapping[str, Any] | None = None,
+    ) -> GapInventory:
+        if package is None or profile is None:
+            package, _conversion, loaded_profile = self._load_or_freeze_input()
+            profile = loaded_profile
         if not self.inventory_path.is_file():
             raise DesignWorkspaceError(
                 "GAP_INVENTORY_NOT_FOUND", "run engineering-gap analysis first"
@@ -554,12 +596,22 @@ class DesignWorkspace:
         if (
             inventory.input_version != package.manifest.conversion_run_id
             or inventory.source_gpkg_sha256 != actual_digest
+            or inventory.rule_version != str(profile.get("rule_version") or "")
+            or inventory.profile_digest != design_profile_digest(profile)
         ):
             raise DesignWorkspaceError(
                 "STALE_GAP_INVENTORY",
                 "gap inventory does not belong to the frozen design input",
             )
         return inventory
+
+    def _latest_gap_decisions(
+        self, inventory: GapInventory
+    ) -> dict[str, GapDecision]:
+        latest: dict[str, GapDecision] = {}
+        for decision in self._load_gap_decisions(inventory):
+            latest[decision.gap_id] = decision
+        return latest
 
     def _load_gap_decisions(self, inventory: GapInventory) -> list[GapDecision]:
         if not self.gap_decisions_path.is_file():
@@ -679,13 +731,17 @@ class DesignWorkspace:
         """Build and persist one idempotent, review-only premise-drop scenario."""
 
         package, conversion, profile = self._load_or_freeze_input()
-        inventory = self._validated_inventory()
-        decisions = self._load_gap_decisions(inventory)
-        latest_decisions: dict[str, GapDecision] = {}
-        for decision in decisions:
-            latest_decisions[decision.gap_id] = decision
+        inventory = self._validated_inventory(package, profile)
+        latest_decisions = self._latest_gap_decisions(inventory)
         source = self._primary_gpkg(conversion)
         before = _sha256_file(source)
+        if before != inventory.source_gpkg_sha256:
+            raise DesignWorkspaceError(
+                "SOURCE_FACTS_CHANGED",
+                "primary GeoPackage no longer matches the frozen gap inventory",
+                expected=inventory.source_gpkg_sha256,
+                actual=before,
+            )
         try:
             scenario = build_drop_scenario(
                 package,
@@ -696,6 +752,64 @@ class DesignWorkspace:
             )
         except (TypeError, ValueError) as exc:
             raise DesignWorkspaceError("DROP_SCENARIO_INVALID", str(exc)) from exc
+
+        self._persist_scenario(scenario, inventory, package)
+        after = _sha256_file(source)
+        if after != before or after != inventory.source_gpkg_sha256:
+            raise DesignWorkspaceError(
+                "SOURCE_FACTS_CHANGED",
+                "primary GeoPackage changed during scenario generation",
+                before=before, after=after,
+            )
+        return scenario
+
+    def generate_optimization_scenario(
+        self, selected_gap_ids: Sequence[str]
+    ) -> Scenario:
+        """Build and persist one conservative suspect-cable review scenario."""
+
+        package, conversion, profile = self._load_or_freeze_input()
+        inventory = self._validated_inventory(package, profile)
+        latest_decisions = self._latest_gap_decisions(inventory)
+        source = self._primary_gpkg(conversion)
+        before = _sha256_file(source)
+        if before != inventory.source_gpkg_sha256:
+            raise DesignWorkspaceError(
+                "SOURCE_FACTS_CHANGED",
+                "primary GeoPackage no longer matches the frozen gap inventory",
+                expected=inventory.source_gpkg_sha256,
+                actual=before,
+            )
+        try:
+            scenario = build_optimization_scenario(
+                package,
+                inventory,
+                selected_gap_ids,
+                profile,
+                gap_decisions=latest_decisions,
+            )
+        except (TypeError, ValueError) as exc:
+            raise DesignWorkspaceError(
+                "OPTIMIZATION_SCENARIO_INVALID", str(exc)
+            ) from exc
+        self._persist_scenario(scenario, inventory, package)
+        after = _sha256_file(source)
+        if after != before or after != inventory.source_gpkg_sha256:
+            raise DesignWorkspaceError(
+                "SOURCE_FACTS_CHANGED",
+                "primary GeoPackage changed during scenario generation",
+                before=before,
+                after=after,
+            )
+        return scenario
+
+    def _persist_scenario(
+        self,
+        scenario: Scenario,
+        inventory: GapInventory,
+        package: DesignInputPackage,
+    ) -> None:
+        """Create an immutable candidate package or verify its exact replay."""
 
         destination = self.scenarios_dir / scenario.scenario_id
         if destination.exists():
@@ -744,14 +858,6 @@ class DesignWorkspace:
                 raise DesignWorkspaceError(
                     "SCENARIO_PACKAGE_WRITE_FAILED", str(exc), path=str(destination)
                 ) from exc
-        after = _sha256_file(source)
-        if after != before:
-            raise DesignWorkspaceError(
-                "SOURCE_FACTS_CHANGED",
-                "primary GeoPackage changed during scenario generation",
-                before=before, after=after,
-            )
-        return scenario
 
     def _scenario_summaries(self) -> list[dict[str, Any]]:
         if not self.scenarios_dir.is_dir():
@@ -780,6 +886,64 @@ class DesignWorkspace:
                     "blocked_gap_count": len(scenario.metadata.get("blocked_gaps") or []),
                 })
         return summaries
+
+    def open_review_session(self, scenario_id: str) -> PersistentReviewSession:
+        """Open a scenario only while all source and qualification pins are current."""
+
+        if (
+            not isinstance(scenario_id, str)
+            or not scenario_id.strip()
+            or Path(scenario_id).name != scenario_id
+        ):
+            raise DesignWorkspaceError("SCENARIO_ID_INVALID", "unsafe scenario ID")
+        package, _conversion, profile = self._load_or_freeze_input()
+        inventory = self._validated_inventory(package, profile)
+        current_source = _sha256_file(self.fact_gpkg)
+        if current_source != inventory.source_gpkg_sha256:
+            raise DesignWorkspaceError(
+                "SOURCE_FACTS_CHANGED",
+                "primary GeoPackage no longer matches the scenario source",
+            )
+        directory = self.scenarios_dir / scenario_id
+        if not directory.is_dir() or directory.is_symlink():
+            raise DesignWorkspaceError(
+                "SCENARIO_NOT_FOUND", "candidate scenario package does not exist"
+            )
+        try:
+            candidate_package = load_candidate_package(directory)
+        except (OSError, TypeError, ValueError) as exc:
+            raise DesignWorkspaceError("SCENARIO_PACKAGE_INVALID", str(exc)) from exc
+        if len(candidate_package.scenarios) != 1:
+            raise DesignWorkspaceError(
+                "SCENARIO_PACKAGE_INVALID", "workspace scenarios must contain one scenario"
+            )
+        scenario = candidate_package.scenarios[0]
+        decisions = self._latest_gap_decisions(inventory)
+        decision_records, decision_digest, decision_revision = gap_decision_context(
+            decisions
+        )
+        expected = {
+            "source_gpkg_sha256": inventory.source_gpkg_sha256,
+            "inventory_business_digest": inventory.business_digest,
+            "profile_digest": inventory.profile_digest,
+            "gap_decision_snapshot": decision_records,
+            "gap_decision_digest": decision_digest,
+            "gap_decision_revision": decision_revision,
+        }
+        if scenario.scenario_id != scenario_id or any(
+            scenario.metadata.get(key) != value for key, value in expected.items()
+        ):
+            raise DesignWorkspaceError(
+                "STALE_SCENARIO",
+                "candidate scenario no longer matches current facts, rules, or decisions",
+                scenario_id=scenario_id,
+            )
+        try:
+            return PersistentReviewSession.open(
+                directory, self.reviews_dir / f"{scenario_id}.json"
+            )
+        except (OSError, TypeError, ValueError) as exc:
+            raise DesignWorkspaceError("REVIEW_SESSION_INVALID", str(exc)) from exc
 
     def summary(self) -> dict[str, Any]:
         """Return the current user-facing post-conversion workflow state."""

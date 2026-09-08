@@ -240,6 +240,30 @@ def test_graph_blocks_metric_route_when_output_crs_is_not_confirmed():
     assert route.geometry is None
 
 
+@pytest.mark.parametrize("crs_status", ["", "PROVISIONAL", "FUTURE_STATUS"])
+def test_graph_uses_crs_confirmation_allowlist(crs_status):
+    package = supported_package(crs="EPSG:32631", crs_status=crs_status)
+
+    route = EvidenceNetworkGraph.from_input(
+        package, routing_profile()
+    ).shortest_supported_route("BOITE:B-1", "IMB:I-1")
+
+    assert route.blocking_inputs == ("CONFIRMED_OUTPUT_CRS",)
+    assert route.geometry is None and route.length_m is None
+
+
+def test_conflicting_carrier_alias_fields_are_not_silently_accepted():
+    package = supported_package()
+    package.layers["INFRASTRUCTURE"].loc[0, "TYPE_LOG"] = "SOUTERRAIN"
+
+    route = EvidenceNetworkGraph.from_input(
+        package, routing_profile()
+    ).shortest_supported_route("BOITE:B-1", "IMB:I-1")
+
+    assert route.blocking_inputs == ("CONFLICTING_CARRIER_EVIDENCE",)
+    assert route.geometry is None
+
+
 def test_confirmed_geographic_output_uses_recorded_local_metric_working_crs():
     route = EvidenceNetworkGraph.from_input(
         supported_package(crs="EPSG:4326"), routing_profile()

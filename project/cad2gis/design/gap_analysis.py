@@ -5,12 +5,16 @@ from __future__ import annotations
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from copy import deepcopy
+import hashlib
+import json
+import math
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
 import yaml
 
+from .crs_evidence import spatial_status_for
 from .gaps import EngineeringGap, GapInventory, GapKind, GapSeverity
 from .input_package import DesignInputPackage
 from .models import SpatialStatus
@@ -114,7 +118,112 @@ def _validate_profile(profile: dict[str, Any]) -> dict[str, Any]:
         raise GapAnalysisError(
             "INVALID_PROFILE", "drop_connection.cable_type_field must be a string"
         )
+    premise_mode = drop.get("required_premise_mode")
+    if premise_mode is not None:
+        if not isinstance(premise_mode, dict):
+            raise GapAnalysisError(
+                "INVALID_PROFILE", "drop_connection.required_premise_mode must be a mapping"
+            )
+        if not isinstance(premise_mode.get("field"), str) or not premise_mode["field"].strip():
+            raise GapAnalysisError(
+                "INVALID_PROFILE", "required_premise_mode.field must be a string"
+            )
+        premise_mode["allowed_values"] = _string_list(
+            premise_mode.get("allowed_values"),
+            "drop_connection.required_premise_mode.allowed_values",
+        )
+
+    carrier = profile.get("carrier")
+    if not isinstance(carrier, dict):
+        raise GapAnalysisError("INVALID_PROFILE", "carrier must be a mapping")
+    for field in (
+        "allowed_types",
+        "allowed_source_subtypes",
+        "type_fields",
+        "source_subtype_fields",
+        "topology_status_fields",
+        "accepted_topology_statuses",
+        "semantic_status_fields",
+        "accepted_semantic_statuses",
+        "ptech_status_fields",
+        "accepted_ptech_statuses",
+        "ptech_infrastructure_reference_fields",
+        "infrastructure_endpoint_fields",
+        "boite_support_reference_fields",
+    ):
+        carrier[field] = _string_list(
+            carrier.get(field),
+            f"carrier.{field}",
+            allow_empty=field in {"allowed_types", "allowed_source_subtypes"},
+        )
+    for field, default in (
+        ("require_source_subtype", False),
+        ("require_topology_evidence", True),
+        ("allow_geometry_fallback", False),
+    ):
+        value = carrier.get(field, default)
+        if not isinstance(value, bool):
+            raise GapAnalysisError("INVALID_PROFILE", f"carrier.{field} must be boolean")
+        carrier[field] = value
+
+    capacity = profile.get("capacity")
+    if not isinstance(capacity, dict):
+        raise GapAnalysisError("INVALID_PROFILE", "capacity must be a mapping")
+    capacity["available_port_fields"] = _string_list(
+        capacity.get("available_port_fields"), "capacity.available_port_fields"
+    )
+
+    optimization = profile.get("optimization")
+    if not isinstance(optimization, dict):
+        raise GapAnalysisError("INVALID_PROFILE", "optimization must be a mapping")
+    for field in ("detour_ratio_threshold", "overlap_ratio_threshold"):
+        value = optimization.get(field)
+        if value is not None and (
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not math.isfinite(float(value))
+            or value <= 0
+        ):
+            raise GapAnalysisError(
+                "INVALID_PROFILE", f"optimization.{field} must be positive or null"
+            )
+        optimization[field] = None if value is None else float(value)
+
+    source_scope = profile.get("source_scope")
+    if source_scope is not None:
+        if not isinstance(source_scope, dict):
+            raise GapAnalysisError("INVALID_PROFILE", "source_scope must be a mapping")
+        digest = str(source_scope.get("reviewed_drawing_sha256") or "").strip().upper()
+        if len(digest) != 64 or any(character not in "0123456789ABCDEF" for character in digest):
+            raise GapAnalysisError(
+                "INVALID_PROFILE", "source_scope.reviewed_drawing_sha256 is invalid"
+            )
+        if source_scope.get("review_status") != "REVIEWED_FOR_DESIGN":
+            raise GapAnalysisError(
+                "INVALID_PROFILE", "source_scope.review_status must be REVIEWED_FOR_DESIGN"
+            )
+        source_scope["reviewed_decisions"] = _string_list(
+            source_scope.get("reviewed_decisions"),
+            "source_scope.reviewed_decisions",
+        )
+        source_scope["reviewed_drawing_sha256"] = digest
     return profile
+
+
+def design_profile_digest(profile: Mapping[str, Any]) -> str:
+    """Hash a fully normalized effective profile, including drawing scope."""
+
+    if not isinstance(profile, Mapping):
+        raise GapAnalysisError("INVALID_PROFILE", "profile must be a mapping")
+    normalized = _validate_profile(deepcopy(dict(profile)))
+    encoded = json.dumps(
+        normalized,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+        allow_nan=False,
+    ).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest().upper()
 
 
 def load_design_profile(path: str | Path | None = None) -> dict[str, Any]:
@@ -135,13 +244,7 @@ def _fact_id(layer: str, row: Mapping[str, Any]) -> str:
 
 
 def _spatial_status(package: DesignInputPackage) -> SpatialStatus:
-    output_crs = _upper(package.manifest.output_crs)
-    status = _upper(package.manifest.crs_status)
-    if not output_crs or output_crs in {"UNKNOWN", "NONE", "NULL"}:
-        return SpatialStatus.RELATIVE_SPACE
-    if any(token in status for token in ("UNVERIFIED", "UNKNOWN", "CANDIDATE", "ESTIMATED")):
-        return SpatialStatus.GEOREFERENCE_CANDIDATE
-    return SpatialStatus.GEOREFERENCED
+    return spatial_status_for(package)
 
 
 def _source_gpkg_digest(package: DesignInputPackage) -> str:
@@ -402,6 +505,7 @@ def analyze_engineering_gaps(
         spatial_status,
         gaps,
         source_gpkg_sha256=_source_gpkg_digest(package),
+        profile_digest=design_profile_digest(effective),
     )
 
 
@@ -409,5 +513,6 @@ __all__ = [
     "PROFILE_SCHEMA_VERSION",
     "GapAnalysisError",
     "analyze_engineering_gaps",
+    "design_profile_digest",
     "load_design_profile",
 ]

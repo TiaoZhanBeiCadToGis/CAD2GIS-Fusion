@@ -22,7 +22,7 @@ from typing import Any
 from .models import SpatialStatus
 
 
-GAP_SCHEMA_VERSION = "1.0"
+GAP_SCHEMA_VERSION = "1.1"
 BUSINESS_LAYERS = frozenset(
     {"SITE", "BOITE", "PTECH", "IMB", "CABLE", "INFRASTRUCTURE", "ZPM", "ZNRO"}
 )
@@ -270,6 +270,7 @@ class GapInventory:
     spatial_status: SpatialStatus
     gaps: tuple[EngineeringGap, ...]
     source_gpkg_sha256: str = ""
+    profile_digest: str = ""
     schema_version: str = GAP_SCHEMA_VERSION
     business_digest: str = ""
     counts: Mapping[str, int] = field(init=False)
@@ -305,6 +306,10 @@ class GapInventory:
             self.source_gpkg_sha256, "source_gpkg_sha256", allow_empty=True
         )
         object.__setattr__(self, "source_gpkg_sha256", digest)
+        profile_digest = _sha256_hex(
+            self.profile_digest, "profile_digest", allow_empty=True
+        )
+        object.__setattr__(self, "profile_digest", profile_digest)
         counts = MappingProxyType(dict(sorted(Counter(item.kind.value for item in ordered).items())))
         object.__setattr__(self, "counts", counts)
 
@@ -325,6 +330,7 @@ class GapInventory:
         gaps: Sequence[EngineeringGap],
         *,
         source_gpkg_sha256: str = "",
+        profile_digest: str = "",
     ) -> "GapInventory":
         return cls(
             input_version=input_version,
@@ -333,6 +339,7 @@ class GapInventory:
             spatial_status=spatial_status,
             gaps=tuple(gaps),
             source_gpkg_sha256=source_gpkg_sha256,
+            profile_digest=profile_digest,
         )
 
     def _business_record(self) -> dict[str, Any]:
@@ -343,6 +350,7 @@ class GapInventory:
             "profile": self.profile,
             "spatial_status": self.spatial_status.value,
             "source_gpkg_sha256": self.source_gpkg_sha256,
+            "profile_digest": self.profile_digest,
             "counts": dict(self.counts),
             "gaps": [item.to_record() for item in self.gaps],
         }
@@ -361,6 +369,7 @@ class GapInventory:
             spatial_status=record["spatial_status"],
             gaps=tuple(EngineeringGap.from_record(item) for item in record.get("gaps", [])),
             source_gpkg_sha256=record.get("source_gpkg_sha256", ""),
+            profile_digest=record.get("profile_digest", ""),
             schema_version=record.get("schema_version", GAP_SCHEMA_VERSION),
             business_digest=record.get("business_digest", ""),
         )
@@ -522,6 +531,71 @@ class GapDecision:
         )
 
 
+def normalize_gap_decisions(
+    inventory: GapInventory,
+    values: Mapping[str, GapDecision | Mapping[str, Any]] | None,
+) -> dict[str, GapDecision]:
+    """Validate latest decisions as complete, inventory-pinned audit records."""
+
+    if not isinstance(inventory, GapInventory):
+        raise TypeError("inventory must be a GapInventory")
+    if values is None:
+        return {}
+    if not isinstance(values, Mapping):
+        raise TypeError("gap_decisions must be a mapping")
+    gaps = {gap.gap_id: gap for gap in inventory.gaps}
+    result: dict[str, GapDecision] = {}
+    for raw_gap_id, raw_decision in values.items():
+        if not isinstance(raw_gap_id, str) or raw_gap_id not in gaps:
+            raise ValueError(f"decision references an unknown gap: {raw_gap_id!r}")
+        if isinstance(raw_decision, GapDecision):
+            decision = GapDecision.from_record(raw_decision.to_record())
+        elif isinstance(raw_decision, Mapping):
+            decision = GapDecision.from_record(raw_decision)
+        else:
+            raise TypeError("gap decision values must be complete GapDecision records")
+        if (
+            decision.gap_id != raw_gap_id
+            or decision.input_version != inventory.input_version
+            or decision.rule_version != inventory.rule_version
+        ):
+            raise ValueError("gap decision is not pinned to this inventory")
+        if decision.status.value not in gaps[raw_gap_id].allowed_actions:
+            raise ValueError("gap decision action is not allowed for its gap")
+        result[raw_gap_id] = decision
+    decision_ids = [item.decision_id for item in result.values()]
+    sequences = [item.sequence for item in result.values()]
+    if len(decision_ids) != len(set(decision_ids)):
+        raise ValueError("gap decision IDs must be unique")
+    if len(sequences) != len(set(sequences)):
+        raise ValueError("gap decision sequences must be unique")
+    return dict(sorted(result.items()))
+
+
+def gap_decision_context(
+    decisions: Mapping[str, GapDecision],
+) -> tuple[list[dict[str, Any]], str, int]:
+    """Return canonical latest records, their digest, and journal revision."""
+
+    if not isinstance(decisions, Mapping) or not all(
+        isinstance(key, str) and isinstance(value, GapDecision)
+        for key, value in decisions.items()
+    ):
+        raise TypeError("decisions must map gap IDs to GapDecision values")
+    records = [decisions[key].to_record() for key in sorted(decisions)]
+    digest = hashlib.sha256(
+        json.dumps(
+            records,
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+            allow_nan=False,
+        ).encode("utf-8")
+    ).hexdigest().upper()
+    revision = max((item.sequence for item in decisions.values()), default=0)
+    return records, digest, revision
+
+
 def write_gap_inventory(inventory: GapInventory, path: str | Path) -> Path:
     if not isinstance(inventory, GapInventory):
         raise TypeError("inventory must be a GapInventory")
@@ -572,7 +646,9 @@ __all__ = [
     "GapInventory",
     "GapKind",
     "GapSeverity",
+    "gap_decision_context",
     "load_gap_inventory",
+    "normalize_gap_decisions",
     "stable_gap_id",
     "write_gap_inventory",
 ]

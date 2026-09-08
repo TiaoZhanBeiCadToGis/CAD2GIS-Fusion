@@ -8,11 +8,18 @@ from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
-from pathlib import Path
 from typing import Any
 
 from .constraints import evaluate_structural_constraints
-from .gaps import GapDecision, GapDecisionStatus, GapInventory, GapKind
+from .gap_analysis import design_profile_digest
+from .gaps import (
+    GapDecision,
+    GapDecisionStatus,
+    GapInventory,
+    GapKind,
+    gap_decision_context,
+    normalize_gap_decisions,
+)
 from .input_package import DesignInputPackage
 from .models import (
     CandidateKind,
@@ -23,6 +30,7 @@ from .models import (
     Scenario,
 )
 from .network_graph import EvidenceNetworkGraph, SupportedRoute
+from .provenance import portable_manifest_reference
 
 
 DROP_GENERATION_RULE = "CUSTOMER_DROP_SUPPORTED_ROUTE_V1"
@@ -42,7 +50,7 @@ class DropRoutingError(ValueError):
 class _RootRoute:
     reachable: bool
     source_object_ids: tuple[str, ...] = ()
-    qualified_gap_ids: tuple[str, ...] = ()
+    qualified_decisions: tuple[GapDecision, ...] = ()
 
 
 def _text(value: Any) -> str:
@@ -104,56 +112,11 @@ def _canonical_digest(payload: Mapping[str, Any], prefix: str) -> str:
     return prefix + hashlib.sha256(encoded).hexdigest()[:20].upper()
 
 
-def _decision_status(value: Any) -> GapDecisionStatus | None:
-    if isinstance(value, GapDecision):
-        return value.status
-    if isinstance(value, GapDecisionStatus):
-        return value
-    if isinstance(value, Mapping):
-        value = value.get("status")
-    try:
-        return GapDecisionStatus(value)
-    except (TypeError, ValueError):
-        return None
-
-
-def _normalized_decisions(
-    inventory: GapInventory, values: Mapping[str, Any] | None
-) -> dict[str, GapDecisionStatus]:
-    if values is None:
-        return {}
-    if not isinstance(values, Mapping):
-        raise DropRoutingError("GAP_DECISIONS_INVALID", "gap_decisions must be a mapping")
-    inventory_ids = {gap.gap_id for gap in inventory.gaps}
-    normalized: dict[str, GapDecisionStatus] = {}
-    for gap_id, value in values.items():
-        if gap_id not in inventory_ids:
-            raise DropRoutingError(
-                "GAP_DECISIONS_INVALID", "decision references an unknown gap", gap_id=gap_id
-            )
-        status = _decision_status(value)
-        if status is None or status is GapDecisionStatus.PENDING:
-            raise DropRoutingError(
-                "GAP_DECISIONS_INVALID", "decision status is unsupported", gap_id=gap_id
-            )
-        if isinstance(value, GapDecision) and (
-            value.input_version != inventory.input_version
-            or value.rule_version != inventory.rule_version
-            or value.gap_id != gap_id
-        ):
-            raise DropRoutingError(
-                "GAP_DECISIONS_INVALID", "decision is not pinned to this inventory",
-                gap_id=gap_id,
-            )
-        normalized[str(gap_id)] = status
-    return normalized
-
-
 def _root_route(
     package: DesignInputPackage,
     inventory: GapInventory,
     boite_id: str,
-    decisions: Mapping[str, GapDecisionStatus],
+    decisions: Mapping[str, GapDecision],
 ) -> _RootRoute:
     sites = _rows(package, "SITE")
     boites = _rows(package, "BOITE")
@@ -170,8 +133,10 @@ def _root_route(
     adjacency: defaultdict[str, list[tuple[str, str, str | None]]] = defaultdict(list)
     for cable_id in sorted(cables):
         gap_id = suspect_by_cable.get(cable_id)
-        if gap_id and decisions.get(gap_id) is not GapDecisionStatus.CONFIRMED_VALID:
-            continue
+        if gap_id:
+            decision = decisions.get(gap_id)
+            if decision is None or decision.status is not GapDecisionStatus.CONFIRMED_VALID:
+                continue
         cable = cables[cable_id]
         origin = endpoint_index.get(_text(cable.get("ORIGINE")), ())
         target = endpoint_index.get(_text(cable.get("EXTREMITE")), ())
@@ -182,7 +147,9 @@ def _root_route(
 
     if boite_id not in boites:
         return _RootRoute(False)
-    queue: list[tuple[int, tuple[str, ...], str, tuple[str, ...], tuple[str, ...]]] = [
+    queue: list[
+        tuple[int, tuple[str, ...], str, tuple[str, ...], tuple[GapDecision, ...]]
+    ] = [
         (0, (), boite_id, (boite_id,), ())
     ]
     best: dict[str, tuple[int, tuple[str, ...]]] = {boite_id: (0, ())}
@@ -191,7 +158,11 @@ def _root_route(
         if best.get(node) != (hops, signature):
             continue
         if node in sites:
-            return _RootRoute(True, tuple(sorted(set(object_path))), tuple(sorted(set(qualified))))
+            return _RootRoute(
+                True,
+                tuple(sorted(set(object_path))),
+                tuple(sorted(set(qualified), key=lambda item: item.gap_id)),
+            )
         for neighbor, cable_id, gap_id in sorted(
             adjacency.get(node, ()), key=lambda item: (item[1], item[0])
         ):
@@ -205,14 +176,18 @@ def _root_route(
                 next_signature,
                 neighbor,
                 (*object_path, cable_id, neighbor),
-                qualified if gap_id is None else (*qualified, gap_id),
+                qualified if gap_id is None else (*qualified, decisions[gap_id]),
             ))
     return _RootRoute(False)
 
 
 def _port_constraint(
-    candidate_id: str, boite: Mapping[str, Any], profile: Mapping[str, Any]
-) -> ConstraintResult:
+    candidate_id: str,
+    boite_id: str,
+    boite: Mapping[str, Any],
+    profile: Mapping[str, Any],
+    scenario_candidate_demand: int,
+) -> tuple[ConstraintResult, dict[str, Any] | None]:
     capacity = profile.get("capacity")
     fields = capacity.get("available_port_fields") if isinstance(capacity, Mapping) else None
     if not isinstance(fields, Sequence) or isinstance(fields, (str, bytes)):
@@ -241,7 +216,7 @@ def _port_constraint(
             message="Available-port evidence is not a finite numeric value.",
             candidate_ids=[candidate_id],
             details={"invalid_fields": sorted(invalid_fields)},
-        )
+        ), None
     if not observed:
         return ConstraintResult(
             rule_id="CAPACITY_PORT_EVIDENCE",
@@ -250,7 +225,7 @@ def _port_constraint(
             message="No explicit available-port evidence was supplied.",
             candidate_ids=[candidate_id],
             details={"missing_input": "EXPLICIT_AVAILABLE_PORTS"},
-        )
+        ), None
     distinct = {value for _field, value in observed}
     if len(distinct) != 1:
         return ConstraintResult(
@@ -260,21 +235,44 @@ def _port_constraint(
             message="Available-port fields contain conflicting values.",
             candidate_ids=[candidate_id],
             details={"fields": [field for field, _value in observed]},
-        )
+        ), None
     field, value = observed[0]
-    available = int(value) if value == value.to_integral_value() else float(value)
-    return ConstraintResult(
+    if value != value.to_integral_value() or value < 0:
+        return ConstraintResult(
+            rule_id="CAPACITY_PORT_EVIDENCE",
+            status=ConstraintStatus.UNVERIFIABLE,
+            hard_constraint=True,
+            message="Available-port evidence must be a non-negative integer.",
+            candidate_ids=[candidate_id],
+            details={"invalid_fields": [field]},
+        ), None
+    available = int(value)
+    constraint = ConstraintResult(
         rule_id="CAPACITY_PORT_EVIDENCE",
         status=ConstraintStatus.PASS if value > 0 else ConstraintStatus.FAIL,
         hard_constraint=True,
         message=(
-            "Explicit available-port evidence permits one candidate connection."
+            "Explicit available-port evidence permits a reviewed subset of candidates."
             if value > 0
             else "Explicit available-port evidence has no remaining port."
         ),
         candidate_ids=[candidate_id],
-        details={"field": field, "available_ports": available},
+        details={
+            "field": field,
+            "available_ports": available,
+            "scenario_candidate_demand": scenario_candidate_demand,
+            "selection_required": scenario_candidate_demand > available,
+        },
     )
+    budget = {
+        "resource_type": "BOITE_AVAILABLE_PORTS",
+        "resource_id": boite_id,
+        "available_units": available,
+        "units_per_candidate": 1,
+        "evidence_field": field,
+        "scenario_candidate_demand": scenario_candidate_demand,
+    }
+    return constraint, budget
 
 
 def _premise_mode_evidence(
@@ -329,6 +327,42 @@ def _gap_endpoints(gap) -> tuple[str, str]:
     return boites[0], premises[0]
 
 
+def _service_relation_matches(
+    premise_id: str,
+    boite_id: str,
+    premises: Mapping[str, Mapping[str, Any]],
+    boites: Mapping[str, Mapping[str, Any]],
+    profile: Mapping[str, Any],
+) -> bool:
+    premise = premises.get(premise_id)
+    if premise is None or boite_id not in boites:
+        return False
+    config = profile["drop_connection"]
+    references = {
+        _text(premise.get(field))
+        for field in config["service_reference_fields"]
+        if _text(premise.get(field))
+    }
+    if not references:
+        return False
+    boite_aliases = _alias_index(boites)
+    resolved: set[str] = set()
+    for reference in references:
+        matches = boite_aliases.get(reference, ())
+        if len(matches) != 1:
+            return False
+        resolved.add(matches[0])
+    if resolved != {boite_id}:
+        return False
+    accepted = {_upper(value) for value in config["accepted_service_statuses"]}
+    statuses = [
+        _upper(premise.get(field))
+        for field in config["service_status_fields"]
+        if _text(premise.get(field))
+    ]
+    return bool(statuses) and all(status in accepted for status in statuses)
+
+
 def _blocked(gap_id: str, *inputs: str) -> dict[str, Any]:
     return {"gap_id": gap_id, "blocking_inputs": sorted(set(inputs))}
 
@@ -339,7 +373,7 @@ def generate_drop_scenario(
     selected_gap_ids: Sequence[str],
     profile: Mapping[str, Any],
     *,
-    gap_decisions: Mapping[str, Any] | None = None,
+    gap_decisions: Mapping[str, GapDecision | Mapping[str, Any]] | None = None,
 ) -> Scenario:
     """Create deterministic, unpublished candidates for selected premise gaps."""
 
@@ -357,17 +391,32 @@ def generate_drop_scenario(
         raise DropRoutingError(
             "RULE_VERSION_MISMATCH", "profile does not match the gap inventory"
         )
+    try:
+        profile_digest = design_profile_digest(profile)
+    except (TypeError, ValueError) as exc:
+        raise DropRoutingError("DROP_PROFILE_INVALID", str(exc)) from exc
+    if not inventory.profile_digest or profile_digest != inventory.profile_digest:
+        raise DropRoutingError(
+            "PROFILE_DIGEST_MISMATCH",
+            "normalized profile content does not match the gap inventory",
+        )
     selected = inventory.select(selected_gap_ids, kind=GapKind.UNCONNECTED_PREMISE)
-    decisions = _normalized_decisions(inventory, gap_decisions)
+    try:
+        decisions = normalize_gap_decisions(inventory, gap_decisions)
+        decision_records, decision_digest, decision_revision = gap_decision_context(
+            decisions
+        )
+    except (KeyError, TypeError, ValueError) as exc:
+        raise DropRoutingError("GAP_DECISIONS_INVALID", str(exc)) from exc
     scenario_id = _canonical_digest(
         {
             "input_version": inventory.input_version,
             "rule_version": inventory.rule_version,
             "profile": inventory.profile,
+            "profile_digest": profile_digest,
+            "inventory_business_digest": inventory.business_digest,
             "selected_gap_ids": [gap.gap_id for gap in selected],
-            "gap_decisions": {
-                gap_id: status.value for gap_id, status in sorted(decisions.items())
-            },
+            "gap_decision_digest": decision_digest,
             "generation_rule": DROP_GENERATION_RULE,
         },
         "SCN-DROP-",
@@ -382,6 +431,20 @@ def generate_drop_scenario(
 
     for gap in selected:
         boite_id, premise_id = _gap_endpoints(gap)
+        selected_decision = decisions.get(gap.gap_id)
+        if (
+            selected_decision is not None
+            and selected_decision.status is GapDecisionStatus.NEEDS_INFORMATION
+        ):
+            blocked_gaps.append(
+                _blocked(gap.gap_id, "GAP_DECISION_NEEDS_INFORMATION")
+            )
+            continue
+        if not _service_relation_matches(
+            premise_id, boite_id, premises, boites, profile
+        ):
+            blocked_gaps.append(_blocked(gap.gap_id, "EXPLICIT_SERVICE_RELATION"))
+            continue
         mode_allowed, mode_evidence = _premise_mode_evidence(
             premises[premise_id], profile
         )
@@ -430,7 +493,6 @@ def generate_drop_scenario(
                     "segment_sources": [dict(item) for item in route.segment_sources],
                 },
             ),
-            _port_constraint(candidate_id, boites[boite_id], profile),
         ]
         if mode_evidence is not None:
             custom_constraints.append(_pass_constraint(
@@ -468,7 +530,9 @@ def generate_drop_scenario(
                 "working_crs": route.working_crs,
                 "support_ids": list(route.support_ids),
                 "segment_sources": [dict(item) for item in route.segment_sources],
-                "qualified_gap_decisions": list(root.qualified_gap_ids),
+                "qualified_gap_decisions": [
+                    item.to_record() for item in root.qualified_decisions
+                ],
                 "confidence_status": "NOT_CALIBRATED",
                 "publication_status": "NOT_PUBLISHED",
                 "formal_code_status": "UNASSIGNED",
@@ -478,13 +542,29 @@ def generate_drop_scenario(
         route_by_candidate[candidate_id] = route
         gap_by_candidate[candidate_id] = gap
 
+    demand_by_boite: defaultdict[str, int] = defaultdict(int)
+    for candidate in candidates:
+        demand_by_boite[str(candidate.attributes["service_boite"])] += 1
+    for candidate in candidates:
+        boite_id = str(candidate.attributes["service_boite"])
+        port_constraint, resource_budget = _port_constraint(
+            candidate.candidate_id,
+            boite_id,
+            boites[boite_id],
+            profile,
+            demand_by_boite[boite_id],
+        )
+        candidate.constraint_results.append(port_constraint)
+        if resource_budget is not None:
+            candidate.extensions["resource_budget"] = resource_budget
+
     scenario = Scenario(
         scenario_id=scenario_id,
         mode=DesignMode.COMPLETION,
         spatial_status=inventory.spatial_status,
         input_version=inventory.input_version,
         rule_version=inventory.rule_version,
-        input_manifest_ref=Path(package.manifest.path).as_posix(),
+        input_manifest_ref=portable_manifest_reference(package.manifest.path),
         profile=inventory.profile,
         candidate_objects=candidates,
         candidate_relations=[],
@@ -494,6 +574,12 @@ def generate_drop_scenario(
             "blocked_gaps": blocked_gaps,
             "candidate_count": len(candidates),
             "standards": list(profile.get("standards") or []),
+            "source_gpkg_sha256": inventory.source_gpkg_sha256,
+            "inventory_business_digest": inventory.business_digest,
+            "profile_digest": profile_digest,
+            "gap_decision_snapshot": decision_records,
+            "gap_decision_digest": decision_digest,
+            "gap_decision_revision": decision_revision,
         },
     )
     known_object_ids = {

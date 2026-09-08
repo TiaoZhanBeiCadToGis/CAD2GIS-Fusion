@@ -7,6 +7,7 @@ from types import MappingProxyType
 import geopandas as gpd
 import pandas as pd
 import pytest
+import yaml
 from shapely.geometry import LineString, Point
 
 from cad2gis.design.gap_analysis import (
@@ -236,4 +237,43 @@ def test_profile_loader_rejects_unknown_schema(tmp_path):
     path = tmp_path / "bad.yaml"
     path.write_text("schema_version: '999'\nname: bad\nrule_version: bad\n", encoding="utf-8")
     with pytest.raises(GapAnalysisError, match="schema_version"):
+        load_design_profile(path)
+
+
+def test_inventory_binds_normalized_profile_content_not_only_rule_version(profile):
+    first = analyze_engineering_gaps(_package(), profile)
+    changed = deepcopy(profile)
+    changed["capacity"]["available_port_fields"] = ["OTHER_PORT_FIELD"]
+    second = analyze_engineering_gaps(_package(), changed)
+
+    assert len(first.profile_digest) == 64
+    assert len(second.profile_digest) == 64
+    assert first.profile_digest != second.profile_digest
+    assert first.business_digest != second.business_digest
+
+
+@pytest.mark.parametrize(
+    "scope",
+    [
+        {"reviewed_drawing_sha256": "A" * 64},
+        {
+            "reviewed_drawing_sha256": "not-a-digest",
+            "review_status": "REVIEWED_FOR_DESIGN",
+            "reviewed_decisions": ["decision"],
+        },
+    ],
+)
+def test_profile_loader_rejects_incomplete_or_invalid_source_scope(tmp_path, scope):
+    path = tmp_path / "bad-scope.yaml"
+    path.write_text(
+        yaml.safe_dump({
+            "schema_version": "1.0",
+            "name": "bad-scope",
+            "rule_version": "rules-v1",
+            "source_scope": scope,
+        }),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(GapAnalysisError, match="source_scope"):
         load_design_profile(path)

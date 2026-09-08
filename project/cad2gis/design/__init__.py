@@ -50,6 +50,12 @@ from .gap_analysis import GapAnalysisError, analyze_engineering_gaps, load_desig
 from .workspace import DesignWorkspace, DesignWorkspaceError
 from .network_graph import EvidenceNetworkGraph, NetworkGraphError, SupportedRoute
 from .drop_routing import DROP_GENERATION_RULE, DropRoutingError, generate_drop_scenario
+from .optimization import (
+    OPTIMIZATION_GENERATION_RULE,
+    OptimizationError,
+    generate_optimization_scenario,
+)
+from .session import PersistentReviewSession, SESSION_SCHEMA_VERSION
 from .metrics import summarize_design_metrics
 from .qgis_adapter import (
     QGIS_INTERFACE_ACTIONS,
@@ -90,6 +96,9 @@ __all__ = [
     "InputRelation",
     "InputValidationIssue",
     "NetworkGraphError",
+    "OPTIMIZATION_GENERATION_RULE",
+    "OptimizationError",
+    "PersistentReviewSession",
     "PublicationRecord",
     "QGIS_INTERFACE_ACTIONS",
     "QgisReviewAction",
@@ -98,6 +107,7 @@ __all__ = [
     "ReviewError",
     "ReviewService",
     "Scenario",
+    "SESSION_SCHEMA_VERSION",
     "ScoreBreakdown",
     "SpatialStatus",
     "SupportedRoute",
@@ -112,6 +122,7 @@ __all__ = [
     "summarize_design_metrics",
     "analyze_engineering_gaps",
     "generate_drop_scenario",
+    "generate_optimization_scenario",
     "stable_gap_id",
     "write_gap_inventory",
 ]

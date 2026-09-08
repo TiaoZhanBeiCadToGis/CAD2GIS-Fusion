@@ -1,6 +1,6 @@
 schema_version: "1.0"
 name: base
-rule_version: DESIGN-GAPS-1.1.0
+rule_version: DESIGN-GAPS-1.2.0
 
 suspect_cable:
   required_fields:
@@ -88,6 +88,10 @@ capacity:
     - NB_PORTS_DISPONIBLES
     - AVAILABLE_PORTS
     - PORTS_AVAILABLE
+
+optimization:
+  detour_ratio_threshold: null
+  overlap_ratio_threshold: null
 
 standards:
   - id: ITU-T-G.657

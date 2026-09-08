@@ -1,6 +1,6 @@
 schema_version: "1.0"
 name: gorontalo_dmph
-rule_version: DESIGN-GAPS-1.1.0+GORONTALO.1
+rule_version: DESIGN-GAPS-1.2.0+GORONTALO.1
 
 carrier:
   allowed_types:
@@ -19,5 +19,6 @@ drop_connection:
 
 source_scope:
   reviewed_drawing_sha256: 557E01413C394421C55709CE94B091793196BEE1EC0452C46F69A72E4E815557
+  review_status: REVIEWED_FOR_DESIGN
   reviewed_decisions:
     - GORONTALO_SLING_WIRE_IS_AERIAL_PHYSICAL_SUPPORT
