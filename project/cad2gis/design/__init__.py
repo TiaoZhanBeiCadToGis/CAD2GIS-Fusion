@@ -35,6 +35,17 @@ from .scoring import score_scenario
 from .review import ReviewError, ReviewService
 from .writers import CandidatePackage, load_candidate_package, write_candidate_package
 from .validation import validate_design_delivery
+from .gaps import (
+    EngineeringGap,
+    GapDecision,
+    GapDecisionStatus,
+    GapInventory,
+    GapKind,
+    GapSeverity,
+    load_gap_inventory,
+    stable_gap_id,
+    write_gap_inventory,
+)
 from .metrics import summarize_design_metrics
 from .qgis_adapter import (
     QGIS_INTERFACE_ACTIONS,
@@ -59,7 +70,13 @@ __all__ = [
     "DesignMode",
     "DesignStatus",
     "EvidenceIndex",
+    "EngineeringGap",
     "FrozenInputFile",
+    "GapDecision",
+    "GapDecisionStatus",
+    "GapInventory",
+    "GapKind",
+    "GapSeverity",
     "InputRelation",
     "InputValidationIssue",
     "PublicationRecord",
@@ -73,10 +90,13 @@ __all__ = [
     "ScoreBreakdown",
     "SpatialStatus",
     "load_design_input",
+    "load_gap_inventory",
     "evaluate_structural_constraints",
     "score_scenario",
     "load_candidate_package",
     "write_candidate_package",
     "validate_design_delivery",
     "summarize_design_metrics",
+    "stable_gap_id",
+    "write_gap_inventory",
 ]
