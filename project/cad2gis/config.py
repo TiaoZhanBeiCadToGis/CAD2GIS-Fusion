@@ -242,6 +242,10 @@ class AppConfig:
 
     @property
     def llm_model(self) -> str:
+        if self._raw.get("llm_provider") == "api":
+            return self._raw.get("llm_model", "")
+        if self._raw.get("llm_provider") == "ollama":
+            return self._raw.get("llm_model", "qwen3:1.7b")
         return os.environ.get(
             "OPENAI_MODEL",
             self._raw.get("llm_model", "gpt-3.5-turbo"),
@@ -249,6 +253,8 @@ class AppConfig:
 
     @property
     def llm_base_url(self) -> str:
+        if self._raw.get("llm_provider") == "api":
+            return self._raw.get("llm_base_url", "")
         return os.environ.get(
             "OPENAI_BASE_URL",
             self._raw.get("llm_base_url", "https://api.openai.com/v1"),
@@ -256,6 +262,8 @@ class AppConfig:
 
     @property
     def llm_api_key(self) -> str:
+        if self._raw.get("llm_provider") == "api":
+            return self._raw.get("llm_api_key", "")
         return os.environ.get(
             "OPENAI_API_KEY",
             self._raw.get("llm_api_key", ""),

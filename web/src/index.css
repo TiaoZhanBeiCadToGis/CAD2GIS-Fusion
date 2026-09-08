@@ -1,0 +1,29 @@
+:root {
+  --bg:#070a0d;
+  --surface:#0a0f13;
+  --surface-2:#0d1317;
+  --lime:#caff54;
+  --cyan:#80dfe0;
+  --strong:#f2f6f3;
+  --muted:rgba(232,241,237,.57);
+  --faint:rgba(225,236,232,.32);
+  --line:rgba(215,233,226,.14);
+  --soft-line:rgba(215,233,226,.09);
+  --sans:"Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif;
+  --mono:"Cascadia Mono","SFMono-Regular",Consolas,monospace;
+  color:var(--strong);
+  background:var(--bg);
+  font-family:var(--sans);
+  font-synthesis:none;
+  text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:antialiased;
+}
+*{box-sizing:border-box}
+html{background:var(--bg);scroll-behavior:smooth}
+body{margin:0;min-width:320px;min-height:100vh;background:var(--bg)}
+button,input,textarea,select{font:inherit}
+button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+button{color:inherit}
+a{color:inherit}
+::selection{background:var(--lime);color:#071008}

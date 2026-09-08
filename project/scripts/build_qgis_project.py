@@ -13,13 +13,13 @@ import json
 import os
 from pathlib import Path
 import sys
+from urllib.parse import quote
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from cad2gis.qgis_style_catalog import (
-    imb_anomaly_symbol_properties,
     imb_review_filter_expression,
     load_legend_catalog,
     observed_legend_entries,
@@ -430,24 +430,6 @@ def _catalog_symbol(
         "outline_width": str(spec.get("outline_width") or 0.45),
         "size": str(spec.get("size") or (5.2 if layer.name() == "BOITE" else 4.8)),
     })
-    if layer.name() == "IMB" and imb_review_expression:
-        anomaly_style = LEGEND_CATALOG["layers"]["IMB"]["anomaly_style"]
-        properties = imb_anomaly_symbol_properties(
-            imb_review_expression, spec, anomaly_style,
-        )
-        symbol_layer = symbol.symbolLayer(0)
-        symbol_layer.setDataDefinedProperty(
-            QgsSymbolLayer.PropertySize,
-            QgsProperty.fromExpression(properties["size"]),
-        )
-        symbol_layer.setDataDefinedProperty(
-            QgsSymbolLayer.PropertyStrokeColor,
-            QgsProperty.fromExpression(properties["outline_color"]),
-        )
-        symbol_layer.setDataDefinedProperty(
-            QgsSymbolLayer.PropertyStrokeWidth,
-            QgsProperty.fromExpression(properties["outline_width"]),
-        )
     return symbol
 
 
@@ -601,8 +583,18 @@ def _add_xyz(
     attribution: str = "",
     attribution_url: str = "",
     max_zoom: int = 20,
+    referer: str = "",
 ) -> QgsRasterLayer | None:
-    uri = f"type=xyz&url={url}&zmin=0&zmax={max_zoom}"
+    # XYZ URLs are nested inside the WMS provider URI.  Encode their query
+    # separators/placeholders so they cannot be parsed as provider parameters,
+    # and declare Web Mercator explicitly as recommended by the QGIS cookbook.
+    encoded_url = quote(url, safe=":/")
+    uri = (
+        f"type=xyz&url={encoded_url}&zmin=0&zmax={max_zoom}"
+        "&crs=EPSG3857&tilePixelRatio=0"
+    )
+    if referer:
+        uri += f"&referer={quote(referer, safe=':/')}"
     layer = QgsRasterLayer(uri, name, "wms")
     if not layer.isValid():
         return None
@@ -655,9 +647,13 @@ def build(
     profile: str = "auto",
     basemap_mode: str = "auto",
     shape_dir: Path | None = None,
+    project_instance: QgsProject | None = None,
 ) -> dict:
     _apply_gpkg_field_definitions(gpkg)
-    project = QgsProject.instance()
+    # The CLI uses the singleton.  QGIS plugins can inject a standalone
+    # QgsProject, build the exact same portable QGZ without mutating the user's
+    # current session, and open that QGZ only after it has passed reload checks.
+    project = project_instance or QgsProject.instance()
     project.clear()
     # A template delivery must remain portable when the entire project folder
     # is copied.  The QGZ therefore stores relative references to Shape/*.shp.
@@ -722,10 +718,12 @@ def build(
         # above OSM so enabling it has an immediate visual effect.
         satellite = _add_xyz(
             project, "Google Satellite Hybrid",
-            "https://mt1.google.com/vt/lyrs%3Dy%26x%3D{x}%26y%3D{y}%26z%3D{z}",
+            "https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}",
             visible=False,
             attribution="Google",
             attribution_url="https://www.google.com/help/terms_maps/",
+            max_zoom=19,
+            referer="https://www.google.com/",
         )
         if satellite:
             basemaps.append(satellite)

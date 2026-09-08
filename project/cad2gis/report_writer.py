@@ -205,11 +205,13 @@ class ReportWriter:
             "stacked_schematic": ctx.stats.get("stacked_schematic", {}),
             "spatial_partition": ctx.stats.get("spatial_partition", {}),
             "semantic_enrichment": ctx.stats.get("semantic_enrichment", {}),
+            "semantic_evidence_gate": ctx.stats.get("semantic_evidence_gate", {}),
             "coordinate_transform": ctx.stats.get("geodata_transform", {}),
             "telecom_delivery": ctx.stats.get("telecom_delivery", {}),
             "endpoint_linking": ctx.stats.get("endpoint_linking", {}),
             "context_inference": ctx.stats.get("context_inference", {}),
             "llm_context": ctx.stats.get("llm_context", {}),
+            "llm_candidates": ctx.stats.get("llm_candidates", []),
             # This is frozen after every field-producing stage.  Keep it in
             # the public audit artifact so DWG-derived participant defaults,
             # strict-field migrations and evidence-gate results are visible
@@ -368,30 +370,16 @@ class ReportWriter:
     def _health_dict(self, health) -> Dict[str, Any]:
         if health is None:
             return {"available": False}
-        ea = health.error_analysis
-        error_analysis = ea.to_dict() if ea else {}
-        integrity = error_analysis.get("integrity", {}) or {}
-        accuracy = error_analysis.get("accuracy", {}) or {}
-        consistency = error_analysis.get("consistency", {}) or {}
-        structural_errors = (
-            int(integrity.get("missing_layer", 0) or 0)
-            + int(integrity.get("missing_feature", 0) or 0)
-            + sum(accuracy.values())
-            + sum(consistency.values())
-        )
-        missing_attribute = int(integrity.get("missing_attribute", 0) or 0)
-        # Composite score keeps the established project scoring contract. These
-        # two decomposed scores make clear whether a low score comes from CAD
-        # business attributes or from actual geometry/semantic/topology defects.
-        structural_score = max(0.0, 1.0 - structural_errors * 0.05)
-        attribute_completeness_score = max(
-            0.0, 1.0 - min(missing_attribute * 0.001, 0.2)
-        )
+        error_analysis = health.error_analysis.to_dict() if health.error_analysis else {}
+        breakdown = getattr(health, "score_breakdown", {})
+        structural_score = health.score
+        attribute_completeness_score = breakdown.get("attribute_completeness")
         return {
             "available": True,
             "score": round(health.score, 4),
             "structural_score": round(structural_score, 4),
-            "attribute_completeness_score": round(attribute_completeness_score, 4),
+            "attribute_completeness_score": round(attribute_completeness_score, 4) if attribute_completeness_score is not None else None,
+            "score_breakdown": breakdown,
             "mapping_rate": round(health.mapping_rate, 4),
             "total_entities": health.total_entities,
             "mapped_entities": health.mapped_entities,

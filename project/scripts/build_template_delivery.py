@@ -33,23 +33,8 @@ LAYERS = ("SITE", "BOITE", "PTECH", "IMB", "CABLE", "INFRASTRUCTURE", "ZPM", "ZN
 
 
 def _find_qgis_python(explicit: Path | None) -> Path:
-    candidates = []
-    if explicit:
-        candidates.append(explicit)
-    if os.environ.get("QGIS_PYTHON_BAT"):
-        candidates.append(Path(os.environ["QGIS_PYTHON_BAT"]))
-    discovered = shutil.which("python-qgis-ltr.bat") or shutil.which("python-qgis.bat")
-    if discovered:
-        candidates.append(Path(discovered))
-    candidates.extend(Path("D:/").glob("QGIS */bin/python-qgis-ltr.bat"))
-    candidates.extend(Path("D:/Tools").glob("QGIS */bin/python-qgis-ltr.bat"))
-    candidates.extend(Path("C:/Program Files").glob("QGIS */bin/python-qgis-ltr.bat"))
-    for candidate in candidates:
-        if candidate and candidate.is_file():
-            return candidate.resolve()
-    raise FileNotFoundError(
-        "QGIS Python was not found. Set QGIS_PYTHON_BAT to python-qgis-ltr.bat."
-    )
+    from cad2gis.runtime_paths import find_qgis_python
+    return find_qgis_python(explicit)
 
 
 def _validate_shape(shape_dir: Path, qgz: Path) -> None:
@@ -83,6 +68,8 @@ def _write_validated_manifest(
     for name, value in (
         ("audit_report_json", context.stats.get("report_json")),
         ("audit_report_html", context.stats.get("report_html")),
+        ("review_workbench", context.stats.get("review_workbench")),
+        ("review_manifest", context.stats.get("review_manifest")),
     ):
         if value and Path(value).is_file():
             candidates[name] = Path(value)
@@ -116,10 +103,13 @@ def main() -> int:
     parser.add_argument("input", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--project-name")
-    parser.add_argument("--profile", choices=("auto", "morocco", "indonesia"), default="auto")
+    parser.add_argument("--profile", choices=("auto", "morocco", "indonesia"), default="auto",
+                        help="QGIS styling only; reviewed drawing rules require --semantic-profile")
     parser.add_argument("--semantic-profile", type=Path,
                         help="drawing-specific semantic evidence YAML")
     parser.add_argument("--basemap", choices=("auto", "on", "off"), default="auto")
+    parser.add_argument("--enable-llm", action="store_true",
+                        help="request LLM review candidates after deterministic topology")
     parser.add_argument("--qgis-python", type=Path)
     args = parser.parse_args()
 
@@ -128,6 +118,9 @@ def main() -> int:
     output.mkdir(parents=True, exist_ok=True)
     project_root = PROJECT_ROOT
     config = AppConfig(config_dir=project_root / "config").load()
+    # Keep template exports aligned with the local HTTP/QGIS application:
+    # freeze a fresh review page against this run's final objects and sources.
+    config._raw["review_workbench_enabled"] = True
     if args.semantic_profile:
         config.apply_semantic_profile(args.semantic_profile)
     started = time.perf_counter()
@@ -144,6 +137,7 @@ def main() -> int:
         str(output),
         config,
         output_format="gpkg",
+        enable_llm=args.enable_llm,
         on_progress=show_progress,
     )
 

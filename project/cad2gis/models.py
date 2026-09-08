@@ -138,6 +138,7 @@ class PrecheckReport:
     table_filtered: int = 0   # 被通用表格网格识别器标记为版面元素的图元数
     profile_layout_marked: int = 0  # profile-specific detail/layout evidence
     spatial_zone: Dict[str, Any] = field(default_factory=dict)  # [STD-32] 区域自动检测报告
+    timings_seconds: Dict[str, float] = field(default_factory=dict)
 
     @property
     def issue_count(self) -> int:
@@ -453,6 +454,7 @@ class DesignHealthReport:
     error_analysis: ErrorAnalysis = field(default_factory=ErrorAnalysis)
     geometry_relation_issues: List[Dict[str, Any]] = field(default_factory=list)  # 平行/正交/共端点异常 [STD-31]
     score: float = 0.0
+    score_breakdown: Dict[str, Any] = field(default_factory=dict)
     warnings: List[str] = field(default_factory=list)
     suggestions: List[str] = field(default_factory=list)
 

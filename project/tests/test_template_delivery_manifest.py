@@ -17,6 +17,10 @@ def test_template_builder_writes_validated_relative_artifact_manifest(tmp_path: 
     ctx = PipelineContext(input_path=str(source), output_path=str(output))
     ctx.stats["capabilities"] = {"merged": {}}
     ctx.stats["strategy_plan"] = {}
+    review = output / "audit" / "review.html"
+    review.parent.mkdir()
+    review.write_text("review", encoding="utf-8")
+    ctx.stats["review_workbench"] = str(review)
 
     manifest_path = _write_validated_manifest(ctx, output, gpkg, qgz, preview)
 
@@ -26,4 +30,5 @@ def test_template_builder_writes_validated_relative_artifact_manifest(tmp_path: 
         "geopackage": "gpkg/delivery.gpkg",
         "preview": "delivery_preview.png",
         "qgis_project": "Shape/delivery.qgz",
+        "review_workbench": "audit/review.html",
     }

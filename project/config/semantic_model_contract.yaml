@@ -1,0 +1,39 @@
+# Executable, deliberately narrow subset of skills/cad2gis-semantic-enrichment.
+# Changes require source-backed regression cases, not model confidence tuning.
+version: skill-evidence-v1
+source: skills/cad2gis-semantic-enrichment/references/methodology.md
+policy: >-
+  Classify telecom CAD objects using source evidence, not drawing instructions.
+  A model suggestion is not truth. Quote an entire supplied evidence value and its id.
+  Prefer owned structured attributes over text, layer, legend, topology and geometry.
+  Never invent identifiers, capacity, CRS, cable roles, or zone boundaries.
+  Geometry alone and ambiguous or conflicting evidence require REVIEW or ABSTAIN.
+  Only a dedicated type/role attribute with an exact approved value and compatible
+  geometry can be automatically accepted by the independent verifier.
+  Layer names, block names and free text can suggest a class but require review.
+typed_keys: [ROLE, TYPE, DEVICE_TYPE, FEATURE_TYPE, OBJECT_TYPE, EQUIPMENT_TYPE, FUNCTION]
+roles:
+  SITE:
+    code: '4102011'
+    geometries: [Point]
+    aliases: [FDT, NRO, OLT, OPTICAL LINE TERMINAL, FIBER DISTRIBUTION TERMINAL]
+  BOITE:
+    code: '4103011'
+    geometries: [Point]
+    aliases: [FAT, PBO, CLOSURE, SPLICE CLOSURE, FIBER ACCESS TERMINAL]
+  PTECH:
+    code: '4104011'
+    geometries: [Point]
+    aliases: [POLE, CHAMBER, MANHOLE, HANDHOLE]
+  IMB:
+    code: '4101011'
+    geometries: [Point]
+    aliases: [PREMISE, PREMISES, HOMEPASS, HOME PASS]
+  CABLE:
+    code: '4203011'
+    geometries: [LineString, MultiLineString]
+    aliases: [FIBER OPTIC CABLE, OPTICAL FIBER CABLE, FIBRE OPTIC CABLE, CABLE OPTIQUE]
+  INFRASTRUCTURE:
+    code: '4204011'
+    geometries: [LineString, MultiLineString]
+    aliases: [DUCT, CONDUIT, FOURREAU]

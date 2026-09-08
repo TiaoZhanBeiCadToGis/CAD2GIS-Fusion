@@ -12,6 +12,7 @@ import logging
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
+from .exceptions import CAD2GISError
 from .models import (
     CADPrimitive,
     DesignHealthReport,
@@ -24,6 +25,10 @@ from .models import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+class PipelineCancelled(CAD2GISError):
+    """Explicit cooperative cancellation, distinct from a broken UI callback."""
 
 
 @dataclass
@@ -86,6 +91,8 @@ class PipelineContext:
         if self.on_progress:
             try:
                 self.on_progress(message)
+            except PipelineCancelled:
+                raise
             except Exception:
                 pass
         logger.info(message)

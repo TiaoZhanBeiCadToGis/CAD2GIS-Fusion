@@ -244,7 +244,7 @@ class DesignChecker:
                 rule_id="2.00",
                 category="坐标系一致性",
                 layer="ALL",
-                severity="WARNING",
+                severity="INFO",
                 message=f"源坐标系(EPSG:{source_epsg})与目标坐标系(EPSG:{expected_epsg})不一致",
             ))
 
@@ -332,6 +332,10 @@ class DesignChecker:
             for feat in features:
                 props = feat.to_geojson_properties()
                 for field, domain in self.value_domains.items():
+                    # TYPE is overloaded across the eight-layer schema. The
+                    # loaded Type boite.csv is authoritative only for BOITE.
+                    if field == "TYPE" and layer_name != "BOITE":
+                        continue
                     val = props.get(field)
                     if val is None or str(val).strip() == "":
                         continue
@@ -391,6 +395,10 @@ class DesignChecker:
             ref_pm = self._get_prop(feat, "REF_PM")
             if ref_pm:
                 pm_to_cables.setdefault(ref_pm, []).append(code)
+            # A declared distribution cable's actual root endpoint is direct
+            # connectivity evidence even when optional REF_PM is absent.
+            if orig in site_cable_root_codes and orig != ref_pm:
+                pm_to_cables.setdefault(orig, []).append(code)
 
         # A PBO may legitimately sit on the interior of a cable segment, not
         # only at ORIGINE/EXTREMITE.  The finalizer snaps every confirmed
@@ -900,15 +908,33 @@ class DesignChecker:
             consistency={"topology_error": sum(1 for e in errors if e.category == "几何检测")},
         )
 
-        # 评分 #51:结构性错误(孤立性/拓扑/几何/文件完整性等)按原公式扣分;
-        # "字段检查"(必填字段空)属数据缺失——CAD 输入本无 GIS 成品属性,分类阶段无法
-        # 填补,属性补全是后续工作。单独封顶扣 0.2,避免大量空字段刷穿健康评分。
-        field_check_items = [item for item in self.items if item.category == "字段检查"]
-        structural_errors = [e for e in errors if e.category != "字段检查"]
-        structural_warnings = [w for w in warnings if w.category != "字段检查"]
-        structural_penalty = len(structural_errors) * 0.05 + len(structural_warnings) * 0.01
-        field_penalty = min(len(field_check_items) * 0.001, 0.2)
-        score = max(0.0, 1.0 - structural_penalty - field_penalty)
+        # v2: scale-invariant affected-object rate; missing source attributes
+        # are a separate readiness metric, not evidence of conversion damage.
+        defects = {}
+        for item in self.items:
+            if item.rule_id == "4.10" or item.severity not in {"ERROR", "WARNING"}:
+                continue
+            if not item.handle and item.severity == "WARNING":
+                continue  # source CRS/empty-layer context is reported separately
+            weight = 1.0 if item.severity == "ERROR" else 0.25
+            key = (item.layer, item.handle or item.rule_id)
+            defects[key] = max(defects.get(key, 0), weight)
+        global_errors = [i for i in errors if not i.handle]
+        score = max(0.0, 1 - sum(defects.values()) / max(total, 1)) if total else 0.0
+        if global_errors:
+            score = 0.0
+        opportunities = sum(len(fs) * sum(f.get("rule_required") == "O"
+            for f in self.layer_fields.get(layer, {}).get("fields", []))
+            for layer, fs in fbl.items())
+        missing = sum(i.rule_id == "4.10" for i in self.items)
+        breakdown = {"version": "affected-objects-v2", "denominator": total,
+            "affected_objects": len(defects), "weighted_affected": sum(defects.values()),
+            "error_objects": sum(v == 1 for v in defects.values()),
+            "warning_weight": 0.25, "global_errors": len(global_errors),
+            "required_field_opportunities": opportunities, "missing_fields": missing,
+            "attribute_completeness": max(0, 1-missing/opportunities) if opportunities else None,
+            "scope": "formal_output_structural_checks_not_accuracy",
+            "source_completeness": "not_measured_without_independent_gt"}
 
         return DesignHealthReport(
             total_entities=total,
@@ -930,6 +956,7 @@ class DesignChecker:
             geometry_relation_issues=[{"type": "geometry", "handle1": i.handle, "layer": i.layer}
                                      for i in self.items if i.category == "几何检测"],
             score=score,
+            score_breakdown=breakdown,
             warnings=[i.message for i in warnings],
             suggestions=[f"修复{len(errors)}个错误, {len(warnings)}个警告"],
         )

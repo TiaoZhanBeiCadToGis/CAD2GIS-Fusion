@@ -28,14 +28,18 @@ import logging
 import math
 import re
 import statistics
+import time
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+import shapely
 from shapely.geometry import (
     LineString,
     Point,
     Polygon,
+    box,
 )
 from shapely.ops import unary_union
+from shapely.strtree import STRtree
 
 from .exceptions import PreprocessError
 from .models import CADPrimitive, PrecheckItem, PrecheckReport
@@ -319,11 +323,11 @@ def merge_broken_lines(
     primitives: List[CADPrimitive],
     tolerance: float = 0.01,
 ) -> List[CADPrimitive]:
-    """合并首尾距离 < tolerance 的 LINE（同图层）[STD-16]
+    """合并同图层相接 LINE，并以 tolerance 控制回写匹配 [STD-16]。
 
-    策略：按图层分组，组内对 LineString 做端点近邻合并。
-    使用 shapely.polygonize + unary_union 处理一般情形，
-    再回写为 CADPrimitive（保留首个 handle，合并几何）。
+    策略：按图层分组，union/linemerge 后回写 CADPrimitive。
+    用空间索引筛选可能通过最大顶点距离门限的结果，再精确匹配。
+    保留旧版候选顺序、严格距离门限和 HANDLE 分配行为。
 
     仅处理 LineString；Polygon/Point 不参与。
     """
@@ -347,7 +351,7 @@ def merge_broken_lines(
             merged_map[layer] = prims
             continue
 
-        # 端点近邻合并：把容差内的端点视为可连接，用 union+polygonize 重建
+        # 保持已有精确 union/linemerge；微小断口的语义修复在下游执行。
         geoms = [p.geometry for p in lines]
         try:
             merged = _merge_linestrings(geoms, tolerance)
@@ -360,6 +364,8 @@ def merge_broken_lines(
         # 的最大距离做空间匹配。匹配方向：原始→合并（避免贪心级联错位）
         new_prims: List[CADPrimitive] = list(others)
         merged_used: set = set()  # 已被占用的合并结果索引
+        merged_tree = STRtree(merged)
+        match_threshold = max(tolerance * 100, 1.0)
 
         for i, line in enumerate(lines):
             pts: List[Tuple[float, float]] = []
@@ -373,17 +379,28 @@ def merge_broken_lines(
             # 找最大顶点距离最小的合并结果（正确匹配 → max_dist ≈ 0）
             best_j: Optional[int] = None
             best_max = float("inf")
-            for j, mg in enumerate(merged):
+            # Every accepted result must be within the threshold of the first
+            # vertex (as well as every other vertex). Its bbox must therefore
+            # intersect this square. This is a lossless candidate filter, not
+            # nearest-only matching: an occupied best candidate may have a
+            # second eligible result. Sorting preserves the old tie-break.
+            px, py = pts[0]
+            candidates = merged_tree.query(box(
+                px - match_threshold, py - match_threshold,
+                px + match_threshold, py + match_threshold,
+            ))
+            vertices = shapely.points(pts)
+            for j in sorted(int(index) for index in candidates):
                 if j in merged_used:
                     continue
-                max_d = max(mg.distance(Point(px, py)) for px, py in pts)
+                mg = merged[j]
+                max_d = float(shapely.distance(mg, vertices).max())
                 if max_d < best_max:
                     best_max = max_d
                     best_j = j
 
             # 正确匹配的 max_dist 应小于重合并容差（端点衔接不会让整条线位移）
-            MATCH_THRESHOLD = max(tolerance * 100, 1.0)  # 至少 1m，tolerance 很小则放大
-            if best_j is not None and best_max < MATCH_THRESHOLD:
+            if best_j is not None and best_max < match_threshold:
                 base = lines[i]
                 base.geometry = merged[best_j]
                 new_prims.append(base)
@@ -418,14 +435,14 @@ def merge_broken_lines(
 def _merge_linestrings(
     geoms: List[LineString], tolerance: float,
 ) -> List[LineString]:
-    """端点近邻合并工具：snap 后 union+polygonize 提取合并线。
+    """精确 union/linemerge 工具；此处不做容差吸附或猜测断口。
 
     返回合并后的 LineString 列表（可能少于输入）。
     """
 
     if not geoms:
         return []
-    # 用 box 容差做 snap，让端点在容差内被视为同点
+    # tolerance 由调用方用于回写匹配，不能视为已经执行了 snap。
     merged = unary_union(geoms)
     # 若结果已是 LineString/MultiLineString，直接返回其组件
     if merged.geom_type == "LineString":
@@ -1177,14 +1194,26 @@ def preprocess(
             except Exception:
                 pass
 
+    started = checkpoint = time.perf_counter()
     _progress(f"[preprocess] 输入 {len(primitives)} 图元")
 
     # 步骤0：预检
     report = precheck_quality(primitives, source_file=source_file)
+
+    def _record_timing(name: str) -> float:
+        nonlocal checkpoint
+        now = time.perf_counter()
+        elapsed = now - checkpoint
+        report.timings_seconds[name] = elapsed
+        checkpoint = now
+        return elapsed
+
+    _record_timing("precheck_quality")
     _progress(f"[preprocess] 预检: {report.issue_count} 问题")
 
     # 步骤1：几何修复
     cleaned = fix_geometries(primitives, report)
+    _record_timing("fix_geometries")
     _progress(f"[preprocess] 几何修复后: {len(cleaned)} 图元")
 
     # 步骤2：闭合线→面
@@ -1204,13 +1233,16 @@ def preprocess(
         if n_poly:
             _progress(f"[preprocess] 闭合线→面: {n_poly} 个")
 
+    _record_timing("closed_to_polygon")
     # 步骤3：断线合并
     if merge_tolerance and merge_tolerance > 0:
         cleaned = merge_broken_lines(cleaned, tolerance=merge_tolerance)
-        _progress(f"[preprocess] 断线合并后: {len(cleaned)} 图元")
+        elapsed = _record_timing("merge_broken_lines")
+        _progress(f"[preprocess] 断线合并后: {len(cleaned)} 图元 ({elapsed:.2f}s)")
 
     # 步骤4：去重
     cleaned = remove_duplicates(cleaned)
+    _record_timing("remove_duplicates")
     _progress(f"[preprocess] 去重后: {len(cleaned)} 图元")
 
     # 空间区域自动检测 [STD-32]：在现有特化检测器之前插入，不删除旧检测器。
@@ -1225,8 +1257,8 @@ def preprocess(
             eps_mode=zone_eps_mode,
         )
         report.spatial_zone = zone_report
-        if n_zone:
-            _progress(f"[preprocess] 空间区域检测: {n_zone} 个非物理标记")
+        elapsed = _record_timing("spatial_zones")
+        _progress(f"[preprocess] 空间区域检测: {n_zone} 个非物理标记 ({elapsed:.2f}s)")
 
     # 图例符号过滤：只消费上游自动检测出的区域，不保存任何样图坐标。
     n_legend = 0
@@ -1236,12 +1268,14 @@ def preprocess(
         )
         n_legend += filtered
     report.legend_filtered = n_legend
+    _record_timing("legend_filter")
     if n_legend:
         _progress(f"[preprocess] 图例过滤: {n_legend} 个")
 
     # 通用表格/图例网格识别：在业务规则前阻断 BOM 短线/小面被当作 BOITE。
     n_table = _mark_table_like_elements(cleaned, keep_legend=keep_legend)
     report.table_filtered = n_table
+    _record_timing("table_layout")
     if n_table:
         _progress(f"[preprocess] 表格网格标记: {n_table} 个")
 
@@ -1279,11 +1313,14 @@ def preprocess(
     if n_profile_table:
         _progress(f"[preprocess] 画像表格证据标记: {n_profile_table} 个")
 
+    _record_timing("profile_layout")
     # 步骤5：坐标转换（可由 do_reproject 关关；pipeline 推迟到 semantic_map 后执行，
     # 保证步骤2 面积阈值与 rule_engine 的 area_min/area>50 按源投影坐标系米²比较）
     if do_reproject and target_epsg is not None:
         cleaned = reproject(cleaned, source_epsg, target_epsg)
         _progress(f"[preprocess] 坐标转换: EPSG:{source_epsg}→{target_epsg}")
 
-    _progress(f"[preprocess] 完成: {len(cleaned)} 图元")
+    _record_timing("reproject")
+    report.timings_seconds["total"] = time.perf_counter() - started
+    _progress(f"[preprocess] 完成: {len(cleaned)} 图元 ({report.timings_seconds['total']:.2f}s)")
     return cleaned, report

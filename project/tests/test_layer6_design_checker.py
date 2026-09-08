@@ -98,11 +98,12 @@ class TestReport:
         report, _ = checker.check_all({"ZPM": [_zpm_feat()]})
         assert 0.0 <= report.score <= 1.0
 
-    def test_score_decreases_with_errors(self):
+    def test_missing_source_fields_are_readiness_not_structural_damage(self):
         """有错误 → score 低于满分 1.0（score=1-err*0.05-warn*0.01）"""
         checker = DesignChecker()
         report, _ = checker.check_all({"ZPM": [_zpm_feat()]})  # 全空 → 有 errors
-        assert report.score < 1.0
+        assert report.score == 1.0
+        assert report.score_breakdown["attribute_completeness"] < 1.0
 
     def test_field_check_capped_not_zeroed(self):
         """口径 #51:大量字段空不刷穿评分(字段检查封顶扣 0.2)。

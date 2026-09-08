@@ -82,7 +82,7 @@ from .output_writer import (
 from .preprocessor import preprocess, reproject_geometries
 from .semantic_enricher import backfill_semantic_fields, enrich_semantic_labels
 from .fibre_allocation_audit import apply_schematic_fibre_fields
-from .semantic_mapper import SemanticMapper
+from .semantic_mapper import SEMANTIC_HIT_MATCH_TYPES, SemanticMapper
 from .network_postprocessor import (
     BUSINESS_LAYER_BY_CODE,
     NON_PHYSICAL_ROLES,
@@ -208,6 +208,7 @@ class Pipeline:
                  enable_llm: bool = False,
                  keep_legend: bool = False):
         self.config = config or AppConfig().load()
+        self._base_config = self.config
         self.enable_llm = enable_llm
         self.keep_legend = keep_legend
         # standard_code → 标准GIS图层名(供 design_checker/output_writer/report_writer 分组)
@@ -241,6 +242,8 @@ class Pipeline:
         Returns:
             PipelineContext（含各层输出 + 摘要）
         """
+        from .reviewed_profiles import resolve_config
+        self.config = resolve_config(self._base_config, input_path)
         ctx = PipelineContext(
             input_path=os.path.abspath(input_path),
             source_epsg=self.config.source_epsg,
@@ -254,6 +257,10 @@ class Pipeline:
         # geometry are retained, but no template CODE is manufactured.
         resolved_profile = load_project_profile(project_profile) if project_profile else ProjectProfile("")
         previous_manifest = load_code_manifest(code_manifest)
+        from .engine_identity import engine_identity
+        ctx.stats["engine"] = engine_identity()
+        ctx.stats["reviewed_drawing_match"] = self.config.get("reviewed_drawing_match")
+        ctx.stats["semantic_profile"] = Path(self.config.get("semantic_profile_source")).name if self.config.get("semantic_profile_source") else None
         ctx.stats["project_profile_input"] = project_profile
         ctx.stats["code_manifest_input"] = code_manifest
 
@@ -267,6 +274,11 @@ class Pipeline:
             self._stage2e_spatial_partition(ctx)
             self._stage2f_topology_layout_framework(ctx)
             self._stage3_semantic_map(ctx)
+            if (self.enable_llm and self.config.get("llm_provider") in {"ollama", "api"}
+                    and (self.config.get("auto_rate") or {}).get("llm_context_enabled", True)):
+                from .skill_model import run_skill_model
+                ctx.report_progress("[层3d] 模型提议与源证据核验（构网前）")
+                run_skill_model(ctx, self.config)
             self._stage5_build_features(ctx)
             self._stage3b_annotation(ctx)
             self._stage3e_semantic_enrich(ctx)
@@ -280,8 +292,14 @@ class Pipeline:
             self._stage4c_multidimensional_classification(ctx)
             self._stage4d_fusion_fibre_audit(ctx)
             self._stage4e_finalize_field_evidence(ctx)
+            if (ctx.stats.get("llm_context") or {}).get("contract_version"):
+                from .skill_model import run_skill_model
+                run_skill_model(ctx, self.config, derived=True)
             self._stage5b_write(ctx, output_path)
             self._stage6_design_check(ctx)
+            if self.config.get("review_workbench_enabled", False):
+                from .review_workbench import build_workbench
+                build_workbench(ctx, Path(output_path).parent if ctx.output_format == "geojson" else Path(output_path))
             self._stage7_report(ctx, output_path)
         except CAD2GISError as ex:
             logger.error("流水线失败: %s (handle=%s, file=%s)",
@@ -338,8 +356,10 @@ class Pipeline:
             embedded = detected.get("embedded_geodata") or {}
             settings = self.config.get("telecom_delivery", {}) or {}
             if embedded.get("epsg") and settings.get("auto_use_embedded_crs", True):
+                if self.config.get("source_epsg_explicit") and ctx.source_epsg != int(embedded["epsg"]):
+                    raise ValueError("手动源 EPSG 与图纸 GEODATA 冲突，请核对坐标声明")
                 ctx.source_epsg = int(embedded["epsg"])
-                if settings.get("auto_reproject_embedded_crs", True):
+                if settings.get("auto_reproject_embedded_crs", True) and not self.config.get("target_epsg_explicit"):
                     ctx.target_epsg = int(settings.get("basemap_target_epsg", 4326))
         ctx.report_progress(
             f"[层1] 解析完成: {len(primitives)} 图元, {len(annotations)} 标注"
@@ -372,6 +392,9 @@ class Pipeline:
             cell=float(legend_cfg.get("cell", 15.0)),
             min_layers=int(legend_cfg.get("min_layers", 5)),
             min_symbols=int(legend_cfg.get("min_symbols", 5)),
+            allow_long_line_samples=bool(
+                profile_rules.get("allow_long_line_legend_samples", False)
+            ),
             title_texts=embedded_title_texts,
         )
         # do_reproject=False：坐标转换推迟到层4（semantic_map 之后），
@@ -407,6 +430,8 @@ class Pipeline:
         if precheck.profile_layout_marked:
             ctx.stats["profile_layout_marked"] = precheck.profile_layout_marked
         ctx.stats["drawing_profile"] = profile
+        ctx.stats["preprocess_timings_seconds"] = precheck.timings_seconds
+
         source_capabilities = detect_source_capabilities(
             ctx.cleaned_primitives,
             ctx.annotations,
@@ -511,6 +536,12 @@ class Pipeline:
         """
         ctx.report_progress("[层2.5] 图例感知")
         legend_cfg = (self.config.rules or {}).get("legend", {}) or {}
+        drawing_profile = str(ctx.stats.get("drawing_profile") or "")
+        profile_rules = (
+            (self.config.get("drawing_profiles") or {}).get(drawing_profile, {})
+        )
+        if not isinstance(profile_rules, dict):
+            profile_rules = {}
         embedded_title_texts = [
             str(row.get("text") or "")
             for row in ctx.stats.get("embedded_text_evidence", [])
@@ -526,6 +557,9 @@ class Pipeline:
             cell=float(legend_cfg.get("cell", 15.0)),
             min_layers=int(legend_cfg.get("min_layers", 5)),
             min_symbols=int(legend_cfg.get("min_symbols", 5)),
+            allow_long_line_samples=bool(
+                profile_rules.get("allow_long_line_legend_samples", False)
+            ),
             title_texts=embedded_title_texts,
         )
         legend = build_legend_dictionary(
@@ -649,7 +683,14 @@ class Pipeline:
         LLM output is attached as a review candidate and never mutates the
         deterministic standard code.
         """
+        if (ctx.stats.get("llm_context") or {}).get("contract_version"):
+            # Audit derived families only after final zone splitting/field fill,
+            # so every review handle still exists in the exported GIS.
+            return
         if not self.enable_llm:
+            ctx.stats["llm_context"] = {"enabled": False, "reason": "enable_llm_false",
+                                        "signature_requests": 0,
+                                        **(self.config.get("llm_runtime_status") or {})}
             return
         settings = self.config.get("auto_rate") or {}
         if isinstance(settings, dict) and not settings.get(
@@ -668,11 +709,15 @@ class Pipeline:
         if ctx.legend_dictionary is not None:
             legend_labels = ctx.legend_dictionary.designer_labels
         signature_cache: Dict[str, SemanticResult] = {}
-        calls = abstained = candidate_count = duplicate_count = 0
+        calls = abstained = candidate_count = duplicate_count = skipped_budget = 0
+        max_requests = int(self.config.get("llm_max_requests", 12))
+        candidate_records = []
         for result in ctx.semantic_results:
+            if result.feature_type == "IGNORED_LAYOUT":
+                continue
             if (
                 not result.review_required
-                or result.standard_code not in UNCLASSIFIED_CODES
+                and result.confidence >= self.config.confidence_threshold
             ):
                 continue
             prim = prim_by_handle.get(result.handle)
@@ -700,6 +745,9 @@ class Pipeline:
                 "layer": prim.layer,
                 "geometry": prim.geometry_type_name,
                 "block_name": prim.block_name,
+                "text": prim.text_content,
+                "block_attrs": prim.block_attrs,
+                "xdata": prim.xdata,
                 "object_role": prim.attributes.get("object_role"),
                 "abc_codes": [
                     item.get("code")
@@ -707,15 +755,23 @@ class Pipeline:
                     if isinstance(item, dict)
                 ],
             }
+            signature_payload["context"] = context
             signature = json.dumps(
-                signature_payload, ensure_ascii=False, sort_keys=True
+                signature_payload, ensure_ascii=False, sort_keys=True, default=str
             )
             llm_result = signature_cache.get(signature)
             if llm_result is None:
+                if calls >= max_requests or getattr(engine, "failures", 0) >= 2:
+                    skipped_budget += 1
+                    continue
                 llm_result = engine.enhance(prim, spatial_context=context,
                                             legend_context=legend_labels)
                 signature_cache[signature] = llm_result
                 calls += 1
+            candidate_records.append({"handle": result.handle,
+                "rule_code": result.standard_code, "model_code": llm_result.standard_code,
+                "model_type": llm_result.feature_type, "reason": llm_result.llm_hint,
+                "confidence": llm_result.confidence, "status": "PENDING_HUMAN_REVIEW"})
             llm_abstained = (
                 llm_result.standard_code in UNCLASSIFIED_CODES
                 or llm_result.feature_type in {"未知", "未分类点", "未分类线"}
@@ -751,7 +807,15 @@ class Pipeline:
                 )
             )
             candidate_count += 1
+        ctx.stats["llm_candidates"] = candidate_records
         ctx.stats["llm_context"] = {
+            "enabled": True, "model": self.config.llm_model,
+            "api_requests": getattr(engine, "requests", calls),
+            "cache_hits": getattr(engine, "cache_hits", 0),
+            "failures": getattr(engine, "failures", 0),
+            "last_error": getattr(engine, "last_error", None),
+            "skipped_budget": skipped_budget, "max_requests": max_requests,
+            "status": "failed" if getattr(engine, "failures", 0) else ("completed" if calls else "no_candidates"),
             "signature_requests": calls,
             "unique_signatures": len(signature_cache),
             "candidate_objects": candidate_count,
@@ -1072,8 +1136,38 @@ class Pipeline:
             if prim is None:
                 # 构造的 n:m 结果无对应 prim，跳过
                 continue
-            gis_features.append(build_gis_feature(prim, sem, source_crs=ctx.source_epsg))
+            feature = build_gis_feature(prim, sem, source_crs=ctx.source_epsg)
+            if sem.attributes.get("semantic_acceptance"):
+                feature.fixed_props["SEMANTIC_ACCEPTANCE"] = json.dumps(
+                    sem.attributes["semantic_acceptance"], ensure_ascii=False)
+            # A geometry fallback is a candidate, even when it guessed a valid
+            # business code. Do this before topology so guessed pipes cannot
+            # anchor real devices or become evidence for derived carriers.
+            evidence_kinds = {item.kind for item in sem.evidence}
+            if (
+                sem.review_required
+                and "geometry_pattern" in evidence_kinds
+                and not evidence_kinds.intersection(SEMANTIC_HIT_MATCH_TYPES)
+            ):
+                feature.fixed_props.update({
+                    "DATA_ROLE": "REVIEW_CANDIDATE",
+                    "REVIEW_REASON": "GEOMETRY_ONLY_NO_SEMANTIC_EVIDENCE",
+                    "CANDIDATE_STANDARD_CODE": sem.standard_code,
+                    "CANDIDATE_FEATURE_TYPE": sem.feature_type,
+                    "SEMANTIC_STATUS": "UNCONFIRMED_CANDIDATE",
+                })
+                feature.layer = "SEMANTIC_CANDIDATE"
+                ctx.review_features.append(feature)
+                continue
+            gis_features.append(feature)
         ctx.gis_features = gis_features
+        ctx.stats["semantic_evidence_gate"] = {
+            "geometry_only_quarantined": sum(
+                item.fixed_props.get("REVIEW_REASON") == "GEOMETRY_ONLY_NO_SEMANTIC_EVIDENCE"
+                for item in ctx.review_features
+            ),
+            "policy": "geometry_alone_is_not_business_truth",
+        }
         clean_delivery = bool((self.config.get("telecom_delivery", {}) or {}).get(
             "clean_eight_layer_output", True
         ))
@@ -1294,7 +1388,7 @@ class Pipeline:
         cable_delivery = settings.get("cable_delivery", {}) or {}
         capabilities = resolve_pipeline_capabilities(settings)
         configured_region = str(settings.get("region_code") or "").upper()
-        region = str(configured_region or "UNSPECIFIED").upper()
+        region = configured_region
         id_stats = normalize_telecom_identifiers(
             ctx.gis_features,
             ctx.annotations,

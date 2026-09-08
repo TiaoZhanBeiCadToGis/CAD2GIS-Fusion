@@ -1,0 +1,75 @@
+name: morocco_aga_final99
+profile_version: "2026-08-27-final99-provisional"
+freeze_status: PROVISIONAL
+conversion_run_id: repro_20260826_155459_final_Morocco
+rule_version: TELECOM-MULTIDIM-2.0.0
+primary_freeze_artifact: QGZ
+qgis_contract_required: true
+
+source_file: project/data/cad_input/AGA-Al Baraka TR2-含坐标系.dwg
+gpkg: "project/data/archive/external_repro/20260826_155459/Morocco/gpkg/AGA-Al Baraka TR2-含坐标系.gpkg"
+qgz: "project/data/archive/external_repro/20260826_155459/Morocco/Shape/AGA_Morocco.qgz"
+report: "project/data/archive/external_repro/20260826_155459/Morocco/AGA-Al Baraka TR2-含坐标系_report.json"
+freeze_table: project/docs/gis/intelligent_design/AGA设计输入冻结表_final_Morocco_99_临时基线_20260827.xlsx
+
+source_crs: EPSG:26192
+output_crs: EPSG:4326
+crs_status: SOURCE_CONFIRMED_OUTPUT_REPROJECTED
+
+layer_counts:
+  SITE: 0
+  BOITE: 47
+  PTECH: 0
+  IMB: 0
+  CABLE: 25
+  INFRASTRUCTURE: 25
+  ZPM: 1
+  ZNRO: 1
+
+absence_reasons:
+  SITE: NOT_PRESENT_IN_SOURCE
+  PTECH: NOT_YET_DESIGNED
+  IMB: NOT_PRESENT_IN_SOURCE
+absence_reason_status:
+  SITE: PENDING_GIS_CONFIRMATION
+  PTECH: GIS_CONFIRMED
+  IMB: PENDING_GIS_CONFIRMATION
+
+field_source_registry: project/config/field_source_registry.json
+code_dependency_rules: project/config/design/code_dependency_rules.yaml
+direction_evidence_status: NOT_RECORDED_BY_CONVERTER
+geometry_history_status: NOT_RECORDED_BY_CONVERTER
+
+unresolved_items:
+  - issue_id: AGA-FINAL99-001
+    type: EMPTY_LAYER_REASON
+    layer: SITE
+    status: OPEN
+    blocking_scope: GIS_APPROVAL
+    reason: 转换报告记录源图无可证实 SITE 要素；NOT_PRESENT_IN_SOURCE 尚待 GIS 签字。
+  - issue_id: AGA-FINAL99-002
+    type: EMPTY_LAYER_REASON
+    layer: IMB
+    status: OPEN
+    blocking_scope: GIS_APPROVAL
+    reason: 转换报告记录源图无可证实 IMB 要素；NOT_PRESENT_IN_SOURCE 尚待 GIS 签字。
+  - issue_id: DIRECTION_EVIDENCE_INCOMPLETE
+    type: DIRECTION_EVIDENCE_INCOMPLETE
+    status: OPEN
+    blocking_scope: AUTO_DIRECTION_REPAIR
+    reason: 当前报告未记录每条 CABLE 的 CAD 源绘制方向；不得由现有 LineString 首点反推。
+  - issue_id: AGA-FINAL99-004
+    type: HUMAN_GROUND_TRUTH_MISSING
+    status: OPEN
+    blocking_scope: GIS_APPROVAL
+    reason: 方向、字段竞争证据和 CODE 直接引用尚未完成 GIS 签字。
+  - issue_id: AGA-FINAL99-005
+    type: EXTERNAL_INPUT_PACKAGE
+    status: OPEN
+    blocking_scope: REPRODUCIBILITY
+    reason: final_Morocco 99 条候选来自外部复现实验，需按相对路径恢复原始冻结文件；manifest 记录绝对路径和哈希，但数据包尚未纳入仓库。
+  - issue_id: AGA-FINAL99-006
+    type: PREVIOUS_BASELINE_SUPERSEDED
+    status: OPEN
+    blocking_scope: NONE
+    reason: 124 条 aga-v31-provisional 保留为历史候选；当前开发入口切换到 final_Morocco 99 条临时基线。

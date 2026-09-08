@@ -13,6 +13,25 @@ from cad2gis.project_profile import (
 from cad2gis.field_evidence import evidence_for
 
 
+def test_final_field_summary_counts_late_objects_without_rewriting_assignment_history():
+    from cad2gis.project_profile import refresh_field_fill_summary
+    from fusion_test_helpers import feature
+
+    features = [
+        feature("ZPM", "ROOT-1", Polygon([(0, 0), (1, 0), (1, 1), (0, 0)]), {"CODE": "FDT-01"}),
+        feature("ZPM", "ROOT-2", Polygon([(1, 0), (2, 0), (2, 1), (1, 0)]), {"CODE": "FDT-02"}),
+        feature("IMB", "SCHOOL", Point(0, 0), {"NOM": "School"}),
+    ]
+    report = {"formal_feature_count": 2, "assigned_code_count": 1, "unassigned_code_count": 1}
+    refresh_field_fill_summary(features, report)
+    refresh_field_fill_summary(features, report)
+    assert report["formal_feature_count"] == 3
+    assert report["assigned_code_count"] == 2
+    assert report["unassigned_code_count"] == 1
+    assert report["code_assignment_record_count"] == 1
+    assert sum(row["features"] for row in report["field_null_summary"].values()) == 3
+
+
 HEADERS = {
     "01_项目参数": ("PARAMETER", "VALUE", "REQUIRED", "SOURCE", "STATUS", "NOTES"),
     "02_CODE规则": (
