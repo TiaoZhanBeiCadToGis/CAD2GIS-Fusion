@@ -46,6 +46,7 @@ from .gaps import (
     stable_gap_id,
     write_gap_inventory,
 )
+from .gap_analysis import GapAnalysisError, analyze_engineering_gaps, load_design_profile
 from .metrics import summarize_design_metrics
 from .qgis_adapter import (
     QGIS_INTERFACE_ACTIONS,
@@ -74,6 +75,7 @@ __all__ = [
     "FrozenInputFile",
     "GapDecision",
     "GapDecisionStatus",
+    "GapAnalysisError",
     "GapInventory",
     "GapKind",
     "GapSeverity",
@@ -90,6 +92,7 @@ __all__ = [
     "ScoreBreakdown",
     "SpatialStatus",
     "load_design_input",
+    "load_design_profile",
     "load_gap_inventory",
     "evaluate_structural_constraints",
     "score_scenario",
@@ -97,6 +100,7 @@ __all__ = [
     "write_candidate_package",
     "validate_design_delivery",
     "summarize_design_metrics",
+    "analyze_engineering_gaps",
     "stable_gap_id",
     "write_gap_inventory",
 ]
