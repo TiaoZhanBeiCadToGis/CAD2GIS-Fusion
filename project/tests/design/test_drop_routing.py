@@ -16,6 +16,7 @@ from cad2gis.design.models import ConstraintStatus
 from cad2gis.design.drop_routing import DropRoutingError, generate_drop_scenario
 from cad2gis.design.qgis_adapter import QgisReviewRequest
 from cad2gis.design.review import ReviewError, ReviewService
+from cad2gis.design.versioning import DesignVersionError
 from cad2gis.design.workspace import DesignWorkspace
 from cad2gis.design.writers import load_candidate_package
 
@@ -63,9 +64,7 @@ def test_selected_premise_generates_traceable_unpublished_candidate():
     inventory = analyze_engineering_gaps(package, profile)
     gap = _only_gap(inventory, "UNCONNECTED_PREMISE")
 
-    scenario = generate_drop_scenario(
-        package, inventory, [gap.gap_id], profile
-    )
+    scenario = generate_drop_scenario(package, inventory, [gap.gap_id], profile)
 
     assert len(scenario.candidate_objects) == 1
     cable = scenario.candidate_objects[0]
@@ -78,8 +77,12 @@ def test_selected_premise_generates_traceable_unpublished_candidate():
     }
     assert "TYPE_CABLE" not in cable.attributes
     assert set(cable.source_objects) >= {
-        "SITE:S-1", "CABLE:C-ROOT", "BOITE:B-1", "IMB:I-1",
-        "INFRASTRUCTURE:INF-A", "INFRASTRUCTURE:INF-B",
+        "SITE:S-1",
+        "CABLE:C-ROOT",
+        "BOITE:B-1",
+        "IMB:I-1",
+        "INFRASTRUCTURE:INF-A",
+        "INFRASTRUCTURE:INF-B",
     }
     assert cable.review_required is True
     assert cable.design_status.value == "CANDIDATE"
@@ -129,10 +132,12 @@ def test_missing_authorized_carrier_reports_blocker_without_drawing_geometry():
     scenario = generate_drop_scenario(package, inventory, [gap.gap_id], profile)
 
     assert scenario.candidate_objects == []
-    assert scenario.metadata["blocked_gaps"] == [{
-        "gap_id": gap.gap_id,
-        "blocking_inputs": ["SUPPORTED_CARRIER_PATH"],
-    }]
+    assert scenario.metadata["blocked_gaps"] == [
+        {
+            "gap_id": gap.gap_id,
+            "blocking_inputs": ["SUPPORTED_CARRIER_PATH"],
+        }
+    ]
 
 
 def test_suspect_root_cable_requires_explicit_input_qualification_decision():
@@ -143,18 +148,14 @@ def test_suspect_root_cable_requires_explicit_input_qualification_decision():
     premise_gap = _only_gap(inventory, "UNCONNECTED_PREMISE")
     cable_gap = _only_gap(inventory, "SUSPECT_CABLE")
 
-    blocked = generate_drop_scenario(
-        package, inventory, [premise_gap.gap_id], profile
-    )
+    blocked = generate_drop_scenario(package, inventory, [premise_gap.gap_id], profile)
     qualified = generate_drop_scenario(
         package,
         inventory,
         [premise_gap.gap_id],
         profile,
         gap_decisions={
-            cable_gap.gap_id: _decision(
-                inventory, cable_gap, "CONFIRMED_VALID"
-            )
+            cable_gap.gap_id: _decision(inventory, cable_gap, "CONFIRMED_VALID")
         },
     )
 
@@ -163,9 +164,7 @@ def test_suspect_root_cable_requires_explicit_input_qualification_decision():
         "SERVICE_ROOT_REACHABILITY"
     ]
     assert len(qualified.candidate_objects) == 1
-    qualification = qualified.candidate_objects[0].extensions[
-        "qualified_gap_decisions"
-    ]
+    qualification = qualified.candidate_objects[0].extensions["qualified_gap_decisions"]
     assert [item["gap_id"] for item in qualification] == [cable_gap.gap_id]
     assert qualified.metadata["gap_decision_revision"] == 1
 
@@ -213,10 +212,12 @@ def test_selected_premise_needing_information_is_not_generated():
     )
 
     assert scenario.candidate_objects == []
-    assert scenario.metadata["blocked_gaps"] == [{
-        "gap_id": gap.gap_id,
-        "blocking_inputs": ["GAP_DECISION_NEEDS_INFORMATION"],
-    }]
+    assert scenario.metadata["blocked_gaps"] == [
+        {
+            "gap_id": gap.gap_id,
+            "blocking_inputs": ["GAP_DECISION_NEEDS_INFORMATION"],
+        }
+    ]
 
 
 def test_missing_port_evidence_is_unverifiable_and_not_filled_from_capacity_guess():
@@ -300,10 +301,12 @@ def test_service_relation_is_revalidated_after_gap_scan():
     scenario = generate_drop_scenario(package, inventory, [gap.gap_id], profile)
 
     assert scenario.candidate_objects == []
-    assert scenario.metadata["blocked_gaps"] == [{
-        "gap_id": gap.gap_id,
-        "blocking_inputs": ["EXPLICIT_SERVICE_RELATION"],
-    }]
+    assert scenario.metadata["blocked_gaps"] == [
+        {
+            "gap_id": gap.gap_id,
+            "blocking_inputs": ["EXPLICIT_SERVICE_RELATION"],
+        }
+    ]
 
 
 def test_drawing_scoped_premise_mode_rule_blocks_incompatible_route():
@@ -316,10 +319,12 @@ def test_drawing_scoped_premise_mode_rule_blocks_incompatible_route():
     scenario = generate_drop_scenario(package, inventory, [gap.gap_id], profile)
 
     assert scenario.candidate_objects == []
-    assert scenario.metadata["blocked_gaps"] == [{
-        "gap_id": gap.gap_id,
-        "blocking_inputs": ["PREMISE_CONNECTION_MODE"],
-    }]
+    assert scenario.metadata["blocked_gaps"] == [
+        {
+            "gap_id": gap.gap_id,
+            "blocking_inputs": ["PREMISE_CONNECTION_MODE"],
+        }
+    ]
 
 
 def test_drop_scenario_rejects_inventory_from_another_input_version():
@@ -356,7 +361,9 @@ def _completed_job(tmp_path):
         "conversion_run_id": "input-v1",
         "source": {"name": "synthetic.dwg", "sha256": "B" * 64},
         "converter": {
-            "engine": "test", "version": "test", "rule_version": "conversion-v1",
+            "engine": "test",
+            "version": "test",
+            "rule_version": "conversion-v1",
             "semantic_profile": "",
         },
         "crs": {"source_epsg": 32631, "target_epsg": 32631},
@@ -404,9 +411,79 @@ def test_workspace_writes_idempotent_candidate_package_without_mutating_facts(tm
     assert candidate_package.scenarios[0].to_record() == first.to_record()
     assert _sha256(source) == before
     assert summary["scenario_count"] == 1
-    assert summary["scenarios"] == [{
-        "scenario_id": first.scenario_id,
-        "path": f"design/scenarios/{first.scenario_id}",
-        "candidate_count": 1,
-        "blocked_gap_count": 0,
-    }]
+    assert summary["scenarios"] == [
+        {
+            "scenario_id": first.scenario_id,
+            "path": f"design/scenarios/{first.scenario_id}",
+            "candidate_count": 1,
+            "blocked_gap_count": 0,
+        }
+    ]
+
+
+def test_workspace_reviews_candidate_and_creates_separate_design_version(tmp_path):
+    root, profile_path = _completed_job(tmp_path)
+    workspace = DesignWorkspace.open(root, profile_path=profile_path)
+    inventory = workspace.analyze()
+    gap = _only_gap(inventory, "UNCONNECTED_PREMISE")
+    scenario = workspace.generate_drop_scenario([gap.gap_id])
+    candidate = scenario.candidate_objects[0]
+    session = workspace.open_review_session(scenario.scenario_id)
+    session.apply(_accept_request(scenario, candidate), expected_revision=0)
+    source_hash = _sha256(workspace.fact_gpkg)
+
+    version = workspace.create_version([candidate.candidate_id], actor="TL")
+
+    assert version.path.parent == workspace.design_dir / "versions"
+    assert version.manifest["included_candidate_ids"] == [candidate.candidate_id]
+    assert _sha256(workspace.fact_gpkg) == source_hash
+    assert workspace.summary()["version_count"] == 1
+
+
+def test_workspace_summary_ignores_non_version_staging_directories(tmp_path):
+    root, profile_path = _completed_job(tmp_path)
+    workspace = DesignWorkspace.open(root, profile_path=profile_path)
+    workspace.analyze()
+    transient = workspace.versions_dir / ".design-version-in-progress"
+    transient.mkdir(parents=True)
+
+    summary = workspace.summary()
+
+    assert summary["version_count"] == 0
+    assert summary["stage"] == "GAPS_ANALYZED"
+
+
+def test_workspace_aborts_version_if_validated_profile_changes_before_publish(
+    tmp_path, monkeypatch
+):
+    root, profile_path = _completed_job(tmp_path)
+    workspace = DesignWorkspace.open(root, profile_path=profile_path)
+    inventory = workspace.analyze()
+    gap = _only_gap(inventory, "UNCONNECTED_PREMISE")
+    scenario = workspace.generate_drop_scenario([gap.gap_id])
+    candidate = scenario.candidate_objects[0]
+    workspace.open_review_session(scenario.scenario_id).apply(
+        _accept_request(scenario, candidate), expected_revision=0
+    )
+    import cad2gis.design.versioning as versioning
+
+    real_write = versioning.write_candidate_package
+
+    def write_then_change_profile(*args, **kwargs):
+        result = real_write(*args, **kwargs)
+        profile_path.write_text(
+            profile_path.read_text(encoding="utf-8") + "\n# concurrent change\n",
+            encoding="utf-8",
+        )
+        return result
+
+    monkeypatch.setattr(
+        versioning, "write_candidate_package", write_then_change_profile
+    )
+
+    with pytest.raises(DesignVersionError, match="REVIEW_CONTEXT_CHANGED|context"):
+        workspace.create_version([candidate.candidate_id], actor="TL")
+
+    assert not any(
+        item.name.startswith("DVER-") for item in workspace.versions_dir.iterdir()
+    )

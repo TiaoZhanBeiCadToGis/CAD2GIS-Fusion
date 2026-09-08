@@ -42,6 +42,13 @@ from .input_package import DesignInputError, DesignInputPackage, load_design_inp
 from .models import Scenario, SpatialStatus
 from .optimization import generate_optimization_scenario as build_optimization_scenario
 from .session import PersistentReviewSession
+from .versioning import (
+    DesignVersion,
+    DesignVersionError,
+    _capture_version_guards,
+    create_design_version,
+    load_design_version,
+)
 from .writers import load_candidate_package, write_candidate_package
 
 
@@ -77,9 +84,12 @@ def _sha256_file(path: Path, chunk_size: int = 1024 * 1024) -> str:
 def _atomic_json(path: Path, payload: Mapping[str, Any]) -> Path:
     destination = Path(path)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    encoded = json.dumps(
-        dict(payload), ensure_ascii=False, indent=2, sort_keys=True, allow_nan=False
-    ) + "\n"
+    encoded = (
+        json.dumps(
+            dict(payload), ensure_ascii=False, indent=2, sort_keys=True, allow_nan=False
+        )
+        + "\n"
+    )
     temporary_name: str | None = None
     try:
         with tempfile.NamedTemporaryFile(
@@ -147,7 +157,9 @@ def _profile_source_digest(path: Path) -> str:
     if not isinstance(scope, Mapping):
         return ""
     value = str(scope.get("reviewed_drawing_sha256") or "").strip().upper()
-    if len(value) != 64 or any(character not in "0123456789ABCDEF" for character in value):
+    if len(value) != 64 or any(
+        character not in "0123456789ABCDEF" for character in value
+    ):
         return ""
     return value
 
@@ -170,7 +182,8 @@ class DesignWorkspace:
         root = Path(job_dir).resolve()
         if not root.is_dir():
             raise DesignWorkspaceError(
-                "JOB_DIRECTORY_NOT_FOUND", "completed conversion directory does not exist",
+                "JOB_DIRECTORY_NOT_FOUND",
+                "completed conversion directory does not exist",
                 path=str(root),
             )
         conversion_manifest = root / "conversion_manifest.json"
@@ -180,10 +193,13 @@ class DesignWorkspace:
                 "completed conversion manifest does not exist",
                 path=str(conversion_manifest),
             )
-        selected_profile = None if profile_path is None else Path(profile_path).resolve()
+        selected_profile = (
+            None if profile_path is None else Path(profile_path).resolve()
+        )
         if selected_profile is not None and not selected_profile.is_file():
             raise DesignWorkspaceError(
-                "DESIGN_PROFILE_NOT_FOUND", "design profile does not exist",
+                "DESIGN_PROFILE_NOT_FOUND",
+                "design profile does not exist",
                 path=str(selected_profile),
             )
         return cls(root, conversion_manifest, selected_profile)
@@ -213,13 +229,19 @@ class DesignWorkspace:
         return self.design_dir / "reviews"
 
     @property
+    def versions_dir(self) -> Path:
+        return self.design_dir / "versions"
+
+    @property
     def fact_gpkg(self) -> Path:
         manifest = self._load_conversion_manifest()
         return self._primary_gpkg(manifest)
 
     def _load_conversion_manifest(self) -> dict[str, Any]:
         try:
-            payload = json.loads(self.conversion_manifest_path.read_text(encoding="utf-8"))
+            payload = json.loads(
+                self.conversion_manifest_path.read_text(encoding="utf-8")
+            )
         except (OSError, UnicodeError, json.JSONDecodeError) as exc:
             raise DesignWorkspaceError(
                 "CONVERSION_MANIFEST_READ_ERROR",
@@ -228,7 +250,8 @@ class DesignWorkspace:
             ) from exc
         if not isinstance(payload, dict):
             raise DesignWorkspaceError(
-                "CONVERSION_MANIFEST_INVALID", "conversion manifest root must be an object"
+                "CONVERSION_MANIFEST_INVALID",
+                "conversion manifest root must be an object",
             )
         if str(payload.get("contract_version") or "") != CONVERSION_CONTRACT_VERSION:
             raise DesignWorkspaceError(
@@ -239,7 +262,8 @@ class DesignWorkspace:
         run_id = payload.get("conversion_run_id")
         if not isinstance(run_id, str) or not run_id.strip():
             raise DesignWorkspaceError(
-                "CONVERSION_MANIFEST_INVALID", "conversion_run_id must be a non-empty string"
+                "CONVERSION_MANIFEST_INVALID",
+                "conversion_run_id must be a non-empty string",
             )
         quality_gate = payload.get("quality_gate")
         if not isinstance(quality_gate, Mapping):
@@ -261,27 +285,34 @@ class DesignWorkspace:
     def _resolve_artifact(self, raw_value: Any, *, artifact: str) -> Path:
         if not isinstance(raw_value, (str, Path)) or not str(raw_value).strip():
             raise DesignWorkspaceError(
-                "ARTIFACT_PATH_INVALID", "artifact path must be a non-empty string",
+                "ARTIFACT_PATH_INVALID",
+                "artifact path must be a non-empty string",
                 artifact=artifact,
             )
         relative = Path(str(raw_value))
         if relative.is_absolute():
             raise DesignWorkspaceError(
-                "ARTIFACT_PATH_INVALID", "conversion artifact path must be relative",
-                artifact=artifact, path=str(relative),
+                "ARTIFACT_PATH_INVALID",
+                "conversion artifact path must be relative",
+                artifact=artifact,
+                path=str(relative),
             )
         resolved = (self.root / relative).resolve()
         try:
             resolved.relative_to(self.root)
         except ValueError as exc:
             raise DesignWorkspaceError(
-                "ARTIFACT_PATH_ESCAPE", "conversion artifact escapes the job directory",
-                artifact=artifact, path=str(relative),
+                "ARTIFACT_PATH_ESCAPE",
+                "conversion artifact escapes the job directory",
+                artifact=artifact,
+                path=str(relative),
             ) from exc
         if not resolved.is_file():
             raise DesignWorkspaceError(
-                "ARTIFACT_NOT_FOUND", "conversion artifact does not exist",
-                artifact=artifact, path=str(relative),
+                "ARTIFACT_NOT_FOUND",
+                "conversion artifact does not exist",
+                artifact=artifact,
+                path=str(relative),
             )
         return resolved
 
@@ -293,7 +324,8 @@ class DesignWorkspace:
             )
             if selected.suffix.lower() != ".gpkg":
                 raise DesignWorkspaceError(
-                    "PRIMARY_GPKG_INVALID", "named geopackage artifact is not a .gpkg file",
+                    "PRIMARY_GPKG_INVALID",
+                    "named geopackage artifact is not a .gpkg file",
                     path=str(selected),
                 )
             return selected
@@ -338,7 +370,8 @@ class DesignWorkspace:
         source = manifest.get("source")
         source_digest = (
             str(source.get("sha256") or "").strip().upper()
-            if isinstance(source, Mapping) else ""
+            if isinstance(source, Mapping)
+            else ""
         )
         if len(source_digest) != 64:
             return None
@@ -357,16 +390,22 @@ class DesignWorkspace:
             )
         return matches[0] if matches else None
 
-    def _load_profile(self, manifest: Mapping[str, Any]) -> tuple[dict[str, Any], Path | None]:
+    def _load_profile(
+        self, manifest: Mapping[str, Any]
+    ) -> tuple[dict[str, Any], Path | None]:
         selected_path = self._selected_profile_path(manifest)
         try:
             profile = load_design_profile(selected_path)
         except (OSError, TypeError, ValueError) as exc:
             raise DesignWorkspaceError(
-                "DESIGN_PROFILE_INVALID", str(exc),
+                "DESIGN_PROFILE_INVALID",
+                str(exc),
                 path=None if selected_path is None else str(selected_path),
             ) from exc
-        if selected_path is not None and selected_path != _BASE_DESIGN_PROFILE.resolve():
+        if (
+            selected_path is not None
+            and selected_path != _BASE_DESIGN_PROFILE.resolve()
+        ):
             source = manifest.get("source")
             source_digest = (
                 str(source.get("sha256") or "").strip().upper()
@@ -405,7 +444,10 @@ class DesignWorkspace:
                 continue
             if role in {"base_profile", "selected_profile"}:
                 name = source.name
-                if role == "selected_profile" and source.name == _BASE_DESIGN_PROFILE.name:
+                if (
+                    role == "selected_profile"
+                    and source.name == _BASE_DESIGN_PROFILE.name
+                ):
                     name = f"selected-{source.name}"
                 destination = self.design_dir / "evidence" / "design_profiles" / name
             else:
@@ -447,8 +489,10 @@ class DesignWorkspace:
                 count = int(raw_count)
             except (TypeError, ValueError) as exc:
                 raise DesignWorkspaceError(
-                    "CONVERSION_MANIFEST_INVALID", "layer count must be an integer",
-                    layer=str(layer), value=raw_count,
+                    "CONVERSION_MANIFEST_INVALID",
+                    "layer count must be an integer",
+                    layer=str(layer),
+                    value=raw_count,
                 ) from exc
             if count == 0:
                 candidate = str(source.get(layer) or "").strip().upper()
@@ -459,13 +503,15 @@ class DesignWorkspace:
 
     @staticmethod
     def _freeze_crs_profile(
-        manifest: Mapping[str, Any], profile: Mapping[str, Any],
+        manifest: Mapping[str, Any],
+        profile: Mapping[str, Any],
         snapshots: Mapping[str, Path] | None = None,
     ) -> dict[str, Any]:
         converter = manifest.get("converter")
         conversion_rule_version = (
             str(converter.get("rule_version") or "unversioned").strip()
-            if isinstance(converter, Mapping) else "unversioned"
+            if isinstance(converter, Mapping)
+            else "unversioned"
         ) or "unversioned"
         crs = manifest.get("crs")
         crs = crs if isinstance(crs, Mapping) else {}
@@ -513,8 +559,12 @@ class DesignWorkspace:
                     "existing design input no longer matches its frozen evidence",
                     cause=exc.code,
                 ) from exc
-            gpkg_files = [item for item in package.manifest.files if item.role == "GPKG"]
-            expected_rule = self._freeze_crs_profile(conversion, profile)["rule_version"]
+            gpkg_files = [
+                item for item in package.manifest.files if item.role == "GPKG"
+            ]
+            expected_rule = self._freeze_crs_profile(conversion, profile)[
+                "rule_version"
+            ]
             stale = (
                 package.manifest.conversion_run_id != conversion["conversion_run_id"]
                 or package.manifest.rule_version != expected_rule
@@ -568,7 +618,8 @@ class DesignWorkspace:
             raise DesignWorkspaceError(
                 "SOURCE_FACTS_CHANGED",
                 "primary GeoPackage changed during engineering-gap analysis",
-                before=before, after=after,
+                before=before,
+                after=after,
             )
         write_gap_inventory(inventory, self.inventory_path)
         return inventory
@@ -605,9 +656,7 @@ class DesignWorkspace:
             )
         return inventory
 
-    def _latest_gap_decisions(
-        self, inventory: GapInventory
-    ) -> dict[str, GapDecision]:
+    def _latest_gap_decisions(self, inventory: GapInventory) -> dict[str, GapDecision]:
         latest: dict[str, GapDecision] = {}
         for decision in self._load_gap_decisions(inventory):
             latest[decision.gap_id] = decision
@@ -622,7 +671,10 @@ class DesignWorkspace:
             raise DesignWorkspaceError(
                 "GAP_DECISION_JOURNAL_INVALID", "decision journal is not valid JSON"
             ) from exc
-        if not isinstance(payload, Mapping) or payload.get("schema_version") != WORKSPACE_SCHEMA_VERSION:
+        if (
+            not isinstance(payload, Mapping)
+            or payload.get("schema_version") != WORKSPACE_SCHEMA_VERSION
+        ):
             raise DesignWorkspaceError(
                 "GAP_DECISION_JOURNAL_INVALID", "decision journal schema is unsupported"
             )
@@ -680,10 +732,14 @@ class DesignWorkspace:
         inventory = self._validated_inventory()
         gap = next((item for item in inventory.gaps if item.gap_id == gap_id), None)
         if gap is None:
-            raise DesignWorkspaceError("GAP_NOT_FOUND", "gap ID is not in the inventory")
+            raise DesignWorkspaceError(
+                "GAP_NOT_FOUND", "gap ID is not in the inventory"
+            )
         try:
             normalized = (
-                status if isinstance(status, GapDecisionStatus) else GapDecisionStatus(status)
+                status
+                if isinstance(status, GapDecisionStatus)
+                else GapDecisionStatus(status)
             )
         except (TypeError, ValueError) as exc:
             raise DesignWorkspaceError(
@@ -759,7 +815,8 @@ class DesignWorkspace:
             raise DesignWorkspaceError(
                 "SOURCE_FACTS_CHANGED",
                 "primary GeoPackage changed during scenario generation",
-                before=before, after=after,
+                before=before,
+                after=after,
             )
         return scenario
 
@@ -863,7 +920,9 @@ class DesignWorkspace:
         if not self.scenarios_dir.is_dir():
             return []
         summaries: list[dict[str, Any]] = []
-        for directory in sorted(self.scenarios_dir.iterdir(), key=lambda path: path.name):
+        for directory in sorted(
+            self.scenarios_dir.iterdir(), key=lambda path: path.name
+        ):
             if not directory.is_dir():
                 continue
             try:
@@ -879,12 +938,16 @@ class DesignWorkspace:
                         "scenario directory name does not match scenario identity",
                         path=str(directory),
                     )
-                summaries.append({
-                    "scenario_id": scenario.scenario_id,
-                    "path": f"design/scenarios/{scenario.scenario_id}",
-                    "candidate_count": len(scenario.candidate_objects),
-                    "blocked_gap_count": len(scenario.metadata.get("blocked_gaps") or []),
-                })
+                summaries.append(
+                    {
+                        "scenario_id": scenario.scenario_id,
+                        "path": f"design/scenarios/{scenario.scenario_id}",
+                        "candidate_count": len(scenario.candidate_objects),
+                        "blocked_gap_count": len(
+                            scenario.metadata.get("blocked_gaps") or []
+                        ),
+                    }
+                )
         return summaries
 
     def open_review_session(self, scenario_id: str) -> PersistentReviewSession:
@@ -915,7 +978,8 @@ class DesignWorkspace:
             raise DesignWorkspaceError("SCENARIO_PACKAGE_INVALID", str(exc)) from exc
         if len(candidate_package.scenarios) != 1:
             raise DesignWorkspaceError(
-                "SCENARIO_PACKAGE_INVALID", "workspace scenarios must contain one scenario"
+                "SCENARIO_PACKAGE_INVALID",
+                "workspace scenarios must contain one scenario",
             )
         scenario = candidate_package.scenarios[0]
         decisions = self._latest_gap_decisions(inventory)
@@ -945,6 +1009,135 @@ class DesignWorkspace:
         except (OSError, TypeError, ValueError) as exc:
             raise DesignWorkspaceError("REVIEW_SESSION_INVALID", str(exc)) from exc
 
+    def create_version(
+        self,
+        selected_candidate_ids: Sequence[str],
+        *,
+        actor: str,
+    ) -> DesignVersion:
+        """Create a new draft from one current scenario's approved selection."""
+
+        requested = (
+            set(selected_candidate_ids)
+            if isinstance(selected_candidate_ids, Sequence)
+            and not isinstance(selected_candidate_ids, (str, bytes))
+            and all(isinstance(item, str) for item in selected_candidate_ids)
+            else set()
+        )
+        matches: list[str] = []
+        if requested and self.scenarios_dir.is_dir():
+            for directory in sorted(
+                self.scenarios_dir.iterdir(), key=lambda item: item.name
+            ):
+                if not directory.is_dir() or directory.is_symlink():
+                    continue
+                try:
+                    package = load_candidate_package(directory)
+                except (OSError, TypeError, ValueError) as exc:
+                    raise DesignWorkspaceError(
+                        "SCENARIO_PACKAGE_INVALID", str(exc), path=str(directory)
+                    ) from exc
+                available = {
+                    candidate.candidate_id
+                    for scenario in package.scenarios
+                    for candidate in [
+                        *scenario.candidate_objects,
+                        *scenario.candidate_relations,
+                    ]
+                }
+                if requested <= available:
+                    matches.append(directory.name)
+        if len(matches) != 1:
+            raise DesignWorkspaceError(
+                "SCENARIO_SELECTION_NOT_FOUND",
+                "selected candidates must belong to exactly one current scenario",
+            )
+        scenario_id = matches[0]
+        guard_paths: list[Path] = [
+            self.conversion_manifest_path,
+            self.input_manifest_path,
+            self.inventory_path,
+            self.gap_decisions_path,
+            _DESIGN_PROFILE_ROOT,
+            _FIELD_SOURCE_REGISTRY,
+            _CODE_DEPENDENCY_RULES,
+        ]
+        if self.profile_path is not None:
+            guard_paths.append(self.profile_path)
+        try:
+            input_package = load_design_input(self.input_manifest_path)
+        except DesignInputError as exc:
+            raise DesignWorkspaceError(
+                "STALE_DESIGN_INPUT",
+                "design input changed before version creation",
+                cause=exc.code,
+            ) from exc
+        guard_paths.extend(
+            item.path for item in input_package.manifest.files if item.role != "GPKG"
+        )
+        context_guards = _capture_version_guards(guard_paths)
+        self.open_review_session(scenario_id)
+        try:
+            return create_design_version(
+                source_gpkg=self.fact_gpkg,
+                candidate_package=self.scenarios_dir / scenario_id,
+                journal_path=self.reviews_dir / f"{scenario_id}.json",
+                selected_candidate_ids=selected_candidate_ids,
+                output_root=self.versions_dir,
+                actor=actor,
+                allowed_root=self.root,
+                context_guard_fingerprints=context_guards,
+            )
+        except DesignVersionError:
+            raise
+        except (OSError, TypeError, ValueError) as exc:
+            raise DesignWorkspaceError("DESIGN_VERSION_FAILED", str(exc)) from exc
+
+    def _version_summaries(self) -> list[dict[str, Any]]:
+        versions_dir = self.versions_dir
+        if not versions_dir.exists() and not versions_dir.is_symlink():
+            return []
+        try:
+            resolved_versions = versions_dir.resolve(strict=True)
+            resolved_versions.relative_to(self.root)
+        except (OSError, ValueError) as exc:
+            raise DesignWorkspaceError(
+                "DESIGN_VERSION_DIRECTORY_INVALID",
+                "design version directory is outside the completed job",
+                path=str(versions_dir),
+            ) from exc
+        if (
+            versions_dir.is_symlink()
+            or not versions_dir.is_dir()
+            or resolved_versions != versions_dir.absolute()
+        ):
+            raise DesignWorkspaceError(
+                "DESIGN_VERSION_DIRECTORY_INVALID",
+                "design version directory must not be a symlink or junction",
+                path=str(versions_dir),
+            )
+        result: list[dict[str, Any]] = []
+        for directory in sorted(versions_dir.iterdir(), key=lambda item: item.name):
+            if not directory.name.startswith("DVER-") or not directory.is_dir():
+                continue
+            try:
+                version = load_design_version(directory)
+            except (OSError, TypeError, ValueError) as exc:
+                raise DesignWorkspaceError(
+                    "DESIGN_VERSION_INVALID", str(exc), path=str(directory)
+                ) from exc
+            result.append(
+                {
+                    "version_id": version.version_id,
+                    "path": f"design/versions/{version.version_id}",
+                    "status": version.manifest["status"],
+                    "included_candidate_count": len(
+                        version.manifest["included_candidate_ids"]
+                    ),
+                }
+            )
+        return result
+
     def summary(self) -> dict[str, Any]:
         """Return the current user-facing post-conversion workflow state."""
 
@@ -959,9 +1152,19 @@ class DesignWorkspace:
         scenario_summaries = self._scenario_summaries()
         if scenario_summaries:
             artifacts["scenarios"] = "design/scenarios"
+        version_summaries = self._version_summaries()
+        if version_summaries:
+            artifacts["versions"] = "design/versions"
+        stage = (
+            "DESIGN_VERSION_CREATED"
+            if version_summaries
+            else "SCENARIOS_GENERATED"
+            if scenario_summaries
+            else "GAPS_ANALYZED"
+        )
         return {
             "schema_version": WORKSPACE_SCHEMA_VERSION,
-            "stage": "GAPS_ANALYZED",
+            "stage": stage,
             "input_version": inventory.input_version,
             "rule_version": inventory.rule_version,
             "profile": inventory.profile,
@@ -973,7 +1176,14 @@ class DesignWorkspace:
             "gap_decisions": latest,
             "scenario_count": len(scenario_summaries),
             "scenarios": scenario_summaries,
-            "available_actions": ["REVIEW_GAPS", "GENERATE_SCENARIO"],
+            "version_count": len(version_summaries),
+            "versions": version_summaries,
+            "available_actions": [
+                "REVIEW_GAPS",
+                "GENERATE_SCENARIO",
+                *(["REVIEW_SCENARIO"] if scenario_summaries else []),
+                *(["DOWNLOAD_DESIGN_VERSION"] if version_summaries else []),
+            ],
             "artifacts": artifacts,
         }
 

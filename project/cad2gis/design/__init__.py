@@ -56,6 +56,13 @@ from .optimization import (
     generate_optimization_scenario,
 )
 from .session import PersistentReviewSession, SESSION_SCHEMA_VERSION
+from .versioning import (
+    DESIGN_VERSION_SCHEMA_VERSION,
+    DesignVersion,
+    DesignVersionError,
+    create_design_version,
+    load_design_version,
+)
 from .metrics import summarize_design_metrics
 from .qgis_adapter import (
     QGIS_INTERFACE_ACTIONS,
@@ -79,8 +86,11 @@ __all__ = [
     "DesignInputPackage",
     "DesignMode",
     "DesignStatus",
+    "DesignVersion",
+    "DesignVersionError",
     "DesignWorkspace",
     "DesignWorkspaceError",
+    "DESIGN_VERSION_SCHEMA_VERSION",
     "DROP_GENERATION_RULE",
     "DropRoutingError",
     "EvidenceIndex",
@@ -121,8 +131,10 @@ __all__ = [
     "validate_design_delivery",
     "summarize_design_metrics",
     "analyze_engineering_gaps",
+    "create_design_version",
     "generate_drop_scenario",
     "generate_optimization_scenario",
+    "load_design_version",
     "stable_gap_id",
     "write_gap_inventory",
 ]

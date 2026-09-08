@@ -4,12 +4,15 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Mapping
+from contextlib import contextmanager
 from dataclasses import dataclass
 import hashlib
 import json
 import os
 from pathlib import Path
 import tempfile
+import threading
+import time
 from typing import Any
 
 from .models import DesignStatus, Scenario
@@ -20,11 +23,79 @@ from .writers import CandidatePackage, load_candidate_package
 
 SESSION_SCHEMA_VERSION = "1.0"
 
+_LOCAL_LOCKS: dict[str, threading.Lock] = {}
+_LOCAL_LOCKS_GUARD = threading.Lock()
+
+
+def _lock_key(path: Path) -> str:
+    normalized = os.path.normcase(str(path.resolve(strict=False)))
+    return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+
+
+@contextmanager
+def _operating_system_lock(stream, *, timeout_seconds: float = 10.0):
+    deadline = time.monotonic() + timeout_seconds
+    stream.seek(0, os.SEEK_END)
+    if stream.tell() == 0:
+        stream.write(b"\0")
+        stream.flush()
+    stream.seek(0)
+    if os.name == "nt":
+        import msvcrt
+
+        while True:
+            try:
+                msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+                break
+            except OSError as exc:
+                if time.monotonic() >= deadline:
+                    raise ReviewError(
+                        "Timed out acquiring review journal lock"
+                    ) from exc
+                time.sleep(0.05)
+        try:
+            yield
+        finally:
+            stream.seek(0)
+            msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
+        return
+
+    import fcntl
+
+    while True:
+        try:
+            fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            break
+        except BlockingIOError as exc:
+            if time.monotonic() >= deadline:
+                raise ReviewError("Timed out acquiring review journal lock") from exc
+            time.sleep(0.05)
+    try:
+        yield
+    finally:
+        fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
+
+
+@contextmanager
+def _journal_lock(path: Path):
+    key = _lock_key(path)
+    with _LOCAL_LOCKS_GUARD:
+        local_lock = _LOCAL_LOCKS.setdefault(key, threading.Lock())
+    lock_root = Path(tempfile.gettempdir()) / "cad2gis-review-locks"
+    lock_root.mkdir(parents=True, exist_ok=True)
+    lock_path = lock_root / f"{key}.lock"
+    with local_lock, lock_path.open("a+b") as stream:
+        with _operating_system_lock(stream):
+            yield
+
 
 def _json_text(payload: Mapping[str, Any]) -> str:
-    return json.dumps(
-        dict(payload), ensure_ascii=False, indent=2, sort_keys=True, allow_nan=False
-    ) + "\n"
+    return (
+        json.dumps(
+            dict(payload), ensure_ascii=False, indent=2, sort_keys=True, allow_nan=False
+        )
+        + "\n"
+    )
 
 
 def _atomic_json(path: Path, payload: Mapping[str, Any]) -> Path:
@@ -145,47 +216,55 @@ class PersistentReviewSession:
         versions = _scenario_versions(package.scenarios)
         transactions: list[dict[str, Any]] = []
         service = ReviewService(package.scenarios, alternatives=package.alternatives)
-        if journal.exists() or journal.is_symlink():
-            payload = _strict_json(journal)
-            if set(payload) != {
-                "schema_version",
-                "candidate_package_identity",
-                "scenario_versions",
-                "transactions",
-            }:
-                raise ReviewError("Review journal has an unknown or incomplete structure")
-            if payload["schema_version"] != SESSION_SCHEMA_VERSION:
-                raise ReviewError("Unsupported review journal schema version")
-            if payload["candidate_package_identity"] != identity:
-                raise ReviewError("Review journal candidate package/version mismatch")
-            if payload["scenario_versions"] != versions:
-                raise ReviewError("Review journal scenario version mismatch")
-            records = payload["transactions"]
-            if not isinstance(records, list):
-                raise ReviewError("Review journal transactions must be a list")
-            for record in records:
-                transactions.append(service.restore(record))
+        with _journal_lock(journal):
+            if journal.exists() or journal.is_symlink():
+                payload = _strict_json(journal)
+                if set(payload) != {
+                    "schema_version",
+                    "candidate_package_identity",
+                    "scenario_versions",
+                    "transactions",
+                }:
+                    raise ReviewError(
+                        "Review journal has an unknown or incomplete structure"
+                    )
+                if payload["schema_version"] != SESSION_SCHEMA_VERSION:
+                    raise ReviewError("Unsupported review journal schema version")
+                if payload["candidate_package_identity"] != identity:
+                    raise ReviewError(
+                        "Review journal candidate package/version mismatch"
+                    )
+                if payload["scenario_versions"] != versions:
+                    raise ReviewError("Review journal scenario version mismatch")
+                records = payload["transactions"]
+                if not isinstance(records, list):
+                    raise ReviewError("Review journal transactions must be a list")
+                for record in records:
+                    transactions.append(service.restore(record))
+            journal_digest = _journal_digest(journal)
         return cls(
             candidate_package_path=package_path,
             journal_path=journal,
             package_identity=identity,
-            _base_scenarios=[Scenario.from_record(item.to_record()) for item in package.scenarios],
+            _base_scenarios=[
+                Scenario.from_record(item.to_record()) for item in package.scenarios
+            ],
             _alternatives=json.loads(json.dumps(package.alternatives)),
             _transactions=transactions,
             _service=service,
-            _journal_digest_value=_journal_digest(journal),
+            _journal_digest_value=journal_digest,
         )
 
     def _assert_candidate_package_unchanged(self) -> None:
         try:
             package = load_candidate_package(self.candidate_package_path)
         except (OSError, TypeError, ValueError) as exc:
-            raise ReviewError(f"Candidate package changed or is invalid: {exc}") from exc
-        if (
-            _package_identity(package) != self.package_identity
-            or _scenario_versions(package.scenarios)
-            != _scenario_versions(self._base_scenarios)
-        ):
+            raise ReviewError(
+                f"Candidate package changed or is invalid: {exc}"
+            ) from exc
+        if _package_identity(package) != self.package_identity or _scenario_versions(
+            package.scenarios
+        ) != _scenario_versions(self._base_scenarios):
             raise ReviewError("Candidate package changed; reload the review session")
 
     def _fresh_service(self) -> ReviewService:
@@ -205,23 +284,39 @@ class PersistentReviewSession:
     def preview(self, request: QgisReviewRequest) -> dict[str, Any]:
         return self._service.preview(request)
 
+    def scenarios(self) -> list[Scenario]:
+        """Return detached current scenario snapshots after journal replay."""
+
+        return [
+            self._service.scenario(scenario.scenario_id)
+            for scenario in self._base_scenarios
+        ]
+
+    def history(self, scenario_id: str) -> list[dict[str, Any]]:
+        """Return the validated audit history for one scenario."""
+
+        return self._service.history(scenario_id)
+
     def apply(
         self,
         request: QgisReviewRequest,
         *,
         expected_revision: int,
     ) -> dict[str, Any]:
-        self._assert_candidate_package_unchanged()
-        if _journal_digest(self.journal_path) != self._journal_digest_value:
-            raise ReviewError("Review journal changed; reload the review session")
-        candidate_service = self._fresh_service()
-        transaction = candidate_service.apply(request, expected_revision=expected_revision)
-        transactions = [*self._transactions, transaction]
-        _atomic_json(self.journal_path, self._journal_payload(transactions))
-        committed_digest = _journal_digest(self.journal_path)
-        self._service = candidate_service
-        self._transactions = transactions
-        self._journal_digest_value = committed_digest
+        with _journal_lock(self.journal_path):
+            self._assert_candidate_package_unchanged()
+            if _journal_digest(self.journal_path) != self._journal_digest_value:
+                raise ReviewError("Review journal changed; reload the review session")
+            candidate_service = self._fresh_service()
+            transaction = candidate_service.apply(
+                request, expected_revision=expected_revision
+            )
+            transactions = [*self._transactions, transaction]
+            _atomic_json(self.journal_path, self._journal_payload(transactions))
+            committed_digest = _journal_digest(self.journal_path)
+            self._service = candidate_service
+            self._transactions = transactions
+            self._journal_digest_value = committed_digest
         return json.loads(json.dumps(transaction))
 
     def summary(self) -> dict[str, Any]:
@@ -229,7 +324,9 @@ class PersistentReviewSession:
         revisions: dict[str, int] = {}
         for scenario in self._base_scenarios:
             current = self._service.scenario(scenario.scenario_id)
-            revisions[scenario.scenario_id] = self._service.revision(scenario.scenario_id)
+            revisions[scenario.scenario_id] = self._service.revision(
+                scenario.scenario_id
+            )
             for candidate in [*current.candidate_objects, *current.candidate_relations]:
                 counts[candidate.design_status.value.lower()] += 1
         status_counts = {

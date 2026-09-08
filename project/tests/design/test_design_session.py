@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import json
+import threading
 from dataclasses import replace
 
 import pytest
@@ -25,7 +27,9 @@ def _candidate_package(tmp_path, *, input_version="input-v1"):
         )
     profile = routing_profile()
     inventory = analyze_engineering_gaps(facts, profile)
-    gap = next(item for item in inventory.gaps if item.kind is GapKind.UNCONNECTED_PREMISE)
+    gap = next(
+        item for item in inventory.gaps if item.kind is GapKind.UNCONNECTED_PREMISE
+    )
     scenario = generate_drop_scenario(facts, inventory, [gap.gap_id], profile)
     directory = tmp_path / f"candidates-{input_version}"
     write_candidate_package(
@@ -97,7 +101,9 @@ def test_session_rejects_journal_reuse_for_another_candidate_package(tmp_path):
     PersistentReviewSession.open(first_path, journal).apply(
         _request(first_scenario), expected_revision=0
     )
-    second_path, _second_scenario = _candidate_package(tmp_path, input_version="input-v2")
+    second_path, _second_scenario = _candidate_package(
+        tmp_path, input_version="input-v2"
+    )
 
     with pytest.raises(ReviewError, match="version|package"):
         PersistentReviewSession.open(second_path, journal)
@@ -160,4 +166,42 @@ def test_stale_open_session_cannot_overwrite_newer_journal(tmp_path):
 
     reopened = PersistentReviewSession.open(candidate_path, journal)
     assert reopened.summary()["approved"] == 1
+    assert reopened.summary()["journal_transaction_count"] == 1
+
+
+def test_simultaneous_sessions_cannot_both_commit_over_same_revision(
+    tmp_path, monkeypatch
+):
+    candidate_path, scenario = _candidate_package(tmp_path)
+    journal = tmp_path / "review-journal.json"
+    sessions = [
+        PersistentReviewSession.open(candidate_path, journal),
+        PersistentReviewSession.open(candidate_path, journal),
+    ]
+    barrier = threading.Barrier(2)
+    import cad2gis.design.session as session_module
+
+    real_atomic_json = session_module._atomic_json
+
+    def synchronized_write(*args, **kwargs):
+        try:
+            barrier.wait(timeout=0.5)
+        except threading.BrokenBarrierError:
+            pass
+        return real_atomic_json(*args, **kwargs)
+
+    monkeypatch.setattr(session_module, "_atomic_json", synchronized_write)
+
+    def commit(session):
+        try:
+            return session.apply(_request(scenario), expected_revision=0)
+        except ReviewError as exc:
+            return exc
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        outcomes = list(executor.map(commit, sessions))
+
+    assert sum(isinstance(item, dict) for item in outcomes) == 1
+    assert sum(isinstance(item, ReviewError) for item in outcomes) == 1
+    reopened = PersistentReviewSession.open(candidate_path, journal)
     assert reopened.summary()["journal_transaction_count"] == 1
