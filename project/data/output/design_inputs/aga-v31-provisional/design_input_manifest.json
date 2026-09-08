@@ -1,0 +1,160 @@
+{
+  "absence_reasons": {
+    "PTECH": "NOT_PRESENT_IN_SOURCE",
+    "ZNRO": "NOT_PRESENT_IN_SOURCE"
+  },
+  "cable_wkb_digest": "79CB2DEE0132D6F70A9AFCE97448307648C234043FB323B44C8F76E4D6D8D871",
+  "code_dependency_rule_version": "2026-08-27-provisional",
+  "conversion_run_id": "morocco_full_20260825_final_basename_v31",
+  "converter_version": "NOT_RECORDED_BY_CONVERTER",
+  "created_at": "2026-08-27T12:45:41+00:00",
+  "crs_status": "SOURCE_CONFIRMED_OUTPUT_REPROJECTED",
+  "direction_evidence_ref": "NOT_RECORDED_BY_CONVERTER",
+  "evidence_package_ref": [
+    "project/data/output/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.qgz",
+    "project/data/output/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2_report.json",
+    "project/config/design/profiles/morocco_aga.yaml",
+    "project/data/output/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2-audit.gpkg",
+    "project/docs/gis/intelligent_design/AGA设计输入冻结表_临时基线_20260827.xlsx",
+    "project/data/output/design_inputs/aga-v31-provisional/frozen/field_source_registry.json",
+    "project/config/design/code_dependency_rules.yaml",
+    "project/config/regression_profiles.json"
+  ],
+  "field_source_registry_version": "2026-08-18",
+  "files": [
+    {
+      "path": "project/data/output/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.gpkg",
+      "role": "GPKG",
+      "sha256": "7064C396EC2CE9C1B738DCE012B5936473962768C0B709099D1EEA5F4B537B55",
+      "size_bytes": 282624
+    },
+    {
+      "path": "project/data/output/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.qgz",
+      "role": "QGZ",
+      "sha256": "86318728817046AFD0617DDB537F5FFDEEA55172A45B80139F8401556B70FA3D",
+      "size_bytes": 49305
+    },
+    {
+      "path": "project/data/output/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2_report.json",
+      "role": "REPORT",
+      "sha256": "D7B81F4C08A41B3D65F8DFB0455A7AF98CE0CFF87FFE3179FC6DA08A46AC08D1",
+      "size_bytes": 513038
+    },
+    {
+      "path": "project/config/design/profiles/morocco_aga.yaml",
+      "role": "PROJECT_PROFILE",
+      "sha256": "A7C792FCC83E16229BFF00E62B836012E85C4C92F46C7644E728F7704BF1DED6",
+      "size_bytes": 2584
+    },
+    {
+      "path": "project/data/output/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2-audit.gpkg",
+      "role": "AUDIT_GPKG",
+      "sha256": "3570CC15FB1944ADDD53E31BD72AD8FE6EEFDB6C66732913C5A559195FCA79CA",
+      "size_bytes": 475136
+    },
+    {
+      "path": "project/docs/gis/intelligent_design/AGA设计输入冻结表_临时基线_20260827.xlsx",
+      "role": "FREEZE_TABLE",
+      "sha256": "C690C65D7BD338E174DAF445E741DF383EB81ACECC4B2F802164DDA3C5C2ED38",
+      "size_bytes": 21587
+    },
+    {
+      "path": "project/data/output/design_inputs/aga-v31-provisional/frozen/field_source_registry.json",
+      "role": "FIELD_SOURCE_REGISTRY",
+      "sha256": "741F06828DBA02237535D952273E1602AB5FB6984545B0D3A4F46D8D6D02B2AF",
+      "size_bytes": 6407
+    },
+    {
+      "path": "project/config/design/code_dependency_rules.yaml",
+      "role": "CODE_DEPENDENCY_RULES",
+      "sha256": "7247F45F2B9D195EB9E49160963F0FAE5868A1561105D0052C390A95851CE006",
+      "size_bytes": 896
+    },
+    {
+      "path": "project/config/regression_profiles.json",
+      "role": "REGRESSION_PROFILE",
+      "sha256": "36C7F66BA8ADBC56DBAF03B52DFA23F10C03C8FCE1A068682D87339844832E5C",
+      "size_bytes": 1231
+    },
+    {
+      "path": "project/data/cad_input/AGA-Al Baraka TR2-含坐标系.dwg",
+      "role": "SOURCE_DWG",
+      "sha256": "3B842E307EC19C90259A4B176B5A641FCE94D1E5C1B5BF46CB984CEDE89E3CCA",
+      "size_bytes": 1196605
+    }
+  ],
+  "freeze_status": "PROVISIONAL",
+  "geometry_history_ref": "NOT_RECORDED_BY_CONVERTER",
+  "geometry_transform_count": null,
+  "layer_counts": {
+    "BOITE": 46,
+    "CABLE": 25,
+    "IMB": 17,
+    "INFRASTRUCTURE": 34,
+    "PTECH": 0,
+    "SITE": 1,
+    "ZNRO": 0,
+    "ZPM": 1
+  },
+  "manifest_schema_version": "1.0",
+  "output_crs": "EPSG:4326",
+  "project_profile": "morocco_aga",
+  "quality_gate_result": "PASS_PROVISIONAL",
+  "rule_version": "TELECOM-MULTIDIM-2.0.0",
+  "source_crs": "EPSG:26192",
+  "source_file_hash": "3B842E307EC19C90259A4B176B5A641FCE94D1E5C1B5BF46CB984CEDE89E3CCA",
+  "unresolved_count": 7,
+  "unresolved_items": [
+    {
+      "blocking_scope": "GIS_APPROVAL",
+      "issue_id": "AGA-FREEZE-001",
+      "reason": "GIS 附件为 99 条，当前候选为 124 条；不得混合统计。",
+      "status": "OPEN",
+      "type": "BASELINE_COUNT_MISMATCH"
+    },
+    {
+      "blocking_scope": "AUTO_DIRECTION_REPAIR",
+      "issue_id": "DIRECTION_EVIDENCE_INCOMPLETE",
+      "reason": "当前报告未记录每条 CABLE 的 CAD 源首末点及完整合并/变换历史。",
+      "status": "OPEN",
+      "type": "DIRECTION_EVIDENCE_INCOMPLETE"
+    },
+    {
+      "blocking_scope": "GIS_APPROVAL",
+      "issue_id": "AGA-FREEZE-003",
+      "layer": "PTECH",
+      "reason": "NOT_PRESENT_IN_SOURCE 尚待 GIS 签字。",
+      "status": "OPEN",
+      "type": "EMPTY_LAYER_REASON"
+    },
+    {
+      "blocking_scope": "GIS_APPROVAL",
+      "issue_id": "AGA-FREEZE-004",
+      "layer": "ZNRO",
+      "reason": "NOT_PRESENT_IN_SOURCE 尚待 GIS 签字。",
+      "status": "OPEN",
+      "type": "EMPTY_LAYER_REASON"
+    },
+    {
+      "blocking_scope": "GIS_APPROVAL",
+      "issue_id": "AGA-FREEZE-005",
+      "reason": "场景 B/C/D 真值和 CODE 直接引用尚未完成 GIS 签字。",
+      "status": "OPEN",
+      "type": "HUMAN_GROUND_TRUTH_MISSING"
+    },
+    {
+      "blocking_scope": "NONE",
+      "issue_id": "AGA-FREEZE-006",
+      "reason": "本批次为临时 v31 候选；后续以新版本目录替换，不覆盖。",
+      "status": "OPEN",
+      "type": "BASELINE_REPLACEMENT_PLANNED"
+    },
+    {
+      "blocking_scope": "AUTO_GEOMETRY_REPAIR",
+      "issue_id": "GEOMETRY_HISTORY_INCOMPLETE",
+      "reason": "Converter did not record complete merge/repair/snap history.",
+      "status": "OPEN",
+      "type": "GEOMETRY_HISTORY_INCOMPLETE"
+    }
+  ]
+}

@@ -1,0 +1,176 @@
+"""QGIS Desktop startup smoke test for the installed TraceNet plugin.
+
+Run only through QGIS' ``--code`` option.  The script opens the real plugin,
+executes its bundled offline sample, captures UI evidence and exits QGIS.
+"""
+
+from __future__ import annotations
+
+import json
+import hashlib
+import os
+from pathlib import Path
+import time
+import traceback
+
+from qgis.PyQt.QtCore import QTimer
+from qgis.PyQt.QtWidgets import QApplication
+from qgis.core import QgsProject
+import qgis.utils
+
+
+OUTPUT = Path(os.environ["TRACENET_QGIS_SMOKE_DIR"]).resolve()
+OUTPUT.mkdir(parents=True, exist_ok=True)
+DEADLINE = time.monotonic() + 600.0
+SMOKE_INPUT = os.environ.get("TRACENET_QGIS_SMOKE_INPUT", "").strip()
+SMOKE_PROFILE = os.environ.get("TRACENET_QGIS_SMOKE_PROFILE", "").strip()
+SMOKE_BASEMAP = os.environ.get("TRACENET_QGIS_SMOKE_BASEMAP", "street").strip().lower()
+dialog = None
+capture_scheduled = False
+CYCLES = int(os.environ.get("TRACENET_QGIS_SMOKE_CYCLES", "1"))
+runs = []
+run_started = 0.0
+
+
+def _finish(payload: dict) -> None:
+    global dialog
+    (OUTPUT / "smoke_result.json").write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    # Generated smoke projects contain freshly written style metadata, which
+    # can mark the singleton dirty and trigger an invisible save prompt during
+    # automated shutdown. The artifacts are already persisted and validated.
+    # Release script-owned widgets and provider layers before desktop shutdown.
+    # Otherwise retained Python wrappers can outlive their Qt/C++ owners.
+    qgis.utils.iface.mapCanvas().stopRendering()
+    qgis.utils.iface.mapCanvas().setLayers([])
+    QgsProject.instance().clear()
+    if "tracenet_cad2gis" in qgis.utils.plugins:
+        qgis.utils.unloadPlugin("tracenet_cad2gis")
+    if dialog is not None:
+        dialog.close()
+        dialog.deleteLater()
+        dialog = None
+    QgsProject.instance().setDirty(False)
+    QTimer.singleShot(700, QApplication.instance().quit)
+
+
+def _fail(message: str) -> None:
+    _finish({"status": "failed", "message": message})
+
+
+def _poll() -> None:
+    global capture_scheduled
+    if dialog.last_result is not None:
+        if not capture_scheduled:
+            capture_scheduled = True
+            dialog._locate_result()
+            if dialog.review_button.isEnabled():
+                dialog._open_review()
+            qgis.utils.iface.mapCanvas().refresh()
+            QTimer.singleShot(4500, _capture)
+        return
+    if time.monotonic() >= DEADLINE:
+        _fail("Timed out waiting for the TraceNet conversion task")
+        return
+    if dialog.task is not None and not dialog.run_button.isEnabled():
+        QTimer.singleShot(250, _poll)
+        return
+    if dialog.task is not None and dialog.run_button.isEnabled():
+        _fail(dialog.log.toPlainText())
+        return
+    QTimer.singleShot(250, _poll)
+
+
+def _capture() -> None:
+    global capture_scheduled, run_started
+    payload = dialog.last_result
+    gpkg = next(Path(payload["output_dir"]).glob("gpkg/*.gpkg"))
+    runs.append({"output_dir": payload["output_dir"], "gpkg": str(gpkg),
+                 "sha256": hashlib.sha256(gpkg.read_bytes()).hexdigest(),
+                 "seconds": time.monotonic()-run_started,
+                 "llm": payload.get("stats", {}).get("llm_context", {}),
+                 "source_epsg_ui": dialog.source_epsg.text()})
+    if len(runs) < CYCLES:
+        capture_scheduled = False
+        run_started = time.monotonic()
+        run_started = time.monotonic()
+        dialog._run()
+        QTimer.singleShot(250, _poll)
+        return
+    assert len({r["output_dir"] for r in runs}) == len(runs)
+    assert all(hashlib.sha256(Path(r["gpkg"]).read_bytes()).hexdigest() == r["sha256"] for r in runs)
+    dialog.grab().save(str(OUTPUT / "plugin_dialog.png"), "PNG")
+    qgis.utils.iface.mapCanvas().grab().save(str(OUTPUT / "map_canvas.png"), "PNG")
+    project = QgsProject.instance()
+    layers = sorted(layer.name() for layer in project.mapLayers().values())
+    root_nodes = {
+        node.layer().name(): node.isVisible()
+        for node in project.layerTreeRoot().findLayers()
+        if node.layer() is not None
+    }
+    default_extent = project.viewSettings().defaultViewExtent()
+    _finish({
+        "status": "passed",
+        "runs": runs,
+        "previous_outputs_unchanged": True,
+        "run_button_enabled": dialog.run_button.isEnabled(),
+        "plugin_version": qgis.utils.pluginMetadata("tracenet_cad2gis", "version"),
+        "input": dialog.input_edit.text(),
+        "output": dialog.output_edit.text(),
+        "llm_enabled": dialog.llm_check.isChecked(),
+        "llm_status": dialog.llm_status.text(),
+        "structural_health": dialog.health_value.text(),
+        "automatic_mapping": dialog.mapping_value.text(),
+        "verified_accuracy": dialog.accuracy_value.text(),
+        "accuracy_evidence": dialog.accuracy_note.text(),
+        "layers": layers,
+        "review_layers": [
+            {"name": layer.name(), "count": layer.featureCount(), "read_only": layer.readOnly()}
+            for layer in project.mapLayers().values()
+            if layer.customProperty("TraceNet/data_role") == "REVIEW_CANDIDATE"
+        ],
+        "root_layers": root_nodes,
+        "project_crs": project.crs().authid(),
+        "default_extent": default_extent.toString(),
+        "standard_qgz": (
+            dialog.last_presentation.get("qgz")
+            if dialog.last_presentation else None
+        ),
+        "report_html": dialog.last_result.get("report_html"),
+    })
+
+
+def _start() -> None:
+    global dialog, run_started
+    try:
+        plugin_id = "tracenet_cad2gis"
+        if plugin_id not in qgis.utils.plugins:
+            if not qgis.utils.loadPlugin(plugin_id):
+                raise RuntimeError("QGIS could not load the installed plugin")
+            if not qgis.utils.startPlugin(plugin_id):
+                raise RuntimeError("QGIS could not start the installed plugin")
+        plugin = qgis.utils.plugins[plugin_id]
+        plugin.show_dialog()
+        dialog = plugin.dialog
+        dialog.resize(1050, 960)
+        dialog.engine_edit.setText(str(Path(__import__(plugin_id).__file__).parent / "engine"))
+        if SMOKE_INPUT:
+            dialog.input_edit.setText(SMOKE_INPUT)
+            dialog.profile_edit.setText(SMOKE_PROFILE)
+            dialog.source_epsg.clear()
+            dialog.target_epsg.clear()
+            dialog._inspect_input()
+            dialog.llm_check.setChecked(os.environ.get("TRACENET_QGIS_SMOKE_LLM") == "1")
+        else:
+            dialog._load_demo()
+        dialog.output_edit.setText(str(OUTPUT / "delivery"))
+        dialog.basemap_combo.setCurrentIndex(dialog.basemap_combo.findData("off"))
+        run_started = time.monotonic()
+        dialog._run()
+        QTimer.singleShot(250, _poll)
+    except Exception:
+        _fail(traceback.format_exc())
+
+
+QTimer.singleShot(1800, _start)

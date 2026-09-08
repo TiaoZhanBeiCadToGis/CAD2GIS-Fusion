@@ -14,6 +14,7 @@ OUTPUT_ROOT monkeypatch 到 tmp_path,不污染 data/output/。
 
 from __future__ import annotations
 
+import time
 
 import pytest
 from fastapi.testclient import TestClient
@@ -164,3 +165,96 @@ def test_convert_missing_local_path(client):
         data={"input_path": "/no/such/file.dxf", "output_format": "geojson"},
     )
     assert r.status_code == 400
+
+
+# ── /jobs 真实后台任务状态 ──────────────────────────
+
+def test_background_job_lifecycle(client, monkeypatch):
+    from services import conversion_api
+
+    def fake_run(input_path, job_id, output_format, enable_llm, **kwargs):
+        kwargs["on_progress"]("[层1] 解析 CAD")
+        kwargs["on_progress"]("[层5b] 输出 GIS 文件")
+        return {
+            "job_id": job_id,
+            "output_format": output_format,
+            "total_gis_features": 8,
+            "output_files": ["gpkg/sample.gpkg"],
+            "download_base": f"/files/{job_id}",
+        }
+
+    monkeypatch.setattr(conversion_api, "_run_pipeline", fake_run)
+    response = client.post(
+        "/jobs",
+        files={"file": ("sample.dxf", b"0\nEOF\n", "application/octet-stream")},
+        data={
+            "output_format": "gpkg",
+            "profile": "morocco",
+            "source_epsg": "26192",
+            "target_epsg": "4326",
+        },
+    )
+    assert response.status_code == 202, response.text
+    job_id = response.json()["job_id"]
+
+    snapshot = response.json()
+    for _ in range(100):
+        snapshot = client.get(f"/jobs/{job_id}").json()
+        if snapshot["status"] in {"completed", "failed"}:
+            break
+        time.sleep(0.01)
+
+    assert snapshot["status"] == "completed"
+    assert snapshot["progress"] == 100
+    assert snapshot["source_epsg"] == 26192
+    assert snapshot["target_epsg"] == 4326
+    assert snapshot["result"]["total_gis_features"] == 8
+    assert any("输出 GIS" in row["message"] for row in snapshot["logs"])
+
+
+def test_background_job_rejects_bad_profile(client):
+    response = client.post(
+        "/jobs",
+        files={"file": ("sample.dxf", b"0\nEOF\n", "application/octet-stream")},
+        data={"profile": "invented"},
+    )
+    assert response.status_code == 400
+
+
+def test_persisted_job_review_and_fresh_download(client, tmp_path, monkeypatch):
+    """A reopened job must retain its outputs and include later human reviews."""
+    import hashlib
+    import io
+    import json
+    import zipfile
+    from services import conversion_api
+    from cad2gis.review_workbench import _json
+    monkeypatch.setattr(conversion_api, "_JOBS", {})
+    folder = tmp_path / "persisted"
+    audit = folder / "audit"
+    audit.mkdir(parents=True)
+    (folder / "job.json").write_text(json.dumps({"job_id": "persisted", "status": "completed",
+                                               "elapsed_seconds": 10.5}), encoding="utf-8")
+    manifest = {"source_sha256": "synthetic-test-only", "samples": [{"id": "a", "stratum": "IMB"}]}
+    manifest["manifest_sha256"] = hashlib.sha256(_json(manifest).encode()).hexdigest()
+    (audit / "review_manifest.json").write_text(_json(manifest), encoding="utf-8")
+    assert client.get("/jobs/persisted").json()["elapsed_seconds"] == 10.5
+    before = client.get("/jobs/persisted/bundle")
+    assert before.status_code == 200
+    labels = {"manifest_sha256": manifest["manifest_sha256"], "reviewer": "test reviewer",
+              "labels": [{"id": "a", "verdict": "incorrect", "evidence": "synthetic fixture mismatch"}]}
+    response = client.post("/jobs/persisted/evaluate", files={"file": ("labels.json", _json(labels))})
+    assert response.status_code == 200, response.text
+    assert response.json()["whole_drawing_accuracy"] is None
+    assert response.json()["strata"]["IMB"]["sample_conformance"] == 0
+    after = client.get("/jobs/persisted/bundle")
+    with zipfile.ZipFile(io.BytesIO(before.content)) as z:
+        assert not any("evaluation_" in name for name in z.namelist())
+    with zipfile.ZipFile(io.BytesIO(after.content)) as z:
+        assert any("evaluation_" in name for name in z.namelist())
+    invalid = client.post("/jobs/persisted/evaluate", files={"file": ("labels.json", "[]")})
+    assert invalid.status_code == 400
+
+
+def test_inspect_invalid_local_path_is_actionable(client):
+    assert client.post("/inspect", data={"input_path": "/not-a-drawing.dxf"}).status_code == 400

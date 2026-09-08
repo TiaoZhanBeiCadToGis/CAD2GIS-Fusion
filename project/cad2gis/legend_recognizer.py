@@ -86,6 +86,7 @@ def detect_legend_regions(
     cell: float = _DEFAULT_CELL,
     min_layers: int = _DEFAULT_MIN_LAYERS,
     min_symbols: int = _DEFAULT_MIN_SYMBOLS,
+    allow_long_line_samples: bool = False,
     title_texts: Optional[List[str]] = None,
 ) -> List[LegendRegion]:
     """自动识别图例区（网格聚类 + 图层多样性校验）[STD-31]
@@ -143,11 +144,17 @@ def detect_legend_regions(
             continue
         xs = [float(p.geometry.centroid.x) for p in business]
         ys = [float(p.geometry.centroid.y) for p in business]
+        anchor = _find_anchor(annotations, xs, ys, max_distance=max(50.0, 2.0 * cell))
+        if not anchor and not embedded_title_anchor:
+            # Dense multicolour drafting is common in standard details and
+            # physical plans. Without independent legend-title evidence it
+            # cannot quarantine a region or teach semantics to its whole layer.
+            continue
         out.append(LegendRegion(
             xmin=min(xs), ymin=min(ys), xmax=max(xs), ymax=max(ys),
             symbol_count=len(business),
             layer_diversity=len(layers),
-            anchor_text=_find_anchor(annotations, xs, ys),
+            anchor_text=anchor or "EMBEDDED_LEGEND_TITLE",
         ))
         logger.info("识别图例区: %d 符号 / %d 图层, 锚点=%r",
                     out[-1].symbol_count, out[-1].layer_diversity, out[-1].anchor_text)
@@ -156,7 +163,14 @@ def detect_legend_regions(
     # long for the generic <=5 m candidate rule.  A vertical run of explicit
     # semantic labels is stronger evidence than length: match one nearby
     # same-row symbol per label, require the same diversity contract, and add
-    # only that bounded column.  This contains no drawing coordinates/handles.
+    # only that bounded column.  This heuristic is opt-in because a physical
+    # plan can contain the same labels near real assets; applying it globally
+    # would let one drawing family expand another family's legend boundary.
+    # The caller must enable it from a detected drawing profile.  This contains
+    # no drawing coordinates/handles.
+    if not allow_long_line_samples:
+        return out
+
     semantic_labels: List[CADPrimitive] = []
     for annotation in annotations:
         if annotation.geometry is None or annotation.geometry.is_empty:
@@ -279,7 +293,7 @@ def detect_legend_regions(
 
 
 def _find_anchor(annotations: List[CADPrimitive],
-                 xs: List[float], ys: List[float]) -> str:
+                 xs: List[float], ys: List[float], max_distance: float = 50.0) -> str:
     """在图例区 bbox 附近找 "LEGENDS" 等标题 TEXT 作为锚点"""
     if not annotations or not xs:
         return ""
@@ -298,7 +312,7 @@ def _find_anchor(annotations: List[CADPrimitive],
         d = ((g.x - cx) ** 2 + (g.y - cy) ** 2) ** 0.5
         if d < best[1]:
             best = (t, d)
-    if best[0] and best[1] <= 50.0:
+    if best[0] and best[1] <= max_distance:
         return best[0]
     return ""
 

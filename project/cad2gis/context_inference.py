@@ -159,7 +159,7 @@ class ContextInferenceEngine:
             candidate_handles.add(handle)
             result.attributes["auto_rate_candidates"] = [
                 candidate.to_dict() for candidate in candidates
-            ]
+            ] + [c for c in result.attributes.get("auto_rate_candidates", []) if c.get("route") == "llm"]
             for candidate in candidates:
                 route_counts[candidate.route] += 1
                 result.evidence.append(

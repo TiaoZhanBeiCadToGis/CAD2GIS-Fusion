@@ -111,15 +111,7 @@ def main() -> int:
                         prop = properties.property(key)
                         expression = prop.expressionString() if prop.isActive() else ""
                         imb_anomaly_properties[name] = expression
-                if (
-                    set(imb_anomaly_properties)
-                    != {"size", "outline_color", "outline_width"}
-                    or not all(imb_anomaly_properties.values())
-                    or not all(
-                        "IMB_REVIEW=PENDING" in expression
-                        for expression in imb_anomaly_properties.values()
-                    )
-                ):
+                if any(imb_anomaly_properties.values()):
                     failed = True
             zero_entries = [entry for entry in entries if entry["matching_features"] == 0]
             matched_feature_total = sum(

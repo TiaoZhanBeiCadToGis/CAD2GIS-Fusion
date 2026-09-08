@@ -1,0 +1,126 @@
+/* Local WOFF2 for Latin UI/data. CJK uses installed sans fonts, never a remote CDN. */
+:root {
+  --sans: Inter, "Source Han Sans SC", "Noto Sans SC", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mono: "IBM Plex Mono", "Source Han Sans SC", "Noto Sans SC", "Microsoft YaHei", "SFMono-Regular", Consolas, monospace;
+  --font-xs: 12px;
+  --font-sm: 14px;
+  --font-md: 16px;
+  --font-lg: 20px;
+  --font-xl: 24px;
+  --font-2xl: 32px;
+  --font-3xl: 48px;
+  --strong: #f4f0fa;
+  --muted: #cdc4dc;
+  --faint: #b6acc9;
+}
+body { font: 400 var(--font-md)/1.7 var(--sans); }
+h1,h2,h3 { font-weight: 600; }
+b,strong { font-weight: 500; }
+button,input,textarea,select { font-family: var(--sans); }
+code,pre,time { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.intake-card,.process-shell,.result-shell { font-size: var(--font-sm); line-height: 1.6; }
+.brand { font-weight: 600; }
+.header-action { font-size: 14px; font-weight: 500; letter-spacing: 0; }
+.route-steps span,.route-steps i { font-size: 12px; letter-spacing: .04em; }
+.eyebrow,.page-kicker { font: 500 12px/1.6 var(--mono); letter-spacing: .08em; }
+.start-story h1 { font-size: clamp(40px,4.4vw,60px); font-weight: 600; line-height: 1.2; letter-spacing: -.015em; }
+.start-story>p,.result-hero>div:first-child>p { font-size: 16px; line-height: 1.75; max-width: 660px; }
+.start-story h1 em,.result-hero h1 em { color: #d1c2e7; }
+.process-heading h1,.result-hero h1 { font-size: clamp(36px,3.6vw,48px); font-weight: 600; line-height: 1.25; letter-spacing: -.015em; }
+.start-signals { overflow: visible; flex-wrap: wrap; row-gap: 20px; }
+.start-signals b { font-size: 16px; font-weight: 500; }
+.start-signals span { font-size: 12px; line-height: 1.6; color: var(--muted); }
+.intake-head h2,.result-card-title h2,.downloads-card>h2 { font-size: 24px; font-weight: 600; line-height: 1.4; letter-spacing: 0; }
+.intake-head,.result-card-title { flex-wrap: wrap; gap: 12px; }
+.intake-head small,.result-card-title small,.result-card-title>span,.service-state { font-size: 12px; line-height: 1.6; letter-spacing: .04em; }
+.mode-switch button { height: 44px; font-size: 14px; font-weight: 500; }
+.drop-action { height: auto; min-height: 116px; padding: 16px; }
+.drop-action b,.selected-file b,.form-field>span { font-size: 14px; font-weight: 500; line-height: 1.6; }
+.drop-action small,.selected-file small,.form-field>span em,.form-field small { font-size: 12px; line-height: 1.6; }
+.form-field input,.form-field select,.reasoning-config>select { font-size: 14px; line-height: 1.5; min-height: 44px; }
+.form-field input[inputmode=numeric] { font-family: var(--mono); }
+.reasoning-title b,.switch-row b { font-size: 14px; font-weight: 500; line-height: 1.6; }
+.reasoning-title small,.switch-row small,.plain-check { font-size: 12px; line-height: 1.7; }
+.reasoning-config>p,.intake-card>p[role=status],.format-note { font-size: 12px; line-height: 1.7; color: var(--muted); }
+.thinking-note { font-size: 12px!important; }
+.submit-job,.result-button,.progress-card>button,.new-conversion { font-size: 14px; font-weight: 500; line-height: 1.4; }
+.page-next b { font-size: 14px; font-weight: 500; line-height: 1.5; }
+.page-next small { font-size: 12px; line-height: 1.5; letter-spacing: .04em; }
+.page-next>a,.page-next>button { min-height: 88px; }
+
+/* Editorial English can stay large; Chinese titles retain normal character spacing. */
+.scene-heading .scene-title-mask h2 { font: 600 clamp(32px,5.7vw,76px)/1.16 var(--sans)!important; letter-spacing: -.035em!important; }
+.scene-index { font-size: 12px; line-height: 1.5; }
+.opening-identity>span,.opening-identity small { font-size: 12px; line-height: 1.6; letter-spacing: .06em; text-align: center; padding-inline: 24px; }
+.pipeline-graphic span { font-size: 12px; }
+.completion-seal { transform: none; border-radius: 18px; gap: 4px; }
+.completion-seal>* { transform: none; }
+.completion-seal span,.completion-seal small { font-size: 12px; line-height: 1.5; }
+.completion-seal b { font-size: 14px; line-height: 1.5; }
+.team-panel-inner { display: flex; flex-direction: column; min-height: 100svh; padding: 72px 0 88px; }
+.team-panel-inner>.scene-heading { flex: 0 0 auto; margin: 0 0 32px; }
+.team-topline { flex: 0 0 auto; padding: 22px 0; gap: 20px; font-size: 12px; line-height: 1.6; letter-spacing: .06em; }
+.team-copy { align-self: stretch; padding-top: 56px; }
+.team-copy>p { font-size: 14px; line-height: 1.75; letter-spacing: .02em; margin-bottom: 24px; }
+.team-copy h2 { font-size: clamp(36px,4.6vw,60px); font-weight: 600; line-height: 1.25; letter-spacing: 0; }
+.team-copy h3 { font-size: clamp(24px,2.5vw,32px); font-weight: 400; line-height: 1.55; letter-spacing: 0; color: #d1c6e0; margin-top: 28px; }
+.team-followup { margin-top: clamp(64px,9vh,104px); padding-top: 32px; border-top: 1px solid var(--line); max-width: 800px; }
+.team-principle { align-self: auto; align-items: flex-start; justify-content: flex-start; gap: 16px; }
+.team-principle svg { flex: 0 0 auto; margin-top: 5px; }
+.team-principle b { font: 500 20px/1.5 var(--sans); letter-spacing: -.01em; }
+.team-principle span { font-size: 16px; line-height: 1.75; margin-top: 10px; color: var(--muted); }
+.product-scope { max-width: 740px; margin: 24px 0 0 36px; font-size: 14px; line-height: 1.85; color: var(--muted); }
+.start-footer { font-size: 12px; line-height: 1.7; gap: 24px; }
+
+.job-state,.coordinate-readout,.visual-label span,.pipeline-caption { font-size: 12px; line-height: 1.6; letter-spacing: .02em; }
+.visual-label b,.job-file b { font-size: 14px; line-height: 1.6; font-weight: 500; }
+.job-file span,.job-file code,.progress-facts small { font-size: 12px; line-height: 1.6; }
+.progress-facts b,.card-title span,.stage-list b { font-size: 14px; line-height: 1.6; font-weight: 500; }
+.card-title small,.stage-list small,.process-footnote p,.process-footnote a { font-size: 12px; line-height: 1.7; }
+.stage-list>div { min-height: 88px; }
+.stage-list>div>span { font-size: 12px; }
+.log-stream>div { grid-template-columns: 78px 1fr; }
+.log-stream p,.log-stream time { font: 400 12px/1.75 var(--mono); color: var(--muted); }
+.log-stream time { color: #c5df97; }
+.job-failed b,.job-failed span,.connection-warning { font-size: 14px; line-height: 1.6; }
+.result-metrics article>span:not(.edge-light) { display:block; padding-right:24px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.result-metrics article>b { font: 500 clamp(28px,3vw,40px)/1.25 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.035em; margin: 24px 0 14px; }
+.result-metrics article>small { display: block; font: 400 12px/1.6 var(--mono); color: #bdd7dc; letter-spacing: 0; }
+.result-metrics article { min-height: 190px; }
+.layer-bars>div>b,.layer-bars>div>span,.layer-bars>div>strong { font-size: 12px; line-height: 1.6; letter-spacing: 0; }
+.layer-bars>div>strong { font-size: 14px; }
+.layer-note,.audit-warning span,.evidence-summary small,.evidence-summary span,.evidence-note { font-size: 12px; line-height: 1.75; }
+.audit-card dt,.audit-card dd,.audit-warning b,.report-link,.downloads-card>p { font-size: 14px; line-height: 1.6; }
+.audit-card dl>div { gap: 20px; }.audit-card dd { text-align: right; overflow-wrap: anywhere; }
+.report-link { min-height: 44px; height: auto; padding-block: 10px; gap: 12px; }
+.file-list b { font-size: 14px; line-height: 1.5; font-weight: 500; }
+.file-list small,.result-actions>p { font-size: 12px; line-height: 1.6; letter-spacing: 0; }
+.file-list a { min-height: 80px; }
+.evidence-summary b { font-size: 20px; line-height: 1.5; font-weight: 500; }
+.capability-item summary>span { font-size: 14px; line-height: 1.5; font-weight: 500; }
+.capability-item summary small,.capability-item summary>b,.capability-item>div,.capability-item code { font-size: 12px; line-height: 1.7; }
+.review-map-card>a,.review-map-card input,.qgis-build p { font-size: 14px; line-height: 1.6; }
+.qgis-build summary,.qgis-build pre,.review-map-card pre { font-size: 12px; line-height: 1.7; }
+
+@media(max-width:720px) {
+  .start-story h1 { font-size: clamp(32px,7.5vw,40px); line-height: 1.25; }
+  .process-heading h1,.result-hero h1 { font-size: 32px; }
+  .start-story>p,.result-hero>div:first-child>p { font-size: 16px; }
+  .scene-heading .scene-title-mask h2 { font-size: clamp(28px,7vw,42px)!important; }
+  .scene-heading { gap: 10px; }.scene-index { font-size: 12px; }
+  .team-panel-inner { padding: 44px 0 64px; min-height: auto; }
+  .team-topline { padding: 18px 0; }
+  .team-copy { padding-top: 40px; }
+  .team-copy h2 { font-size: 36px; }.team-copy h3 { font-size: 24px; }
+  .team-followup { margin-top: 64px; padding-top: 28px; }
+  .team-principle b { font-size: 18px; line-height: 1.6; }
+  .product-scope { margin-left: 0; }
+  .form-grid { grid-template-columns: 1fr; }
+  .form-field input,.form-field select,.reasoning-config>select { font-size: 16px; }
+  .result-metrics article { padding: 20px 14px; min-height: 206px; }
+  .result-metrics article>b { font-size: 28px; }
+  .result-metrics article>small { overflow-wrap: anywhere; }
+  .result-card-title>span { text-align: left; max-width: none; }
+  .log-stream>div { grid-template-columns: 76px 1fr; gap: 8px; }
+  .result-actions { flex-wrap: wrap; }.result-actions>p { text-align: left; }
+}

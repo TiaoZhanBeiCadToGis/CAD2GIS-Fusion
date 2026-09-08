@@ -1,0 +1,27 @@
+{
+  "morocco": {
+    "status": "ACTIVE_BLOCKING",
+    "truth": "data/ground_truth/morocco/v1/objects.jsonl",
+    "current_output": "data/output/final/Morocco/gpkg",
+    "fixed_cad": "data/cad_input/AGA-Al Baraka TR2-含坐标系.dwg",
+    "project_profile": "data/output/inspection/morocco/field_fill/AGA项目字段回填_统一标准整合_20260822.xlsx",
+    "source_epsg": 26192,
+    "target_epsg": 4326,
+    "design_input": {
+      "profile": "config/design/profiles/morocco_aga.yaml",
+      "freeze_status": "PROVISIONAL",
+      "conversion_run_id": "morocco_full_20260825_final_basename_v31",
+      "manifest": "data/output/design_inputs/aga-v31-provisional/design_input_manifest.json"
+    }
+  },
+  "indonesia": {
+    "status": "DEFERRED_DIAGNOSTIC_ONLY",
+    "deferred_reason": "拓扑关系尚未解决；按 2026-08-22 项目负责人决定，暂不进行属性字段填写或正式回归阻断",
+    "truth": "data/ground_truth/indonesia/v1/objects.jsonl",
+    "current_output": "data/output/final/Indonesia/gpkg",
+    "fixed_cad": "data/cad_input/APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+    "source_epsg": null,
+    "target_epsg": null,
+    "crs_status": "UNVERIFIED_NO_AUTHORITY_OR_CONTROL_POINTS"
+  }
+}

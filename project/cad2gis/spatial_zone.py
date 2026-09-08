@@ -153,16 +153,23 @@ def spatial_dbscan(
     n = len(points)
     if n == 0:
         return {}, {}
-    geoms = [Point(p) for p in points]
+    import numpy as np
+    import shapely
+
+    geoms = shapely.points(points)
     tree = STRtree(geoms)
     find, union = _union_find(n)
     for i in range(n):
         # STRtree.query 返回 bbox 相交的候选索引（O(log n)）。对点做 eps 缓冲圆，
         # 使其 bbox 覆盖 eps 邻域，再用真实欧氏距离过滤，得到严格 DBSCAN 邻域。
         candidates = tree.query(geoms[i].buffer(eps))
-        for j in candidates:
-            if i != j and geoms[i].distance(geoms[j]) <= eps:
-                union(i, j)
+        # GEOS evaluates the exact same distances in a vectorized call. Keep
+        # STRtree order and union order so component roots stay reproducible.
+        # Query one neighbourhood at a time: no dense n-by-n distance matrix.
+        distances = shapely.distance(geoms[i], geoms[candidates])
+        neighbours = candidates[np.logical_and(candidates != i, distances <= eps)]
+        for j in neighbours:
+            union(i, int(j))
     groups: Dict[int, List[int]] = defaultdict(list)
     for i in range(n):
         groups[find(i)].append(i)

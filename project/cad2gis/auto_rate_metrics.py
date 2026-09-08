@@ -46,9 +46,19 @@ def compute_auto_rate_metrics(
     effective_auto = 0
     unclassified = 0
     candidate_review = 0
+    rule_direct = model_verified = source_review = derived = 0
     for feature in features:
         result = semantics.get(feature.handle)
         is_review = bool(result.review_required) if result else True
+        if result is None:
+            derived += 1
+        elif is_review:
+            source_review += 1
+        elif feature.standard_code not in placeholders:
+            if result.source == "MODEL_VERIFIED":
+                model_verified += 1
+            else:
+                rule_direct += 1
         if not is_review:
             auto_accepted += 1
         if feature.standard_code in placeholders:
@@ -62,6 +72,14 @@ def compute_auto_rate_metrics(
         ):
             candidate_review += 1
     return {
+        "automatic_acceptance_breakdown": {
+            "denominator": total, "source_rule_accepted": rule_direct,
+            "source_model_verified": model_verified, "source_review": source_review,
+            "derived_without_direct_semantic": derived,
+            "rule_direct_share": round(rule_direct / max(total, 1), 4),
+            "scope": "final_business_features_direct_source_semantic_coverage",
+            "note": "派生对象无直接源语义记录，独立审计；此覆盖率不是识别失败率或人工准确率。",
+        },
         "auto_accepted": auto_accepted,
         "auto_conversion_rate": round(auto_accepted / max(total, 1), 4),
         "effective_auto_accepted": effective_auto,

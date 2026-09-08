@@ -1,0 +1,81 @@
+from __future__ import annotations
+
+from pathlib import Path
+import sys
+
+from qgis.PyQt.QtGui import QIcon
+from qgis.PyQt.QtWidgets import QAction
+from qgis.core import QgsApplication
+
+from .dialog import TraceNetDialog
+from .processing.provider import TraceNetProvider
+
+
+class TraceNetPlugin:
+    MENU = "&FiberWeave CAD2GIS"
+
+    def __init__(self, iface):
+        self.iface = iface
+        self.action = None
+        self.dialog = None
+        self.provider = None
+        self.review_action = None
+        self.review_plugin = None
+
+    def initGui(self):
+        self.initProcessing()
+        if self.iface is None:
+            return
+        icon = QIcon(str(Path(__file__).parent / "icons" / "tracenet.svg"))
+        self.action = QAction(icon, "FiberWeave 通信 CAD → GIS", self.iface.mainWindow())
+        self.action.triggered.connect(self.show_dialog)
+        self.iface.addPluginToMenu(self.MENU, self.action)
+        self.iface.addToolBarIcon(self.action)
+        self.review_action = QAction("FiberWeave 候选审核（技术预览）", self.iface.mainWindow())
+        self.review_action.triggered.connect(self.show_review)
+        self.iface.addPluginToMenu(self.MENU, self.review_action)
+
+    def initProcessing(self):
+        """Register for both QGIS Desktop and headless qgis_process."""
+        if self.provider is None:
+            self.provider = TraceNetProvider()
+            QgsApplication.processingRegistry().addProvider(self.provider)
+
+    def unload(self):
+        # A cancelled review close must leave all host resources registered.
+        if self.review_plugin is not None:
+            self.review_plugin.unload()
+            self.review_plugin = None
+        if self.review_action is not None and self.iface is not None:
+            self.iface.removePluginMenu(self.MENU, self.review_action)
+            self.review_action.deleteLater()
+            self.review_action = None
+        if self.provider is not None:
+            QgsApplication.processingRegistry().removeProvider(self.provider)
+            self.provider = None
+        if self.action is not None and self.iface is not None:
+            self.iface.removePluginMenu(self.MENU, self.action)
+            self.iface.removeToolBarIcon(self.action)
+            self.action = None
+        if self.dialog is not None:
+            self.dialog.close()
+            self.dialog = None
+
+    def show_dialog(self):
+        if self.dialog is None:
+            self.dialog = TraceNetDialog(self.iface)
+        self.dialog.show()
+        self.dialog.raise_()
+        self.dialog.activateWindow()
+
+    def show_review(self):
+        from .bootstrap import resolve_engine_root
+
+        root = resolve_engine_root()
+        if str(root) not in sys.path:
+            sys.path.insert(0, str(root))
+        from qgis_plugin.cad2gis_design.plugin import DesignReviewPlugin
+
+        if self.review_plugin is None:
+            self.review_plugin = DesignReviewPlugin(self.iface)
+        self.review_plugin.run()

@@ -105,6 +105,10 @@ def build_llm_prompt(
             + json.dumps(spatial_context, ensure_ascii=False, default=str, sort_keys=True)
         )
     if legend_context:
+        # A drawing-wide codebook can overflow small local model contexts and
+        # cause them to echo the legend instead of answering about one object.
+        legend_context = [row for row in legend_context if isinstance(row, dict)
+                          and str(row.get("layer", "")).casefold() == prim.layer.casefold()][:6]
         rendered += (
             "\n\n【本图图纸图例（设计师标注，作为分类先验，仅当该图元所在图层出现时参考）】：\n"
             + json.dumps(legend_context, ensure_ascii=False, default=str, sort_keys=True)
@@ -136,6 +140,22 @@ def call_llm(
     Raises:
         LLMError: API 调用失败
     """
+    if config.get("llm_provider") == "ollama":
+        from .local_models import chat_json
+        categories = [c for c in (config.get("standard_categories") or []) if isinstance(c, dict)]
+        schema = {"type": "object", "additionalProperties": False,
+            "required": ["type", "code", "ext_code", "confidence", "reason"],
+            "properties": {
+                "type": {"type": "string", "enum": ["未知", *[c["name"] for c in categories]]},
+                "code": {"type": "string", "enum": ["", *[str(c["code"]) for c in categories]]},
+                "ext_code": {"type": "integer", "enum": [0, 1, 2, 3, 4, 5, 7, 9]},
+                "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+                "reason": {"type": "string", "maxLength": 180}}}
+        try:
+            return chat_json(config.llm_model, system_prompt, prompt, schema=schema)
+        except Exception as ex:
+            raise LLMError(f"本地模型调用失败: {ex}") from ex
+
     api_key = config.llm_api_key
     base_url = config.llm_base_url
     model = config.llm_model
@@ -233,6 +253,8 @@ class LLMEngine:
     """
 
     def __init__(self, config=None, prompt_path: Optional[str] = None):
+        self.requests = self.cache_hits = self.failures = 0
+        self.last_error = None
         self.config = config
         self.prompt_template = self._load_prompt_template(config, prompt_path)
         self.standard_schema = self._build_standard_schema(config)
@@ -301,6 +323,7 @@ class LLMEngine:
     @staticmethod
     def _build_standard_schema(config) -> str:
         """从 config.standard_categories 构建标准分类体系文本"""
+        from .field_evidence import BUSINESS_LAYER_BY_CODE
         cats = []
         if config is not None:
             raw = config.get("standard_categories") or []
@@ -308,7 +331,8 @@ class LLMEngine:
                 if isinstance(c, dict):
                     cats.append(
                         f"  - 编码{c.get('code','')} {c.get('name','')} "
-                        f"ext={c.get('ext_code','')} 几何={c.get('geometry','')}"
+                        f"ext={c.get('ext_code','')} 几何={c.get('geometry','')} "
+                        f"业务图层={BUSINESS_LAYER_BY_CODE.get(str(c.get('code')), '未分类/参考')}"
                     )
         if not cats:
             cats.append("  - （标准分类体系未配置，仅作参考）")
@@ -349,12 +373,20 @@ class LLMEngine:
         sig: Optional[str] = None
         if self.cache_enabled:
             model = getattr(self.config, "llm_model", "") if self.config else ""
-            sig = _signature(prompt, model)
+            sig = _signature(json.dumps([self.system_prompt, prompt, self.config.get("llm_model_digest", "")],
+                                        ensure_ascii=False), model)
             cached = self._mem_cache.get(sig)
             if cached is not None:
+                self.cache_hits += 1
                 return cached  # 命中,复用解析结果
+        self.requests += 1
         raw = call_llm(prompt, self.system_prompt, self.config, self)
         obj = parse_llm_response(raw)
+        if self.config.get("llm_provider") == "ollama" and obj["code"]:
+            definitions = {str(c["code"]): c for c in self.config.get("standard_categories") or []}
+            category = definitions.get(str(obj["code"]))
+            if category is None or category["name"] != obj["type"]:
+                raise LLMResponseParseError("模型输出的编码与类别名称不一致，已拒绝该建议")
         if self.cache_enabled and sig is not None:
             self._mem_cache[sig] = obj
             self._save_disk_cache()  # 增量持久化
@@ -391,6 +423,8 @@ class LLMEngine:
             )
             return res
         except LLMError as ex:
+            self.failures += 1
+            self.last_error = str(ex)
             logger.debug("LLM 增强跳过 handle=%s: %s", prim.handle, ex)
             return SemanticResult(
                 handle=prim.handle,

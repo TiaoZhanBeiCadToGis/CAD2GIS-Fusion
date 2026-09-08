@@ -66,6 +66,10 @@ auto_rate:
 # for real network objects.
 drawing_profiles:
   indonesia:
+    # The CABLE TYPE legend uses sample strokes longer than the generic symbol
+    # threshold.  Keep this heuristic drawing-profile local so it cannot expand
+    # a Morocco legend into nearby physical network geometry.
+    allow_long_line_legend_samples: true
     detail_layout_layers:
       - "FDT STRUCTURE"
       - "FAT SP"

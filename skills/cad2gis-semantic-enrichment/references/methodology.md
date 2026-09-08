@@ -26,6 +26,14 @@ signals, not universal fixed coordinates. Mine non-physical regions for shared
 identifiers, ports, capacity, cable roles and symbol crosswalks, then exclude
 their geometry from GIS.
 
+A dense cluster with many drawing layers is only supporting evidence for a
+legend. Require independent legend-title evidence before letting that cluster
+exclude physical geometry or teach layer semantics. A plain `NEW PIPELINE`
+caption is not a legend heading. Geometry-pattern business guesses remain
+review candidates, with their source HANDLE and geometry preserved; they must
+not seed formal topology or become evidence for derived carriers. External
+standard details test false promotion, not full-network recognition accuracy.
+
 ## Evidence hierarchy
 
 Use, in order: structured block attributes or tables; object-owned source text;
@@ -93,6 +101,18 @@ references. Source-strict and human-confirmed values are never silently
 overwritten and instead produce a conflict for review. The current release
 implements this dependency core and evidence report; QGIS form-side cascading
 editing belongs to the later intelligent-design stage.
+
+After topology finalizers and strict-evidence migration, run the shared final
+field convergence over the actual delivery objects. An optical CABLE with a
+strictly evidenced positive capacity divisible by 12 may receive MODULO=12 as
+a reviewable PROFILE_DEFAULT (confidence 0.55), then a derived tube count.
+Source or human-confirmed material values win. This engineering default does
+not assert that a new drawing explicitly specifies 12 fibres per tube, and
+does not authorize any strict identifier, capacity, role or endpoint default.
+Expose low-confidence CABLE defaults in Shapefile COMMENT with the compact
+INFERRED_DEFAULTS=REVIEWABLE marker when space permits; preserve existing text
+and report length omissions. GPKG FIELD_EVIDENCE_JSON and JSON reports remain
+the complete field-level audit, since QGZ reads the portable Shapefile layer.
 
 Treat repeated human/LLM analysis as rule discovery, not as a hidden runtime
 answer key. Once a drawing dialect has been reviewed, encode the decision as a
@@ -226,7 +246,50 @@ all original ports. QGIS uses a fixed screen-size SITE marker. A CAD block
 envelope is contact/audit evidence and must never become a giant filled
 business polygon.
 
+## Model-assisted review and evaluation
+
+Local LLM inference produces suggestions, never human Ground Truth. Restrict
+context to the same object's source evidence and matching drawing-local legend
+rows, validate structured responses against the actual codebook, and record
+calls, failures, abstentions and budget skips. Exclude ignored layout objects.
+Keep frozen predictions and human labels separate, with source/sample digests,
+reviewer identity and evidence notes. Output-stratified checks do not measure
+source object recall; also sample source CAD for omissions. Report sampled
+conformance and uncertainty without claiming whole-drawing 90% accuracy.
+
+The executable subset in `project/config/semantic_model_contract.yaml` permits
+an independent source certificate gate before GIS feature construction. Only an
+exact, approved value in an object's dedicated type/role block attribute, with
+compatible geometry and no conflicting typed or deterministic semantic evidence,
+can promote a model proposal. Record the exact property, quote, source handle,
+model digest and contract signature. Model confidence never opens this gate.
+Free text, layer names, unknown aliases and all zone boundaries remain review
+only. This narrow gate is not permission to implement the entire skill as a
+probabilistic classifier or infer new source facts.
+
+Reuse proposals only for byte-identical semantic cards, excluding coordinates
+only when no spatial inference is requested. Reverify each source object after
+cache retrieval. Include the complete prompt, schema, contract and model digest
+in persistent keys. Group derived-feature reviews after final zone splitting;
+these reviews must never promote geometries or business roles. Expose model
+calls, cache hits, covered objects, accepts, failures and time budgets separately.
+
+The legacy effective auto rate measures direct source semantic coverage against
+final business features. Generated handles do not imply failed classification.
+Report source-rule accepts, model-verified accepts, source reviews and objects
+without direct source semantic records separately; do not count the last group
+as automatically accepted from a field-level evidence ledger alone.
+
+Structural health uses deduplicated affected-object rates. Report source-field
+availability separately; a deliberate reprojection is not a CRS mismatch, and
+a BOITE-specific value domain cannot validate another layer's overloaded TYPE.
+Health is scoped to delivered objects and executed checks, not semantic truth.
+
 ## Labels and QGIS
+
+Formal IMB markers have uniform size, color and outline even for unresolved
+objects. Review flags belong in the audit and review workbench, not conditional
+red boxes in the delivery renderer.
 
 Labels read `DISPLAY_LABEL`/`CODE`, not a raw CAD TEXT layer. Store label source,
 confidence and semantic status. Use point-size text, restrained buffers,
@@ -248,6 +311,15 @@ unbound XREF content. Inventory before/after conversion; a missing GIS label is
 not proof that conversion lost the text.
 
 ## Quality gates
+
+The shared pipeline may load an already reviewed drawing overlay from
+`project/config/reviewed_drawings.json` only on an exact original-file SHA256
+match. Record the matched digest and profile in the manifest. File names,
+upload paths, countries and near-matching geometry never authorize an overlay.
+Explicit operator profiles take precedence; unknown or changed sources remain
+generic. Clone configuration per drawing so a batch cannot inherit a previous
+drawing's profile. Missing region evidence must not create `UNSPECIFIED` asset
+identifiers. All hosts use this same resolver and content-derived engine ID.
 
 - Detect source and delivery capabilities first, then execute a dependency-ordered
   capability plan.  A drawing profile may authorize evidence selectors and

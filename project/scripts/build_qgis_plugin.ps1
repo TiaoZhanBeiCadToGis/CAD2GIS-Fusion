@@ -1,0 +1,115 @@
+[CmdletBinding()]
+param(
+    [string]$OutputDirectory = '',
+    [switch]$SourceOnly
+)
+
+$ErrorActionPreference = 'Stop'
+if (-not $OutputDirectory) { $OutputDirectory = Join-Path $PSScriptRoot '..\dist\qgis-plugin' }
+$projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$pluginSource = Join-Path $projectRoot 'qgis_plugin\tracenet_cad2gis'
+$outputRoot = [System.IO.Path]::GetFullPath($OutputDirectory)
+New-Item -ItemType Directory -Force -Path $outputRoot | Out-Null
+$stageRoot = Join-Path $outputRoot ('.stage-' + [guid]::NewGuid().ToString('N'))
+$stagePlugin = Join-Path $stageRoot 'tracenet_cad2gis'
+New-Item -ItemType Directory -Force -Path $stagePlugin | Out-Null
+
+try {
+    Copy-Item -Path (Join-Path $pluginSource '*') -Destination $stagePlugin -Recurse -Force
+    Copy-Item -LiteralPath (Join-Path $projectRoot 'lib\cad_to_gis_convert\LICENSE') `
+        -Destination (Join-Path $stagePlugin 'LICENSE') -Force
+
+    if (-not $SourceOnly) {
+        $engineRoot = Join-Path $stagePlugin 'engine'
+        New-Item -ItemType Directory -Force -Path $engineRoot | Out-Null
+        foreach ($folder in @('cad2gis', 'config', 'services')) {
+            Copy-Item -LiteralPath (Join-Path $projectRoot $folder) `
+                -Destination $engineRoot -Recurse -Force
+        }
+        # Ship the reviewed PR #2 UI against the very same bundled domain core.
+        $reviewUiRoot = Join-Path $engineRoot 'qgis_plugin'
+        New-Item -ItemType Directory -Force -Path $reviewUiRoot | Out-Null
+        Copy-Item -LiteralPath (Join-Path $projectRoot 'qgis_plugin\cad2gis_design') `
+            -Destination $reviewUiRoot -Recurse -Force
+        $engineScripts = Join-Path $engineRoot 'scripts'
+        New-Item -ItemType Directory -Force -Path $engineScripts | Out-Null
+        foreach ($name in @('build_qgis_project.py', 'qgis_interactive_label_hook.py', 'freeze_design_input.py')) {
+            Copy-Item -LiteralPath (Join-Path $projectRoot "scripts\$name") `
+                -Destination $engineScripts -Force
+        }
+
+        # QGIS 3.44 ships the geospatial stack but not ezdxf.  Vendor only the
+        # portable Python sources so a package built by Python 3.13 remains
+        # loadable by QGIS' Python 3.12; optional binary accelerators fall back
+        # to the upstream pure-Python implementation.
+        $ezdxfSource = (& python -c "import ezdxf, pathlib; print(pathlib.Path(ezdxf.__file__).resolve().parent)").Trim()
+        if (-not (Test-Path -LiteralPath $ezdxfSource -PathType Container)) {
+            throw "Cannot locate ezdxf. Install it in the build Python environment first."
+        }
+        $vendorRoot = Join-Path $engineRoot 'vendor'
+        New-Item -ItemType Directory -Force -Path $vendorRoot | Out-Null
+        Copy-Item -LiteralPath $ezdxfSource -Destination $vendorRoot -Recurse -Force
+        Get-ChildItem -LiteralPath (Join-Path $vendorRoot 'ezdxf') -Recurse -File -Filter '*.pyd' |
+            Remove-Item -Force
+
+        $sitePackages = Split-Path -Parent $ezdxfSource
+        $license = Get-ChildItem -LiteralPath $sitePackages -Directory -Filter 'ezdxf-*.dist-info' |
+            ForEach-Object { Join-Path $_.FullName 'licenses\LICENSE' } |
+            Where-Object { Test-Path -LiteralPath $_ } |
+            Select-Object -First 1
+        if ($license) {
+            Copy-Item -LiteralPath $license -Destination (Join-Path $vendorRoot 'EZDXF-LICENSE.txt') -Force
+        }
+    }
+
+    Get-ChildItem -LiteralPath $stageRoot -Recurse -Directory -Filter '__pycache__' |
+        ForEach-Object {
+            if (-not $_.FullName.StartsWith($stageRoot + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) {
+                throw 'Cache cleanup escaped the package staging directory'
+            }
+            Remove-Item -LiteralPath $_.FullName -Recurse -Force
+        }
+    # Windows PowerShell 5.1 ignores -Include with -LiteralPath: filtering here
+    # would otherwise remove every source file and produce a directory-only ZIP.
+    Get-ChildItem -LiteralPath $stageRoot -Recurse -File |
+        Where-Object { $_.Extension -in @('.pyc', '.pyo') } |
+        Remove-Item -Force
+
+    $zipName = if ($SourceOnly) {
+        'tracenet_cad2gis-source.zip'
+    } else {
+        'tracenet_cad2gis-bundled.zip'
+    }
+    $zipPath = Join-Path $outputRoot $zipName
+    if (Test-Path -LiteralPath $zipPath) {
+        Remove-Item -LiteralPath $zipPath -Force
+    }
+    # Python's ZIP writer keeps POSIX entry names on PowerShell 5.1 as well,
+    # making the same archive installable by QGIS on Windows and Linux.
+    & python -c "import pathlib,sys,zipfile; root=pathlib.Path(sys.argv[1]); z=zipfile.ZipFile(sys.argv[2],'w',zipfile.ZIP_DEFLATED); [z.write(p,p.relative_to(root).as_posix()) for p in sorted(root.rglob('*')) if p.is_file()]; z.close()" $stageRoot $zipPath
+    if ($LASTEXITCODE -ne 0) { throw 'Plugin ZIP creation failed' }
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $archive = [IO.Compression.ZipFile]::OpenRead($zipPath)
+    try {
+        $required = @('tracenet_cad2gis/metadata.txt', 'tracenet_cad2gis/dialog.py')
+        if (-not $SourceOnly) { $required += 'tracenet_cad2gis/engine/cad2gis/pipeline.py' }
+        foreach ($entry in $required) {
+            if (-not $archive.GetEntry($entry)) { throw "Incomplete plugin archive: $entry" }
+        }
+    } finally { $archive.Dispose() }
+    # Keep the established archive/module identity for existing integrations,
+    # and publish a stable product-facing filename for manual installation.
+    $productZipName = if ($SourceOnly) { 'FiberWeave-QGIS-source.zip' } else { 'FiberWeave-QGIS.zip' }
+    $productZipPath = Join-Path $outputRoot $productZipName
+    Copy-Item -LiteralPath $zipPath -Destination $productZipPath -Force
+    Write-Output $productZipPath
+    Write-Output $zipPath
+}
+finally {
+    $resolvedStage = [System.IO.Path]::GetFullPath($stageRoot)
+    $resolvedOutput = [System.IO.Path]::GetFullPath($outputRoot)
+    if ($resolvedStage.StartsWith($resolvedOutput, [System.StringComparison]::OrdinalIgnoreCase) `
+        -and (Test-Path -LiteralPath $resolvedStage)) {
+        Remove-Item -LiteralPath $resolvedStage -Recurse -Force
+    }
+}

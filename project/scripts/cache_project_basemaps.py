@@ -87,11 +87,11 @@ def _find_gdal_tool(name: str) -> Path | None:
         if value:
             root = Path(value)
             candidates.extend((root / "bin" / executable, root / executable))
-    if os.name == "nt":
-        for drive in ("C:/", "D:/"):
-            root = Path(drive)
-            candidates.extend(root.glob(f"QGIS */bin/{executable}"))
-            candidates.extend(root.glob(f"Program Files/QGIS */bin/{executable}"))
+    try:
+        from cad2gis.runtime_paths import find_qgis_python
+        candidates.append(find_qgis_python().parent / executable)
+    except (ImportError, FileNotFoundError):
+        pass
     return next((path for path in candidates if path.exists()), None)
 
 

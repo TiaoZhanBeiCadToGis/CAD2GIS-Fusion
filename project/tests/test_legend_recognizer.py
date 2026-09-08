@@ -65,6 +65,11 @@ def _annotations():
 # ── detect_legend_regions ─────────────────────────────
 
 class TestDetectLegendRegions:
+    def test_dense_drafting_with_pipeline_caption_is_not_a_legend(self):
+        caption = CADPrimitive(handle="caption", entity_type="TEXT", layer="TEXT",
+                               geometry=Point(3, 3), text_content="NEW PIPELINE")
+        assert detect_legend_regions(_symbols(8), [caption]) == []
+
     def test_recognizes_dense_cluster(self):
         """高多样性符号聚簇 → 识别出 1 个图例区，锚点 LEGENDS"""
         prims = _symbols(8) + _layouts()
@@ -141,7 +146,13 @@ class TestDetectLegendRegions:
             geometry=LineString([(0, 200), (25, 200)]),
         )
 
-        regions = detect_legend_regions([*samples, physical], annotations)
+        # Long-line inference is intentionally profile-gated by the pipeline.
+        assert detect_legend_regions([*samples, physical], annotations) == []
+
+        regions = detect_legend_regions(
+            [*samples, physical], annotations,
+            allow_long_line_samples=True,
+        )
 
         assert len(regions) == 1
         assert all(legend_contains(sample, regions) for sample in samples)
@@ -186,6 +197,7 @@ class TestDetectLegendRegions:
 
         regions = detect_legend_regions(
             [*samples, *distractors], [heading, *false_labels, *legend_labels],
+            allow_long_line_samples=True,
         )
 
         assert all(legend_contains(sample, regions) for sample in samples)
@@ -211,12 +223,15 @@ class TestDetectLegendRegions:
             for index in range(3)
         ]
 
-        regions = detect_legend_regions(physical_lines, labels)
+        regions = detect_legend_regions(physical_lines, labels, allow_long_line_samples=True)
 
         assert regions == []
 
+        # Embedded headings do not authorize a drawing-scoped heuristic globally.
+        assert detect_legend_regions(physical_lines, labels, title_texts=["CABLE TYPE"]) == []
         regions = detect_legend_regions(
             physical_lines, labels, title_texts=["CABLE TYPE"],
+            allow_long_line_samples=True,
         )
         assert len(regions) == 1
 
@@ -248,7 +263,9 @@ class TestDetectLegendRegions:
             geometry=Point(55, 90), text_content="CABLE TYPE",
         )
 
-        regions = detect_legend_regions(samples, [heading, *noise, *legend_labels])
+        regions = detect_legend_regions(
+            samples, [heading, *noise, *legend_labels], allow_long_line_samples=True,
+        )
 
         assert all(legend_contains(sample, regions) for sample in samples)
 

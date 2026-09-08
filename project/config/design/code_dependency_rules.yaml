@@ -1,0 +1,29 @@
+version: "2026-08-27-provisional"
+freeze_status: PROVISIONAL
+write_policy: READ_ONLY_IMPACT_SCAN
+rules:
+  - id: CODE-DIRECT-001
+    source: BOITE.CODE
+    target: CABLE.ORIGINE
+    relation: DIRECT_REFERENCE
+    confirmation_status: PENDING_GIS_CONFIRMATION
+  - id: CODE-DIRECT-002
+    source: BOITE.CODE
+    target: CABLE.EXTREMITE
+    relation: DIRECT_REFERENCE
+    confirmation_status: PENDING_GIS_CONFIRMATION
+  - id: CODE-DIRECT-003
+    source: BOITE.CODE
+    target: IMB.BPE_CODE
+    relation: DIRECT_REFERENCE
+    confirmation_status: PENDING_GIS_CONFIRMATION
+  - id: CODE-DIRECT-004
+    source: CABLE.CODE
+    target: BOITE.CABLE_AMONT
+    relation: DIRECT_REFERENCE
+    confirmation_status: PENDING_GIS_CONFIRMATION
+indirect_rules: []
+constraints:
+  - id: NO_FORMAL_CODE_WRITE_BEFORE_GIS_APPROVAL
+    effect: BLOCK_WRITE
+    reason: 直接引用和尾缀规则尚未获得 GIS 签字。

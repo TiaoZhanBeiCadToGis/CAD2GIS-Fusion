@@ -66,12 +66,9 @@ def find_oda() -> Optional[str]:
 
     # 3) Windows常见安装路径
     if os.name == "nt":
-        roots = [
-            r"C:\Program Files\ODA",
-            r"C:\Program Files (x86)\ODA",
-            r"C:\Program Files\Open Design Alliance",
-            r"C:\Program Files (x86)\Open Design Alliance",
-        ]
+        roots = [os.path.join(base, vendor)
+                 for base in (os.environ.get("ProgramFiles"), os.environ.get("ProgramFiles(x86)"))
+                 if base for vendor in ("ODA", "Open Design Alliance")]
         for root in roots:
             if os.path.isdir(root):
                 for base, _dirs, files in os.walk(root):
@@ -98,7 +95,7 @@ def _get_tools_dir() -> Optional[str]:
     """定位项目 tools/ 目录（project/tools/）"""
     # dwg_converter.py 位于 project/cad2gis/，向上两级到 project/
     project_dir = os.path.dirname(
-        os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        os.path.dirname(os.path.abspath(__file__))
     )
     tools_dir = os.path.join(project_dir, "tools")
     return tools_dir if os.path.isdir(tools_dir) else None

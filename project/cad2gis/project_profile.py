@@ -885,6 +885,12 @@ def refresh_field_fill_summary(
     features: Sequence[GISFeature], report: Dict[str, Any],
 ) -> Dict[str, Any]:
     """Refresh report snapshots after late deterministic field finalizers."""
+    # Zone partitioning can add final objects after CODE assignment. Keep the
+    # current snapshot distinct from the earlier assignment event ledger.
+    report.setdefault("code_assignment_record_count", report.get("assigned_code_count", 0))
+    report["formal_feature_count"] = len(features)
+    report["assigned_code_count"] = sum(bool(_existing_code(feature)) for feature in features)
+    report["unassigned_code_count"] = len(features) - report["assigned_code_count"]
     report["null_summary"] = _collect_null_reasons(features)
     report["field_null_summary"] = _collect_field_null_summary(features)
     return report

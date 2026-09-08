@@ -1,37 +1,49 @@
-# ============================================================
-# CAD2GIS 仓库根 .gitignore
-# 说明: project/ 子目录有独立的 .gitignore（覆盖 project/ 下所有规则）
-#       本文件只配置仓库根目录特有的忽略规则
-# ============================================================
-
-
-# ──────────────────────────────────────────────────────────────
-# IDE 配置（个人工作区，本地保留不入库）
-# ──────────────────────────────────────────────────────────────
-# Trae IDE 工作目录（含实现计划文档等，本地参考用）
-.trae/
-
-# Local reference corpus and accidental root-level runtime output. The
-# versioned application root is project/; these stay on developer machines.
-/resource/
-/data/
-/config/
-/symbology-style.db
-
-# AutoCAD/QGIS/editor lock and inspection artefacts.
+# Local environments, credentials and caches
+.env
+.env.*
+!.env.example
+.venv/
+venv/
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.ruff_cache/
+node_modules/
+.trae/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
 *.dwl
 *.dwl2
+*.bak
+*.backup
 *.inspect.ndjson
-/project/data/temp/
-/project/data/archived_output_*/
-/project/docs/presentations/*/
-/project/outputs/**/*_preview.png
+*.sqlite3
 
-# Local test and linked-worktree state.
+# Generated or machine-local content
+/tmp/
 /.tmp/
 /.worktrees/
-
-# 本地 GIS 收件箱已迁入 project/docs/gis/**/source/，避免再次提交重复副本。
+/data/
+/config/
+/resource/
 /work/
+/项目资料/
+/symbology-style.db
+/project/data/temp/
+/project/data/archive/
+/project/data/output/*
+!/project/data/output/.gitkeep
+!/project/data/output/design_inputs/
+/project/dist/
+/project/tools/ollama/
+/web/dist/
+/web/data/
+/web/config/
+
+# Keep only the current installable release
+/releases/*
+!/releases/FiberWeave-QGIS.zip
+!/releases/SHA256SUMS.txt

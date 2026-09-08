@@ -134,3 +134,35 @@ def test_convergence_keeps_reviewable_cable_defaults_visible_in_comment() -> Non
         base_comment + "; INFERRED_DEFAULTS=REVIEWABLE"
     )
     assert len(cable.fixed_props["COMMENT"]) <= 254
+
+
+def test_reviewable_marker_preserves_long_comments_and_is_idempotent() -> None:
+    from cad2gis.final_field_convergence import _mark_reviewable_cable_comment
+
+    cable = feature("CABLE", "C1", LineString([(0, 0), (10, 0)]), {
+        "COMMENT": "x" * 240,
+    })
+    attach_field_evidence(cable, FieldEvidence(
+        field="TYPE_PROP", value="CONSTRUCTION", evidence_level="PROFILE_DEFAULT",
+        source_type="PROJECT", rule_id="ANY_REVIEWED_RULE", source_refs=("STATUT",),
+        confidence=0.55, scope="DRAWING_PROFILE",
+    ))
+    assert _mark_reviewable_cable_comment(cable) == "omitted_due_length"
+    assert cable.fixed_props["COMMENT"] == "x" * 240
+    cable.fixed_props["COMMENT"] = "supplier note"
+    assert _mark_reviewable_cable_comment(cable) == "updated"
+    assert _mark_reviewable_cable_comment(cable) == "unchanged"
+    assert cable.fixed_props["COMMENT"].count("INFERRED_DEFAULTS=REVIEWABLE") == 1
+
+
+def test_reviewable_marker_does_not_label_source_fact_as_default() -> None:
+    from cad2gis.final_field_convergence import _mark_reviewable_cable_comment
+
+    cable = feature("CABLE", "C1", LineString([(0, 0), (10, 0)]), {"COMMENT": "source note"})
+    attach_field_evidence(cable, FieldEvidence(
+        field="CAPACITE", value=48, evidence_level="SOURCE_STRICT",
+        source_type="TEXT", rule_id="SOURCE_TEXT", source_refs=("text-handle",),
+        confidence=0.9, scope="OBJECT",
+    ))
+    assert _mark_reviewable_cable_comment(cable) == "unchanged"
+    assert cable.fixed_props["COMMENT"] == "source note"

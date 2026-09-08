@@ -2032,7 +2032,11 @@ def normalize_telecom_identifiers(
     terminal_asset_re = re.compile(terminal_pattern, re.I) if terminal_pattern else None
     pole_layer_re = re.compile(pole_layer_pattern, re.I)
     recover_displaced = bool(rules.get("recover_displaced_source_identifiers", False))
-    generate_standard_codes = bool(rules.get("generate_standard_codes", True))
+    generate_standard_codes = (
+        bool(rules.get("generate_standard_codes", True))
+        and bool(str(region_code).strip())
+        and str(region_code).upper() != "UNSPECIFIED"
+    )
     source_pole_semantics = bool(rules.get("source_pole_semantics", False))
     reject_support_cable_codes = bool(rules.get("reject_support_identifiers_as_cable_codes", False))
     layout_root_identifiers = bool(rules.get("layout_root_identifiers", False))
