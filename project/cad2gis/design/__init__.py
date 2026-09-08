@@ -48,6 +48,8 @@ from .gaps import (
 )
 from .gap_analysis import GapAnalysisError, analyze_engineering_gaps, load_design_profile
 from .workspace import DesignWorkspace, DesignWorkspaceError
+from .network_graph import EvidenceNetworkGraph, NetworkGraphError, SupportedRoute
+from .drop_routing import DROP_GENERATION_RULE, DropRoutingError, generate_drop_scenario
 from .metrics import summarize_design_metrics
 from .qgis_adapter import (
     QGIS_INTERFACE_ACTIONS,
@@ -73,8 +75,11 @@ __all__ = [
     "DesignStatus",
     "DesignWorkspace",
     "DesignWorkspaceError",
+    "DROP_GENERATION_RULE",
+    "DropRoutingError",
     "EvidenceIndex",
     "EngineeringGap",
+    "EvidenceNetworkGraph",
     "FrozenInputFile",
     "GapDecision",
     "GapDecisionStatus",
@@ -84,6 +89,7 @@ __all__ = [
     "GapSeverity",
     "InputRelation",
     "InputValidationIssue",
+    "NetworkGraphError",
     "PublicationRecord",
     "QGIS_INTERFACE_ACTIONS",
     "QgisReviewAction",
@@ -94,6 +100,7 @@ __all__ = [
     "Scenario",
     "ScoreBreakdown",
     "SpatialStatus",
+    "SupportedRoute",
     "load_design_input",
     "load_design_profile",
     "load_gap_inventory",
@@ -104,6 +111,7 @@ __all__ = [
     "validate_design_delivery",
     "summarize_design_metrics",
     "analyze_engineering_gaps",
+    "generate_drop_scenario",
     "stable_gap_id",
     "write_gap_inventory",
 ]

@@ -1,14 +1,21 @@
 schema_version: "1.0"
 name: gorontalo_dmph
-rule_version: DESIGN-GAPS-1.0.0+GORONTALO.1
+rule_version: DESIGN-GAPS-1.1.0+GORONTALO.1
 
 carrier:
   allowed_types:
     - AERIEN
   allowed_source_subtypes:
     - SLING_WIRE
+  require_source_subtype: true
   require_topology_evidence: true
   allow_geometry_fallback: false
+
+drop_connection:
+  required_premise_mode:
+    field: RACCORDEMENT
+    allowed_values:
+      - AERIEN
 
 source_scope:
   reviewed_drawing_sha256: 557E01413C394421C55709CE94B091793196BEE1EC0452C46F69A72E4E815557

@@ -25,6 +25,7 @@ from scripts.freeze_design_input import (
 )
 
 from .gap_analysis import analyze_engineering_gaps, load_design_profile
+from .drop_routing import generate_drop_scenario as build_drop_scenario
 from .gaps import (
     GapDecision,
     GapDecisionStatus,
@@ -33,6 +34,8 @@ from .gaps import (
     write_gap_inventory,
 )
 from .input_package import DesignInputError, DesignInputPackage, load_design_input
+from .models import Scenario, SpatialStatus
+from .writers import load_candidate_package, write_candidate_package
 
 
 WORKSPACE_SCHEMA_VERSION = "1.0"
@@ -193,6 +196,10 @@ class DesignWorkspace:
     @property
     def gap_decisions_path(self) -> Path:
         return self.design_dir / "gap_decisions.json"
+
+    @property
+    def scenarios_dir(self) -> Path:
+        return self.design_dir / "scenarios"
 
     @property
     def fact_gpkg(self) -> Path:
@@ -668,6 +675,112 @@ class DesignWorkspace:
         )
         return decision
 
+    def generate_drop_scenario(self, selected_gap_ids: Sequence[str]) -> Scenario:
+        """Build and persist one idempotent, review-only premise-drop scenario."""
+
+        package, conversion, profile = self._load_or_freeze_input()
+        inventory = self._validated_inventory()
+        decisions = self._load_gap_decisions(inventory)
+        latest_decisions: dict[str, GapDecision] = {}
+        for decision in decisions:
+            latest_decisions[decision.gap_id] = decision
+        source = self._primary_gpkg(conversion)
+        before = _sha256_file(source)
+        try:
+            scenario = build_drop_scenario(
+                package,
+                inventory,
+                selected_gap_ids,
+                profile,
+                gap_decisions=latest_decisions,
+            )
+        except (TypeError, ValueError) as exc:
+            raise DesignWorkspaceError("DROP_SCENARIO_INVALID", str(exc)) from exc
+
+        destination = self.scenarios_dir / scenario.scenario_id
+        if destination.exists():
+            try:
+                existing = load_candidate_package(destination)
+            except (OSError, TypeError, ValueError) as exc:
+                raise DesignWorkspaceError(
+                    "SCENARIO_PACKAGE_INVALID", str(exc), path=str(destination)
+                ) from exc
+            if (
+                len(existing.scenarios) != 1
+                or existing.scenarios[0].to_record() != scenario.to_record()
+            ):
+                raise DesignWorkspaceError(
+                    "SCENARIO_ID_CONFLICT",
+                    "existing scenario ID has different candidate content",
+                    scenario_id=scenario.scenario_id,
+                )
+        else:
+            evidence: dict[str, dict[str, list[dict[str, Any]]]] = {}
+            if scenario.candidate_objects:
+                gap_index = {gap.gap_id: gap for gap in inventory.gaps}
+                evidence[scenario.scenario_id] = {}
+                for candidate in scenario.candidate_objects:
+                    gap_id = str(candidate.extensions.get("source_gap_id") or "")
+                    gap = gap_index.get(gap_id)
+                    evidence[scenario.scenario_id][candidate.candidate_id] = (
+                        [] if gap is None else [dict(item) for item in gap.evidence]
+                    )
+            output_crs = (
+                None
+                if scenario.spatial_status is SpatialStatus.RELATIVE_SPACE
+                else package.manifest.output_crs
+            )
+            try:
+                write_candidate_package(
+                    [scenario],
+                    destination,
+                    sample_kind="REAL_CASE",
+                    output_crs=output_crs,
+                    evidence=evidence,
+                    scores={},
+                    alternatives={},
+                )
+            except (OSError, TypeError, ValueError) as exc:
+                raise DesignWorkspaceError(
+                    "SCENARIO_PACKAGE_WRITE_FAILED", str(exc), path=str(destination)
+                ) from exc
+        after = _sha256_file(source)
+        if after != before:
+            raise DesignWorkspaceError(
+                "SOURCE_FACTS_CHANGED",
+                "primary GeoPackage changed during scenario generation",
+                before=before, after=after,
+            )
+        return scenario
+
+    def _scenario_summaries(self) -> list[dict[str, Any]]:
+        if not self.scenarios_dir.is_dir():
+            return []
+        summaries: list[dict[str, Any]] = []
+        for directory in sorted(self.scenarios_dir.iterdir(), key=lambda path: path.name):
+            if not directory.is_dir():
+                continue
+            try:
+                package = load_candidate_package(directory)
+            except (OSError, TypeError, ValueError) as exc:
+                raise DesignWorkspaceError(
+                    "SCENARIO_PACKAGE_INVALID", str(exc), path=str(directory)
+                ) from exc
+            for scenario in package.scenarios:
+                if scenario.scenario_id != directory.name:
+                    raise DesignWorkspaceError(
+                        "SCENARIO_PACKAGE_INVALID",
+                        "scenario directory name does not match scenario identity",
+                        path=str(directory),
+                    )
+                summaries.append({
+                    "scenario_id": scenario.scenario_id,
+                    "path": f"design/scenarios/{scenario.scenario_id}",
+                    "candidate_count": len(scenario.candidate_objects),
+                    "blocked_gap_count": len(scenario.metadata.get("blocked_gaps") or []),
+                })
+        return summaries
+
     def summary(self) -> dict[str, Any]:
         """Return the current user-facing post-conversion workflow state."""
 
@@ -679,6 +792,9 @@ class DesignWorkspace:
         artifacts = {"gap_inventory": "design/gap_inventory.json"}
         if self.gap_decisions_path.is_file():
             artifacts["gap_decisions"] = "design/gap_decisions.json"
+        scenario_summaries = self._scenario_summaries()
+        if scenario_summaries:
+            artifacts["scenarios"] = "design/scenarios"
         return {
             "schema_version": WORKSPACE_SCHEMA_VERSION,
             "stage": "GAPS_ANALYZED",
@@ -691,6 +807,8 @@ class DesignWorkspace:
             "gaps": [gap.to_record() for gap in inventory.gaps],
             "gap_decision_count": len(decisions),
             "gap_decisions": latest,
+            "scenario_count": len(scenario_summaries),
+            "scenarios": scenario_summaries,
             "available_actions": ["REVIEW_GAPS", "GENERATE_SCENARIO"],
             "artifacts": artifacts,
         }

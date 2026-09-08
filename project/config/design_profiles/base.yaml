@@ -1,6 +1,6 @@
 schema_version: "1.0"
 name: base
-rule_version: DESIGN-GAPS-1.0.0
+rule_version: DESIGN-GAPS-1.1.0
 
 suspect_cable:
   required_fields:
@@ -50,8 +50,44 @@ drop_connection:
 carrier:
   allowed_types: []
   allowed_source_subtypes: []
+  require_source_subtype: false
   require_topology_evidence: true
   allow_geometry_fallback: false
+  type_fields:
+    - TYPE
+    - TYPE_LOG
+  source_subtype_fields:
+    - SOURCE_SUBTYPE
+    - SPECIFICATION
+    - CATEGORY_TYPE
+  topology_status_fields:
+    - TOPOLOGY_STATUS
+  accepted_topology_statuses:
+    - SNAPPED
+    - CONNECTED
+    - CONFIRMED
+    - CONTINUOUS
+  semantic_status_fields:
+    - SEMANTIC_STATUS
+  accepted_semantic_statuses:
+    - SOURCE_CONFIRMED
+  ptech_status_fields:
+    - TOPOLOGY_STATUS
+  accepted_ptech_statuses:
+    - ON_INFRASTRUCTURE
+  ptech_infrastructure_reference_fields:
+    - CONNECTED_INFRASTRUCTURE
+  infrastructure_endpoint_fields:
+    - ORIGINE
+    - EXTREMITE
+  boite_support_reference_fields:
+    - CODE_PTC
+
+capacity:
+  available_port_fields:
+    - NB_PORTS_DISPONIBLES
+    - AVAILABLE_PORTS
+    - PORTS_AVAILABLE
 
 standards:
   - id: ITU-T-G.657
