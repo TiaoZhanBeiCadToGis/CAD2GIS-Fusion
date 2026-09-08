@@ -34,6 +34,7 @@ from .constraints import evaluate_structural_constraints
 from .scoring import score_scenario
 from .review import ReviewError, ReviewService
 from .writers import CandidatePackage, load_candidate_package, write_candidate_package
+from .validation import validate_design_delivery
 from .metrics import summarize_design_metrics
 from .qgis_adapter import (
     QGIS_INTERFACE_ACTIONS,
@@ -76,5 +77,6 @@ __all__ = [
     "score_scenario",
     "load_candidate_package",
     "write_candidate_package",
+    "validate_design_delivery",
     "summarize_design_metrics",
 ]
