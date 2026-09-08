@@ -1,0 +1,704 @@
+"""Controlled post-conversion workspace for assisted network design.
+
+The conversion delivery remains the immutable fact package.  This adapter
+validates the conversion contract, freezes exactly one primary eight-layer
+GeoPackage, and writes only derived gap inventories and append-only review
+records below the job's ``design`` directory.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import tempfile
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from scripts.freeze_design_input import (
+    EMPTY_LAYER_REASONS,
+    freeze_design_input,
+)
+
+from .gap_analysis import analyze_engineering_gaps, load_design_profile
+from .gaps import (
+    GapDecision,
+    GapDecisionStatus,
+    GapInventory,
+    load_gap_inventory,
+    write_gap_inventory,
+)
+from .input_package import DesignInputError, DesignInputPackage, load_design_input
+
+
+WORKSPACE_SCHEMA_VERSION = "1.0"
+CONVERSION_CONTRACT_VERSION = "1.0"
+_PROJECT_ROOT = Path(__file__).resolve().parents[2]
+_DESIGN_PROFILE_ROOT = _PROJECT_ROOT / "config" / "design_profiles"
+_BASE_DESIGN_PROFILE = _DESIGN_PROFILE_ROOT / "base.yaml"
+_FIELD_SOURCE_REGISTRY = _PROJECT_ROOT / "config" / "field_source_registry.json"
+_CODE_DEPENDENCY_RULES = (
+    _PROJECT_ROOT / "config" / "design" / "code_dependency_rules.yaml"
+)
+
+
+class DesignWorkspaceError(RuntimeError):
+    """Hard boundary failure for a post-conversion design workspace."""
+
+    def __init__(self, code: str, message: str = "", **context: Any) -> None:
+        self.code = str(code).strip()
+        self.message = message or self.code
+        self.context = dict(context)
+        super().__init__(f"{self.code}: {self.message}")
+
+
+def _sha256_file(path: Path, chunk_size: int = 1024 * 1024) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(chunk_size), b""):
+            digest.update(chunk)
+    return digest.hexdigest().upper()
+
+
+def _atomic_json(path: Path, payload: Mapping[str, Any]) -> Path:
+    destination = Path(path)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    encoded = json.dumps(
+        dict(payload), ensure_ascii=False, indent=2, sort_keys=True, allow_nan=False
+    ) + "\n"
+    temporary_name: str | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            "w",
+            encoding="utf-8",
+            newline="\n",
+            dir=destination.parent,
+            prefix=f".{destination.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as temporary:
+            temporary.write(encoded)
+            temporary_name = temporary.name
+        os.replace(temporary_name, destination)
+    finally:
+        if temporary_name and Path(temporary_name).exists():
+            Path(temporary_name).unlink()
+    return destination
+
+
+def _atomic_bytes(path: Path, payload: bytes) -> Path:
+    destination = Path(path)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    temporary_name: str | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            "wb",
+            dir=destination.parent,
+            prefix=f".{destination.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as temporary:
+            temporary.write(payload)
+            temporary_name = temporary.name
+        os.replace(temporary_name, destination)
+    finally:
+        if temporary_name and Path(temporary_name).exists():
+            Path(temporary_name).unlink()
+    return destination
+
+
+def _epsg_reference(value: Any) -> str | None:
+    if isinstance(value, bool) or value in (None, ""):
+        return None
+    text = str(value).strip()
+    if not text:
+        return None
+    if text.upper().startswith("EPSG:"):
+        return text.upper()
+    try:
+        number = int(text)
+    except (TypeError, ValueError):
+        return None
+    return f"EPSG:{number}" if number > 0 else None
+
+
+def _profile_source_digest(path: Path) -> str:
+    try:
+        payload = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, yaml.YAMLError):
+        return ""
+    if not isinstance(payload, Mapping):
+        return ""
+    scope = payload.get("source_scope")
+    if not isinstance(scope, Mapping):
+        return ""
+    value = str(scope.get("reviewed_drawing_sha256") or "").strip().upper()
+    if len(value) != 64 or any(character not in "0123456789ABCDEF" for character in value):
+        return ""
+    return value
+
+
+@dataclass(frozen=True)
+class DesignWorkspace:
+    """One immutable conversion delivery plus task-local design derivatives."""
+
+    root: Path
+    conversion_manifest_path: Path
+    profile_path: Path | None = None
+
+    @classmethod
+    def open(
+        cls,
+        job_dir: str | Path,
+        *,
+        profile_path: str | Path | None = None,
+    ) -> "DesignWorkspace":
+        root = Path(job_dir).resolve()
+        if not root.is_dir():
+            raise DesignWorkspaceError(
+                "JOB_DIRECTORY_NOT_FOUND", "completed conversion directory does not exist",
+                path=str(root),
+            )
+        conversion_manifest = root / "conversion_manifest.json"
+        if not conversion_manifest.is_file():
+            raise DesignWorkspaceError(
+                "CONVERSION_MANIFEST_NOT_FOUND",
+                "completed conversion manifest does not exist",
+                path=str(conversion_manifest),
+            )
+        selected_profile = None if profile_path is None else Path(profile_path).resolve()
+        if selected_profile is not None and not selected_profile.is_file():
+            raise DesignWorkspaceError(
+                "DESIGN_PROFILE_NOT_FOUND", "design profile does not exist",
+                path=str(selected_profile),
+            )
+        return cls(root, conversion_manifest, selected_profile)
+
+    @property
+    def design_dir(self) -> Path:
+        return self.root / "design"
+
+    @property
+    def input_manifest_path(self) -> Path:
+        return self.design_dir / "design_input_manifest.json"
+
+    @property
+    def inventory_path(self) -> Path:
+        return self.design_dir / "gap_inventory.json"
+
+    @property
+    def gap_decisions_path(self) -> Path:
+        return self.design_dir / "gap_decisions.json"
+
+    @property
+    def fact_gpkg(self) -> Path:
+        manifest = self._load_conversion_manifest()
+        return self._primary_gpkg(manifest)
+
+    def _load_conversion_manifest(self) -> dict[str, Any]:
+        try:
+            payload = json.loads(self.conversion_manifest_path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+            raise DesignWorkspaceError(
+                "CONVERSION_MANIFEST_READ_ERROR",
+                "conversion manifest is not valid UTF-8 JSON",
+                path=str(self.conversion_manifest_path),
+            ) from exc
+        if not isinstance(payload, dict):
+            raise DesignWorkspaceError(
+                "CONVERSION_MANIFEST_INVALID", "conversion manifest root must be an object"
+            )
+        if str(payload.get("contract_version") or "") != CONVERSION_CONTRACT_VERSION:
+            raise DesignWorkspaceError(
+                "CONVERSION_CONTRACT_UNSUPPORTED",
+                "conversion manifest contract version is unsupported",
+                contract_version=payload.get("contract_version"),
+            )
+        run_id = payload.get("conversion_run_id")
+        if not isinstance(run_id, str) or not run_id.strip():
+            raise DesignWorkspaceError(
+                "CONVERSION_MANIFEST_INVALID", "conversion_run_id must be a non-empty string"
+            )
+        quality_gate = payload.get("quality_gate")
+        if not isinstance(quality_gate, Mapping):
+            raise DesignWorkspaceError(
+                "CONVERSION_MANIFEST_INVALID", "quality_gate must be an object"
+            )
+        if quality_gate.get("passed") is not True:
+            raise DesignWorkspaceError(
+                "CONVERSION_QUALITY_GATE_FAILED",
+                "assisted design requires a conversion delivery that passed its quality gate",
+                error_count=quality_gate.get("error_count"),
+            )
+        if not isinstance(payload.get("artifacts"), Mapping):
+            raise DesignWorkspaceError(
+                "CONVERSION_MANIFEST_INVALID", "artifacts must be an object"
+            )
+        return payload
+
+    def _resolve_artifact(self, raw_value: Any, *, artifact: str) -> Path:
+        if not isinstance(raw_value, (str, Path)) or not str(raw_value).strip():
+            raise DesignWorkspaceError(
+                "ARTIFACT_PATH_INVALID", "artifact path must be a non-empty string",
+                artifact=artifact,
+            )
+        relative = Path(str(raw_value))
+        if relative.is_absolute():
+            raise DesignWorkspaceError(
+                "ARTIFACT_PATH_INVALID", "conversion artifact path must be relative",
+                artifact=artifact, path=str(relative),
+            )
+        resolved = (self.root / relative).resolve()
+        try:
+            resolved.relative_to(self.root)
+        except ValueError as exc:
+            raise DesignWorkspaceError(
+                "ARTIFACT_PATH_ESCAPE", "conversion artifact escapes the job directory",
+                artifact=artifact, path=str(relative),
+            ) from exc
+        if not resolved.is_file():
+            raise DesignWorkspaceError(
+                "ARTIFACT_NOT_FOUND", "conversion artifact does not exist",
+                artifact=artifact, path=str(relative),
+            )
+        return resolved
+
+    def _primary_gpkg(self, manifest: Mapping[str, Any]) -> Path:
+        artifacts = manifest["artifacts"]
+        if "geopackage" in artifacts:
+            selected = self._resolve_artifact(
+                artifacts["geopackage"], artifact="geopackage"
+            )
+            if selected.suffix.lower() != ".gpkg":
+                raise DesignWorkspaceError(
+                    "PRIMARY_GPKG_INVALID", "named geopackage artifact is not a .gpkg file",
+                    path=str(selected),
+                )
+            return selected
+
+        declared: dict[str, Path] = {}
+        for name, value in artifacts.items():
+            if not isinstance(value, (str, Path)):
+                continue
+            raw_path = Path(str(value))
+            if raw_path.suffix.lower() != ".gpkg":
+                continue
+            marker = f"{name}/{raw_path.as_posix()}".lower()
+            if any(token in marker for token in ("audit", "review")):
+                continue
+            resolved = self._resolve_artifact(value, artifact=str(name))
+            declared[str(resolved).casefold()] = resolved
+
+        candidates: dict[str, Path] = {}
+        for path in self.root.rglob("*.gpkg"):
+            relative = path.relative_to(self.root)
+            marker = relative.as_posix().lower()
+            if any(token in marker for token in ("audit", "review", "design/")):
+                continue
+            resolved = path.resolve()
+            candidates[str(resolved).casefold()] = resolved
+        if (
+            len(declared) != 1
+            or len(candidates) != 1
+            or next(iter(declared)) != next(iter(candidates))
+        ):
+            raise DesignWorkspaceError(
+                "PRIMARY_GPKG_AMBIGUOUS",
+                "conversion manifest must identify exactly one primary GeoPackage",
+                declared=[str(path) for path in declared.values()],
+                discovered=[str(path) for path in candidates.values()],
+            )
+        return next(iter(candidates.values()))
+
+    def _selected_profile_path(self, manifest: Mapping[str, Any]) -> Path | None:
+        if self.profile_path is not None:
+            return self.profile_path
+        source = manifest.get("source")
+        source_digest = (
+            str(source.get("sha256") or "").strip().upper()
+            if isinstance(source, Mapping) else ""
+        )
+        if len(source_digest) != 64:
+            return None
+        matches = [
+            path.resolve()
+            for path in sorted(_DESIGN_PROFILE_ROOT.glob("*.yaml"))
+            if path.name != _BASE_DESIGN_PROFILE.name
+            and _profile_source_digest(path) == source_digest
+        ]
+        if len(matches) > 1:
+            raise DesignWorkspaceError(
+                "DESIGN_PROFILE_AMBIGUOUS",
+                "more than one design profile is pinned to the source drawing",
+                source_sha256=source_digest,
+                profiles=[str(path) for path in matches],
+            )
+        return matches[0] if matches else None
+
+    def _load_profile(self, manifest: Mapping[str, Any]) -> tuple[dict[str, Any], Path | None]:
+        selected_path = self._selected_profile_path(manifest)
+        try:
+            return load_design_profile(selected_path), selected_path
+        except (OSError, TypeError, ValueError) as exc:
+            raise DesignWorkspaceError(
+                "DESIGN_PROFILE_INVALID", str(exc),
+                path=None if selected_path is None else str(selected_path),
+            ) from exc
+
+    def _snapshot_config_evidence(
+        self, selected_profile: Path | None
+    ) -> dict[str, Path]:
+        sources: dict[str, Path] = {
+            "base_profile": _BASE_DESIGN_PROFILE,
+            "field_source_registry": _FIELD_SOURCE_REGISTRY,
+            "code_dependency_rules": _CODE_DEPENDENCY_RULES,
+        }
+        if selected_profile is not None:
+            sources["selected_profile"] = selected_profile
+        destinations: dict[str, Path] = {}
+        for role, source in sources.items():
+            if not source.is_file():
+                continue
+            if role in {"base_profile", "selected_profile"}:
+                name = source.name
+                if role == "selected_profile" and source.name == _BASE_DESIGN_PROFILE.name:
+                    name = f"selected-{source.name}"
+                destination = self.design_dir / "evidence" / "design_profiles" / name
+            else:
+                destination = self.design_dir / "evidence" / source.name
+            payload = source.read_bytes()
+            if not destination.is_file() or destination.read_bytes() != payload:
+                _atomic_bytes(destination, payload)
+            destinations[role] = destination.resolve()
+        return destinations
+
+    def _evidence_paths(
+        self, manifest: Mapping[str, Any], snapshots: Mapping[str, Path]
+    ) -> list[Path]:
+        evidence = [self.conversion_manifest_path]
+        for name, value in manifest["artifacts"].items():
+            if not isinstance(value, (str, Path)):
+                continue
+            marker = f"{name}/{value}".lower()
+            if "report" in marker and Path(str(value)).suffix.lower() == ".json":
+                evidence.append(self._resolve_artifact(value, artifact=str(name)))
+        evidence.extend(snapshots.values())
+        unique: dict[str, Path] = {}
+        for path in evidence:
+            unique[str(path.resolve()).casefold()] = path.resolve()
+        return list(unique.values())
+
+    @staticmethod
+    def _freeze_absence_reasons(manifest: Mapping[str, Any]) -> dict[str, str]:
+        counts = manifest.get("layer_counts")
+        if not isinstance(counts, Mapping):
+            raise DesignWorkspaceError(
+                "CONVERSION_MANIFEST_INVALID", "layer_counts must be an object"
+            )
+        provided = manifest.get("layer_absence_reasons")
+        source = provided if isinstance(provided, Mapping) else {}
+        reasons: dict[str, str] = {}
+        for layer, raw_count in counts.items():
+            try:
+                count = int(raw_count)
+            except (TypeError, ValueError) as exc:
+                raise DesignWorkspaceError(
+                    "CONVERSION_MANIFEST_INVALID", "layer count must be an integer",
+                    layer=str(layer), value=raw_count,
+                ) from exc
+            if count == 0:
+                candidate = str(source.get(layer) or "").strip().upper()
+                reasons[str(layer)] = (
+                    candidate if candidate in EMPTY_LAYER_REASONS else "UNRESOLVED"
+                )
+        return reasons
+
+    @staticmethod
+    def _freeze_crs_profile(
+        manifest: Mapping[str, Any], profile: Mapping[str, Any],
+        snapshots: Mapping[str, Path] | None = None,
+    ) -> dict[str, Any]:
+        converter = manifest.get("converter")
+        conversion_rule_version = (
+            str(converter.get("rule_version") or "unversioned").strip()
+            if isinstance(converter, Mapping) else "unversioned"
+        ) or "unversioned"
+        crs = manifest.get("crs")
+        crs = crs if isinstance(crs, Mapping) else {}
+        source_crs = _epsg_reference(crs.get("source_epsg"))
+        output_crs = _epsg_reference(crs.get("target_epsg"))
+        if source_crs and output_crs:
+            crs_status = "SOURCE_AND_OUTPUT_CRS_RECORDED"
+        elif output_crs:
+            crs_status = "OUTPUT_CRS_RECORDED"
+        else:
+            crs_status = "UNVERIFIED"
+        freeze_profile: dict[str, Any] = {
+            "name": str(profile["name"]),
+            "rule_version": conversion_rule_version,
+            "source_crs": source_crs or "UNKNOWN",
+            "crs_status": crs_status,
+            "layer_counts": dict(manifest["layer_counts"]),
+        }
+        if output_crs:
+            freeze_profile["output_crs"] = output_crs
+        snapshots = snapshots or {}
+        if snapshots.get("field_source_registry"):
+            freeze_profile["field_source_registry"] = str(
+                snapshots["field_source_registry"]
+            )
+        if snapshots.get("code_dependency_rules"):
+            freeze_profile["code_dependency_rules"] = str(
+                snapshots["code_dependency_rules"]
+            )
+        return freeze_profile
+
+    def _load_or_freeze_input(
+        self,
+    ) -> tuple[DesignInputPackage, dict[str, Any], dict[str, Any]]:
+        conversion = self._load_conversion_manifest()
+        primary_gpkg = self._primary_gpkg(conversion)
+        profile, selected_profile = self._load_profile(conversion)
+        if self.input_manifest_path.is_file():
+            try:
+                package = load_design_input(self.input_manifest_path)
+            except DesignInputError as exc:
+                raise DesignWorkspaceError(
+                    "STALE_DESIGN_INPUT",
+                    "existing design input no longer matches its frozen evidence",
+                    cause=exc.code,
+                ) from exc
+            gpkg_files = [item for item in package.manifest.files if item.role == "GPKG"]
+            expected_rule = self._freeze_crs_profile(conversion, profile)["rule_version"]
+            stale = (
+                package.manifest.conversion_run_id != conversion["conversion_run_id"]
+                or package.manifest.rule_version != expected_rule
+                or package.manifest.project_profile != profile["name"]
+                or len(gpkg_files) != 1
+                or gpkg_files[0].path.resolve() != primary_gpkg
+            )
+            if stale:
+                raise DesignWorkspaceError(
+                    "STALE_DESIGN_INPUT",
+                    "existing design input belongs to a different conversion or profile",
+                )
+            return package, conversion, profile
+
+        snapshots = self._snapshot_config_evidence(selected_profile)
+        freeze_profile = self._freeze_crs_profile(conversion, profile, snapshots)
+        try:
+            freeze_design_input(
+                primary_gpkg,
+                self._evidence_paths(conversion, snapshots),
+                None,
+                None,
+                self.input_manifest_path,
+                conversion_run_id=conversion["conversion_run_id"],
+                rule_version=freeze_profile["rule_version"],
+                absence_reasons=self._freeze_absence_reasons(conversion),
+                freeze_status="PROVISIONAL",
+                profile=freeze_profile,
+            )
+            package = load_design_input(self.input_manifest_path)
+        except DesignWorkspaceError:
+            raise
+        except (DesignInputError, OSError, TypeError, ValueError) as exc:
+            raise DesignWorkspaceError(
+                "DESIGN_INPUT_FREEZE_FAILED", str(exc), path=str(primary_gpkg)
+            ) from exc
+        return package, conversion, profile
+
+    def analyze(self) -> GapInventory:
+        """Freeze and scan a conversion product without changing source facts."""
+
+        conversion = self._load_conversion_manifest()
+        source = self._primary_gpkg(conversion)
+        before = _sha256_file(source)
+        package, _conversion, profile = self._load_or_freeze_input()
+        inventory = analyze_engineering_gaps(package, profile)
+        after = _sha256_file(source)
+        if after != before or inventory.source_gpkg_sha256 != after:
+            raise DesignWorkspaceError(
+                "SOURCE_FACTS_CHANGED",
+                "primary GeoPackage changed during engineering-gap analysis",
+                before=before, after=after,
+            )
+        write_gap_inventory(inventory, self.inventory_path)
+        return inventory
+
+    def _validated_inventory(self) -> GapInventory:
+        package, _conversion, _profile = self._load_or_freeze_input()
+        if not self.inventory_path.is_file():
+            raise DesignWorkspaceError(
+                "GAP_INVENTORY_NOT_FOUND", "run engineering-gap analysis first"
+            )
+        try:
+            inventory = load_gap_inventory(self.inventory_path)
+        except (OSError, TypeError, ValueError) as exc:
+            raise DesignWorkspaceError(
+                "GAP_INVENTORY_INVALID", str(exc), path=str(self.inventory_path)
+            ) from exc
+        gpkg_files = [item for item in package.manifest.files if item.role == "GPKG"]
+        actual_digest = gpkg_files[0].sha256 if len(gpkg_files) == 1 else ""
+        if (
+            inventory.input_version != package.manifest.conversion_run_id
+            or inventory.source_gpkg_sha256 != actual_digest
+        ):
+            raise DesignWorkspaceError(
+                "STALE_GAP_INVENTORY",
+                "gap inventory does not belong to the frozen design input",
+            )
+        return inventory
+
+    def _load_gap_decisions(self, inventory: GapInventory) -> list[GapDecision]:
+        if not self.gap_decisions_path.is_file():
+            return []
+        try:
+            payload = json.loads(self.gap_decisions_path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+            raise DesignWorkspaceError(
+                "GAP_DECISION_JOURNAL_INVALID", "decision journal is not valid JSON"
+            ) from exc
+        if not isinstance(payload, Mapping) or payload.get("schema_version") != WORKSPACE_SCHEMA_VERSION:
+            raise DesignWorkspaceError(
+                "GAP_DECISION_JOURNAL_INVALID", "decision journal schema is unsupported"
+            )
+        if (
+            payload.get("input_version") != inventory.input_version
+            or payload.get("rule_version") != inventory.rule_version
+        ):
+            raise DesignWorkspaceError(
+                "STALE_GAP_DECISION_JOURNAL",
+                "decision journal belongs to another gap inventory",
+            )
+        raw_decisions = payload.get("decisions")
+        if not isinstance(raw_decisions, list):
+            raise DesignWorkspaceError(
+                "GAP_DECISION_JOURNAL_INVALID", "decisions must be a list"
+            )
+        try:
+            decisions = [GapDecision.from_record(item) for item in raw_decisions]
+        except (KeyError, TypeError, ValueError) as exc:
+            raise DesignWorkspaceError(
+                "GAP_DECISION_JOURNAL_INVALID", str(exc)
+            ) from exc
+        gap_ids = {gap.gap_id for gap in inventory.gaps}
+        if [item.sequence for item in decisions] != list(range(1, len(decisions) + 1)):
+            raise DesignWorkspaceError(
+                "GAP_DECISION_JOURNAL_INVALID", "decision sequences must be contiguous"
+            )
+        if any(
+            item.input_version != inventory.input_version
+            or item.rule_version != inventory.rule_version
+            or item.gap_id not in gap_ids
+            for item in decisions
+        ):
+            raise DesignWorkspaceError(
+                "GAP_DECISION_JOURNAL_INVALID",
+                "decision is not pinned to this inventory",
+            )
+        decision_ids = [item.decision_id for item in decisions]
+        if len(decision_ids) != len(set(decision_ids)):
+            raise DesignWorkspaceError(
+                "GAP_DECISION_JOURNAL_INVALID", "decision IDs must be unique"
+            )
+        return decisions
+
+    def record_gap_decision(
+        self,
+        gap_id: str,
+        status: GapDecisionStatus | str,
+        actor: str,
+        reason: str,
+        missing_information: Sequence[str] = (),
+    ) -> GapDecision:
+        """Append a version-pinned qualification decision for one diagnosed gap."""
+
+        inventory = self._validated_inventory()
+        gap = next((item for item in inventory.gaps if item.gap_id == gap_id), None)
+        if gap is None:
+            raise DesignWorkspaceError("GAP_NOT_FOUND", "gap ID is not in the inventory")
+        try:
+            normalized = (
+                status if isinstance(status, GapDecisionStatus) else GapDecisionStatus(status)
+            )
+        except (TypeError, ValueError) as exc:
+            raise DesignWorkspaceError(
+                "GAP_DECISION_STATUS_INVALID", "unsupported gap decision status"
+            ) from exc
+        required_action = {
+            GapDecisionStatus.CONFIRMED_VALID: "CONFIRMED_VALID",
+            GapDecisionStatus.EXCLUDED: "EXCLUDED",
+            GapDecisionStatus.NEEDS_INFORMATION: "NEEDS_INFORMATION",
+        }.get(normalized)
+        if required_action is None or required_action not in gap.allowed_actions:
+            raise DesignWorkspaceError(
+                "GAP_ACTION_NOT_ALLOWED",
+                "decision action is not valid for this gap kind",
+                gap_id=gap.gap_id,
+                status=normalized.value,
+                allowed_actions=list(gap.allowed_actions),
+            )
+        decisions = self._load_gap_decisions(inventory)
+        try:
+            decision = GapDecision.create(
+                inventory,
+                gap,
+                normalized,
+                actor,
+                reason,
+                missing_information,
+                sequence=len(decisions) + 1,
+            )
+        except (TypeError, ValueError) as exc:
+            raise DesignWorkspaceError("GAP_DECISION_INVALID", str(exc)) from exc
+        records = [item.to_record() for item in (*decisions, decision)]
+        _atomic_json(
+            self.gap_decisions_path,
+            {
+                "schema_version": WORKSPACE_SCHEMA_VERSION,
+                "input_version": inventory.input_version,
+                "rule_version": inventory.rule_version,
+                "decisions": records,
+            },
+        )
+        return decision
+
+    def summary(self) -> dict[str, Any]:
+        """Return the current user-facing post-conversion workflow state."""
+
+        inventory = self._validated_inventory()
+        decisions = self._load_gap_decisions(inventory)
+        latest: dict[str, dict[str, Any]] = {}
+        for decision in decisions:
+            latest[decision.gap_id] = decision.to_record()
+        artifacts = {"gap_inventory": "design/gap_inventory.json"}
+        if self.gap_decisions_path.is_file():
+            artifacts["gap_decisions"] = "design/gap_decisions.json"
+        return {
+            "schema_version": WORKSPACE_SCHEMA_VERSION,
+            "stage": "GAPS_ANALYZED",
+            "input_version": inventory.input_version,
+            "rule_version": inventory.rule_version,
+            "profile": inventory.profile,
+            "spatial_status": inventory.spatial_status.value,
+            "counts": dict(inventory.counts),
+            "total_gaps": len(inventory.gaps),
+            "gaps": [gap.to_record() for gap in inventory.gaps],
+            "gap_decision_count": len(decisions),
+            "gap_decisions": latest,
+            "available_actions": ["REVIEW_GAPS", "GENERATE_SCENARIO"],
+            "artifacts": artifacts,
+        }
+
+
+__all__ = [
+    "CONVERSION_CONTRACT_VERSION",
+    "WORKSPACE_SCHEMA_VERSION",
+    "DesignWorkspace",
+    "DesignWorkspaceError",
+]

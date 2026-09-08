@@ -47,6 +47,7 @@ from .gaps import (
     write_gap_inventory,
 )
 from .gap_analysis import GapAnalysisError, analyze_engineering_gaps, load_design_profile
+from .workspace import DesignWorkspace, DesignWorkspaceError
 from .metrics import summarize_design_metrics
 from .qgis_adapter import (
     QGIS_INTERFACE_ACTIONS,
@@ -70,6 +71,8 @@ __all__ = [
     "DesignInputPackage",
     "DesignMode",
     "DesignStatus",
+    "DesignWorkspace",
+    "DesignWorkspaceError",
     "EvidenceIndex",
     "EngineeringGap",
     "FrozenInputFile",
