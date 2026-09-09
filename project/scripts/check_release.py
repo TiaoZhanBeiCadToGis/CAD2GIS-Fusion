@@ -15,6 +15,30 @@ def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT)
 
 
+def is_forbidden_generated_path(name: str) -> bool:
+    generated_roots = (
+        "project/data/temp/",
+        "project/data/archive/",
+        "web/dist/",
+        "web/node_modules/",
+        "project/dist/",
+    )
+    if name.startswith(generated_roots):
+        return True
+    output_root = "project/data/output/"
+    if not name.startswith(output_root):
+        return False
+    if name == output_root + ".gitkeep":
+        return False
+    if name.startswith(output_root + "design_inputs/"):
+        return False
+    final_root = output_root + "final/"
+    if name.startswith(final_root):
+        relative = "/" + name[len(final_root) :].strip("/") + "/"
+        return "/design/" in relative
+    return True
+
+
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -29,9 +53,9 @@ def main():
         total += len(data)
         largest.append((len(data), name))
         p = Path(name)
-        generated = name.startswith(("project/data/temp/", "project/data/archive/", "web/dist/", "web/node_modules/", "project/dist/"))
-        generated |= name.startswith("project/data/output/") and not name.startswith("project/data/output/design_inputs/") and p.name != ".gitkeep"
-        if generated or (p.name.startswith(".env") and p.name != ".env.example"):
+        if is_forbidden_generated_path(name) or (
+            p.name.startswith(".env") and p.name != ".env.example"
+        ):
             errors.append(f"Generated content or credentials: {name}")
         if len(data) >= 100 * 1024 * 1024:
             errors.append(f"GitHub file size limit: {name}")
