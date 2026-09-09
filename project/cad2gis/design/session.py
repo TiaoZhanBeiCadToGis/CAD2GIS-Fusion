@@ -272,10 +272,28 @@ class PersistentReviewSession:
     def summary(self) -> dict[str, Any]:
         counts: Counter[str] = Counter()
         revisions: dict[str, int] = {}
+        undoable: dict[str, dict[str, str] | None] = {}
         for scenario in self._base_scenarios:
             current = self._service.scenario(scenario.scenario_id)
             revisions[scenario.scenario_id] = self._service.revision(
                 scenario.scenario_id
+            )
+            active: list[dict[str, Any]] = []
+            for transaction in self._transactions:
+                if transaction["scenario_id"] != scenario.scenario_id:
+                    continue
+                if transaction.get("undo_of"):
+                    if active and active[-1]["decision_id"] == transaction["undo_of"]:
+                        active.pop()
+                else:
+                    active.append(transaction)
+            undoable[scenario.scenario_id] = (
+                {
+                    "candidate_id": active[-1]["candidate_id"],
+                    "decision_id": active[-1]["decision_id"],
+                }
+                if active
+                else None
             )
             for candidate in [*current.candidate_objects, *current.candidate_relations]:
                 counts[candidate.design_status.value.lower()] += 1
@@ -289,6 +307,7 @@ class PersistentReviewSession:
             "scenario_count": len(self._base_scenarios),
             "journal_transaction_count": len(self._transactions),
             "revisions": revisions,
+            "undoable_decisions": undoable,
             **status_counts,
         }
 

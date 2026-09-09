@@ -149,6 +149,21 @@ def test_design_api_runs_scenario_review_version_and_gap_decision(design_api):
     applied = client.post(f"/jobs/{job_id}/design/review", json=review_payload)
     assert applied.status_code == 200
     assert applied.json()["review_session"]["approved"] == 1
+    restored = client.get(f"/jobs/{job_id}/design")
+    restored_scenario = next(
+        item for item in restored.json()["scenarios"]
+        if item["scenario_id"] == scenario["scenario_id"]
+    )
+    restored_candidate = restored_scenario["current_scenario"][
+        "candidate_objects"
+    ][0]
+    assert restored_candidate["design_status"] == "APPROVED"
+    assert restored_scenario["review_session"]["revisions"][
+        scenario["scenario_id"]
+    ] == 1
+    assert restored_scenario["review_session"]["undoable_decisions"][
+        scenario["scenario_id"]
+    ]["decision_id"] == applied.json()["review_result"]["decision_id"]
 
     stale = client.post(f"/jobs/{job_id}/design/review", json=review_payload)
     assert stale.status_code == 409

@@ -934,10 +934,17 @@ class DesignWorkspace:
                 continue
             try:
                 package = load_candidate_package(directory)
+                session = PersistentReviewSession.open(
+                    directory, self.reviews_dir / f"{directory.name}.json"
+                )
             except (OSError, TypeError, ValueError) as exc:
                 raise DesignWorkspaceError(
                     "SCENARIO_PACKAGE_INVALID", str(exc), path=str(directory)
                 ) from exc
+            current_scenarios = {
+                scenario.scenario_id: scenario for scenario in session.scenarios()
+            }
+            review_summary = session.summary()
             for scenario in package.scenarios:
                 if scenario.scenario_id != directory.name:
                     raise DesignWorkspaceError(
@@ -949,10 +956,18 @@ class DesignWorkspace:
                     {
                         "scenario_id": scenario.scenario_id,
                         "path": f"design/scenarios/{scenario.scenario_id}",
-                        "candidate_count": len(scenario.candidate_objects),
+                        "mode": scenario.mode.value,
+                        "input_version": scenario.input_version,
+                        "rule_version": scenario.rule_version,
+                        "candidate_count": len(scenario.candidate_objects)
+                        + len(scenario.candidate_relations),
                         "blocked_gap_count": len(
                             scenario.metadata.get("blocked_gaps") or []
                         ),
+                        "current_scenario": current_scenarios[
+                            scenario.scenario_id
+                        ].to_record(),
+                        "review_session": review_summary,
                     }
                 )
         return summaries

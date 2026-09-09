@@ -3,8 +3,15 @@ const API_ROOT = import.meta.env.VITE_API_ROOT || '/api'
 async function parseResponse(response) {
   const body = await response.json().catch(() => ({}))
   if (!response.ok) {
-    const message = body.detail || body.message || `请求失败 (${response.status})`
-    throw new Error(message)
+    const detail = body.detail
+    const message = typeof detail === 'string'
+      ? detail
+      : detail?.message || body.message || `请求失败 (${response.status})`
+    const error = new Error(message)
+    error.status = response.status
+    error.code = detail?.code || body.code || ''
+    error.context = detail?.context || body.context || {}
+    throw error
   }
   return body
 }
@@ -32,6 +39,64 @@ export async function createJob(options) {
 
 export async function getJob(jobId) {
   return parseResponse(await fetch(`${API_ROOT}/jobs/${encodeURIComponent(jobId)}`, { cache: 'no-store' }))
+}
+
+export async function analyzeDesign(jobId) {
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/design/analyze`,
+    { method: 'POST' },
+  ))
+}
+
+export async function getDesign(jobId, { signal } = {}) {
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/design`,
+    { cache: 'no-store', signal },
+  ))
+}
+
+export async function decideDesignGap(jobId, gapId, decision) {
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/design/gaps/${encodeURIComponent(gapId)}/decision`,
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(decision),
+    },
+  ))
+}
+
+export async function generateDesignScenario(jobId, request) {
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/design/scenarios`,
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(request),
+    },
+  ))
+}
+
+export async function reviewDesignCandidate(jobId, request) {
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/design/review`,
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(request),
+    },
+  ))
+}
+
+export async function createDesignVersion(jobId, request) {
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/design/versions`,
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(request),
+    },
+  ))
 }
 
 export function fileUrl(jobId, relativePath) {

@@ -23,6 +23,7 @@ import SceneHeading from '../components/SceneHeading'
 import usePageMotion from '../components/usePageMotion'
 import { SlideDeck, Slide } from '../components/SlideDeck'
 import DeliveryEvidence from '../components/DeliveryEvidence'
+import DesignWorkbench from '../components/DesignWorkbench'
 import { fileUrl, getJob, API_ROOT, evaluateLabels } from '../api'
 
 const layerOrder = ['SITE', 'BOITE', 'PTECH', 'IMB', 'CABLE', 'INFRASTRUCTURE', 'ZPM', 'ZNRO']
@@ -95,14 +96,14 @@ function ResultPage() {
 
   if (error) {
     return (
-      <SlideDeck className="result-page" ids={['result-overview', 'delivery-evidence', ...(outputFiles.includes('audit/review.html') ? ['spatial-review'] : []), 'network-anatomy', 'deliverables']}><AppHeader current={3} minimal /><div className="result-error"><AlertTriangle size={28} /><h1>无法读取任务结果</h1><p>{error}</p><Link to="/">返回入口</Link></div></SlideDeck>
+      <SlideDeck className="result-page" ids={['result-overview', 'delivery-evidence', ...(outputFiles.includes('audit/review.html') ? ['spatial-review'] : []), 'network-anatomy', 'assisted-design', 'deliverables']}><AppHeader current={3} minimal /><div className="result-error"><AlertTriangle size={28} /><h1>无法读取任务结果</h1><p>{error}</p><Link to="/">返回入口</Link></div></SlideDeck>
     )
   }
 
-  if (job?.status !== 'completed') return <SlideDeck className="result-page" ids={['result-overview', 'delivery-evidence', ...(outputFiles.includes('audit/review.html') ? ['spatial-review'] : []), 'network-anatomy', 'deliverables']}><AppHeader current={3} minimal /><div className="result-error" role="status"><h1>正在读取任务结果…</h1><p>以服务端返回的完成状态为准。</p></div></SlideDeck>
+  if (job?.status !== 'completed') return <SlideDeck className="result-page" ids={['result-overview', 'delivery-evidence', ...(outputFiles.includes('audit/review.html') ? ['spatial-review'] : []), 'network-anatomy', 'assisted-design', 'deliverables']}><AppHeader current={3} minimal /><div className="result-error" role="status"><h1>正在读取任务结果…</h1><p>以服务端返回的完成状态为准。</p></div></SlideDeck>
 
   return (
-    <SlideDeck className="result-page" ids={['result-overview', 'delivery-evidence', ...(outputFiles.includes('audit/review.html') ? ['spatial-review'] : []), 'network-anatomy', 'deliverables']}>
+    <SlideDeck className="result-page" ids={['result-overview', 'delivery-evidence', ...(outputFiles.includes('audit/review.html') ? ['spatial-review'] : []), 'network-anatomy', 'assisted-design', 'deliverables']}>
       <AppHeader current={3} minimal />
       <div className="result-shell">
         <Slide id="result-overview" data-page-screen data-first-screen>
@@ -172,7 +173,11 @@ function ResultPage() {
           </BorderGlow>
         </div>
 
-        <PageNext backTarget={outputFiles.includes('audit/review.html') ? 'spatial-review' : 'delivery-evidence'} backLabel={outputFiles.includes('audit/review.html') ? '地图与质量复核' : '能力与交付证据'} target="deliverables" label="交付文件" />
+        <PageNext backTarget={outputFiles.includes('audit/review.html') ? 'spatial-review' : 'delivery-evidence'} backLabel={outputFiles.includes('audit/review.html') ? '地图与质量复核' : '能力与交付证据'} target="assisted-design" label="智能辅助设计" />
+        </Slide>
+        <Slide id="assisted-design" data-page-screen data-motion-scene><SceneHeading>Assisted design</SceneHeading>
+          <DesignWorkbench jobId={jobId} />
+          <PageNext backTarget="network-anatomy" backLabel="八层网络分布" target="deliverables" label="交付文件" />
         </Slide>
         <Slide id="deliverables" data-page-screen data-motion-scene><SceneHeading>The deliverables</SceneHeading>
         <BorderGlow as="section" className="downloads-card" data-scene-card>
@@ -192,7 +197,7 @@ function ResultPage() {
           <Link className="new-conversion" to="/"><Plus size={16} /> 新建转换</Link>
           <p>任务耗时 {Math.round(job?.elapsed_seconds || 0)} 秒 · {job?.output_format?.toUpperCase()} · {job?.profile?.toUpperCase()}</p>
         </div>
-        <PageNext to="/" label="开始下一次转换" backTarget="network-anatomy" backLabel="八层网络分布" />
+        <PageNext to="/" label="开始下一次转换" backTarget="assisted-design" backLabel="智能辅助设计" />
         </Slide>
       </div>
     </SlideDeck>

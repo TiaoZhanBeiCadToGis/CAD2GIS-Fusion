@@ -411,14 +411,21 @@ def test_workspace_writes_idempotent_candidate_package_without_mutating_facts(tm
     assert candidate_package.scenarios[0].to_record() == first.to_record()
     assert _sha256(source) == before
     assert summary["scenario_count"] == 1
-    assert summary["scenarios"] == [
-        {
-            "scenario_id": first.scenario_id,
-            "path": f"design/scenarios/{first.scenario_id}",
-            "candidate_count": 1,
-            "blocked_gap_count": 0,
-        }
-    ]
+    scenario_summary = summary["scenarios"][0]
+    assert scenario_summary["scenario_id"] == first.scenario_id
+    assert scenario_summary["path"] == f"design/scenarios/{first.scenario_id}"
+    assert scenario_summary["mode"] == "COMPLETION"
+    assert scenario_summary["input_version"] == first.input_version
+    assert scenario_summary["rule_version"] == first.rule_version
+    assert scenario_summary["candidate_count"] == 1
+    assert scenario_summary["blocked_gap_count"] == 0
+    assert scenario_summary["current_scenario"] == first.to_record()
+    assert scenario_summary["review_session"]["revisions"] == {
+        first.scenario_id: 0
+    }
+    assert scenario_summary["review_session"]["undoable_decisions"] == {
+        first.scenario_id: None
+    }
 
 
 def test_workspace_reviews_candidate_and_creates_separate_design_version(tmp_path):
