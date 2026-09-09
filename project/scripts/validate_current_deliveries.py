@@ -13,7 +13,7 @@ import sys
 import geopandas as gpd
 import pandas as pd
 from shapely import wkt
-from shapely.geometry import Point
+from shapely.geometry import LineString, Point
 from shapely.ops import unary_union
 
 
@@ -102,6 +102,38 @@ def validate_delivery_contract(country: str, gpkg: Path, contract: dict) -> dict
             f"actual={sorted(crs_values)}"
         )
     return {"total_features": total, "layer_counts": counts, "crs": expected["crs"]}
+
+
+def validate_model_walk_junctions(cable, ptech, site, cases):
+    """Source-specific acceptance anchors; never used by the conversion engine."""
+    cable, ptech, site = (frame.to_crs(3857) for frame in (cable, ptech, site))
+    result = []
+    for case in cases:
+        matches = cable[cable["EXTREMITE"].eq(case["downstream"])]
+        assert len(matches) == 1, f"Missing/duplicate cable to {case['downstream']}"
+        row = matches.iloc[0]
+        assert row["ORIGINE"] == case["upstream"], "Return cable incorrectly re-rooted"
+        assert row["ASSEMBLY_RULE_ID"] == "SOURCE_WALK_DEVICE_PATH_V3"
+        assert json.loads(row["SOURCE_CABLE_HANDLES"]) == [case["source_handle"]]
+        pole = ptech[ptech["CODE"].eq(case["via_ptech"])].iloc[0].geometry
+        root = site[site["CODE"].eq(case["excluded_site"])].iloc[0].geometry
+        original = wkt.loads(row["ORIGINAL_ROUTE_WKT"])
+        start, end = int(row["SOURCE_WALK_VERTEX_START"]), int(row["SOURCE_WALK_VERTEX_END"])
+        coords = list(original.coords)[min(start, end):max(start, end) + 1]
+        if start > end:
+            coords.reverse()
+        raw = LineString(coords)
+        assert len(coords) == len(row.geometry.coords)
+        assert row.geometry.equals_exact(raw, .001), "Original parallel trace was collapsed"
+        assert abs(row.geometry.distance(pole) - raw.distance(pole)) < .001
+        assert row.geometry.distance(root) > 1, "Spurious return to FDT"
+        indices = json.loads(row["SOURCE_WALK_VERTEX_INDICES"])
+        assert indices == sorted(set(indices)) or indices == sorted(set(indices), reverse=True)
+        result.append({**case, "source_order_verified": True,
+                       "source_vertex_slice_exact": True, "no_return_to_site": True,
+                       "junction_offset_m": row.geometry.distance(pole),
+                       "distance_to_site_m": row.geometry.distance(root)})
+    return result
 
 
 def validate_shared_field_convergence_frames(
@@ -986,6 +1018,11 @@ def main(candidate_root: Path | None = None) -> None:
     ]
     if any(distance > 1e-8 for distance in distances):
         raise AssertionError(f"Resolved Indonesia PTECH is detached: max={max(distances)}")
+    source_offset = ptech[ptech["TOPOLOGY_STATUS"].eq("REVIEW_SOURCE_WALK_OFFSET")]
+    expected_ptech = contract["countries"]["Indonesia"]["invariants"]
+    assert len(resolved) == expected_ptech["ptech_on_infrastructure"]
+    assert len(source_offset) == expected_ptech["ptech_source_offset_review"]
+    assert source_offset["CONNECTED_INFRASTRUCTURE"].fillna("").eq("").all()
 
     cable = gpd.read_file(indonesia, layer="CABLE")
     isite = gpd.read_file(indonesia, layer="SITE")
@@ -1047,6 +1084,10 @@ def main(candidate_root: Path | None = None) -> None:
         iboite,
         iimb,
         contract["countries"]["Indonesia"]["invariants"],
+    )
+    indonesia_cable_delivery["model_walk_junctions"] = validate_model_walk_junctions(
+        cable, ptech, isite,
+        contract["countries"]["Indonesia"]["invariants"].get("model_walk_junctions", []),
     )
     indonesia_infrastructure_delivery = validate_indonesia_infrastructure_frames(
         infrastructure,

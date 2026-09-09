@@ -227,7 +227,24 @@ Topology is a graph invariant, not a visual styling trick.
   into device-to-device logical CABLE links only when the evidence group has a
   single source HANDLE, a unique SITE root, unique contiguous branch order, and
   a connected acyclic physical graph. Traverse from the root and stop each
-  logical path at the next device; non-device physical junctions may fan out.
+  logical path at the next device only for an independently evidenced optical
+  tree. A collapsed out-and-back corridor is not evidence of an optical fork.
+  When a preserved model-space walk has a unique exact vertex contact for
+  every ordered device (in either drawing direction), begins at its SITE,
+  and independently confirms the complete device order, connect consecutive
+  devices with the exact original vertex slice, preserving parallel offsets.
+  The unique same-HANDLE corridor path remains a connectivity gate, not an
+  output geometry substitute. Restore only existing source-matched derived
+  carriers from the full walk; this is no new physical-facility evidence.
+  If former centreline pole contacts no longer hold, undo their projection
+  and mark source-offset review rather than bending either parallel cable.
+  Returns through a
+  road/pole junction must not acquire a new SITE endpoint. Preserve the
+  original walk WKT, vertex indices, device HANDLE order and rule version.
+  Conflicting walk order goes to review, never back to root fan-out. Shared
+  physical corridors do not imply an optical splice; diagram layout, rendered
+  stroke width, colours and device numbering alone cannot override source
+  model-space continuity.
   Missing or ambiguous evidence remains in review. Never key this behavior to
   a country name, project name, coordinate, or hard-coded HANDLE.
 - For an aerially mounted BOITE and pole, retain separate BOITE and PTECH

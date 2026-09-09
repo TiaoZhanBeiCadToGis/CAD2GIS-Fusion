@@ -92,3 +92,11 @@ directories.
 - Online basemap latency is network I/O; it must not trigger deletion of labels
   or local replacement of a georeferenced global basemap.
 - Preserve original evidence even when a repaired delivery geometry is emitted.
+- Distinguish a continuous optical out-and-back walk from its collapsed physical
+  corridor tree. Confirm model vertex order before assembling consecutive device
+  links; a road/pole fork must not manufacture a fresh FDT connection. Preserve
+  source WKT and vertex/device order; conflicting evidence stays in review.
+  Emit the exact source vertex slice, preserving distinct parallel return
+  traces; do not rebuild optical geometry from the collapsed corridor. Restore
+  only already-evidenced derived carriers from that trace. Recheck prior pole
+  contact claims; ambiguous offset poles retain their source position for review.
