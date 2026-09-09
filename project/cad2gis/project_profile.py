@@ -474,6 +474,8 @@ def apply_project_profile(
             sequences[old.rule_id] = max(sequences.get(old.rule_id, -1), old.sequence)
 
     ordered = sorted(features, key=lambda item: (feature_layer(item), stable_feature_key(item)))
+    handles_by_key = {stable_feature_key(item): _text((item.fixed_props or {}).get("SOURCE_HANDLE") or item.handle)
+                      for item in ordered}
     reserved_codes: Dict[Tuple[str, str], str] = {}
     for feature in ordered:
         key = stable_feature_key(feature)
@@ -488,7 +490,8 @@ def apply_project_profile(
         if reserved:
             scoped_code = (layer, reserved)
             if scoped_code in reserved_codes and reserved_codes[scoped_code] != key:
-                raise ProjectProfileError(f"正式成果 CODE 重复: {reserved}")
+                raise ProjectProfileError(f"正式成果 CODE 重复: {reserved}；图层 {layer}，"
+                    f"源 HANDLE {handles_by_key[reserved_codes[scoped_code]]} / {source_handle}。请复核对象归属与版面证据。")
             reserved_codes[scoped_code] = key
     for feature in ordered:
         layer, props = feature_layer(feature), feature.fixed_props
@@ -523,7 +526,8 @@ def apply_project_profile(
                 raise ProjectProfileError(f"对象 {source_handle} 的 CODE 非法: {code}")
             scoped_code = (layer, code)
             if scoped_code in used_codes and used_codes[scoped_code] != stable_key:
-                raise ProjectProfileError(f"正式成果 CODE 重复: {code}")
+                raise ProjectProfileError(f"正式成果 CODE 重复: {code}；图层 {layer}，"
+                    f"源 HANDLE {handles_by_key[used_codes[scoped_code]]} / {source_handle}。请复核对象归属与版面证据。")
             used_codes[scoped_code] = stable_key
             if props.get("CODE") != code:
                 events.append(_event(feature, "CODE", source_kind, rule_id, props.get("CODE"), code))

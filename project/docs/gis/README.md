@@ -47,7 +47,7 @@ FDT 的源矩形、端口或块边界是拓扑证据，不是最终的大箱体�
 | 地区 | 当前交付 | 现行说明 |
 |---|---:|---|
 | Morocco / AGA-ALB-TR2 | 125 | [morocco/README.md](./morocco/README.md) |
-| Indonesia / Gorontalo | 981 | [indonesia/README.md](./indonesia/README.md) |
+| Indonesia / Gorontalo | 971 | [indonesia/README.md](./indonesia/README.md) |
 
 新图纸必须经过 `profile=auto` 探测；区域特殊事实只能进入配置覆盖层。不得把 AGA、Gorontalo 的项目名、坐标或 HANDLE 写进通用算法。
 

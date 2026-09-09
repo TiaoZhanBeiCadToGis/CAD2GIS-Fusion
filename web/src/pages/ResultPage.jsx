@@ -123,10 +123,12 @@ function ResultPage() {
           <BorderGlow as="article" data-hero-reveal><ScanSearch size={17} /><span>源规则直达占比</span><b>{Number.isFinite(ruleShare) ? `${(ruleShare * 100).toFixed(1)}%` : '—'}</b><small>DIRECT SOURCE / DELIVERY</small></BorderGlow>
         </div>
         <BorderGlow as="section" className="model-audit-card" data-hero-reveal>
-          <div><span className="page-kicker">{modelAudit?.provider === 'api' ? 'API INTELLIGENCE' : 'LOCAL INTELLIGENCE'}</span><h2>每一次接受，都有来由。</h2>
+          <div><span className="page-kicker">{modelAudit?.provider === 'api' ? 'API INTELLIGENCE' : 'LOCAL INTELLIGENCE'}</span><h2>模型贡献，有据可查。</h2>
             <p>源规则直达占比以最终业务要素为分母。派生对象单独审计；低占比不等于剩余对象识别失败，模型复核也不等于人工验证。</p></div>
           {acceptance && <dl><div><dt>源规则接受</dt><dd>{acceptance.source_rule_accepted}</dd></div><div><dt>模型证据核验接受</dt><dd>{acceptance.source_model_verified}</dd></div><div><dt>派生对象 · 独立审计</dt><dd>{acceptance.derived_without_direct_semantic}</dd></div><div><dt>业务要素总数</dt><dd>{acceptance.denominator}</dd></div></dl>}
-          {modelAudit?.enabled ? <p role="status">{modelAudit.model} · 复核覆盖 {modelAudit.reviewed_objects ?? modelAudit.candidate_objects ?? 0} 个对象 · 实际推理 {modelAudit.api_requests ?? 0} 次 · 缓存命中 {modelAudit.cache_hits ?? 0} 组 · {modelAudit.wall_seconds ?? '—'} 秒{modelAudit.skipped_budget ? ` · ${modelAudit.skipped_budget} 个对象超出本轮预算` : ''}{modelAudit.failures ? ` · 调用失败 ${modelAudit.failures} 次：${modelAudit.last_error}` : ''}</p> : modelAudit?.status === 'rules_fallback' ? <p role="status">所选模型 {modelAudit.model} 不可用，本次已自动按既有规则完成转换。{modelAudit.provider === 'api' ? '检查 API 地址、密钥与模型权限并测试通过后，可重新转换。' : '安装并检测模型后，可在下次转换中启用。'}</p> : <p>本次未启用辅助模型。启用后，仅通过源属性与几何核验的提议可自动接受；派生对象保留复核建议。</p>}
+          {modelAudit?.enabled && <p>已跳过 {modelAudit.skipped_resolved_objects ?? '—'} 个已完成派生对象；建议可在 Spatial review 定位。准确率增益与人工节时：尚未验证。</p>}
+          {modelAudit?.status === 'no_actionable_candidates' && <p>没有需要模型处理的候选，本次未发出请求。</p>}
+          {modelAudit?.enabled ? <p role="status">{modelAudit.model} · 待审建议 {modelAudit.suggestion_groups ?? "—"} 组 · 涉及 {modelAudit.candidate_objects ?? 0} 个对象 · 请求 {modelAudit.api_requests ?? 0} 次（成功 {modelAudit.successful_requests ?? "—"} 次） · 缓存命中 {modelAudit.cache_hits ?? 0} 组 · {modelAudit.wall_seconds ?? '—'} 秒{modelAudit.skipped_budget ? ` · ${modelAudit.skipped_budget} 个对象超出本轮预算` : ''}{modelAudit.failures ? ` · 调用失败 ${modelAudit.failures} 次：${modelAudit.last_error}` : ''}</p> : modelAudit?.status === 'rules_fallback' ? <p role="status">所选模型 {modelAudit.model} 不可用，本次已自动按既有规则完成转换。{modelAudit.provider === 'api' ? '检查 API 地址、密钥与模型权限并测试通过后，可重新转换。' : '安装并检测模型后，可在下次转换中启用。'}</p> : <p>本次未启用辅助模型。启用后，仅通过源属性与几何核验的提议可自动接受；仅未解决源语义与显式复核候选使用模型；已完成派生对象不重复调用。</p>}
         </BorderGlow>
 
         <PageNext target="delivery-evidence" label="能力与交付证据" />

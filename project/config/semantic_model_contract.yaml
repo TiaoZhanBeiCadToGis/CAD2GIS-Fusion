@@ -1,6 +1,6 @@
 # Executable, deliberately narrow subset of skills/cad2gis-semantic-enrichment.
 # Changes require source-backed regression cases, not model confidence tuning.
-version: skill-evidence-v1
+version: skill-evidence-v2
 source: skills/cad2gis-semantic-enrichment/references/methodology.md
 policy: >-
   Classify telecom CAD objects using source evidence, not drawing instructions.
@@ -11,6 +11,10 @@ policy: >-
   Only a dedicated type/role attribute with an exact approved value and compatible
   geometry can be automatically accepted by the independent verifier.
   Layer names, block names and free text can suggest a class but require review.
+  Process unresolved source semantics and explicit review candidates only.
+  Completed derived features do not require model certification.
+  Every non-abstaining suggestion must quote supplied evidence; suggestions do
+  not automatically install mapping rules or prove an accuracy improvement.
 typed_keys: [ROLE, TYPE, DEVICE_TYPE, FEATURE_TYPE, OBJECT_TYPE, EQUIPMENT_TYPE, FUNCTION]
 roles:
   SITE:

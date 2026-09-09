@@ -117,11 +117,12 @@ def collapse_retraced_network_routes(
 ) -> Dict[str, Any]:
     """Turn CAD out-and-back route walks into a unique branched line graph.
 
-    Some Indonesia cable polylines encode a tree as a depth-first walk: a
+    Some source cable polylines follow a corridor as an out-and-back walk: a
     branch is traced outwards, retraced about one metre to the side, and the
-    same polyline then continues along another branch.  Rendering that source
-    walk as a GIS line creates a false pair of parallel cables and any carrier
-    derived from it repeats the same error.
+    same polyline then continues along another branch. This collapse describes
+    the physical corridor, not optical splices or a root fan-out. Preserve the
+    original walk so device-link assembly can verify its actual continuity;
+    a returning optical cable can legitimately reuse the same corridor.
 
     Source PTECH/BOITE/SITE points are the drawing's explicit graph anchors.
     Consecutive anchor spans form undirected edges; a reversed duplicate keeps

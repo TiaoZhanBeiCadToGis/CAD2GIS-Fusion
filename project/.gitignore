@@ -25,6 +25,8 @@ data/archive/
 data/output/*
 !data/output/.gitkeep
 !data/output/design_inputs/
+!data/output/final/
+data/output/final/*/design/
 tools/ollama/
 config/local_*.yaml
 config/local_*.json

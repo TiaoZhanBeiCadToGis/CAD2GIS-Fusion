@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import pytest
 
 from shapely.geometry import LineString, Point
 
@@ -9,12 +10,14 @@ from cad2gis.field_evidence import evidence_for
 from cad2gis.multi_root_cable_delivery import (
     assemble_optical_device_links,
     finalize_multi_root_cable_fields,
+    restore_source_walk_carriers,
 )
 
 
 STANDARD_CODES = {
     "SITE": "4102011",
     "BOITE": "4103011",
+    "PTECH": "4104011",
     "IMB": "4101011",
     "CABLE": "4203011",
     "INFRASTRUCTURE": "4204011",
@@ -134,6 +137,110 @@ def test_ordered_branch_evidence_resolves_same_handle_bare_junction() -> None:
     assert report["ordered_branch_assets"] == 2
     assert report["ordered_shared_path_edges"] == 1
     assert review == []
+
+
+@pytest.mark.parametrize("reverse,offset", [(False, 0), (True, 100000)])
+def test_source_walk_returns_through_junction_without_reconnecting_root(reverse, offset):
+    def point(x, y):
+        return Point(x + offset, y - offset)
+
+    root = _feature("SITE", "R", point(0, -10),
+                    {"CODE": "CABINET", "TYPE": "FDT", "TOPOLOGY_TREE_ROOT": "T"})
+    boxes = [_feature("BOITE", f"B{i}", point(x, y), {
+        "CODE": f"DEVICE-{i}", "TOPOLOGY_TREE_ROOT": "T",
+        "TOPOLOGY_BRANCH": "Z", "TOPOLOGY_BRANCH_INDEX": i,
+        "CONNECTED_CABLE_HANDLE": "WALK",
+    }) for i, (x, y) in enumerate([(0, 20), (-20, 0)], 1)]
+    coordinates = [(0, -10), (0, 0), (0, 20), (-1, 20), (-1, 0), (-20, 0)]
+    if reverse:
+        coordinates.reverse()
+    original = LineString([point(x, y) for x, y in coordinates])
+    routes = [_feature("CABLE", "WALK", LineString([point(*a), point(*b)]), {
+        "CAPACITE": 24, "ORIGINAL_ROUTE_WKT": original.wkt,
+    }) for a, b in [((0, -10), (0, 0)), ((0, 0), (0, 20)), ((0, 0), (-20, 0))]]
+    # A crossing from another HANDLE is never a shortcut for this walk.
+    other = _feature("CABLE", "OTHER", LineString([point(-5, -5), point(5, 5)]),
+                     {"TOPOLOGY_ROLE": "NON_OPTICAL_SUPPORT"})
+    features = [root, *boxes, *routes, other]
+    report = assemble_optical_device_links(features, contact_tolerance=.01,
+                                           use_ordered_branch_evidence=True)
+    cables = [f for f in features if f.fixed_props.get("ASSEMBLY_RULE_ID") == "SOURCE_WALK_DEVICE_PATH_V3"]
+    assert len(cables) == 2
+    returning = next(f for f in cables if f.fixed_props["ENDPOINT_B_HANDLE"] == "B2")
+    assert returning.fixed_props["ENDPOINT_A_HANDLE"] == "B1"
+    assert returning.geometry.equals_exact(LineString([
+        point(0, 20), point(-1, 20), point(-1, 0), point(-20, 0),
+    ]), 1e-8)
+    assert returning.geometry.distance(point(0, 0)) == 1
+    assert returning.geometry.distance(root.geometry) > 10
+    outward = next(f for f in cables if f is not returning)
+    assert outward.geometry.intersection(returning.geometry).length == 0
+    assert json.loads(returning.fixed_props["SOURCE_CABLE_HANDLES"]) == ["WALK"]
+    assert other in features
+    assert report["source_walk_groups"] == 1
+    carrier = _feature("INFRASTRUCTURE", "OLD", LineString([point(0,-10), point(0,0)]), {
+        "SEMANTIC_STATUS": "DERIVED_FROM_CABLE", "SOURCE_CABLE_HANDLE": "WALK",
+    })
+    explicit = _feature("INFRASTRUCTURE", "SLING", LineString([point(0,-10), point(0,0)]), {
+        "SEMANTIC_STATUS": "SOURCE", "SOURCE_CABLE_HANDLE": "WALK",
+    })
+    unrelated = _feature("INFRASTRUCTURE", "NEIGHBOR", LineString([point(0,-10), point(0,0)]), {
+        "SEMANTIC_STATUS": "DERIVED_FROM_CABLE", "SOURCE_CABLE_HANDLE": "ELSEWHERE",
+    })
+    assert restore_source_walk_carriers(features)["preserved_source_walk_carriers"] == 0
+    features.extend([carrier, explicit, unrelated])
+    offset_pole = _feature("PTECH", "POLE", point(-.5, 10), {
+        "CONNECTED_INFRASTRUCTURE": "OLD", "TOPOLOGY_STATUS": "ON_INFRASTRUCTURE",
+        "TOPOLOGY_REPAIR": "PROJECTED_TO_INFRASTRUCTURE",
+        "ORIGINAL_X": point(-.4, 10).x, "ORIGINAL_Y": point(-.4, 10).y,
+    })
+    features.append(offset_pole)
+    assert restore_source_walk_carriers(features) == {
+        "replaced_collapsed_carriers": 1, "preserved_source_walk_carriers": 1,
+        "ptech_source_offset_review": 1,
+    }
+    assert offset_pole.geometry.equals_exact(point(-.4, 10), 1e-8)
+    assert offset_pole.fixed_props["TOPOLOGY_STATUS"] == "REVIEW_SOURCE_WALK_OFFSET"
+    assert "CONNECTED_INFRASTRUCTURE" not in offset_pole.fixed_props
+    rebuilt = next(f for f in features if f.handle == "INF-WALK-WALK")
+    assert rebuilt.geometry.equals_exact(original, 1e-8)
+    assert explicit in features and unrelated in features and carrier not in features
+    finalized = finalize_multi_root_cable_fields(features, {
+        "strategy": "multi_root_downstream_code", "project_code": "TEST",
+        "root_bindings": {"T": "CABINET"},
+        "role_prefixes": {"DISTRIBUTION": "CDI"},
+    })
+    assert finalized["assigned_assets"] == 2
+    assert returning.fixed_props["ORIGINE"] == "DEVICE-1"
+    assert returning.fixed_props["REF_PM"] == "CABINET"
+    assert returning.fixed_props["CODE"] == "CDI-TEST-DEVICE-2"
+
+
+@pytest.mark.parametrize("original", [
+    "LINESTRING (0 0, 10 0, 20 0)",  # conflicts with device order
+    "LINESTRING (0 0, 20 0, 20 0, 10 0)",  # repeated exact device contact
+    "LINESTRING (0 0, 20 1, 10 1)",  # proximity alone is not source evidence
+    "LINESTRING (0 0, 20 0, 10 0, 0 0)",  # closed source walk
+    "POLYGON ((0 0, 20 0, 10 1, 0 0))",
+    "not a WKT",
+])
+def test_conflicting_model_walk_does_not_fall_back_to_root_fanout(original):
+    root = _feature("SITE", "R", Point(0, 0),
+                    {"CODE": "CABINET", "TYPE": "FDT", "TOPOLOGY_TREE_ROOT": "T"})
+    boxes = [_feature("BOITE", f"B{i}", Point(x, 0), {
+        "CODE": f"BOX-{i}", "TOPOLOGY_TREE_ROOT": "T",
+        "TOPOLOGY_BRANCH": "A", "TOPOLOGY_BRANCH_INDEX": i,
+        "CONNECTED_CABLE_HANDLE": "WALK",
+    }) for i, x in [(1, 20), (2, 10)]]
+    route = _feature("CABLE", "WALK", LineString([(0, 0), (10, 0), (20, 0)]), {
+        "CAPACITE": 24, "ORIGINAL_ROUTE_WKT": original,
+    })
+    features, review = [root, *boxes, route], []
+    report = assemble_optical_device_links(features, contact_tolerance=.01,
+        use_ordered_branch_evidence=True, review_features=review)
+    assert report["source_walk_conflicts"] == 1
+    assert not any(f.standard_code == "4203011" for f in features)
+    assert {f.fixed_props["REVIEW_REASON"] for f in review} == {"CONFLICTING_SOURCE_WALK_ORDER"}
 
 
 def test_ordered_branch_evidence_rejects_one_handle_with_multiple_groups() -> None:

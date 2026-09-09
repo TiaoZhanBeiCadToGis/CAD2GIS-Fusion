@@ -73,6 +73,14 @@ PYTHONPATH=project .venv/bin/python -m services.conversion_api
 
 ## 4. 可选模型与常见问题
 
+**定位：赛题二的 CAD 图形、属性与拓扑迁移。** ≥90% 是赛题要求，当前不以自动接受比例、结构健康度或模型调用次数宣称已经达标；需要独立人工标注和明确统计口径。
+
+LLM 默认关闭，是未解决语义的辅助工具。它读取源属性、上游明确关联的文本及同图层/几何的图例，提供带原文引用的标准分类建议。只有专用源类型与几何通过独立核验时才能自动接受；陌生术语建议需人工审核。已完成的派生业务对象不再触发批量复核，仅处理显式复核候选，避免无效调用。
+
+成果的 `audit/mapping_suggestions.json` 按证据分组保存待审建议、原文和 HANDLE；在 Spatial review 的“模型建议定位”中查阅。建议不会自动安装成映射规则，也不修改 CODE、坐标或拓扑。当前尚未实现自动跨图学习、人工节时测量或有真值的模型净纠错评估。
+
+网页与插件分别展示请求/成功数、待审建议组、自动接受数及跳过的已完成派生对象。准确率增益和人工节时在没有对照标注时保持“尚未验证”。
+
 - **无需模型也能转换**。Ollama 未安装或未启动时，即使勾选也会提示并回退规则。安装步骤在网页/插件内，按 PowerShell 或 Linux 分开提供。
 - **API 模型**：填写服务 Base URL、自己的 API Key，选择模型 ID，再点“真实调用测试”。仅将待核验对象的语义证据发送给选定服务；密钥不包含在本仓库或安装包中。
 - **端口 8000 被占用**：关闭旧的 FiberWeave API 再启动；启动失败查看 `project/data/temp/web-runtime/api-error.log`。
@@ -81,6 +89,8 @@ PYTHONPATH=project .venv/bin/python -m services.conversion_api
 - **API 请求失败**：检查地址、权限、网络与余额；规则结果仍保留。模型建议不等于人工确认。
 
 ## 5. 开发与验收
+
+2026-09-09 印尼模型路口修正：连续折返光缆按模型顶点顺序连接相邻设备，普通杆位/道路分叉不再制造新的 FDT 接点。P056、P104 的返回链路保留源 CAD 平行间距，均不绕回 FDT，每个 FDT 直接连接 3 条正式光缆。插件发布版本为 **0.7.2**，网页使用同一共享核心。源证据、修复边界、最新交付和上传 `develop/0-basic-environment` 的步骤见[审图与发布记录](project/docs/gis/indonesia/06_模型路口与连续光缆修复_20260909.md)。
 
 ```powershell
 $env:PYTHONPATH = "$PWD\project"
@@ -100,9 +110,19 @@ pnpm.cmd --dir web build
 
 命令在标准输出和可选文件中返回机器可读摘要；`--json-out` 必须位于转换任务目录之外，避免与源成果或既有设计版本发生路径碰撞。任务不存在、输入证据过期、profile 不匹配或参数非法时以非零状态和稳定错误码终止。分析会在任务目录下创建派生设计工作区，但源 GPKG、QGZ、转换清单及既有设计版本保持不变。
 
-全新下载不包含历史转换产物：依赖两国正式 QML/QGZ 和大型中间 DXF 的回归会明确跳过；生成对应成果后再执行这些检查。Windows 未授予符号链接权限时，相应权限测试也会跳过。
+仓库包含 `project/data/output/final/Indonesia` 和 `final/Morocco` 的最新正式交付（Shape/QML/QGZ、GeoPackage、预览和审计报告），随代码提交；历史运行目录与缓存仍被忽略。`design_inputs` 是已冻结的设计输入，清理运行产物时保留。大型中间 DXF 不入库，缺少它时对应可选回归明确跳过；Windows 未授予符号链接权限时，相应权限测试也会跳过。
 
-重新打包插件：将虚拟环境 Python 放入 PATH 后执行 `powershell -NoProfile -ExecutionPolicy Bypass -File project/scripts/build_qgis_plugin.ps1`。产物位于 `project/dist/qgis-plugin/`；发布时替换 `releases/FiberWeave-QGIS.zip` 并更新 SHA256。标准样例、规则、人工冻结输入保留；运行结果、缓存、密钥和模型权重不提交。
+重新打包插件：将虚拟环境 Python 放入 PATH 后执行 `powershell -NoProfile -ExecutionPolicy Bypass -File project/scripts/build_qgis_plugin.ps1`。产物位于 `project/dist/qgis-plugin/`；发布时替换 `releases/FiberWeave-QGIS.zip` 并更新 SHA256。标准样例、规则、人工冻结输入与最新 `final` 交付保留；`final` 以外的临时运行结果、缓存、密钥和模型权重不提交。
+
+可复现的规则/模型对照（先安装并启动对应 Ollama 模型；输出目录必须为空）：
+
+```powershell
+.\.venv\Scripts\python.exe project/scripts/compare_llm_runs.py --input "project/data/cad_input/APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg" --output project/data/temp/llm-comparison --provider ollama --model qwen3:1.7b
+```
+
+Linux/macOS 将 Python 路径替换为 `.venv/bin/python`。API 对照使用 `--provider api --model 服务提供的模型ID`，并在该终端配置 `OPENAI_BASE_URL`、`OPENAI_API_KEY`；不把密钥放进命令参数或文件。`comparison.json` 记录两个完整运行的耗时、模型状态及逐层新增/删除/字段/几何差异。**结果变化不等于纠错，模型回退不等于模型调用成功**。正式评估应冻结规则、模型、图纸和人工真值，分别统计类型、属性、拓扑、漏检/误增，并重复计时；一次运行的时间差不能外推性能增益。
+
+提交前执行 `git diff --cached --check` 和 `python project/scripts/check_release.py`；后者检查暂存文件、冲突、密钥、历史产物、插件核心一致性和 ZIP 校验和。发布步骤与安装方法以本 README 为准。
 
 ```text
 project/cad2gis/       共享转换与证据核心

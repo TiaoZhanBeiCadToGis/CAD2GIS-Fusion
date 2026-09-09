@@ -77,3 +77,39 @@ def test_review_map_never_infers_crs_from_plausible_lon_lat():
     record = {"id": "x", "frame": "output", "geometry": {"type": "Point", "coordinates": [120, 30]}}
     result = map_payload(SimpleNamespace(source_epsg=None, target_epsg=None, stats={}), [record], [])
     assert not result["geographic"] and result["geometries"]["x"] is None
+
+
+def test_mapping_suggestions_keep_source_binding_and_separate_review_sampling(tmp_path):
+    from cad2gis.context import PipelineContext
+    from cad2gis.models import CADPrimitive
+    from cad2gis.review_workbench import build_workbench
+    path = tmp_path / 'fixture.dxf'
+    path.write_text('test source identity', encoding='utf-8')
+    obj = CADPrimitive(handle='X1', entity_type='POINT', layer='vendor_17', geometry=Point(1, 2))
+    ctx = PipelineContext(input_path=str(path), primitives=[obj], cleaned_primitives=[obj])
+    ctx.review_features = [GISFeature(handle='X1', feature_type='candidate', standard_code='4101000',
+                                     layer='SEMANTIC_CANDIDATE', geometry=Point(500, 600))]
+    ctx.stats['llm_candidates'] = [{'handle': 'X1', 'signature': 'sig', 'status': 'PENDING_HUMAN_REVIEW',
+        'scope': 'source_semantics', 'proposal': {'role': 'BOITE', 'reason': 'Check legend'},
+        'evidence_card': {'evidence': [{'id': 'legend/0', 'value': 'source quote'}]}}]
+    page = build_workbench(ctx, tmp_path / 'out')
+    suggestions = json.loads((page.parent / 'mapping_suggestions.json').read_text(encoding='utf-8'))
+    assert suggestions['source_sha256'] == hashlib.sha256(path.read_bytes()).hexdigest()
+    assert suggestions['groups'][0]['handles'] == ['X1']
+    assert suggestions['automatic_rule_installation'] is False
+    manifest = json.loads((page.parent / 'review_manifest.json').read_text(encoding='utf-8'))
+    assert all(not item['id'].startswith('model:') for item in manifest['samples'])
+    assert 'model:X1' in page.read_text(encoding='utf-8')
+    assert '"layer": "vendor_17", "geometry": {"type": "Point", "coordinates": [1.0, 2.0]}, "frame": "source"' in page.read_text(encoding='utf-8')
+
+
+def test_ablation_records_regressions_and_additions_without_calling_them_accuracy():
+    from scripts.compare_llm_runs import compare_snapshots
+    a = {'BOITE': {'crs': 'None', 'records': {'a': {'geometry': 'p1', 'fields': {'CODE': 'SOURCE'}}}}}
+    b = {'BOITE': {'crs': 'None', 'records': {'a': {'geometry': 'p2', 'fields': {'CODE': 'OTHER'}},
+        'b': {'geometry': 'p3', 'fields': {}}}}}
+    delta = compare_snapshots(a, b)['BOITE']
+    assert delta['added'] == ['b']
+    assert delta['fields_changed'] == {'a': ['CODE']}
+    assert delta['geometry_changed'] == ['a']
+    assert 'accuracy' not in delta

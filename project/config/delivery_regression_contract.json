@@ -1,8 +1,9 @@
 {
   "schema_version": 1,
-  "baseline_revision": "44e7626a34eea45385849b64691d935fa6cdc2aa",
-  "semantic_baseline": "project/config/baselines/delivery_44e7626.json",
-  "baseline_date": "2026-09-06",
+  "baseline_revision": "MODEL_SOURCE_WALK_20260909",
+  "semantic_baseline": "project/config/baselines/delivery_model_walk_20260909.json",
+  "baseline_date": "2026-09-09",
+  "topology_correction": "SOURCE_WALK_DEVICE_PATH_V3; preserve distinct original parallel return geometry; supersedes collapsed V2 geometry",
   "purpose": "Protect evidence-bounded semantics while allowing unseen drawings to use the generic engine",
   "source_of_truth": "Current locally verified final packages plus project-specific semantic evidence",
   "layers": [
@@ -17,7 +18,7 @@
   ],
   "countries": {
     "Indonesia": {
-      "total_features": 981,
+      "total_features": 971,
       "crs": "EPSG:4326",
       "layer_counts": {
         "SITE": 2,
@@ -25,7 +26,7 @@
         "PTECH": 167,
         "IMB": 682,
         "CABLE": 43,
-        "INFRASTRUCTURE": 41,
+        "INFRASTRUCTURE": 31,
         "ZPM": 2,
         "ZNRO": 1
       },
@@ -41,17 +42,41 @@
         "fdt_count": 2,
         "fdt_source_evidence": {
           "FDT-01": {
-            "source_endpoint_identities": ["13542:START", "13546:START", "13552:START"],
+            "source_endpoint_identities": [
+              "13542:START",
+              "13546:START",
+              "13552:START"
+            ],
             "unique_source_coordinates": 1,
-            "linked_cables": 4
+            "linked_cables": 3
           },
           "FDT-02": {
-            "source_endpoint_identities": ["13549:START", "1354C:END", "1354F:END"],
+            "source_endpoint_identities": [
+              "13549:START",
+              "1354C:END",
+              "1354F:END"
+            ],
             "unique_source_coordinates": 1,
-            "linked_cables": 4
+            "linked_cables": 3
           }
         },
         "fdt_all_optical_cables_connected": true,
+        "model_walk_junctions": [
+          {
+            "upstream": "DMPH-1.010.C01",
+            "downstream": "DMPH-1.010.C02",
+            "via_ptech": "EXT.MR.MF.LBB.S02.P056",
+            "excluded_site": "FDT-01",
+            "source_handle": "13546"
+          },
+          {
+            "upstream": "DMPH-2.011.C02",
+            "downstream": "DMPH-2.011.C03",
+            "via_ptech": "MR.DMPH.P104",
+            "excluded_site": "FDT-02",
+            "source_handle": "1354F"
+          }
+        ],
         "zpm_count": 2,
         "znro_count": 1,
         "zpm_one_per_fdt": true,
@@ -72,8 +97,8 @@
           "DISTRIBUTION": 43
         },
         "sling_wire_infrastructure_count": 25,
-        "derived_infrastructure_count": 16,
-        "infrastructure_both_ptech_endpoints": 41,
+        "derived_infrastructure_count": 6,
+        "infrastructure_both_ptech_endpoints": 31,
         "formal_cable_covered_by_derived_infrastructure": 43,
         "cable_review_counts": {
           "assembly": 0,
@@ -83,7 +108,9 @@
           "SDN 10 LIMBOTO BARAT",
           "SDN 9 LIMBOTO BARAT PUNYA CILU",
           "SMPN 4 LIMBOTO BARAT"
-        ]
+        ],
+        "ptech_on_infrastructure": 165,
+        "ptech_source_offset_review": 2
       }
     },
     "Morocco": {
@@ -104,7 +131,15 @@
         "fdt_count": 1,
         "fdt_source_evidence": {
           "AGA-ALB-TR2": {
-            "source_endpoint_identities": ["100713FB:START", "100713E2:START", "100708EA:START", "100708EC:START", "100708ED:START", "10071414:START", "100708EE:START"],
+            "source_endpoint_identities": [
+              "100713FB:START",
+              "100713E2:START",
+              "100708EA:START",
+              "100708EC:START",
+              "100708ED:START",
+              "10071414:START",
+              "100708EE:START"
+            ],
             "unique_source_coordinates": 7,
             "linked_cables": 7
           }
@@ -128,5 +163,6 @@
     "Morocco ZNRO is unconditionally empty",
     "IMM text centres are automatically IMB without a unique building face and service route",
     "Indonesia Home Number remains annotation-only despite unique source area and FAT evidence"
-  ]
+  ],
+  "implementation_base_revision": "f806955e824e2ce0a83386ea4852a8000c58f2cb"
 }

@@ -2,7 +2,7 @@
 name=FiberWeave · CAD to FTTH
 qgisMinimumVersion=3.28
 qgisMaximumVersion=3.99
-version=0.7.0
+version=0.7.2
 author=智绘融通团队
 email=
 homepage=https://github.com/TiaoZhanBeiCadToGis/CAD2GIS-Fusion

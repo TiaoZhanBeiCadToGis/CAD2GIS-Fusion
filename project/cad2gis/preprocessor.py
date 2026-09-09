@@ -582,12 +582,18 @@ def _filter_legend_elements(
     Args:
         prims: 图元列表
         bbox: 图例区边界框 (xmin, ymin, xmax, ymax)
-        keep_legend: True 时透传所有图元，不做过滤
+        keep_legend: True 时保留图元作证据，但仍标记非物理角色
 
     Returns:
         (filtered_prims, filtered_count)
     """
     if keep_legend:
+        physical, _ = _filter_legend_elements(prims, bbox, keep_legend=False)
+        physical_ids = {id(item) for item in physical}
+        for item in prims:
+            if id(item) not in physical_ids:
+                item.block_attrs.setdefault("layout_role", "LEGEND")
+                item.block_attrs.setdefault("layout_detector", "retained_legend_evidence")
         return prims, 0
 
     xmin, ymin, xmax, ymax = bbox
@@ -682,8 +688,7 @@ def _mark_table_like_elements(
     为 BOITE；只有当多个正交线/矩形形成密集网格时才整体标记为 TABLE。
     原始图元不删除，便于审计；规则引擎会根据 layout_role 跳过业务映射。
     """
-    if keep_legend:
-        return 0
+    # Retaining evidence never disables non-physical role classification.
 
     # 有些 Cable FO 表横线/面在 BOM，竖线却落在 CAD 默认层 0。
     # 只扫描 BOM 会漏掉这类竖线，因此这里允许 BOM + 0 共同组成一个局部网格；
@@ -800,8 +805,7 @@ def _mark_profile_layout_elements(
     This function is deliberately opt-in by profile. Morocco keeps the
     existing table/ODF detectors and global semantic rules unchanged.
     """
-    if keep_legend:
-        return 0
+    # Retaining evidence never disables non-physical role classification.
     # Carry the detected profile into the primitive so the rule engine can
     # apply profile-local exact layer rules without changing Morocco/global
     # semantics.  This is metadata only and does not alter source geometry.
@@ -880,7 +884,7 @@ def _mark_profile_layout_tables(
     and therefore cannot change Morocco's 0-layer ODF handling.
     """
     rules = dict(table_rules or {})
-    if keep_legend or not bool(rules.get("authorized", False)):
+    if not bool(rules.get("authorized", False)):
         return 0
     source_layers = {
         str(value).strip().upper()
@@ -989,8 +993,7 @@ def _mark_table_leaders(
     CABLE。它们一端贴着 TABLE，另一端贴着闭合盒 INSERT，
     是表格引线而非光缆。这里使用局部拓扑关系，不使用固定坐标。
     """
-    if keep_legend:
-        return 0
+    # Retaining evidence never disables non-physical role classification.
     table_geoms = [
         p.geometry for p in prims
         if isinstance(p.block_attrs, dict)
@@ -1048,8 +1051,7 @@ def _mark_odf_schematic_lines(
     才沿端点拓扑扩展标记，避免把普通 0 层数据全部当成版面。
     ODF 矩形本身保留，供后续 ODF/机房语义与审计使用。
     """
-    if keep_legend:
-        return 0
+    # Retaining evidence never disables non-physical role classification.
     polygons = [
         p for p in prims
         if (p.layer or "") == "0"
@@ -1177,7 +1179,7 @@ def preprocess(
         do_reproject: 是否在末尾执行坐标转换。pipeline 传 False 以把 reproject
             推迟到 semantic_map 之后（保证面积阈值按源投影坐标系米²比较）。
             直接调用默认 True，保持旧行为。
-        keep_legend: True 时不过滤图例区符号。
+        keep_legend: True 时保留图例图元供审计，仍执行全部非物理版面标记。
         legend_bboxes: 上游图例识别器返回的区域；为空时不做任何固定坐标判断。
         enable_zone_detection: 是否启用空间区域自动检测 [STD-32]。该步骤在现有
             特化检测器之前执行（不删除旧检测器），对非物理簇写 layout_role。

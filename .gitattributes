@@ -11,6 +11,10 @@
 *.zip binary
 *.dwg binary
 *.gpkg binary
+*.qgz binary
+*.shp binary
+*.shx binary
+*.dbf binary
 *.xlsx binary
 *.png binary
 *.mp4 binary
