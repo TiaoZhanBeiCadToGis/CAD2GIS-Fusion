@@ -97,9 +97,9 @@ pnpm.cmd --dir web lint
 pnpm.cmd --dir web build
 ```
 
-全新下载不包含历史转换产物：依赖两国正式 QML/QGZ 和大型中间 DXF 的回归会明确跳过；生成对应成果后再执行这些检查。Windows 未授予符号链接权限时，相应权限测试也会跳过。
+仓库包含 `project/data/output/final/Indonesia` 和 `final/Morocco` 的最新正式交付（Shape/QML/QGZ、GeoPackage、预览和审计报告），随代码提交；历史运行目录与缓存仍被忽略。`design_inputs` 是已冻结的设计输入，清理运行产物时保留。大型中间 DXF 不入库，缺少它时对应可选回归明确跳过；Windows 未授予符号链接权限时，相应权限测试也会跳过。
 
-重新打包插件：将虚拟环境 Python 放入 PATH 后执行 `powershell -NoProfile -ExecutionPolicy Bypass -File project/scripts/build_qgis_plugin.ps1`。产物位于 `project/dist/qgis-plugin/`；发布时替换 `releases/FiberWeave-QGIS.zip` 并更新 SHA256。标准样例、规则、人工冻结输入保留；运行结果、缓存、密钥和模型权重不提交。
+重新打包插件：将虚拟环境 Python 放入 PATH 后执行 `powershell -NoProfile -ExecutionPolicy Bypass -File project/scripts/build_qgis_plugin.ps1`。产物位于 `project/dist/qgis-plugin/`；发布时替换 `releases/FiberWeave-QGIS.zip` 并更新 SHA256。标准样例、规则、人工冻结输入与最新 `final` 交付保留；`final` 以外的临时运行结果、缓存、密钥和模型权重不提交。
 
 可复现的规则/模型对照（先安装并启动对应 Ollama 模型；输出目录必须为空）：
 

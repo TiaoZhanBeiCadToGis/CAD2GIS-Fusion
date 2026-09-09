@@ -37,6 +37,7 @@ Thumbs.db
 /project/data/output/*
 !/project/data/output/.gitkeep
 !/project/data/output/design_inputs/
+!/project/data/output/final/
 /project/dist/
 /project/tools/ollama/
 /web/dist/
