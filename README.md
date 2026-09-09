@@ -88,6 +88,8 @@ LLM 默认关闭，是未解决语义的辅助工具。它读取源属性、上�
 
 ## 5. 开发与验收
 
+2026-09-09 印尼模型路口修正：连续折返光缆按模型顶点顺序连接相邻设备，普通杆位/道路分叉不再制造新的 FDT 接点。P056、P104 的返回链路保留源 CAD 平行间距，均不绕回 FDT，每个 FDT 直接连接 3 条正式光缆。插件发布版本为 **0.7.2**，网页使用同一共享核心。源证据、修复边界、最新交付和上传 `develop/0-basic-environment` 的步骤见[审图与发布记录](project/docs/gis/indonesia/06_模型路口与连续光缆修复_20260909.md)。
+
 ```powershell
 $env:PYTHONPATH = "$PWD\project"
 .\.venv\Scripts\python.exe -m pytest project\tests -q

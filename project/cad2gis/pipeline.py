@@ -71,7 +71,7 @@ from .legend_recognizer import (
 )
 from .llm_engine import LLMEngine
 from .models import CADPrimitive, Evidence, GISFeature, SemanticResult
-from .multi_root_cable_delivery import assemble_optical_device_links
+from .multi_root_cable_delivery import assemble_optical_device_links, restore_source_walk_carriers
 from .multidimensional_classifier import (
     classify_multidimensional, load_classification_contract,
 )
@@ -1583,6 +1583,7 @@ class Pipeline:
             }
         )
         ctx.stats["multi_root_cable_assembly"] = cable_assembly_stats
+        cable_assembly_stats["source_walk_carriers"] = restore_source_walk_carriers(ctx.gis_features)
         split_candidates = derive_cable_split_review_candidates(
             ctx.gis_features,
             ctx.input_path,

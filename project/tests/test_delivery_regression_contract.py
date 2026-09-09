@@ -142,11 +142,9 @@ def test_delivery_regression_contract_is_complete_and_consistent():
     )
 
     assert contract["schema_version"] == 1
-    assert contract["baseline_revision"] == (
-        "44e7626a34eea45385849b64691d935fa6cdc2aa"
-    )
+    assert contract["baseline_revision"] == "MODEL_SOURCE_WALK_20260909"
     assert contract["semantic_baseline"] == (
-        "project/config/baselines/delivery_44e7626.json"
+        "project/config/baselines/delivery_model_walk_20260909.json"
     )
     assert contract["layers"] == [
         "SITE",
@@ -158,24 +156,27 @@ def test_delivery_regression_contract_is_complete_and_consistent():
         "ZPM",
         "ZNRO",
     ]
-    for country, expected_total in (("Indonesia", 981), ("Morocco", 125)):
+    for country, expected_total in (("Indonesia", 971), ("Morocco", 125)):
         profile = contract["countries"][country]
         assert set(profile["layer_counts"]) == set(contract["layers"])
         assert sum(profile["layer_counts"].values()) == expected_total
         assert profile["total_features"] == expected_total
     assert contract["countries"]["Indonesia"]["invariants"]["fdt_business_layer"] == "SITE"
     indonesia = contract["countries"]["Indonesia"]
+    assert all(entry["linked_cables"] == 3 for entry in
+               indonesia["invariants"]["fdt_source_evidence"].values())
+    assert len(indonesia["invariants"]["model_walk_junctions"]) == 2
     assert indonesia["layer_counts"]["IMB"] == 682
     assert indonesia["layer_counts"]["CABLE"] == 43
-    assert indonesia["layer_counts"]["INFRASTRUCTURE"] == 41
+    assert indonesia["layer_counts"]["INFRASTRUCTURE"] == 31
     assert indonesia["layer_counts"]["ZPM"] == 2
     assert indonesia["invariants"]["formal_optical_cable_count"] == 43
     assert indonesia["invariants"]["formal_cable_role_counts"] == {
         "DISTRIBUTION": 43,
     }
     assert indonesia["invariants"]["sling_wire_infrastructure_count"] == 25
-    assert indonesia["invariants"]["derived_infrastructure_count"] == 16
-    assert indonesia["invariants"]["infrastructure_both_ptech_endpoints"] == 41
+    assert indonesia["invariants"]["derived_infrastructure_count"] == 6
+    assert indonesia["invariants"]["infrastructure_both_ptech_endpoints"] == 31
     assert (
         indonesia["invariants"]["formal_cable_covered_by_derived_infrastructure"]
         == 43

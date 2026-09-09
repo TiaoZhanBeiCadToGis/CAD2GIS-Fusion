@@ -10,6 +10,8 @@ from dataclasses import replace
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Tuple
 
 from shapely.geometry import LineString, MultiPoint, Point
+from shapely import wkt
+from shapely.errors import GEOSException
 from shapely.ops import split, unary_union
 
 from .field_evidence import FieldEvidence, attach_field_evidence
@@ -299,6 +301,8 @@ def _ordered_branch_links(
         "ordered_branch_rejected": 0,
         "ordered_shared_path_edges": 0,
         "ordered_unused_edges": 0,
+        "source_walk_groups": 0,
+        "source_walk_conflicts": 0,
     }
     groups_per_source: Dict[str, int] = defaultdict(int)
     for source_handle, _tree_root, _branch in groups:
@@ -426,6 +430,94 @@ def _ordered_branch_links(
             stats["ordered_branch_rejected"] += 1
             continue
 
+        # A retraced *optical walk* is not a branching optical tree. The
+        # collapsed graph describes the shared physical corridor only. When
+        # its immutable model-space vertices independently confirm the device
+        # order, connect consecutive devices through that graph, rather than
+        # introducing a fresh root connection at every road fork.
+        original_walks = {
+            _text(_props(source).get("ORIGINAL_ROUTE_WKT"))
+            for source in group_sources
+            if _text(_props(source).get("ORIGINAL_ROUTE_WKT"))
+        }
+        walk_verified = False
+        visit_indices = []
+        if original_walks:
+            try:
+                original = wkt.loads(next(iter(original_walks)))
+                if original.geom_type != "LineString":
+                    raise ValueError("Source walk must be a LineString")
+                vertices = [Point(xy) for xy in original.coords]
+                for device in ordered_devices:
+                    hits = [i for i, point in enumerate(vertices)
+                            if point.distance(device.geometry) <= tolerance]
+                    # An exact model vertex is required; nearest-distance or
+                    # the sequence label alone cannot certify a cable walk.
+                    if len(hits) != 1:
+                        break
+                    visit_indices.append(hits[0])
+                walk_verified = (
+                    len(original_walks) == 1
+                    and not original.is_ring
+                    and len(visit_indices) == len(ordered_devices)
+                    and (visit_indices == sorted(set(visit_indices))
+                         or visit_indices == sorted(set(visit_indices), reverse=True))
+                    and visit_indices[0] in (0, len(vertices) - 1)
+                )
+            except (ValueError, TypeError, AttributeError, GEOSException):
+                walk_verified = False
+            if not walk_verified:
+                stats["source_walk_conflicts"] += 1
+                stats["ordered_branch_rejected"] += 1
+                # Conflicting source evidence must not silently fall back to
+                # the very root-fanout interpretation it contradicts.
+                for source in group_sources:
+                    reviews.append(_assembled_feature(
+                        source.geometry, [source], None, None,
+                        review_reason="CONFLICTING_SOURCE_WALK_ORDER",
+                    ))
+                consumed.update(id(source) for source in group_sources)
+                continue
+
+            pending = []
+            for visit, (upstream, downstream) in enumerate(zip(ordered_devices, ordered_devices[1:])):
+                start = device_nodes[id(upstream)]
+                target = device_nodes[id(downstream)]
+                queue = [(start, [])]
+                seen = {start}
+                path = None
+                while queue:
+                    node, candidate = queue.pop()
+                    if node == target:
+                        path = candidate
+                        break
+                    for edge_index in adjacency[node]:
+                        edge = edges[edge_index]
+                        neighbor = edge["b"] if edge["a"] == node else edge["a"]
+                        if neighbor not in seen:
+                            seen.add(neighbor)
+                            queue.append((neighbor, candidate + [edge_index]))
+                # Connectivity and acyclicity were checked above, so each
+                # pair has exactly one route, including legitimate returns
+                # through a support junction or a previous optical device.
+                assert path
+                path_sources = list({
+                    id(source): source for edge_index in path
+                    for source in edges[edge_index]["sources"]
+                }.values())
+                first, last = visit_indices[visit:visit + 2]
+                original_coords = list(original.coords)
+                source_slice = original_coords[min(first, last):max(first, last) + 1]
+                if first > last:
+                    source_slice.reverse()
+                # The corridor graph verifies connectivity only. Its centreline
+                # must never replace the separate outward/return source traces.
+                source_slice[0] = tuple(upstream.geometry.coords[0])
+                source_slice[-1] = tuple(downstream.geometry.coords[0])
+                pending.append((LineString(source_slice), path_sources,
+                                upstream, downstream, path))
+            stats["source_walk_groups"] += 1
+
         used_edges: List[int] = []
         for geometry, path_sources, endpoint_a, endpoint_b, path_edges in pending:
             assembled = _assembled_feature(
@@ -436,6 +528,17 @@ def _ordered_branch_links(
             props["ASSEMBLY_EVIDENCE"] = (
                 "SOURCE_HANDLE_AND_COMPLETE_ORDERED_TOPOLOGY_BRANCH"
             )
+            if walk_verified:
+                props["ASSEMBLY_RULE_ID"] = "SOURCE_WALK_DEVICE_PATH_V3"
+                props["ASSEMBLY_EVIDENCE"] = "EXACT_MODEL_VERTEX_SLICE_WITH_DISTINCT_RETURN_GEOMETRY"
+                props["SOURCE_WALK_GEOMETRY_WKT"] = geometry.wkt
+                props["GEOMETRY_REPAIR"] = "PRESERVE_SOURCE_WALK_VERTEX_SLICE"
+                props["SOURCE_WALK_VERTEX_START"] = visit_indices[ordered_devices.index(endpoint_a)]
+                props["SOURCE_WALK_VERTEX_END"] = visit_indices[ordered_devices.index(endpoint_b)]
+                props["SOURCE_WALK_DEVICE_HANDLES"] = json.dumps([
+                    _source_handle(device) for device in ordered_devices
+                ])
+                props["SOURCE_WALK_VERTEX_INDICES"] = json.dumps(visit_indices)
             props["TOPOLOGY_TREE_ROOT"] = tree_root
             props["TOPOLOGY_BRANCH"] = branch
             accepted.append(assembled)
@@ -455,6 +558,88 @@ def _ordered_branch_links(
         stats["ordered_branch_assets"] += len(pending)
 
     return accepted, reviews, consumed, stats
+
+
+def restore_source_walk_carriers(features: List[GISFeature]) -> Dict[str, int]:
+    """Replace only pre-existing derived carriers by their preserved source walk.
+
+    This creates no carrier evidence. Explicit/source-drawn infrastructure and
+    other HANDLEs are untouched. One derived record represents each complete
+    source trace, not a count of independently observed physical facilities.
+    """
+    walks = defaultdict(list)
+    for cable in features:
+        if is_optical_cable(cable) and _props(cable).get("ASSEMBLY_RULE_ID") == "SOURCE_WALK_DEVICE_PATH_V3":
+            handles = json.loads(_props(cable)["SOURCE_CABLE_HANDLES"])
+            if len(handles) == 1:
+                walks[handles[0]].append(cable)
+    removed, replacements, carrier_names = set(), [], {}
+    for handle, cables in walks.items():
+        carriers = [feature for feature in features
+                    if feature.standard_code == "4204011"
+                    and _props(feature).get("SEMANTIC_STATUS") == "DERIVED_FROM_CABLE"
+                    and _text(_props(feature).get("SOURCE_CABLE_HANDLE")) == handle]
+        if not carriers:
+            continue
+        originals = {_text(_props(c).get("ORIGINAL_ROUTE_WKT")) for c in cables}
+        if len(originals) != 1:
+            continue
+        geometry = wkt.loads(originals.pop())
+        coordinates = list(geometry.coords)
+        for cable in cables:
+            for key, end in (("SOURCE_WALK_VERTEX_START", 0), ("SOURCE_WALK_VERTEX_END", -1)):
+                coordinates[int(_props(cable)[key])] = tuple(cable.geometry.coords[end])
+        geometry = LineString(coordinates)
+        # All slices were validated against this same immutable source walk.
+        # Retain true parallel offset vertices, including around turnarounds.
+        props = dict(_props(carriers[0]))
+        for key in ("CODE", "NOM", "ORIGINE", "EXTREMITE", "SOURCE_CABLE",
+                    "GEOMETRY_REPAIR", "PRE_MOUNT_GEOMETRY_WKT"):
+            props.pop(key, None)
+        props.update(SOURCE_CABLE_HANDLE=handle, SOURCE_CABLE_HANDLES=json.dumps([handle]),
+                     DERIVATION_RULE_VERSION="PRESERVED_SOURCE_WALK_CARRIER_V1",
+                     SOURCE_WALK_GEOMETRY_WKT=geometry.wkt)
+        replacements.append(replace(carriers[0], handle=f"INF-WALK-{handle}",
+                                    geometry=geometry, fixed_props=props, instance_id=None))
+        for carrier in carriers:
+            for name in (carrier.handle, _props(carrier).get("CODE")):
+                if name:
+                    carrier_names[str(name)] = replacements[-1]
+        removed.update(id(feature) for feature in carriers)
+    features[:] = [feature for feature in features if id(feature) not in removed] + replacements
+    offset_points = 0
+    all_carriers = [f for f in features if f.standard_code == "4204011"]
+    for point in features:
+        props = _props(point)
+        carrier = carrier_names.get(_text(props.get("CONNECTED_INFRASTRUCTURE")))
+        if point.standard_code != "4104011" or carrier is None:
+            continue
+        if point.geometry.distance(carrier.geometry) <= 1e-8:
+            props["CONNECTED_INFRASTRUCTURE"] = carrier.handle
+            continue
+        exact = [f for f in all_carriers if point.geometry.distance(f.geometry) <= 1e-8]
+        if len(exact) == 1:
+            props["CONNECTED_INFRASTRUCTURE"] = exact[0].handle
+            continue
+        if exact:
+            continue
+        # A collapsed centreline was not evidence of contact with either of
+        # two distinct traces. Undo its projection, preserving the source pole.
+        props["PRE_SOURCE_WALK_TOPOLOGY_JSON"] = json.dumps({
+            key: props.get(key) for key in (
+                "CONNECTED_INFRASTRUCTURE", "TOPOLOGY_STATUS", "TOPOLOGY_REPAIR", "TOPOLOGY_EVIDENCE")
+        })
+        if props.get("TOPOLOGY_REPAIR") == "PROJECTED_TO_INFRASTRUCTURE":
+            props["PRE_SOURCE_WALK_POINT_WKT"] = point.geometry.wkt
+            point.geometry = Point(float(props["ORIGINAL_X"]), float(props["ORIGINAL_Y"]))
+        props.pop("CONNECTED_INFRASTRUCTURE", None)
+        props.update(TOPOLOGY_STATUS="REVIEW_SOURCE_WALK_OFFSET",
+                     TOPOLOGY_REPAIR="PRESERVE_SOURCE_POINT",
+                     TOPOLOGY_EVIDENCE="DISTINCT_SOURCE_TRACES_DO_NOT_PROVE_EXACT_SUPPORT_CONTACT",
+                     SOURCE_WALK_OFFSET_DISTANCE=float(point.geometry.distance(carrier.geometry)))
+        offset_points += 1
+    return {"replaced_collapsed_carriers": len(removed), "preserved_source_walk_carriers": len(replacements),
+            "ptech_source_offset_review": offset_points}
 
 
 def assemble_optical_device_links(
@@ -818,6 +1003,8 @@ def finalize_multi_root_cable_fields(
         and _text(_props(item).get("ASSEMBLY_RULE_ID")) in {
             "DEVICE_TO_DEVICE_PATH_V1",
             "ORDERED_TOPOLOGY_BRANCH_PATH_V1",
+            "SOURCE_WALK_DEVICE_PATH_V2",
+            "SOURCE_WALK_DEVICE_PATH_V3",
         }
     ]
     endpoints: Dict[int, Tuple[str, str]] = {}

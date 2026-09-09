@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "baseline_revision": "MODEL_SOURCE_WALK_20260909",
+  "created_at": "2026-09-09T15:45:44.570036+00:00",
+  "source_root": "project/data/output/final",
+  "countries": {
+    "Indonesia": {
+      "country": "Indonesia",
+      "layers": {
+        "SITE": {
+          "count": 2,
+          "strict_fields_sha256": "860BEB8C19B421760930F04D42416EFC470445F2D8F346E350226C71863ECA87",
+          "geometry_sha256": "48B1EA28FA42CA93794C027CDEAC9EFCA7DE982FD8AD4A4EF3B3ACD4084A43C0"
+        },
+        "BOITE": {
+          "count": 43,
+          "strict_fields_sha256": "A45192C8E9DE88F495DD5D8499150AD6CD7C66D220D25CC71BA746B5793D23CC",
+          "geometry_sha256": "AA589A242DA4F48497E61E472F09A40F3792A0F34D5FE22C80FDFD5883E19AE2"
+        },
+        "PTECH": {
+          "count": 167,
+          "strict_fields_sha256": "4C6B8CDDA05525A1EF0C6904CFFA569BC929FCEF3A351F1A759A3735A9C54F65",
+          "geometry_sha256": "338D9F0C9E2877FC0494E23E3F492AD4806A844A0A2AEC8EA4778F46173CAB8D"
+        },
+        "IMB": {
+          "count": 682,
+          "strict_fields_sha256": "EB4030AE815B94A69E2C118D4AD802AF2CD69997FE04B28A4CA22A7C4D7D9BC5",
+          "geometry_sha256": "CB500C0F9BDFAB943CB66044DBC1C6D95B5B67BD16BEDB88E5E61696C8565400"
+        },
+        "CABLE": {
+          "count": 43,
+          "strict_fields_sha256": "82E69D80826806E53262175EE716CD9494A64F8A364C224B88C6DD84A30646C8",
+          "geometry_sha256": "C693D08015C7BB882AF107D221CB02C931506C4E3E30108EA810CDFD0A4341FC"
+        },
+        "INFRASTRUCTURE": {
+          "count": 31,
+          "strict_fields_sha256": "0781BD4377715301E43AF6E4FEE15925282AA30A6AE68F336C318D76EABD380A",
+          "geometry_sha256": "A6D187E70164D9DED48F21AF6B6BC0005AB30B93A07ADE2C0D64221AC76D1FC3"
+        },
+        "ZPM": {
+          "count": 2,
+          "strict_fields_sha256": "EC52E4DFB558BBC1767775EDBC8501CFC539439A8F83CCED89D1CD204CE2F808",
+          "geometry_sha256": "47B83299395D9AE71398B2DB9436CF8D6DAAF80B0637860AA35E3311D61AB952"
+        },
+        "ZNRO": {
+          "count": 1,
+          "strict_fields_sha256": "A400908522AA155287AE84B3C1F743C1299A9E650F65EFBF91397CDC2B351423",
+          "geometry_sha256": "AA8EB72F401F2053027AF220F34DA71F2863D1C8BAE6D250C302CEE4BCD1D69F"
+        }
+      },
+      "qgis_semantic_sha256": "84D02D94F888698745C12ECE854D513D6A94CCA720F9F930EB47CA447216DB36",
+      "artifacts": {
+        "gpkg": "Indonesia/gpkg/APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.gpkg",
+        "qgz": "Indonesia/Shape/Gorontalo_Indonesia.qgz"
+      }
+    },
+    "Morocco": {
+      "country": "Morocco",
+      "layers": {
+        "SITE": {
+          "count": 1,
+          "strict_fields_sha256": "48B82473A89BF798C5ACC8DCAD2FEA4B804B2C1FD352B227060C3964A34478FD",
+          "geometry_sha256": "E576E08DF63FA81527A97D8919A4176C06854B56F339CE1ABB3025195521307F"
+        },
+        "BOITE": {
+          "count": 46,
+          "strict_fields_sha256": "388B590444C367FBA3EA2E82CE4ABA1CF5B096AB3FF2D9DBCC956E2906DFD5BA",
+          "geometry_sha256": "EE9FFA15DBFA18EFF8DB41EF72A382F88FD2E4DC3B366331DADDE61503FD31A2"
+        },
+        "PTECH": {
+          "count": 0,
+          "strict_fields_sha256": "4F53CDA18C2BAA0C0354BB5F9A3ECBE5ED12AB4D8E11BA873C2F11161202B945",
+          "geometry_sha256": "4F53CDA18C2BAA0C0354BB5F9A3ECBE5ED12AB4D8E11BA873C2F11161202B945"
+        },
+        "IMB": {
+          "count": 17,
+          "strict_fields_sha256": "A7E1D5D66CB15A1D2FBDFF858BDB01FE0A95DC3A74BFFB0DB41DE60EFE1B11FD",
+          "geometry_sha256": "0DCBCA10F10FC662C90DE76AAE510D7FFFF690900C72099D99E56C341749D1C0"
+        },
+        "CABLE": {
+          "count": 25,
+          "strict_fields_sha256": "C2D01CE875E64059AA5FB64313FA576E035025B9289D3D2CC16C135360764C6E",
+          "geometry_sha256": "BFB8018E9A8FE09308595FB57AE388BFCB78ACFCA7F335160217BE4479A48DE3"
+        },
+        "INFRASTRUCTURE": {
+          "count": 34,
+          "strict_fields_sha256": "97B8B9DA9FFBD8A9435A69FFF7B7FAA3C5C7CCC6B49D7B256639E8552CB12E26",
+          "geometry_sha256": "2C773A78F65EB8B62AB9AF558EC77F0D9659EBFAE696FB0E6465C6826D9CEC89"
+        },
+        "ZPM": {
+          "count": 1,
+          "strict_fields_sha256": "B96EF693FDB53DB29A8B55E1D88685FA07C4C7B3DF30FD1E9541B63933D400C8",
+          "geometry_sha256": "3C55A5FDD166FB1DB6C128668F4A86977576BE62BACA355764FAA7F904FA65DC"
+        },
+        "ZNRO": {
+          "count": 1,
+          "strict_fields_sha256": "D71700C8DFE204023AC393C38C59C871BCBC0FC0EF446FD960F2A4A18D149DF1",
+          "geometry_sha256": "8EA5ABA702D1948894083187B13D148E51108EE9A5B029F892334872DBB07742"
+        }
+      },
+      "qgis_semantic_sha256": "86C8A4CBC270DED43084AC5F55EB0CFCBDAEA4BBA18C73357A57BD0050B98947",
+      "artifacts": {
+        "gpkg": "Morocco/gpkg/AGA-Al Baraka TR2-含坐标系.gpkg",
+        "qgz": "Morocco/Shape/AGA_Morocco.qgz"
+      }
+    }
+  },
+  "correction_provenance": {
+    "rule": "SOURCE_WALK_DEVICE_PATH_V3",
+    "reason": "Preserve original parallel source vertices and retract unsupported collapsed-centreline pole contacts",
+    "implementation_base_revision": "f806955e824e2ce0a83386ea4852a8000c58f2cb"
+  }
+}
