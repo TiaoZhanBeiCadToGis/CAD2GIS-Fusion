@@ -39,6 +39,7 @@ from .gaps import (
     write_gap_inventory,
 )
 from .input_package import DesignInputError, DesignInputPackage, load_design_input
+from .locking import InterprocessLockError, interprocess_lock
 from .models import Scenario, SpatialStatus
 from .optimization import generate_optimization_scenario as build_optimization_scenario
 from .session import PersistentReviewSession
@@ -758,29 +759,35 @@ class DesignWorkspace:
                 status=normalized.value,
                 allowed_actions=list(gap.allowed_actions),
             )
-        decisions = self._load_gap_decisions(inventory)
         try:
-            decision = GapDecision.create(
-                inventory,
-                gap,
-                normalized,
-                actor,
-                reason,
-                missing_information,
-                sequence=len(decisions) + 1,
-            )
-        except (TypeError, ValueError) as exc:
-            raise DesignWorkspaceError("GAP_DECISION_INVALID", str(exc)) from exc
-        records = [item.to_record() for item in (*decisions, decision)]
-        _atomic_json(
-            self.gap_decisions_path,
-            {
-                "schema_version": WORKSPACE_SCHEMA_VERSION,
-                "input_version": inventory.input_version,
-                "rule_version": inventory.rule_version,
-                "decisions": records,
-            },
-        )
+            with interprocess_lock(self.gap_decisions_path):
+                decisions = self._load_gap_decisions(inventory)
+                try:
+                    decision = GapDecision.create(
+                        inventory,
+                        gap,
+                        normalized,
+                        actor,
+                        reason,
+                        missing_information,
+                        sequence=len(decisions) + 1,
+                    )
+                except (TypeError, ValueError) as exc:
+                    raise DesignWorkspaceError("GAP_DECISION_INVALID", str(exc)) from exc
+                records = [item.to_record() for item in (*decisions, decision)]
+                _atomic_json(
+                    self.gap_decisions_path,
+                    {
+                        "schema_version": WORKSPACE_SCHEMA_VERSION,
+                        "input_version": inventory.input_version,
+                        "rule_version": inventory.rule_version,
+                        "decisions": records,
+                    },
+                )
+        except InterprocessLockError as exc:
+            raise DesignWorkspaceError(
+                "DESIGN_LOCK_TIMEOUT", "another gap decision is still being committed"
+            ) from exc
         return decision
 
     def generate_drop_scenario(self, selected_gap_ids: Sequence[str]) -> Scenario:

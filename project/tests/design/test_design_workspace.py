@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 from pathlib import Path
+import threading
 
 import geopandas as gpd
 import pytest
@@ -185,6 +187,52 @@ def test_gap_decision_is_version_pinned_append_only_and_reloaded(job_dir):
     assert [item["decision_id"] for item in journal["decisions"]] == [
         first.decision_id, second.decision_id,
     ]
+
+
+def test_simultaneous_gap_decisions_are_serialized_without_lost_updates(
+    job_dir, monkeypatch
+):
+    workspace = DesignWorkspace.open(job_dir)
+    inventory = workspace.analyze()
+    cable_gap = next(gap for gap in inventory.gaps if gap.kind.value == "SUSPECT_CABLE")
+    first_workspace = DesignWorkspace.open(job_dir)
+    second_workspace = DesignWorkspace.open(job_dir)
+    write_barrier = threading.Barrier(2)
+
+    from cad2gis.design import workspace as workspace_module
+
+    original_atomic_json = workspace_module._atomic_json
+
+    def delayed_atomic_json(path, payload):
+        try:
+            write_barrier.wait(timeout=0.5)
+        except threading.BrokenBarrierError:
+            pass
+        original_atomic_json(path, payload)
+
+    monkeypatch.setattr(workspace_module, "_atomic_json", delayed_atomic_json)
+
+    def record(target, status):
+        return target.record_gap_decision(
+            cable_gap.gap_id,
+            status,
+            actor="GIS-A",
+            reason="Concurrent qualification from separate API workers.",
+        )
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        futures = [
+            executor.submit(record, first_workspace, "CONFIRMED_VALID"),
+            executor.submit(record, second_workspace, "EXCLUDED"),
+        ]
+        decisions = [future.result() for future in futures]
+
+    journal = json.loads(workspace.gap_decisions_path.read_text(encoding="utf-8"))
+    assert {decision.sequence for decision in decisions} == {1, 2}
+    assert [item["sequence"] for item in journal["decisions"]] == [1, 2]
+    assert {item["decision_id"] for item in journal["decisions"]} == {
+        decision.decision_id for decision in decisions
+    }
 
 
 def test_gap_decision_rejects_action_not_allowed_for_gap(job_dir):

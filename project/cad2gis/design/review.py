@@ -51,6 +51,18 @@ Candidate = CandidateObject | CandidateRelation
 class ReviewError(ValueError):
     """The request cannot be applied; session state has not changed."""
 
+    def __init__(
+        self,
+        message: str,
+        *,
+        code: str = "REVIEW_INVALID",
+        **context: Any,
+    ) -> None:
+        super().__init__(message)
+        self.code = code
+        self.message = message
+        self.context = context
+
 
 def _json_copy(value: Any) -> Any:
     """Detach without JSON's silent coercion of non-string mapping keys."""
@@ -197,7 +209,11 @@ class ReviewService:
 
     def _scenario(self, scenario_id: str) -> Scenario:
         if not isinstance(scenario_id, str) or scenario_id not in self._scenarios:
-            raise ReviewError(f"Unknown scenario_id: {scenario_id!r}")
+            raise ReviewError(
+                f"Unknown scenario_id: {scenario_id!r}",
+                code="REVIEW_SCENARIO_NOT_FOUND",
+                scenario_id=scenario_id,
+            )
         return self._scenarios[scenario_id]
 
     def scenario(self, scenario_id: str) -> Scenario:
@@ -225,7 +241,12 @@ class ReviewService:
             scenario = self._scenario(intent.scenario_id)
             revision = self._revisions[scenario.scenario_id]
             if type(expected_revision) is not int or expected_revision != revision:
-                raise ReviewError(f"expected_revision must match current revision {revision}")
+                raise ReviewError(
+                    f"expected_revision must match current revision {revision}",
+                    code="REVIEW_REVISION_CONFLICT",
+                    expected=revision,
+                    actual=expected_revision,
+                )
             transaction = self._prepare(intent)
             decision_id = str(uuid4())  # Audit identity only; never a business CODE.
             decided_at = datetime.now(timezone.utc)
@@ -365,9 +386,16 @@ class ReviewService:
         if (intent.expected_input_version, intent.expected_rule_version) != (
             scenario.input_version, scenario.rule_version
         ):
-            raise ReviewError("Input/rule version conflict; reload the versioned scenario")
+            raise ReviewError(
+                "Input/rule version conflict; reload the versioned scenario",
+                code="REVIEW_VERSION_CONFLICT",
+            )
         if intent.candidate_id not in _candidates(scenario):
-            raise ReviewError(f"Unknown candidate_id: {intent.candidate_id}")
+            raise ReviewError(
+                f"Unknown candidate_id: {intent.candidate_id}",
+                code="REVIEW_CANDIDATE_NOT_FOUND",
+                candidate_id=intent.candidate_id,
+            )
         before = scenario.to_record()
         result = {
             "scenario_id": intent.scenario_id, "candidate_id": intent.candidate_id,
@@ -380,7 +408,11 @@ class ReviewService:
             if not active or (active[-1]["decision_id"], active[-1]["candidate_id"]) != (
                 intent.decision_id, intent.candidate_id
             ):
-                raise ReviewError("UNDO must match the last active decision_id and candidate_id")
+                raise ReviewError(
+                    "UNDO must match the last active decision_id and candidate_id",
+                    code="REVIEW_STATE_CONFLICT",
+                    candidate_id=intent.candidate_id,
+                )
             prior = active[-1]
             result.update(
                 after=prior["before"], undo_of=prior["decision_id"],
@@ -402,7 +434,11 @@ class ReviewService:
         if candidate.design_status not in {
             DesignStatus.CANDIDATE, DesignStatus.REVIEWED, DesignStatus.NEEDS_INFORMATION
         }:
-            raise ReviewError("Candidate is terminal; UNDO its decision before further review")
+            raise ReviewError(
+                "Candidate is terminal; UNDO its decision before further review",
+                code="REVIEW_STATE_CONFLICT",
+                candidate_id=intent.candidate_id,
+            )
         if intent.action is QgisReviewAction.ACCEPT:
             self._check_accept(candidate, intent.scenario_id)
         if intent.action is QgisReviewAction.MODIFY:
@@ -416,7 +452,11 @@ class ReviewService:
                              DesignStatus.APPROVED, DesignStatus.PUBLISHED
                          }]
             if protected:
-                raise ReviewError(f"Impact would change approved/published dependencies {protected}; UNDO first")
+                raise ReviewError(
+                    f"Impact would change approved/published dependencies {protected}; UNDO first",
+                    code="REVIEW_STATE_CONFLICT",
+                    candidate_id=intent.candidate_id,
+                )
             for cid in affected:
                 self._invalidate(candidates[cid], intent, self._revisions[intent.scenario_id] + 1)
         else:
@@ -442,16 +482,32 @@ class ReviewService:
 
     def _check_accept(self, candidate: Candidate, scenario_id: str) -> None:
         if self._alternatives.get(scenario_id, {}).get(candidate.candidate_id):
-            raise ReviewError("AMBIGUOUS: select a concrete alternative candidate before ACCEPT")
+            raise ReviewError(
+                "AMBIGUOUS: select a concrete alternative candidate before ACCEPT",
+                code="REVIEW_STATE_CONFLICT",
+                candidate_id=candidate.candidate_id,
+            )
         if not candidate.constraint_results:
-            raise ReviewError("ACCEPT requires non-empty constraint evidence")
+            raise ReviewError(
+                "ACCEPT requires non-empty constraint evidence",
+                code="REVIEW_STATE_CONFLICT",
+                candidate_id=candidate.candidate_id,
+            )
         for constraint in candidate.constraint_results:
             if constraint.details.get("review_invalidation"):
-                raise ReviewError("Invalidated constraints require revalidation before ACCEPT")
+                raise ReviewError(
+                    "Invalidated constraints require revalidation before ACCEPT",
+                    code="REVIEW_STATE_CONFLICT",
+                    candidate_id=candidate.candidate_id,
+                )
             if constraint.hard_constraint and constraint.status in {
                 ConstraintStatus.FAIL, ConstraintStatus.UNVERIFIABLE, ConstraintStatus.ERROR
             }:
-                raise ReviewError(f"Blocking hard constraint: {constraint.rule_id} ({constraint.status.value})")
+                raise ReviewError(
+                    f"Blocking hard constraint: {constraint.rule_id} ({constraint.status.value})",
+                    code="REVIEW_STATE_CONFLICT",
+                    candidate_id=candidate.candidate_id,
+                )
         self._check_resource_budget(candidate, scenario_id)
 
     def _check_resource_budget(self, candidate: Candidate, scenario_id: str) -> None:
@@ -492,7 +548,11 @@ class ReviewService:
             or peer_budget.get("units_per_candidate") != units
             for _peer, peer_budget in group
         ):
-            raise ReviewError("Candidate resource budget evidence conflicts within scenario")
+            raise ReviewError(
+                "Candidate resource budget evidence conflicts within scenario",
+                code="REVIEW_RESOURCE_CONFLICT",
+                resource_id=resource_id,
+            )
         consumed = sum(
             int(peer_budget["units_per_candidate"])
             for peer, peer_budget in group
@@ -500,7 +560,9 @@ class ReviewService:
         )
         if consumed + units > available:
             raise ReviewError(
-                f"Candidate exceeds available port resource budget for {resource_id}"
+                f"Candidate exceeds available port resource budget for {resource_id}",
+                code="REVIEW_RESOURCE_CONFLICT",
+                resource_id=resource_id,
             )
 
     @staticmethod

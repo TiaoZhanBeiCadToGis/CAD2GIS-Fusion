@@ -30,11 +30,15 @@ import subprocess
 import tempfile
 import time
 import uuid
+from collections.abc import Mapping, Sequence
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import Body, FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 
 # 允许 `python services/conversion_api.py` 直接跑(把项目根加进 sys.path)
@@ -44,6 +48,17 @@ if str(_PROJECT_ROOT) not in sys.path:
 
 from cad2gis.application import ConversionRequest, convert as convert_use_case  # noqa: E402
 from cad2gis.context import PipelineCancelled  # noqa: E402
+from cad2gis.design import (  # noqa: E402
+    DesignVersionError,
+    DesignWorkspace,
+    DesignWorkspaceError,
+    QgisReviewRequest,
+    ReviewError,
+)
+from cad2gis.design.locking import (  # noqa: E402
+    InterprocessLockError,
+    interprocess_lock,
+)
 from cad2gis.utils import dump_json  # noqa: E402
 
 logger = logging.getLogger(__name__)
@@ -91,6 +106,32 @@ app = FastAPI(
     description="电信工程 CAD(DWG/DXF)→ GIS 智能转换,FTTH 光纤到户。",
     version="0.5.0",
 )
+
+
+@app.exception_handler(RequestValidationError)
+async def _request_validation_error(
+    request: Request, exc: RequestValidationError
+):
+    parts = [part for part in request.url.path.split("/") if part]
+    if len(parts) >= 3 and parts[0] == "jobs" and parts[2] == "design":
+        issues = [
+            {
+                "location": list(item.get("loc", ())),
+                "type": str(item.get("type", "validation_error")),
+            }
+            for item in exc.errors()
+        ]
+        return JSONResponse(
+            status_code=400,
+            content={
+                "detail": {
+                    "code": "REQUEST_JSON_INVALID",
+                    "message": "请求体不是有效的 JSON",
+                    "context": {"issues": issues},
+                }
+            },
+        )
+    return await request_validation_exception_handler(request, exc)
 
 
 # ── 工具 ──────────────────────────────────────────────
@@ -220,6 +261,213 @@ def _job_snapshot(job_id: str) -> Dict[str, Any]:
         else:
             payload["elapsed_seconds"] = 0.0
         return _serialize_response(payload)
+
+
+def _completed_job_directory(job_id: str) -> Path:
+    if (
+        not isinstance(job_id, str)
+        or not job_id.strip()
+        or job_id in {".", ".."}
+        or Path(job_id).name != job_id
+    ):
+        raise HTTPException(400, "非法任务 ID")
+    job = _job_snapshot(job_id)
+    if job.get("status") != "completed":
+        raise HTTPException(409, "任务尚未完成，不能启动智能设计")
+    output_root = OUTPUT_ROOT.resolve()
+    unresolved = OUTPUT_ROOT / job_id
+    if unresolved.is_symlink():
+        raise HTTPException(400, "任务目录不能是符号链接")
+    try:
+        directory = unresolved.resolve(strict=True)
+        directory.relative_to(output_root)
+    except (OSError, ValueError) as exc:
+        raise HTTPException(404, f"任务产物目录不存在: {job_id}") from exc
+    if os.path.normcase(str(unresolved.absolute())) != os.path.normcase(str(directory)):
+        raise HTTPException(400, "任务目录不能经过符号链接或目录联接")
+    if not directory.is_dir():
+        raise HTTPException(404, f"任务产物目录不存在: {job_id}")
+    return directory
+
+
+def _same_filesystem_path(first: Path, second: Path) -> bool:
+    return os.path.normcase(str(first)) == os.path.normcase(str(second))
+
+
+def _assert_design_tree_safe(job_directory: Path, *, create: bool) -> Path:
+    design_directory = job_directory / "design"
+    prospective = design_directory.resolve(strict=False)
+    if not _same_filesystem_path(design_directory.absolute(), prospective):
+        raise HTTPException(400, "design 目录不能经过符号链接或目录联接")
+    if not design_directory.exists() and not design_directory.is_symlink():
+        if not create:
+            return design_directory
+        design_directory.mkdir()
+    try:
+        resolved_design = design_directory.resolve(strict=True)
+        resolved_design.relative_to(job_directory)
+    except (OSError, ValueError) as exc:
+        raise HTTPException(400, "design 目录不安全") from exc
+    if (
+        design_directory.is_symlink()
+        or not design_directory.is_dir()
+        or not _same_filesystem_path(design_directory.absolute(), resolved_design)
+    ):
+        raise HTTPException(400, "design 目录不能经过符号链接或目录联接")
+    pending = [design_directory]
+    while pending:
+        parent = pending.pop()
+        try:
+            entries = list(os.scandir(parent))
+        except OSError as exc:
+            raise HTTPException(400, "design 目录无法安全读取") from exc
+        for entry in entries:
+            path = Path(entry.path)
+            try:
+                resolved = path.resolve(strict=True)
+                resolved.relative_to(resolved_design)
+            except (OSError, ValueError) as exc:
+                raise HTTPException(400, "design 子目录越过任务边界") from exc
+            if entry.is_symlink() or not _same_filesystem_path(path.absolute(), resolved):
+                raise HTTPException(400, "design 子目录含符号链接或目录联接")
+            if entry.is_dir(follow_symlinks=False):
+                pending.append(path)
+            elif not entry.is_file(follow_symlinks=False):
+                raise HTTPException(400, "design 目录含不支持的文件类型")
+    return design_directory
+
+
+def _design_workspace(
+    job_id: str,
+    *,
+    create_design: bool = False,
+    require_started: bool = False,
+) -> DesignWorkspace:
+    job_directory = _completed_job_directory(job_id)
+    design_directory = _assert_design_tree_safe(
+        job_directory, create=create_design
+    )
+    if require_started and not (design_directory / "gap_inventory.json").is_file():
+        raise DesignWorkspaceError(
+            "GAP_INVENTORY_NOT_FOUND", "run engineering-gap analysis first"
+        )
+    return DesignWorkspace.open(job_directory)
+
+
+@contextmanager
+def _design_operation_lock(job_id: str):
+    resource = OUTPUT_ROOT / str(job_id) / "design-workspace"
+    try:
+        with interprocess_lock(resource, timeout_seconds=30.0):
+            yield
+    except InterprocessLockError as exc:
+        raise DesignWorkspaceError(
+            "DESIGN_LOCK_TIMEOUT", "another design operation is still running"
+        ) from exc
+
+
+def _design_http_exception(exc: Exception) -> HTTPException:
+    code = str(getattr(exc, "code", "REVIEW_ERROR"))
+    message = str(getattr(exc, "message", str(exc)))
+    for root in (OUTPUT_ROOT, _PROJECT_ROOT):
+        for value in {str(root.resolve()), root.resolve().as_posix()}:
+            message = message.replace(value, "<workspace>")
+    context = getattr(exc, "context", {})
+    if not isinstance(context, Mapping):
+        context = {}
+    public_context_keys = {
+        "gap_id",
+        "status",
+        "allowed_actions",
+        "scenario_id",
+        "candidate_id",
+        "expected",
+        "actual",
+        "before",
+        "after",
+        "cause",
+        "resource_id",
+    }
+    context = {key: value for key, value in context.items() if key in public_context_keys}
+    if code.endswith("_NOT_FOUND"):
+        status_code = 404
+    elif (
+        code.startswith("STALE_")
+        or code.endswith(("_CHANGED", "_CONFLICT", "_MISMATCH"))
+        or code
+        in {
+            "VERSION_INVALID",
+            "DEPENDENCY_NOT_APPROVED",
+            "RESOURCE_BUDGET_EXCEEDED",
+            "RESOURCE_BUDGET_INVALID",
+            "GAP_INVENTORY_INVALID",
+            "GAP_DECISION_JOURNAL_INVALID",
+            "SCENARIO_PACKAGE_INVALID",
+            "REVIEW_SESSION_INVALID",
+            "REVIEW_SOURCE_INVALID",
+            "DESIGN_VERSION_INVALID",
+            "OUTPUT_ROOT_UNSAFE",
+            "VERSION_PUBLISH_FAILED",
+            "DESIGN_LOCK_TIMEOUT",
+        }
+    ):
+        status_code = 409
+    else:
+        status_code = 400
+    return HTTPException(
+        status_code,
+        detail={"code": code, "message": message, "context": dict(context)},
+    )
+
+
+def _design_payload(
+    payload: Any,
+    *,
+    allowed: set[str],
+    required: set[str],
+) -> dict[str, Any]:
+    if not isinstance(payload, Mapping):
+        raise HTTPException(400, "请求体必须是 JSON 对象")
+    values = dict(payload)
+    unknown = sorted(set(values) - allowed)
+    missing = sorted(required - set(values))
+    if unknown:
+        raise HTTPException(400, f"未知字段: {unknown}")
+    if missing:
+        raise HTTPException(400, f"缺少字段: {missing}")
+    return values
+
+
+def _design_text(payload: Mapping[str, Any], name: str) -> str:
+    value = payload.get(name)
+    if not isinstance(value, str) or not value.strip():
+        raise HTTPException(400, f"{name} 必须是非空字符串")
+    return value.strip()
+
+
+def _design_string_list(
+    payload: Mapping[str, Any],
+    name: str,
+    *,
+    allow_empty: bool = False,
+) -> list[str]:
+    value = payload.get(name)
+    if isinstance(value, (str, bytes)) or not isinstance(value, Sequence):
+        raise HTTPException(400, f"{name} 必须是字符串数组")
+    result = [item.strip() for item in value if isinstance(item, str) and item.strip()]
+    if len(result) != len(value) or len(result) != len(set(result)):
+        raise HTTPException(400, f"{name} 包含空值、非字符串或重复值")
+    if not allow_empty and not result:
+        raise HTTPException(400, f"{name} 不能为空")
+    return result
+
+
+def _design_response(
+    workspace: DesignWorkspace, **operation_payload: Any
+) -> JSONResponse:
+    payload = workspace.summary()
+    payload.update(operation_payload)
+    return JSONResponse(content=_serialize_response(payload))
 
 
 def _set_job(job_id: str, **updates: Any) -> None:
@@ -510,6 +758,192 @@ async def create_job(
 def get_job(job_id: str) -> JSONResponse:
     """Return real pipeline state, progress messages and result when complete."""
     return JSONResponse(content=_job_snapshot(job_id))
+
+
+@app.post("/jobs/{job_id}/design/analyze")
+def analyze_design(job_id: str) -> JSONResponse:
+    """Freeze one completed GIS delivery and scan its engineering gaps."""
+    try:
+        with _design_operation_lock(job_id):
+            workspace = _design_workspace(job_id, create_design=True)
+            workspace.analyze()
+            return _design_response(workspace)
+    except (DesignWorkspaceError, DesignVersionError, ReviewError) as exc:
+        raise _design_http_exception(exc) from exc
+
+
+@app.get("/jobs/{job_id}/design")
+def get_design(job_id: str) -> JSONResponse:
+    """Return the current post-conversion assisted-design state."""
+    try:
+        with _design_operation_lock(job_id):
+            workspace = _design_workspace(job_id, require_started=True)
+            return _design_response(workspace)
+    except (DesignWorkspaceError, DesignVersionError, ReviewError) as exc:
+        raise _design_http_exception(exc) from exc
+
+
+@app.post("/jobs/{job_id}/design/gaps/{gap_id}/decision")
+def decide_design_gap(
+    job_id: str, gap_id: str, payload: Any = Body(None)
+) -> JSONResponse:
+    """Append a user qualification decision for one diagnosed gap."""
+    values = _design_payload(
+        payload,
+        allowed={"status", "actor", "reason", "missing_information"},
+        required={"status", "actor", "reason"},
+    )
+    missing_information = (
+        _design_string_list(values, "missing_information", allow_empty=True)
+        if "missing_information" in values
+        else []
+    )
+    try:
+        with _design_operation_lock(job_id):
+            workspace = _design_workspace(job_id, require_started=True)
+            decision = workspace.record_gap_decision(
+                gap_id,
+                _design_text(values, "status"),
+                _design_text(values, "actor"),
+                _design_text(values, "reason"),
+                missing_information,
+            )
+            return _design_response(workspace, gap_decision=decision.to_record())
+    except (DesignWorkspaceError, DesignVersionError, ReviewError) as exc:
+        raise _design_http_exception(exc) from exc
+
+
+@app.post("/jobs/{job_id}/design/scenarios")
+def generate_design_scenario(
+    job_id: str, payload: Any = Body(None)
+) -> JSONResponse:
+    """Generate a user-requested completion or optimization candidate package."""
+    values = _design_payload(
+        payload,
+        allowed={"mode", "selected_gap_ids"},
+        required={"mode", "selected_gap_ids"},
+    )
+    mode = _design_text(values, "mode").upper()
+    selected_gap_ids = _design_string_list(values, "selected_gap_ids")
+    if mode not in {"COMPLETION", "UPGRADE_OPTIMIZATION"}:
+        raise HTTPException(
+            400, "mode 仅支持 COMPLETION 或 UPGRADE_OPTIMIZATION"
+        )
+    try:
+        with _design_operation_lock(job_id):
+            workspace = _design_workspace(job_id, require_started=True)
+            scenario = (
+                workspace.generate_drop_scenario(selected_gap_ids)
+                if mode == "COMPLETION"
+                else workspace.generate_optimization_scenario(selected_gap_ids)
+            )
+            return _design_response(
+                workspace, generated_scenario=scenario.to_record()
+            )
+    except (DesignWorkspaceError, DesignVersionError, ReviewError) as exc:
+        raise _design_http_exception(exc) from exc
+
+
+@app.post("/jobs/{job_id}/design/review")
+def review_design_candidate(
+    job_id: str, payload: Any = Body(None)
+) -> JSONResponse:
+    """Preview or atomically apply one version-pinned candidate review action."""
+    request_fields = {
+        "scenario_id",
+        "candidate_id",
+        "action",
+        "actor",
+        "reason",
+        "expected_input_version",
+        "expected_rule_version",
+        "proposed_changes",
+        "missing_information",
+        "responsible_role",
+        "decision_id",
+    }
+    values = _design_payload(
+        payload,
+        allowed={"operation", "expected_revision", *request_fields},
+        required={
+            "operation",
+            "scenario_id",
+            "candidate_id",
+            "action",
+            "actor",
+            "reason",
+            "expected_input_version",
+            "expected_rule_version",
+        },
+    )
+    operation = _design_text(values, "operation").upper()
+    if operation not in {"PREVIEW", "APPLY"}:
+        raise HTTPException(400, "operation 仅支持 PREVIEW 或 APPLY")
+    if operation == "APPLY":
+        revision = values.get("expected_revision")
+        if isinstance(revision, bool) or not isinstance(revision, int) or revision < 0:
+            raise HTTPException(400, "APPLY 必须提供非负整数 expected_revision")
+    else:
+        revision = None
+    request_payload = {key: values[key] for key in request_fields if key in values}
+    try:
+        request = QgisReviewRequest(**request_payload)
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(400, str(exc)) from exc
+    try:
+        with _design_operation_lock(job_id):
+            workspace = _design_workspace(job_id, require_started=True)
+            session = workspace.open_review_session(request.scenario_id)
+            result = (
+                session.preview(request)
+                if operation == "PREVIEW"
+                else session.apply(request, expected_revision=revision)
+            )
+            return _design_response(
+                workspace,
+                review_operation=operation,
+                review_result=result,
+                review_session=session.summary(),
+            )
+    except (DesignWorkspaceError, DesignVersionError, ReviewError) as exc:
+        raise _design_http_exception(exc) from exc
+
+
+@app.post("/jobs/{job_id}/design/versions")
+def create_reviewed_design_version(
+    job_id: str, payload: Any = Body(None)
+) -> JSONResponse:
+    """Create an immutable draft from a dependency-closed approved selection."""
+    values = _design_payload(
+        payload,
+        allowed={"selected_candidate_ids", "actor"},
+        required={"selected_candidate_ids", "actor"},
+    )
+    selected_candidate_ids = _design_string_list(values, "selected_candidate_ids")
+    try:
+        with _design_operation_lock(job_id):
+            workspace = _design_workspace(job_id, require_started=True)
+            version = workspace.create_version(
+                selected_candidate_ids, actor=_design_text(values, "actor")
+            )
+            return _design_response(
+                workspace,
+                design_version={
+                    "version_id": version.version_id,
+                    "path": version.path.relative_to(workspace.root).as_posix(),
+                    "status": version.manifest["status"],
+                    "publication_status": version.manifest["publication_status"],
+                    "selected_candidate_ids": version.manifest[
+                        "selected_candidate_ids"
+                    ],
+                    "included_candidate_ids": version.manifest[
+                        "included_candidate_ids"
+                    ],
+                    "manifest": version.manifest,
+                },
+            )
+    except (DesignWorkspaceError, DesignVersionError, ReviewError) as exc:
+        raise _design_http_exception(exc) from exc
 
 
 @app.post("/convert")

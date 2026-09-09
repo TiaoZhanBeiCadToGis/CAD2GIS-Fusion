@@ -11,10 +11,9 @@ import json
 import os
 from pathlib import Path
 import tempfile
-import threading
-import time
 from typing import Any
 
+from .locking import InterprocessLockError, interprocess_lock
 from .models import DesignStatus, Scenario
 from .qgis_adapter import QgisReviewRequest
 from .review import ReviewError, ReviewService
@@ -23,70 +22,15 @@ from .writers import CandidatePackage, load_candidate_package
 
 SESSION_SCHEMA_VERSION = "1.0"
 
-_LOCAL_LOCKS: dict[str, threading.Lock] = {}
-_LOCAL_LOCKS_GUARD = threading.Lock()
-
-
-def _lock_key(path: Path) -> str:
-    normalized = os.path.normcase(str(path.resolve(strict=False)))
-    return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
-
-
-@contextmanager
-def _operating_system_lock(stream, *, timeout_seconds: float = 10.0):
-    deadline = time.monotonic() + timeout_seconds
-    stream.seek(0, os.SEEK_END)
-    if stream.tell() == 0:
-        stream.write(b"\0")
-        stream.flush()
-    stream.seek(0)
-    if os.name == "nt":
-        import msvcrt
-
-        while True:
-            try:
-                msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
-                break
-            except OSError as exc:
-                if time.monotonic() >= deadline:
-                    raise ReviewError(
-                        "Timed out acquiring review journal lock"
-                    ) from exc
-                time.sleep(0.05)
-        try:
-            yield
-        finally:
-            stream.seek(0)
-            msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
-        return
-
-    import fcntl
-
-    while True:
-        try:
-            fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-            break
-        except BlockingIOError as exc:
-            if time.monotonic() >= deadline:
-                raise ReviewError("Timed out acquiring review journal lock") from exc
-            time.sleep(0.05)
-    try:
-        yield
-    finally:
-        fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
-
-
 @contextmanager
 def _journal_lock(path: Path):
-    key = _lock_key(path)
-    with _LOCAL_LOCKS_GUARD:
-        local_lock = _LOCAL_LOCKS.setdefault(key, threading.Lock())
-    lock_root = Path(tempfile.gettempdir()) / "cad2gis-review-locks"
-    lock_root.mkdir(parents=True, exist_ok=True)
-    lock_path = lock_root / f"{key}.lock"
-    with local_lock, lock_path.open("a+b") as stream:
-        with _operating_system_lock(stream):
+    try:
+        with interprocess_lock(path):
             yield
+    except InterprocessLockError as exc:
+        raise ReviewError(
+            "Timed out acquiring review journal lock", code="REVIEW_LOCK_CONFLICT"
+        ) from exc
 
 
 def _json_text(payload: Mapping[str, Any]) -> str:
@@ -265,7 +209,10 @@ class PersistentReviewSession:
         if _package_identity(package) != self.package_identity or _scenario_versions(
             package.scenarios
         ) != _scenario_versions(self._base_scenarios):
-            raise ReviewError("Candidate package changed; reload the review session")
+            raise ReviewError(
+                "Candidate package changed; reload the review session",
+                code="REVIEW_VERSION_CONFLICT",
+            )
 
     def _fresh_service(self) -> ReviewService:
         service = ReviewService(self._base_scenarios, alternatives=self._alternatives)
@@ -306,7 +253,10 @@ class PersistentReviewSession:
         with _journal_lock(self.journal_path):
             self._assert_candidate_package_unchanged()
             if _journal_digest(self.journal_path) != self._journal_digest_value:
-                raise ReviewError("Review journal changed; reload the review session")
+                raise ReviewError(
+                    "Review journal changed; reload the review session",
+                    code="REVIEW_JOURNAL_CONFLICT",
+                )
             candidate_service = self._fresh_service()
             transaction = candidate_service.apply(
                 request, expected_revision=expected_revision
