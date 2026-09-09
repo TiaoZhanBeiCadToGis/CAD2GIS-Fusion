@@ -53,6 +53,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\web\start-web.ps1 -Product
 
 验证顺序：**START → 上传 DXF/DWG → 开始转换 → 查看成果 → Spatial review**。选择复核对象应定位、高亮并显示 HANDLE。具有可靠 CRS 时可加载地理底图；无 CRS 时显示 CAD 本地坐标。
 
+转换完成后，成果页会出现独立的**辅助设计**工作台。CAD→GIS 基线仍在八层成品和转换清单处结束；只有用户主动开始工程缺口分析，系统才会冻结当前成品的哈希证据并进入后置流程。工作台按“缺口分析 → 逐项定性 → 方案生成 → 预览/审核 → 新版本”推进，支持拒绝、待补资料、修改、撤销和部分采纳。新版本写入独立目录，既不覆盖转换成品，也不把候选直接视为正式工程设计。
+
 <details>
 <summary>Linux / macOS 网站启动命令</summary>
 
@@ -86,6 +88,17 @@ $env:PYTHONPATH = "$PWD\project"
 pnpm.cmd --dir web lint
 pnpm.cmd --dir web build
 ```
+
+可对一个已完成的网页转换任务执行只读分析门禁：
+
+```powershell
+.\.venv\Scripts\python.exe project\scripts\analyze_design_delivery.py `
+  project\data\temp\web-runtime\jobs\<job-id> `
+  --analyze `
+  --json-out design-analysis.json
+```
+
+命令在标准输出和可选文件中返回机器可读摘要；`--json-out` 必须位于转换任务目录之外，避免与源成果或既有设计版本发生路径碰撞。任务不存在、输入证据过期、profile 不匹配或参数非法时以非零状态和稳定错误码终止。分析会在任务目录下创建派生设计工作区，但源 GPKG、QGZ、转换清单及既有设计版本保持不变。
 
 全新下载不包含历史转换产物：依赖两国正式 QML/QGZ 和大型中间 DXF 的回归会明确跳过；生成对应成果后再执行这些检查。Windows 未授予符号链接权限时，相应权限测试也会跳过。
 
