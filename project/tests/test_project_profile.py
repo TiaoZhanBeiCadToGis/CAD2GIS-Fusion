@@ -93,6 +93,17 @@ def test_loader_only_activates_confirmed_rows(tmp_path):
     assert profile.ignored_rows == [{"sheet": "01_项目参数", "row": 3, "status": "PENDING"}]
 
 
+def test_duplicate_physical_codes_still_fail_with_source_handles():
+    features = [_box("PHYSICAL-A", code="DMPH-1.010.A09"),
+                _box("PHYSICAL-B", x=500010, code="DMPH-1.010.A09")]
+    with pytest.raises(ProjectProfileError) as error:
+        apply_project_profile(features, None, {}, 3857)
+    message = str(error.value)
+    assert all(value in message for value in (
+        "DMPH-1.010.A09", "BOITE", "PHYSICAL-A", "PHYSICAL-B",
+    ))
+
+
 def test_loader_rejects_project_constant_for_object_specific_field(tmp_path):
     path = tmp_path / "bad.xlsx"
     _workbook(path, {

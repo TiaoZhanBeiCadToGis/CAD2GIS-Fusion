@@ -89,6 +89,30 @@ def build_workbench(ctx, output_dir):
         for row in take(rows, 3):
             source_sample.append({**row, "population": len(rows), "stratum": "source:"+layer})
     samples = sampled + source_sample
+    suggestions = {}
+    model_objects = []
+    candidates = {p.handle: p for p in ctx.cleaned_primitives}
+    derived_candidates = {p.handle: p for p in ctx.review_features}
+    for advice in ctx.stats.get('llm_candidates', []):
+        if advice.get('status') != 'PENDING_HUMAN_REVIEW':
+            continue
+        key = advice['signature']
+        group = suggestions.setdefault(key, {'signature': key, 'status': 'PENDING_HUMAN_REVIEW',
+            'proposal': advice['proposal'], 'evidence_card': advice.get('evidence_card', {}),
+            'handles': [], 'scope': advice.get('scope')})
+        group['handles'].append(advice['handle'])
+        is_derived = advice.get('scope') == 'derived_family_review'
+        obj = (derived_candidates if is_derived else candidates).get(advice['handle'])
+        if obj is not None and obj.geometry is not None and not obj.geometry.is_empty:
+            model_objects.append({'id': 'model:' + obj.handle, 'handle': obj.handle,
+                'layer': obj.layer, 'geometry': mapping(obj.geometry),
+                'frame': 'output' if is_derived else 'source',
+                'properties': {'model_suggestion': advice['proposal'], 'evidence_card': advice.get('evidence_card', {})}})
+    mapping_path = root / 'mapping_suggestions.json'
+    mapping_path.write_text(_json({'version': 'mapping-review-v1', 'source_sha256': source_hash,
+        'status': 'UNREVIEWED', 'automatic_rule_installation': False,
+        'groups': list(suggestions.values())}), encoding='utf-8')
+    ctx.stats['mapping_suggestions'] = str(mapping_path.resolve())
     contract = {"version": "review-v1", "source_sha256": source_hash,
         "source_file": Path(ctx.input_path).name, "samples": samples,
         "sampling": "SHA256(source_hash + object_id), 20/output layer; 3/source CAD layer",
@@ -98,8 +122,8 @@ def build_workbench(ctx, output_dir):
     manifest_hash = hashlib.sha256(_json(contract).encode()).hexdigest()
     contract["manifest_sha256"] = manifest_hash
     (root / "review_manifest.json").write_text(_json(contract), encoding="utf-8")
-    payload = {"manifest": contract, "features": features,
-               "map": map_payload(ctx, features, samples),
+    payload = {"manifest": contract, "features": features, 'model_objects': model_objects,
+               "map": map_payload(ctx, features, [*samples, *model_objects]),
                "health": getattr(ctx.health_report, "score_breakdown", {}),
                "llm": ctx.stats.get("llm_context", {})}
     template = Path(__file__).with_name("review_workbench.html").read_text(encoding="utf-8")

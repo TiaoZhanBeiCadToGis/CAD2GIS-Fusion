@@ -318,6 +318,10 @@ class TestFilterLegend:
         )
         assert len(kept) == 4
         assert n == 0
+        assert p1.block_attrs["layout_role"] == "LEGEND"
+        assert l1.block_attrs["layout_role"] == "LEGEND"
+        assert "layout_role" not in p2.block_attrs
+        assert "layout_role" not in l2.block_attrs
 
     def test_polygon_in_bbox_kept(self, make_point):
         """Polygon 即使 centroid 在 bbox 内也保留（可能是建筑轮廓）"""
@@ -410,6 +414,26 @@ class TestTableLayoutDetection:
 
 
 class TestProfileLayoutDetection:
+    def test_keep_legend_retains_fat_info_as_evidence_only(self):
+        physical = CADPrimitive(
+            handle="12DE0", entity_type="INSERT", layer="FAT DWG",
+            geometry=Point(10, 20), block_attrs={"CODE": "DMPH-1.010.A09"},
+        )
+        info = CADPrimitive(
+            handle="13482", entity_type="INSERT", layer="FAT INFO",
+            geometry=Point(100, 200), block_attrs={"CODE": "DMPH-1.010.A09"},
+        )
+        prims = [physical, info]
+        assert _mark_profile_layout_elements(
+            prims, profile="indonesia", detail_layout_layers=["FAT INFO"],
+            keep_legend=True,
+        ) == 1
+        assert prims == [physical, info]
+        assert "layout_role" not in physical.block_attrs
+        assert info.block_attrs["layout_role"] == "DETAIL_LAYOUT"
+        assert info.block_attrs["CODE"] == physical.block_attrs["CODE"]
+        assert physical.block_attrs["drawing_profile"] == "indonesia"
+
     def test_indonesia_detail_layers_are_evidence_not_business(self):
         prims = [
             CADPrimitive(

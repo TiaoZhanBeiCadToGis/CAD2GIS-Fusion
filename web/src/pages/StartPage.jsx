@@ -223,10 +223,10 @@ function StartPage() {
 
           <p role="status">{crsNote}</p>
           <div className="reasoning-config">
-            <div className="reasoning-title"><Sparkles size={15} /><p><b>语义推理策略</b><small>规则优先，模型核验证据与复核派生对象</small></p></div>
+            <div className="reasoning-title"><Sparkles size={15} /><p><b>语义推理策略</b><small>规则优先，模型处理未解决语义与显式复核候选</small></p></div>
             <label className="switch-row model-strategy-row">
               <Cpu size={16} />
-              <span><b>本地 Ollama 模型</b><small>源证据核验接受 · 派生对象分组复核</small></span>
+              <span><b>本地 Ollama 模型</b><small>源证据核验 · 陌生语义映射建议</small></span>
               <input type="checkbox" checked={enableLlm && llmProvider === 'ollama'} onChange={(event) => { setEnableLlm(event.target.checked); setLlmProvider('ollama') }} /><i />
             </label>
             {enableLlm && llmProvider === 'ollama' && <><select aria-label="离线模型" value={llmModel} onChange={event => setLlmModel(event.target.value)}>{models.map(m => <option key={m.id} value={m.id}>{m.label} · {m.installed ? '已安装' : '未安装'}</option>)}</select>

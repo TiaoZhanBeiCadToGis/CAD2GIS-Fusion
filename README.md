@@ -71,6 +71,14 @@ PYTHONPATH=project .venv/bin/python -m services.conversion_api
 
 ## 4. 可选模型与常见问题
 
+**定位：赛题二的 CAD 图形、属性与拓扑迁移。** ≥90% 是赛题要求，当前不以自动接受比例、结构健康度或模型调用次数宣称已经达标；需要独立人工标注和明确统计口径。
+
+LLM 默认关闭，是未解决语义的辅助工具。它读取源属性、上游明确关联的文本及同图层/几何的图例，提供带原文引用的标准分类建议。只有专用源类型与几何通过独立核验时才能自动接受；陌生术语建议需人工审核。已完成的派生业务对象不再触发批量复核，仅处理显式复核候选，避免无效调用。
+
+成果的 `audit/mapping_suggestions.json` 按证据分组保存待审建议、原文和 HANDLE；在 Spatial review 的“模型建议定位”中查阅。建议不会自动安装成映射规则，也不修改 CODE、坐标或拓扑。当前尚未实现自动跨图学习、人工节时测量或有真值的模型净纠错评估。
+
+网页与插件分别展示请求/成功数、待审建议组、自动接受数及跳过的已完成派生对象。准确率增益和人工节时在没有对照标注时保持“尚未验证”。
+
 - **无需模型也能转换**。Ollama 未安装或未启动时，即使勾选也会提示并回退规则。安装步骤在网页/插件内，按 PowerShell 或 Linux 分开提供。
 - **API 模型**：填写服务 Base URL、自己的 API Key，选择模型 ID，再点“真实调用测试”。仅将待核验对象的语义证据发送给选定服务；密钥不包含在本仓库或安装包中。
 - **端口 8000 被占用**：关闭旧的 FiberWeave API 再启动；启动失败查看 `project/data/temp/web-runtime/api-error.log`。
@@ -90,6 +98,16 @@ pnpm.cmd --dir web build
 全新下载不包含历史转换产物：依赖两国正式 QML/QGZ 和大型中间 DXF 的回归会明确跳过；生成对应成果后再执行这些检查。Windows 未授予符号链接权限时，相应权限测试也会跳过。
 
 重新打包插件：将虚拟环境 Python 放入 PATH 后执行 `powershell -NoProfile -ExecutionPolicy Bypass -File project/scripts/build_qgis_plugin.ps1`。产物位于 `project/dist/qgis-plugin/`；发布时替换 `releases/FiberWeave-QGIS.zip` 并更新 SHA256。标准样例、规则、人工冻结输入保留；运行结果、缓存、密钥和模型权重不提交。
+
+可复现的规则/模型对照（先安装并启动对应 Ollama 模型；输出目录必须为空）：
+
+```powershell
+.\.venv\Scripts\python.exe project/scripts/compare_llm_runs.py --input "project/data/cad_input/APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg" --output project/data/temp/llm-comparison --provider ollama --model qwen3:1.7b
+```
+
+Linux/macOS 将 Python 路径替换为 `.venv/bin/python`。API 对照使用 `--provider api --model 服务提供的模型ID`，并在该终端配置 `OPENAI_BASE_URL`、`OPENAI_API_KEY`；不把密钥放进命令参数或文件。`comparison.json` 记录两个完整运行的耗时、模型状态及逐层新增/删除/字段/几何差异。**结果变化不等于纠错，模型回退不等于模型调用成功**。正式评估应冻结规则、模型、图纸和人工真值，分别统计类型、属性、拓扑、漏检/误增，并重复计时；一次运行的时间差不能外推性能增益。
+
+提交前执行 `git diff --cached --check` 和 `python project/scripts/check_release.py`；后者检查暂存文件、冲突、密钥、历史产物、插件核心一致性和 ZIP 校验和。发布步骤与安装方法以本 README 为准。
 
 ```text
 project/cad2gis/       共享转换与证据核心
