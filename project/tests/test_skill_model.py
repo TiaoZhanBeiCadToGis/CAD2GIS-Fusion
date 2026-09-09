@@ -26,6 +26,30 @@ def test_exact_source_role_is_verifiable():
     assert verify_proposal(evidence_card(primitive()), proposal(), load_contract())[0]
 
 
+@pytest.mark.parametrize('role', ['LEGEND','MATERIAL_TABLE','TITLE_BLOCK','FRAME',
+    'DETAIL_LAYOUT','INTERNAL_SCHEMATIC','SCHEMATIC_ZONE','REFERENCE_LEADER'])
+def test_layout_evidence_never_consumes_model_budget_or_promotes(tmp_path, monkeypatch, role):
+    p = primitive(block_attrs={'DEVICE_TYPE':'FAT','layout_role':role})
+    assert not verify_proposal(evidence_card(p), proposal(), load_contract())[0]
+    monkeypatch.setattr('cad2gis.skill_model.chat_json', lambda *a, **k: pytest.fail('Layout sent to model'))
+    ctx = context([p])
+    run_skill_model(ctx, config(tmp_path))
+    assert ctx.stats['llm_context']['api_requests'] == 0
+    assert ctx.semantic_results[0].review_required
+
+
+def test_model_cannot_invent_asset_code_and_failure_keeps_rule_result(tmp_path, monkeypatch):
+    p = primitive(block_attrs={'DEVICE_TYPE':'FAT','CODE':'SOURCE-CODE'})
+    monkeypatch.setattr('cad2gis.skill_model.chat_json', lambda *a, **k: json.dumps(proposal(CODE='INVENTED-CODE')))
+    ctx = context([p])
+    original = ctx.semantic_results[0].standard_code
+    run_skill_model(ctx, config(tmp_path))
+    assert ctx.stats['llm_context']['failures'] == 1
+    assert ctx.stats['llm_context']['successful_requests'] == 0
+    assert ctx.semantic_results[0].standard_code == original
+    assert p.block_attrs['CODE'] == 'SOURCE-CODE'
+
+
 @pytest.mark.parametrize("prim,change", [
     (primitive(block_attrs={}), {}),
     (primitive(block_attrs={"DEVICE_TYPE": "FAT", "TYPE": "OLT"}), {}),
@@ -80,12 +104,66 @@ def test_family_reuse_rebinds_source_and_cache_invalidates_on_model_change(tmp_p
 def test_derived_objects_cannot_be_promoted_even_by_accept_response(tmp_path, monkeypatch):
     monkeypatch.setattr("cad2gis.skill_model.chat_json", lambda *a, **kw: json.dumps(proposal()))
     ctx = context([])
-    ctx.gis_features = [GISFeature("derived", "BOITE", "4103011", geometry=Point(0, 0),
+    ctx.review_features = [GISFeature("derived", "BOITE", "4103011", geometry=Point(0, 0),
                                   layer="BOITE", fixed_props={"TYPE": "FAT"})]
     run_skill_model(ctx, config(tmp_path), derived=True)
     assert ctx.stats["llm_context"]["verified_objects"] == 0
     assert ctx.stats["llm_context"]["failures"] == 1
     assert ctx.stats["llm_candidates"] == []
+
+
+def test_formal_derived_features_do_not_trigger_redundant_model_reviews(tmp_path, monkeypatch):
+    monkeypatch.setattr('cad2gis.skill_model.chat_json', lambda *a, **k: pytest.fail('Redundant model call'))
+    ctx = context([])
+    ctx.gis_features = [GISFeature('derived', 'IMB', '4101011', geometry=Point(0, 0), layer='IMB')]
+    run_skill_model(ctx, config(tmp_path), derived=True)
+    assert ctx.stats['llm_context']['skipped_resolved_objects'] == 1
+    assert ctx.stats['llm_context']['api_requests'] == 0
+    assert ctx.stats['llm_context']['status'] == 'no_actionable_candidates'
+
+
+def test_unknown_vendor_legend_produces_grounded_mapping_suggestion(tmp_path, monkeypatch):
+    from cad2gis.models import LegendDictionary, LegendEntry
+    ctx = context([primitive(block_attrs={})])
+    ctx.legend_dictionary = LegendDictionary(entries=[LegendEntry(
+        layer='unknown_vendor', entity_type='INSERT', geometry_type='Point',
+        near_text='Boîtier de raccordement optique', handle='LEGEND-1')])
+    def chat(model, system, prompt, **kwargs):
+        assert 'Boîtier de raccordement optique' in prompt
+        return json.dumps(proposal(decision='REVIEW', evidence_id='legend/0',
+                                   quote='Boîtier de raccordement optique'))
+    monkeypatch.setattr('cad2gis.skill_model.chat_json', chat)
+    run_skill_model(ctx, config(tmp_path))
+    assert ctx.semantic_results[0].review_required
+    assert ctx.stats['llm_context']['suggestion_groups'] == 1
+    assert ctx.stats['llm_candidates'][0]['evidence_card']['evidence'][-1]['source_handle'] == 'LEGEND-1'
+    assert ctx.stats['llm_context']['validated_accuracy_gain'] is None
+
+
+def test_review_suggestion_with_fabricated_quote_is_rejected(tmp_path, monkeypatch):
+    monkeypatch.setattr('cad2gis.skill_model.chat_json', lambda *a, **k: json.dumps(
+        proposal(decision='REVIEW', evidence_id='legend/nonexistent', quote='invented')))
+    ctx = context([primitive()])
+    run_skill_model(ctx, config(tmp_path))
+    assert ctx.stats['llm_context']['failures'] == 1
+    assert ctx.stats['llm_candidates'] == []
+
+
+def test_internal_zone_ids_do_not_defeat_reuse_or_repeat_source_review(tmp_path, monkeypatch):
+    calls = []
+    def chat(*args, **kwargs):
+        calls.append(args)
+        return json.dumps(proposal(decision='REVIEW'))
+    monkeypatch.setattr('cad2gis.skill_model.chat_json', chat)
+    ctx = context([primitive(str(i), block_attrs={'DEVICE_TYPE': 'FAT', 'spatial_zone_id': str(i)}) for i in range(3)])
+    cfg = config(tmp_path)
+    run_skill_model(ctx, cfg)
+    assert len(calls) == 1
+    assert ctx.stats['llm_context']['candidate_objects'] == 3
+    ctx.review_features = [GISFeature(str(i), 'BOITE', '4103011', geometry=Point(i, 0), layer='BOITE') for i in range(3)]
+    run_skill_model(ctx, cfg, derived=True)
+    assert len(calls) == 1
+    assert ctx.stats['llm_context']['suggestion_groups'] == 1
 
 
 def test_outage_is_bounded_and_does_not_modify_semantics(tmp_path, monkeypatch):

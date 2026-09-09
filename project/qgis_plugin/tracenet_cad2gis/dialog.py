@@ -130,7 +130,7 @@ class TraceNetDialog(QDialog):
         option_layout = QHBoxLayout(option_row)
         option_layout.setContentsMargins(0, 0, 0, 0)
         self.llm_check = QCheckBox("低置信样本启用 LLM")
-        self.llm_check.setToolTip("使用所选本地或 API 模型；不可用时保留规则结果。API 模式会向所填服务发送待核验对象的语义证据。源类型与几何核验通过才接受；派生对象仅提供复核建议。")
+        self.llm_check.setToolTip("使用所选本地或 API 模型；不可用时保留规则结果。API 模式会向所填服务发送待核验对象的语义证据。源类型与几何核验通过才接受；仅未解决源语义和显式复核候选调用模型；映射建议可定位、导出，未经人工审核不会变为规则。")
         self.llm_check.toggled.connect(self._update_llm_status)
         self.load_check = QCheckBox("完成后打开标准 QGIS 工程（替换当前工程）")
         self.load_check.setChecked(True)
@@ -405,7 +405,7 @@ class TraceNetDialog(QDialog):
         self.gt_button.setEnabled(bool(payload.get("stats", {}).get("review_workbench")))
         llm = payload.get("stats", {}).get("llm_context", {})
         if llm.get("enabled"):
-            self.llm_status.setText(f"{llm.get('model')} · {llm.get('status')} · 核验接受 {llm.get('verified_objects', 0)} · 复核覆盖 {llm.get('reviewed_objects', 0)} · 推理 {llm.get('api_requests', 0)} 次 · 缓存 {llm.get('cache_hits', 0)} · 失败 {llm.get('failures', 0)}")
+            self.llm_status.setText(f"{llm.get('model')} · {llm.get('status')} · 核验接受 {llm.get('verified_objects', 0)} · 待审建议 {llm.get('suggestion_groups', 0)} 组 · 请求 {llm.get('api_requests', 0)} 次 / 成功 {llm.get('successful_requests', 0)} 次 · 跳过已完成派生 {llm.get('skipped_resolved_objects', 0)} · 缓存 {llm.get('cache_hits', 0)} · 失败 {llm.get('failures', 0)}")
         elif llm.get("status") == "rules_fallback":
             self.llm_status.setText(f"{llm.get('model')} 不可用；本次已自动按既有规则完成转换")
         self.run_button.setEnabled(True)
