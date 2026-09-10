@@ -51,6 +51,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\web\start-web.ps1 -Product
 powershell -NoProfile -ExecutionPolicy Bypass -File .\web\start-web.ps1 -Production -SkipInstall
 ```
 
+Windows 也可直接运行一键启动器；它会自动定位可用的项目虚拟环境、启动生产预览并打开默认浏览器：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\web\open-fiberweave.ps1
+```
+
+可为该命令创建桌面快捷方式。启动失败时会弹窗并将诊断写入 `project/data/temp/web-runtime/launcher-error.log`。
+
 验证顺序：**START → 上传 DXF/DWG → 开始转换 → 查看成果 → Spatial review**。选择复核对象应定位、高亮并显示 HANDLE。具有可靠 CRS 时可加载地理底图；无 CRS 时显示 CAD 本地坐标。
 
 转换完成后，成果页会出现独立的**辅助设计**工作台。CAD→GIS 基线仍在八层成品和转换清单处结束；只有用户主动开始工程缺口分析，系统才会冻结当前成品的哈希证据并进入后置流程。工作台按“缺口分析 → 逐项定性 → 方案生成 → 预览/审核 → 新版本”推进，支持拒绝、待补资料、修改、撤销和部分采纳。新版本写入独立目录，既不覆盖转换成品，也不把候选直接视为正式工程设计。
