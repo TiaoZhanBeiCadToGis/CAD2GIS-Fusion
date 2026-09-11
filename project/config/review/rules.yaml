@@ -1,0 +1,125 @@
+schema_version: "1.0"
+rule_version: REVIEW-MVP-1
+settings:
+  endpoint_tolerance_m: null
+  pon_loss_budget_db: null
+rules:
+  - rule_id: CMP-001
+    title: 输入文件与哈希可信
+    category: COMPLETENESS
+    severity: CRITICAL
+    required_evidence: [conversion_manifest, primary_gpkg]
+    source_references: [internal:conversion-contract]
+    remediation: 恢复清单记录的文件并重新冻结输入。
+  - rule_id: CMP-002
+    title: 八个标准业务图层结构存在
+    category: COMPLETENESS
+    severity: ERROR
+    required_evidence: [business_layers]
+    source_references: [internal:eight-layer-contract]
+    remediation: 补齐缺失图层结构，不得制造业务对象。
+  - rule_id: CMP-003
+    title: 空间参考已声明且一致
+    category: COMPLETENESS
+    severity: ERROR
+    required_evidence: [layer_crs]
+    source_references: [internal:crs-policy]
+    remediation: 由数据责任人确认 CRS 后重新生成交付。
+  - rule_id: CMP-004
+    title: Profile 要求字段存在
+    category: COMPLETENESS
+    severity: ERROR
+    required_evidence: [field_schema]
+    source_references: [internal:field-contract]
+    remediation: 按目标 profile 补齐字段结构。
+  - rule_id: CMP-005
+    title: Profile 要求业务值可验证
+    category: COMPLETENESS
+    severity: WARNING
+    required_evidence: [required_values]
+    source_references: [internal:evidence-policy]
+    remediation: 从来源 CAD 或权威业务台账补充证据，无法确认时保持待核验。
+  - rule_id: GEO-001
+    title: 业务对象几何非空
+    category: GEOMETRY
+    severity: ERROR
+    required_evidence: [geometry]
+    source_references: [internal:geometry-contract]
+    remediation: 恢复来源几何或将对象移出正式业务层。
+  - rule_id: GEO-002
+    title: 业务对象几何有效
+    category: GEOMETRY
+    severity: ERROR
+    required_evidence: [geometry]
+    source_references: [internal:geometry-contract]
+    remediation: 人工核对来源后修复无效几何并保留修复前证据。
+  - rule_id: GEO-003
+    title: 标识与几何不存在不可解释重复
+    category: GEOMETRY
+    severity: ERROR
+    required_evidence: [identity, geometry]
+    source_references: [internal:identity-policy]
+    remediation: 核对来源句柄和对象身份，合并前保留重复证据。
+  - rule_id: TOP-001
+    title: 线端点连接至允许节点或端口
+    category: TOPOLOGY
+    severity: ERROR
+    required_evidence: [endpoint_tolerance_m, allowed_node_layers]
+    source_references: [internal:topology-policy]
+    remediation: 将端点连接至有来源证据的节点；多候选情况转人工复核。
+  - rule_id: TOP-002
+    title: 关键节点不存在不可解释孤立
+    category: TOPOLOGY
+    severity: ERROR
+    required_evidence: [network_relations]
+    source_references: [internal:topology-policy]
+    remediation: 核对节点角色和上下游关系，禁止按最近距离臆造连接。
+  - rule_id: TOP-003
+    title: 网络不存在可证实的意外断裂
+    category: TOPOLOGY
+    severity: ERROR
+    required_evidence: [network_relations, branch_identity]
+    source_references: [internal:topology-policy]
+    remediation: 按来源分支修复确定性小缺口，歧义分支保持待核验。
+  - rule_id: TOP-004
+    title: 服务对象位于证据关联的服务区域
+    category: TOPOLOGY
+    severity: ERROR
+    required_evidence: [service_zone_relation]
+    source_references: [internal:service-zone-policy]
+    remediation: 核对区域引用与对象位置，不得按空间最近区域替换正式关系。
+  - rule_id: RES-001
+    title: 有效需求具有可追溯服务关系
+    category: RESOURCE
+    severity: ERROR
+    required_evidence: [service_relation]
+    source_references: [internal:demand-coverage-policy]
+    remediation: 确认唯一服务设备或登记为未连接需求。
+  - rule_id: RES-002
+    title: 已分配需求不超过证据容量
+    category: RESOURCE
+    severity: ERROR
+    required_evidence: [capacity_fields, demand_fields]
+    source_references: [internal:capacity-policy]
+    remediation: 补齐同单位容量和需求证据后复核超配对象。
+  - rule_id: RES-003
+    title: 几何兜底设计候选经过人工复核
+    category: RESOURCE
+    severity: ERROR
+    required_evidence: [candidate_constraints, review_journal]
+    source_references: [internal:design-review-policy]
+    remediation: 在采用候选前由设计人员确认兜底线段和施工条件。
+  - rule_id: RES-004
+    title: 线缆具有可追溯上下游服务路径
+    category: RESOURCE
+    severity: ERROR
+    required_evidence: [cable_endpoints, service_tree]
+    source_references: [internal:topology-policy]
+    remediation: 补齐来源明确的上下游对象和服务树关系。
+  - rule_id: SRC-001
+    title: 自动候选保留来源与审核状态
+    category: PROVENANCE
+    severity: ERROR
+    required_evidence: [candidate_provenance, candidate_status]
+    source_references: [internal:evidence-policy]
+    remediation: 补齐候选来源、约束、状态和审核记录后再发布。

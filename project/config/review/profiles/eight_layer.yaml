@@ -1,0 +1,7 @@
+schema_version: "1.0"
+profile: eight_layer
+settings:
+  endpoint_tolerance_m: null
+  allowed_node_layers: [SITE, BOITE, PTECH]
+  required_layers: [SITE, BOITE, PTECH, IMB, CABLE, INFRASTRUCTURE, ZPM, ZNRO]
+  pon_loss_budget_db: null
