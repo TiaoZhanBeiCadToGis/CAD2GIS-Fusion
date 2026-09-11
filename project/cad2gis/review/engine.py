@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -353,6 +355,539 @@ def _geo_003(dataset: ReviewDataset, catalog: RuleCatalog, spec: RuleSpec) -> _R
     )
 
 
+def _line_endpoints(geometry: object) -> tuple[object, ...]:
+    if geometry is None or getattr(geometry, "is_empty", True):
+        return ()
+    geom_type = getattr(geometry, "geom_type", "")
+    if geom_type == "LineString":
+        coordinates = list(geometry.coords)
+        return (type(geometry.boundary.geoms[0])(coordinates[0]),
+                type(geometry.boundary.geoms[0])(coordinates[-1]))
+    if geom_type == "MultiLineString":
+        endpoints: list[object] = []
+        for part in geometry.geoms:
+            endpoints.extend(_line_endpoints(part))
+        return tuple(endpoints)
+    return ()
+
+
+def _top_001(dataset: ReviewDataset, catalog: RuleCatalog, spec: RuleSpec) -> _RuleResult:
+    cable = dataset.layers.get("CABLE")
+    if cable is None or cable.empty:
+        return _RuleResult(ReviewStatus.NOT_APPLICABLE, 0, 0)
+    tolerance = catalog.settings.get("endpoint_tolerance_m")
+    if tolerance is None:
+        return _RuleResult(
+            ReviewStatus.UNVERIFIABLE, len(cable) * 2, 0,
+            missing_evidence=("endpoint_tolerance_m",),
+        )
+    if isinstance(tolerance, bool) or not isinstance(tolerance, (int, float)) or tolerance < 0:
+        raise ValueError("endpoint_tolerance_m must be a non-negative number or null")
+    allowed_layers = tuple(catalog.settings.get("allowed_node_layers") or ())
+    node_geometries = []
+    for layer in allowed_layers:
+        frame = dataset.layers.get(layer)
+        if frame is None or "geometry" not in frame:
+            continue
+        node_geometries.extend(
+            geometry for geometry in frame.geometry
+            if geometry is not None and not geometry.is_empty
+        )
+    if not node_geometries:
+        return _RuleResult(
+            ReviewStatus.UNVERIFIABLE, len(cable) * 2, 0,
+            missing_evidence=("allowed_node_layers",),
+        )
+    findings: list[ReviewFinding] = []
+    applicable = 0
+    for index, row in cable.iterrows():
+        cable_ref = _feature_ref("CABLE", index, row)
+        for endpoint_index, endpoint in enumerate(_line_endpoints(row.geometry)):
+            applicable += 1
+            distance = min(endpoint.distance(node) for node in node_geometries)
+            if distance <= float(tolerance):
+                continue
+            findings.append(_finding(
+                dataset, catalog, spec,
+                status=ReviewStatus.FAIL,
+                summary=f"{cable_ref} 的端点未连接到允许节点。",
+                layer="CABLE",
+                feature_refs=(cable_ref,),
+                discriminator=f"detached-endpoint:{cable_ref}:{endpoint_index}",
+                expected={"maximum_distance_m": float(tolerance)},
+                actual={"distance_m": float(distance), "endpoint_index": endpoint_index},
+                evidence=({"endpoint_wkt": endpoint.wkt},),
+            ))
+    return _RuleResult(
+        ReviewStatus.FAIL if findings else ReviewStatus.PASS,
+        applicable,
+        applicable,
+        tuple(findings),
+    )
+
+
+def _top_002(dataset: ReviewDataset, catalog: RuleCatalog, spec: RuleSpec) -> _RuleResult:
+    key_layers = tuple(catalog.settings.get("allowed_node_layers") or ())
+    nodes: list[tuple[str, object, pd.Series]] = []
+    for layer in key_layers:
+        frame = dataset.layers.get(layer)
+        if frame is not None and "CODE" in frame.columns:
+            nodes.extend((layer, index, row) for index, row in frame.iterrows()
+                         if not _is_blank(row["CODE"]))
+    if not nodes:
+        return _RuleResult(ReviewStatus.NOT_APPLICABLE, 0, 0)
+    cable = dataset.layers.get("CABLE")
+    if cable is None or not {"ORIGINE", "EXTREMITE"}.issubset(cable.columns):
+        return _RuleResult(
+            ReviewStatus.UNVERIFIABLE, len(nodes), 0,
+            missing_evidence=("CABLE.ORIGINE", "CABLE.EXTREMITE"),
+        )
+    referenced = {
+        str(value).strip()
+        for field in ("ORIGINE", "EXTREMITE")
+        for value in cable[field]
+        if not _is_blank(value)
+    }
+    findings = []
+    for layer, index, row in nodes:
+        code = str(row["CODE"]).strip()
+        if code in referenced:
+            continue
+        ref = _feature_ref(layer, index, row)
+        findings.append(_finding(
+            dataset, catalog, spec,
+            status=ReviewStatus.FAIL,
+            summary=f"关键节点 {ref} 未被线缆端点关系引用。",
+            layer=layer,
+            feature_refs=(ref,),
+            discriminator=f"isolated-node:{layer}:{code}",
+            expected={"referenced_by_cable": True},
+            actual={"referenced_by_cable": False, "code": code},
+        ))
+    return _RuleResult(
+        ReviewStatus.FAIL if findings else ReviewStatus.PASS,
+        len(nodes), len(nodes), tuple(findings),
+    )
+
+
+def _top_003(dataset: ReviewDataset, catalog: RuleCatalog, spec: RuleSpec) -> _RuleResult:
+    cable = dataset.layers.get("CABLE")
+    if cable is None or cable.empty:
+        return _RuleResult(ReviewStatus.NOT_APPLICABLE, 0, 0)
+    required = ("ORIGINE", "EXTREMITE")
+    missing_fields = tuple(f"CABLE.{field}" for field in required if field not in cable.columns)
+    if missing_fields:
+        return _RuleResult(
+            ReviewStatus.UNVERIFIABLE, len(cable), 0, missing_evidence=missing_fields
+        )
+    findings: list[ReviewFinding] = []
+    incomplete_refs: list[str] = []
+    pairs: dict[tuple[str, str], list[tuple[object, pd.Series]]] = {}
+    for index, row in cable.iterrows():
+        origin, end = row["ORIGINE"], row["EXTREMITE"]
+        ref = _feature_ref("CABLE", index, row)
+        if _is_blank(origin) or _is_blank(end):
+            incomplete_refs.append(ref)
+            continue
+        origin, end = str(origin).strip(), str(end).strip()
+        if origin == end:
+            findings.append(_finding(
+                dataset, catalog, spec,
+                status=ReviewStatus.FAIL,
+                summary=f"{ref} 的上下游端点形成自环。",
+                layer="CABLE", feature_refs=(ref,),
+                discriminator=f"self-loop:{ref}",
+                expected={"origin_differs_from_extremity": True},
+                actual={"ORIGINE": origin, "EXTREMITE": end},
+            ))
+        pairs.setdefault(tuple(sorted((origin, end))), []).append((index, row))
+    branch_fields = tuple(catalog.settings.get("branch_identity_fields") or
+                          ("BRANCH_ID", "SOURCE_BRANCH_ID", "CAD_BRANCH_ID"))
+    ambiguous_groups = [items for items in pairs.values() if len(items) > 1 and not any(
+        field in cable.columns and all(not _is_blank(row[field]) for _, row in items)
+        for field in branch_fields
+    )]
+    if ambiguous_groups:
+        refs = tuple(
+            _feature_ref("CABLE", index, row)
+            for items in ambiguous_groups for index, row in items
+        )
+        findings.append(_finding(
+            dataset, catalog, spec,
+            status=ReviewStatus.UNVERIFIABLE,
+            summary="存在端点相同但缺少来源分支身份的并行线缆。",
+            layer="CABLE", feature_refs=refs,
+            discriminator="ambiguous-parallel-branches",
+            expected={"branch_identity_present": True},
+            actual={"ambiguous_cable_count": len(refs)},
+        ))
+    missing_evidence: tuple[str, ...] = ()
+    status = ReviewStatus.PASS
+    if any(item.status is ReviewStatus.FAIL for item in findings):
+        status = ReviewStatus.FAIL
+    elif incomplete_refs or ambiguous_groups:
+        status = ReviewStatus.UNVERIFIABLE
+        missing_evidence = tuple(
+            [*("CABLE.endpoint_relation" for _ in incomplete_refs),
+             *("CABLE.branch_identity" for _ in ambiguous_groups)]
+        )
+        missing_evidence = tuple(sorted(set(missing_evidence)))
+    return _RuleResult(status, len(cable), len(cable) - len(incomplete_refs),
+                       tuple(findings), missing_evidence)
+
+
+def _top_004(dataset: ReviewDataset, catalog: RuleCatalog, spec: RuleSpec) -> _RuleResult:
+    service = dataset.layers.get("IMB")
+    zone_layers = tuple(
+        (layer, dataset.layers[layer]) for layer in ("ZPM", "ZNRO")
+        if layer in dataset.layers and not dataset.layers[layer].empty
+    )
+    if service is None or service.empty or not zone_layers:
+        return _RuleResult(ReviewStatus.NOT_APPLICABLE, 0, 0)
+    if "REF_PM" not in service.columns:
+        return _RuleResult(
+            ReviewStatus.UNVERIFIABLE, len(service), 0,
+            missing_evidence=("IMB.REF_PM",),
+        )
+    zone_index: dict[str, list[tuple[str, object, pd.Series]]] = {}
+    for layer, frame in zone_layers:
+        if "CODE" not in frame.columns:
+            continue
+        for index, row in frame.iterrows():
+            if not _is_blank(row["CODE"]):
+                zone_index.setdefault(str(row["CODE"]).strip(), []).append((layer, index, row))
+    explicit = [(index, row) for index, row in service.iterrows() if not _is_blank(row["REF_PM"])]
+    if not explicit:
+        return _RuleResult(ReviewStatus.NOT_APPLICABLE, len(service), 0)
+    findings: list[ReviewFinding] = []
+    for index, row in explicit:
+        ref = str(row["REF_PM"]).strip()
+        service_ref = _feature_ref("IMB", index, row)
+        candidates = zone_index.get(ref, [])
+        if not candidates:
+            findings.append(_finding(
+                dataset, catalog, spec,
+                status=ReviewStatus.FAIL,
+                summary=f"{service_ref} 引用的服务区域 {ref} 不存在。",
+                layer="IMB", feature_refs=(service_ref,),
+                discriminator=f"unknown-zone:{service_ref}:{ref}",
+                expected={"zone_reference_exists": True},
+                actual={"REF_PM": ref, "zone_reference_exists": False},
+            ))
+            continue
+        containing = [item for item in candidates if row.geometry is not None
+                      and item[2].geometry is not None
+                      and item[2].geometry.covers(row.geometry)]
+        if containing:
+            continue
+        zone_refs = tuple(_feature_ref(layer, zone_index_value, zone_row)
+                          for layer, zone_index_value, zone_row in candidates)
+        findings.append(_finding(
+            dataset, catalog, spec,
+            status=ReviewStatus.FAIL,
+            summary=f"{service_ref} 不在其证据关联的服务区域 {ref} 内。",
+            layer="IMB", feature_refs=(service_ref, *zone_refs),
+            discriminator=f"outside-zone:{service_ref}:{ref}",
+            expected={"inside_referenced_zone": True},
+            actual={"inside_referenced_zone": False, "REF_PM": ref},
+        ))
+    return _RuleResult(
+        ReviewStatus.FAIL if findings else ReviewStatus.PASS,
+        len(explicit), len(explicit), tuple(findings),
+    )
+
+
+def _res_001(dataset: ReviewDataset, catalog: RuleCatalog, spec: RuleSpec) -> _RuleResult:
+    demand = dataset.layers.get("IMB")
+    if demand is None or demand.empty:
+        return _RuleResult(ReviewStatus.NOT_APPLICABLE, 0, 0)
+    if "BPE_CODE" not in demand.columns:
+        return _RuleResult(
+            ReviewStatus.UNVERIFIABLE, len(demand), 0,
+            missing_evidence=("IMB.BPE_CODE",),
+        )
+    facilities = dataset.layers.get("BOITE")
+    if facilities is None or "CODE" not in facilities.columns:
+        return _RuleResult(
+            ReviewStatus.UNVERIFIABLE, len(demand), 0,
+            missing_evidence=("BOITE.CODE",),
+        )
+    facility_codes = {str(value).strip() for value in facilities["CODE"] if not _is_blank(value)}
+    findings: list[ReviewFinding] = []
+    for index, row in demand.iterrows():
+        value = row["BPE_CODE"]
+        ref = _feature_ref("IMB", index, row)
+        if _is_blank(value):
+            findings.append(_finding(
+                dataset, catalog, spec,
+                status=ReviewStatus.FAIL,
+                summary=f"{ref} 尚未建立入户服务关系。",
+                layer="IMB", feature_refs=(ref,),
+                discriminator=f"unconnected-demand:{ref}",
+                expected={"BPE_CODE": "existing BOITE.CODE"},
+                actual={"BPE_CODE": ""},
+            ))
+        elif str(value).strip() not in facility_codes:
+            findings.append(_finding(
+                dataset, catalog, spec,
+                status=ReviewStatus.FAIL,
+                summary=f"{ref} 的服务设备引用无法解析。",
+                layer="IMB", feature_refs=(ref,),
+                discriminator=f"unknown-service-facility:{ref}:{value}",
+                expected={"BPE_CODE": "existing BOITE.CODE"},
+                actual={"BPE_CODE": str(value).strip()},
+            ))
+    return _RuleResult(
+        ReviewStatus.FAIL if findings else ReviewStatus.PASS,
+        len(demand), len(demand), tuple(findings),
+    )
+
+
+def _capacity_config(catalog: RuleCatalog) -> dict[str, str] | None:
+    raw = catalog.settings.get("capacity_evidence")
+    required = {
+        "facility_layer", "capacity_field", "demand_layer", "demand_field",
+        "relation_field", "unit",
+    }
+    if raw is None:
+        return None
+    if not isinstance(raw, dict) or not required.issubset(raw):
+        raise ValueError("capacity_evidence must declare layers, fields, relation and unit")
+    return {key: str(raw[key]).strip() for key in required}
+
+
+def _res_002(dataset: ReviewDataset, catalog: RuleCatalog, spec: RuleSpec) -> _RuleResult:
+    config = _capacity_config(catalog)
+    if config is None:
+        return _RuleResult(
+            ReviewStatus.UNVERIFIABLE, 0, 0,
+            missing_evidence=("profile.capacity_evidence",),
+        )
+    facility_layer, demand_layer = config["facility_layer"], config["demand_layer"]
+    facility = dataset.layers.get(facility_layer)
+    demand = dataset.layers.get(demand_layer)
+    missing: list[str] = []
+    if facility is None:
+        missing.append(facility_layer)
+    else:
+        for field in ("CODE", config["capacity_field"]):
+            if field not in facility.columns:
+                missing.append(f"{facility_layer}.{field}")
+    if demand is None:
+        missing.append(demand_layer)
+    else:
+        for field in (config["relation_field"], config["demand_field"]):
+            if field not in demand.columns:
+                missing.append(f"{demand_layer}.{field}")
+    if missing:
+        return _RuleResult(
+            ReviewStatus.UNVERIFIABLE,
+            len(facility) if facility is not None else 0,
+            0,
+            missing_evidence=tuple(sorted(missing)),
+        )
+    assert facility is not None and demand is not None
+    allocations: dict[str, float] = {}
+    unverified = []
+    for index, row in demand.iterrows():
+        relation, amount = row[config["relation_field"]], row[config["demand_field"]]
+        if _is_blank(relation) or _is_blank(amount):
+            unverified.append(_feature_ref(demand_layer, index, row))
+            continue
+        try:
+            numeric = float(amount)
+        except (TypeError, ValueError):
+            unverified.append(_feature_ref(demand_layer, index, row))
+            continue
+        if not math.isfinite(numeric) or numeric < 0:
+            unverified.append(_feature_ref(demand_layer, index, row))
+            continue
+        code = str(relation).strip()
+        allocations[code] = allocations.get(code, 0.0) + numeric
+    findings: list[ReviewFinding] = []
+    for index, row in facility.iterrows():
+        code, capacity = row["CODE"], row[config["capacity_field"]]
+        if _is_blank(code) or _is_blank(capacity):
+            unverified.append(_feature_ref(facility_layer, index, row))
+            continue
+        try:
+            numeric_capacity = float(capacity)
+        except (TypeError, ValueError):
+            unverified.append(_feature_ref(facility_layer, index, row))
+            continue
+        code = str(code).strip()
+        allocated = allocations.get(code, 0.0)
+        if not math.isfinite(numeric_capacity) or numeric_capacity < 0:
+            unverified.append(_feature_ref(facility_layer, index, row))
+        elif allocated > numeric_capacity:
+            ref = _feature_ref(facility_layer, index, row)
+            findings.append(_finding(
+                dataset, catalog, spec,
+                status=ReviewStatus.FAIL,
+                summary=f"{ref} 的证据容量不足以覆盖已分配需求。",
+                layer=facility_layer, feature_refs=(ref,),
+                discriminator=f"capacity-exceeded:{facility_layer}:{code}",
+                expected={"allocated_lte_capacity": True, "unit": config["unit"]},
+                actual={"allocated_demand": allocated, "capacity": numeric_capacity,
+                        "unit": config["unit"]},
+            ))
+    if findings:
+        return _RuleResult(ReviewStatus.FAIL, len(facility), len(facility), tuple(findings))
+    if unverified:
+        return _RuleResult(
+            ReviewStatus.UNVERIFIABLE, len(facility), len(facility),
+            missing_evidence=("capacity_or_demand_value",),
+        )
+    return _RuleResult(ReviewStatus.PASS, len(facility), len(facility))
+
+
+def _candidate_ref(index: object, row: pd.Series) -> str:
+    if "candidate_id" in row and not _is_blank(row["candidate_id"]):
+        return f"CANDIDATE:{str(row['candidate_id']).strip()}"
+    return f"CANDIDATE:ROW-{index}"
+
+
+def _res_003(dataset: ReviewDataset, catalog: RuleCatalog, spec: RuleSpec) -> _RuleResult:
+    if dataset.target_type != "DESIGN_VERSION":
+        return _RuleResult(ReviewStatus.NOT_APPLICABLE, 0, 0)
+    candidates = dataset.layers.get("candidate_objects")
+    if candidates is None or candidates.empty:
+        return _RuleResult(ReviewStatus.NOT_APPLICABLE, 0, 0)
+    if not {"generation_rule", "status"}.issubset(candidates.columns):
+        return _RuleResult(
+            ReviewStatus.UNVERIFIABLE, len(candidates), 0,
+            missing_evidence=tuple(
+                f"candidate_objects.{field}" for field in ("generation_rule", "status")
+                if field not in candidates.columns
+            ),
+        )
+    fallback = candidates[candidates["generation_rule"].astype(str).str.contains(
+        "FALLBACK", case=False, na=False
+    )]
+    if fallback.empty:
+        return _RuleResult(ReviewStatus.NOT_APPLICABLE, 0, 0)
+    reviewed_statuses = {"REVIEWED", "APPROVED", "REJECTED", "NEEDS_INFORMATION", "PUBLISHED"}
+    findings = []
+    for index, row in fallback.iterrows():
+        if str(row["status"]).strip().upper() in reviewed_statuses:
+            continue
+        ref = _candidate_ref(index, row)
+        findings.append(_finding(
+            dataset, catalog, spec,
+            status=ReviewStatus.FAIL,
+            summary=f"几何兜底候选 {ref} 尚未进入人工复核。",
+            layer="candidate_objects", feature_refs=(ref,),
+            discriminator=f"fallback-unreviewed:{ref}",
+            expected={"human_review_completed": True},
+            actual={"status": str(row["status"]).strip()},
+        ))
+    return _RuleResult(
+        ReviewStatus.FAIL if findings else ReviewStatus.PASS,
+        len(fallback), len(fallback), tuple(findings),
+    )
+
+
+def _res_004(dataset: ReviewDataset, catalog: RuleCatalog, spec: RuleSpec) -> _RuleResult:
+    cable = dataset.layers.get("CABLE")
+    if cable is None or cable.empty:
+        return _RuleResult(ReviewStatus.NOT_APPLICABLE, 0, 0)
+    required = ("ORIGINE", "EXTREMITE")
+    missing_fields = tuple(f"CABLE.{field}" for field in required if field not in cable.columns)
+    if missing_fields:
+        return _RuleResult(
+            ReviewStatus.UNVERIFIABLE, len(cable), 0, missing_evidence=missing_fields
+        )
+    node_codes = {
+        str(value).strip()
+        for layer in tuple(catalog.settings.get("allowed_node_layers") or ())
+        for value in (dataset.layers[layer]["CODE"] if layer in dataset.layers
+                      and "CODE" in dataset.layers[layer].columns else ())
+        if not _is_blank(value)
+    }
+    findings: list[ReviewFinding] = []
+    missing_values: list[str] = []
+    for index, row in cable.iterrows():
+        ref = _feature_ref("CABLE", index, row)
+        values = {field: row[field] for field in required}
+        if any(_is_blank(value) for value in values.values()):
+            missing_values.extend(f"{ref}.{field}" for field, value in values.items()
+                                  if _is_blank(value))
+            continue
+        unknown = sorted(str(value).strip() for value in values.values()
+                         if str(value).strip() not in node_codes)
+        if unknown:
+            findings.append(_finding(
+                dataset, catalog, spec,
+                status=ReviewStatus.FAIL,
+                summary=f"{ref} 的上下游服务路径引用无法解析。",
+                layer="CABLE", feature_refs=(ref,),
+                discriminator=f"unresolved-cable-path:{ref}",
+                expected={"endpoints_resolve_to_nodes": True},
+                actual={"unknown_endpoint_codes": unknown},
+            ))
+    if findings:
+        return _RuleResult(ReviewStatus.FAIL, len(cable), len(cable), tuple(findings))
+    if missing_values:
+        return _RuleResult(
+            ReviewStatus.UNVERIFIABLE, len(cable), len(cable) - len(set(missing_values)),
+            missing_evidence=tuple(sorted(set(missing_values))),
+        )
+    return _RuleResult(ReviewStatus.PASS, len(cable), len(cable))
+
+
+def _parse_json_list(value: object) -> list[object] | None:
+    if isinstance(value, list):
+        return value
+    if not isinstance(value, str):
+        return None
+    try:
+        parsed = json.loads(value)
+    except json.JSONDecodeError:
+        return None
+    return parsed if isinstance(parsed, list) else None
+
+
+def _src_001(dataset: ReviewDataset, catalog: RuleCatalog, spec: RuleSpec) -> _RuleResult:
+    if dataset.target_type != "DESIGN_VERSION":
+        return _RuleResult(ReviewStatus.NOT_APPLICABLE, 0, 0)
+    frames = [dataset.layers[name] for name in ("candidate_objects", "candidate_relations")
+              if name in dataset.layers]
+    applicable = sum(len(frame) for frame in frames)
+    if not applicable:
+        return _RuleResult(ReviewStatus.NOT_APPLICABLE, 0, 0)
+    findings: list[ReviewFinding] = []
+    required = ("candidate_id", "status", "source_objects", "generation_rule", "constraint_result")
+    for frame in frames:
+        for index, row in frame.iterrows():
+            ref = _candidate_ref(index, row)
+            reasons = []
+            for field in required:
+                if field not in frame.columns or _is_blank(row.get(field)):
+                    reasons.append(f"missing:{field}")
+            sources = _parse_json_list(row.get("source_objects"))
+            constraints = _parse_json_list(row.get("constraint_result"))
+            if sources is None or not sources:
+                reasons.append("invalid_or_empty:source_objects")
+            if constraints is None or not constraints:
+                reasons.append("invalid_or_empty:constraint_result")
+            if not reasons:
+                continue
+            findings.append(_finding(
+                dataset, catalog, spec,
+                status=ReviewStatus.FAIL,
+                summary=f"自动候选 {ref} 的来源或约束证据不完整。",
+                layer="candidate_objects", feature_refs=(ref,),
+                discriminator=f"candidate-provenance:{ref}",
+                expected={"source_objects": "non-empty", "constraint_results": "non-empty",
+                          "status": "declared"},
+                actual={"reasons": sorted(set(reasons))},
+            ))
+    return _RuleResult(
+        ReviewStatus.FAIL if findings else ReviewStatus.PASS,
+        applicable, applicable, tuple(findings),
+    )
+
+
 def _pending_rule(dataset: ReviewDataset, catalog: RuleCatalog, spec: RuleSpec) -> _RuleResult:
     return _RuleResult(
         ReviewStatus.UNVERIFIABLE,
@@ -371,6 +906,15 @@ _EVALUATORS: dict[str, RuleEvaluator] = {
     "GEO-001": _geo_001,
     "GEO-002": _geo_002,
     "GEO-003": _geo_003,
+    "TOP-001": _top_001,
+    "TOP-002": _top_002,
+    "TOP-003": _top_003,
+    "TOP-004": _top_004,
+    "RES-001": _res_001,
+    "RES-002": _res_002,
+    "RES-003": _res_003,
+    "RES-004": _res_004,
+    "SRC-001": _src_001,
 }
 
 
