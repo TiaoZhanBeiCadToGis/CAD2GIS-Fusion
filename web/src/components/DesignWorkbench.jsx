@@ -39,7 +39,7 @@ const STATUS_LABELS = {
   PUBLISHED: '已发布',
 }
 
-const STAGES = ['识别工程缺口', '逐项确认', '生成辅助方案', '审核与部分采纳', '生成新版本']
+const STAGES = ['识别工程缺口', '逐项确认', '生成辅助方案', '设计候选审批', '生成新版本']
 const REVIEW_ACTION_LABELS = {
   ACCEPT: '采纳',
   REJECT: '拒绝',
@@ -144,7 +144,7 @@ function DesignWorkbenchSession({ jobId }) {
         try {
           const refreshed = await getDesign(jobId)
           restoreSummary(refreshed, activeScenario?.scenario_id)
-          setNotice('审核状态已被其他操作更新，已重新加载最新修订；请重新预览。')
+          setNotice('候选审批状态已被其他操作更新，已重新加载最新修订；请重新预览。')
           return
         } catch (refreshError) {
           setError(refreshError.message || requestError.message)
@@ -238,7 +238,7 @@ function DesignWorkbenchSession({ jobId }) {
 
   function previewCandidate(candidate, action) {
     if (!actor.trim() || !reason.trim()) {
-      setError('请先填写复核人和审核依据。')
+      setError('请先填写复核人和候选审批依据。')
       return
     }
     let proposedChanges
@@ -280,7 +280,7 @@ function DesignWorkbenchSession({ jobId }) {
         request,
         revision: response.review_result.revision,
       })
-      setNotice('预览已通过约束检查；确认提交后才会写入审核日志。')
+      setNotice('预览已通过约束检查；确认提交后才会写入候选审批日志。')
     })
   }
 
@@ -293,7 +293,7 @@ function DesignWorkbenchSession({ jobId }) {
         expected_revision: reviewPreview.revision,
       })
       restoreSummary(response, response.review_result.scenario_id)
-      setNotice('审核决定已写入版本锁定日志，可继续逐项处理或生成部分采纳版本。')
+      setNotice('候选审批决定已写入版本锁定日志，可继续逐项处理或生成部分采纳版本。')
     })
   }
 
@@ -347,7 +347,7 @@ function DesignWorkbenchSession({ jobId }) {
 
     <div className="design-reviewer">
       <label><span>复核人</span><input value={actor} onChange={(event) => setActor(event.target.value)} /></label>
-      <label><span>本次判定 / 审核依据</span><input value={reason} onChange={(event) => setReason(event.target.value)} /></label>
+      <label><span>本次判定 / 候选审批依据</span><input value={reason} onChange={(event) => setReason(event.target.value)} /></label>
     </div>
 
     {error && <p className="design-alert" role="alert"><AlertTriangle size={15} />{error}</p>}
@@ -386,7 +386,7 @@ function DesignWorkbenchSession({ jobId }) {
     </div>
 
     {(activeScenario || design.scenario_count > 0) && <div className="design-candidates">
-      <div className="design-section-title"><div><small>LEVEL 3–4</small><h3>候选方案审核与部分采纳</h3></div><span>{activeScenario ? `${candidates.length} CANDIDATES` : `${design.scenario_count} SAVED SCENARIOS`}</span></div>
+      <div className="design-section-title"><div><small>LEVEL 3–4</small><h3>设计候选审批与部分采纳</h3></div><span>{activeScenario ? `${candidates.length} CANDIDATES` : `${design.scenario_count} SAVED SCENARIOS`}</span></div>
       {design.scenarios?.length > 0 && <div className="design-scenario-tabs" role="group" aria-label="已生成方案">{design.scenarios.map((saved) => <button type="button" aria-pressed={activeScenario?.scenario_id === saved.scenario_id} key={saved.scenario_id} onClick={() => activateSavedScenario(saved)}><b>{saved.mode}</b><small>{saved.candidate_count} 项 · 修订 {saved.review_session?.revisions?.[saved.scenario_id] || 0}</small></button>)}</div>}
       {candidates.slice(0, visibleCandidateLimit).map((candidate) => {
         const blockers = blockingConstraintCount(candidate)
@@ -406,11 +406,11 @@ function DesignWorkbenchSession({ jobId }) {
         </article>
       })}
       {visibleCandidateLimit < candidates.length && <button type="button" className="design-more" onClick={() => setVisibleCandidateLimit((value) => value + 40)}>再显示 40 个候选项</button>}
-      {reviewPreview && <div className="design-confirm"><FileCheck2 size={20} /><p><b>等待最终确认</b><span>{reviewPreview.candidateId} · {REVIEW_ACTION_LABELS[reviewPreview.action]} · 当前修订 {reviewPreview.revision}</span></p><button type="button" disabled={Boolean(busy)} onClick={applyPreview}>确认写入审核日志</button><button type="button" onClick={() => setReviewPreview(null)}>取消</button></div>}
+      {reviewPreview && <div className="design-confirm"><FileCheck2 size={20} /><p><b>等待最终确认</b><span>{reviewPreview.candidateId} · {REVIEW_ACTION_LABELS[reviewPreview.action]} · 当前修订 {reviewPreview.revision}</span></p><button type="button" disabled={Boolean(busy)} onClick={applyPreview}>确认写入候选审批日志</button><button type="button" onClick={() => setReviewPreview(null)}>取消</button></div>}
     </div>}
 
     <div className="design-version">
-      <div><small>LEVEL 5 · IMMUTABLE DRAFT</small><h3>生成独立新版本</h3><p>只打包已审核且勾选的候选项；依赖项会按规则闭包纳入。原始转换成品不会被覆盖。</p></div>
+      <div><small>LEVEL 5 · IMMUTABLE DRAFT</small><h3>生成独立新版本</h3><p>只打包已审批且勾选的候选项；依赖项会按规则闭包纳入。原始转换成品不会被覆盖。</p></div>
       <button type="button" className="design-primary" disabled={Boolean(busy) || !selectedCandidateIds.length} onClick={createVersion}>生成部分采纳版本（{selectedCandidateIds.length}）</button>
     </div>
     {design.versions?.length > 0 && <div className="design-version-list">{design.versions.map((version) => <a key={version.version_id} href={fileUrl(jobId, `${version.path}/design_version_manifest.json`)} target="_blank" rel="noreferrer"><FileCheck2 size={16} /><span><b>{version.version_id}</b><small>{version.status} · {version.included_candidate_count} 项</small></span></a>)}</div>}

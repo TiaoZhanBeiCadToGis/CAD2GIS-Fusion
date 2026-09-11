@@ -41,6 +41,37 @@ export async function getJob(jobId) {
   return parseResponse(await fetch(`${API_ROOT}/jobs/${encodeURIComponent(jobId)}`, { cache: 'no-store' }))
 }
 
+export async function analyzeReview(jobId, payload, options = {}) {
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/review/analyze`,
+    {
+      ...options,
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...options.headers },
+      body: JSON.stringify(payload),
+    },
+  ))
+}
+
+export async function getReview(jobId, options = {}) {
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/review`,
+    { cache: 'no-store', ...options },
+  ))
+}
+
+export async function decideReviewFinding(jobId, findingId, payload, options = {}) {
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/review/findings/${encodeURIComponent(findingId)}/decision`,
+    {
+      ...options,
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...options.headers },
+      body: JSON.stringify(payload),
+    },
+  ))
+}
+
 export async function analyzeDesign(jobId) {
   return parseResponse(await fetch(
     `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/design/analyze`,
