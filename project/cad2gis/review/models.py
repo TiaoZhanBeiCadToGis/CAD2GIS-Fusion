@@ -8,6 +8,8 @@ import hashlib
 import json
 from typing import Any, Mapping, Sequence
 
+import geopandas as gpd
+
 
 class ReviewStatus(str, Enum):
     PASS = "PASS"
@@ -22,6 +24,22 @@ class ReviewSeverity(str, Enum):
     WARNING = "WARNING"
     ERROR = "ERROR"
     CRITICAL = "CRITICAL"
+
+
+@dataclass(frozen=True)
+class ReviewDataset:
+    job_root: str
+    target_type: str
+    profile: str
+    input_version: str
+    input_sha256: str
+    source_path: str
+    manifest: Mapping[str, Any]
+    layers: Mapping[str, gpd.GeoDataFrame]
+    layer_counts: Mapping[str, int]
+    crs_by_layer: Mapping[str, str | None]
+    design_version_id: str | None = None
+    design_manifest: Mapping[str, Any] | None = None
 
 
 def _required_text(value: object, name: str) -> str:
