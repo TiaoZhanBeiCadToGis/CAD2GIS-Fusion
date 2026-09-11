@@ -59,6 +59,9 @@ from cad2gis.design.locking import (  # noqa: E402
     InterprocessLockError,
     interprocess_lock,
 )
+from cad2gis.review import ReviewWorkspace, ReviewWorkspaceError  # noqa: E402
+from cad2gis.review.adapter import ReviewAdapterError  # noqa: E402
+from cad2gis.review.catalog import ReviewCatalogError  # noqa: E402
 from cad2gis.utils import dump_json  # noqa: E402
 
 logger = logging.getLogger(__name__)
@@ -354,6 +357,59 @@ def _design_workspace(
     return DesignWorkspace.open(job_directory)
 
 
+def _assert_review_tree_safe(job_directory: Path, *, create: bool) -> Path:
+    review_directory = job_directory / "review"
+    prospective = review_directory.resolve(strict=False)
+    if not _same_filesystem_path(review_directory.absolute(), prospective):
+        raise HTTPException(400, "review 目录不能经过符号链接或目录联接")
+    if not review_directory.exists() and not review_directory.is_symlink():
+        if not create:
+            return review_directory
+        review_directory.mkdir()
+    try:
+        resolved_review = review_directory.resolve(strict=True)
+        resolved_review.relative_to(job_directory)
+    except (OSError, ValueError) as exc:
+        raise HTTPException(400, "review 目录不安全") from exc
+    if (
+        review_directory.is_symlink()
+        or not review_directory.is_dir()
+        or not _same_filesystem_path(review_directory.absolute(), resolved_review)
+    ):
+        raise HTTPException(400, "review 目录不能经过符号链接或目录联接")
+    pending = [review_directory]
+    while pending:
+        parent = pending.pop()
+        try:
+            entries = list(os.scandir(parent))
+        except OSError as exc:
+            raise HTTPException(400, "review 目录无法安全读取") from exc
+        for entry in entries:
+            path = Path(entry.path)
+            try:
+                resolved = path.resolve(strict=True)
+                resolved.relative_to(resolved_review)
+            except (OSError, ValueError) as exc:
+                raise HTTPException(400, "review 子目录越过任务边界") from exc
+            if entry.is_symlink() or not _same_filesystem_path(path.absolute(), resolved):
+                raise HTTPException(400, "review 子目录含符号链接或目录联接")
+            if entry.is_dir(follow_symlinks=False):
+                pending.append(path)
+            elif not entry.is_file(follow_symlinks=False):
+                raise HTTPException(400, "review 目录含不支持的文件类型")
+    return review_directory
+
+
+def _review_workspace(job_id: str, *, create_review: bool) -> ReviewWorkspace:
+    job_directory = _completed_job_directory(job_id)
+    _assert_review_tree_safe(job_directory, create=create_review)
+    profile = str(_job_snapshot(job_id).get("profile", "auto")).strip().lower()
+    return ReviewWorkspace.open(
+        job_directory,
+        profile_name=profile if profile in {"morocco", "indonesia"} else None,
+    )
+
+
 @contextmanager
 def _design_operation_lock(job_id: str):
     resource = OUTPUT_ROOT / str(job_id) / "design-workspace"
@@ -364,6 +420,16 @@ def _design_operation_lock(job_id: str):
         raise DesignWorkspaceError(
             "DESIGN_LOCK_TIMEOUT", "another design operation is still running"
         ) from exc
+
+
+@contextmanager
+def _review_operation_lock(job_id: str):
+    resource = OUTPUT_ROOT / str(job_id) / "review-workspace"
+    try:
+        with interprocess_lock(resource, timeout_seconds=30.0):
+            yield
+    except InterprocessLockError as exc:
+        raise ReviewWorkspaceError("REVIEW_LOCK_TIMEOUT") from exc
 
 
 def _design_http_exception(exc: Exception) -> HTTPException:
@@ -417,6 +483,27 @@ def _design_http_exception(exc: Exception) -> HTTPException:
     return HTTPException(
         status_code,
         detail={"code": code, "message": message, "context": dict(context)},
+    )
+
+
+def _review_http_exception(exc: Exception) -> HTTPException:
+    raw_code = str(getattr(exc, "code", "") or "")
+    message = str(getattr(exc, "message", str(exc)))
+    code = raw_code or message.partition(":")[0].strip() or "REVIEW_ERROR"
+    for root in (OUTPUT_ROOT, _PROJECT_ROOT):
+        for value in {str(root.resolve()), root.resolve().as_posix()}:
+            message = message.replace(value, "<workspace>")
+    if code in {"REVIEW_NOT_ANALYZED", "REVIEW_FINDING_NOT_FOUND"} or code.endswith("_NOT_FOUND"):
+        status_code = 404
+    elif code.endswith(("_CONFLICT", "_COLLISION")) or code in {
+        "REVIEW_LOCK_TIMEOUT", "REVIEW_RUN_INVALID", "REVIEW_TEMP_EXISTS",
+    }:
+        status_code = 409
+    else:
+        status_code = 400
+    return HTTPException(
+        status_code,
+        detail={"code": code, "message": message, "context": {}},
     )
 
 
@@ -758,6 +845,72 @@ async def create_job(
 def get_job(job_id: str) -> JSONResponse:
     """Return real pipeline state, progress messages and result when complete."""
     return JSONResponse(content=_job_snapshot(job_id))
+
+
+@app.post("/jobs/{job_id}/review/analyze")
+def analyze_review(job_id: str, payload: Any = Body(None)) -> JSONResponse:
+    """Run deterministic smart review against conversion facts or one design version."""
+    values = _design_payload(
+        payload,
+        allowed={"target_type", "version_id"},
+        required={"target_type"},
+    )
+    target_type = _design_text(values, "target_type").upper()
+    version_id = (
+        _design_text(values, "version_id") if "version_id" in values else None
+    )
+    try:
+        with _review_operation_lock(job_id):
+            workspace = _review_workspace(job_id, create_review=True)
+            run = workspace.analyze(target_type, version_id=version_id)
+            return JSONResponse(content=_serialize_response(workspace.summary(
+                run.review_run_id
+            )))
+    except (ReviewWorkspaceError, ReviewAdapterError, ReviewCatalogError) as exc:
+        raise _review_http_exception(exc) from exc
+
+
+@app.get("/jobs/{job_id}/review")
+def get_review(job_id: str) -> JSONResponse:
+    """Return the current review run, metrics, findings and relative artifacts."""
+    try:
+        with _review_operation_lock(job_id):
+            workspace = _review_workspace(job_id, create_review=False)
+            return JSONResponse(content=_serialize_response(workspace.summary()))
+    except (ReviewWorkspaceError, ReviewAdapterError, ReviewCatalogError) as exc:
+        raise _review_http_exception(exc) from exc
+
+
+@app.post("/jobs/{job_id}/review/findings/{finding_id}/decision")
+def decide_review_finding(
+    job_id: str, finding_id: str, payload: Any = Body(None)
+) -> JSONResponse:
+    """Append a version-pinned human decision to the current smart-review run."""
+    values = _design_payload(
+        payload,
+        allowed={"decision", "actor", "reason", "expected_revision"},
+        required={"decision", "actor", "reason", "expected_revision"},
+    )
+    revision = values.get("expected_revision")
+    if isinstance(revision, bool) or not isinstance(revision, int) or revision < 0:
+        raise HTTPException(400, "expected_revision 必须是非负整数")
+    try:
+        with _review_operation_lock(job_id):
+            workspace = _review_workspace(job_id, create_review=False)
+            current = workspace.summary()
+            decision = workspace.record_decision(
+                current["review_run_id"],
+                finding_id,
+                _design_text(values, "decision"),
+                _design_text(values, "actor"),
+                _design_text(values, "reason"),
+                expected_revision=revision,
+            )
+            summary = workspace.summary(current["review_run_id"])
+            summary["review_decision"] = decision.to_record()
+            return JSONResponse(content=_serialize_response(summary))
+    except (ReviewWorkspaceError, ReviewAdapterError, ReviewCatalogError) as exc:
+        raise _review_http_exception(exc) from exc
 
 
 @app.post("/jobs/{job_id}/design/analyze")
