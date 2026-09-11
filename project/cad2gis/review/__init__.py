@@ -1,7 +1,15 @@
 """Evidence-first deterministic review for converted telecom GIS deliverables."""
 
 from .catalog import ReviewCatalogError, RuleCatalog, RuleSpec, load_rule_catalog
-from .models import ReviewFinding, ReviewSeverity, ReviewStatus
+from .models import (
+    ReviewDataset,
+    ReviewFinding,
+    ReviewRun,
+    ReviewSeverity,
+    ReviewStatus,
+    RuleEvaluation,
+)
+from .engine import ReviewEngine
 from .adapter import (
     ReviewAdapterError,
     load_conversion_dataset,
@@ -12,8 +20,12 @@ __all__ = [
     "ReviewCatalogError",
     "ReviewAdapterError",
     "ReviewFinding",
+    "ReviewDataset",
+    "ReviewEngine",
+    "ReviewRun",
     "ReviewSeverity",
     "ReviewStatus",
+    "RuleEvaluation",
     "RuleCatalog",
     "RuleSpec",
     "load_rule_catalog",

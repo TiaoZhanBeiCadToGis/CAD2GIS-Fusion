@@ -72,6 +72,21 @@ def stable_finding_id(
     return f"RF-{hashlib.sha256(_canonical(payload)).hexdigest()[:20].upper()}"
 
 
+def stable_review_run_id(
+    input_version: str,
+    input_sha256: str,
+    rule_version: str,
+    profile: str,
+) -> str:
+    payload = {
+        "input_version": _required_text(input_version, "input_version"),
+        "input_sha256": _required_text(input_sha256, "input_sha256"),
+        "rule_version": _required_text(rule_version, "rule_version"),
+        "profile": _required_text(profile, "profile"),
+    }
+    return f"RR-{hashlib.sha256(_canonical(payload)).hexdigest()[:20].upper()}"
+
+
 @dataclass(frozen=True)
 class ReviewFinding:
     finding_id: str
@@ -187,3 +202,94 @@ class ReviewFinding:
         return cls(finding_id=_required_text(record["finding_id"], "finding_id"), **{
             key: value for key, value in finding.__dict__.items() if key != "finding_id"
         })
+
+
+@dataclass(frozen=True)
+class RuleEvaluation:
+    rule_id: str
+    title: str
+    category: str
+    status: ReviewStatus
+    severity: ReviewSeverity
+    applicable_object_count: int
+    evaluated_object_count: int
+    finding_ids: tuple[str, ...]
+    required_evidence: tuple[str, ...]
+    missing_evidence: tuple[str, ...]
+    source_references: tuple[str, ...]
+    execution_error: str | None = None
+
+    def to_record(self) -> dict[str, Any]:
+        return {
+            "rule_id": self.rule_id,
+            "title": self.title,
+            "category": self.category,
+            "status": self.status.value,
+            "severity": self.severity.value,
+            "applicable_object_count": self.applicable_object_count,
+            "evaluated_object_count": self.evaluated_object_count,
+            "finding_ids": list(self.finding_ids),
+            "required_evidence": list(self.required_evidence),
+            "missing_evidence": list(self.missing_evidence),
+            "source_references": list(self.source_references),
+            "execution_error": self.execution_error,
+        }
+
+
+@dataclass(frozen=True)
+class ReviewRun:
+    schema_version: str
+    review_run_id: str
+    decision_authority: str
+    input_version: str
+    input_sha256: str
+    rule_version: str
+    profile: str
+    target_type: str
+    evaluations: tuple[RuleEvaluation, ...]
+    findings: tuple[ReviewFinding, ...]
+
+    @classmethod
+    def create(
+        cls,
+        *,
+        dataset: ReviewDataset,
+        rule_version: str,
+        profile: str,
+        evaluations: Sequence[RuleEvaluation],
+        findings: Sequence[ReviewFinding],
+    ) -> "ReviewRun":
+        return cls(
+            schema_version="1.0",
+            review_run_id=stable_review_run_id(
+                dataset.input_version,
+                dataset.input_sha256,
+                rule_version,
+                profile,
+            ),
+            decision_authority="RULE_ENGINE",
+            input_version=dataset.input_version,
+            input_sha256=dataset.input_sha256,
+            rule_version=rule_version,
+            profile=profile,
+            target_type=dataset.target_type,
+            evaluations=tuple(evaluations),
+            findings=tuple(findings),
+        )
+
+    def findings_by_rule(self, rule_id: str) -> tuple[ReviewFinding, ...]:
+        return tuple(item for item in self.findings if item.rule_id == rule_id)
+
+    def to_record(self) -> dict[str, Any]:
+        return {
+            "schema_version": self.schema_version,
+            "review_run_id": self.review_run_id,
+            "decision_authority": self.decision_authority,
+            "input_version": self.input_version,
+            "input_sha256": self.input_sha256,
+            "rule_version": self.rule_version,
+            "profile": self.profile,
+            "target_type": self.target_type,
+            "evaluations": [item.to_record() for item in self.evaluations],
+            "findings": [item.to_record() for item in self.findings],
+        }
