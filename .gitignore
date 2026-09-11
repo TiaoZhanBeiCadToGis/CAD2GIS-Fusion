@@ -39,6 +39,8 @@ Thumbs.db
 !/project/data/output/design_inputs/
 !/project/data/output/final/
 /project/data/output/final/*/design/
+/project/data/output/final/*/review/current.json
+/project/data/output/final/*/review/runs/
 /project/dist/
 /project/tools/ollama/
 /web/dist/
