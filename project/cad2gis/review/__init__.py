@@ -10,6 +10,8 @@ from .models import (
     RuleEvaluation,
 )
 from .engine import ReviewEngine
+from .decisions import ReviewDecision
+from .workspace import ReviewWorkspace, ReviewWorkspaceError
 from .adapter import (
     ReviewAdapterError,
     load_conversion_dataset,
@@ -22,10 +24,13 @@ __all__ = [
     "ReviewFinding",
     "ReviewDataset",
     "ReviewEngine",
+    "ReviewDecision",
     "ReviewRun",
     "ReviewSeverity",
     "ReviewStatus",
     "RuleEvaluation",
+    "ReviewWorkspace",
+    "ReviewWorkspaceError",
     "RuleCatalog",
     "RuleSpec",
     "load_rule_catalog",

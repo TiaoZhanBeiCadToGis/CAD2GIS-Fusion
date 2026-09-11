@@ -235,6 +235,23 @@ class RuleEvaluation:
             "execution_error": self.execution_error,
         }
 
+    @classmethod
+    def from_record(cls, record: Mapping[str, Any]) -> "RuleEvaluation":
+        return cls(
+            rule_id=_required_text(record["rule_id"], "rule_id"),
+            title=_required_text(record["title"], "title"),
+            category=_required_text(record["category"], "category"),
+            status=ReviewStatus(record["status"]),
+            severity=ReviewSeverity(record["severity"]),
+            applicable_object_count=int(record["applicable_object_count"]),
+            evaluated_object_count=int(record["evaluated_object_count"]),
+            finding_ids=tuple(record.get("finding_ids", ())),
+            required_evidence=tuple(record.get("required_evidence", ())),
+            missing_evidence=tuple(record.get("missing_evidence", ())),
+            source_references=tuple(record.get("source_references", ())),
+            execution_error=record.get("execution_error"),
+        )
+
 
 @dataclass(frozen=True)
 class ReviewRun:
@@ -293,3 +310,25 @@ class ReviewRun:
             "evaluations": [item.to_record() for item in self.evaluations],
             "findings": [item.to_record() for item in self.findings],
         }
+
+    @classmethod
+    def from_record(cls, record: Mapping[str, Any]) -> "ReviewRun":
+        return cls(
+            schema_version=_required_text(record["schema_version"], "schema_version"),
+            review_run_id=_required_text(record["review_run_id"], "review_run_id"),
+            decision_authority=_required_text(
+                record["decision_authority"], "decision_authority"
+            ),
+            input_version=_required_text(record["input_version"], "input_version"),
+            input_sha256=_required_text(record["input_sha256"], "input_sha256"),
+            rule_version=_required_text(record["rule_version"], "rule_version"),
+            profile=_required_text(record["profile"], "profile"),
+            target_type=_required_text(record["target_type"], "target_type"),
+            evaluations=tuple(
+                RuleEvaluation.from_record(item)
+                for item in record.get("evaluations", ())
+            ),
+            findings=tuple(
+                ReviewFinding.from_record(item) for item in record.get("findings", ())
+            ),
+        )
