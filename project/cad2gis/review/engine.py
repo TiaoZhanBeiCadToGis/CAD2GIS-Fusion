@@ -53,6 +53,20 @@ def _is_blank(value: object) -> bool:
     return isinstance(value, str) and not value.strip()
 
 
+def _has_reference_value(value: object) -> bool:
+    if _is_blank(value):
+        return False
+    if isinstance(value, str) and value.strip().startswith(("[", "{")):
+        try:
+            parsed = json.loads(value)
+        except json.JSONDecodeError:
+            return True
+        return bool(parsed)
+    if isinstance(value, (list, tuple, dict, set)):
+        return bool(value)
+    return True
+
+
 def _finding(
     dataset: ReviewDataset,
     catalog: RuleCatalog,
@@ -448,10 +462,43 @@ def _top_002(dataset: ReviewDataset, catalog: RuleCatalog, spec: RuleSpec) -> _R
         for value in cable[field]
         if not _is_blank(value)
     }
+    for layer, fields in {
+        "INFRASTRUCTURE": ("ORIGINE", "EXTREMITE"),
+        "BOITE": ("CODE_PTC",),
+    }.items():
+        frame = dataset.layers.get(layer)
+        if frame is None:
+            continue
+        referenced.update(
+            str(value).strip()
+            for field in fields if field in frame.columns
+            for value in frame[field] if not _is_blank(value)
+        )
+    connected_statuses = {
+        "CONNECTED", "SNAPPED", "ON_CABLE", "ON_INFRASTRUCTURE",
+        "CONFIRMED", "CONTINUOUS",
+    }
+    connection_fields = (
+        "CONNECTED_CABLE", "CONNECTED_CABLE_HANDLE", "CONNECTED_CABLE_HANDLES",
+        "CONNECTED_INFRASTRUCTURE", "SUPPORT_POLE",
+    )
     findings = []
     for layer, index, row in nodes:
         code = str(row["CODE"]).strip()
-        if code in referenced:
+        status = str(row.get("TOPOLOGY_STATUS") or "").strip().upper()
+        explicit_connection = any(
+            field in row and _has_reference_value(row[field])
+            for field in connection_fields
+        )
+        connected_count = row.get("CONNECTED_CABLE_COUNT")
+        positive_count = False
+        if not _is_blank(connected_count):
+            try:
+                positive_count = float(connected_count) > 0
+            except (TypeError, ValueError):
+                positive_count = False
+        if (code in referenced or status in connected_statuses
+                or explicit_connection or positive_count):
             continue
         ref = _feature_ref(layer, index, row)
         findings.append(_finding(

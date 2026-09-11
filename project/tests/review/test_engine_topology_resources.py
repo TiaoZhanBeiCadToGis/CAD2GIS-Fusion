@@ -64,6 +64,30 @@ def test_isolated_key_node_is_reported_by_exact_reference(review_job):
     assert run.findings_by_rule("TOP-002")[0].feature_refs == ("PTECH:H-PTECH",)
 
 
+def test_key_node_with_explicit_topology_status_is_not_reported_as_isolated(review_job):
+    dataset = _dataset(review_job)
+    layers = dict(dataset.layers)
+    layers["PTECH"] = layers["PTECH"].assign(
+        TOPOLOGY_STATUS=["ON_INFRASTRUCTURE"],
+        CONNECTED_INFRASTRUCTURE=["INF-1"],
+    )
+
+    run = ReviewEngine().run(replace(dataset, layers=layers), _catalog())
+
+    assert _evaluation(run, "TOP-002").status.value == "PASS"
+    assert run.findings_by_rule("TOP-002") == ()
+
+
+def test_empty_serialized_connection_list_is_not_connection_evidence(review_job):
+    dataset = _dataset(review_job)
+    layers = dict(dataset.layers)
+    layers["PTECH"] = layers["PTECH"].assign(CONNECTED_CABLE_HANDLES=["[]"])
+
+    run = ReviewEngine().run(replace(dataset, layers=layers), _catalog())
+
+    assert _evaluation(run, "TOP-002").status.value == "FAIL"
+
+
 def test_parallel_branch_without_identity_is_unverifiable(review_job):
     dataset = _dataset(review_job)
     layers = dict(dataset.layers)

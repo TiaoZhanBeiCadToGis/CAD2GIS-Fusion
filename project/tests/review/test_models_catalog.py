@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import pytest
 
 from cad2gis.review.catalog import ReviewCatalogError, load_rule_catalog
-from cad2gis.review.models import ReviewFinding
+from cad2gis.review.models import ReviewFinding, stable_review_run_id
 
 
 FIRST_STAGE_RULES = {
@@ -80,11 +83,33 @@ def test_catalog_contains_exact_first_stage_rules_without_country_thresholds():
     catalog = load_rule_catalog("indonesia")
 
     assert {rule.rule_id for rule in catalog.rules} == FIRST_STAGE_RULES
-    assert catalog.rule_version == "REVIEW-MVP-1"
+    assert catalog.rule_version == "REVIEW-MVP-1.0.0"
     assert catalog.settings.get("pon_loss_budget_db") is None
     assert catalog.settings.get("endpoint_tolerance_m") is None
+
+
+def test_review_required_fields_match_the_validated_eight_layer_contract():
+    definitions = json.loads(
+        (Path(__file__).parents[2] / "config" / "layer_fields.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    expected = {
+        layer: [field["name"] for field in definition.get("fields", ())
+                if field.get("rule_required") == "O"]
+        for layer, definition in definitions.items()
+        if layer != "_meta"
+    }
+
+    assert load_rule_catalog("eight_layer").settings["required_fields"] == expected
 
 
 def test_catalog_rejects_unknown_profile():
     with pytest.raises(ReviewCatalogError, match="PROFILE_NOT_FOUND"):
         load_rule_catalog("unknown-country")
+
+
+def test_review_run_identity_includes_target_type():
+    conversion = stable_review_run_id("I1", "ABC", "R1", "indonesia", "CONVERSION")
+    design = stable_review_run_id("I1", "ABC", "R1", "indonesia", "DESIGN_VERSION")
+    assert conversion != design

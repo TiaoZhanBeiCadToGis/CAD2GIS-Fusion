@@ -77,12 +77,14 @@ def stable_review_run_id(
     input_sha256: str,
     rule_version: str,
     profile: str,
+    target_type: str,
 ) -> str:
     payload = {
         "input_version": _required_text(input_version, "input_version"),
         "input_sha256": _required_text(input_sha256, "input_sha256"),
         "rule_version": _required_text(rule_version, "rule_version"),
         "profile": _required_text(profile, "profile"),
+        "target_type": _required_text(target_type, "target_type"),
     }
     return f"RR-{hashlib.sha256(_canonical(payload)).hexdigest()[:20].upper()}"
 
@@ -283,6 +285,7 @@ class ReviewRun:
                 dataset.input_sha256,
                 rule_version,
                 profile,
+                dataset.target_type,
             ),
             decision_authority="RULE_ENGINE",
             input_version=dataset.input_version,
