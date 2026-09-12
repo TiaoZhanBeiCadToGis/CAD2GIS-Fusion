@@ -22,6 +22,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import sys
 import threading
 import asyncio
@@ -62,6 +63,7 @@ from cad2gis.design.locking import (  # noqa: E402
 from cad2gis.review import ReviewWorkspace, ReviewWorkspaceError  # noqa: E402
 from cad2gis.review.adapter import ReviewAdapterError  # noqa: E402
 from cad2gis.review.catalog import ReviewCatalogError  # noqa: E402
+from cad2gis.runtime_status import collect_runtime_status  # noqa: E402
 from cad2gis.utils import dump_json  # noqa: E402
 
 logger = logging.getLogger(__name__)
@@ -751,10 +753,42 @@ def health() -> Dict[str, Any]:
         "llm": {
             "adapter": "ollama",
             "local_only": True,
-            "default_model": "qwen3:1.7b",
+            "default_model": os.environ.get("CAD2GIS_LOCAL_MODEL", "qwen3:4b"),
             "status_endpoint": "/models",
         },
     }
+
+
+_PRIVATE_RUNTIME_KEYS = {"api_key", "password", "private_token", "secret", "token"}
+_WINDOWS_ABSOLUTE_PATH = re.compile(r"^[A-Za-z]:[\\/]")
+
+
+def _public_runtime_value(value: Any, *, key: str = "") -> Any:
+    """Remove credentials and host-absolute paths from runtime diagnostics."""
+    if isinstance(value, Mapping):
+        return {
+            str(child_key): _public_runtime_value(child_value, key=str(child_key))
+            for child_key, child_value in value.items()
+            if not str(child_key).startswith("_")
+            and str(child_key).lower() not in _PRIVATE_RUNTIME_KEYS
+        }
+    if isinstance(value, Sequence) and not isinstance(value, (str, bytes, bytearray)):
+        return [_public_runtime_value(item, key=key) for item in value]
+    if isinstance(value, str) and (
+        _WINDOWS_ABSOLUTE_PATH.match(value) or value.startswith(("/", "\\\\"))
+    ):
+        return Path(value.replace("\\", "/")).name
+    return value
+
+
+@app.get("/runtime")
+def runtime_status(probe: bool = False) -> JSONResponse:
+    model = os.environ.get("CAD2GIS_LOCAL_MODEL", "qwen3:4b")
+    status = collect_runtime_status(_PROJECT_ROOT.parent, model=model, probe=probe)
+    return JSONResponse(
+        content=_public_runtime_value(status),
+        headers={"Cache-Control": "public, max-age=5" if not probe else "no-store"},
+    )
 
 
 @app.post("/jobs")

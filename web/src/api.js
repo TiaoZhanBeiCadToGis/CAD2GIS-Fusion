@@ -20,6 +20,11 @@ export async function getHealth() {
   return parseResponse(await fetch(`${API_ROOT}/health`))
 }
 
+export async function getRuntimeStatus({ probe = false, signal } = {}) {
+  const query = probe ? '?probe=true' : ''
+  return parseResponse(await fetch(`${API_ROOT}/runtime${query}`, { cache: 'no-store', signal }))
+}
+
 export async function createJob(options) {
   const form = new FormData()
   if (options.file) form.append('file', options.file)

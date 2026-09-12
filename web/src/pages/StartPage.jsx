@@ -19,10 +19,11 @@ import PageNext from '../components/PageNext'
 import ModelSetup from '../components/ModelSetup'
 import ApiModelSetup from '../components/ApiModelSetup'
 import BorderGlow from '../components/BorderGlow'
+import RuntimeStatus from '../components/RuntimeStatus'
 import SceneHeading, { OpeningSequence } from '../components/SceneHeading'
 import usePageMotion from '../components/usePageMotion'
 import { SlideDeck, Slide } from '../components/SlideDeck'
-import { createJob, getHealth, getModels, inspectDrawing } from '../api'
+import { createJob, getHealth, getModels, getRuntimeStatus, inspectDrawing } from '../api'
 
 const formats = [
   { value: 'gpkg', title: 'GeoPackage + 八层 SHP', meta: '推荐 · 标准交付目录' },
@@ -54,10 +55,26 @@ function StartPage() {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [service, setService] = useState({ status: 'checking', llm: null })
+  const [runtime, setRuntime] = useState(null)
+  const [runtimeLoading, setRuntimeLoading] = useState(true)
+  const [runtimeError, setRuntimeError] = useState('')
+
+  const refreshRuntime = ({ probe = false } = {}) => {
+    setRuntimeLoading(true)
+    setRuntimeError('')
+    getRuntimeStatus({ probe })
+      .then(setRuntime)
+      .catch((runtimeRequestError) => setRuntimeError(runtimeRequestError.message))
+      .finally(() => setRuntimeLoading(false))
+  }
 
   useEffect(() => {
     getModels().then(data => setModels(data.models || [])).catch(() => {})
     getHealth().then(setService).catch(() => setService({ status: 'offline', llm: null }))
+    getRuntimeStatus()
+      .then(setRuntime)
+      .catch((runtimeRequestError) => setRuntimeError(runtimeRequestError.message))
+      .finally(() => setRuntimeLoading(false))
   }, [])
 
   useEffect(() => {
@@ -158,6 +175,8 @@ function StartPage() {
             <div><small>CONVERSION INPUT</small><h2>创建转换任务</h2></div>
             <span className={`service-state ${service.status}`}><i /> {service.status === 'ok' ? 'ENGINE ONLINE' : service.status === 'offline' ? 'ENGINE OFFLINE' : 'CHECKING'}</span>
           </div>
+
+          <RuntimeStatus status={runtime} loading={runtimeLoading} error={runtimeError} onRefresh={() => refreshRuntime({ probe: true })} />
 
           <div className="mode-switch" role="group" aria-label="输入方式">
             <BorderGlow as="button" borderRadius={8} glowRadius={12} type="button" aria-pressed={inputMode === 'upload'} className={`mode-option ${inputMode === 'upload' ? 'active' : ''}`} onClick={() => chooseMode('upload')}>上传文件</BorderGlow>
