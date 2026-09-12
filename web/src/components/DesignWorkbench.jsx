@@ -10,6 +10,7 @@ import {
   ScanSearch,
 } from 'lucide-react'
 import BorderGlow from './BorderGlow'
+import AiDesignPlanner from './AiDesignPlanner'
 import {
   analyzeDesign,
   createDesignVersion,
@@ -39,7 +40,7 @@ const STATUS_LABELS = {
   PUBLISHED: '已发布',
 }
 
-const STAGES = ['识别工程缺口', '逐项确认', '生成辅助方案', '设计候选审批', '生成新版本']
+const STAGES = ['识别工程缺口', '逐项确认', 'AI 方案规划', '生成设计候选', '候选审批', '生成新版本']
 const REVIEW_ACTION_LABELS = {
   ACCEPT: '采纳',
   REJECT: '拒绝',
@@ -119,15 +120,17 @@ function DesignWorkbenchSession({ jobId }) {
   const candidates = candidateList(activeScenario)
   const approvedCandidate = candidates.some((candidate) => candidate.design_status === 'APPROVED')
   const completedStage = design?.version_count
-    ? 5
+    ? 6
     : approvedCandidate
-      ? 4
+      ? 5
     : candidates.length
-      ? 3
+      ? 4
+      : design?.ai_run_count
+        ? 3
       : design?.gap_decision_count
         ? 2
       : design?.scenario_count
-        ? 3
+        ? 4
         : design
           ? 1
           : 0
@@ -234,6 +237,11 @@ function DesignWorkbenchSession({ jobId }) {
       restoreSummary(response, response.generated_scenario.scenario_id)
       setNotice(`已生成 ${response.generated_scenario.candidate_objects.length + response.generated_scenario.candidate_relations.length} 个候选项，尚未写回成品。`)
     })
+  }
+
+  async function handleAiPlanned(aiRun) {
+    const refreshed = await getDesign(jobId)
+    restoreSummary(refreshed, aiRun.scenario_ids?.[0])
   }
 
   function previewCandidate(candidate, action) {
@@ -381,9 +389,18 @@ function DesignWorkbenchSession({ jobId }) {
     {visibleLimit < filteredGaps.length && <button type="button" className="design-more" onClick={() => setVisibleLimit((value) => value + 40)}>再显示 40 项</button>}
 
     <div className="design-generate">
-      <button type="button" disabled={Boolean(busy) || !gaps.some((gap) => gap.kind === 'UNCONNECTED_PREMISE' && selectedSet.has(gap.gap_id))} onClick={() => generateScenario('UNCONNECTED_PREMISE', 'COMPLETION')}><Network size={17} /><span><b>生成散户并网方案</b><small>仅处理所选未连接住户</small></span></button>
-      <button type="button" disabled={Boolean(busy) || !gaps.some((gap) => gap.kind === 'SUSPECT_CABLE' && selectedSet.has(gap.gap_id))} onClick={() => generateScenario('SUSPECT_CABLE', 'UPGRADE_OPTIMIZATION')}><GitFork size={17} /><span><b>生成线路优化建议</b><small>存疑项默认只做资格确认</small></span></button>
+      <button type="button" disabled={Boolean(busy) || !gaps.some((gap) => gap.kind === 'UNCONNECTED_PREMISE' && selectedSet.has(gap.gap_id))} onClick={() => generateScenario('UNCONNECTED_PREMISE', 'COMPLETION')}><Network size={17} /><span><b>确定性散户并网</b><small>AI 不可用时的规则方案，并明确标注非 AI</small></span></button>
+      <button type="button" disabled={Boolean(busy) || !gaps.some((gap) => gap.kind === 'SUSPECT_CABLE' && selectedSet.has(gap.gap_id))} onClick={() => generateScenario('SUSPECT_CABLE', 'UPGRADE_OPTIMIZATION')}><GitFork size={17} /><span><b>确定性线路资格检查</b><small>只处理所选存疑项，不冒充 AI 优化</small></span></button>
     </div>
+
+    <AiDesignPlanner
+      jobId={jobId}
+      design={design}
+      selectedGapIds={selectedGapIds}
+      actor={actor}
+      reason={reason}
+      onPlanned={handleAiPlanned}
+    />
 
     {(activeScenario || design.scenario_count > 0) && <div className="design-candidates">
       <div className="design-section-title"><div><small>LEVEL 3–4</small><h3>设计候选审批与部分采纳</h3></div><span>{activeScenario ? `${candidates.length} CANDIDATES` : `${design.scenario_count} SAVED SCENARIOS`}</span></div>
@@ -399,7 +416,7 @@ function DesignWorkbenchSession({ jobId }) {
           <p>{candidate.design_reason}</p>
           <div className="candidate-facts"><span>{STATUS_LABELS[candidate.design_status] || candidate.design_status}</span><span>{candidate.constraint_results?.length || 0} 条约束证据</span><span className={blockers ? 'blocked' : ''}>{blockers ? `${blockers} 条硬阻断` : '无硬阻断'}</span></div>
           <div className="design-inline-actions">
-            {reviewable && <><button type="button" disabled={Boolean(busy)} onClick={() => previewCandidate(candidate, 'ACCEPT')}>预览采纳</button><button type="button" disabled={Boolean(busy)} onClick={() => previewCandidate(candidate, 'REJECT')}>预览拒绝</button><button type="button" disabled={Boolean(busy)} onClick={() => previewCandidate(candidate, 'NEEDS_INFORMATION')}>预览待补资料</button><button type="button" disabled={Boolean(busy)} onClick={() => { setEditingCandidateId(candidate.candidate_id); setCandidateEdits((current) => ({ ...current, [candidate.candidate_id]: current[candidate.candidate_id] || JSON.stringify({ attributes: { NOTE: '请填写有证据支持的修改' } }, null, 2) })) }}>修改候选</button></>}
+            {reviewable && <><button type="button" disabled={Boolean(busy) || Boolean(blockers)} onClick={() => previewCandidate(candidate, 'ACCEPT')}>{blockers ? '硬约束阻断，无法采纳' : '预览采纳'}</button><button type="button" disabled={Boolean(busy)} onClick={() => previewCandidate(candidate, 'REJECT')}>预览拒绝</button><button type="button" disabled={Boolean(busy)} onClick={() => previewCandidate(candidate, 'NEEDS_INFORMATION')}>预览待补资料</button><button type="button" disabled={Boolean(busy) || Boolean(blockers)} onClick={() => { setEditingCandidateId(candidate.candidate_id); setCandidateEdits((current) => ({ ...current, [candidate.candidate_id]: current[candidate.candidate_id] || JSON.stringify({ attributes: { NOTE: '请填写有证据支持的修改' } }, null, 2) })) }}>修改候选</button></>}
             {canUndo && <button type="button" disabled={Boolean(busy)} onClick={() => previewCandidate(candidate, 'UNDO')}>预览撤销上次决定</button>}
           </div>
           {editingCandidateId === candidate.candidate_id && <div className="design-edit"><label htmlFor={`edit-${candidate.candidate_id}`}>候选修改 JSON</label><textarea id={`edit-${candidate.candidate_id}`} value={candidateEdits[candidate.candidate_id] || ''} onChange={(event) => setCandidateEdits((current) => ({ ...current, [candidate.candidate_id]: event.target.value }))} /><div className="design-inline-actions"><button type="button" onClick={() => previewCandidate(candidate, 'MODIFY')}>预览修改</button><button type="button" onClick={() => setEditingCandidateId('')}>取消编辑</button></div></div>}

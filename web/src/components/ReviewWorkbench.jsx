@@ -10,9 +10,12 @@ import {
   ShieldAlert,
 } from 'lucide-react'
 import BorderGlow from './BorderGlow'
+import PushpkReviewPanel from './PushpkReviewPanel'
+import SoftInsightPanel from './SoftInsightPanel'
 import {
   analyzeReview,
   decideReviewFinding,
+  evaluateReviewGroundTruth,
   fileUrl,
   getDesign,
   getReview,
@@ -84,6 +87,22 @@ function ReviewWorkbenchSession({ jobId, initialReview }) {
   const [busy, setBusy] = useState(initialReview ? '' : 'loading')
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+
+  async function importGroundTruth(file) {
+    if (!file) return
+    setBusy('ground-truth')
+    setError('')
+    setNotice('')
+    try {
+      const result = await evaluateReviewGroundTruth(jobId, file)
+      setReview(result)
+      setNotice(`冻结真值已校验；准确率分母为 ${result.metrics.denominator}。`)
+    } catch (requestError) {
+      setError(requestError.message || '冻结真值校验失败。')
+    } finally {
+      setBusy('')
+    }
+  }
 
   useEffect(() => {
     if (initialReview) return undefined
@@ -243,8 +262,10 @@ function ReviewWorkbenchSession({ jobId, initialReview }) {
         <div><small>规则执行覆盖率</small><b>{percentage(review.metrics?.execution_coverage)}</b><span>不等于准确率</span></div>
         <div><small>问题可定位率</small><b>{percentage(review.metrics?.locatable_rate)}</b><span>具有对象引用</span></div>
         <div><small>人工判定进度</small><b>{percentage(review.metrics?.human_decision_progress)}</b><span>台账修订 {review.decision_revision}</span></div>
-        <div><small>人工真值准确率</small><b>未提供</b><span>不作无依据宣称</span></div>
+        <div><small>人工真值准确率</small><b>{review.metrics?.ground_truth_available ? percentage(review.metrics.accuracy) : '未提供'}</b><span>{review.metrics?.ground_truth_available ? `${review.metrics.denominator} 项 · 已冻结哈希` : '不作无依据宣称'}</span></div>
       </div>
+
+      <div className="ground-truth-control"><div><b>冻结 Ground Truth</b><span>只接受与当前审查运行、数据哈希和规则版本一致的人工标注清单。</span></div><label>{busy === 'ground-truth' ? '正在校验…' : '选择冻结清单'}<input type="file" accept=".json,application/json" disabled={Boolean(busy)} onChange={(event) => importGroundTruth(event.target.files?.[0])} /></label>{review.metrics?.ground_truth_sha256 ? <code>{review.metrics.ground_truth_sha256}</code> : null}</div>
 
       <div className="review-rule-strip" aria-label="规则执行矩阵">{review.evaluations.map((item) => <span title={`${item.title} · ${STATUS_LABELS[item.status]}`} className={`status-${item.status.toLowerCase()}`} key={item.rule_id}><b>{item.rule_id}</b><small>{item.status}</small></span>)}</div>
 
@@ -262,8 +283,11 @@ function ReviewWorkbenchSession({ jobId, initialReview }) {
 
       {pendingFinding ? <div className="review-decision-panel" role="dialog" aria-label="记录人工判定"><ShieldAlert size={20} /><div><b>{pendingFinding.rule_id} · {pendingFinding.finding_id}</b><span>人工判定作为独立台账追加，不会将规则 FAIL 改写为 PASS。</span></div><label><span>判定</span><select value={decision} onChange={(event) => setDecision(event.target.value)}>{Object.entries(DECISION_LABELS).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label><label><span>复核人</span><input value={actor} onChange={(event) => setActor(event.target.value)} /></label><label className="review-reason"><span>依据</span><input value={reason} onChange={(event) => setReason(event.target.value)} /></label><button type="button" onClick={submitDecision} disabled={Boolean(busy)}>确认写入</button><button type="button" className="review-cancel" onClick={() => setPendingFinding(null)}>取消</button></div> : null}
 
+      <SoftInsightPanel jobId={jobId} review={review} onReview={setReview} />
+
       <div className="review-artifacts"><span>审查产物</span>{Object.entries(review.artifacts || {}).map(([name, path]) => <a key={name} href={fileUrl(jobId, path)} target="_blank" rel="noreferrer"><ExternalLink size={13} />{name.toUpperCase()}</a>)}</div>
     </> : busy !== 'loading' ? <div className="review-empty"><FileSearch size={28} /><h3>尚未建立独立审查批次</h3><p>点击“开始智能审查”后，将生成 17 条规则的逐条状态、可定位问题、整改建议与独立下载产物。</p></div> : null}
+    <PushpkReviewPanel />
   </BorderGlow>
 }
 

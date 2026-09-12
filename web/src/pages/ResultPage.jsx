@@ -185,9 +185,9 @@ function ResultPage() {
         </Slide>
         <Slide id="smart-review" data-page-screen data-motion-scene><SceneHeading>Smart review</SceneHeading>
           <ReviewWorkbench jobId={jobId} />
-          <PageNext backTarget="network-anatomy" backLabel="八层网络分布" target="assisted-design" label="智能辅助设计" />
+          <PageNext backTarget="network-anatomy" backLabel="八层网络分布" target="assisted-design" label="AI 智能设计" />
         </Slide>
-        <Slide id="assisted-design" data-page-screen data-motion-scene><SceneHeading>Assisted design</SceneHeading>
+        <Slide id="assisted-design" data-page-screen data-motion-scene><SceneHeading>AI design studio</SceneHeading>
           <DesignWorkbench jobId={jobId} />
           <PageNext backTarget="smart-review" backLabel="智能审查" target="deliverables" label="交付文件" />
         </Slide>
@@ -209,7 +209,7 @@ function ResultPage() {
           <Link className="new-conversion" to="/"><Plus size={16} /> 新建转换</Link>
           <p>任务耗时 {Math.round(job?.elapsed_seconds || 0)} 秒 · {job?.output_format?.toUpperCase()} · {job?.profile?.toUpperCase()}</p>
         </div>
-        <PageNext to="/" label="开始下一次转换" backTarget="assisted-design" backLabel="智能辅助设计" />
+        <PageNext to="/" label="开始下一次转换" backTarget="assisted-design" backLabel="AI 智能设计" />
         </Slide>
       </div>
     </SlideDeck>
