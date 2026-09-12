@@ -270,6 +270,16 @@ class AiPlanner:
         self._packets[run.run_id] = packet
         return run
 
+    def plan_with_feedback(
+        self, packet: EvidencePacket, feedback: Mapping[str, Any]
+    ) -> AiPlanningRun:
+        """Start a new immutable run with an evidence-bound user adjustment."""
+        if not isinstance(feedback, Mapping) or not feedback:
+            raise AiPlanningError("AI_USER_FEEDBACK_INVALID")
+        run = self._infer(packet, revision_count=0, feedback=feedback)
+        self._packets[run.run_id] = packet
+        return run
+
     def _infer(
         self,
         packet: EvidencePacket,

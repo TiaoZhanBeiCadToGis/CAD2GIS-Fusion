@@ -602,6 +602,21 @@ def _ai_planner(model: str) -> AiPlanner:
     return AiPlanner(config=config)
 
 
+class _FeedbackPlanner:
+    def __init__(self, planner: AiPlanner, feedback: Mapping[str, Any]) -> None:
+        self.planner = planner
+        self.feedback = dict(feedback)
+
+    def standard_chunks_for(self, workspace, selected_gap_ids):
+        return self.planner.standard_chunks_for(workspace, selected_gap_ids)
+
+    def plan(self, packet):
+        return self.planner.plan_with_feedback(packet, self.feedback)
+
+    def revise(self, run, feedback):
+        return self.planner.revise(run, feedback)
+
+
 def _ai_run_response(workspace: DesignWorkspace, run_id: str) -> dict[str, Any]:
     service = AiDesignService.open(workspace)
     manifest = service.summary(run_id)
@@ -1454,6 +1469,83 @@ def get_ai_design_run(job_id: str, run_id: str) -> JSONResponse:
             return JSONResponse(
                 content=_serialize_response(_ai_run_response(workspace, run_id))
             )
+    except HTTPException:
+        raise
+    except (AiPlanningError, AiGuardrailError, ValueError) as exc:
+        raise _ai_http_exception(exc) from exc
+    except (DesignWorkspaceError, DesignVersionError, ReviewError) as exc:
+        raise _design_http_exception(exc) from exc
+
+
+@app.post("/jobs/{job_id}/design/ai/runs/{run_id}/revise")
+def revise_ai_design_run(
+    job_id: str, run_id: str, payload: Any = Body(None)
+) -> JSONResponse:
+    """Create a new run from user-selected refs already present in the evidence packet."""
+    values = _design_payload(
+        payload,
+        allowed={
+            "anchor_refs", "via_refs", "route_policy", "actor", "reason",
+            "expected_revision",
+        },
+        required={
+            "anchor_refs", "via_refs", "route_policy", "actor", "reason",
+            "expected_revision",
+        },
+    )
+    anchor_refs = _design_string_list(values, "anchor_refs")
+    via_refs = _design_string_list(values, "via_refs", allow_empty=True)
+    route_policy = _design_text(values, "route_policy").upper()
+    if route_policy not in {"REUSE_FIRST", "SHORTEST_VALID", "MIN_NEW_BUILD", "BALANCED"}:
+        raise HTTPException(400, "route_policy 不受支持")
+    revision = values.get("expected_revision")
+    if isinstance(revision, bool) or not isinstance(revision, int) or revision < 0:
+        raise HTTPException(400, "expected_revision 必须是非负整数")
+    try:
+        with _design_operation_lock(job_id):
+            workspace = _design_workspace(job_id, require_started=True)
+            previous = _ai_run_response(workspace, run_id)
+            packet = previous["evidence_packet"]
+            known_refs = {
+                str(item.get("object_ref"))
+                for item in packet.get("fact_objects", ())
+                if item.get("object_ref")
+            }
+            requested_refs = set(anchor_refs) | set(via_refs)
+            if not requested_refs <= known_refs:
+                raise HTTPException(
+                    422,
+                    detail={
+                        "code": "AI_ADJUSTMENT_REFERENCE_INVALID",
+                        "message": "锚点和途经对象必须来自原证据包",
+                        "context": {},
+                    },
+                )
+            feedback = {
+                "kind": "USER_ADJUSTMENT",
+                "anchor_refs": anchor_refs,
+                "via_refs": via_refs,
+                "route_policy": route_policy,
+                "reason": _design_text(values, "reason"),
+            }
+            planner = _ai_planner(str(previous["model"]))
+            planner.prompt_version = (
+                f"{getattr(planner, 'prompt_version', 'ai-design-v1')}"
+                f"+user-adjustment-{revision + 1}"
+            )
+            service = AiDesignService.open(workspace)
+            run = service.plan(
+                packet["selected_gap_ids"], _FeedbackPlanner(planner, feedback)
+            )
+            adjustment = service.record_user_adjustment(
+                run_id,
+                feedback,
+                actor=_design_text(values, "actor"),
+                expected_revision=revision,
+            )
+            response = _ai_run_response(workspace, run.run_id)
+            response["user_adjustment"] = adjustment
+            return JSONResponse(content=_serialize_response(response))
     except HTTPException:
         raise
     except (AiPlanningError, AiGuardrailError, ValueError) as exc:

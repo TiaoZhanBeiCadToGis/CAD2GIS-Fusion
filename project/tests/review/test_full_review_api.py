@@ -90,6 +90,7 @@ def test_soft_insight_api_keeps_local_llm_decisions_separate(
     assert generated.status_code == 200, generated.text
     body = generated.json()
     assert body["soft_insights"]["decision_authority"] == "LOCAL_LLM"
+    assert body["soft_insight_decision_revision"] == 0
     insight_id = body["soft_insights"]["items"][0]["insight_id"]
     decided = client.post(
         f"/jobs/{job_id}/review/insights/{insight_id}/decision",
@@ -102,6 +103,7 @@ def test_soft_insight_api_keeps_local_llm_decisions_separate(
     )
     assert decided.status_code == 200
     assert decided.json()["insight_decision"]["revision"] == 1
+    assert decided.json()["soft_insight_decision_revision"] == 1
     assert decided.json()["findings"] == analyzed["findings"]
 
 

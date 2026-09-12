@@ -71,6 +71,9 @@ class _ApiPlanner:
     def revise(self, run, feedback):
         return run
 
+    def plan_with_feedback(self, packet, feedback):
+        return self.plan(packet)
+
 
 def test_ai_scenario_endpoint_reports_real_model_and_relative_artifacts(
     design_api, monkeypatch
@@ -129,3 +132,42 @@ def test_ai_endpoint_rejects_unknown_body_and_reports_missing_model(
     )
     assert response.status_code == 503
     assert response.json()["detail"]["code"] == "LOCAL_MODEL_UNAVAILABLE"
+
+
+def test_ai_replan_accepts_only_refs_from_the_original_evidence(
+    design_api, monkeypatch
+):
+    client, api, job_id = design_api
+    summary = client.post(f"/jobs/{job_id}/design/analyze").json()
+    gap_id = next(item["gap_id"] for item in summary["gaps"])
+    monkeypatch.setattr(api, "AiPlanner", _ApiPlanner)
+    monkeypatch.setattr(api.local_model_runtime, "require_model", lambda model: {
+        "models": [{"id": model, "installed": True, "digest": "fixture-model-digest"}]
+    })
+    planned = client.post(
+        f"/jobs/{job_id}/design/ai/scenarios",
+        json={"selected_gap_ids": [gap_id], "model": "qwen3:4b"},
+    ).json()
+    refs = [item["object_ref"] for item in planned["evidence_packet"]["fact_objects"]]
+    anchor = next(ref for ref in refs if ref.startswith("BOITE:"))
+
+    invalid = client.post(
+        f"/jobs/{job_id}/design/ai/runs/{planned['run_id']}/revise",
+        json={
+            "anchor_refs": ["BOITE:INVENTED"], "via_refs": [],
+            "route_policy": "REUSE_FIRST", "actor": "TL", "reason": "fixture",
+            "expected_revision": 0,
+        },
+    )
+    assert invalid.status_code == 422
+
+    revised = client.post(
+        f"/jobs/{job_id}/design/ai/runs/{planned['run_id']}/revise",
+        json={
+            "anchor_refs": [anchor], "via_refs": [],
+            "route_policy": "REUSE_FIRST", "actor": "TL", "reason": "fixture",
+            "expected_revision": 0,
+        },
+    )
+    assert revised.status_code == 200, revised.text
+    assert revised.json()["user_adjustment"]["revision"] == 1

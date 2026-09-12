@@ -281,20 +281,36 @@ class ReviewWorkspace:
             run, ground_truth_path if ground_truth_path.is_file() else None
         )
         insight_summary = None
+        insight_decisions = None
         insight_directory = self._insight_directory(run_id)
         if insight_directory.is_dir():
             try:
                 insight_summary = json.loads(
                     (insight_directory / "insights.json").read_text(encoding="utf-8")
                 )
+                insight_decisions = json.loads(
+                    (insight_directory / "decisions.json").read_text(encoding="utf-8")
+                )
             except (OSError, UnicodeError, json.JSONDecodeError) as exc:
                 raise ReviewWorkspaceError("INSIGHT_RUN_INVALID") from exc
+            if (
+                insight_decisions.get("review_run_id") != run_id
+                or not isinstance(insight_decisions.get("revision"), int)
+                or not isinstance(insight_decisions.get("entries"), list)
+            ):
+                raise ReviewWorkspaceError("INSIGHT_RUN_INVALID")
         return {
             **run.to_record(),
             "metrics": calculate_review_metrics(run, decisions, ground_truth),
             "decision_revision": int(journal["revision"]),
             "latest_decisions": latest,
             "soft_insights": insight_summary,
+            "soft_insight_decision_revision": (
+                None if insight_decisions is None else insight_decisions["revision"]
+            ),
+            "soft_insight_decisions": (
+                [] if insight_decisions is None else insight_decisions["entries"]
+            ),
             "artifacts": {
                 "json": (relative / "review.json").as_posix(),
                 "geopackage": (relative / "review.gpkg").as_posix(),
