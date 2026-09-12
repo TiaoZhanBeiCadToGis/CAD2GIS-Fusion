@@ -73,7 +73,7 @@ catch {
 }
 
 if ($Download) {
-    & $exe pull $Model
+    $pullOutput = & $exe pull $Model 2>&1
     if ($LASTEXITCODE -ne 0) { throw 'Model download failed.' }
 }
 $tags = Invoke-RestMethod 'http://127.0.0.1:11434/api/tags'

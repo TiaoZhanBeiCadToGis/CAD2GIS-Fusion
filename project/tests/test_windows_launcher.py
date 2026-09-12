@@ -41,6 +41,15 @@ def test_launcher_validate_only_resolves_runtime_without_starting_server():
     assert Path(payload["python"]).resolve() == Path(sys.executable).resolve()
     assert Path(payload["start_script"]).resolve() == REPO_ROOT / "web" / "start-web.ps1"
     assert payload["url"] == "http://127.0.0.1:8000/"
+    assert payload["model"] == "qwen3:4b"
+    assert Path(payload["model_start_script"]).resolve() == (
+        REPO_ROOT / "project" / "scripts" / "start-local-model.ps1"
+    )
+    assert payload["health_urls"] == [
+        "http://127.0.0.1:11434/api/tags",
+        "http://127.0.0.1:8000/health",
+        "http://127.0.0.1:8000/models",
+    ]
 
 
 @pytest.mark.skipif(
@@ -63,6 +72,7 @@ def test_launcher_starts_production_preview_without_opening_browser():
             str(LAUNCHER),
             "-NoBrowser",
             "-Silent",
+            "-SkipModelProbe",
             "-Python",
             sys.executable,
         ],

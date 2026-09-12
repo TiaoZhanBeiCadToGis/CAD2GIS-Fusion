@@ -1,10 +1,17 @@
 [CmdletBinding()]
-param([switch]$SkipInstall, [switch]$Production, [string]$Python = '')
+param(
+    [switch]$SkipInstall,
+    [switch]$Production,
+    [string]$Python = '',
+    [ValidateSet('qwen3:0.6b','qwen3:1.7b','qwen3:4b','qwen3:8b')]
+    [string]$Model = 'qwen3:4b'
+)
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path $PSScriptRoot -Parent
 $projectRoot = Join-Path $repoRoot 'project'
+$env:CAD2GIS_LOCAL_MODEL = $Model
 if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
     throw 'Install Node.js LTS (22.12 or newer), then reopen PowerShell.'
 }

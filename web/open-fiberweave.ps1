@@ -1,8 +1,12 @@
 [CmdletBinding()]
 param(
     [string]$Python = '',
+    [ValidateSet('qwen3:0.6b','qwen3:1.7b','qwen3:4b','qwen3:8b')]
+    [string]$Model = 'qwen3:4b',
     [switch]$ValidateOnly,
     [switch]$InstallDependencies,
+    [switch]$RequireAI,
+    [switch]$SkipModelProbe,
     [switch]$NoBrowser,
     [switch]$Silent
 )
@@ -12,7 +16,13 @@ $ErrorActionPreference = 'Stop'
 
 $repoRoot = [System.IO.Path]::GetFullPath((Split-Path $PSScriptRoot -Parent))
 $startScript = Join-Path $repoRoot 'web\start-web.ps1'
+$modelStartScript = Join-Path $repoRoot 'project\scripts\start-local-model.ps1'
 $url = 'http://127.0.0.1:8000/'
+$healthUrls = @(
+    'http://127.0.0.1:11434/api/tags',
+    'http://127.0.0.1:8000/health',
+    'http://127.0.0.1:8000/models'
+)
 
 function Resolve-FiberWeavePython {
     param([string]$Requested)
@@ -64,14 +74,23 @@ function Show-FiberWeaveError {
 }
 
 try {
+    if ($RequireAI -and $SkipModelProbe) {
+        throw '-RequireAI and -SkipModelProbe cannot be used together.'
+    }
     if (-not (Test-Path -LiteralPath $startScript -PathType Leaf)) {
         throw "The website startup script does not exist: $startScript"
+    }
+    if (-not (Test-Path -LiteralPath $modelStartScript -PathType Leaf)) {
+        throw "The model startup script does not exist: $modelStartScript"
     }
     $resolvedPython = Resolve-FiberWeavePython -Requested $Python
     $configuration = [ordered]@{
         repo_root = $repoRoot
         python = $resolvedPython
         start_script = [System.IO.Path]::GetFullPath($startScript)
+        model = $Model
+        model_start_script = [System.IO.Path]::GetFullPath($modelStartScript)
+        health_urls = $healthUrls
         url = $url
     }
     if ($ValidateOnly) {
@@ -83,17 +102,48 @@ try {
     New-Item -ItemType Directory -Path $logRoot -Force | Out-Null
     $launcherLog = Join-Path $logRoot 'launcher.log'
     $launcherErrorLog = Join-Path $logRoot 'launcher-error.log'
+    $aiReady = $false
+    $aiFailure = $null
+
+    if (-not $SkipModelProbe) {
+        try {
+            $modelResult = & $modelStartScript -Model $Model | ConvertFrom-Json
+            $aiReady = $modelResult.actual_inference -eq $true
+            if (-not $aiReady) { throw 'The local model did not pass actual inference.' }
+        }
+        catch {
+            $aiFailure = $_.Exception.Message
+            if ($RequireAI) {
+                throw "Local AI is required but unavailable: $aiFailure"
+            }
+        }
+    }
+
     $startParameters = @{
         Production = $true
         Python = $resolvedPython
+        Model = $Model
     }
     if (-not $InstallDependencies -and (Test-Path -LiteralPath (Join-Path $repoRoot 'web\node_modules'))) {
         $startParameters.SkipInstall = $true
     }
-    "Starting FiberWeave from $repoRoot" | Set-Content -LiteralPath $launcherLog -Encoding UTF8
+    @(
+        "Starting FiberWeave from $repoRoot"
+        "model=$Model"
+        "ai_ready=$($aiReady.ToString().ToLowerInvariant())"
+    ) | Set-Content -LiteralPath $launcherLog -Encoding UTF8
     & $startScript @startParameters
     "Ready: $url" | Add-Content -LiteralPath $launcherLog -Encoding UTF8
-    if (Test-Path -LiteralPath $launcherErrorLog) {
+
+    if ($aiFailure) {
+        @(
+            'ai_ready=false'
+            "model=$Model"
+            "reason=$aiFailure"
+            "remediation=powershell -NoProfile -ExecutionPolicy Bypass -File `"$repoRoot\project\scripts\setup-local-runtime.ps1`" -InstallOllama -PullModel -Model $Model"
+        ) | Set-Content -LiteralPath $launcherErrorLog -Encoding UTF8
+    }
+    elseif (Test-Path -LiteralPath $launcherErrorLog) {
         Remove-Item -LiteralPath $launcherErrorLog -Force
     }
     if (-not $NoBrowser) {
