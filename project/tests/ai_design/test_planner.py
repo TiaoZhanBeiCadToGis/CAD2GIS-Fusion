@@ -149,3 +149,27 @@ def test_local_model_accepts_only_deterministic_tested_options(monkeypatch) -> N
         local_models.chat_json("qwen3:4b", "system", "prompt", options={"temperature": 0.2})
     with pytest.raises(ValueError, match="不支持"):
         local_models.chat_json("qwen3:4b", "system", "prompt", options={"remote_url": "x"})
+
+
+def test_standard_retrieval_uses_configured_bounded_chunk_count(
+    ai_workspace, standard_chunks, tmp_path, monkeypatch
+) -> None:
+    index = tmp_path / "knowledge.sqlite3"
+    index.write_bytes(b"fixture")
+    observed = {}
+
+    def retrieve(_index, _query, **kwargs):
+        observed.update(kwargs)
+        return standard_chunks
+
+    monkeypatch.setattr("cad2gis.knowledge.retriever.retrieve", retrieve)
+    config = {
+        **planner_config(),
+        "knowledge_index_path": str(index),
+        "max_standard_chunks": 3,
+    }
+    planner = AiPlanner(RecordingModelClient([]), config)
+    gap_id = ai_workspace._inventory.gaps[0].gap_id
+
+    assert planner.standard_chunks_for(ai_workspace, [gap_id]) == standard_chunks
+    assert observed["limit"] == 3

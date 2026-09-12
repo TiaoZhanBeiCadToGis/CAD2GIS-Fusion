@@ -91,6 +91,9 @@ class AiPlanner:
             raise ValueError("AI planner max_revisions must remain 2")
         if int(self.config.get("max_alternatives", 3)) != 3:
             raise ValueError("AI planner max_alternatives must remain 3")
+        self.max_standard_chunks = int(self.config.get("max_standard_chunks", 3))
+        if not 1 <= self.max_standard_chunks <= 6:
+            raise ValueError("AI planner max_standard_chunks must be between 1 and 6")
         self._packets: dict[str, EvidencePacket] = {}
 
     def _discover_model_digest(self) -> str:
@@ -141,10 +144,10 @@ class AiPlanner:
                 profile=inventory.profile,
                 object_types=object_types,
                 rule_ids=rule_ids,
-                limit=6,
+                limit=self.max_standard_chunks,
             )
             if chunks:
-                return chunks
+                return tuple(chunks[:self.max_standard_chunks])
         raise AiPlanningError("AI_STANDARD_EVIDENCE_NOT_FOUND")
 
     def _options(self) -> dict[str, int | float]:

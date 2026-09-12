@@ -1,12 +1,16 @@
 from __future__ import annotations
 
 import json
+from types import SimpleNamespace
 
+import pandas as pd
 import pytest
+from shapely.geometry import Point
 
 from cad2gis.ai_design.evidence import build_evidence_packet
 from cad2gis.ai_design.guardrails import AiGuardrailError, validate_design_intent
 from cad2gis.ai_design.models import AiPlanningRun
+from cad2gis.design.gaps import EngineeringGap, GapKind, GapSeverity
 
 
 def test_evidence_packet_contains_only_selected_reachable_evidence(
@@ -22,6 +26,52 @@ def test_evidence_packet_contains_only_selected_reachable_evidence(
     assert "OPENAI_API_KEY" not in encoded
     assert "must-not-leak" not in encoded
     assert packet.input_sha256 == "A" * 64
+
+
+def test_selected_anchor_does_not_fan_out_to_unselected_premises(
+    ai_workspace, standard_chunks
+) -> None:
+    original = ai_workspace._inventory.gaps[0]
+    selected = EngineeringGap.create(
+        input_version=ai_workspace._inventory.input_version,
+        kind=GapKind.UNCONNECTED_PREMISE,
+        severity=GapSeverity.REVIEW,
+        layer="IMB",
+        object_ids=("IMB:1", "BOITE:B1"),
+        rule_id=original.rule_id,
+        summary=original.summary,
+        evidence=original.evidence,
+        allowed_actions=original.allowed_actions,
+    )
+    ai_workspace._inventory.gaps = (selected,)
+    unrelated = pd.DataFrame([
+        {"CODE": f"U-{index}", "TYPE_IMB": "HOUSE", "geometry": Point(index, 9)}
+        for index in range(12)
+    ])
+    ai_workspace._package.layers["IMB"] = pd.concat(
+        [ai_workspace._package.layers["IMB"], unrelated], ignore_index=True
+    )
+    extra_relations = tuple(
+        SimpleNamespace(
+            rule_id="REL-001",
+            relation_type="SERVICE",
+            confirmation_status="CONFIRMED",
+            source_layer="IMB",
+            source_code=f"U-{index}",
+            target_layer="BOITE",
+            target_object_code="B1",
+        )
+        for index in range(12)
+    )
+    ai_workspace._package.relations = (
+        *ai_workspace._package.relations,
+        *extra_relations,
+    )
+
+    packet = build_evidence_packet(ai_workspace, [selected.gap_id], standard_chunks)
+
+    assert set(packet.fact_refs) == {"IMB:1", "BOITE:B1"}
+    assert len(packet.network_paths) == 1
 
 
 def test_guardrail_rejects_fabricated_reference_and_unproven_number(

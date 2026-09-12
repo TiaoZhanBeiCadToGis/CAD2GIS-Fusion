@@ -20,6 +20,7 @@ _ATTRIBUTE_KEYS = frozenset({
     "CAPACITY", "CAPACITE", "NB_FIBRE", "NB_FIBRES", "FIBER_COUNT",
     "ORIGINE", "EXTREMITE", "ORIGIN", "DESTINATION", "BOITE", "PTECH",
 })
+_MAX_RELATED_PATHS_PER_SELECTED_OBJECT = 4
 
 
 def _text(value: Any) -> str:
@@ -150,16 +151,41 @@ def build_evidence_packet(
     selected_refs = {ref for gap in selected for ref in gap.object_ids}
     rows = _all_rows(package)
 
-    reachable = set(selected_refs)
-    network_paths: list[dict[str, Any]] = []
+    parsed_relations: list[tuple[str, str, dict[str, Any]]] = []
     for relation in package.relations:
         parsed = _relation_record(relation)
         if parsed is None:
             continue
-        source_ref, target_ref, record = parsed
-        if source_ref in selected_refs or target_ref in selected_refs:
-            reachable.update((source_ref, target_ref))
-            network_paths.append(record)
+        parsed_relations.append(parsed)
+
+    # Keep exact selected-to-selected relations first.  For a selected object
+    # without such a relation (for example a CABLE gap), admit only a bounded
+    # one-hop neighbourhood.  A high-degree BOITE must not pull every other
+    # served premise into an unrelated customer's model prompt.
+    chosen: dict[str, tuple[str, str, dict[str, Any]]] = {}
+    covered: set[str] = set()
+    for source_ref, target_ref, record in parsed_relations:
+        if source_ref in selected_refs and target_ref in selected_refs:
+            chosen[record["path_id"]] = (source_ref, target_ref, record)
+            covered.update((source_ref, target_ref))
+    for selected_ref in sorted(selected_refs - covered):
+        adjacent = sorted(
+            (
+                item for item in parsed_relations
+                if selected_ref in item[:2]
+            ),
+            key=lambda item: item[2]["path_id"],
+        )
+        for source_ref, target_ref, record in adjacent[
+            :_MAX_RELATED_PATHS_PER_SELECTED_OBJECT
+        ]:
+            chosen[record["path_id"]] = (source_ref, target_ref, record)
+
+    reachable = set(selected_refs)
+    network_paths: list[dict[str, Any]] = []
+    for source_ref, target_ref, record in chosen.values():
+        reachable.update((source_ref, target_ref))
+        network_paths.append(record)
 
     fact_objects = [rows[ref][1] for ref in sorted(reachable) if ref in rows]
     unavailable = [
