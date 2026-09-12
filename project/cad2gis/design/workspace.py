@@ -952,6 +952,8 @@ class DesignWorkspace:
                     execute_intent(
                         intent, packet, self, run_id=run.run_id,
                         actual_model_inference=run.actual_model_inference,
+                        model_digest=run.model_digest,
+                        knowledge_index_digest=run.knowledge_index_digest,
                     )
                     for intent in run.intents
                 ]

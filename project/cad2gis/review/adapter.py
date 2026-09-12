@@ -98,7 +98,10 @@ def _read_layers(path: Path) -> tuple[dict[str, gpd.GeoDataFrame], dict[str, str
                 "GPKG_LAYER_READ_ERROR", f"cannot read layer {name}"
             ) from exc
         layers[name] = frame.copy(deep=True)
-        crs_by_layer[name] = frame.crs.to_string() if frame.crs is not None else None
+        if geometry_type is None:
+            crs_by_layer[name] = None
+        else:
+            crs_by_layer[name] = frame.crs.to_string() if frame.crs is not None else None
     return layers, crs_by_layer
 
 
@@ -162,7 +165,9 @@ def load_design_version_dataset(
         raise ReviewAdapterError("VERSION_MANIFEST_INVALID", "version identity mismatch")
     source_dataset = load_conversion_dataset(root, catalog)
     proposed = _safe_child(
-        version_root, "proposed_design.gpkg", code="VERSION_PATH_ESCAPE"
+        version_root,
+        "approved_candidates/proposed_design.gpkg",
+        code="VERSION_PATH_ESCAPE",
     )
     proposal_layers, proposal_crs = _read_layers(proposed)
     layers = {name: frame.copy(deep=True) for name, frame in source_dataset.layers.items()}

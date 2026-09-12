@@ -47,7 +47,7 @@ _CANDIDATE_PACKAGE_FILES = (
     "run_manifest.json",
 )
 
-_VERSION_MANIFEST_KEYS = {
+_LEGACY_VERSION_MANIFEST_KEYS = {
     "schema_version",
     "version_id",
     "status",
@@ -64,6 +64,41 @@ _VERSION_MANIFEST_KEYS = {
     "included_candidate_ids",
     "files",
 }
+_AI_VERSION_KEYS = {"ai_run_ids", "model_digests", "knowledge_index_digests"}
+_VERSION_MANIFEST_KEYS = _LEGACY_VERSION_MANIFEST_KEYS | _AI_VERSION_KEYS
+
+
+def _ai_provenance(scenarios: Sequence[Scenario]) -> dict[str, list[str]]:
+    run_ids: set[str] = set()
+    model_digests: set[str] = set()
+    index_digests: set[str] = set()
+    for scenario in scenarios:
+        for candidate in [*scenario.candidate_objects, *scenario.candidate_relations]:
+            intent_id = candidate.attributes.get("AI_INTENT_ID")
+            if not intent_id:
+                continue
+            if candidate.attributes.get("ACTUAL_MODEL_INFERENCE") is not True:
+                raise DesignVersionError(
+                    "AI_PROVENANCE_INVALID",
+                    "AI-generated candidates require actual model inference",
+                )
+            values = {
+                "ai_run_ids": candidate.attributes.get("AI_RUN_ID"),
+                "model_digests": candidate.attributes.get("MODEL_DIGEST"),
+                "knowledge_index_digests": candidate.attributes.get("KNOWLEDGE_INDEX_DIGEST"),
+            }
+            if any(not isinstance(value, str) or not value.strip() for value in values.values()):
+                raise DesignVersionError(
+                    "AI_PROVENANCE_INVALID", "AI candidate provenance is incomplete"
+                )
+            run_ids.add(values["ai_run_ids"].strip())
+            model_digests.add(values["model_digests"].strip())
+            index_digests.add(values["knowledge_index_digests"].strip())
+    return {
+        "ai_run_ids": sorted(run_ids),
+        "model_digests": sorted(model_digests),
+        "knowledge_index_digests": sorted(index_digests),
+    }
 
 
 def _sha256_file(path: Path, chunk_size: int = 1024 * 1024) -> str:
@@ -554,6 +589,7 @@ def _load_existing(
     expected_evidence: Mapping[str, Any],
     expected_scores: Mapping[str, Any],
     expected_alternatives: Mapping[str, Any],
+    ai_provenance: Mapping[str, list[str]],
 ) -> DesignVersion:
     loaded = load_design_version(destination)
     manifest = loaded.manifest
@@ -568,6 +604,7 @@ def _load_existing(
         "review_journal_sha256": journal_hash,
         "selected_candidate_ids": list(selected),
         "included_candidate_ids": list(included),
+        **dict(ai_provenance),
     }
     if any(manifest.get(key) != value for key, value in fixed.items()):
         raise DesignVersionError(
@@ -629,7 +666,7 @@ def load_design_version(directory: str | Path) -> DesignVersion:
             )
     manifest = _read_manifest(destination / "design_version_manifest.json")
     if (
-        set(manifest) != _VERSION_MANIFEST_KEYS
+        set(manifest) not in (_VERSION_MANIFEST_KEYS, _LEGACY_VERSION_MANIFEST_KEYS)
         or manifest.get("schema_version") != DESIGN_VERSION_SCHEMA_VERSION
         or manifest.get("status") != "DESIGN_DRAFT"
         or manifest.get("publication_status") != "NOT_PUBLISHED"
@@ -672,6 +709,17 @@ def load_design_version(directory: str | Path) -> DesignVersion:
         raise DesignVersionError(
             "VERSION_INVALID", "version contains a non-approved candidate"
         )
+    observed_ai = _ai_provenance(package.scenarios)
+    manifest_ai = {
+        key: manifest.get(key, []) for key in sorted(_AI_VERSION_KEYS)
+    }
+    if any(
+        not isinstance(value, list)
+        or value != sorted(set(value))
+        or not all(isinstance(item, str) and item.strip() for item in value)
+        for value in manifest_ai.values()
+    ) or manifest_ai != observed_ai:
+        raise DesignVersionError("VERSION_INVALID", "AI provenance mismatch")
     selected = manifest.get("selected_candidate_ids")
     included = manifest.get("included_candidate_ids")
     if (
@@ -792,6 +840,8 @@ def load_design_version(directory: str | Path) -> DesignVersion:
         "selected_candidate_ids": selected,
         "included_candidate_ids": included,
     }
+    if _AI_VERSION_KEYS <= set(manifest):
+        identity_payload.update(manifest_ai)
     expected_id = _canonical_digest(identity_payload, "DVER-")[:29]
     if expected_id != destination.name:
         raise DesignVersionError(
@@ -925,6 +975,7 @@ def create_design_version(
             )
         journal_hash = _sha256_file(frozen_journal)
         approved_scenarios = _approved_scenarios(relevant_scenarios, included_set)
+        ai_provenance = _ai_provenance(approved_scenarios)
         evidence, scores, alternatives = _filtered_package_values(
             source_package, approved_scenarios, included_set
         )
@@ -947,6 +998,7 @@ def create_design_version(
             "rule_versions": sorted({item.rule_version for item in relevant_scenarios}),
             "selected_candidate_ids": list(selected),
             "included_candidate_ids": list(included),
+            **ai_provenance,
         }
         version_id = _canonical_digest(version_payload, "DVER-")[:29]
         destination = root / version_id
@@ -962,6 +1014,7 @@ def create_design_version(
             "expected_evidence": evidence,
             "expected_scores": scores,
             "expected_alternatives": alternatives,
+            "ai_provenance": ai_provenance,
         }
 
         _assert_live_inputs_unchanged(live_fingerprints)
@@ -1001,6 +1054,7 @@ def create_design_version(
             "rule_versions": version_payload["rule_versions"],
             "selected_candidate_ids": list(selected),
             "included_candidate_ids": list(included),
+            **ai_provenance,
             "files": _manifest_files(staging),
         }
         (staging / "design_version_manifest.json").write_text(

@@ -268,6 +268,15 @@ class ReviewRun:
     evaluations: tuple[RuleEvaluation, ...]
     findings: tuple[ReviewFinding, ...]
 
+    @property
+    def target_version(self) -> str | None:
+        """Return the version suffix pinned by the design-version adapter."""
+
+        if self.target_type != "DESIGN_VERSION" or ":" not in self.input_version:
+            return None
+        value = self.input_version.rsplit(":", 1)[-1]
+        return value if value.startswith("DVER-") else None
+
     @classmethod
     def create(
         cls,

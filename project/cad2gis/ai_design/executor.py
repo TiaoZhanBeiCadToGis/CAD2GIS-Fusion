@@ -49,6 +49,8 @@ def execute_intent(
     *,
     run_id: str = "AI-RUN-NOT-PERSISTED",
     actual_model_inference: bool = True,
+    model_digest: str = "MODEL_DIGEST_NOT_PERSISTED",
+    knowledge_index_digest: str = "KNOWLEDGE_INDEX_NOT_PERSISTED",
 ) -> ScenarioExecution:
     known = set(packet.fact_refs)
     source_refs = tuple(dict.fromkeys((*intent.target_refs, *intent.anchor_refs, *intent.via_refs)))
@@ -71,6 +73,8 @@ def execute_intent(
         "evidence_refs": list(intent.evidence_refs),
         "source_refs": list(source_refs),
         "actual_model_inference": actual_model_inference,
+        "model_digest": model_digest,
+        "knowledge_index_digest": knowledge_index_digest,
     }
     if intent.task_kind is TaskKind.PREMISE_CONNECTION:
         allowed_anchors = {ref for ref in selected_object_refs if ref.startswith("BOITE:")}

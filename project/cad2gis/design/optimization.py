@@ -339,6 +339,8 @@ def generate_optimization_scenario(
                     "STANDARD_REFS": list(ai_context["standard_refs"]),
                     "EVIDENCE_REFS": list(ai_context["evidence_refs"]),
                     "ACTUAL_MODEL_INFERENCE": bool(ai_context["actual_model_inference"]),
+                    "MODEL_DIGEST": ai_context["model_digest"],
+                    "KNOWLEDGE_INDEX_DIGEST": ai_context["knowledge_index_digest"],
                 }),
             },
             extensions={
