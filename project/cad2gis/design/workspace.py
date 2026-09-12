@@ -234,6 +234,10 @@ class DesignWorkspace:
         return self.design_dir / "versions"
 
     @property
+    def ai_runs_index_path(self) -> Path:
+        return self.design_dir / "ai" / "current_runs.json"
+
+    @property
     def fact_gpkg(self) -> Path:
         manifest = self._load_conversion_manifest()
         return self._primary_gpkg(manifest)
@@ -867,6 +871,159 @@ class DesignWorkspace:
             )
         return scenario
 
+    def _record_ai_run(self, run, *, approvable: bool) -> None:
+        payload: dict[str, Any] = {"schema_version": "1.0", "runs": []}
+        if self.ai_runs_index_path.is_file():
+            try:
+                loaded = json.loads(self.ai_runs_index_path.read_text(encoding="utf-8"))
+            except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+                raise DesignWorkspaceError("AI_RUN_INDEX_INVALID", str(exc)) from exc
+            if not isinstance(loaded, Mapping) or not isinstance(loaded.get("runs"), list):
+                raise DesignWorkspaceError("AI_RUN_INDEX_INVALID", "runs must be a list")
+            payload = dict(loaded)
+        summary = {**run.to_record(), "approvable": bool(approvable)}
+        existing = [item for item in payload["runs"] if item.get("run_id") != run.run_id]
+        payload["runs"] = sorted([*existing, summary], key=lambda item: item["run_id"])
+        _atomic_json(self.ai_runs_index_path, payload)
+
+    @staticmethod
+    def _final_ai_run(run, *, status: str, scenario_ids=(), constraint_rounds=None):
+        from cad2gis.ai_design.models import AiPlanningRun
+
+        return AiPlanningRun.create(
+            status=status,
+            actual_model_inference=run.actual_model_inference,
+            model=run.model,
+            model_digest=run.model_digest,
+            knowledge_index_digest=run.knowledge_index_digest,
+            intents=run.intents,
+            constraint_rounds=(
+                run.constraint_rounds if constraint_rounds is None else tuple(constraint_rounds)
+            ),
+            scenario_ids=tuple(scenario_ids),
+            revision_count=run.revision_count,
+            packet_id=run.packet_id,
+            prompt_version=run.prompt_version,
+            response_digests=run.response_digests,
+            guardrail_errors=run.guardrail_errors,
+            telemetry=run.telemetry,
+            rejected_alternatives=run.rejected_alternatives,
+        )
+
+    def generate_ai_scenarios(self, selected_gap_ids: Sequence[str], planner):
+        """Plan with the local model, then execute only deterministic geometry."""
+
+        from cad2gis.ai_design.evidence import build_evidence_packet
+        from cad2gis.ai_design.executor import execute_intent
+
+        package, conversion, profile = self._load_or_freeze_input()
+        inventory = self._validated_inventory(package, profile)
+        source = self._primary_gpkg(conversion)
+        before = _sha256_file(source)
+        if before != inventory.source_gpkg_sha256:
+            raise DesignWorkspaceError("SOURCE_FACTS_CHANGED", "AI planning input is stale")
+        try:
+            if hasattr(planner, "standard_chunks_for"):
+                standard_chunks = planner.standard_chunks_for(self, selected_gap_ids)
+            else:
+                standard_chunks = tuple(planner.standard_chunks)
+            packet = build_evidence_packet(self, selected_gap_ids, standard_chunks)
+            run = planner.plan(packet)
+        except (AttributeError, TypeError, ValueError, RuntimeError) as exc:
+            raise DesignWorkspaceError("AI_PLANNING_INVALID", str(exc)) from exc
+
+        def ensure_source_unchanged() -> None:
+            after = _sha256_file(source)
+            if after != before or after != inventory.source_gpkg_sha256:
+                raise DesignWorkspaceError(
+                    "SOURCE_FACTS_CHANGED", "primary GeoPackage changed during AI design"
+                )
+
+        if run.status != "PLANNED" or not run.actual_model_inference:
+            failed = self._final_ai_run(run, status="FAILED")
+            ensure_source_unchanged()
+            self._record_ai_run(failed, approvable=False)
+            return failed
+
+        executions = []
+        while True:
+            try:
+                executions = [
+                    execute_intent(
+                        intent, packet, self, run_id=run.run_id,
+                        actual_model_inference=run.actual_model_inference,
+                    )
+                    for intent in run.intents
+                ]
+            except (TypeError, ValueError) as exc:
+                feedback = {
+                    "hard_failures": [{"code": str(exc).split(":", 1)[0], "refs": []}],
+                    "unverifiable": [],
+                }
+            else:
+                failures = [
+                    item
+                    for execution in executions
+                    for item in execution.constraint_feedback["hard_failures"]
+                ]
+                feedback = {
+                    "hard_failures": failures,
+                    "unverifiable": [
+                        item for item in failures if item.get("status") == "UNVERIFIABLE"
+                    ],
+                }
+            if not feedback["hard_failures"] and executions:
+                for execution in executions:
+                    self._persist_scenario(execution.scenario, inventory, package)
+                completed = self._final_ai_run(
+                    run,
+                    status="COMPLETED",
+                    scenario_ids=[item.scenario.scenario_id for item in executions],
+                )
+                ensure_source_unchanged()
+                self._record_ai_run(completed, approvable=True)
+                return completed
+            if run.revision_count >= 2:
+                blocked = self._final_ai_run(
+                    run,
+                    status="BLOCKED",
+                    constraint_rounds=(*run.constraint_rounds, feedback),
+                )
+                ensure_source_unchanged()
+                self._record_ai_run(blocked, approvable=False)
+                return blocked
+            try:
+                run = planner.revise(run, feedback)
+            except (TypeError, ValueError, RuntimeError) as exc:
+                failed = self._final_ai_run(
+                    run,
+                    status="FAILED",
+                    constraint_rounds=(*run.constraint_rounds, feedback),
+                )
+                ensure_source_unchanged()
+                self._record_ai_run(failed, approvable=False)
+                return failed
+
+    def load_scenario(self, scenario_id: str) -> Scenario:
+        """Load one immutable scenario package by a safe workspace-local ID."""
+
+        if (
+            not isinstance(scenario_id, str)
+            or not scenario_id.strip()
+            or Path(scenario_id).name != scenario_id
+        ):
+            raise DesignWorkspaceError("SCENARIO_ID_INVALID", "unsafe scenario ID")
+        directory = self.scenarios_dir / scenario_id
+        if not directory.is_dir() or directory.is_symlink():
+            raise DesignWorkspaceError("SCENARIO_NOT_FOUND", "scenario package does not exist")
+        try:
+            package = load_candidate_package(directory)
+        except (OSError, TypeError, ValueError) as exc:
+            raise DesignWorkspaceError("SCENARIO_PACKAGE_INVALID", str(exc)) from exc
+        if len(package.scenarios) != 1 or package.scenarios[0].scenario_id != scenario_id:
+            raise DesignWorkspaceError("SCENARIO_PACKAGE_INVALID", "scenario identity mismatch")
+        return package.scenarios[0]
+
     def _persist_scenario(
         self,
         scenario: Scenario,
@@ -1184,6 +1341,17 @@ class DesignWorkspace:
             if scenario_summaries
             else "GAPS_ANALYZED"
         )
+        ai_runs: list[dict[str, Any]] = []
+        if self.ai_runs_index_path.is_file():
+            try:
+                ai_payload = json.loads(self.ai_runs_index_path.read_text(encoding="utf-8"))
+                if isinstance(ai_payload, Mapping) and isinstance(ai_payload.get("runs"), list):
+                    ai_runs = list(ai_payload["runs"])
+                else:
+                    raise ValueError("runs must be a list")
+            except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
+                raise DesignWorkspaceError("AI_RUN_INDEX_INVALID", str(exc)) from exc
+            artifacts["ai_runs"] = "design/ai/current_runs.json"
         return {
             "schema_version": WORKSPACE_SCHEMA_VERSION,
             "stage": stage,
@@ -1200,6 +1368,8 @@ class DesignWorkspace:
             "scenarios": scenario_summaries,
             "version_count": len(version_summaries),
             "versions": version_summaries,
+            "ai_run_count": len(ai_runs),
+            "ai_runs": ai_runs,
             "available_actions": [
                 "REVIEW_GAPS",
                 "GENERATE_SCENARIO",

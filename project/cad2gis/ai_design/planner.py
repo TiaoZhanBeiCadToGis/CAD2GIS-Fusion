@@ -6,6 +6,7 @@ from collections.abc import Mapping
 from hashlib import sha256
 import json
 from pathlib import Path
+import sqlite3
 from time import perf_counter
 from typing import Any
 
@@ -15,6 +16,9 @@ from cad2gis import local_models
 
 from .guardrails import AiGuardrailError, validate_design_intent
 from .models import AiPlanningRun, DesignIntent, EvidencePacket, thaw_json
+
+
+_PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 _INTENT_PROPERTIES = {
@@ -61,7 +65,11 @@ def load_planner_config(path: str | Path) -> dict[str, Any]:
     payload = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     if not isinstance(payload, Mapping):
         raise ValueError("AI_PLANNER_CONFIG_INVALID")
-    return dict(payload)
+    result = dict(payload)
+    index_path = Path(str(result.get("knowledge_index_path") or ""))
+    if str(index_path) and not index_path.is_absolute():
+        result["knowledge_index_path"] = str((_PROJECT_ROOT / index_path).resolve())
+    return result
 
 
 class AiPlanner:
@@ -70,7 +78,13 @@ class AiPlanner:
         self.config = dict(config or {})
         self.model = str(self.config.get("model") or "qwen3:4b")
         self.model_digest = str(self.config.get("model_digest") or self._discover_model_digest())
-        self.index_digest = str(self.config.get("knowledge_index_digest") or "KNOWLEDGE_INDEX_NOT_BOUND")
+        self.knowledge_index_path = Path(
+            self.config.get("knowledge_index_path")
+            or _PROJECT_ROOT / "data" / "temp" / "knowledge" / "review-knowledge.sqlite3"
+        ).resolve()
+        self.index_digest = str(
+            self.config.get("knowledge_index_digest") or self._discover_index_digest()
+        )
         self.prompt_version = str(self.config.get("prompt_version") or "ai-design-v1")
         self.max_revisions = int(self.config.get("max_revisions", 2))
         if self.max_revisions != 2:
@@ -85,6 +99,53 @@ class AiPlanner:
             if item.get("id") == self.model and item.get("installed") and item.get("digest"):
                 return str(item["digest"])
         return "MODEL_DIGEST_NOT_AVAILABLE"
+
+    def _discover_index_digest(self) -> str:
+        if not self.knowledge_index_path.is_file():
+            return "KNOWLEDGE_INDEX_NOT_AVAILABLE"
+        try:
+            with sqlite3.connect(
+                f"file:{self.knowledge_index_path.as_posix()}?mode=ro", uri=True
+            ) as connection:
+                value = connection.execute(
+                    "SELECT value FROM manifest WHERE key = 'digest'"
+                ).fetchone()
+            return str(json.loads(value[0])) if value else "KNOWLEDGE_INDEX_DIGEST_MISSING"
+        except (json.JSONDecodeError, OSError, sqlite3.Error):
+            return "KNOWLEDGE_INDEX_INVALID"
+
+    def standard_chunks_for(self, workspace, selected_gap_ids):
+        if not self.knowledge_index_path.is_file():
+            raise AiPlanningError("AI_KNOWLEDGE_INDEX_NOT_AVAILABLE")
+        from cad2gis.design.gaps import GapKind
+        from cad2gis.knowledge.retriever import retrieve
+
+        package, _conversion, profile = workspace._load_or_freeze_input()
+        inventory = workspace._validated_inventory(package, profile)
+        selected = inventory.select(selected_gap_ids)
+        kinds = {gap.kind for gap in selected}
+        queries = (
+            ("光缆 接入", "入户 光缆")
+            if GapKind.UNCONNECTED_PREMISE in kinds
+            else ("线路 光缆", "光缆")
+        )
+        object_types = sorted({
+            *(gap.layer for gap in selected if gap.layer),
+            "CABLE",
+        })
+        rule_ids = sorted({gap.rule_id for gap in selected}) or ["*"]
+        for query in queries:
+            chunks = retrieve(
+                self.knowledge_index_path,
+                query,
+                profile=inventory.profile,
+                object_types=object_types,
+                rule_ids=rule_ids,
+                limit=6,
+            )
+            if chunks:
+                return chunks
+        raise AiPlanningError("AI_STANDARD_EVIDENCE_NOT_FOUND")
 
     def _options(self) -> dict[str, int | float]:
         return {

@@ -205,6 +205,7 @@ def generate_optimization_scenario(
     profile: Mapping[str, Any],
     *,
     gap_decisions: Mapping[str, GapDecision | Mapping[str, Any]] | None = None,
+    ai_context: Mapping[str, Any] | None = None,
 ) -> Scenario:
     """Create non-publishing review records for selected suspect cables."""
 
@@ -239,8 +240,7 @@ def generate_optimization_scenario(
     except (KeyError, TypeError, ValueError) as exc:
         raise OptimizationError("GAP_DECISIONS_INVALID", str(exc)) from exc
     selected = inventory.select(selected_gap_ids, kind=GapKind.SUSPECT_CABLE)
-    scenario_id = _canonical_id(
-        {
+    scenario_identity = {
             "input_version": inventory.input_version,
             "rule_version": inventory.rule_version,
             "profile": inventory.profile,
@@ -249,9 +249,10 @@ def generate_optimization_scenario(
             "selected_gap_ids": [gap.gap_id for gap in selected],
             "gap_decision_digest": decision_digest,
             "generation_rule": OPTIMIZATION_GENERATION_RULE,
-        },
-        "SCN-OPT-",
-    )
+        }
+    if ai_context is not None:
+        scenario_identity["ai_context"] = dict(ai_context)
+    scenario_id = _canonical_id(scenario_identity, "SCN-OPT-")
     cables = _cable_rows(package)
     candidates: list[CandidateObject] = []
     for gap in selected:
@@ -312,7 +313,10 @@ def generate_optimization_scenario(
             candidate_id=candidate_id,
             candidate_kind=CandidateKind.CORRECTION_CANDIDATE,
             feature_type="CABLE",
-            source_objects=[cable_id],
+            source_objects=sorted({
+                cable_id,
+                *(() if ai_context is None else tuple(ai_context.get("source_refs") or ())),
+            }),
             generation_rule=OPTIMIZATION_GENERATION_RULE,
             design_reason=(
                 "Source cable has explicit suspect evidence; this record exposes the evidence "
@@ -326,7 +330,17 @@ def generate_optimization_scenario(
             original_geometry=source_geometry,
             proposed_geometry=proposed_geometry,
             code=None,
-            attributes={"review_target": cable_id},
+            attributes={
+                "review_target": cable_id,
+                **({} if ai_context is None else {
+                    "AI_INTENT_ID": ai_context["intent_id"],
+                    "AI_RUN_ID": ai_context["run_id"],
+                    "ROUTE_POLICY": ai_context["route_policy"],
+                    "STANDARD_REFS": list(ai_context["standard_refs"]),
+                    "EVIDENCE_REFS": list(ai_context["evidence_refs"]),
+                    "ACTUAL_MODEL_INFERENCE": bool(ai_context["actual_model_inference"]),
+                }),
+            },
             extensions={
                 "source_gap_id": gap.gap_id,
                 "target_source_object": cable_id,
@@ -365,6 +379,7 @@ def generate_optimization_scenario(
             "gap_decision_snapshot": decision_records,
             "gap_decision_digest": decision_digest,
             "gap_decision_revision": decision_revision,
+            **({} if ai_context is None else {"ai_context": dict(ai_context)}),
         },
     )
     known_ids = {

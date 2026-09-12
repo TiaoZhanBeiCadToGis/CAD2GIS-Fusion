@@ -374,6 +374,7 @@ def generate_drop_scenario(
     profile: Mapping[str, Any],
     *,
     gap_decisions: Mapping[str, GapDecision | Mapping[str, Any]] | None = None,
+    ai_context: Mapping[str, Any] | None = None,
 ) -> Scenario:
     """Create deterministic, unpublished candidates for selected premise gaps."""
 
@@ -408,8 +409,7 @@ def generate_drop_scenario(
         )
     except (KeyError, TypeError, ValueError) as exc:
         raise DropRoutingError("GAP_DECISIONS_INVALID", str(exc)) from exc
-    scenario_id = _canonical_digest(
-        {
+    scenario_identity = {
             "input_version": inventory.input_version,
             "rule_version": inventory.rule_version,
             "profile": inventory.profile,
@@ -418,9 +418,10 @@ def generate_drop_scenario(
             "selected_gap_ids": [gap.gap_id for gap in selected],
             "gap_decision_digest": decision_digest,
             "generation_rule": DROP_GENERATION_RULE,
-        },
-        "SCN-DROP-",
-    )
+        }
+    if ai_context is not None:
+        scenario_identity["ai_context"] = dict(ai_context)
+    scenario_id = _canonical_digest(scenario_identity, "SCN-DROP-")
     graph = EvidenceNetworkGraph.from_input(package, profile)
     boites = _rows(package, "BOITE")
     premises = _rows(package, "IMB")
@@ -469,7 +470,8 @@ def generate_drop_scenario(
             },
             "CAND-DROP-",
         )
-        source_objects = sorted({*root.source_object_ids, *route.source_object_ids})
+        ai_refs = () if ai_context is None else tuple(ai_context.get("source_refs") or ())
+        source_objects = sorted({*root.source_object_ids, *route.source_object_ids, *ai_refs})
         custom_constraints = [
             _pass_constraint(
                 "EXPLICIT_SERVICE_RELATION",
@@ -523,6 +525,14 @@ def generate_drop_scenario(
                 "design_role": "CUSTOMER_DROP",
                 "service_boite": boite_id,
                 "premise": premise_id,
+                **({} if ai_context is None else {
+                    "AI_INTENT_ID": ai_context["intent_id"],
+                    "AI_RUN_ID": ai_context["run_id"],
+                    "ROUTE_POLICY": ai_context["route_policy"],
+                    "STANDARD_REFS": list(ai_context["standard_refs"]),
+                    "EVIDENCE_REFS": list(ai_context["evidence_refs"]),
+                    "ACTUAL_MODEL_INFERENCE": bool(ai_context["actual_model_inference"]),
+                }),
             },
             extensions={
                 "source_gap_id": gap.gap_id,
@@ -580,6 +590,7 @@ def generate_drop_scenario(
             "gap_decision_snapshot": decision_records,
             "gap_decision_digest": decision_digest,
             "gap_decision_revision": decision_revision,
+            **({} if ai_context is None else {"ai_context": dict(ai_context)}),
         },
     )
     known_object_ids = {

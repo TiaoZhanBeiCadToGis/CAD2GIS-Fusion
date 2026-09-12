@@ -1,5 +1,6 @@
 model: qwen3:4b
 prompt_version: ai-design-v1
+knowledge_index_path: data/temp/knowledge/review-knowledge.sqlite3
 temperature: 0
 seed: 42
 num_predict: 1024
