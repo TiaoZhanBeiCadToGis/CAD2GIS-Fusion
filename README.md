@@ -59,6 +59,27 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\web\open-fiberweave.ps1
 
 可为该命令创建桌面快捷方式。启动失败时会弹窗并将诊断写入 `project/data/temp/web-runtime/launcher-error.log`。
 
+完整本机环境可用一个幂等脚本准备。`-CheckOnly` 只返回计划，不下载、不启动进程；`-All` 准备 Python/Web 依赖、本机 Ollama 与标准模型 `qwen3:4b`，并尝试安装 QGIS LTR。ODA File Converter 没有可靠的静默包源，缺少时会保持 `NEEDS_USER_ACTION` 并给出官方下载地址，不能因为打开了安装页就视为已安装。
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\project\scripts\setup-local-runtime.ps1 -CheckOnly
+powershell -NoProfile -ExecutionPolicy Bypass -File .\project\scripts\setup-local-runtime.ps1 -All
+powershell -NoProfile -ExecutionPolicy Bypass -File .\project\scripts\check-local-runtime.ps1 -Probe
+powershell -NoProfile -ExecutionPolicy Bypass -File .\web\open-fiberweave.ps1 -RequireAI
+```
+
+QGIS/ODA 即使已发现可执行文件，也要分别通过宿主加载和真实 DWG 转换后才算可交付；检测结果会显示 `HOST_SMOKE_REQUIRED` 或 `DWG_SMOKE_REQUIRED`。网页首页的“本机能力状态”可随时重新检测，并给出未就绪项的精确修复命令。
+
+完全体 AI 设计接口就绪后，可用同一个 API 驱动脚本复跑“上传 → 转换 → 智能审查 → AI 方案 → 审批 → 新版本 → 复审”。脚本只接受接口返回的缺口、方案与候选 ID，要求模型具有真实推理标记，并验证源图哈希未变化；证据目录应放在已忽略的临时目录中。
+
+```powershell
+.\project\.venv\Scripts\python.exe .\project\scripts\smoke_full_workflow.py `
+  --base-url http://127.0.0.1:8000 `
+  --source "<待验收的 DXF>" `
+  --output .\project\data\temp\web-runtime\full-workflow-smoke `
+  --require-model qwen3:4b
+```
+
 验证顺序：**START → 上传 DXF/DWG → 开始转换 → 查看成果 → Spatial review**。选择复核对象应定位、高亮并显示 HANDLE。具有可靠 CRS 时可加载地理底图；无 CRS 时显示 CAD 本地坐标。
 
 转换完成后，成果页会出现独立的**辅助设计**工作台。CAD→GIS 基线仍在八层成品和转换清单处结束；只有用户主动开始工程缺口分析，系统才会冻结当前成品的哈希证据并进入后置流程。工作台按“缺口分析 → 逐项定性 → 方案生成 → 预览/审核 → 新版本”推进，支持拒绝、待补资料、修改、撤销和部分采纳。新版本写入独立目录，既不覆盖转换成品，也不把候选直接视为正式工程设计。
