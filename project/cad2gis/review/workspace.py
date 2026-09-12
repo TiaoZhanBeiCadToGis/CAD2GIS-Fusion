@@ -125,6 +125,89 @@ class ReviewWorkspace:
             raise ReviewWorkspaceError("REVIEW_JOURNAL_INVALID")
         return payload, path
 
+    def _insight_directory(self, run_id: str) -> Path:
+        if not _RUN_ID.fullmatch(str(run_id)):
+            raise ReviewWorkspaceError("REVIEW_RUN_ID_INVALID")
+        return self.root / "review" / "insights" / run_id
+
+    def generate_insights(self, retriever, model_client, review_run_id: str | None = None):
+        """Generate a separate, non-authoritative local-model insight bundle."""
+
+        from .insights import generate_soft_insights
+
+        run_id = review_run_id or self._current_run_id()
+        try:
+            run = verify_and_load_review(self._run_directory(run_id))
+            insight_run = generate_soft_insights(run, retriever, model_client)
+        except (OSError, TypeError, ValueError) as exc:
+            raise ReviewWorkspaceError(f"INSIGHT_GENERATION_FAILED: {exc}") from exc
+        destination = self._insight_directory(run_id)
+        if destination.exists():
+            existing = json.loads((destination / "insights.json").read_text(encoding="utf-8"))
+            if existing != insight_run.to_record():
+                raise ReviewWorkspaceError("INSIGHT_RUN_CONFLICT")
+            return insight_run
+        temporary = destination.with_name(f"{destination.name}.tmp")
+        if temporary.exists():
+            raise ReviewWorkspaceError("INSIGHT_STAGING_EXISTS")
+        temporary.mkdir(parents=True)
+        (temporary / "insights.json").write_text(
+            json.dumps(insight_run.to_record(), ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+        (temporary / "decisions.json").write_text(
+            json.dumps({
+                "schema_version": "1.0", "review_run_id": run_id,
+                "insight_run_id": insight_run.run_id, "revision": 0, "entries": [],
+            }, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+        temporary.rename(destination)
+        return insight_run
+
+    def record_insight_decision(
+        self,
+        review_run_id: str,
+        insight_id: str,
+        decision: str,
+        actor: str,
+        reason: str,
+        *,
+        expected_revision: int,
+    ) -> dict[str, Any]:
+        allowed = {"CONFIRMED", "MODIFIED", "REJECTED", "NEEDS_INFORMATION"}
+        value = str(decision).strip().upper()
+        if value not in allowed:
+            raise ReviewWorkspaceError("INSIGHT_DECISION_INVALID")
+        directory = self._insight_directory(review_run_id)
+        try:
+            insight_run = json.loads((directory / "insights.json").read_text(encoding="utf-8"))
+            path = directory / "decisions.json"
+            journal = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+            raise ReviewWorkspaceError("INSIGHT_RUN_INVALID") from exc
+        known = {item.get("insight_id") for item in insight_run.get("items", [])}
+        if insight_id not in known or journal.get("revision") != expected_revision:
+            raise ReviewWorkspaceError("INSIGHT_DECISION_REVISION_OR_ID_INVALID")
+        if not all(isinstance(item, str) and item.strip() for item in (actor, reason)):
+            raise ReviewWorkspaceError("INSIGHT_DECISION_INVALID")
+        entry = {
+            "revision": expected_revision + 1,
+            "insight_id": insight_id,
+            "decision": value,
+            "actor": actor.strip(),
+            "reason": reason.strip(),
+        }
+        journal["revision"] = entry["revision"]
+        journal["entries"].append(entry)
+        temporary = path.with_name(".decisions.json.tmp")
+        temporary.write_text(
+            json.dumps(journal, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+        os.replace(temporary, path)
+        return entry
+
     def record_decision(
         self,
         review_run_id: str,
@@ -191,16 +274,40 @@ class ReviewWorkspace:
         for item in decisions:
             latest[item.finding_id] = item.to_record()
         relative = Path("review") / "runs" / run_id
+        from .ground_truth import evaluate_ground_truth
+
+        ground_truth_path = self.root / "review" / "ground_truth" / f"{run_id}.json"
+        ground_truth = evaluate_ground_truth(
+            run, ground_truth_path if ground_truth_path.is_file() else None
+        )
+        insight_summary = None
+        insight_directory = self._insight_directory(run_id)
+        if insight_directory.is_dir():
+            try:
+                insight_summary = json.loads(
+                    (insight_directory / "insights.json").read_text(encoding="utf-8")
+                )
+            except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+                raise ReviewWorkspaceError("INSIGHT_RUN_INVALID") from exc
         return {
             **run.to_record(),
-            "metrics": calculate_review_metrics(run, decisions),
+            "metrics": calculate_review_metrics(run, decisions, ground_truth),
             "decision_revision": int(journal["revision"]),
             "latest_decisions": latest,
+            "soft_insights": insight_summary,
             "artifacts": {
                 "json": (relative / "review.json").as_posix(),
                 "geopackage": (relative / "review.gpkg").as_posix(),
                 "html": (relative / "review.html").as_posix(),
                 "metrics": (relative / "review_metrics.json").as_posix(),
                 "manifest": (relative / "run_manifest.json").as_posix(),
+                **({} if insight_summary is None else {
+                    "soft_insights": (
+                        Path("review") / "insights" / run_id / "insights.json"
+                    ).as_posix(),
+                    "soft_insight_decisions": (
+                        Path("review") / "insights" / run_id / "decisions.json"
+                    ).as_posix(),
+                }),
             },
         }

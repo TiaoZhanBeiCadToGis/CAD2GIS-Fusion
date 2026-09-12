@@ -12,6 +12,8 @@ from .models import (
 from .engine import ReviewEngine
 from .decisions import ReviewDecision
 from .workspace import ReviewWorkspace, ReviewWorkspaceError
+from .ground_truth import GroundTruthError, evaluate_ground_truth
+from .insights import SoftInsight, SoftInsightError, SoftInsightRun, generate_soft_insights
 from .adapter import (
     ReviewAdapterError,
     load_conversion_dataset,
@@ -20,6 +22,7 @@ from .adapter import (
 
 __all__ = [
     "ReviewCatalogError",
+    "GroundTruthError",
     "ReviewAdapterError",
     "ReviewFinding",
     "ReviewDataset",
@@ -31,9 +34,14 @@ __all__ = [
     "RuleEvaluation",
     "ReviewWorkspace",
     "ReviewWorkspaceError",
+    "SoftInsight",
+    "SoftInsightError",
+    "SoftInsightRun",
     "RuleCatalog",
     "RuleSpec",
     "load_rule_catalog",
     "load_conversion_dataset",
     "load_design_version_dataset",
+    "evaluate_ground_truth",
+    "generate_soft_insights",
 ]

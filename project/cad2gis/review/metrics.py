@@ -12,6 +12,7 @@ from .models import ReviewRun, ReviewStatus
 def calculate_review_metrics(
     run: ReviewRun,
     decisions: Sequence[ReviewDecision] = (),
+    ground_truth: Mapping[str, object] | None = None,
 ) -> dict[str, object]:
     statuses = Counter(item.status.value for item in run.evaluations)
     executed = sum(item.status is not ReviewStatus.ERROR for item in run.evaluations)
@@ -21,7 +22,7 @@ def calculate_review_metrics(
         latest[decision.finding_id] = decision
     total_rules = len(run.evaluations)
     total_findings = len(run.findings)
-    return {
+    result = {
         "schema_version": "1.0",
         "review_run_id": run.review_run_id,
         "status_counts": {
@@ -37,3 +38,6 @@ def calculate_review_metrics(
         ),
         "accuracy": None,
     }
+    if ground_truth is not None:
+        result.update(dict(ground_truth))
+    return result
