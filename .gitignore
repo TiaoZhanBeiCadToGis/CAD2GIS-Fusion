@@ -43,6 +43,9 @@ Thumbs.db
 /project/data/output/final/*/review/runs/
 /project/dist/
 /project/tools/ollama/
+/project/tools/installers/
+/project/data/temp/web-runtime/runtime-status.json
+/project/data/temp/web-runtime/full-workflow-smoke/
 /web/dist/
 /web/data/
 /web/config/
