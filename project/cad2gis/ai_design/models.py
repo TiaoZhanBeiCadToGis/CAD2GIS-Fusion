@@ -263,6 +263,8 @@ class AiPlanningRun:
     prompt_version: str = ""
     response_digests: tuple[str, ...] = ()
     guardrail_errors: tuple[str, ...] = ()
+    telemetry: tuple[Mapping[str, Any], ...] = ()
+    rejected_alternatives: tuple[Mapping[str, Any], ...] = ()
 
     def __post_init__(self) -> None:
         for name in ("status", "model", "model_digest", "knowledge_index_digest", "packet_id", "prompt_version"):
@@ -278,6 +280,15 @@ class AiPlanningRun:
         if isinstance(self.revision_count, bool) or not 0 <= self.revision_count <= 2:
             raise ValueError("revision_count must be between zero and two")
         object.__setattr__(self, "constraint_rounds", tuple(freeze_json(item, "constraint_rounds") for item in self.constraint_rounds))
+        object.__setattr__(self, "telemetry", tuple(freeze_json(item, "telemetry") for item in self.telemetry))
+        object.__setattr__(self, "rejected_alternatives", tuple(
+            freeze_json(item, "rejected_alternatives") for item in self.rejected_alternatives
+        ))
+        object.__setattr__(self, "scenario_ids", _strings(self.scenario_ids, "scenario_ids", empty=True))
+        object.__setattr__(self, "response_digests", tuple(
+            _text(item, "response_digests") for item in self.response_digests
+        ))
+        object.__setattr__(self, "guardrail_errors", tuple(str(item) for item in self.guardrail_errors))
         expected = self.stable_run_id(
             packet_id=self.packet_id,
             model_digest=self.model_digest,
@@ -308,6 +319,26 @@ class AiPlanningRun:
             )
         }
         return cls(run_id=cls.stable_run_id(**identity), **values)
+
+    def to_record(self) -> dict[str, Any]:
+        return {
+            "run_id": self.run_id,
+            "status": self.status,
+            "actual_model_inference": self.actual_model_inference,
+            "model": self.model,
+            "model_digest": self.model_digest,
+            "knowledge_index_digest": self.knowledge_index_digest,
+            "intents": [item.to_record() for item in self.intents],
+            "constraint_rounds": thaw_json(self.constraint_rounds),
+            "scenario_ids": list(self.scenario_ids),
+            "revision_count": self.revision_count,
+            "packet_id": self.packet_id,
+            "prompt_version": self.prompt_version,
+            "response_digests": list(self.response_digests),
+            "guardrail_errors": list(self.guardrail_errors),
+            "telemetry": thaw_json(self.telemetry),
+            "rejected_alternatives": thaw_json(self.rejected_alternatives),
+        }
 
 
 __all__ = [
