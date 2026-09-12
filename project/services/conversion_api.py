@@ -26,15 +26,17 @@ import re
 import sys
 import threading
 import asyncio
+import io
 import zipfile
 import subprocess
 import tempfile
 import time
 import uuid
+import stat
 from collections.abc import Mapping, Sequence
 from contextlib import contextmanager
 from datetime import datetime, timezone
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any, Dict, List, Optional
 
 from fastapi import Body, FastAPI, File, Form, HTTPException, Request, UploadFile
@@ -48,6 +50,14 @@ if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
 from cad2gis.application import ConversionRequest, convert as convert_use_case  # noqa: E402
+from cad2gis import local_models as local_model_runtime  # noqa: E402
+from cad2gis.ai_design import (  # noqa: E402
+    AiDesignService,
+    AiGuardrailError,
+    AiPlanner,
+    AiPlanningError,
+    load_planner_config,
+)
 from cad2gis.context import PipelineCancelled  # noqa: E402
 from cad2gis.design import (  # noqa: E402
     DesignVersionError,
@@ -60,9 +70,23 @@ from cad2gis.design.locking import (  # noqa: E402
     InterprocessLockError,
     interprocess_lock,
 )
-from cad2gis.review import ReviewWorkspace, ReviewWorkspaceError  # noqa: E402
+from cad2gis.review import (  # noqa: E402
+    GroundTruthError,
+    PushPkAdapterError,
+    ReviewEngine,
+    ReviewWorkspace,
+    ReviewWorkspaceError,
+    load_pushpk_dataset,
+    load_rule_catalog,
+)
 from cad2gis.review.adapter import ReviewAdapterError  # noqa: E402
 from cad2gis.review.catalog import ReviewCatalogError  # noqa: E402
+from cad2gis.review.ground_truth import evaluate_ground_truth  # noqa: E402
+from cad2gis.review.metrics import calculate_review_metrics  # noqa: E402
+from cad2gis.review.writers import (  # noqa: E402
+    verify_and_load_review,
+    write_review_artifacts,
+)
 from cad2gis.runtime_status import collect_runtime_status  # noqa: E402
 from cad2gis.utils import dump_json  # noqa: E402
 
@@ -80,6 +104,15 @@ SEMANTIC_PROFILES = {
 _JOBS: Dict[str, Dict[str, Any]] = {}
 _JOBS_LOCK = threading.RLock()
 _PIPELINE_LOCK = threading.Lock()
+
+_AI_PLANNER_CONFIG = _PROJECT_ROOT / "config" / "ai_design" / "planner.yaml"
+_PUSHPK_ID = re.compile(r"^PPK-[A-F0-9]{20}$")
+_PUSHPK_ARCHIVE_LIMIT = 256 * 1024 * 1024
+_PUSHPK_FILE_LIMIT = 256 * 1024 * 1024
+_PUSHPK_TOTAL_LIMIT = 1024 * 1024 * 1024
+_PUSHPK_ENTRY_LIMIT = 1024
+_PUSHPK_RATIO_LIMIT = 200
+_GROUND_TRUTH_LIMIT = 4 * 1024 * 1024
 
 _STAGE_PROGRESS = (
     ("[层1]", 8),
@@ -507,6 +540,253 @@ def _review_http_exception(exc: Exception) -> HTTPException:
         status_code,
         detail={"code": code, "message": message, "context": {}},
     )
+
+
+def _model_unavailable(exc: Exception, model: str) -> HTTPException:
+    """Return an actionable error without exposing host runtime details."""
+    return HTTPException(
+        503,
+        detail={
+            "code": "LOCAL_MODEL_UNAVAILABLE",
+            "message": str(exc),
+            "context": {
+                "model": model,
+                "status_endpoint": "/models",
+                "remediation": f"ollama pull {model}",
+            },
+        },
+    )
+
+
+def _ai_http_exception(exc: Exception) -> HTTPException:
+    code = str(exc).partition(":")[0].strip() or "AI_PLANNING_FAILED"
+    if code in {"AI_RUN_BUNDLE_INVALID", "AI_RUN_NOT_FOUND"}:
+        status_code = 404
+    elif "REVISION" in code or code.endswith(("_CONFLICT", "_MISMATCH")):
+        status_code = 409
+    elif isinstance(exc, AiGuardrailError) or code.startswith((
+        "AI_CONSTRAINT", "AI_GUARDRAIL", "AI_REFERENCE", "AI_NUMBER"
+    )):
+        status_code = 422
+    elif code in {"AI_KNOWLEDGE_INDEX_NOT_AVAILABLE", "AI_STANDARD_EVIDENCE_NOT_FOUND"}:
+        status_code = 503
+    else:
+        status_code = 400
+    return HTTPException(
+        status_code,
+        detail={"code": code, "message": str(exc), "context": {}},
+    )
+
+
+def _installed_model(model: str) -> dict[str, Any]:
+    try:
+        state = local_model_runtime.require_model(model)
+    except ValueError as exc:
+        raise _model_unavailable(exc, model) from exc
+    return next(
+        (
+            item for item in state.get("models", ())
+            if item.get("id") == model and item.get("installed")
+        ),
+        {"id": model, "digest": "MODEL_DIGEST_NOT_AVAILABLE"},
+    )
+
+
+def _ai_planner(model: str) -> AiPlanner:
+    installed = _installed_model(model)
+    config = load_planner_config(_AI_PLANNER_CONFIG)
+    config["model"] = model
+    config["model_digest"] = str(
+        installed.get("digest") or "MODEL_DIGEST_NOT_AVAILABLE"
+    )
+    return AiPlanner(config=config)
+
+
+def _ai_run_response(workspace: DesignWorkspace, run_id: str) -> dict[str, Any]:
+    service = AiDesignService.open(workspace)
+    manifest = service.summary(run_id)
+    relative = Path("design") / "ai" / "runs" / run_id
+    root = workspace.root / relative
+    payload = {
+        **manifest,
+        "evidence_packet": json.loads(
+            (root / "evidence_packet.json").read_text(encoding="utf-8")
+        ),
+        "retrieved_standards": json.loads(
+            (root / "retrieved_standards.json").read_text(encoding="utf-8")
+        ),
+        "model_responses": json.loads(
+            (root / "model_responses.json").read_text(encoding="utf-8")
+        ),
+        "design_intents": json.loads(
+            (root / "design_intents.json").read_text(encoding="utf-8")
+        ),
+        "constraint_feedback": json.loads(
+            (root / "constraint_feedback.json").read_text(encoding="utf-8")
+        ),
+        "artifacts": {
+            name.removesuffix(".json"): (relative / name).as_posix()
+            for name in (
+                "ai_run_manifest.json",
+                "evidence_packet.json",
+                "retrieved_standards.json",
+                "model_responses.json",
+                "design_intents.json",
+                "constraint_feedback.json",
+            )
+        },
+    }
+    return _public_runtime_value(payload)
+
+
+class _InsightRetriever:
+    def __init__(self, index_path: Path) -> None:
+        self.index_path = index_path
+
+    def retrieve_for_finding(self, finding, profile):
+        from cad2gis.knowledge.retriever import retrieve
+
+        object_types = [finding.layer] if finding.layer else ["CABLE"]
+        queries = (
+            f"{finding.summary} {finding.remediation}",
+            "光缆 接入" if finding.layer in {"IMB", "BOITE"} else "线路 光缆",
+        )
+        for query in queries:
+            chunks = retrieve(
+                self.index_path,
+                query,
+                profile=profile,
+                object_types=object_types,
+                rule_ids=[finding.rule_id],
+                limit=3,
+            )
+            if chunks:
+                return chunks
+        return ()
+
+
+class _InsightModel:
+    def __init__(self, model: str, model_digest: str) -> None:
+        self.model = model
+        self.model_digest = model_digest
+
+    def chat_json(self, *args, **kwargs):
+        return local_model_runtime.chat_json(*args, **kwargs)
+
+
+def _insight_dependencies(model: str):
+    installed = _installed_model(model)
+    config = load_planner_config(_AI_PLANNER_CONFIG)
+    index = Path(str(config.get("knowledge_index_path") or ""))
+    if not index.is_file():
+        raise HTTPException(
+            503,
+            detail={
+                "code": "AI_KNOWLEDGE_INDEX_NOT_AVAILABLE",
+                "message": "规范知识索引尚未构建",
+                "context": {},
+            },
+        )
+    return (
+        _InsightRetriever(index),
+        _InsightModel(
+            model, str(installed.get("digest") or "MODEL_DIGEST_NOT_AVAILABLE")
+        ),
+    )
+
+
+def _pushpk_base() -> Path:
+    root = OUTPUT_ROOT / "_pushpk"
+    root.mkdir(parents=True, exist_ok=True)
+    return root
+
+
+def _pushpk_job_root(pushpk_job_id: str) -> Path:
+    if not _PUSHPK_ID.fullmatch(str(pushpk_job_id)):
+        raise HTTPException(400, "非法 PushPK 任务 ID")
+    base = _pushpk_base().resolve()
+    root = base / pushpk_job_id
+    if root.is_symlink() or not root.is_dir():
+        raise HTTPException(404, f"PushPK 任务不存在: {pushpk_job_id}")
+    resolved = root.resolve(strict=True)
+    try:
+        resolved.relative_to(base)
+    except ValueError as exc:
+        raise HTTPException(400, "PushPK 任务目录不安全") from exc
+    if not _same_filesystem_path(root.absolute(), resolved):
+        raise HTTPException(400, "PushPK 任务目录不能经过链接")
+    return root
+
+
+def _zip_member_path(name: str) -> PurePosixPath:
+    normalized = str(name).replace("\\", "/")
+    path = PurePosixPath(normalized)
+    if (
+        not normalized
+        or "\x00" in normalized
+        or path.is_absolute()
+        or ".." in path.parts
+        or _WINDOWS_ABSOLUTE_PATH.match(normalized)
+    ):
+        raise HTTPException(400, "ZIP 包含越界路径")
+    return path
+
+
+def _validate_zip(archive: zipfile.ZipFile) -> tuple[list[zipfile.ZipInfo], int]:
+    entries = archive.infolist()
+    files = [item for item in entries if not item.is_dir()]
+    if not files or len(files) > _PUSHPK_ENTRY_LIMIT:
+        raise HTTPException(400, "ZIP 文件数量为空或超过限制")
+    names: set[str] = set()
+    total = 0
+    for entry in entries:
+        path = _zip_member_path(entry.filename)
+        key = path.as_posix().casefold().rstrip("/")
+        if key in names:
+            raise HTTPException(400, "ZIP 包含重复文件名")
+        names.add(key)
+        file_type = (entry.external_attr >> 16) & 0o170000
+        if file_type == stat.S_IFLNK:
+            raise HTTPException(400, "ZIP 不允许符号链接")
+        if entry.flag_bits & 0x1:
+            raise HTTPException(400, "ZIP 不允许加密条目")
+        if entry.file_size > _PUSHPK_FILE_LIMIT:
+            raise HTTPException(400, "ZIP 单文件超过限制")
+        total += entry.file_size
+        if total > _PUSHPK_TOTAL_LIMIT:
+            raise HTTPException(400, "ZIP 解压总大小超过限制")
+        ratio = entry.file_size / max(entry.compress_size, 1)
+        if entry.file_size > 1024 * 1024 and ratio > _PUSHPK_RATIO_LIMIT:
+            raise HTTPException(400, "ZIP 压缩比异常")
+    return entries, total
+
+
+def _extract_zip(archive: zipfile.ZipFile, destination: Path) -> tuple[int, int]:
+    entries, total = _validate_zip(archive)
+    destination.mkdir(parents=True, exist_ok=False)
+    root = destination.resolve(strict=True)
+    for entry in entries:
+        relative = _zip_member_path(entry.filename)
+        target = destination.joinpath(*relative.parts)
+        resolved = target.resolve(strict=False)
+        try:
+            resolved.relative_to(root)
+        except ValueError as exc:
+            raise HTTPException(400, "ZIP 包含越界路径") from exc
+        if entry.is_dir():
+            resolved.mkdir(parents=True, exist_ok=True)
+            continue
+        resolved.parent.mkdir(parents=True, exist_ok=True)
+        written = 0
+        with archive.open(entry, "r") as source, resolved.open("xb") as output:
+            for chunk in iter(lambda: source.read(1024 * 1024), b""):
+                written += len(chunk)
+                if written > entry.file_size or written > _PUSHPK_FILE_LIMIT:
+                    raise HTTPException(400, "ZIP 条目大小与目录记录不符")
+                output.write(chunk)
+        if written != entry.file_size:
+            raise HTTPException(400, "ZIP 条目不完整")
+    return len([item for item in entries if not item.is_dir()]), total
 
 
 def _design_payload(
@@ -1131,6 +1411,285 @@ def create_reviewed_design_version(
             )
     except (DesignWorkspaceError, DesignVersionError, ReviewError) as exc:
         raise _design_http_exception(exc) from exc
+
+
+@app.post("/jobs/{job_id}/design/ai/scenarios")
+def generate_ai_design_scenarios(
+    job_id: str, payload: Any = Body(None)
+) -> JSONResponse:
+    """Run an evidence-bound local model, then execute only validated intents."""
+    values = _design_payload(
+        payload,
+        allowed={"selected_gap_ids", "model"},
+        required={"selected_gap_ids"},
+    )
+    selected_gap_ids = _design_string_list(values, "selected_gap_ids")
+    model = (
+        _design_text(values, "model")
+        if "model" in values
+        else os.environ.get("CAD2GIS_LOCAL_MODEL", "qwen3:4b")
+    )
+    try:
+        planner = _ai_planner(model)
+        with _design_operation_lock(job_id):
+            workspace = _design_workspace(job_id, require_started=True)
+            run = AiDesignService.open(workspace).plan(selected_gap_ids, planner)
+            return JSONResponse(
+                content=_serialize_response(_ai_run_response(workspace, run.run_id))
+            )
+    except HTTPException:
+        raise
+    except (AiPlanningError, AiGuardrailError, ValueError) as exc:
+        raise _ai_http_exception(exc) from exc
+    except (DesignWorkspaceError, DesignVersionError, ReviewError) as exc:
+        raise _design_http_exception(exc) from exc
+
+
+@app.get("/jobs/{job_id}/design/ai/runs/{run_id}")
+def get_ai_design_run(job_id: str, run_id: str) -> JSONResponse:
+    """Read one immutable AI planning bundle using only relative artifact names."""
+    try:
+        with _design_operation_lock(job_id):
+            workspace = _design_workspace(job_id, require_started=True)
+            return JSONResponse(
+                content=_serialize_response(_ai_run_response(workspace, run_id))
+            )
+    except HTTPException:
+        raise
+    except (AiPlanningError, AiGuardrailError, ValueError) as exc:
+        raise _ai_http_exception(exc) from exc
+    except (DesignWorkspaceError, DesignVersionError, ReviewError) as exc:
+        raise _design_http_exception(exc) from exc
+
+
+@app.post("/jobs/{job_id}/review/insights")
+def generate_review_insights(
+    job_id: str, payload: Any = Body(None)
+) -> JSONResponse:
+    """Generate non-authoritative local-model suggestions for a hard review run."""
+    values = _design_payload(
+        {} if payload is None else payload,
+        allowed={"model", "review_run_id"},
+        required=set(),
+    )
+    model = (
+        _design_text(values, "model")
+        if "model" in values
+        else os.environ.get("CAD2GIS_LOCAL_MODEL", "qwen3:4b")
+    )
+    run_id = (
+        _design_text(values, "review_run_id")
+        if "review_run_id" in values
+        else None
+    )
+    try:
+        retriever, model_client = _insight_dependencies(model)
+        with _review_operation_lock(job_id):
+            workspace = _review_workspace(job_id, create_review=False)
+            insight_run = workspace.generate_insights(
+                retriever, model_client, review_run_id=run_id
+            )
+            return JSONResponse(content=_serialize_response(
+                workspace.summary(insight_run.review_run_id)
+            ))
+    except HTTPException:
+        raise
+    except (ReviewWorkspaceError, ReviewAdapterError, ReviewCatalogError) as exc:
+        raise _review_http_exception(exc) from exc
+
+
+@app.post("/jobs/{job_id}/review/insights/{insight_id}/decision")
+def decide_review_insight(
+    job_id: str, insight_id: str, payload: Any = Body(None)
+) -> JSONResponse:
+    """Append human disposition to the SoftInsight journal only."""
+    values = _design_payload(
+        payload,
+        allowed={"decision", "actor", "reason", "expected_revision"},
+        required={"decision", "actor", "reason", "expected_revision"},
+    )
+    revision = values.get("expected_revision")
+    if isinstance(revision, bool) or not isinstance(revision, int) or revision < 0:
+        raise HTTPException(400, "expected_revision 必须是非负整数")
+    try:
+        with _review_operation_lock(job_id):
+            workspace = _review_workspace(job_id, create_review=False)
+            current = workspace.summary()
+            decision = workspace.record_insight_decision(
+                current["review_run_id"],
+                insight_id,
+                _design_text(values, "decision"),
+                _design_text(values, "actor"),
+                _design_text(values, "reason"),
+                expected_revision=revision,
+            )
+            summary = workspace.summary(current["review_run_id"])
+            summary["insight_decision"] = decision
+            return JSONResponse(content=_serialize_response(summary))
+    except (ReviewWorkspaceError, ReviewAdapterError, ReviewCatalogError) as exc:
+        raise _review_http_exception(exc) from exc
+
+
+@app.post("/jobs/{job_id}/review/ground-truth/evaluate")
+async def evaluate_review_ground_truth(
+    job_id: str, file: UploadFile = File(...)
+) -> JSONResponse:
+    """Validate and freeze a human-labelled denominator before reporting metrics."""
+    if not str(file.filename or "").lower().endswith(".json"):
+        raise HTTPException(400, "冻结真值必须是 JSON 文件")
+    content = await file.read(_GROUND_TRUTH_LIMIT + 1)
+    if not content or len(content) > _GROUND_TRUTH_LIMIT:
+        raise HTTPException(400, "冻结真值文件为空或超过大小限制")
+    try:
+        content.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise HTTPException(400, "冻结真值必须使用 UTF-8") from exc
+    try:
+        with _review_operation_lock(job_id):
+            workspace = _review_workspace(job_id, create_review=False)
+            run_id = workspace.summary()["review_run_id"]
+            run = verify_and_load_review(workspace.root / "review" / "runs" / run_id)
+            ground_truth_root = workspace.root / "review" / "ground_truth"
+            ground_truth_root.mkdir(parents=True, exist_ok=True)
+            destination = ground_truth_root / f"{run_id}.json"
+            if destination.is_file() and destination.read_bytes() != content:
+                raise HTTPException(
+                    409,
+                    detail={
+                        "code": "GROUND_TRUTH_ALREADY_FROZEN",
+                        "message": "该审查运行已绑定另一份冻结真值",
+                        "context": {},
+                    },
+                )
+            temporary = ground_truth_root / f".{run_id}.upload.tmp"
+            if temporary.exists():
+                raise HTTPException(409, "冻结真值暂存文件已存在")
+            temporary.write_bytes(content)
+            try:
+                evaluate_ground_truth(run, temporary)
+                if not destination.exists():
+                    os.replace(temporary, destination)
+                else:
+                    temporary.unlink()
+            except Exception:
+                if temporary.is_file():
+                    temporary.unlink()
+                raise
+            return JSONResponse(content=_serialize_response(workspace.summary(run_id)))
+    except HTTPException:
+        raise
+    except GroundTruthError as exc:
+        raise _review_http_exception(exc) from exc
+    except (ReviewWorkspaceError, ReviewAdapterError, ReviewCatalogError) as exc:
+        raise _review_http_exception(exc) from exc
+
+
+@app.post("/review/pushpk/jobs")
+async def import_pushpk_job(file: UploadFile = File(...)) -> JSONResponse:
+    """Safely unpack one uploaded ZIP into a generated, isolated review root."""
+    filename = str(file.filename or "")
+    if not filename.lower().endswith(".zip"):
+        raise HTTPException(400, "PushPK 工程必须以 ZIP 上传")
+    content = await file.read(_PUSHPK_ARCHIVE_LIMIT + 1)
+    if not content or len(content) > _PUSHPK_ARCHIVE_LIMIT:
+        raise HTTPException(400, "PushPK ZIP 为空或超过上传限制")
+    try:
+        archive = zipfile.ZipFile(io.BytesIO(content), "r")
+    except (OSError, zipfile.BadZipFile) as exc:
+        raise HTTPException(400, "PushPK 上传内容不是有效 ZIP") from exc
+    pushpk_job_id = f"PPK-{uuid.uuid4().hex[:20].upper()}"
+    base = _pushpk_base()
+    destination = base / pushpk_job_id
+    try:
+        with tempfile.TemporaryDirectory(prefix=".pushpk-import-", dir=base) as temp:
+            staging = Path(temp)
+            with archive:
+                count, total = _extract_zip(archive, staging / "source")
+            metadata = {
+                "schema_version": "1.0",
+                "pushpk_job_id": pushpk_job_id,
+                "status": "IMPORTED",
+                "source_filename": Path(filename.replace("\\", "/")).name,
+                "archive_size_bytes": len(content),
+                "file_count": count,
+                "uncompressed_size_bytes": total,
+                "created_at": _utc_now(),
+            }
+            (staging / "job.json").write_text(
+                json.dumps(metadata, ensure_ascii=False, sort_keys=True, indent=2),
+                encoding="utf-8",
+            )
+            staging.rename(destination)
+    except HTTPException:
+        raise
+    except (OSError, zipfile.BadZipFile, RuntimeError) as exc:
+        raise HTTPException(400, f"PushPK ZIP 导入失败: {type(exc).__name__}") from exc
+    return JSONResponse(
+        status_code=202,
+        content={
+            **metadata,
+            "limits": {
+                "max_archive_bytes": _PUSHPK_ARCHIVE_LIMIT,
+                "max_entries": _PUSHPK_ENTRY_LIMIT,
+                "max_uncompressed_bytes": _PUSHPK_TOTAL_LIMIT,
+            },
+        },
+    )
+
+
+@app.post("/review/pushpk/jobs/{pushpk_job_id}/analyze")
+def analyze_pushpk_job(pushpk_job_id: str) -> JSONResponse:
+    """Review an imported PushPK source tree without changing its native data."""
+    root = _pushpk_job_root(pushpk_job_id)
+    try:
+        with _PIPELINE_LOCK:
+            catalog = load_rule_catalog("pushpk")
+            dataset = load_pushpk_dataset(root / "source", catalog)
+            run = ReviewEngine().run(dataset, catalog)
+            destination = root / "review" / "runs" / run.review_run_id
+            if destination.exists():
+                existing = verify_and_load_review(
+                    destination, expected_run_id=run.review_run_id
+                )
+                if existing != run:
+                    raise ReviewWorkspaceError("REVIEW_RUN_COLLISION")
+            else:
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                temporary = destination.with_name(f"{destination.name}.tmp")
+                if temporary.exists():
+                    raise ReviewWorkspaceError("REVIEW_TEMP_EXISTS")
+                write_review_artifacts(temporary, run, dataset)
+                verify_and_load_review(temporary, expected_run_id=run.review_run_id)
+                temporary.rename(destination)
+            relative = (
+                Path("_pushpk") / pushpk_job_id / "review" / "runs" /
+                run.review_run_id
+            )
+            attachments = dataset.manifest.get("attachments", [])
+            payload = {
+                **run.to_record(),
+                "metrics": calculate_review_metrics(run),
+                "native_layers": sorted(dataset.layers),
+                "qgis_project_count": len(dataset.manifest.get("qgis_projects", [])),
+                "attachment_summary": {
+                    "total": len(attachments),
+                    "missing": sum(not item.get("exists") for item in attachments),
+                    "unsupported": sum(
+                        not item.get("extension_supported") for item in attachments
+                    ),
+                },
+                "mapping_gaps": dataset.manifest.get("mapping_gaps", []),
+                "artifacts": {
+                    "json": (relative / "review.json").as_posix(),
+                    "geopackage": (relative / "review.gpkg").as_posix(),
+                    "html": (relative / "review.html").as_posix(),
+                    "metrics": (relative / "review_metrics.json").as_posix(),
+                    "manifest": (relative / "run_manifest.json").as_posix(),
+                },
+            }
+            return JSONResponse(content=_serialize_response(_public_runtime_value(payload)))
+    except (PushPkAdapterError, ReviewWorkspaceError, ReviewCatalogError) as exc:
+        raise _review_http_exception(exc) from exc
 
 
 @app.post("/convert")
