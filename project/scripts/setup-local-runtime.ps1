@@ -48,6 +48,13 @@ function Find-OdaConverter {
     if ($env:ODA_CONVERTER -and (Test-Path -LiteralPath $env:ODA_CONVERTER -PathType Leaf)) {
         return [System.IO.Path]::GetFullPath($env:ODA_CONVERTER)
     }
+    if ($env:LOCALAPPDATA) {
+        $userOdaRoot = Join-Path $env:LOCALAPPDATA 'Programs\ODA'
+        if (Test-Path -LiteralPath $userOdaRoot -PathType Container) {
+            $userInstall = Get-ChildItem -LiteralPath $userOdaRoot -Filter 'ODAFileConverter.exe' -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($userInstall) { return $userInstall.FullName }
+        }
+    }
     $roots = @($env:ProgramFiles, ${env:ProgramFiles(x86)}) | Where-Object { $_ }
     foreach ($root in $roots) {
         $found = Get-ChildItem -LiteralPath $root -Filter 'ODAFileConverter.exe' -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1

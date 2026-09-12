@@ -99,6 +99,21 @@ def _qgis_matches() -> list[Path]:
     )
 
 
+def _per_user_oda_matches() -> list[Path]:
+    local_app_data = os.environ.get("LOCALAPPDATA")
+    if not local_app_data:
+        return []
+    root = Path(local_app_data) / "Programs" / "ODA"
+    return sorted(
+        (
+            item.resolve()
+            for item in root.glob("ODAFileConverter*/ODAFileConverter.exe")
+            if item.is_file()
+        ),
+        reverse=True,
+    )
+
+
 def _run_version(path: Path, *args: str) -> tuple[bool, str | None, str | None]:
     try:
         completed = subprocess.run(
@@ -144,6 +159,7 @@ def _discover_paths(root: Path) -> dict[str, Path | None]:
         "oda": _first_file(
             (
                 Path(explicit_oda) if explicit_oda else None,
+                *_per_user_oda_matches(),
                 *_program_files_matches(r"ODA\**\ODAFileConverter.exe"),
                 *_program_files_matches(r"ODAFileConverter*\ODAFileConverter.exe"),
             )

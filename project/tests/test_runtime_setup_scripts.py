@@ -40,7 +40,7 @@ def test_setup_check_only_returns_complete_action_plan_without_installing() -> N
         "python", "web", "ollama", "model", "qgis", "oda"
     }
     assert payload["actions"]["qgis"]["package_id"] == "OSGeo.QGIS_LTR"
-    assert payload["actions"]["oda"]["state"] == "NEEDS_USER_ACTION"
+    assert payload["actions"]["oda"]["state"] in {"INSTALLED", "NEEDS_USER_ACTION"}
     assert payload["actions"]["oda"]["official_url"].startswith("https://www.opendesign.com/")
     assert tuple((REPO_ROOT / "project" / "tools").rglob("*")) == before
 

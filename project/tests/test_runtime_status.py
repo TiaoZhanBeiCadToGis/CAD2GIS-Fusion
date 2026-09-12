@@ -93,3 +93,20 @@ def test_discovery_finds_ltr_qgis_on_a_non_system_drive(
 
     assert state["components"]["qgis"]["state"] == "INSTALLED"
     assert state["components"]["qgis"]["path"] == "qgis-ltr-bin.exe"
+
+
+def test_discovery_finds_per_user_oda_install(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    oda = (
+        tmp_path / "Programs" / "ODA" / "ODAFileConverter 27.1.0"
+        / "ODAFileConverter.exe"
+    )
+    oda.parent.mkdir(parents=True)
+    oda.write_bytes(b"fixture")
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+
+    state = collect_runtime_status(tmp_path / "repo", probe=False)
+
+    assert state["components"]["oda"]["state"] == "INSTALLED"
+    assert state["components"]["oda"]["path"] == "ODAFileConverter.exe"

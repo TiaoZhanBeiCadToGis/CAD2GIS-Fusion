@@ -15,6 +15,7 @@ import pytest
 
 from cad2gis.dwg_converter import (
     find_accoreconsole,
+    find_oda,
     detect_dwg_converter,
     convert_with_accoreconsole,
     dwg_to_dxf,
@@ -24,6 +25,20 @@ from cad2gis.exceptions import DWGConvertError
 
 
 # ── find_accoreconsole 检测 ──
+
+
+def test_find_oda_detects_per_user_install(tmp_path, monkeypatch):
+    exe = (
+        tmp_path / "Programs" / "ODA" / "ODAFileConverter 27.1.0"
+        / "ODAFileConverter.exe"
+    )
+    exe.parent.mkdir(parents=True)
+    exe.write_bytes(b"fixture")
+    monkeypatch.delenv("ODA_CONVERTER", raising=False)
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    monkeypatch.setenv("PATH", "")
+
+    assert find_oda() == str(exe.resolve())
 
 def test_find_accoreconsole_env_var(tmp_path, monkeypatch):
     """环境变量 ACCORECONSOLE 指定的路径被正确检测"""

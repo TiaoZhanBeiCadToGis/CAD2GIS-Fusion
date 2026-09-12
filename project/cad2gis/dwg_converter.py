@@ -66,9 +66,21 @@ def find_oda() -> Optional[str]:
 
     # 3) Windows常见安装路径
     if os.name == "nt":
-        roots = [os.path.join(base, vendor)
-                 for base in (os.environ.get("ProgramFiles"), os.environ.get("ProgramFiles(x86)"))
-                 if base for vendor in ("ODA", "Open Design Alliance")]
+        roots = [
+            os.path.join(base, vendor)
+            for base in (
+                os.environ.get("ProgramFiles"),
+                os.environ.get("ProgramFiles(x86)"),
+            )
+            if base
+            for vendor in ("ODA", "Open Design Alliance")
+        ]
+        local_app_data = os.environ.get("LOCALAPPDATA")
+        if local_app_data:
+            roots.extend(
+                os.path.join(local_app_data, "Programs", vendor)
+                for vendor in ("ODA", "Open Design Alliance")
+            )
         for root in roots:
             if os.path.isdir(root):
                 for base, _dirs, files in os.walk(root):
