@@ -7,6 +7,7 @@ import subprocess
 import pytest
 
 from cad2gis.runtime_status import RuntimeState, collect_runtime_status
+from cad2gis import runtime_status as runtime_status_module
 
 
 EXPECTED_COMPONENTS = {
@@ -76,3 +77,19 @@ def test_repository_local_executables_are_reported_with_relative_paths(
         "version": None,
         "reason": "PROBE_REQUIRED",
     }
+
+
+def test_discovery_finds_ltr_qgis_on_a_non_system_drive(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    qgis = tmp_path / "QGIS 3.44.13" / "bin" / "qgis-ltr-bin.exe"
+    qgis.parent.mkdir(parents=True)
+    qgis.write_bytes(b"fixture")
+    monkeypatch.setattr(
+        runtime_status_module, "_windows_drive_roots", lambda: [tmp_path]
+    )
+
+    state = collect_runtime_status(tmp_path / "repo", probe=False)
+
+    assert state["components"]["qgis"]["state"] == "INSTALLED"
+    assert state["components"]["qgis"]["path"] == "qgis-ltr-bin.exe"

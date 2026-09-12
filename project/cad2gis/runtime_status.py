@@ -75,6 +75,30 @@ def _program_files_matches(pattern: str) -> list[Path]:
     return sorted((item.resolve() for item in matches if item.is_file()), reverse=True)
 
 
+def _windows_drive_roots() -> list[Path]:
+    if os.name != "nt":
+        return []
+    return [
+        root
+        for letter in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+        if (root := Path(f"{letter}:/")).is_dir()
+    ]
+
+
+def _qgis_matches() -> list[Path]:
+    matches = [
+        *_program_files_matches(r"QGIS*\bin\qgis*-bin.exe"),
+        *_program_files_matches(r"OSGeo4W*\bin\qgis*-bin.exe"),
+    ]
+    for root in _windows_drive_roots():
+        matches.extend(root.glob("QGIS*/bin/qgis*-bin.exe"))
+        matches.extend(root.glob("OSGeo4W*/bin/qgis*-bin.exe"))
+    return sorted(
+        {item.resolve() for item in matches if item.is_file()},
+        reverse=True,
+    )
+
+
 def _run_version(path: Path, *args: str) -> tuple[bool, str | None, str | None]:
     try:
         completed = subprocess.run(
@@ -114,8 +138,7 @@ def _discover_paths(root: Path) -> dict[str, Path | None]:
         "qgis": _first_file(
             (
                 Path(explicit_qgis) if explicit_qgis else None,
-                *_program_files_matches(r"QGIS*\bin\qgis-bin.exe"),
-                Path(r"C:\OSGeo4W\bin\qgis-bin.exe"),
+                *_qgis_matches(),
             )
         ),
         "oda": _first_file(
