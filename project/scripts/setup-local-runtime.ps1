@@ -109,7 +109,7 @@ if ($InstallWebDependencies) {
 if ($InstallOllama -or $PullModel) {
     $modelArgs = @{ Model = $Model; Download = $true }
     $modelOutput = & $modelScript @modelArgs
-    if ($LASTEXITCODE -ne 0) { throw 'Ollama/model setup failed.' }
+    if (-not $?) { throw 'Ollama/model setup failed.' }
     $results.model = $modelOutput | ConvertFrom-Json
 }
 if ($InstallQgis) {

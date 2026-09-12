@@ -53,7 +53,10 @@ def test_local_model_check_only_reports_default_without_starting_service() -> No
     assert payload["mode"] == "CHECK_ONLY"
     assert payload["model"] == "qwen3:4b"
     assert payload["ollama_state"] in {"NOT_FOUND", "INSTALLED"}
-    assert payload["model_state"] == "NOT_FOUND"
+    assert payload["model_state"] in {"NOT_FOUND", "INSTALLED"}
+    if payload["model_state"] == "INSTALLED":
+        assert payload["ollama_state"] == "INSTALLED"
+        assert payload["model_digest"]
     assert payload["download_requested"] is False
 
 

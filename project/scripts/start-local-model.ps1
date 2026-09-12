@@ -25,11 +25,25 @@ if (Test-Path -LiteralPath $localExe -PathType Leaf) {
 }
 
 if ($CheckOnly) {
+    $modelState = 'NOT_FOUND'
+    $modelDigest = $null
+    if ($exe) {
+        try {
+            $existingTags = Invoke-RestMethod 'http://127.0.0.1:11434/api/tags' -TimeoutSec 2
+            $existingModel = $existingTags.models | Where-Object { $_.name -eq $Model } | Select-Object -First 1
+            if ($existingModel) {
+                $modelState = 'INSTALLED'
+                $modelDigest = $existingModel.digest
+            }
+        }
+        catch {}
+    }
     [ordered]@{
         mode = 'CHECK_ONLY'
         model = $Model
         ollama_state = if ($exe) { 'INSTALLED' } else { 'NOT_FOUND' }
-        model_state = 'NOT_FOUND'
+        model_state = $modelState
+        model_digest = $modelDigest
         download_requested = [bool]$Download
     } | ConvertTo-Json -Compress
     exit 0
@@ -73,8 +87,15 @@ catch {
 }
 
 if ($Download) {
-    $pullOutput = & $exe pull $Model 2>&1
-    if ($LASTEXITCODE -ne 0) { throw 'Model download failed.' }
+    New-Item -ItemType Directory -Path $runtime -Force | Out-Null
+    $pullLog = Join-Path $runtime 'ollama-pull.log'
+    $pullErrorLog = Join-Path $runtime 'ollama-pull-error.log'
+    $pullProcess = Start-Process -FilePath $exe -ArgumentList @('pull', $Model) `
+        -WindowStyle Hidden -Wait -PassThru `
+        -RedirectStandardOutput $pullLog -RedirectStandardError $pullErrorLog
+    if ($pullProcess.ExitCode -ne 0) {
+        throw "Model download failed with exit code $($pullProcess.ExitCode). Read $pullErrorLog."
+    }
 }
 $tags = Invoke-RestMethod 'http://127.0.0.1:11434/api/tags'
 $installed = $tags.models | Where-Object { $_.name -eq $Model } | Select-Object -First 1
