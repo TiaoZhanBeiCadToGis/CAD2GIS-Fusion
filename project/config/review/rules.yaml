@@ -152,3 +152,27 @@ rules:
     required_evidence: [candidate_provenance, candidate_status]
     source_references: [internal:evidence-policy]
     remediation: 补齐候选来源、约束、状态和审核记录后再发布。
+  - rule_id: DOC-001
+    title: 要求留影的对象具有附件记录
+    category: DOCUMENTATION
+    severity: ERROR
+    required_evidence: [photo_required_types, inventory_keys, attachments]
+    source_references: [internal:pushpk-document-policy]
+    remediation: 按经 GIS 组确认的对象类型与标识字段补齐附件记录。
+    profiles: [pushpk]
+  - rule_id: DOC-002
+    title: 附件路径位于工程内且文件类型受支持
+    category: DOCUMENTATION
+    severity: ERROR
+    required_evidence: [attachments, supported_attachment_extensions]
+    source_references: [internal:pushpk-path-policy]
+    remediation: 修复工程内相对路径、缺失文件或不受支持的附件类型。
+    profiles: [pushpk]
+  - rule_id: DOC-003
+    title: 清单对象与空间对象标识一致
+    category: DOCUMENTATION
+    severity: ERROR
+    required_evidence: [object_id_fields, inventory_keys, spatial_keys]
+    source_references: [internal:pushpk-inventory-policy]
+    remediation: 由 GIS 组确认对象标识映射后，修复清单与空间对象的缺项。
+    profiles: [pushpk]

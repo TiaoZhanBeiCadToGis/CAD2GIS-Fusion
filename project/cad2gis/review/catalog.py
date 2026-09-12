@@ -36,7 +36,7 @@ _CONFIG_ROOT = Path(__file__).resolve().parents[2] / "config" / "review"
 _ALLOWED_ROOT_KEYS = {"schema_version", "rule_version", "rules", "settings", "profile"}
 _ALLOWED_RULE_KEYS = {
     "rule_id", "title", "category", "severity", "required_evidence",
-    "source_references", "remediation",
+    "source_references", "remediation", "profiles",
 }
 
 
@@ -64,6 +64,11 @@ def load_rule_catalog(profile_name: str = "eight_layer") -> RuleCatalog:
         raise ReviewCatalogError("INVALID_REVIEW_CONFIG: rules must be non-empty")
     rules: list[RuleSpec] = []
     seen: set[str] = set()
+    overlay_settings = dict(overlay.get("settings") or {})
+    enabled_rule_ids = {
+        str(item).strip() for item in overlay_settings.get("enabled_rule_ids", ())
+        if str(item).strip()
+    }
     for raw in raw_rules:
         if not isinstance(raw, dict) or set(raw) - _ALLOWED_RULE_KEYS:
             raise ReviewCatalogError("INVALID_REVIEW_CONFIG: invalid rule entry")
@@ -71,6 +76,9 @@ def load_rule_catalog(profile_name: str = "eight_layer") -> RuleCatalog:
         if not rule_id or rule_id in seen:
             raise ReviewCatalogError(f"DUPLICATE_OR_EMPTY_RULE_ID: {rule_id}")
         seen.add(rule_id)
+        profiles = tuple(str(item).strip().lower() for item in raw.get("profiles", ()) if str(item).strip())
+        if (profiles and profile not in profiles) or (enabled_rule_ids and rule_id not in enabled_rule_ids):
+            continue
         sources = tuple(str(item).strip() for item in raw.get("source_references", ()) if str(item).strip())
         remediation = str(raw.get("remediation", "")).strip()
         if not sources or not remediation:
@@ -85,7 +93,7 @@ def load_rule_catalog(profile_name: str = "eight_layer") -> RuleCatalog:
             remediation=remediation,
         ))
     settings = dict(base.get("settings") or {})
-    settings.update(dict(overlay.get("settings") or {}))
+    settings.update(overlay_settings)
     if profile == "eight_layer":
         numeric = {key: value for key, value in settings.items() if isinstance(value, (int, float)) and not isinstance(value, bool)}
         if numeric:

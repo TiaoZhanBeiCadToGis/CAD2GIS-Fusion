@@ -944,6 +944,114 @@ def _pending_rule(dataset: ReviewDataset, catalog: RuleCatalog, spec: RuleSpec) 
     )
 
 
+def _manifest_keys(dataset: ReviewDataset, name: str) -> set[tuple[str, str]] | None:
+    raw = dataset.manifest.get(name)
+    if not isinstance(raw, list):
+        return None
+    result: set[tuple[str, str]] = set()
+    for item in raw:
+        if not isinstance(item, dict):
+            return None
+        object_type = str(item.get("object_type") or "").strip()
+        object_id = str(item.get("object_id") or "").strip()
+        if not object_type or not object_id:
+            return None
+        result.add((object_type, object_id))
+    return result
+
+
+def _doc_001(dataset: ReviewDataset, catalog: RuleCatalog, spec: RuleSpec) -> _RuleResult:
+    required_types = {
+        str(item).strip() for item in catalog.settings.get("photo_required_types", ())
+        if str(item).strip()
+    }
+    if not required_types:
+        return _RuleResult(ReviewStatus.NOT_APPLICABLE, 0, 0)
+    inventory = _manifest_keys(dataset, "inventory_keys")
+    attachments = _manifest_keys(dataset, "attachments")
+    if inventory is None or attachments is None:
+        return _RuleResult(ReviewStatus.UNVERIFIABLE, 0, 0, missing_evidence=("inventory_keys", "attachments"))
+    applicable = sorted(item for item in inventory if item[0] in required_types)
+    if not applicable:
+        return _RuleResult(ReviewStatus.NOT_APPLICABLE, 0, 0)
+    missing = [item for item in applicable if item not in attachments]
+    findings = tuple(_finding(
+        dataset, catalog, spec,
+        status=ReviewStatus.FAIL,
+        summary=f"{object_type}:{object_id} 缺少要求的附件记录。",
+        layer=object_type,
+        feature_refs=(f"{object_type}:{object_id}",),
+        discriminator=f"missing-photo:{object_type}:{object_id}",
+        expected={"attachment_record": True},
+        actual={"attachment_record": False},
+    ) for object_type, object_id in missing)
+    return _RuleResult(
+        ReviewStatus.FAIL if findings else ReviewStatus.PASS,
+        len(applicable), len(applicable), findings,
+    )
+
+
+def _doc_002(dataset: ReviewDataset, catalog: RuleCatalog, spec: RuleSpec) -> _RuleResult:
+    attachments = dataset.manifest.get("attachments")
+    if not isinstance(attachments, list):
+        return _RuleResult(ReviewStatus.UNVERIFIABLE, 0, 0, missing_evidence=("attachments",))
+    if not attachments:
+        return _RuleResult(ReviewStatus.NOT_APPLICABLE, 0, 0)
+    findings = []
+    for item in attachments:
+        if not isinstance(item, dict):
+            return _RuleResult(ReviewStatus.UNVERIFIABLE, len(attachments), 0, missing_evidence=("attachments",))
+        if item.get("exists") is True and item.get("extension_supported") is True:
+            continue
+        object_type = str(item.get("object_type") or "ATTACHMENT")
+        object_id = str(item.get("object_id") or item.get("path") or "UNKNOWN")
+        findings.append(_finding(
+            dataset, catalog, spec,
+            status=ReviewStatus.FAIL,
+            summary=f"{object_type}:{object_id} 的附件文件不可用或类型不受支持。",
+            layer=object_type,
+            feature_refs=(f"{object_type}:{object_id}",),
+            discriminator=f"invalid-attachment:{object_type}:{object_id}",
+            expected={"exists": True, "extension_supported": True},
+            actual={
+                "exists": item.get("exists"),
+                "extension_supported": item.get("extension_supported"),
+            },
+        ))
+    return _RuleResult(
+        ReviewStatus.FAIL if findings else ReviewStatus.PASS,
+        len(attachments), len(attachments), tuple(findings),
+    )
+
+
+def _doc_003(dataset: ReviewDataset, catalog: RuleCatalog, spec: RuleSpec) -> _RuleResult:
+    mappings = catalog.settings.get("object_id_fields")
+    if not isinstance(mappings, dict) or not mappings or dataset.manifest.get("mapping_gaps"):
+        return _RuleResult(
+            ReviewStatus.UNVERIFIABLE, 0, 0,
+            missing_evidence=("object_id_fields", "spatial_keys"),
+        )
+    inventory = _manifest_keys(dataset, "inventory_keys")
+    spatial = _manifest_keys(dataset, "spatial_keys")
+    if inventory is None or spatial is None:
+        return _RuleResult(ReviewStatus.UNVERIFIABLE, 0, 0, missing_evidence=("inventory_keys", "spatial_keys"))
+    missing = sorted(inventory - spatial)
+    findings = tuple(_finding(
+        dataset, catalog, spec,
+        status=ReviewStatus.FAIL,
+        summary=f"清单对象 {object_type}:{object_id} 在已映射空间层中不存在。",
+        layer=object_type,
+        feature_refs=(f"{object_type}:{object_id}",),
+        discriminator=f"inventory-spatial-mismatch:{object_type}:{object_id}",
+        expected={"spatial_object": True},
+        actual={"spatial_object": False},
+    ) for object_type, object_id in missing)
+    return _RuleResult(
+        ReviewStatus.FAIL if findings else ReviewStatus.PASS,
+        len(inventory), len(inventory), findings,
+    )
+
+
 _EVALUATORS: dict[str, RuleEvaluator] = {
     "CMP-001": _cmp_001,
     "CMP-002": _cmp_002,
@@ -962,6 +1070,9 @@ _EVALUATORS: dict[str, RuleEvaluator] = {
     "RES-003": _res_003,
     "RES-004": _res_004,
     "SRC-001": _src_001,
+    "DOC-001": _doc_001,
+    "DOC-002": _doc_002,
+    "DOC-003": _doc_003,
 }
 
 

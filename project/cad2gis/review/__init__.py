@@ -14,6 +14,7 @@ from .decisions import ReviewDecision
 from .workspace import ReviewWorkspace, ReviewWorkspaceError
 from .ground_truth import GroundTruthError, evaluate_ground_truth
 from .insights import SoftInsight, SoftInsightError, SoftInsightRun, generate_soft_insights
+from .pushpk import PushPkAdapterError, load_pushpk_dataset
 from .adapter import (
     ReviewAdapterError,
     load_conversion_dataset,
@@ -23,6 +24,7 @@ from .adapter import (
 __all__ = [
     "ReviewCatalogError",
     "GroundTruthError",
+    "PushPkAdapterError",
     "ReviewAdapterError",
     "ReviewFinding",
     "ReviewDataset",
@@ -42,6 +44,7 @@ __all__ = [
     "load_rule_catalog",
     "load_conversion_dataset",
     "load_design_version_dataset",
+    "load_pushpk_dataset",
     "evaluate_ground_truth",
     "generate_soft_insights",
 ]
