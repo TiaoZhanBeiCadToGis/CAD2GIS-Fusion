@@ -1,0 +1,90 @@
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from cad2gis.ai_design.evidence import build_evidence_packet
+from cad2gis.ai_design.guardrails import AiGuardrailError, validate_design_intent
+from cad2gis.ai_design.models import AiPlanningRun
+
+
+def test_evidence_packet_contains_only_selected_reachable_evidence(
+    ai_workspace, standard_chunks
+) -> None:
+    gap_id = ai_workspace._inventory.gaps[0].gap_id
+    packet = build_evidence_packet(ai_workspace, [gap_id], standard_chunks)
+    encoded = json.dumps(packet.to_record(), ensure_ascii=False)
+
+    assert "IMB:1" in packet.fact_refs
+    assert "BOITE:B1" in packet.fact_refs
+    assert "IMB:UNRELATED" not in encoded
+    assert "OPENAI_API_KEY" not in encoded
+    assert "must-not-leak" not in encoded
+    assert packet.input_sha256 == "A" * 64
+
+
+def test_guardrail_rejects_fabricated_reference_and_unproven_number(
+    packet, valid_intent
+) -> None:
+    record = valid_intent(packet)
+    record["anchor_refs"] = ["BOITE:MADE-UP"]
+    record["proposed_actions"][0]["capacity"] = 128
+
+    with pytest.raises(AiGuardrailError, match="AI_REFERENCE_INVALID"):
+        validate_design_intent(record, packet)
+
+
+def test_guardrail_accepts_source_backed_numeric_value(packet, valid_intent) -> None:
+    intent = validate_design_intent(valid_intent(packet), packet)
+
+    assert intent.intent_id.startswith("INT-")
+    assert intent.proposed_actions[0]["capacity"] == 8
+
+
+def test_guardrail_rejects_unproven_number(packet, valid_intent) -> None:
+    record = valid_intent(packet)
+    record["proposed_actions"][0]["capacity"] = 128
+
+    with pytest.raises(AiGuardrailError, match="AI_NUMBER_UNPROVEN"):
+        validate_design_intent(record, packet)
+
+
+def test_guardrail_rejects_coordinates_and_formal_codes(packet, valid_intent) -> None:
+    record = valid_intent(packet)
+    record["proposed_actions"][0]["coordinates"] = [[0, 0], [5, 0]]
+
+    with pytest.raises(AiGuardrailError, match="AI_GEOMETRY_FORBIDDEN"):
+        validate_design_intent(record, packet)
+
+    record = valid_intent(packet)
+    record["proposed_actions"][0]["formal_code"] = "CABLE-INVENTED-1"
+    with pytest.raises(AiGuardrailError, match="AI_FORMAL_CODE_FORBIDDEN"):
+        validate_design_intent(record, packet)
+
+
+def test_guardrail_rejects_unknown_schema_keys(packet, valid_intent) -> None:
+    record = valid_intent(packet)
+    record["temperature"] = 0.7
+
+    with pytest.raises(AiGuardrailError, match="AI_SCHEMA_INVALID"):
+        validate_design_intent(record, packet)
+
+
+def test_packet_is_immutable_and_planning_run_allows_at_most_three(packet, valid_intent) -> None:
+    with pytest.raises(TypeError):
+        packet.fact_objects[0]["layer"] = "CABLE"
+
+    intent = validate_design_intent(valid_intent(packet), packet)
+    values = {
+        "status": "PLANNED",
+        "actual_model_inference": True,
+        "model": "qwen3:4b",
+        "model_digest": "fixture-model-digest",
+        "knowledge_index_digest": "fixture-index-digest",
+        "intents": (intent, intent, intent, intent),
+        "packet_id": packet.packet_id,
+        "prompt_version": "fixture-v1",
+    }
+    with pytest.raises(ValueError, match="at most three"):
+        AiPlanningRun.create(**values)
