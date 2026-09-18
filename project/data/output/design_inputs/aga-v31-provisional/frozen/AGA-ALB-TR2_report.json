@@ -1,6 +1,6 @@
 {
-  "input_file": "D:\\挑战杯\\2026年挑战杯\\CAD2GIS\\project\\data\\cad_input\\AGA-Al Baraka TR2-含坐标系.dwg",
-  "output_path": "D:\\挑战杯\\2026年挑战杯\\CAD2GIS\\project\\data\\output\\regression\\morocco_full_20260825_final_basename_v31\\rebuild\\morocco",
+  "input_file": "project/data/cad_input/AGA-Al Baraka TR2-含坐标系.dwg",
+  "output_path": "project/data/output/design_inputs/aga-v31-provisional/frozen",
   "crs": {
     "source_epsg": 26192,
     "target_epsg": 4326,
@@ -15607,6 +15607,6 @@
       "外部网元引用": "REF_NRO、REF_PLAQUE 等无法从本图唯一证明的字段需外部业务库；REF_PM、REF_SRO、BPE_CODE、CABLE_AMONT、ORIGINE、EXTREMITE 可在拓扑证据唯一时派生；无真实 PTECH 时 CODE_PTC/CODE_INFRA 保持空值",
       "安装施工": "MODE_POSE, TYPE_STRUCTURE, RACCORDEMENT, TYPE_APPUI, COMPOSITION, TYPE_LOG — 施工安装信息"
     },
-    "summary": "行政/业务字段为运营商 GIS 数据库属性，非 CAD 图纸自带数据。CAD2GIS 工具负责几何+语义映射，业务属性需甲方从现有 GIS 业务库 JOIN 关联。同一项目区域内所有要素的行政字段值完全相同（参考成品验证），证明这是项目级常量而非逐要素填写的数据——CAD 工程师绘制时不需要也不应该逐箱体填写 REGION/PROVINCE。本报告列出所有字段的空值原因，供评委/甲方了解数据边界，design_checker 的 missing_attribute 告警不应被理解为工具缺陷。"
+    "summary": "行政/业务字段为运营商 GIS 数据库属性，非 CAD 图纸自带数据。CAD2GIS 工具负责几何+语义映射，业务属性需甲方从现有 GIS 业务库 JOIN 关联。同一项目区域内所有要素的行政字段值完全相同（参考成品验证），证明这是项目级常量而非逐要素填写的数据——CAD 工程师绘制时不需要也不应该逐箱体填写 REGION/PROVINCE。本报告列出所有字段的空值原因，供使用者了解数据边界，design_checker 的 missing_attribute 告警不应被理解为工具缺陷。"
   }
 }

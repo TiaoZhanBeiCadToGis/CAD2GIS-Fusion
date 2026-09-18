@@ -1,6 +1,6 @@
 # FiberWeave · CAD2GIS-Fusion
 
-通信 CAD 到 GIS 的图形、属性与拓扑迁移工具。初赛交付版，2026-09-18。
+通信 CAD 到 GIS 的图形、属性与拓扑迁移工具。
 
 导入 DWG/DXF，生成 SITE、BOITE、PTECH、IMB、CABLE、INFRASTRUCTURE、ZPM、ZNRO 八类业务图层，以及可打开的 QGIS 工程、GeoPackage、Shapefile、预览和证据报告。网站与 QGIS 插件共用转换核心。
 

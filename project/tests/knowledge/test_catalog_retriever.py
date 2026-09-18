@@ -25,8 +25,8 @@ def _pdf(path: Path, pages: int = 2) -> Path:
 
 def _document(path: Path, **changes) -> StandardDocument:
     values = {
-        "document_id": "competition-design-standard",
-        "title": "赛题三设计规范",
+        "document_id": "telecom-design-standard",
+        "title": "通信网络设计规范",
         "version": "2026-07",
         "source_path": path,
         "sha256": sha256(path.read_bytes()).hexdigest(),
