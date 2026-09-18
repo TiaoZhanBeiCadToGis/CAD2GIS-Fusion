@@ -8,7 +8,7 @@
   "converter": {
     "engine": {
       "name": "CAD2GIS-Fusion",
-      "sha256": "43e8537e2f992516fb42ce74d9f965ddbdf93949995dc07a696bf4211e4616c6",
+      "sha256": "081e496577ee9dcbfc8b3feb2dd85b51adadb91154e8781d0095b5d5d2d1b670",
       "contract": "1.0"
     },
     "version": "unversioned",

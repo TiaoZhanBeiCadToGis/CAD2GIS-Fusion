@@ -23,9 +23,15 @@ import SceneHeading from '../components/SceneHeading'
 import usePageMotion from '../components/usePageMotion'
 import { SlideDeck, Slide } from '../components/SlideDeck'
 import DeliveryEvidence from '../components/DeliveryEvidence'
+import DesignWorkbench from '../components/DesignWorkbench'
+import ReviewWorkbench from '../components/ReviewWorkbench'
 import { fileUrl, getJob, API_ROOT, evaluateLabels } from '../api'
 
 const layerOrder = ['SITE', 'BOITE', 'PTECH', 'IMB', 'CABLE', 'INFRASTRUCTURE', 'ZPM', 'ZNRO']
+
+function resultSlideIds(hasSpatialReview) {
+  return ['result-overview', 'delivery-evidence', ...(hasSpatialReview ? ['spatial-review'] : []), 'network-anatomy', 'smart-review', 'assisted-design', 'deliverables']
+}
 
 function fileIcon(name) {
   if (/\.json$|\.geojson$/i.test(name)) return <FileJson2 size={16} />
@@ -42,6 +48,7 @@ function ResultPage() {
   usePageMotion('.result-page', job?.status === 'completed')
   const [error, setError] = useState('')
   const [evaluation, setEvaluation] = useState(null)
+  const [spatialState, setSpatialState] = useState(null)
   const [manifestState, setManifestState] = useState({ key: '', data: null, error: '' })
 
   const manifestFile = job?.result?.conversion_manifest || job?.result?.output_files?.find(name => name === 'conversion_manifest.json')
@@ -71,6 +78,16 @@ function ResultPage() {
     return () => { cancelled = true }
   }, [jobId, navigate])
 
+  useEffect(() => {
+    async function refresh() {
+      try { const response = await fetch(`${API_ROOT}/jobs/${encodeURIComponent(jobId)}/spatial-review`); if(response.ok) setSpatialState(await response.json()) } catch { /* Optional review state is retried after save. */ }
+    }
+    function saved(event) { if(event.origin === window.location.origin && event.data?.type === 'fiberweave-spatial-review-saved') refresh() }
+    if(job?.status === 'completed') refresh()
+    window.addEventListener('message', saved)
+    return () => window.removeEventListener('message', saved)
+  }, [jobId, job?.status])
+
   const result = job?.result || {}
   const audit = result.audit || {}
   const counters = audit.counters || {}
@@ -92,17 +109,18 @@ function ResultPage() {
   const acceptance = result.stats?.automatic_acceptance_breakdown
   const modelAudit = result.stats?.llm_context
   const ruleShare = acceptance?.rule_direct_share ?? mappingRate
+  const slideIds = resultSlideIds(outputFiles.includes('audit/review.html'))
 
   if (error) {
     return (
-      <SlideDeck className="result-page" ids={['result-overview', 'delivery-evidence', ...(outputFiles.includes('audit/review.html') ? ['spatial-review'] : []), 'network-anatomy', 'deliverables']}><AppHeader current={3} minimal /><div className="result-error"><AlertTriangle size={28} /><h1>无法读取任务结果</h1><p>{error}</p><Link to="/">返回入口</Link></div></SlideDeck>
+      <SlideDeck className="result-page" ids={slideIds}><AppHeader current={3} minimal /><div className="result-error"><AlertTriangle size={28} /><h1>无法读取任务结果</h1><p>{error}</p><Link to="/">返回入口</Link></div></SlideDeck>
     )
   }
 
-  if (job?.status !== 'completed') return <SlideDeck className="result-page" ids={['result-overview', 'delivery-evidence', ...(outputFiles.includes('audit/review.html') ? ['spatial-review'] : []), 'network-anatomy', 'deliverables']}><AppHeader current={3} minimal /><div className="result-error" role="status"><h1>正在读取任务结果…</h1><p>以服务端返回的完成状态为准。</p></div></SlideDeck>
+  if (job?.status !== 'completed') return <SlideDeck className="result-page" ids={slideIds}><AppHeader current={3} minimal /><div className="result-error" role="status"><h1>正在读取任务结果…</h1><p>以服务端返回的完成状态为准。</p></div></SlideDeck>
 
   return (
-    <SlideDeck className="result-page" ids={['result-overview', 'delivery-evidence', ...(outputFiles.includes('audit/review.html') ? ['spatial-review'] : []), 'network-anatomy', 'deliverables']}>
+    <SlideDeck className="result-page" ids={slideIds}>
       <AppHeader current={3} minimal />
       <div className="result-shell">
         <Slide id="result-overview" data-page-screen data-first-screen>
@@ -126,6 +144,7 @@ function ResultPage() {
             <p>源规则直达占比以最终业务要素为分母。派生对象单独审计；低占比不等于剩余对象识别失败，模型复核也不等于人工验证。</p></div>
           {acceptance && <dl><div><dt>源规则接受</dt><dd>{acceptance.source_rule_accepted}</dd></div><div><dt>模型证据核验接受</dt><dd>{acceptance.source_model_verified}</dd></div><div><dt>派生对象 · 独立审计</dt><dd>{acceptance.derived_without_direct_semantic}</dd></div><div><dt>业务要素总数</dt><dd>{acceptance.denominator}</dd></div></dl>}
           {modelAudit?.enabled && <p>已跳过 {modelAudit.skipped_resolved_objects ?? '—'} 个已完成派生对象；建议可在 Spatial review 定位。准确率增益与人工节时：尚未验证。</p>}
+          {modelAudit?.enabled && <p>{modelAudit.cache_note || '缓存仅复用相同证据和模型版本；首轮冷缓存不代表模型贡献低。'}</p>}
           {modelAudit?.status === 'no_actionable_candidates' && <p>没有需要模型处理的候选，本次未发出请求。</p>}
           {modelAudit?.enabled ? <p role="status">{modelAudit.model} · 待审建议 {modelAudit.suggestion_groups ?? "—"} 组 · 涉及 {modelAudit.candidate_objects ?? 0} 个对象 · 请求 {modelAudit.api_requests ?? 0} 次（成功 {modelAudit.successful_requests ?? "—"} 次） · 缓存命中 {modelAudit.cache_hits ?? 0} 组 · {modelAudit.wall_seconds ?? '—'} 秒{modelAudit.skipped_budget ? ` · ${modelAudit.skipped_budget} 个对象超出本轮预算` : ''}{modelAudit.failures ? ` · 调用失败 ${modelAudit.failures} 次：${modelAudit.last_error}` : ''}</p> : modelAudit?.status === 'rules_fallback' ? <p role="status">所选模型 {modelAudit.model} 不可用，本次已自动按既有规则完成转换。{modelAudit.provider === 'api' ? '检查 API 地址、密钥与模型权限并测试通过后，可重新转换。' : '安装并检测模型后，可在下次转换中启用。'}</p> : <p>本次未启用辅助模型。启用后，仅通过源属性与几何核验的提议可自动接受；仅未解决源语义与显式复核候选使用模型；已完成派生对象不重复调用。</p>}
         </BorderGlow>
@@ -135,6 +154,7 @@ function ResultPage() {
         <DeliveryEvidence result={result} manifest={manifest} error={manifestError} nextTarget={outputFiles.includes('audit/review.html') ? 'spatial-review' : 'network-anatomy'} />
         {outputFiles.includes('audit/review.html') && <Slide id="spatial-review" data-page-screen data-motion-scene><SceneHeading>Spatial review</SceneHeading><BorderGlow as="section" className="downloads-card review-map-card" data-scene-card>
           <h2>本次图纸 · 空间定位与证据复核</h2>
+          {spatialState && <p role="status">{spatialState.duplicate_spatial_review_exempt ? "本页已审核，后续相同空间证据免重复检查。" : `已保存 ${spatialState.reviewed}/${spatialState.total} 项人工复核。`} 变更对象与工程规则仍需检查。</p>}
           <a href={fileUrl(jobId,'audit/review.html')} target="_blank" rel="noreferrer">在独立窗口打开（可缩放、查属性、标注）</a>
           <iframe data-media-reveal title="本次转换结果地图与质量复核" src={fileUrl(jobId,'audit/review.html')} loading="lazy" />
           <p>上传复核界面导出的人工标注，生成分层核验统计：</p>
@@ -174,7 +194,15 @@ function ResultPage() {
           </BorderGlow>
         </div>
 
-        <PageNext backTarget={outputFiles.includes('audit/review.html') ? 'spatial-review' : 'delivery-evidence'} backLabel={outputFiles.includes('audit/review.html') ? '地图与质量复核' : '能力与交付证据'} target="deliverables" label="交付文件" />
+        <PageNext backTarget={outputFiles.includes('audit/review.html') ? 'spatial-review' : 'delivery-evidence'} backLabel={outputFiles.includes('audit/review.html') ? '地图与质量复核' : '能力与交付证据'} target="smart-review" label="智能审查" />
+        </Slide>
+        <Slide id="smart-review" data-page-screen data-motion-scene><SceneHeading>Smart review</SceneHeading>
+          <ReviewWorkbench jobId={jobId} />
+          <PageNext backTarget="network-anatomy" backLabel="八层网络分布" target="assisted-design" label="AI 智能设计" />
+        </Slide>
+        <Slide id="assisted-design" data-page-screen data-motion-scene><SceneHeading>AI design studio · 资产复用</SceneHeading>
+          <DesignWorkbench jobId={jobId} />
+          <PageNext backTarget="smart-review" backLabel="智能审查" target="deliverables" label="交付文件" />
         </Slide>
         <Slide id="deliverables" data-page-screen data-motion-scene><SceneHeading>The deliverables</SceneHeading>
         <BorderGlow as="section" className="downloads-card" data-scene-card>
@@ -194,7 +222,7 @@ function ResultPage() {
           <Link className="new-conversion" to="/"><Plus size={16} /> 新建转换</Link>
           <p>任务耗时 {Math.round(job?.elapsed_seconds || 0)} 秒 · {job?.output_format?.toUpperCase()} · {job?.profile?.toUpperCase()}</p>
         </div>
-        <PageNext to="/" label="开始下一次转换" backTarget="network-anatomy" backLabel="八层网络分布" />
+        <PageNext to="/" label="开始下一次转换" backTarget="assisted-design" backLabel="AI 智能设计" />
         </Slide>
       </div>
     </SlideDeck>

@@ -51,6 +51,18 @@ Candidate = CandidateObject | CandidateRelation
 class ReviewError(ValueError):
     """The request cannot be applied; session state has not changed."""
 
+    def __init__(
+        self,
+        message: str,
+        *,
+        code: str = "REVIEW_INVALID",
+        **context: Any,
+    ) -> None:
+        super().__init__(message)
+        self.code = code
+        self.message = message
+        self.context = context
+
 
 def _json_copy(value: Any) -> Any:
     """Detach without JSON's silent coercion of non-string mapping keys."""
@@ -197,7 +209,11 @@ class ReviewService:
 
     def _scenario(self, scenario_id: str) -> Scenario:
         if not isinstance(scenario_id, str) or scenario_id not in self._scenarios:
-            raise ReviewError(f"Unknown scenario_id: {scenario_id!r}")
+            raise ReviewError(
+                f"Unknown scenario_id: {scenario_id!r}",
+                code="REVIEW_SCENARIO_NOT_FOUND",
+                scenario_id=scenario_id,
+            )
         return self._scenarios[scenario_id]
 
     def scenario(self, scenario_id: str) -> Scenario:
@@ -225,7 +241,12 @@ class ReviewService:
             scenario = self._scenario(intent.scenario_id)
             revision = self._revisions[scenario.scenario_id]
             if type(expected_revision) is not int or expected_revision != revision:
-                raise ReviewError(f"expected_revision must match current revision {revision}")
+                raise ReviewError(
+                    f"expected_revision must match current revision {revision}",
+                    code="REVIEW_REVISION_CONFLICT",
+                    expected=revision,
+                    actual=expected_revision,
+                )
             transaction = self._prepare(intent)
             decision_id = str(uuid4())  # Audit identity only; never a business CODE.
             decided_at = datetime.now(timezone.utc)
@@ -259,14 +280,122 @@ class ReviewService:
             self._revisions[scenario.scenario_id] = revision + 1
             return returned
 
+    def restore(self, transaction: Mapping[str, Any]) -> dict[str, Any]:
+        """Replay one persisted transaction after recomputing its semantics.
+
+        Audit identities and timestamps are preserved from the journal, while
+        every state-dependent field is derived again from the current snapshot.
+        The service is mutated only after the complete transaction validates.
+        """
+
+        with self._lock:
+            if not isinstance(transaction, Mapping):
+                raise ReviewError("Persisted transaction must be a mapping")
+            try:
+                stored = _json_copy(transaction)
+                required_audit = {
+                    "decision_id", "actor", "reason", "decided_at", "decisions",
+                    "request", "revision_before", "revision_after",
+                }
+                request_record = stored["request"]
+                if not isinstance(request_record, Mapping):
+                    raise ReviewError("Persisted transaction request must be a mapping")
+                intent = _request_copy(QgisReviewRequest(**request_record))
+                scenario = self._scenario(intent.scenario_id)
+                revision = self._revisions[scenario.scenario_id]
+                if type(stored["revision_before"]) is not int or stored["revision_before"] != revision:
+                    raise ReviewError("Persisted transaction revision_before is out of sequence")
+                if type(stored["revision_after"]) is not int or stored["revision_after"] != revision + 1:
+                    raise ReviewError("Persisted transaction revision_after is out of sequence")
+
+                expected = self._prepare(intent)
+                transitions = expected.pop("transitions")
+                expected_keys = set(expected) | required_audit
+                if set(stored) != expected_keys:
+                    raise ReviewError("Persisted transaction has an unknown or incomplete structure")
+                for key, value in expected.items():
+                    if stored[key] != value:
+                        raise ReviewError(f"Persisted transaction replay mismatch: {key}")
+                if stored["request"] != intent.to_record():
+                    raise ReviewError("Persisted transaction request is not canonical")
+                if (stored["actor"], stored["reason"]) != (intent.actor, intent.reason):
+                    raise ReviewError("Persisted transaction actor/reason mismatch")
+                decision_id = stored["decision_id"]
+                if not isinstance(decision_id, str) or not decision_id.strip():
+                    raise ReviewError("Persisted transaction decision_id is invalid")
+                if any(
+                    item.get("decision_id") == decision_id
+                    for history in self._history.values()
+                    for item in history
+                ):
+                    raise ReviewError("Persisted transaction decision_id is duplicated")
+                try:
+                    decided_at = datetime.fromisoformat(stored["decided_at"])
+                except (TypeError, ValueError) as exc:
+                    raise ReviewError("Persisted transaction decided_at is invalid") from exc
+                if decided_at.tzinfo is None or decided_at.utcoffset() is None:
+                    raise ReviewError("Persisted transaction decided_at must be timezone-aware")
+
+                decisions = stored["decisions"]
+                if not isinstance(decisions, list) or len(decisions) != len(transitions):
+                    raise ReviewError("Persisted transaction decisions do not match transitions")
+                nested_ids: list[str] = []
+                for index, (record, transition) in enumerate(zip(decisions, transitions)):
+                    decision = ReviewDecision.from_record(record)
+                    canonical = decision.to_record()
+                    if canonical != record:
+                        raise ReviewError("Persisted ReviewDecision is not canonical")
+                    if (
+                        decision.scenario_id != intent.scenario_id
+                        or decision.candidate_id != intent.candidate_id
+                        or decision.actor != intent.actor
+                        or decision.reason != intent.reason
+                        or decision.decided_at != decided_at
+                        or decision.before != transition["before"]
+                        or decision.after != transition["after"]
+                        or decision.affected_object_ids != stored["affected_object_ids"]
+                    ):
+                        raise ReviewError("Persisted ReviewDecision does not match replayed transition")
+                    nested_ids.append(decision.decision_id)
+                    if index == len(decisions) - 1 and decision.decision_id != decision_id:
+                        raise ReviewError("Final ReviewDecision identity mismatch")
+                if len(nested_ids) != len(set(nested_ids)):
+                    raise ReviewError("Persisted ReviewDecision identities are duplicated")
+
+                updated = Scenario.from_record(stored["after"])
+                history = [*self._history[scenario.scenario_id], stored]
+                active = self._active[scenario.scenario_id]
+                active = (
+                    active[:-1]
+                    if intent.action is QgisReviewAction.UNDO
+                    else [*active, stored]
+                )
+            except ReviewError:
+                raise
+            except (KeyError, TypeError, ValueError, AttributeError, ShapelyError) as exc:
+                raise ReviewError(f"Invalid persisted transaction: {exc}") from exc
+
+            self._scenarios[scenario.scenario_id] = updated
+            self._history[scenario.scenario_id] = history
+            self._active[scenario.scenario_id] = active
+            self._revisions[scenario.scenario_id] = revision + 1
+            return _json_copy(stored)
+
     def _prepare(self, intent: QgisReviewRequest) -> dict[str, Any]:
         scenario = self._scenario(intent.scenario_id)
         if (intent.expected_input_version, intent.expected_rule_version) != (
             scenario.input_version, scenario.rule_version
         ):
-            raise ReviewError("Input/rule version conflict; reload the versioned scenario")
+            raise ReviewError(
+                "Input/rule version conflict; reload the versioned scenario",
+                code="REVIEW_VERSION_CONFLICT",
+            )
         if intent.candidate_id not in _candidates(scenario):
-            raise ReviewError(f"Unknown candidate_id: {intent.candidate_id}")
+            raise ReviewError(
+                f"Unknown candidate_id: {intent.candidate_id}",
+                code="REVIEW_CANDIDATE_NOT_FOUND",
+                candidate_id=intent.candidate_id,
+            )
         before = scenario.to_record()
         result = {
             "scenario_id": intent.scenario_id, "candidate_id": intent.candidate_id,
@@ -279,7 +408,11 @@ class ReviewService:
             if not active or (active[-1]["decision_id"], active[-1]["candidate_id"]) != (
                 intent.decision_id, intent.candidate_id
             ):
-                raise ReviewError("UNDO must match the last active decision_id and candidate_id")
+                raise ReviewError(
+                    "UNDO must match the last active decision_id and candidate_id",
+                    code="REVIEW_STATE_CONFLICT",
+                    candidate_id=intent.candidate_id,
+                )
             prior = active[-1]
             result.update(
                 after=prior["before"], undo_of=prior["decision_id"],
@@ -301,7 +434,11 @@ class ReviewService:
         if candidate.design_status not in {
             DesignStatus.CANDIDATE, DesignStatus.REVIEWED, DesignStatus.NEEDS_INFORMATION
         }:
-            raise ReviewError("Candidate is terminal; UNDO its decision before further review")
+            raise ReviewError(
+                "Candidate is terminal; UNDO its decision before further review",
+                code="REVIEW_STATE_CONFLICT",
+                candidate_id=intent.candidate_id,
+            )
         if intent.action is QgisReviewAction.ACCEPT:
             self._check_accept(candidate, intent.scenario_id)
         if intent.action is QgisReviewAction.MODIFY:
@@ -315,7 +452,11 @@ class ReviewService:
                              DesignStatus.APPROVED, DesignStatus.PUBLISHED
                          }]
             if protected:
-                raise ReviewError(f"Impact would change approved/published dependencies {protected}; UNDO first")
+                raise ReviewError(
+                    f"Impact would change approved/published dependencies {protected}; UNDO first",
+                    code="REVIEW_STATE_CONFLICT",
+                    candidate_id=intent.candidate_id,
+                )
             for cid in affected:
                 self._invalidate(candidates[cid], intent, self._revisions[intent.scenario_id] + 1)
         else:
@@ -341,16 +482,88 @@ class ReviewService:
 
     def _check_accept(self, candidate: Candidate, scenario_id: str) -> None:
         if self._alternatives.get(scenario_id, {}).get(candidate.candidate_id):
-            raise ReviewError("AMBIGUOUS: select a concrete alternative candidate before ACCEPT")
+            raise ReviewError(
+                "AMBIGUOUS: select a concrete alternative candidate before ACCEPT",
+                code="REVIEW_STATE_CONFLICT",
+                candidate_id=candidate.candidate_id,
+            )
         if not candidate.constraint_results:
-            raise ReviewError("ACCEPT requires non-empty constraint evidence")
+            raise ReviewError(
+                "ACCEPT requires non-empty constraint evidence",
+                code="REVIEW_STATE_CONFLICT",
+                candidate_id=candidate.candidate_id,
+            )
         for constraint in candidate.constraint_results:
             if constraint.details.get("review_invalidation"):
-                raise ReviewError("Invalidated constraints require revalidation before ACCEPT")
+                raise ReviewError(
+                    "Invalidated constraints require revalidation before ACCEPT",
+                    code="REVIEW_STATE_CONFLICT",
+                    candidate_id=candidate.candidate_id,
+                )
             if constraint.hard_constraint and constraint.status in {
                 ConstraintStatus.FAIL, ConstraintStatus.UNVERIFIABLE, ConstraintStatus.ERROR
             }:
-                raise ReviewError(f"Blocking hard constraint: {constraint.rule_id} ({constraint.status.value})")
+                raise ReviewError(
+                    f"Blocking hard constraint: {constraint.rule_id} ({constraint.status.value})",
+                    code="REVIEW_STATE_CONFLICT",
+                    candidate_id=candidate.candidate_id,
+                )
+        self._check_resource_budget(candidate, scenario_id)
+
+    def _check_resource_budget(self, candidate: Candidate, scenario_id: str) -> None:
+        budget = candidate.extensions.get("resource_budget")
+        if budget is None:
+            return
+        if not isinstance(budget, Mapping):
+            raise ReviewError("Candidate resource budget must be a mapping")
+        resource_type = budget.get("resource_type")
+        resource_id = budget.get("resource_id")
+        available = budget.get("available_units")
+        units = budget.get("units_per_candidate")
+        if (
+            not isinstance(resource_type, str)
+            or not resource_type.strip()
+            or not isinstance(resource_id, str)
+            or not resource_id.strip()
+            or isinstance(available, bool)
+            or not isinstance(available, int)
+            or available < 0
+            or isinstance(units, bool)
+            or not isinstance(units, int)
+            or units < 1
+        ):
+            raise ReviewError("Candidate resource budget is invalid")
+        group: list[tuple[Candidate, Mapping[str, Any]]] = []
+        for peer in _candidates(self._scenario(scenario_id)).values():
+            peer_budget = peer.extensions.get("resource_budget")
+            if not isinstance(peer_budget, Mapping):
+                continue
+            if (
+                peer_budget.get("resource_type") == resource_type
+                and peer_budget.get("resource_id") == resource_id
+            ):
+                group.append((peer, peer_budget))
+        if any(
+            peer_budget.get("available_units") != available
+            or peer_budget.get("units_per_candidate") != units
+            for _peer, peer_budget in group
+        ):
+            raise ReviewError(
+                "Candidate resource budget evidence conflicts within scenario",
+                code="REVIEW_RESOURCE_CONFLICT",
+                resource_id=resource_id,
+            )
+        consumed = sum(
+            int(peer_budget["units_per_candidate"])
+            for peer, peer_budget in group
+            if peer.design_status in {DesignStatus.APPROVED, DesignStatus.PUBLISHED}
+        )
+        if consumed + units > available:
+            raise ReviewError(
+                f"Candidate exceeds available port resource budget for {resource_id}",
+                code="REVIEW_RESOURCE_CONFLICT",
+                resource_id=resource_id,
+            )
 
     @staticmethod
     def _modify(candidate: Candidate, changes: dict[str, Any], scenario: Scenario) -> None:

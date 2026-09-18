@@ -1,0 +1,28 @@
+schema_version: "1.0"
+name: gorontalo_dmph
+rule_version: DESIGN-GAPS-1.2.0+GORONTALO.2
+
+carrier:
+  # TYPE_LOG is a network role, CATEGORY_TYPE is the source class, not aliases.
+  type_fields: [TYPE]
+  source_subtype_fields: [SOURCE_SUBTYPE]
+  accepted_semantic_statuses: [SOURCE_CONFIRMED_NON_OPTICAL_CABLE_CLASS]
+  allowed_types:
+    - AERIEN
+  allowed_source_subtypes:
+    - SLING_WIRE
+  require_source_subtype: true
+  require_topology_evidence: true
+  allow_geometry_fallback: false
+
+drop_connection:
+  required_premise_mode:
+    field: RACCORDEMENT
+    allowed_values:
+      - AERIEN
+
+source_scope:
+  reviewed_drawing_sha256: 557E01413C394421C55709CE94B091793196BEE1EC0452C46F69A72E4E815557
+  review_status: REVIEWED_FOR_DESIGN
+  reviewed_decisions:
+    - GORONTALO_SLING_WIRE_IS_AERIAL_PHYSICAL_SUPPORT

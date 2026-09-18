@@ -1,6 +1,6 @@
 {
   "input_file": "D:\\Avid\\CAD2GIS\\CAD2GIS-Fusion\\project\\data\\cad_input\\APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
-  "output_path": "D:\\Avid\\CAD2GIS\\CAD2GIS-Fusion\\project\\data\\output\\source-traces-check\\Indonesia",
+  "output_path": "D:\\Avid\\CAD2GIS\\release-qa-20260918\\rerun-final\\Indonesia",
   "crs": {
     "source_epsg": 3857,
     "target_epsg": 4326,

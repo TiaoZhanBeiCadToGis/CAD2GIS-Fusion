@@ -199,6 +199,25 @@ def test_accept_blocks_missing_or_failed_hard_constraint_evidence(api, status):
     unchanged(service, before, [], 0)
 
 
+def test_approved_candidate_exhausts_shared_resource_budget_with_stable_code(api):
+    ReviewService, ReviewError = api()
+    budget = {
+        "resource_type": "PORT",
+        "resource_id": "BPE-1",
+        "available_units": 1,
+        "units_per_candidate": 1,
+    }
+    first = candidate("first", extensions={"resource_budget": budget})
+    second = candidate("second", extensions={"resource_budget": budget})
+    service = ReviewService([scenario([first, second])])
+    service.apply(request(candidate_id="first"), expected_revision=0)
+
+    with pytest.raises(ReviewError, match="resource budget") as captured:
+        service.apply(request(candidate_id="second"), expected_revision=1)
+
+    assert captured.value.code == "REVIEW_RESOURCE_CONFLICT"
+
+
 def test_soft_failure_does_not_override_valid_hard_evidence(api):
     ReviewService, _ = api()
     item = candidate()

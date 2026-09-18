@@ -3,14 +3,26 @@ const API_ROOT = import.meta.env.VITE_API_ROOT || '/api'
 async function parseResponse(response) {
   const body = await response.json().catch(() => ({}))
   if (!response.ok) {
-    const message = body.detail || body.message || `请求失败 (${response.status})`
-    throw new Error(message)
+    const detail = body.detail
+    const message = typeof detail === 'string'
+      ? detail
+      : detail?.message || body.message || `请求失败 (${response.status})`
+    const error = new Error(message)
+    error.status = response.status
+    error.code = detail?.code || body.code || ''
+    error.context = detail?.context || body.context || {}
+    throw error
   }
   return body
 }
 
 export async function getHealth() {
   return parseResponse(await fetch(`${API_ROOT}/health`))
+}
+
+export async function getRuntimeStatus({ probe = false, signal } = {}) {
+  const query = probe ? '?probe=true' : ''
+  return parseResponse(await fetch(`${API_ROOT}/runtime${query}`, { cache: 'no-store', signal }))
 }
 
 export async function createJob(options) {
@@ -34,9 +46,178 @@ export async function getJob(jobId) {
   return parseResponse(await fetch(`${API_ROOT}/jobs/${encodeURIComponent(jobId)}`, { cache: 'no-store' }))
 }
 
+export async function analyzeReview(jobId, payload, options = {}) {
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/review/analyze`,
+    {
+      ...options,
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...options.headers },
+      body: JSON.stringify(payload),
+    },
+  ))
+}
+
+export async function getReview(jobId, options = {}) {
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/review`,
+    { cache: 'no-store', ...options },
+  ))
+}
+
+export async function decideReviewFinding(jobId, findingId, payload, options = {}) {
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/review/findings/${encodeURIComponent(findingId)}/decision`,
+    {
+      ...options,
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...options.headers },
+      body: JSON.stringify(payload),
+    },
+  ))
+}
+
+export async function analyzeDesign(jobId) {
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/design/analyze`,
+    { method: 'POST' },
+  ))
+}
+
+export async function getDesign(jobId, { signal } = {}) {
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/design`,
+    { cache: 'no-store', signal },
+  ))
+}
+
+export async function decideDesignGap(jobId, gapId, decision) {
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/design/gaps/${encodeURIComponent(gapId)}/decision`,
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(decision),
+    },
+  ))
+}
+
+export async function generateDesignScenario(jobId, request) {
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/design/scenarios`,
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(request),
+    },
+  ))
+}
+
+export async function reviewDesignCandidate(jobId, request) {
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/design/review`,
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(request),
+    },
+  ))
+}
+
+export async function createDesignVersion(jobId, request) {
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/design/versions`,
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(request),
+    },
+  ))
+}
+
+export async function generateAiScenarios(jobId, payload) {
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/design/ai/scenarios`,
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload),
+    },
+  ))
+}
+
+export async function getAiRun(jobId, runId, { signal } = {}) {
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/design/ai/runs/${encodeURIComponent(runId)}`,
+    { cache: 'no-store', signal },
+  ))
+}
+
+export async function reviseAiRun(jobId, runId, payload) {
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/design/ai/runs/${encodeURIComponent(runId)}/revise`,
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload),
+    },
+  ))
+}
+
+export async function generateSoftInsights(jobId, payload = {}) {
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/review/insights`,
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload),
+    },
+  ))
+}
+
+export async function decideSoftInsight(jobId, insightId, payload) {
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/review/insights/${encodeURIComponent(insightId)}/decision`,
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload),
+    },
+  ))
+}
+
+export async function evaluateReviewGroundTruth(jobId, file) {
+  const form = new FormData()
+  form.append('file', file)
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/review/ground-truth/evaluate`,
+    { method: 'POST', body: form },
+  ))
+}
+
+export async function importPushpkJob(file) {
+  const form = new FormData()
+  form.append('file', file)
+  return parseResponse(await fetch(
+    `${API_ROOT}/review/pushpk/jobs`, { method: 'POST', body: form },
+  ))
+}
+
+export async function analyzePushpkJob(pushpkJobId) {
+  return parseResponse(await fetch(
+    `${API_ROOT}/review/pushpk/jobs/${encodeURIComponent(pushpkJobId)}/analyze`,
+    { method: 'POST' },
+  ))
+}
+
 export function fileUrl(jobId, relativePath) {
   const safePath = relativePath.split('/').map(encodeURIComponent).join('/')
   return `${API_ROOT}/files/${encodeURIComponent(jobId)}/${safePath}`
+}
+
+export function outputFileUrl(relativePath) {
+  const safePath = relativePath.split('/').map(encodeURIComponent).join('/')
+  return `${API_ROOT}/files/${safePath}`
 }
 
 export { API_ROOT }

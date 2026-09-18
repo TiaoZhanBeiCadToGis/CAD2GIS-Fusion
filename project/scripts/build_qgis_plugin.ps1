@@ -26,7 +26,7 @@ try {
             Copy-Item -LiteralPath (Join-Path $projectRoot $folder) `
                 -Destination $engineRoot -Recurse -Force
         }
-        # Ship the reviewed PR #2 UI against the very same bundled domain core.
+        # Ship the candidate review UI against the same bundled domain core.
         $reviewUiRoot = Join-Path $engineRoot 'qgis_plugin'
         New-Item -ItemType Directory -Force -Path $reviewUiRoot | Out-Null
         Copy-Item -LiteralPath (Join-Path $projectRoot 'qgis_plugin\cad2gis_design') `

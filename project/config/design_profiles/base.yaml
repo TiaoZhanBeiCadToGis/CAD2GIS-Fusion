@@ -1,0 +1,105 @@
+schema_version: "1.0"
+name: base
+rule_version: DESIGN-GAPS-1.2.0
+
+suspect_cable:
+  required_fields:
+    - TYPE_CABLE
+    - ORIGINE
+    - EXTREMITE
+  status_values:
+    TOPOLOGY_STATUS:
+      - PARTIAL
+      - AMBIGUOUS
+      - DISCONNECTED
+      - UNRESOLVED
+      - REVIEW_REQUIRED
+    DELIVERY_STATUS:
+      - PARTIAL
+      - AMBIGUOUS
+      - UNRESOLVED
+      - REVIEW_REQUIRED
+  semantic_review_tokens:
+    - CANDIDATE
+    - REVIEW
+    - AMBIGUOUS
+    - UNRESOLVED
+
+drop_connection:
+  cable_type_field: TYPE_CABLE
+  drop_cable_types:
+    - DROP
+    - DROP_CABLE
+    - CUSTOMER_DROP
+    - BRANCHEMENT
+    - ABONNE
+  endpoint_fields:
+    - ORIGINE
+    - EXTREMITE
+  service_reference_fields:
+    - BPE_CODE
+  service_status_fields:
+    - BPE_CODE_STATUS
+    - SERVICE_RELATION_STATUS
+  accepted_service_statuses:
+    - CONFIRMED_SERVICE_RELATION
+    - UNIQUE_CANDIDATE
+    - CONFIRMED
+    - HUMAN_CONFIRMED
+
+carrier:
+  allowed_types: []
+  allowed_source_subtypes: []
+  require_source_subtype: false
+  require_topology_evidence: true
+  allow_geometry_fallback: false
+  type_fields:
+    - TYPE
+    - TYPE_LOG
+  source_subtype_fields:
+    - SOURCE_SUBTYPE
+    - SPECIFICATION
+    - CATEGORY_TYPE
+  topology_status_fields:
+    - TOPOLOGY_STATUS
+  accepted_topology_statuses:
+    - SNAPPED
+    - CONNECTED
+    - CONFIRMED
+    - CONTINUOUS
+  semantic_status_fields:
+    - SEMANTIC_STATUS
+  accepted_semantic_statuses:
+    - SOURCE_CONFIRMED
+  ptech_status_fields:
+    - TOPOLOGY_STATUS
+  accepted_ptech_statuses:
+    - ON_INFRASTRUCTURE
+  ptech_infrastructure_reference_fields:
+    - CONNECTED_INFRASTRUCTURE
+  infrastructure_endpoint_fields:
+    - ORIGINE
+    - EXTREMITE
+  boite_support_reference_fields:
+    - CODE_PTC
+
+capacity:
+  available_port_fields:
+    - NB_PORTS_DISPONIBLES
+    - AVAILABLE_PORTS
+    - PORTS_AVAILABLE
+
+optimization:
+  detour_ratio_threshold: null
+  overlap_ratio_threshold: null
+
+standards:
+  - id: ITU-T-G.657
+    url: https://www.itu.int/rec/t-rec-g.657
+    scope: bend-insensitive-single-mode-fibre
+  - id: ITU-T-L.105
+    url: https://www.itu.int/rec/T-REC-L.87/en
+    scope: optical-access-drop-cable
+  - id: ITU-T-L.250
+    url: https://www.itu.int/rec/T-REC-L.250
+    scope: optical-access-network-topology

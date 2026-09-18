@@ -309,6 +309,11 @@ def run_skill_model(ctx, config, *, derived=False):
     finally:
         cache.close()
     stats["reviewed_objects"] = len(records)
+    # UNKNOWN proposals still identify concrete objects requiring investigation.
+    stats["candidate_objects"] = sum(r['status'] == 'PENDING_HUMAN_REVIEW' for r in records)
+    stats["cache_enabled"] = bool(config.get("llm_skill_cache_path") and config.get("llm_model_digest"))
+    stats["cache_note"] = ("相同证据、提示词、模型版本可复用，首次运行属于冷缓存。"
+                           if stats["cache_enabled"] else "模型未提供可验证版本，禁用跨运行缓存。")
     stats["suggestion_groups"] = len({r['signature'] for r in records if r['status'] == 'PENDING_HUMAN_REVIEW'})
     stats["wall_seconds"] = round(time.perf_counter() - start + previous.get("wall_seconds", 0), 3)
     stats["signature_requests"] = stats["api_requests"]

@@ -21,6 +21,9 @@ Thumbs.db
 *.backup
 *.inspect.ndjson
 *.sqlite3
+!/project/config/knowledge/review-knowledge.sqlite3
+/.wpp_backup/
+/deliverables/
 
 # Generated or machine-local content
 /tmp/
@@ -38,8 +41,14 @@ Thumbs.db
 !/project/data/output/.gitkeep
 !/project/data/output/design_inputs/
 !/project/data/output/final/
+/project/data/output/final/*/design/
+/project/data/output/final/*/review/current.json
+/project/data/output/final/*/review/runs/
 /project/dist/
 /project/tools/ollama/
+/project/tools/installers/
+/project/data/temp/web-runtime/runtime-status.json
+/project/data/temp/web-runtime/full-workflow-smoke/
 /web/dist/
 /web/data/
 /web/config/
@@ -47,4 +56,5 @@ Thumbs.db
 # Keep only the current installable release
 /releases/*
 !/releases/FiberWeave-QGIS.zip
+!/releases/FiberWeave-Web.zip
 !/releases/SHA256SUMS.txt

@@ -1,30 +1,9 @@
-# tools/ — 团队共享转换器目录
+# 本机工具目录
 
-本目录用于放置 DWG→DXF 转换所需的可执行文件，供程序在系统 PATH 未找到时自动发现。
+本目录用于本机运行时和转换器缓存，不随发行包提供大型工具或模型权重。
 
-## 支持的转换器
+DWG 转换请在目标电脑安装完整的 ODA File Converter、AutoCAD 或受支持的 LibreDWG。不能只复制另一台电脑的单个可执行文件；它可能依赖安装目录中的库、授权和系统配置。
 
-| 文件名 | 转换器 | 说明 |
-| --- | --- | --- |
-| `accoreconsole.exe` | AutoCAD 无头引擎 | **优先使用**，转换质量最高。位于 AutoCAD 安装目录下 |
-| `ODAFileConverter.exe` | ODA File Converter | 降级方案，免费专有工具 |
-| `dwg2dxf.exe` | LibreDWG | 降级方案，开源实验性 |
+程序支持环境变量 `ODA_CONVERTER`、`ACCORECONSOLE`，并从系统安装、PATH 及工具目录发现可用转换器。具体顺序见 `project/cad2gis/dwg_converter.py`。
 
-## 使用方法
-
-1. 从本机 AutoCAD 安装目录复制 `accoreconsole.exe` 到此目录
-2. 或从 https://www.opendesign.com/guestfiles/oda_file_converter 下载 ODA
-3. 或从 https://www.gnu.org/software/libredwg/ 下载 LibreDWG
-
-程序会按以下顺序检测转换器：
-1. 环境变量（`ACCORECONSOLE` / `ODA_CONVERTER`）
-2. 系统 PATH
-3. Windows 注册表（仅 accoreconsole）
-4. 全盘扫描（仅 accoreconsole）
-5. **本目录**（最后兜底）
-
-## 注意
-
-- 可执行文件被 `.gitignore` 忽略，不进入版本控制
-- 如果系统已安装 AutoCAD，无需在此目录放置任何文件
-- 详见 `project/cad2gis/dwg_converter.py` 的检测逻辑
+可选 Ollama 启动与下载使用 `project/scripts/start-local-model.ps1`；模型下载需要显式指定 `-Download`。基础转换无需模型。

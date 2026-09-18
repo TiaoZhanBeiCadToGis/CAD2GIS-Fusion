@@ -19,10 +19,11 @@ import PageNext from '../components/PageNext'
 import ModelSetup from '../components/ModelSetup'
 import ApiModelSetup from '../components/ApiModelSetup'
 import BorderGlow from '../components/BorderGlow'
+import RuntimeStatus from '../components/RuntimeStatus'
 import SceneHeading, { OpeningSequence } from '../components/SceneHeading'
 import usePageMotion from '../components/usePageMotion'
 import { SlideDeck, Slide } from '../components/SlideDeck'
-import { createJob, getHealth, getModels, inspectDrawing } from '../api'
+import { createJob, getHealth, getModels, getRuntimeStatus, inspectDrawing } from '../api'
 
 const formats = [
   { value: 'gpkg', title: 'GeoPackage + 八层 SHP', meta: '推荐 · 标准交付目录' },
@@ -54,10 +55,26 @@ function StartPage() {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [service, setService] = useState({ status: 'checking', llm: null })
+  const [runtime, setRuntime] = useState(null)
+  const [runtimeLoading, setRuntimeLoading] = useState(true)
+  const [runtimeError, setRuntimeError] = useState('')
+
+  const refreshRuntime = ({ probe = false } = {}) => {
+    setRuntimeLoading(true)
+    setRuntimeError('')
+    getRuntimeStatus({ probe })
+      .then(setRuntime)
+      .catch((runtimeRequestError) => setRuntimeError(runtimeRequestError.message))
+      .finally(() => setRuntimeLoading(false))
+  }
 
   useEffect(() => {
     getModels().then(data => setModels(data.models || [])).catch(() => {})
     getHealth().then(setService).catch(() => setService({ status: 'offline', llm: null }))
+    getRuntimeStatus()
+      .then(setRuntime)
+      .catch((runtimeRequestError) => setRuntimeError(runtimeRequestError.message))
+      .finally(() => setRuntimeLoading(false))
   }, [])
 
   useEffect(() => {
@@ -159,6 +176,8 @@ function StartPage() {
             <span className={`service-state ${service.status}`}><i /> {service.status === 'ok' ? 'ENGINE ONLINE' : service.status === 'offline' ? 'ENGINE OFFLINE' : 'CHECKING'}</span>
           </div>
 
+          <RuntimeStatus status={runtime} loading={runtimeLoading} error={runtimeError} onRefresh={() => refreshRuntime({ probe: true })} />
+
           <div className="mode-switch" role="group" aria-label="输入方式">
             <BorderGlow as="button" borderRadius={8} glowRadius={12} type="button" aria-pressed={inputMode === 'upload'} className={`mode-option ${inputMode === 'upload' ? 'active' : ''}`} onClick={() => chooseMode('upload')}>上传文件</BorderGlow>
             <BorderGlow as="button" borderRadius={8} glowRadius={12} type="button" aria-pressed={inputMode === 'path'} className={`mode-option ${inputMode === 'path' ? 'active' : ''}`} onClick={() => chooseMode('path')}>服务器路径</BorderGlow>
@@ -254,18 +273,18 @@ function StartPage() {
         <div className="team-orbit team-orbit-two" />
         <div className="team-panel-inner">
           <SceneHeading>The collective</SceneHeading>
-          <div className="team-topline"><span>THE TEAM BEHIND FIBERWEAVE</span><span>WUHAN · CHINA</span></div>
+          <div className="team-topline"><span>THE TEAM BEHIND FIBERWEAVE</span><span>TELECOM · GIS</span></div>
           <div className="team-copy" data-scene-card>
-            <p>华中科技大学 · 电子信息与通信学院</p>
+            <p>FiberWeave · 通信 CAD 到 GIS</p>
             <h2>智绘融通团队</h2>
             <h3>把图纸里的隐性知识，<br />变成可验证的空间网络。</h3>
           </div>
           <div className="team-followup" data-scene-card>
             <div className="team-principle"><Network size={20} /><p><b>Human insight × machine evidence</b><span>面向通信工程的 CAD 语义理解与 GIS 智能交付</span></p></div>
-            <p className="product-scope">当前工作台覆盖 CAD 转换、证据复核与成果交付。网络设计候选的审核、撤销与版本化导出目前在 QGIS 插件的技术预览中提供。</p>
+            <p className="product-scope">工作台覆盖 CAD 转换、证据复核、智能审查与辅助设计。候选方案经硬约束校验和人工审批后生成独立版本；QGIS 插件提供转换、空间复核与候选包审核入口。</p>
             <div className="project-credits" aria-label="Project credits">
               <a href="https://github.com/TiaoZhanBeiCadToGis" target="_blank" rel="noreferrer"><small>ENGINEERED BY</small><span>CAD2GIS Team <span aria-hidden="true">↗</span></span><em>Explore our GitHub</em></a>
-              <a href="https://github.com/Zrb-huster" target="_blank" rel="noreferrer"><small>WEBSITE DESIGN BY</small><span>Zrb-huster <span aria-hidden="true">↗</span></span><em>Design &amp; development</em></a>
+              <a href="https://github.com/TiaoZhanBeiCadToGis/CAD2GIS-Fusion" target="_blank" rel="noreferrer"><small>PROJECT &amp; RELEASES</small><span>FiberWeave <span aria-hidden="true">↗</span></span><em>Source &amp; documentation</em></a>
             </div>
           </div>
           <PageNext backTarget="intake" backLabel="创建转换任务" />

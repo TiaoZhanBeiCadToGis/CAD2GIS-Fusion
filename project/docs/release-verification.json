@@ -1,0 +1,127 @@
+{
+  "date": "2026-09-18",
+  "version": "0.8.0",
+  "scope": "Preliminary-round release verification",
+  "deliveries": {
+    "Morocco": {
+      "source": {
+        "name": "AGA-Al Baraka TR2-含坐标系.dwg",
+        "sha256": "3B842E307EC19C90259A4B176B5A641FCE94D1E5C1B5BF46CB984CEDE89E3CCA"
+      },
+      "layer_counts": {
+        "SITE": 1,
+        "BOITE": 46,
+        "PTECH": 0,
+        "IMB": 17,
+        "CABLE": 25,
+        "INFRASTRUCTURE": 34,
+        "ZPM": 1,
+        "ZNRO": 1
+      },
+      "total": 125,
+      "engine": {
+        "name": "CAD2GIS-Fusion",
+        "sha256": "081e496577ee9dcbfc8b3feb2dd85b51adadb91154e8781d0095b5d5d2d1b670",
+        "contract": "1.0"
+      }
+    },
+    "Indonesia": {
+      "source": {
+        "name": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+        "sha256": "557E01413C394421C55709CE94B091793196BEE1EC0452C46F69A72E4E815557"
+      },
+      "layer_counts": {
+        "SITE": 2,
+        "BOITE": 43,
+        "PTECH": 167,
+        "IMB": 682,
+        "CABLE": 43,
+        "INFRASTRUCTURE": 31,
+        "ZPM": 2,
+        "ZNRO": 1
+      },
+      "total": 971,
+      "engine": {
+        "name": "CAD2GIS-Fusion",
+        "sha256": "081e496577ee9dcbfc8b3feb2dd85b51adadb91154e8781d0095b5d5d2d1b670",
+        "contract": "1.0"
+      }
+    }
+  },
+  "source_parity": {
+    "reference_routes_preserved": 32,
+    "current_routes": 34,
+    "missing_reference_modules": 0,
+    "qgis_full_model_planning_ui": false
+  },
+  "relocation": {
+    "physical_second_computer_tested": false,
+    "same_host_chinese_space_path": true,
+    "website_without_node_on_path": true,
+    "qgis_version": "3.44.12",
+    "plugin_native_dxf_features": 9,
+    "both_final_qgz_eight_layers_reopened": true,
+    "relative_qgz_sources": true
+  },
+  "model_validation": {
+    "Morocco": {
+      "actual_model_inference": true,
+      "model": "qwen3:4b",
+      "model_digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+      "status": "BLOCKED",
+      "source_unchanged": true,
+      "candidates_approved": false,
+      "design_version_created": false,
+      "blocking_reason": "SUPPORTED_CARRIER_PATH"
+    },
+    "Indonesia": {
+      "actual_model_inference": true,
+      "model": "qwen3:4b",
+      "model_digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+      "status": "BLOCKED",
+      "source_unchanged": true,
+      "candidates_approved": false,
+      "design_version_created": false,
+      "blocking_reason": "SERVICE_ROOT_REACHABILITY"
+    }
+  },
+  "deterministic_review": {
+    "Morocco": {
+      "rules": 17,
+      "findings": 33,
+      "errors": 0
+    },
+    "Indonesia": {
+      "rules": 17,
+      "findings": 12,
+      "errors": 0
+    }
+  },
+  "website_real_workflow": {
+    "dwg_conversion_features": 125,
+    "hard_rules": 17,
+    "soft_insights": 1,
+    "actual_model_inference": true,
+    "design_gaps": 17,
+    "browser_console_errors": 0
+  },
+  "accuracy": null,
+  "engineering_constructability_verified": false,
+  "automated_checks": {
+    "pytest": {
+      "passed": 1751,
+      "skipped": 3,
+      "failed": 0,
+      "warnings": 70,
+      "skip_reasons": [
+        "Windows symlink privilege unavailable (2 tests)",
+        "Optional temporary Morocco DXF absent (1 test)"
+      ]
+    },
+    "frontend_lint": "passed",
+    "frontend_production_build": "passed",
+    "release_gate_errors": 0,
+    "archive_source_parity": "passed",
+    "archive_sha256": "passed"
+  }
+}
