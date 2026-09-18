@@ -33,7 +33,7 @@ git diff --cached --check
 检查通过后提交当前分支的最终交付快照：
 
 ```powershell
-git commit -m "release: publish FiberWeave 0.8.0"
+git commit -m "release: FiberWeave 1.0.0"
 git fetch origin
 git merge-base --is-ancestor origin/main HEAD
 ```
@@ -52,3 +52,14 @@ git rev-parse origin/main
 最后两个哈希相同表示这次交付已到远端 main。`HEAD:main` 明确更新远端主分支，不要求把当前工作分支重命名为 main。若仓库分支保护拒绝直推，按仓库要求创建合并请求，不关闭保护规则。
 
 然后在 GitHub 的 main 页面检查 README、两个 releases ZIP 和 `project/data/output/final/`。下载网站 ZIP，完整解压，在目标演示电脑按使用指南进行一次真实图纸转换及模型测试。
+
+## 标记首个正式版本
+
+确认 main 与本地提交哈希相同后，为该提交建立发布标签：
+
+```powershell
+git tag -a v1.0.0 -m "FiberWeave 1.0.0"
+git push origin v1.0.0
+```
+
+若标签已经存在，先检查它指向的提交，不删除或强制覆盖。标签用于固定本次版本，后续更新使用新版本号。在 GitHub Releases 页面可基于 `v1.0.0` 创建发布条目，标题为 `FiberWeave 1.0.0`，附上两个 ZIP 和 `SHA256SUMS.txt`；发布说明应保留当前能力边界与外部软件要求。

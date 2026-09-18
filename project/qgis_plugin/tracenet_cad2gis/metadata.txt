@@ -2,7 +2,7 @@
 name=FiberWeave · CAD to FTTH
 qgisMinimumVersion=3.44
 qgisMaximumVersion=3.99
-version=0.8.0
+version=1.0.0
 author=智绘融通团队
 email=
 homepage=https://github.com/TiaoZhanBeiCadToGis/CAD2GIS-Fusion
@@ -12,7 +12,7 @@ description=证据可追溯的通信 CAD 图形、属性与拓扑语义迁移，
 about=FiberWeave CAD 到 GIS 转换与辅助设计工具。共享 CAD2GIS-Fusion 转换核心，提供离线样例、后台转换、八图层 QGZ、字段来源与空间复核、本地模型语义建议及设计候选包审核。完整智能审查与模型规划工作流通过配套网站使用。
 category=Vector
 hasProcessingProvider=yes
-experimental=True
+experimental=False
 deprecated=False
 tags=CAD,DWG,DXF,telecom,FTTH,GeoPackage,topology,provenance
 icon=icons/tracenet.svg

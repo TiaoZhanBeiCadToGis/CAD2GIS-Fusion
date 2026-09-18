@@ -1,8 +1,8 @@
 {
   "date": "2026-09-18",
-  "version": "0.8.0",
+  "version": "1.0.0",
   "scope": "Reusable rules and source-owned template variables; shared core, website and QGIS packages",
-  "base_commit": "ce0078dde80d43fb56f0c562bbdeb5177a9f6cb9",
+  "base_commit": "38397f18e7838989dd52322c12310674fc4238c6",
   "deliveries": {
     "Morocco": {
       "source": {
@@ -27,9 +27,7 @@
       },
       "qgis_reopened_relative_layers": 8,
       "business_geometry_unchanged": true,
-      "changed_fields_from_previous_formal": [
-        "FIELD_EVIDENCE_JSON (ZPM/ZNRO only)"
-      ]
+      "changed_fields_from_previous_formal": []
     },
     "Indonesia": {
       "source": {
@@ -54,17 +52,15 @@
       },
       "qgis_reopened_relative_layers": 8,
       "business_geometry_unchanged": true,
-      "changed_fields_from_previous_formal": [
-        "FIELD_EVIDENCE_JSON (ZPM/ZNRO only)"
-      ]
+      "changed_fields_from_previous_formal": []
     }
   },
   "tests": {
-    "passed": 1923,
+    "passed": 1926,
     "skipped": 3,
     "failed": 0,
     "warnings": 70,
-    "post_build_focused_passed": 4
+    "seconds": 168.19
   },
   "experiments": {
     "checks": {
@@ -946,10 +942,84 @@
     "frontend_lint_and_build": "passed",
     "source_package_parity": "passed",
     "sha256": {
-      "FiberWeave-Web.zip": "1b495a4c35dcc62743144ccf230143fdcec67398e65b1f54ca888c5388af6f71",
-      "FiberWeave-QGIS.zip": "86fb62cd9b694f389817cd1c0cc227090caf7e4190c804ec8e189de7e04fce13"
+      "FiberWeave-Web.zip": "4e285ef752d6d5e670f78ededc91ed47b02e2426aa863912427c72ef2ab8d4ba",
+      "FiberWeave-QGIS.zip": "95437e4b413f2a47910865b1ec1082bfb0ef74cdf8125f8617446fd4a5bad4b9"
     },
-    "staged_file_count": 893,
+    "staged_file_count": 895,
     "errors": []
+  },
+  "windows_host_performance_fix": {
+    "date": "2026-09-18",
+    "original_web_seconds": 189.46,
+    "model_off_web_seconds": 188.74,
+    "same_process_high_qos_seconds": 31.65,
+    "formal_launcher_restart_seconds": [
+      28.62,
+      28.65
+    ],
+    "last_run_model_option_enabled": true,
+    "original_priority_class": 32,
+    "after_priority_class": 32,
+    "global_power_policy_changed": false,
+    "fields_and_geometry_unchanged": true,
+    "total_features": 971,
+    "targeted_tests_passed": 35,
+    "affected_hosts": [
+      "website",
+      "QGIS worker"
+    ],
+    "core_semantics_changed": false
+  },
+  "official_release_revalidation": {
+    "version": "1.0.0",
+    "date": "2026-09-18",
+    "historical_experiments_reused_same_core": 29,
+    "fresh_original_dwg_deliveries": [
+      125,
+      971
+    ],
+    "all_business_and_review_fields_and_wkb_equal_to_previous_final": true,
+    "native_qgis_relative_reopen": "passed",
+    "native_qgis_packaged_plugin": "passed",
+    "installed_plugin_matches_zip": true,
+    "website_api_version": "1.0.0",
+    "website_environment": "Previously bootstrapped isolated Windows runtime upgraded to current ZIP; not a separate clean PC",
+    "website_jobs": {
+      "Morocco": {
+        "total": 125,
+        "elapsed_seconds": 9.39,
+        "facts_status": "APPLIED"
+      },
+      "Indonesia": {
+        "total": 971,
+        "elapsed_seconds": 24.51,
+        "facts_status": "APPLIED"
+      },
+      "EditedIndonesia": {
+        "total": 286,
+        "elapsed_seconds": 20.53,
+        "facts_status": "SOURCE_MISMATCH"
+      }
+    },
+    "plugin_jobs": {
+      "Morocco": {
+        "total": 125,
+        "facts_status": "APPLIED"
+      },
+      "Indonesia": {
+        "total": 971,
+        "facts_status": "APPLIED"
+      },
+      "EditedIndonesia": {
+        "total": 286,
+        "facts_status": "SOURCE_MISMATCH"
+      }
+    },
+    "final_output_directories": [
+      "Morocco",
+      "Indonesia"
+    ],
+    "historical_products_removed_from_repository": true,
+    "git_history_preserved": true
   }
 }
