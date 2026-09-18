@@ -1,0 +1,13 @@
+model: qwen3:4b
+prompt_version: ai-design-v3-task-scoped
+# Foreign reference documents require a project-specific applicability review.
+enable_standard_references: false
+knowledge_index_path: config/knowledge/review-knowledge.sqlite3
+temperature: 0
+seed: 42
+num_predict: 4096
+num_ctx: 8192
+timeout_seconds: 300
+max_alternatives: 3
+max_standard_chunks: 3
+max_revisions: 2

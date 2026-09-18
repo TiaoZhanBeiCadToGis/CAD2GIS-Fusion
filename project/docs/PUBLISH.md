@@ -1,0 +1,54 @@
+# 发布指南
+
+在仓库根目录的 PowerShell 执行。发布保持既有 Git 历史，不使用强制推送。
+
+## 验证并构建
+
+```powershell
+$env:PYTHONPATH = "$PWD\project"
+.\.venv\Scripts\python.exe -m pytest project/tests -q
+pnpm.cmd --dir web lint
+.\.venv\Scripts\python.exe project/scripts/validate_current_deliveries.py
+.\.venv\Scripts\python.exe project/scripts/build_release.py
+```
+
+构建器重新构建网页、插件、网站 ZIP 和两份 SHA256 校验值。插件内嵌核心必须与源代码相同；网站包包含前端构建、后端、配置、启动器与原始样例，不包含虚拟环境、模型、开发历史或旧转换任务。
+
+## 检查提交内容
+
+```powershell
+git rev-parse --show-toplevel
+git status --short --branch
+git diff --check
+git add -A
+git diff --cached --stat
+git diff --cached --check
+.\.venv\Scripts\python.exe project/scripts/check_release.py
+```
+
+看到文档与旧开发配置删除是本次发布清理的预期变化。检查新增的 `ai_design`、`review`、`knowledge`、设计核心、网站组件、启动器及两个发行 ZIP 已纳入暂存。密钥、运行日志、模型与本机依赖不得提交。
+
+## 更新远端 main
+
+检查通过后提交当前分支的最终交付快照：
+
+```powershell
+git commit -m "release: prepare preliminary-round FiberWeave delivery"
+git fetch origin
+git merge-base --is-ancestor origin/main HEAD
+```
+
+最后一条应退出成功（`$LASTEXITCODE` 为 0）。这表示远端 main 是当前提交的祖先，能够保留历史快进。若不为 0，先检查远端新提交并合并，不能继续强推。
+
+确认祖先检查通过后：
+
+```powershell
+git push origin HEAD:main
+git fetch origin
+git rev-parse HEAD
+git rev-parse origin/main
+```
+
+最后两个哈希相同表示这次交付已到远端 main。`HEAD:main` 明确更新远端主分支，不要求把当前工作分支重命名为 main。若仓库分支保护拒绝直推，按仓库要求创建合并请求，不关闭保护规则。
+
+然后在 GitHub 的 main 页面检查 README、两个 releases ZIP 和 `project/data/output/final/`。下载网站 ZIP，完整解压，在目标演示电脑按使用指南进行一次真实图纸转换及模型测试。

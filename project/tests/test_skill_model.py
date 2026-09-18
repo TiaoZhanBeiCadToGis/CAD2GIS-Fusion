@@ -26,6 +26,15 @@ def test_exact_source_role_is_verifiable():
     assert verify_proposal(evidence_card(primitive()), proposal(), load_contract())[0]
 
 
+def test_unknown_class_review_still_counts_affected_objects(tmp_path, monkeypatch):
+    monkeypatch.setattr('cad2gis.skill_model.chat_json', lambda *a, **k: json.dumps(
+        proposal(decision='REVIEW', role='UNKNOWN')))
+    ctx = context([primitive('a'), primitive('b')])
+    run_skill_model(ctx, config(tmp_path))
+    assert ctx.stats['llm_context']['candidate_objects'] == 2
+    assert ctx.stats['llm_context']['suggestion_groups'] == 1
+
+
 @pytest.mark.parametrize('role', ['LEGEND','MATERIAL_TABLE','TITLE_BLOCK','FRAME',
     'DETAIL_LAYOUT','INTERNAL_SCHEMATIC','SCHEMATIC_ZONE','REFERENCE_LEADER'])
 def test_layout_evidence_never_consumes_model_budget_or_promotes(tmp_path, monkeypatch, role):

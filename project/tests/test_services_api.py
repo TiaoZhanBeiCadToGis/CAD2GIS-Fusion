@@ -43,6 +43,26 @@ def test_health_ok(client):
     assert body["service"] == "cad2gis"
 
 
+def test_runtime_endpoint_is_public_safe_and_truthful(client, monkeypatch):
+    from services import conversion_api
+
+    monkeypatch.setattr(conversion_api, "collect_runtime_status", lambda *args, **kwargs: {
+        "schema_version": "1.0",
+        "ready": False,
+        "components": {
+            "model": {"state": "NOT_FOUND", "path": r"C:\\private\\model.bin"},
+        },
+        "private_token": "must-not-leak",
+    })
+
+    response = client.get("/runtime")
+
+    assert response.status_code == 200
+    assert response.json()["components"]["model"]["state"] == "NOT_FOUND"
+    assert "C:\\" not in response.text
+    assert "must-not-leak" not in response.text
+
+
 def test_index_has_form(client):
     r = client.get("/")
     assert r.status_code == 200

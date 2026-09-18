@@ -17,7 +17,9 @@ def refresh(page):
     crs = report.get("crs", {})
     ctx = SimpleNamespace(source_epsg=crs.get("source_epsg"), target_epsg=crs.get("target_epsg"),
         stats={"geodata_transform": report.get("coordinate_transform") or {}})
-    payload["map"] = map_payload(ctx, payload["features"], payload["manifest"]["samples"])
+    if not payload.get("map"):
+        payload["map"] = map_payload(ctx, payload["features"],
+            [*payload["manifest"]["samples"], *payload.get("model_objects", [])])
     core = Path(__file__).resolve().parents[1] / "cad2gis"
     template = (core / "review_workbench.html").read_text(encoding="utf-8-sig")
     for marker, name in (("__LEAFLET_CSS__", "leaflet.css"), ("__LEAFLET_JS__", "leaflet.js")):

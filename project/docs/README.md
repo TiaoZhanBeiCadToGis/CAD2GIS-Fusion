@@ -1,11 +1,8 @@
 # 文档索引
 
-安装、网页启动和常见问题统一见[主 README](../../README.md)。
+- [使用指南](USER_GUIDE.md)：网站、插件、智能审查和辅助设计。
+- [架构与边界](ARCHITECTURE.md)：共享核心、证据与版本管理。
+- [交付验证](RELEASE.md)：当前交付的实测范围。
+- [发布指南](PUBLISH.md)：重建发行包及保留历史更新 main。
 
-- [架构与边界](ARCHITECTURE.md)
-- [团队语义规范](../../skills/cad2gis-semantic-enrichment/SKILL.md)
-- `standards/`：字段与设计接口规范。
-- `gis/`：人工审核、冻结表和原始来源资料。
-- `references/`：字段字典与参考依据。
-
-历史试跑报告、阶段性交接和演示产物不作为当前产品文档保留；不得用旧计数覆盖新任务的转换报告。
+`references/` 与 `gis/` 仅保留仍被字段版本登记、冻结设计输入或人工指标模板引用的原始依据。历史讨论、开发计划、旧版本说明及重复截图不随本次交付发布。规范检索源文件位于 `../config/knowledge/sources/`。

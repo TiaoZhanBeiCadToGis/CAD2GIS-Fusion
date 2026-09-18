@@ -16,5 +16,8 @@
 *.shx binary
 *.dbf binary
 *.xlsx binary
+*.docx binary
+*.pdf binary
+*.sqlite3 binary
 *.png binary
 *.mp4 binary

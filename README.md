@@ -1,130 +1,87 @@
 # FiberWeave · CAD2GIS-Fusion
 
-通信 CAD → GIS 转换、语义证据复核与 QGIS 交付。网页和插件调用同一套 `project/cad2gis` 核心，输出 SITE、BOITE、PTECH、IMB、CABLE、INFRASTRUCTURE、ZPM、ZNRO 八个业务层。
+通信 CAD 到 GIS 的图形、属性与拓扑迁移工具。初赛交付版，2026-09-18。
 
-[Team GitHub](https://github.com/TiaoZhanBeiCadToGis) · [Website design — Zrb-huster](https://github.com/Zrb-huster)
+导入 DWG/DXF，生成 SITE、BOITE、PTECH、IMB、CABLE、INFRASTRUCTURE、ZPM、ZNRO 八类业务图层，以及可打开的 QGIS 工程、GeoPackage、Shapefile、预览和证据报告。网站与 QGIS 插件共用转换核心。
 
-## 1. 获取项目
+## 下载与使用
 
-在 GitHub 切换到 **develop/0-basic-environment**，选择 **Code → Download ZIP** 并解压；或执行：
+| 使用方式 | 入口 | 环境 |
+|---|---|---|
+| 网站发行包 | [FiberWeave-Web.zip](releases/FiberWeave-Web.zip)，完整解压后双击 `Start-FiberWeave.cmd` | Windows 10/11、Python 3.12；首次安装依赖需联网。发行包含已构建网页，无需 Node.js |
+| QGIS 插件 | [FiberWeave-QGIS.zip](releases/FiberWeave-QGIS.zip) | QGIS 3.44 LTR；在插件管理器中从 ZIP 安装 |
+| 最终样例 | [Morocco](project/data/output/final/Morocco)、[Indonesia](project/data/output/final/Indonesia) | QGIS 打开各目录 `Shape` 内的 `.qgz` |
+| 源码运行 | 根目录 `Start-FiberWeave.cmd` | Python 3.12；完整仓库可自动从内附网站 ZIP 恢复已构建网页 |
 
-```bash
-git clone --branch develop/0-basic-environment https://github.com/TiaoZhanBeiCadToGis/CAD2GIS-Fusion.git
-cd CAD2GIS-Fusion
-```
+校验文件：[SHA256SUMS.txt](releases/SHA256SUMS.txt)。必须解压整个网站发行包，不能只复制启动器。网站在本机运行，浏览器地址为 `http://127.0.0.1:8000/`。首次启动会按需创建本目录的 Python 虚拟环境并安装依赖，后续双击直接打开。完整仓库首次启动会从内附发行 ZIP 恢复网页，无需前端构建工具。
 
-下文命令均在仓库根目录（能看到本 README、`project`、`web`）执行。首次安装需要网络；无需安装 Codex。
+DWG 读取需要另装 ODA File Converter 或其他受支持转换器；完整 QGIS 工程生成需要 QGIS Python。插件自带转换核心和便携 CAD 解析库，不需要克隆源码仓库。各电脑首次安装软件后均需运行自己的环境检查，不复制另一台电脑的 `.venv`。
 
-## 2. 在自己的 QGIS 安装插件
+网站发行包不包含 Python、QGIS、ODA 或大型模型权重，不能视为未装环境电脑上的免安装程序。具体步骤见[使用指南](project/docs/USER_GUIDE.md)。
 
-1. 从 [QGIS 官网](https://qgis.org/download/)安装 **QGIS 3.44 LTR、64 位**。本包针对 QGIS 3.x / Qt5，当前不支持 QGIS 4.x。
-2. 打开 QGIS → **插件 → 管理并安装插件 → 从 ZIP 安装**。
-3. 选择仓库内 [releases/FiberWeave-QGIS.zip](releases/FiberWeave-QGIS.zip)，点击“安装插件”。**不必解压此 ZIP**。
-4. 在“已安装”列表勾选 **FiberWeave · CAD to FTTH**。更新旧版本后重启 QGIS。
-5. 从 **FiberWeave CAD2GIS → 通信 CAD → GIS** 打开工作台。插件已包含共享核心和 ezdxf；默认使用 QGIS 自带 Python，无需填写开发者电脑路径。
-6. 先点工作台的**离线演示**按钮，选一个新的输出文件夹，保持 LLM 关闭，点击开始转换。成功后加载八层成果与 QGIS 工程；样例为合成 DXF。
-7. 换成自己的 DWG/DXF。未知 CRS 留空，图纸证据 Profile 默认“自动”；只有确认匹配时才指定审核配置。
+## 功能与边界
 
-**DWG 需要额外的转换器。** 安装 [ODA File Converter](https://www.opendesign.com/guestfiles/oda_file_converter)，先打开一次确认可运行。默认安装目录可自动发现；自定义安装时，在系统环境变量中设置 `ODA_CONVERTER` 为其可执行文件路径，然后重启 QGIS。已有 AutoCAD 的电脑也可使用 `ACCORECONSOLE`。DXF 和离线演示不需要 DWG 转换器。
+| 能力 | 网站 | QGIS 插件 |
+|---|---|---|
+| DWG/DXF 转换、八图层、字段证据、拓扑整理 | 支持 | 支持 |
+| 成果预览、空间抽检、原始 HANDLE 与属性追溯 | 支持 | 支持 |
+| 可选语义模型建议与真实调用状态 | 支持 | 支持 |
+| 硬规则智能审查、人工判定、模型辅助解释 | 完整工作台 | 可打开转换报告；完整工作流使用网站 |
+| PushPK 工程审查 | 支持 | 使用网站 |
+| 缺口分析、候选生成、智能规划、人工审批、不可变版本与复审 | 完整工作流 | 支持导入候选包进行审核 |
 
-## 3. 在自己的电脑启动网站（Windows PowerShell）
+智能审查保留 PASS、FAIL、NOT_APPLICABLE、UNVERIFIABLE、ERROR 等状态。自动发现表示待核验问题，不等于人工确认的设计错误。缺少真实 CRS、物理承载、容量或规范适用性依据时，设计候选会阻断；系统不凭空补造坐标、资产编号、容量和业务边界。
 
-先安装 [Python 3.12](https://www.python.org/downloads/)（勾选 Add Python to PATH）和 [Node.js LTS](https://nodejs.org/en/download)（建议 24.x，最低 22.12），安装后重新打开 PowerShell。
+智能设计在转换成果上建立独立工作区，依据选定缺口生成方案。模型只提出受证据约束的意图；确定性算法负责几何与硬约束，人工决定是否批准。版本生成不覆盖原始转换成果。此能力为辅助设计，仍需工程人员复核。
 
-在仓库根目录依次执行，每条成功后再执行下一条：
+普通转换无需模型。可选本地 Ollama 或兼容 API 的语义辅助；网站模型规划使用 Ollama。模型未安装、服务不可用、调用失败或候选阻断均如实显示，不以规则回退冒充模型成功。规范 PDF 与可检索索引随包提供，默认不启用未经项目适用性审核的规范引用。
 
-```powershell
-python --version
-node --version
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --upgrade pip
-.\.venv\Scripts\python.exe -m pip install -r project\requirements.txt
-npm.cmd install --global pnpm@10
-powershell -NoProfile -ExecutionPolicy Bypass -File .\web\start-web.ps1 -Production
-```
+不以自动接受比例、规则覆盖率、结构健康度或模型调用次数宣称人工准确率达标。独立真值、工程可施工性和人工节时仍需专项评估。
 
-看到启动成功后，打开 **http://127.0.0.1:8000/**。脚本使用 `.venv`，安装前端依赖、构建页面并启动 Python API；无需另开终端运行后端。插件与网站可分别使用，网页处理 DWG 同样需要转换器。
+## 最终成果
 
-以后启动（已安装依赖）：
+`project/data/output/final/` 仅保留本次重新运行的两份标准样例。每份目录包含：
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\web\start-web.ps1 -Production -SkipInstall
-```
+- `Shape/`：八图层 Shapefile、QML/QMD 和使用相对数据路径的 QGZ。
+- `gpkg/`：含完整属性与证据的 GeoPackage。
+- 预览、质量报告、空间复核页面与 `conversion_manifest.json`。
 
-验证顺序：**START → 上传 DXF/DWG → 开始转换 → 查看成果 → Spatial review**。选择复核对象应定位、高亮并显示 HANDLE。具有可靠 CRS 时可加载地理底图；无 CRS 时显示 CAD 本地坐标。
+整体复制单个国家目录即可移动成果；不要只复制 QGZ。在线底图需要网络，八个本地业务层可以离线打开。原始 DWG 位于 `project/data/cad_input/`，保留字节级来源证据。`design_inputs/` 为功能回归所需冻结输入，不是本轮最新转换结果。
 
-<details>
-<summary>Linux / macOS 网站启动命令</summary>
+[交付验证记录](project/docs/RELEASE.md)列出实际检查及尚未验证的范围。
 
-安装 Python 3.12、Node.js 22.12+ 及 pnpm 10，进入仓库根目录：
+## 开发与复现
 
-```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install -r project/requirements.txt
-pnpm --dir web install --frozen-lockfile
-pnpm --dir web build
-PYTHONPATH=project .venv/bin/python -m services.conversion_api
-```
-
-保持终端打开，访问 http://127.0.0.1:8000/ 。完整 QGIS 工程还需要系统安装 QGIS 3.x Python，DWG 需对应平台转换器。完整 GUI 验收环境为 Windows + QGIS 3.44。
-</details>
-
-## 4. 可选模型与常见问题
-
-**定位：赛题二的 CAD 图形、属性与拓扑迁移。** ≥90% 是赛题要求，当前不以自动接受比例、结构健康度或模型调用次数宣称已经达标；需要独立人工标注和明确统计口径。
-
-LLM 默认关闭，是未解决语义的辅助工具。它读取源属性、上游明确关联的文本及同图层/几何的图例，提供带原文引用的标准分类建议。只有专用源类型与几何通过独立核验时才能自动接受；陌生术语建议需人工审核。已完成的派生业务对象不再触发批量复核，仅处理显式复核候选，避免无效调用。
-
-成果的 `audit/mapping_suggestions.json` 按证据分组保存待审建议、原文和 HANDLE；在 Spatial review 的“模型建议定位”中查阅。建议不会自动安装成映射规则，也不修改 CODE、坐标或拓扑。当前尚未实现自动跨图学习、人工节时测量或有真值的模型净纠错评估。
-
-网页与插件分别展示请求/成功数、待审建议组、自动接受数及跳过的已完成派生对象。准确率增益和人工节时在没有对照标注时保持“尚未验证”。
-
-- **无需模型也能转换**。Ollama 未安装或未启动时，即使勾选也会提示并回退规则。安装步骤在网页/插件内，按 PowerShell 或 Linux 分开提供。
-- **API 模型**：填写服务 Base URL、自己的 API Key，选择模型 ID，再点“真实调用测试”。仅将待核验对象的语义证据发送给选定服务；密钥不包含在本仓库或安装包中。
-- **端口 8000 被占用**：关闭旧的 FiberWeave API 再启动；启动失败查看 `project/data/temp/web-runtime/api-error.log`。
-- **找不到 Python / node / pnpm**：安装后重开终端并检查版本。不要把 QGIS GUI 可执行文件选作 Worker Python。
-- **输出文件被占用**：关闭占用旧 Shapefile 的工程，或选择新的输出目录。
-- **API 请求失败**：检查地址、权限、网络与余额；规则结果仍保留。模型建议不等于人工确认。
-
-## 5. 开发与验收
-
-2026-09-09 印尼模型路口修正：连续折返光缆按模型顶点顺序连接相邻设备，普通杆位/道路分叉不再制造新的 FDT 接点。P056、P104 的返回链路保留源 CAD 平行间距，均不绕回 FDT，每个 FDT 直接连接 3 条正式光缆。插件发布版本为 **0.7.2**，网页使用同一共享核心。源证据、修复边界、最新交付和上传 `develop/0-basic-environment` 的步骤见[审图与发布记录](project/docs/gis/indonesia/06_模型路口与连续光缆修复_20260909.md)。
+修改网站源码后，使用 Node.js 22.12+、pnpm 10 重新构建，或给根目录启动脚本传入 `-Rebuild`。
 
 ```powershell
 $env:PYTHONPATH = "$PWD\project"
-.\.venv\Scripts\python.exe -m pytest project\tests -q
+.\.venv\Scripts\python.exe -m pytest project/tests -q
 pnpm.cmd --dir web lint
 pnpm.cmd --dir web build
+.\.venv\Scripts\python.exe project/scripts/validate_current_deliveries.py
 ```
 
-仓库包含 `project/data/output/final/Indonesia` 和 `final/Morocco` 的最新正式交付（Shape/QML/QGZ、GeoPackage、预览和审计报告），随代码提交；历史运行目录与缓存仍被忽略。`design_inputs` 是已冻结的设计输入，清理运行产物时保留。大型中间 DXF 不入库，缺少它时对应可选回归明确跳过；Windows 未授予符号链接权限时，相应权限测试也会跳过。
-
-重新打包插件：将虚拟环境 Python 放入 PATH 后执行 `powershell -NoProfile -ExecutionPolicy Bypass -File project/scripts/build_qgis_plugin.ps1`。产物位于 `project/dist/qgis-plugin/`；发布时替换 `releases/FiberWeave-QGIS.zip` 并更新 SHA256。标准样例、规则、人工冻结输入与最新 `final` 交付保留；`final` 以外的临时运行结果、缓存、密钥和模型权重不提交。
-
-可复现的规则/模型对照（先安装并启动对应 Ollama 模型；输出目录必须为空）：
+重跑标准样例（输出目录应为空，先关闭占用旧成果的 QGIS 工程）：
 
 ```powershell
-.\.venv\Scripts\python.exe project/scripts/compare_llm_runs.py --input "project/data/cad_input/APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg" --output project/data/temp/llm-comparison --provider ollama --model qwen3:1.7b
+.\.venv\Scripts\python.exe project/scripts/build_template_delivery.py "project/data/cad_input/AGA-Al Baraka TR2-含坐标系.dwg" project/data/output/final/Morocco --profile morocco --semantic-profile project/config/semantic_profiles/aga_alb_tr2.yaml --project-name AGA_Morocco
+.\.venv\Scripts\python.exe project/scripts/build_template_delivery.py "project/data/cad_input/APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg" project/data/output/final/Indonesia --profile indonesia --semantic-profile project/config/semantic_profiles/gorontalo_dmph.yaml --project-name Gorontalo_Indonesia
 ```
 
-Linux/macOS 将 Python 路径替换为 `.venv/bin/python`。API 对照使用 `--provider api --model 服务提供的模型ID`，并在该终端配置 `OPENAI_BASE_URL`、`OPENAI_API_KEY`；不把密钥放进命令参数或文件。`comparison.json` 记录两个完整运行的耗时、模型状态及逐层新增/删除/字段/几何差异。**结果变化不等于纠错，模型回退不等于模型调用成功**。正式评估应冻结规则、模型、图纸和人工真值，分别统计类型、属性、拓扑、漏检/误增，并重复计时；一次运行的时间差不能外推性能增益。
-
-提交前执行 `git diff --cached --check` 和 `python project/scripts/check_release.py`；后者检查暂存文件、冲突、密钥、历史产物、插件核心一致性和 ZIP 校验和。发布步骤与安装方法以本 README 为准。
+这些图纸专用规则只适用于相应来源证据，不能强制套用到其他图纸。构建发行包和更新主分支见[发布指南](project/docs/PUBLISH.md)。
 
 ```text
-project/cad2gis/       共享转换与证据核心
-project/config/        语义规则、字段契约与审核配置
-project/qgis_plugin/   QGIS 转换与候选审查宿主
-project/services/      HTTP API 与后台 worker
-project/tests/         自动化回归
-project/scripts/       构建、检查与复跑工具
-project/data/          输入样例、参考资料与冻结设计输入
-project/docs/          架构、标准与原始审核依据
-web/                   React 网站源码
-releases/              当前可直接安装的插件 ZIP
-skills/                团队共享方法论
+project/cad2gis/      共享转换、审查与辅助设计核心
+project/config/       规则、字段契约、图纸配置与规范索引
+project/qgis_plugin/  QGIS 宿主与候选审核
+project/services/     HTTP API 与后台 worker
+project/tests/        自动化回归
+project/scripts/      构建、检查与复跑
+project/data/         原始样例、参考资料、冻结输入与最终成果
+project/docs/         用户指南、架构、验证与必要原始依据
+web/                  网站源码
+releases/             当前网站与插件发行包
 ```
 
-[架构说明](project/docs/ARCHITECTURE.md) · [文档索引](project/docs/README.md) · [语义规则](skills/cad2gis-semantic-enrichment/SKILL.md)
-
-自动接受率、结构健康度与人工准确率分别统计；不虚构标识、容量、CRS 或业务边界。候选网络设计仍为技术预览，不能视作正式设计签署。
+[使用指南](project/docs/USER_GUIDE.md) · [架构](project/docs/ARCHITECTURE.md) · [文档索引](project/docs/README.md)

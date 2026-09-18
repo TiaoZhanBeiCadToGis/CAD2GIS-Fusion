@@ -6,14 +6,14 @@ from urllib.request import Request, build_opener, ProxyHandler
 
 DEFAULT_ENDPOINT = "http://127.0.0.1:11434"
 MODEL_CATALOG = [
-    {"id": "qwen3:1.7b", "label": "Qwen3 1.7B · 快速复核", "download_gb": 1.4},
     {"id": "qwen3:4b", "label": "Qwen3 4B · 推荐", "download_gb": 2.5},
+    {"id": "qwen3:1.7b", "label": "Qwen3 1.7B · 快速复核", "download_gb": 1.4},
     {"id": "qwen3:0.6b", "label": "Qwen3 0.6B · 低内存试用", "download_gb": 0.52},
     {"id": "qwen3:8b", "label": "Qwen3 8B · 深度复核", "download_gb": 5.2},
 ]
 
 
-def installation_help(model="qwen3:1.7b"):
+def installation_help(model="qwen3:4b"):
     if model not in {entry["id"] for entry in MODEL_CATALOG}:
         raise ValueError("请选择支持的本地模型")
     return {
@@ -95,12 +95,27 @@ def require_model(model, endpoint=DEFAULT_ENDPOINT):
     return state
 
 
-def chat_json(model, system, prompt, *, endpoint=DEFAULT_ENDPOINT, timeout=120, schema=None, telemetry=None):
+def chat_json(
+    model, system, prompt, *, endpoint=DEFAULT_ENDPOINT, timeout=120,
+    schema=None, telemetry=None, options=None,
+):
+    defaults = {"temperature": 0, "seed": 42, "num_predict": 384, "num_ctx": 4096}
+    allowed = set(defaults)
+    overrides = {} if options is None else dict(options)
+    unknown = set(overrides) - allowed
+    if unknown:
+        raise ValueError(f"不支持的本地模型选项：{sorted(unknown)}")
+    merged_options = {**defaults, **overrides}
+    if merged_options["temperature"] != 0:
+        raise ValueError("结构化设计推理温度必须为 0")
+    for name in ("seed", "num_predict", "num_ctx"):
+        if isinstance(merged_options[name], bool) or not isinstance(merged_options[name], int) or merged_options[name] <= 0:
+            raise ValueError(f"本地模型选项 {name} 必须为正整数")
     result = request_json("/api/chat", {
         "model": model, "stream": False, "think": False, "format": schema or "json",
         "messages": [{"role": "system", "content": system},
                      {"role": "user", "content": prompt}],
-        "options": {"temperature": 0, "seed": 42, "num_predict": 384, "num_ctx": 4096},
+        "options": merged_options,
         "keep_alive": "10m",
     }, endpoint=endpoint, timeout=timeout)
     if telemetry is not None:

@@ -8,11 +8,41 @@ import subprocess
 import sys
 import zipfile
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts.build_release import web_members
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
 def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT)
+
+
+def is_forbidden_generated_path(name: str) -> bool:
+    generated_roots = (
+        "project/data/temp/",
+        "project/data/archive/",
+        "web/dist/",
+        "web/node_modules/",
+        "project/dist/",
+        "deliverables/",
+        ".wpp_backup/",
+        "skills/",
+    )
+    if name.startswith(generated_roots):
+        return True
+    output_root = "project/data/output/"
+    if not name.startswith(output_root):
+        return False
+    if name == output_root + ".gitkeep":
+        return False
+    if name.startswith(output_root + "design_inputs/"):
+        return False
+    final_root = output_root + "final/"
+    if name.startswith(final_root):
+        relative = "/" + name[len(final_root) :].strip("/") + "/"
+        return "/design/" in relative or "/review/runs/" in relative or relative.endswith("/review/current.json/")
+    return True
 
 
 def main():
@@ -29,9 +59,9 @@ def main():
         total += len(data)
         largest.append((len(data), name))
         p = Path(name)
-        generated = name.startswith(("project/data/temp/", "project/data/archive/", "web/dist/", "web/node_modules/", "project/dist/"))
-        generated |= name.startswith("project/data/output/") and not name.startswith("project/data/output/design_inputs/") and p.name != ".gitkeep"
-        if generated or (p.name.startswith(".env") and p.name != ".env.example"):
+        if is_forbidden_generated_path(name) or (
+            p.name.startswith(".env") and p.name != ".env.example"
+        ):
             errors.append(f"Generated content or credentials: {name}")
         if len(data) >= 100 * 1024 * 1024:
             errors.append(f"GitHub file size limit: {name}")
@@ -45,6 +75,14 @@ def main():
     check = subprocess.run(["git", "diff", "--cached", "--check"], cwd=ROOT, capture_output=True)
     if check.returncode:
         errors.append("Staged whitespace/conflict check failed; run git diff --cached --check")
+    staged = set(paths)
+    # Newly integrated modules must actually be present in the pending commit.
+    for folder in ("project/cad2gis", "project/config", "project/services", "project/qgis_plugin", "web/src"):
+        for source in (ROOT / folder).rglob("*"):
+            if source.is_file() and "__pycache__" not in source.parts and source.suffix not in {".pyc", ".pyo"}:
+                name = source.relative_to(ROOT).as_posix()
+                if name not in staged:
+                    errors.append(f"Source missing from Git index: {name}")
     package = ROOT / "releases/FiberWeave-QGIS.zip"
     if not package.exists():
         errors.append("Current installable plugin ZIP is missing")
@@ -61,10 +99,22 @@ def main():
                             expected = expected.replace(b"\r\n", b"\n")
                         if actual != expected:
                             errors.append(f"Plugin core mismatch: {source.relative_to(ROOT)}")
-        digest = hashlib.sha256(package.read_bytes()).hexdigest()
-        checksum = ROOT / "releases/SHA256SUMS.txt"
-        if not checksum.exists() or checksum.read_text().split()[0] != digest:
-            errors.append("Release checksum mismatch")
+    web_package = ROOT / "releases/FiberWeave-Web.zip"
+    if not web_package.is_file():
+        errors.append("Current website ZIP is missing")
+    else:
+        with zipfile.ZipFile(web_package) as archive:
+            names = set(archive.namelist())
+            for source, relative in web_members(ROOT):
+                name = "FiberWeave/" + relative
+                if name not in names or archive.read(name) != source.read_bytes():
+                    errors.append(f"Website package mismatch: {relative}")
+    checksum = ROOT / "releases/SHA256SUMS.txt"
+    checksums = dict(line.split(None, 1)[::-1] for line in checksum.read_text().splitlines() if line.strip()) if checksum.is_file() else {}
+    for name in ("FiberWeave-QGIS.zip", "FiberWeave-Web.zip"):
+        path = ROOT / "releases" / name
+        if not path.is_file() or checksums.get(name) != hashlib.sha256(path.read_bytes()).hexdigest():
+            errors.append(f"Release checksum mismatch: {name}")
     print(json.dumps({"branch": git("branch", "--show-current").decode().strip(),
                       "files": len(paths), "tree_mb": round(total / 1024**2, 2),
                       "largest": [{"file": n, "mb": round(s / 1024**2, 2)} for s, n in sorted(largest, reverse=True)[:5]],

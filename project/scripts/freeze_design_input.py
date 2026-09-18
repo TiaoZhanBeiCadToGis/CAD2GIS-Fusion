@@ -532,6 +532,7 @@ def freeze_design_input(
         "field_source_registry_version": _version_from_registry(profile),
         "code_dependency_rule_version": _version_from_code_rules(profile),
         "project_profile": str(profile.get("name") or "morocco_aga"),
+        "design_profile_digest": str(profile.get("design_profile_digest") or ""),
         "source_crs": str(profile.get("source_crs") or "UNKNOWN"),
         "output_crs": output_crs,
         "crs_status": str(profile.get("crs_status") or "UNVERIFIED"),

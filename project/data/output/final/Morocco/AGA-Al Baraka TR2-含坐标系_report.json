@@ -1,6 +1,6 @@
 {
   "input_file": "D:\\Avid\\CAD2GIS\\CAD2GIS-Fusion\\project\\data\\cad_input\\AGA-Al Baraka TR2-含坐标系.dwg",
-  "output_path": "D:\\Avid\\CAD2GIS\\CAD2GIS-Fusion\\project\\data\\output\\source-traces-check\\Morocco",
+  "output_path": "D:\\Avid\\CAD2GIS\\release-qa-20260918\\rerun-final\\Morocco",
   "crs": {
     "source_epsg": 26192,
     "target_epsg": 4326,
@@ -7754,7 +7754,8 @@
       "status": "disabled_without_explicit_strategy",
       "source_walk_carriers": {
         "replaced_collapsed_carriers": 0,
-        "preserved_source_walk_carriers": 0
+        "preserved_source_walk_carriers": 0,
+        "ptech_source_offset_review": 0
       }
     },
     "cable_split_review_candidates": 40,

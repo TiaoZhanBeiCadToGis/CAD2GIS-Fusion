@@ -1,1 +1,2 @@
-fb1c5537652f21839cda81b0eb8671fe4ff9151d586f995db06b3f838382c8d6  FiberWeave-QGIS.zip
+bc924f216dcdcb6e13b75bc0507cd2be0ee0ae3f32d081b86beb8fd0ecbe9753  FiberWeave-QGIS.zip
+593a6bebc960cdb66c4c31ea9adba63b8fd6143094e685ac040f054115e9ac52  FiberWeave-Web.zip
