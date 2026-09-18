@@ -33,7 +33,7 @@ git diff --cached --check
 检查通过后提交当前分支的最终交付快照：
 
 ```powershell
-git commit -m "release: prepare preliminary-round FiberWeave delivery"
+git commit -m "release: publish FiberWeave 0.8.0"
 git fetch origin
 git merge-base --is-ancestor origin/main HEAD
 ```

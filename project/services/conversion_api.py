@@ -1021,7 +1021,7 @@ def _execute_job(
 
 @app.get("/", response_class=HTMLResponse)
 def index() -> str:
-    """极简上传表单(竞赛演示可直接在浏览器点)。"""
+    """极简上传表单(可直接在浏览器使用)。"""
     return """<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <title>CAD2GIS 转换服务</title>
 <style>body{font-family:"Microsoft YaHei",sans-serif;margin:40px;max-width:640px}
@@ -1811,7 +1811,7 @@ async def convert(
 
     两种输入二选一:
       - file:multipart 上传(.dxf/.dwg)
-      - input_path:服务器本地路径(评委本机有文件时省上传)
+      - input_path:服务器本地路径(文件已在服务器时无需上传)
 
     DWG 需服务器装 ODA File Converter(设 ODA_CONVERTER 环境变量);
     DXF 无需外部依赖。

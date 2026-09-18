@@ -180,4 +180,4 @@ def evaluate_labels(manifest, labels):
             "manifest_sha256": manifest["manifest_sha256"], "reviewer": labels["reviewer"],
             "sample_size": sum(v["reviewed"] for v in totals.values()),
             "strata": dict(totals), "whole_drawing_accuracy": None,
-            "note": "分层人工抽检结果；源图抽样只用于发现漏检，不能据此宣称整图对象召回率或赛题 90% 达标。"}
+            "note": "分层人工抽检结果；源图抽样只用于发现漏检，不能据此宣称整图对象召回率或准确率达标。"}

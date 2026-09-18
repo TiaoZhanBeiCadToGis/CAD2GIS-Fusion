@@ -245,7 +245,7 @@ def dump_json(obj: Any, *, indent: int = 2, ensure_ascii: bool = False) -> str:
 # 用户口径:不重投影,沿用图纸现有坐标系,甲方自主适配。
 # 所以这里只"检测+标注",不把推断 EPSG 写进要素级 SOURCE_CRS
 # (带号未确证,写了会误导甲方拿错值重投影偏几百公里)。
-# 检测结果仅入报告 crs 块的 detected 字段,供甲方/评委了解"输出沿用
+# 检测结果仅入报告 crs 块的 detected 字段,供使用者了解"输出沿用
 # 图纸原坐标、带真实地理投影但 EPSG 未标、需自行配准"。
 #
 # $INSUNITS 取值:1=英寸/2=英尺/4=mm/5=cm/6=米/13=度/14=度分秒

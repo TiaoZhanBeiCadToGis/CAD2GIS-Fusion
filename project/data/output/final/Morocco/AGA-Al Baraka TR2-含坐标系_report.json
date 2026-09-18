@@ -18737,6 +18737,6 @@
       "网元引用": "REF_PLAQUE, REF_NRO, REF_PM, REF_SRO, CODE_PTC, BPE_CODE, CABLE_AMONT, CODE_INFRA — 网元间引用，需完整业务库才能填写",
       "安装施工": "MODE_POSE, TYPE_STRUCTURE, RACCORDEMENT, TYPE_APPUI, COMPOSITION, TYPE_LOG — 施工安装信息"
     },
-    "summary": "系统优先从 CAD 几何、图层、文字、标题栏、图例和拓扑提取可追溯字段，并把项目默认与对象级证据分开记录。CAD 没有的权威行政、合同和资产台账字段仍需甲方从 GIS/资源系统 JOIN，不能仅凭文件名或邻近对象伪造。本报告列出所有字段的空值原因，供评委/甲方了解数据边界，design_checker 的 missing_attribute 告警不应被理解为工具缺陷。"
+    "summary": "系统优先从 CAD 几何、图层、文字、标题栏、图例和拓扑提取可追溯字段，并把项目默认与对象级证据分开记录。CAD 没有的权威行政、合同和资产台账字段仍需甲方从 GIS/资源系统 JOIN，不能仅凭文件名或邻近对象伪造。本报告列出所有字段的空值原因，供使用者了解数据边界，design_checker 的 missing_attribute 告警不应被理解为工具缺陷。"
   }
 }
