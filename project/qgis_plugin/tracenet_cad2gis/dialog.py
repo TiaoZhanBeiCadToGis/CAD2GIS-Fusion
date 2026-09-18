@@ -6,6 +6,7 @@ import os
 import json
 import sys
 import uuid
+from html import escape
 from datetime import datetime
 from pathlib import Path
 
@@ -22,7 +23,7 @@ from .adapter import PluginConversionRequest
 from .bootstrap import resolve_engine_root
 from .demo_data import ensure_demo_dxf
 from .presenter import load_conversion_review, load_delivery, locate_delivery
-from .quality import build_quality_snapshot
+from .quality import build_quality_snapshot, profile_summary
 from .runtime import default_worker_python
 from .task import ConversionTask
 
@@ -175,7 +176,7 @@ class TraceNetDialog(QDialog):
         self.provider_combo.currentIndexChanged.connect(lambda: self.api_box.setVisible(self.provider_combo.currentData() == "api"))
         self.api_list_button.clicked.connect(lambda: self._api_probe("list"))
         self.api_test_button.clicked.connect(lambda: self._api_probe("test"))
-        source_form.addRow("规则匹配", QLabel("已审核原图按文件内容自动匹配规则；改名不影响。其他图纸保持通用模式。"))
+        source_form.addRow("规则匹配", QLabel("图纸族按源证据识别；SHA256 仅授权原图项目事实。新图重新提取变量，缺失项进入复核。"))
 
         status_box = QGroupBox("3. 质量与智能增强（证据口径）")
         status_form = QFormLayout(status_box)
@@ -414,6 +415,7 @@ class TraceNetDialog(QDialog):
         self._update_quality(payload)
         self.review_button.setEnabled(bool(payload.get("total_review_features")))
         self.log.append("<b style='color:#2E7D32'>转换完成。</b>")
+        self.log.append(escape(profile_summary(payload)))
         identity = payload.get("stats", {}).get("engine", {})
         if identity.get("sha256"):
             self.log.append(f"共享核心指纹：{identity['sha256'][:16]}")

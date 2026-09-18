@@ -18,6 +18,25 @@ class QualitySnapshot:
     accuracy_note: str
 
 
+def profile_summary(payload: dict) -> str:
+    trace = (payload.get("stats") or {}).get("profile_resolution")
+    if not isinstance(trace, dict):
+        return "本任务未提供规则加载记录；重新转换后可查看。"
+    families = {"building_access": "建筑接入型", "homepass_fat": "Homepass / FAT 型"}
+    facts = {"APPLIED": "已加载已审核原图事实", "SOURCE_MISMATCH": "源文件已变化，未加载旧项目事实",
+             "NOT_REQUESTED": "未加载项目事实", "DISABLED": "项目事实已关闭",
+             "FAMILY_NOT_ACCEPTED": "图纸族未通过，未加载项目事实"}
+    family = families.get(trace.get("selected_family"), "未选择图纸族")
+    status = (trace.get("project_facts") or {}).get("status")
+    source = trace.get("source_variables") or {}
+    records = list((source.get("variables") or {}).values()) + list((source.get("root_bindings") or {}).values())
+    accepted = sum(row.get("status") == "ACCEPTED" for row in records)
+    conflicts = sum(row.get("status") == "CONFLICT" for row in records)
+    return (f"图纸族：{family} · {facts.get(status, '事实状态未提供')}。"
+            f"本图源声明：{accepted} 项通过唯一性检查，{conflicts} 项冲突；模板变量重新取证。"
+            "族匹配不代表整图转换正确，缺失属性和连接仍需核实。")
+
+
 def _percent(value: Any) -> str:
     try:
         number = float(value)

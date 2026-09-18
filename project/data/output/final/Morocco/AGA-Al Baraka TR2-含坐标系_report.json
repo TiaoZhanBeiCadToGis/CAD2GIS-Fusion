@@ -1,6 +1,6 @@
 {
   "input_file": "D:\\Avid\\CAD2GIS\\CAD2GIS-Fusion\\project\\data\\cad_input\\AGA-Al Baraka TR2-含坐标系.dwg",
-  "output_path": "D:\\Avid\\CAD2GIS\\release-qa-20260918\\rerun-final\\Morocco",
+  "output_path": "D:\\Avid\\CAD2GIS\\product-release-check-20260918\\final-verified\\Morocco",
   "crs": {
     "source_epsg": 26192,
     "target_epsg": 4326,
@@ -13011,7 +13011,8 @@
         "source_geometry_preserved": true
       },
       "oriented_cables": 25,
-      "unresolved_cables": []
+      "unresolved_cables": [],
+      "source_conflicts": []
     },
     "multi_root_cable_finalization": null,
     "infrastructure_finalization": null,
@@ -14591,8 +14592,9 @@
       "review": []
     },
     "strict_evidence_migration": {
-      "attached": 159,
+      "attached": 196,
       "by_field": {
+        "BOITE.CAPACITE": 37,
         "CABLE.CAPACITE": 25,
         "CABLE.CODE": 25,
         "CABLE.EXTREMITE": 25,
@@ -15767,8 +15769,8 @@
             "layer",
             "text_content"
           ],
-          "area_device_tolerance": 0.6,
-          "defer_relation_uniqueness_to_resolver": true
+          "defer_relation_uniqueness_to_resolver": true,
+          "area_device_tolerance": 0.6
         }
       }
     },
@@ -16116,8 +16118,8 @@
             "layer",
             "text_content"
           ],
-          "area_device_tolerance": 0.6,
-          "defer_relation_uniqueness_to_resolver": true
+          "defer_relation_uniqueness_to_resolver": true,
+          "area_device_tolerance": 0.6
         }
       }
     },
@@ -17395,8 +17397,8 @@
             "layer",
             "text_content"
           ],
-          "area_device_tolerance": 0.6,
-          "defer_relation_uniqueness_to_resolver": true
+          "defer_relation_uniqueness_to_resolver": true,
+          "area_device_tolerance": 0.6
         }
       }
     }
@@ -18610,8 +18612,8 @@
             "layer",
             "text_content"
           ],
-          "area_device_tolerance": 0.6,
-          "defer_relation_uniqueness_to_resolver": true
+          "defer_relation_uniqueness_to_resolver": true,
+          "area_device_tolerance": 0.6
         }
       },
       {
@@ -18710,7 +18712,9 @@
     "actual": "terminal_pbo_building",
     "planned": "terminal_pbo_building",
     "match": true,
-    "enforced": true
+    "enforced": true,
+    "legacy_requested": "terminal_pbo_building",
+    "post_execution_plan": "terminal_pbo_building"
   },
   "empty_fields_explanation": {
     "cad_mapped": {

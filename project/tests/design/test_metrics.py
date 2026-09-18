@@ -16,7 +16,7 @@ import pytest
 
 PROJECT = Path(__file__).resolve().parents[2]
 CLI = PROJECT / "scripts" / "summarize_design_metrics.py"
-TEMPLATE = PROJECT / "docs/gis/intelligent_design/人工基线记录模板.csv"
+TEMPLATE = PROJECT / "data/reference/design/measurement-template.csv"
 FIELDS = (
     "comparison_id", "record_id", "workflow", "sample_kind", "actor",
     "input_version", "input_hash", "scope", "scenario", "rule_version",

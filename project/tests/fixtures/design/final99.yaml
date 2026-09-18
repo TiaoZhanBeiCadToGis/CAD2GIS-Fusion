@@ -10,7 +10,7 @@ source_file: project/data/cad_input/AGA-Al Baraka TR2-含坐标系.dwg
 gpkg: "project/data/archive/external_repro/20260826_155459/Morocco/gpkg/AGA-Al Baraka TR2-含坐标系.gpkg"
 qgz: "project/data/archive/external_repro/20260826_155459/Morocco/Shape/AGA_Morocco.qgz"
 report: "project/data/archive/external_repro/20260826_155459/Morocco/AGA-Al Baraka TR2-含坐标系_report.json"
-freeze_table: project/docs/gis/intelligent_design/AGA设计输入冻结表_final_Morocco_99_临时基线_20260827.xlsx
+freeze_table: project/data/reference/design/aga-final99-freeze.xlsx
 
 source_crs: EPSG:26192
 output_crs: EPSG:4326

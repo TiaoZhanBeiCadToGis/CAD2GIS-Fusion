@@ -2,11 +2,13 @@
 
 ## 网站：新电脑首次使用
 
-1. 安装 Windows x64 Python 3.12，在安装界面勾选 Add python.exe to PATH。
+1. 使用 Windows 10/11 x64，确保首次启动能够联网。无需预先安装 Python 或 Node.js。
 2. 下载并完整解压 `releases/FiberWeave-Web.zip` 到有写入权限的普通目录。路径可以含空格或中文，不放在系统保护目录。
-3. 双击 `Start-FiberWeave.cmd`。首次联网安装依赖并创建本地 `.venv`，请等待浏览器打开。后续仍双击同一文件。
+3. 双击 `Start-FiberWeave.cmd`。首次按需下载、校验官方 Python 3.13 运行时，联网安装依赖并创建本地 `.venv`，请等待浏览器打开。安装耗时取决于网络，不要提前关闭窗口。后续仍双击同一文件。
 4. 打开后检查运行环境状态。上传 DXF 可以不装 DWG 转换器；使用 DWG 时先安装 ODA File Converter；生成完整 QGIS 工程需安装 QGIS 3.44 LTR。
 5. 上传图纸，检查来源与 CRS。未知 CRS 保持未声明，不凭地图外观猜坐标系。启动转换后等待任务完成，下载完整成果包。
+
+相似新图可自动复用有源证据支持的图纸族规则；旧项目代码、具体根绑定和人工裁决只随已审核原图的 SHA256 加载。新图中的明确结构化项目声明可重新提取，冲突声明不自动采用。改名不影响授权，内容变化会失去旧事实授权；手动选择样例配置也不能绕过。核对成果清单中的 `converter.profile_resolution`，详见 [Profile 规则](PROFILE_RULES.md)。
 
 完整源码仓库内附网站发行 ZIP，根目录启动器会按需恢复其中的已构建网页，也无需 Node.js。只有修改前端源码、缺失发行 ZIP 或显式使用 `-Rebuild` 时，才需要 Node.js 22.12+ 和 pnpm 10。
 
@@ -34,7 +36,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File project/scripts/start-local-
 
 ## 故障处理
 
-- 未找到 Python：安装 Python 3.12，重新打开启动器；不要把 QGIS 主程序当作 Python。
+- Python 自动下载失败：检查到 python.org 的网络连接后重试。也可手动安装 Python 3.12/3.13 x64；不要把 QGIS 主程序当作 Python。
 - 首次依赖下载失败：检查网络；日志在 `project/data/temp/web-runtime/`。修复网络后重试。
 - 8000 端口被占用：关闭原有 FiberWeave 服务再启动；启动器会拒绝误用另一个目录的服务。
 - 缺少 ODA / QGIS：安装对应软件后重新运行环境检查。自定义安装可配置 `ODA_CONVERTER`、`QGIS_PYTHON_BAT`。
@@ -44,3 +46,5 @@ powershell -NoProfile -ExecutionPolicy Bypass -File project/scripts/start-local-
 - 底图没有显示：在线底图需要网络；这不影响本地业务图层。未知 CRS 的图纸不会被强行放到地球坐标。
 
 网站启动器用于本机浏览器访问。向其他电脑交付时复制发行 ZIP；如需公网或局域网多人服务，应另行配置部署、身份验证与资源限制。
+
+自动下载的 Python 位于 `%LOCALAPPDATA%\FiberWeave\Python313`，依赖位于解压目录的 `.venv`。启动器不修改系统 PATH 或注册表。后续启动无需重新安装；在线底图、远程模型与依赖修复仍可能需要联网。

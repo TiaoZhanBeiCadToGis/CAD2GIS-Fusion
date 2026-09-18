@@ -6,6 +6,7 @@ from pathlib import Path
 from cad2gis.config import AppConfig
 from cad2gis.reviewed_profiles import drawing_profile, resolve_config
 from cad2gis.local_models import installation_help
+from cad2gis.profile_layers import resolve_parsed_config
 
 
 def test_match_uses_bytes_and_never_filename_or_country(tmp_path):
@@ -20,6 +21,12 @@ def test_match_uses_bytes_and_never_filename_or_country(tmp_path):
     config._config_dir = tmp_path
     resolved = resolve_config(config, source)
     assert resolved.get("telecom_delivery")["region_code"] == "REVIEWED"
+    parsed = resolve_parsed_config(resolved, source, [], [])
+    trace = parsed.get("profile_resolution")
+    assert trace["project_facts"]["status"] == "APPLIED"
+    assert trace["project_facts"]["format"] == "legacy_registry_overlay"
+    assert trace["merge_order"] == ["core", "project_facts"]
+    assert trace["layers"][-1]["file"] == "profile.yaml"
     assert not config.get("semantic_profile_source")
     source.write_bytes(b"changed drawing")
     assert drawing_profile(source, tmp_path) is None

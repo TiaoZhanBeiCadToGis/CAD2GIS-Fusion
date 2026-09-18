@@ -11,7 +11,7 @@ import re
 from collections import Counter
 from typing import Any, Mapping, Sequence
 
-from .field_evidence import FieldEvidence, field_evidence_index
+from .field_evidence import FieldEvidence, field_evidence_index, evidence_for
 from .field_enrichment_support import append_comment, new_report, reconcile, text
 from .models import GISFeature
 from .multi_root_cable_delivery import is_optical_cable
@@ -119,8 +119,19 @@ def enrich_evidence_inferred_fields(
     report = new_report()
     decision = text(settings.get("decision_source"))
     if not decision:
-        return report
-    decision_ref = f"PROFILE_REVIEW:{decision}"
+        # Reusable parsers/templates are not manual decisions. Fixed defaults
+        # and drawing-wide fallbacks still require a reviewed project record.
+        source_keys = {
+            "address_hierarchy": ("order",), "ptech": ("planned_height_pattern",),
+            "site": ("fdt_product_template",), "boite": ("product_template",),
+            "homepass": ("numeric_pattern", "public_patterns", "infer_aerial_from_upstream"),
+        }
+        identity = (settings.get("zones") or {}).get("identity") or {}
+        settings = {section: {key: value for key, value in (settings.get(section) or {}).items()
+                             if key in keys} for section, keys in source_keys.items()}
+        settings["zones"] = {"identity": {key: value for key, value in identity.items()
+                             if key in ("plate_code_patterns", "nro_code_template", "match_pm_site_by_code")}}
+    decision_ref = f"PROFILE_REVIEW:{decision}" if decision else "SOURCE_RULE:REUSABLE_FIELD_TEMPLATE"
     by_layer: dict[str, list[GISFeature]] = {}
     for feature in features:
         by_layer.setdefault(feature_layer(feature), []).append(feature)
@@ -304,6 +315,11 @@ def enrich_evidence_inferred_fields(
                 zone_code = text(zone.fixed_props.get("CODE"))
                 if not zone_code:
                     continue
+                if not decision:
+                    source = evidence_for(zone, "CODE")
+                    if (source is None or source.evidence_level != "SOURCE_STRICT"
+                            or source.decision_status != "ACCEPTED" or text(source.value) != zone_code):
+                        continue
                 plate_code, plate_rule = _plate_code(zone_code, identity_cfg)
                 proposals = {}
                 if plate_code:

@@ -5,4 +5,4 @@
 - [交付验证](RELEASE.md)：当前交付的实测范围。
 - [发布指南](PUBLISH.md)：重建发行包及保留历史更新 main。
 
-`references/` 与 `gis/` 仅保留仍被字段版本登记、冻结设计输入或人工指标模板引用的原始依据。历史讨论、开发计划、旧版本说明及重复截图不随本次交付发布。规范检索源文件位于 `../config/knowledge/sources/`。
+字段字典与设计测量模板位于 `../data/reference/`，规范检索源文件位于 `../config/knowledge/sources/`。本目录仅保留操作、架构、方法、配置、发布与验证文档。

@@ -266,6 +266,10 @@ class Pipeline:
 
         try:
             self._stage1_parse(ctx)
+            from .profile_layers import resolve_parsed_config, bind_profile_crs
+            self.config = resolve_parsed_config(self.config, ctx.input_path, ctx.primitives, ctx.annotations)
+            bind_profile_crs(self.config, ctx)
+            ctx.stats["profile_resolution"] = self.config.get("profile_resolution")
             self._stage2_preprocess(ctx)
             self._stage2a_stacked_schematic(ctx)
             self._stage2c_assemble_objects(ctx)
@@ -373,7 +377,7 @@ class Pipeline:
         # 闭合线→面 规则
         closed_rules = cfg.get("closed_to_polygon_rules") or {}
         configured_profile = str(cfg.get("auto_rate_profile", "auto"))
-        profile = detect_profile(ctx.primitives, configured_profile)
+        profile = cfg.get("active_drawing_dialect", "generic")
         profile_rules = (cfg.get("drawing_profiles") or {}).get(profile, {})
         if not isinstance(profile_rules, dict):
             profile_rules = {}
@@ -1401,6 +1405,7 @@ class Pipeline:
             ctx.gis_features,
             ctx.stats.get("topology_layout_framework"),
             contact_tolerance=float(settings.get("topology_tree_contact_tolerance", 0.05)),
+            root_bindings=cable_delivery.get("root_bindings", {}),
         )
         override_stats = apply_delivery_class_overrides(
             ctx.gis_features,
@@ -1505,6 +1510,7 @@ class Pipeline:
             mount_snap_distance=float(settings.get("boite_pole_mount_snap_distance", 8.0)),
             require_fat_pole_colocation=capabilities["require_fat_ptech_colocation"],
             fat_max_distance=capabilities["fat_ptech_distance"],
+            reviewed_fat_defaults=settings.get("reviewed_fat_defaults"),
         )
         # Service equipment geometry is authoritative only after cable/support
         # colocation.  Resolving FAT areas earlier creates avoidable near-ties
@@ -1638,26 +1644,21 @@ class Pipeline:
         })
         ctx.stats["strategy_plan"] = strategy_plan.to_dict()
         service_decision = service_relationship_stats.get("strategy") or {}
-        actual_strategy = str(
-            service_decision.get("legacy_selected")
-            or service_relationship_stats.get("selected")
-            or ""
-        )
-        planned_strategy = strategy_plan.service_strategy
+        from .service_strategy import compare_service_execution
         enforce_shadow = bool(planning_settings.get(
             "enforce_shadow_equivalence", False
         ))
-        comparison = {
-            "actual": actual_strategy,
-            "planned": planned_strategy,
-            "match": actual_strategy == planned_strategy,
-            "enforced": enforce_shadow,
-        }
+        comparison = compare_service_execution(
+            service_decision,
+            preliminary_strategy_plan if execute_capability_plan else strategy_plan,
+            enforced=enforce_shadow,
+        )
+        comparison["post_execution_plan"] = strategy_plan.service_strategy
         ctx.stats["strategy_shadow_comparison"] = comparison
         if enforce_shadow and not comparison["match"]:
             raise CAD2GISError(
                 "Capability planner service strategy differs from verified execution: "
-                f"{actual_strategy} != {planned_strategy}",
+                f"{comparison['actual']} != {comparison['planned']}",
                 source_file=ctx.input_path,
             )
         ctx.report_progress(

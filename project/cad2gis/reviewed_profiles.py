@@ -4,7 +4,7 @@ import copy
 import hashlib
 import json
 
-from .config import CONFIG_DIR
+from .config import CONFIG_DIR, _deep_merge
 
 
 def drawing_profile(input_path, config_dir=None):
@@ -24,12 +24,20 @@ def drawing_profile(input_path, config_dir=None):
 
 
 def resolve_config(config, input_path):
-    # Clone before each drawing: a reusable/batch pipeline must not leak overlays.
-    effective = copy.deepcopy(config)
-    if config.get("semantic_profile_source") or not config.get("reviewed_drawing_autoload", True):
-        return effective
-    match = drawing_profile(input_path, getattr(config, "_config_dir", None))
-    if match:
-        effective.apply_semantic_profile(match["path"])
-        effective._raw["reviewed_drawing_match"] = {k: v for k, v in match.items() if k != "path"}
+    # Revoke old facts even when a caller passes a previously effective config.
+    effective = config.profile_base()
+    baseline = copy.deepcopy(effective._raw)
+    match = None
+    if not effective.get("semantic_profile_source") and effective.get("reviewed_drawing_autoload", True):
+        match = drawing_profile(input_path, getattr(effective, "_config_dir", None))
+        if match:
+            effective.apply_semantic_profile(match["path"])
+            effective._raw["reviewed_drawing_match"] = {k: v for k, v in match.items() if k != "path"}
+    if effective.get("semantic_profile_source") and not effective.get("semantic_profile_recipe"):
+        match = match or drawing_profile(input_path, getattr(effective, "_config_dir", None))
+        if not match or Path(match["path"]).resolve() != Path(effective.get("semantic_profile_source")).resolve():
+            raise ValueError("Project facts require an exact source SHA256 binding; use a composition recipe")
+        if effective.get("reviewed_drawing_autoload", True):
+            effective._raw = _deep_merge(effective._raw, effective.get("semantic_profile_pending") or {})
+    effective._profile_base_raw = baseline
     return effective

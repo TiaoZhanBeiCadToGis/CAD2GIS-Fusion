@@ -914,7 +914,7 @@ def _compact_job_result(result: Dict[str, Any]) -> Dict[str, Any]:
             "drawing_profile", "effective_auto_rate", "auto_conversion_rate",
             "llm_context", "semantic_evidence_gate", "review_workbench", "review_manifest",
             "automatic_acceptance_breakdown",
-            "preprocess_timings_seconds", "crs_detection", "engine", "semantic_profile", "reviewed_drawing_match"}}
+            "preprocess_timings_seconds", "crs_detection", "engine", "semantic_profile", "reviewed_drawing_match", "profile_resolution"}}
     return compact
 
 

@@ -5,11 +5,11 @@ conversion_run_id: morocco_full_20260825_final_basename_v31
 rule_version: TELECOM-MULTIDIM-2.0.0
 
 source_file: project/data/cad_input/AGA-Al Baraka TR2-含坐标系.dwg
-gpkg: project/data/output/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.gpkg
-qgz: project/data/output/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.qgz
-report: project/data/output/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2_report.json
-audit_gpkg: project/data/output/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2-audit.gpkg
-freeze_table: project/docs/gis/intelligent_design/AGA设计输入冻结表_临时基线_20260827.xlsx
+gpkg: project/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.gpkg
+qgz: project/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.qgz
+report: project/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2_report.json
+audit_gpkg: project/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2-audit.gpkg
+freeze_table: project/data/reference/design/aga-v31-freeze.xlsx
 
 source_crs: EPSG:26192
 output_crs: EPSG:4326
@@ -32,7 +32,7 @@ absence_reason_status:
   PTECH: PENDING_GIS_CONFIRMATION
   ZNRO: PENDING_GIS_CONFIRMATION
 
-field_source_registry: project/data/output/design_inputs/aga-v31-provisional/frozen/field_source_registry.json
+field_source_registry: project/data/reference/design_inputs/aga-v31-provisional/frozen/field_source_registry.json
 code_dependency_rules: project/config/design/code_dependency_rules.yaml
 direction_evidence_status: NOT_RECORDED_BY_CONVERTER
 geometry_history_status: NOT_RECORDED_BY_CONVERTER

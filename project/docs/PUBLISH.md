@@ -26,7 +26,7 @@ git diff --cached --check
 .\.venv\Scripts\python.exe project/scripts/check_release.py
 ```
 
-看到文档与旧开发配置删除是本次发布清理的预期变化。检查新增的 `ai_design`、`review`、`knowledge`、设计核心、网站组件、启动器及两个发行 ZIP 已纳入暂存。密钥、运行日志、模型与本机依赖不得提交。
+核对本次变更的核心模块、`profile_families`、`project_facts`、组合入口、使用文档、最终成品及两个发行 ZIP 已纳入暂存。密钥、运行日志、模型、本机依赖与对比实验的中间产物不得提交。Profile 调整需同时验证已审核原图、未知图纸的事实隔离，以及与源属性冲突时的处理。
 
 ## 更新远端 main
 

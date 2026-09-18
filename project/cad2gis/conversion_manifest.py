@@ -87,6 +87,7 @@ def build_conversion_manifest(
             "rule_version": str(ctx.stats.get("rule_version") or "unversioned"),
             "semantic_profile": str(ctx.stats.get("semantic_profile") or ""),
             "reviewed_drawing_match": ctx.stats.get("reviewed_drawing_match"),
+            "profile_resolution": ctx.stats.get("profile_resolution"),
         },
         "crs": {
             "source_epsg": ctx.source_epsg,

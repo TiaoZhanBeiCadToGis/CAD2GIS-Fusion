@@ -17,6 +17,7 @@ from shapely import wkt as shapely_wkt
 from shapely.geometry import LineString, MultiPoint, Point
 
 from .models import GISFeature
+from .delivery_overrides import profile_source_conflict
 
 
 LAYER_BY_STANDARD_CODE = {
@@ -38,6 +39,21 @@ def _props(feature: GISFeature) -> Dict[str, Any]:
 
 def _text(value: Any) -> str:
     return str(value or "").strip()
+
+
+def _apply_fields(feature: GISFeature, changes: Dict[str, Any], rule: str) -> bool:
+    """Commit one derived-field transaction only if source evidence permits it."""
+    props = _props(feature)
+    conflicts = [profile_source_conflict(feature, field, props.get(field), value, f"ROOTED_{rule}")
+                 for field, value in changes.items()]
+    if any(conflicts):
+        return False
+    for field, value in changes.items():
+        if value is None:
+            props.pop(field, None)
+        else:
+            props[field] = value
+    return True
 
 
 def _source_handle(feature: GISFeature) -> str:
@@ -135,36 +151,41 @@ def _standardize_device_codes(features: List[GISFeature], project_code: str) -> 
     )
     imb_sequence = {id(item): index for index, item in enumerate(imbs, 1)}
     for feature in features:
-        layer, props = _layer(feature), _props(feature)
+        layer, original = _layer(feature), _props(feature)
+        props = dict(original)
         old = _text(props.get("ORIGINAL_ID") or props.get("CODE") or feature.instance_id)
         if layer in {"SITE", "ZPM"}:
-            _remember_original(feature, old, project_code)
+            if old and old != project_code:
+                props.setdefault("ORIGINAL_ID", old)
             props["CODE"] = project_code
-            feature.instance_id = project_code
         elif layer == "BOITE":
             number = _numeric_identifier(old, props.get("DISPLAY_LABEL"))
             if number is None:
                 props["CODE_STATUS"] = "REVIEW_MISSING_SOURCE_IDENTIFIER"
-                props.pop("CODE", None)
-                feature.instance_id = None
+                _apply_fields(feature, {"CODE": None, "CODE_STATUS": props["CODE_STATUS"]}, "DEVICE_IDENTITY")
+                feature.instance_id = _props(feature).get("CODE")
                 continue
             upper = old.upper()
             box_type = _text(props.get("TYPE")).upper()
             prefix = "BPE" if box_type == "BPE" or upper.startswith("BJ") else "PBO"
             width = 2 if prefix == "BPE" else max(3, len(str(number)))
-            _remember_original(feature, old, project_code)
+            if old and old != project_code:
+                props.setdefault("ORIGINAL_ID", old)
             props["TYPE"] = prefix
             props["CODE"] = f"{prefix}-{project_code}-{number:0{width}d}"
             props["CODE_SOURCE"] = "STANDARDIZED_FROM_SOURCE_IDENTIFIER"
-            feature.instance_id = props["CODE"]
         elif layer == "IMB":
             number = _numeric_identifier(
                 props.get("NOM_BATIMENT"), props.get("ORIGINAL_ID"), old,
             ) or imb_sequence[id(feature)]
-            _remember_original(feature, old, project_code)
+            if old and old != project_code:
+                props.setdefault("ORIGINAL_ID", old)
             props["CODE"] = f"{project_code}-BAT-{number:04d}"
             props["CODE_SOURCE"] = "STANDARDIZED_FROM_SOURCE_IMM_NUMBER"
-            feature.instance_id = props["CODE"]
+        else:
+            continue
+        _apply_fields(feature, {key: value for key, value in props.items() if key not in original or original[key] != value}, "DEVICE_IDENTITY")
+        feature.instance_id = _props(feature).get("CODE")
 
 
 def _fdt_equipment_type(feature: GISFeature) -> str:
@@ -612,33 +633,35 @@ def _orient_and_code_cables(
         props = _props(feature)
         if relation is None:
             props["TOPOLOGY_STATUS"] = "REVIEW_UNRESOLVED_ROOT_DIRECTION"
-            props.pop("CODE", None)
-            feature.instance_id = None
+            _apply_fields(feature, {"CODE": None}, "UNRESOLVED_DIRECTION")
+            feature.instance_id = props.get("CODE")
             continue
         upstream, downstream = relation
         role = _cable_role(upstream, downstream)
         if role is None:
             props["TOPOLOGY_STATUS"] = "REVIEW_UNPROVEN_HIERARCHY"
-            props.pop("TYPE_CABLE", None)
-            props.pop("CODE", None)
-            feature.instance_id = None
+            _apply_fields(feature, {"TYPE_CABLE": None, "CODE": None}, "UNPROVEN_HIERARCHY")
+            feature.instance_id = props.get("CODE")
+            unresolved.append(_source_handle(feature))
+            continue
+        changes = {"ORIGINE": _text(_props(upstream).get("CODE")),
+                   "EXTREMITE": _text(_props(downstream).get("CODE")), "TYPE_CABLE": role}
+        if not _apply_fields(feature, changes, "CABLE_DIRECTION"):
+            props["TOPOLOGY_STATUS"] = "REVIEW_SOURCE_TOPOLOGY_CONFLICT"
+            oriented.pop(id(feature), None)
             unresolved.append(_source_handle(feature))
             continue
         coords = list(feature.geometry.coords)
         if Point(coords[0]).distance(upstream.geometry) > tolerance:
             feature.geometry = LineString(list(reversed(coords)))
-        props["ORIGINE"] = _text(_props(upstream).get("CODE"))
-        props["EXTREMITE"] = _text(_props(downstream).get("CODE"))
-        props["TYPE_CABLE"] = role
         props["DIRECTION_EVIDENCE"] = "BFS_FROM_UNIQUE_SITE_ROOT"
         props["TOPOLOGY_STATUS"] = "ROOT_ORIENTED"
         groups[prefixes[role]].append(feature)
     for prefix, items in groups.items():
         for sequence, feature in enumerate(sorted(items, key=_source_handle), 1):
             code = f"{prefix}-{project_code}-{sequence:04d}"
-            _props(feature)["CODE"] = code
-            _props(feature)["CODE_SOURCE"] = "HANDLE_BOUND_STABLE_SEQUENCE"
-            feature.instance_id = code
+            _apply_fields(feature, {"CODE": code, "CODE_SOURCE": "HANDLE_BOUND_STABLE_SEQUENCE"}, "CABLE_IDENTITY")
+            feature.instance_id = _props(feature).get("CODE")
     return oriented, sorted(set(unresolved))
 
 
@@ -691,7 +714,8 @@ def _fill_references(
                 if tolerance < measure < length - tolerance:
                     interior_incoming[id(device)].append(cable)
     for feature in features:
-        layer, props = _layer(feature), _props(feature)
+        layer, original = _layer(feature), _props(feature)
+        props = dict(original)
         if layer == "ZPM":
             props["REF_SRO"] = project_code
             if explicit_pm_code:
@@ -759,6 +783,9 @@ def _fill_references(
             props.pop("REF_NRO", None)
         elif layer == "SITE":
             props.pop("REF_NRO", None)
+        changes = {key: value for key, value in props.items() if key not in original or original[key] != value}
+        changes.update({key: None for key in original if key not in props})
+        _apply_fields(feature, changes, "REFERENCES")
 
     infrastructures = sorted(
         (item for item in features if _layer(item) == "INFRASTRUCTURE"),
@@ -766,16 +793,15 @@ def _fill_references(
     )
     for sequence, infra in enumerate(infrastructures, 1):
         props = _props(infra)
-        props["CODE"] = f"INF-{project_code}-{sequence:04d}"
-        props["CODE_SOURCE"] = "HANDLE_BOUND_STABLE_SEQUENCE"
-        infra.instance_id = props["CODE"]
+        _apply_fields(infra, {"CODE": f"INF-{project_code}-{sequence:04d}",
+                             "CODE_SOURCE": "HANDLE_BOUND_STABLE_SEQUENCE"}, "INFRASTRUCTURE_IDENTITY")
+        infra.instance_id = props.get("CODE")
         if _text(props.get("TYPE")).upper() == "UNDERGROUND":
-            props.pop("TYPE", None)
-            props["TYPE_NULL_REASON"] = "CARRIER_CONFIRMED_INSTALLATION_MODE_UNPROVEN"
+            _apply_fields(infra, {"TYPE": None, "TYPE_NULL_REASON": "CARRIER_CONFIRMED_INSTALLATION_MODE_UNPROVEN"}, "INFRASTRUCTURE_TYPE")
     has_formal_ptech = any(_layer(item) == "PTECH" for item in features)
     for cable in (item for item in features if _layer(item) == "CABLE"):
         if not has_formal_ptech:
-            _props(cable).pop("CODE_INFRA", None)
+            _apply_fields(cable, {"CODE_INFRA": None}, "UNPROVEN_CARRIER_REFERENCE")
 
 
 def finalize_rooted_network_delivery(
@@ -798,12 +824,23 @@ def finalize_rooted_network_delivery(
     _standardize_device_codes(features, project_code)
     oriented, unresolved = _orient_and_code_cables(features, project_code, endpoint_tolerance)
     _fill_references(features, oriented, project_code, endpoint_tolerance)
+    source_conflicts = []
+    for feature in features:
+        raw = _props(feature).get("PROFILE_CONFLICTS_JSON") or "[]"
+        try:
+            rows = json.loads(raw) if isinstance(raw, str) else raw
+        except (ValueError, TypeError):
+            rows = []
+        if isinstance(rows, list):
+            source_conflicts.extend(row for row in rows if isinstance(row, dict)
+                                    and str(row.get("rule_id", "")).startswith("ROOTED_"))
     return {
         "project_code": project_code,
         "root_count": sum(_layer(item) == "SITE" for item in features),
         "site_logical_node": site_logical_node,
         "oriented_cables": len(oriented),
         "unresolved_cables": unresolved,
+        "source_conflicts": source_conflicts,
     }
 
 

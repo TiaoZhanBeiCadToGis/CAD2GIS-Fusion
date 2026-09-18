@@ -13,6 +13,7 @@ import pytest
 
 from cad2gis.models import CADPrimitive
 from cad2gis.rule_engine import RuleEngine, evaluate_filter, load_mapping_tables
+from profile_test_helpers import resolved_builtin_profile
 
 
 @pytest.fixture
@@ -471,7 +472,8 @@ class TestLayerKeywordMisc:
 class TestIndonesiaProfileSupportSemantics:
     """印尼杆/非光学 CABLE 规则只在 Indonesia profile 内生效。"""
 
-    def test_real_indonesia_pole_maps_to_ptech(self, engine, make_point):
+    def test_real_indonesia_pole_maps_to_ptech(self, make_point):
+        engine = RuleEngine(resolved_builtin_profile("gorontalo_dmph.yaml"))
         prim = make_point("pole-1", "NEW POLE 7-3", 1, 2)
         prim.block_attrs["drawing_profile"] = "indonesia"
 
@@ -480,7 +482,8 @@ class TestIndonesiaProfileSupportSemantics:
         assert rm.match_type == "exact_layer"
         assert rm.target_code == "4104011"
 
-    def test_indonesia_sling_wire_stays_in_drawing_cable_family(self, engine, make_line):
+    def test_indonesia_sling_wire_stays_in_drawing_cable_family(self, make_line):
+        engine = RuleEngine(resolved_builtin_profile("gorontalo_dmph.yaml"))
         prim = make_line("sling-1", "SLING WIRE", [(0, 0), (10, 0)])
         prim.block_attrs["drawing_profile"] = "indonesia"
 

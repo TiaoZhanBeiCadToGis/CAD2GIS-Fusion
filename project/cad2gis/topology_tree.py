@@ -24,7 +24,7 @@ from .models import GISFeature
 
 
 _DMPH_RE = re.compile(
-    r"(?i)\bDMPH\s*[-_. ]\s*(\d+)\s*[._-]\s*(\d+)"
+    r"(?i)\b(?P<prefix>[A-Z][A-Z0-9]{1,15})\s*[-_. ]\s*(\d+)\s*[._-]\s*(\d+)"
     r"(?:\s*[._-]\s*([A-Z])\s*[-_. ]?\s*(\d{1,3}))?\b"
 )
 _FDT_LAYOUT_RE = re.compile(r"(?i)\bFDT\s*[-_ ]*0*(\d+)\s+TOPOLOG(?:Y|I)\b")
@@ -40,15 +40,15 @@ def parse_dmph_identity(value: Any) -> Optional[Tuple[str, str, Optional[int]]]:
     match = _DMPH_RE.search(str(value or ""))
     if not match:
         return None
-    family, distribution, branch, ordinal = match.groups()
-    root = f"DMPH-{int(family)}.{distribution}"
+    prefix, family, distribution, branch, ordinal = match.groups()
+    root = f"{prefix.upper()}-{int(family)}.{distribution}"
     return root, (branch or "").upper(), int(ordinal) if ordinal else None
 
 
 def extract_dmph_roots(value: Any) -> Set[str]:
     roots: Set[str] = set()
     for match in _DMPH_RE.finditer(str(value or "")):
-        roots.add(f"DMPH-{int(match.group(1))}.{match.group(2)}")
+        roots.add(f"{match.group('prefix').upper()}-{int(match.group(2))}.{match.group(3)}")
     return roots
 
 
@@ -144,6 +144,7 @@ def apply_dmph_tree_constraints(
     features: Sequence[GISFeature],
     topology_layout_stats: Optional[Mapping[str, Any]] = None,
     contact_tolerance: float = 0.05,
+    root_bindings: Optional[Mapping[str, str]] = None,
 ) -> Dict[str, Any]:
     """Apply DMPH roots before physical snapping and endpoint selection.
 
@@ -175,34 +176,33 @@ def apply_dmph_tree_constraints(
             explicit_identities[id(feature)] = identity
             all_roots.add(identity[0])
 
-    # A modelspace root label can be visible through both paper viewports.  In
-    # this drawing the named sheet and the first DMPH family number are the
-    # explicit source crosswalk (FDT-01 <-> DMPH-1.*, FDT-02 <-> DMPH-2.*).
-    # Apply it only when a matching root exists; otherwise preserve the raw
-    # candidates rather than fabricating a family.
+    # A shared numeric token is not evidence that two identifiers are bound.
+    # Only a reviewed crosswalk may resolve overlapping paper viewports.
+    bindings = dict(root_bindings or {})
     for layout, roots in list(layout_roots.items()):
         match = _FDT_LAYOUT_RE.search(layout)
         if not match:
             continue
-        family = int(match.group(1))
         matched = {
             root for root in roots
-            if int(root.split("-", 1)[1].split(".", 1)[0]) == family
+            if _FDT_CODE_RE.fullmatch(str(bindings.get(root, "")))
+            and int(_FDT_CODE_RE.fullmatch(str(bindings[root])).group(1)) == int(match.group(1))
         }
         if matched:
             stats["rejected_cross_viewport_roots"] += len(roots - matched)
             layout_roots[layout] = matched
 
-    # Some converters omit paper-space TEXT membership.  A root's first numeric
-    # family and the named FDT-N sheet form a drawing-local fallback only when
-    # both tokens are actually present in this drawing.
+    # Missing paper text can use an authorized crosswalk, never numeric similarity.
     layouts_present = {
         normalise_layout_name(layout)
         for feature in features
         for layout in _split_values((feature.fixed_props or {}).get("TOPOLOGY_LAYOUTS"))
     }
     for root in all_roots:
-        family = int(root.split("-", 1)[1].split(".", 1)[0])
+        binding = _FDT_CODE_RE.fullmatch(str(bindings.get(root, "")))
+        if not binding:
+            continue
+        family = int(binding.group(1))
         for layout in layouts_present:
             match = _FDT_LAYOUT_RE.search(layout)
             if match and int(match.group(1)) == family:

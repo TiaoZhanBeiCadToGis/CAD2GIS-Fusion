@@ -1,0 +1,222 @@
+schema_version: 2
+kind: family
+family_id: homepass_fat
+dialect: indonesia
+settings:
+  capabilities:
+    homepass_area_service:
+      authorized: true
+      annotation_layers:
+      - Home Number
+      area_layers:
+      - FAT AREA FDT 1
+      service_device_patterns:
+      - \bFAT\b
+      - \b[A-Z][A-Z0-9]{1,15}[-.]\d+[.]\d+[.][A-Z]\d+\b
+    rooted_optical_network:
+      authorized: true
+      source_layers:
+      - FO 24 CORE
+      - FO 48 CORE
+      identifier_normalization:
+        pole_layer_pattern: \bPOLE\b
+        generate_standard_codes: false
+        source_pole_semantics: true
+        reject_support_identifiers_as_cable_codes: true
+        layout_root_identifiers: true
+        source_asset_pattern: (?:\b(?:EXT\.)?[A-Z][A-Z0-9]{1,15}[.\-_ ]+[A-Z0-9.\-_]*P\d{2,4}\b|\b[A-Z][A-Z0-9]{1,15}[-.\-_
+          ]*\d+[.\-_ ]*\d+[.\-_ ]*[A-Z]\d{2}\b)
+        terminal_asset_pattern: \b[A-Z][A-Z0-9]{1,15}[-.\-_ ]*\d+[.\-_ ]*\d+[.\-_
+          ]*[A-Z]\d{2}\b
+    support_colocation:
+      authorized: true
+      source_layers:
+      - NEW POLE
+      - EXISTING POLE
+      - EXT POLE
+      delivery_relation_types:
+      - boite_ptech
+      semantic_rules:
+      - rule_id: pole_physical_support_v1
+        source_layer_patterns:
+        - ^(?:NEW|EXISTING|EXT)\s+POLE(?:\s+.*)?$
+        standard_code: '4104011'
+        attributes:
+          TYPE: APPUI
+          TOPOLOGY_ROLE: PHYSICAL_SUPPORT
+    carrier_network:
+      authorized: true
+      source_layers:
+      - SLING WIRE
+      - DROP DUCT
+      - FEEDER CABLE ROUTE
+      semantic_rules:
+      - rule_id: sling_wire_non_optical_support_v2
+        source_layers:
+        - SLING WIRE
+        standard_code: '4203011'
+        attributes:
+          TYPE_CABLE: SLING_WIRE
+          TOPOLOGY_ROLE: NON_OPTICAL_SUPPORT
+          CAPACITY_STATUS: NOT_APPLICABLE
+      - rule_id: drop_duct_non_optical_route_v2
+        source_layers:
+        - DROP DUCT
+        standard_code: '4203011'
+        attributes:
+          TYPE_CABLE: DROP_DUCT
+          TOPOLOGY_ROLE: NON_OPTICAL_ROUTE
+          CAPACITY_STATUS: NOT_APPLICABLE
+      - rule_id: feeder_route_non_optical_route_v2
+        source_layers:
+        - FEEDER CABLE ROUTE
+        standard_code: '4203011'
+        attributes:
+          TYPE_CABLE: FEEDER_CABLE_ROUTE
+          TOPOLOGY_ROLE: NON_OPTICAL_ROUTE
+          CAPACITY_STATUS: NOT_APPLICABLE
+    legend_codebook:
+      authorized: true
+      evidence_patterns:
+      - CABLE TYPE
+      - SLING WIRE
+      - DROP DUCT
+      - FEEDER CABLE ROUTE
+      layout_table_rules:
+        rule_id: exploded_splicing_grid_v1
+        source_layers:
+        - '0'
+        minimum_candidates: 8
+    service_zone_hierarchy:
+      authorized: true
+      source_layers:
+      - FAT AREA FDT 1
+  capability_planning:
+    execute_plan: true
+    enforce_shadow_equivalence: true
+  telecom_delivery:
+    status_inference:
+      source_fields:
+      - SOURCE_STATUS
+      - STATUS_LABEL
+      - SOURCE_LAYER
+      - LAYER
+      source_terms:
+        DEPLOYE:
+        - EXISTING
+        - EXIST
+        - EKSISTING
+        EN PROJET:
+        - NEW
+        - PROPOSED
+        - PLANNED
+        EN COURS DE DEPLOIEMENT:
+        - UNDER CONSTRUCTION
+        - CONSTRUCTION IN PROGRESS
+    evidence_inference:
+      zones:
+        relationships:
+          pm_site_types:
+          - PM
+          - FDT
+          - SRO
+        identity:
+          nro_code_template: NRO-{plate_code}
+          match_pm_site_by_code: true
+          plate_code_patterns:
+          - ^(?!(?:FDT|PM|SRO|NRO)-)(?P<plate>[A-Z0-9]+(?:-[A-Z0-9]+)+)$
+      address_hierarchy:
+        order:
+        - COMMUNE
+        - VILLE
+        - PROVINCE
+        - REGION
+      ptech:
+        planned_height_pattern: \bNEW\s+POLE\s+(\d+(?:\.\d+)?)\b
+      site:
+        fdt_product_template: FDT {capacity}F
+      boite:
+        product_template: '{type} {capacity}F'
+      homepass:
+        numeric_pattern: ^\d+$
+        public_patterns:
+        - ^(?:SDN|SMPN)\b
+        infer_aerial_from_upstream: true
+    service_resolution_strategy: homepass_fat_area
+    collapse_retraced_network_routes: true
+    require_fat_ptech_colocation: true
+    homepass_annotation_layers:
+    - Home Number
+    homepass_area_layers:
+    - FAT AREA FDT 1
+    homepass_service_boite_types:
+    - FAT
+    boite_enrichment:
+      named_service_patterns:
+      - ^(?:SDN|SMPN)\b
+    class_overrides:
+      SLING_WIRE:
+        from_layer: CABLE
+        target_layer: INFRASTRUCTURE
+        target_standard_code: '4204011'
+        target_type: AERIEN
+        topology_role: PHYSICAL_SUPPORT
+    cable_delivery:
+      strategy: multi_root_downstream_code
+      role_prefixes:
+        TRANSPORT: CTR
+        DISTRIBUTION: CDI
+        RACCORDEMENT: CDR
+    infrastructure_delivery:
+      code_prefix: INF
+      code_template: '{PREFIX}-{PROJECT_CODE}-{SEQ}'
+      sequence_width: 6
+  drawing_profiles:
+    indonesia:
+      allow_long_line_legend_samples: true
+      detail_layout_layers:
+      - FDT STRUCTURE
+      - FAT SP
+      - FDT SP
+      - FAT AREA FDT 1
+      - FAT INFO
+      - BOUNDARY FAT
+      - FAT AREA
+      - FAT CODE
+      - FAT ARAR
+      - FDT INFO
+      - Service Core
+      - Expansion Core
+      - Expansion Cores
+      - moniter core
+      polygon_layout_layers:
+      - Line
+      - COVER
+      - lcp1_f1
+      detail_paper_layouts:
+      - SPLICING FDT
+      - FDT LAYOUT
+      confirmed_layer_rules:
+      - layer: FO 24 CORE
+        target_code: '4203011'
+        target_name: CABLE
+      - layer: FO 48 CORE
+        target_code: '4203011'
+        target_name: CABLE
+      confirmed_layer_pattern_rules:
+      - pattern: ^(?:NEW|EXISTING|EXT)\s+POLE(?:\s+.*)?$
+        geometry_type: Point
+        target_code: '4104011'
+        target_name: PTECH
+      - pattern: ^SLING\s+WIRE$
+        geometry_type: LineString
+        target_code: '4203011'
+        target_name: CABLE
+      - pattern: ^DROP\s+DUCT$
+        geometry_type: LineString
+        target_code: '4203011'
+        target_name: CABLE
+      - pattern: ^FEEDER\s+CABLE\s+ROUTE$
+        geometry_type: LineString
+        target_code: '4203011'
+        target_name: CABLE

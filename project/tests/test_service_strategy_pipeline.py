@@ -89,6 +89,8 @@ def test_network_finalize_records_homepass_service_strategy_result():
         "planned": "conservative",
         "match": False,
         "enforced": False,
+        "legacy_requested": "homepass_fat_area",
+        "post_execution_plan": "conservative",
     }
 
 
@@ -138,10 +140,12 @@ def test_service_resolution_runs_after_boite_support_colocation(monkeypatch):
 
     assert calls == ["support_colocation", "service_resolution"]
     assert ctx.stats["strategy_shadow_comparison"] == {
-        "actual": "homepass_fat_area",
+        "actual": "conservative",
         "planned": "conservative",
-        "match": False,
+        "match": True,
         "enforced": False,
+        "legacy_requested": "homepass_fat_area",
+        "post_execution_plan": "conservative",
     }
 
 

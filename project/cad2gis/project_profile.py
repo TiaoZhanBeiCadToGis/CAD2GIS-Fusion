@@ -21,6 +21,7 @@ from pyproj import CRS, Transformer
 from shapely.ops import transform
 
 from .exceptions import ProjectProfileError
+from .delivery_overrides import profile_source_conflict
 from .models import GISFeature
 from .network_postprocessor import BUSINESS_LAYER_BY_CODE, BUSINESS_LAYERS
 
@@ -430,6 +431,13 @@ def apply_project_profile(
         for mapping in profile.value_maps:
             if mapping.layer == layer and _text(props.get(mapping.field_name)).casefold() == mapping.raw_value.casefold():
                 old = props.get(mapping.field_name)
+                conflict = profile_source_conflict(
+                    feature, mapping.field_name, old, mapping.standard_value, "VALUE_MAP",
+                )
+                if conflict:
+                    events.append({**_event(feature, mapping.field_name, "SOURCE", "SOURCE_EVIDENCE_CONFLICT", old, old),
+                                   "decision_status": "CONFLICT", "proposed_value": mapping.standard_value})
+                    continue
                 props[mapping.field_name] = mapping.standard_value
                 events.append(_event(feature, mapping.field_name, "SOURCE", "VALUE_MAP", old, mapping.standard_value))
 
@@ -590,6 +598,13 @@ def apply_project_profile(
             if handle != source_handle or target_layer != layer or field_name == "CODE":
                 continue
             old = props.get(field_name)
+            conflict = profile_source_conflict(
+                feature, field_name, old, rule.value, "MANUAL_OVERRIDE",
+            )
+            if conflict:
+                events.append({**_event(feature, field_name, "SOURCE", "SOURCE_EVIDENCE_CONFLICT", old, old),
+                               "decision_status": "CONFLICT", "proposed_value": rule.value})
+                continue
             props[field_name] = rule.value
             events.append(_event(feature, field_name, "MANUAL", "MANUAL_OVERRIDE", old, rule.value))
 
@@ -636,9 +651,14 @@ def apply_project_profile(
     evidence_report = validate_field_evidence(features)
 
     nulls = _collect_null_reasons(features)
+    # Preserve source event order while avoiding a full event scan (and a
+    # repeated source-key hash) for every delivered feature.
+    events_by_key: Dict[str, List[Dict[str, Any]]] = {}
+    for event in events:
+        events_by_key.setdefault(event["stable_key"], []).append(event)
     for feature in features:
         feature.fixed_props["FIELD_PROVENANCE"] = json.dumps(
-            [event for event in events if event["stable_key"] == stable_feature_key(feature)],
+            events_by_key.get(stable_feature_key(feature), []),
             ensure_ascii=False, default=str,
         )
     report = {
@@ -722,6 +742,16 @@ def _fill_topology(features: List[GISFeature], events: List[Dict[str, Any]]) -> 
     by_code = {_existing_code(item): item for item in features if _existing_code(item)}
     by_handle = {_text((item.fixed_props or {}).get("SOURCE_HANDLE") or item.handle): item for item in features}
 
+    def update(feature: GISFeature, field: str, value: Any, rule: str) -> bool:
+        props = feature.fixed_props
+        if profile_source_conflict(feature, field, props.get(field), value, rule):
+            return False
+        if value is None:
+            props.pop(field, None)
+        else:
+            props[field] = value
+        return True
+
     def resolve(value: Any, allowed: set[str]) -> str:
         raw = _text(value)
         handle_ref = raw[7:] if raw.upper().startswith("HANDLE:") else ""
@@ -750,22 +780,20 @@ def _fill_topology(features: List[GISFeature], events: List[Dict[str, Any]]) -> 
         if len(carrier_candidates) == 1 and not _text(props.get("MODE_POSE")):
             carrier_type = _text((carrier_candidates[0].fixed_props or {}).get("TYPE")).upper()
             if carrier_type in {"SOUTERRAIN", "AERIEN", "FACADE", "IMMEUBLE"}:
-                props["MODE_POSE"] = carrier_type
-                events.append(_event(
-                    cable, "MODE_POSE", "TOPOLOGY", "UNIQUE_CARRIER_TYPE", None, carrier_type,
-                ))
+                if update(cable, "MODE_POSE", carrier_type, "UNIQUE_CARRIER_TYPE"):
+                    events.append(_event(
+                        cable, "MODE_POSE", "TOPOLOGY", "UNIQUE_CARRIER_TYPE", None, carrier_type,
+                    ))
         candidates = [item for item in infra if item.geometry is not None and cable.geometry is not None and item.geometry.hausdorff_distance(cable.geometry) <= 1e-6]
         if len(candidates) == 1:
             value = _existing_code(candidates[0])
             if props.get("CODE_INFRA") != value:
-                events.append(_event(cable, "CODE_INFRA", "TOPOLOGY", "UNIQUE_CARRIER", props.get("CODE_INFRA"), value))
-                props["CODE_INFRA"] = value
+                previous = props.get("CODE_INFRA")
+                if update(cable, "CODE_INFRA", value, "UNIQUE_CARRIER"):
+                    events.append(_event(cable, "CODE_INFRA", "TOPOLOGY", "UNIQUE_CARRIER", previous, value))
         for field_name in ("ORIGINE", "EXTREMITE"):
             value = resolve(props.get(field_name), {"BOITE", "SITE", "IMB"})
-            if value:
-                props[field_name] = value
-            else:
-                props.pop(field_name, None)
+            update(cable, field_name, value or None, "TOPOLOGY_REFERENCE_RECONCILE")
 
     for feature in features:
         layer, props = feature_layer(feature), feature.fixed_props
@@ -776,27 +804,18 @@ def _fill_topology(features: List[GISFeature], events: List[Dict[str, Any]]) -> 
                     # An unresolved source/manual reference must survive this pass.
                     continue
                 value = resolve(props.get(field_name) or props.get("CONNECTED_CABLE") if field_name == "CABLE_AMONT" else props.get(field_name), allowed)
-                if value:
-                    props[field_name] = value
-                else:
-                    props.pop(field_name, None)
+                update(feature, field_name, value or None, "TOPOLOGY_REFERENCE_RECONCILE")
         elif layer == "INFRASTRUCTURE":
             for field_name in ("ORIGINE", "EXTREMITE"):
                 value = resolve(props.get(field_name), {"PTECH"})
-                if value:
-                    props[field_name] = value
-                else:
-                    props.pop(field_name, None)
+                update(feature, field_name, value or None, "TOPOLOGY_REFERENCE_RECONCILE")
         elif layer == "IMB":
             value = resolve(props.get("BPE_CODE"), {"BOITE"})
-            if value:
-                props["BPE_CODE"] = value
-            else:
-                props.pop("BPE_CODE", None)
+            update(feature, "BPE_CODE", value or None, "TOPOLOGY_REFERENCE_RECONCILE")
     for pole in ptech:
         count = sum(resolve((box.fixed_props or {}).get("CODE_PTC"), {"PTECH"}) == _existing_code(pole)
                     for box in features if feature_layer(box) == "BOITE")
-        pole.fixed_props["NB_BOITIERS"] = count
+        update(pole, "NB_BOITIERS", count, "TOPOLOGY_CONNECTED_BOX_COUNT")
 
 
 def _fill_assisted_candidates(features: List[GISFeature], events: List[Dict[str, Any]]) -> None:

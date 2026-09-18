@@ -27,21 +27,31 @@ $healthUrls = @(
     'http://127.0.0.1:8000/models'
 )
 
+function Test-FiberWeavePython {
+    param([string]$Executable)
+    try {
+        & $Executable -c 'import sys; sys.exit(0 if (3,12) <= sys.version_info[:2] < (3,14) and sys.maxsize > 2**32 else 1)' 2>$null
+        return $LASTEXITCODE -eq 0
+    } catch { return $false }
+}
+
 function Resolve-FiberWeavePython {
     param([string]$Requested)
 
     if ($Requested) {
         if (Test-Path -LiteralPath $Requested -PathType Leaf) {
+            if (-not (Test-FiberWeavePython $Requested)) { throw 'Use a working 64-bit Python 3.12 or 3.13 interpreter.' }
             return [System.IO.Path]::GetFullPath($Requested)
         }
         $requestedCommand = Get-Command $Requested -ErrorAction SilentlyContinue
-        if ($requestedCommand) { return $requestedCommand.Source }
+        if ($requestedCommand -and (Test-FiberWeavePython $requestedCommand.Source)) { return $requestedCommand.Source }
         throw "The requested Python executable does not exist: $Requested"
     }
 
     $candidates = @(
         (Join-Path $repoRoot '.venv\Scripts\python.exe'),
-        (Join-Path $repoRoot 'project\.venv\Scripts\python.exe')
+        (Join-Path $repoRoot 'project\.venv\Scripts\python.exe'),
+        (Join-Path $env:LOCALAPPDATA 'FiberWeave\Python313\python.exe')
     )
     $worktreeParent = Split-Path $repoRoot -Parent
     if ((Split-Path $worktreeParent -Leaf) -eq '.worktrees') {
@@ -50,21 +60,21 @@ function Resolve-FiberWeavePython {
         $candidates += Join-Path $mainRoot 'project\.venv\Scripts\python.exe'
     }
     foreach ($candidate in $candidates) {
-        if (Test-Path -LiteralPath $candidate -PathType Leaf) {
+        if ((Test-Path -LiteralPath $candidate -PathType Leaf) -and (Test-FiberWeavePython $candidate)) {
             return [System.IO.Path]::GetFullPath($candidate)
         }
     }
     $pythonCommand = Get-Command python -ErrorAction SilentlyContinue
-    if ($pythonCommand) {
+    if ($pythonCommand -and (Test-FiberWeavePython $pythonCommand.Source)) {
         $found = & $pythonCommand.Source -c 'import sys; print(sys.executable)' 2>$null
         if ($LASTEXITCODE -eq 0 -and $found) { return [string]($found | Select-Object -Last 1) }
     }
     $pythonLauncher = Get-Command py.exe -ErrorAction SilentlyContinue
     if ($pythonLauncher) {
         $found = & $pythonLauncher.Source -3 -c 'import sys; print(sys.executable)' 2>$null
-        if ($LASTEXITCODE -eq 0 -and $found) { return [string]($found | Select-Object -Last 1) }
+        if ($LASTEXITCODE -eq 0 -and $found -and (Test-FiberWeavePython ([string]($found | Select-Object -Last 1)))) { return [string]($found | Select-Object -Last 1) }
     }
-    throw 'Python was not found. Install Python 3.12 (64-bit) from https://www.python.org/downloads/windows/ with the Python launcher or Add python.exe to PATH enabled, then double-click Start-FiberWeave.cmd again.'
+    return & (Join-Path $repoRoot 'project\scripts\ensure-python.ps1') -CheckOnly:$ValidateOnly
 }
 
 function Show-FiberWeaveError {

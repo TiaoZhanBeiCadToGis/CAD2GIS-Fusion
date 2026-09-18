@@ -14,7 +14,8 @@ from shapely import wkt
 from shapely.errors import GEOSException
 from shapely.ops import split, unary_union
 
-from .field_evidence import FieldEvidence, attach_field_evidence
+from .field_evidence import FieldEvidence, attach_field_evidence, evidence_for
+from .delivery_overrides import profile_source_conflict
 from .models import GISFeature
 
 
@@ -45,6 +46,9 @@ def _attach(
     feature: GISFeature, field_name: str, value: Any, *, level: str,
     source_type: str, rule_id: str, refs: Iterable[str], scope: str = "OBJECT",
 ) -> None:
+    existing = evidence_for(feature, field_name)
+    if existing and existing.value == value and existing.evidence_level in {"SOURCE_STRICT", "HUMAN_CONFIRMED"}:
+        return
     attach_field_evidence(feature, FieldEvidence(
         field=field_name, value=value, evidence_level=level,
         source_type=source_type, rule_id=rule_id,
@@ -896,6 +900,10 @@ def _apply_reviewed_fibre_module(
 
     props = _props(cable)
     resolved_tube_count = capacity // module_size
+    conflicts = [profile_source_conflict(cable, field, props.get(field), value, "PROFILE_REVIEWED_FIBRE_MODULE")
+                 for field, value in (("MODULO", module_size), ("TUBE_COUNT", resolved_tube_count))]
+    if any(conflicts):
+        return
     source_tube_count = _positive_int(props.get("TUBE_COUNT"))
     reviewed_conflicts = config.get("reviewed_tube_conflicts") or {}
     reviewed_capacity = (
@@ -1029,9 +1037,10 @@ def finalize_multi_root_cable_fields(
         for cable in group:
             props = _props(cable)
             props["DELIVERY_STATUS"] = "REVIEW_PARALLEL_PATH"
-            props.pop("CODE", None)
-            props.pop("NOM", None)
-            cable.instance_id = None
+            for field in ("CODE", "NOM"):
+                if not profile_source_conflict(cable, field, props.get(field), None, "REVIEW_PARALLEL_PATH"):
+                    props.pop(field, None)
+            cable.instance_id = props.get("CODE")
             blocked.add(id(cable))
     report["parallel_path_assets"] = len(blocked)
 
@@ -1090,6 +1099,17 @@ def finalize_multi_root_cable_fields(
                     _props(cable)["DELIVERY_STATUS"] = "REVIEW_UNSUPPORTED_ENDPOINT_TYPES"
                     blocked.add(cable_id)
                     continue
+                props = _props(cable)
+                proposed_topology = {
+                    "ORIGINE": _device_code(upstream), "EXTREMITE": downstream_code,
+                    "TYPE_CABLE": role, "REF_PM": _text(root_code), "ROOT_BINDING": _text(root_code),
+                }
+                conflicts = [profile_source_conflict(cable, field, props.get(field), value, "MULTI_ROOT_DOWNSTREAM_FINALIZER")
+                             for field, value in proposed_topology.items()]
+                if any(conflicts):
+                    props["DELIVERY_STATUS"] = "REVIEW_SOURCE_TOPOLOGY_CONFLICT"
+                    blocked.add(cable_id)
+                    continue
                 processed.add(cable_id)
                 device_owner.setdefault(downstream_handle, _text(tree_root))
                 branch_order += 1
@@ -1105,12 +1125,15 @@ def finalize_multi_root_cable_fields(
                 _apply_reviewed_fibre_module(cable, config)
                 explicit_code = _text(props.get("SOURCE_EXPLICIT_CABLE_CODE"))
                 code = explicit_code or _derived_code(prefix, project_code, downstream_code)
-                props["CODE"] = code
-                props["CODE_SOURCE"] = (
-                    "SOURCE_EXPLICIT_CABLE_CODE" if explicit_code
-                    else "DOWNSTREAM_TOPOLOGY_V1"
-                )
-                props["CODE_STATUS"] = "CONFIRMED"
+                if profile_source_conflict(cable, "CODE", props.get("CODE"), code, "MULTI_ROOT_DOWNSTREAM_FINALIZER"):
+                    code = _text(props["CODE"])
+                else:
+                    props["CODE"] = code
+                    props["CODE_SOURCE"] = (
+                        "SOURCE_EXPLICIT_CABLE_CODE" if explicit_code
+                        else "DOWNSTREAM_TOPOLOGY_V1"
+                    )
+                    props["CODE_STATUS"] = "CONFIRMED"
                 if not _text(props.get("NOM")):
                     props["NOM"] = code
                     props["NOM_STATUS"] = "CODE_FALLBACK"
@@ -1168,8 +1191,9 @@ def finalize_multi_root_cable_fields(
             continue
         props = _props(cable)
         props.setdefault("DELIVERY_STATUS", "REVIEW_UNREACHABLE_FROM_CONFIGURED_ROOT")
-        props.pop("CODE", None)
-        cable.instance_id = None
+        if not profile_source_conflict(cable, "CODE", props.get("CODE"), None, "REVIEW_UNREACHABLE_FROM_CONFIGURED_ROOT"):
+            props.pop("CODE", None)
+        cable.instance_id = props.get("CODE")
 
     report["root_asset_counts"] = root_counts
     report["assigned_assets"] = len(processed)

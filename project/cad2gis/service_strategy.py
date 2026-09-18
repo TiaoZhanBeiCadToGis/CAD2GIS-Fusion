@@ -151,6 +151,18 @@ def detect_service_strategy(
     }
 
 
+def compare_service_execution(decision, plan, *, enforced=False):
+    """Check what actually ran against the plan used to execute it.
+
+    A legacy requested strategy may safely be refused by capability evidence.
+    It is recorded separately and must not be mistaken for executed work.
+    """
+    actual = str(decision.get("executed_selected") or decision.get("selected") or "")
+    planned = plan.service_strategy
+    return {"actual": actual, "planned": planned, "match": actual == planned,
+            "enforced": bool(enforced), "legacy_requested": decision.get("legacy_selected")}
+
+
 def resolve_service_relationships(
     features: List[GISFeature],
     annotations: Sequence[CADPrimitive],
