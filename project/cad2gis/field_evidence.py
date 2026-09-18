@@ -112,7 +112,8 @@ class FieldEvidence:
         ).normalized()
 
 
-def field_evidence_history(feature: GISFeature) -> list[FieldEvidence]:
+def _history_rows(feature: GISFeature) -> list[Mapping[str, Any]]:
+    """Read fresh rows; externally supplied list histories can change in place."""
     raw = _props(feature).get("FIELD_EVIDENCE_JSON")
     if not raw:
         return []
@@ -122,7 +123,11 @@ def field_evidence_history(feature: GISFeature) -> list[FieldEvidence]:
         return []
     if not isinstance(rows, list):
         return []
-    return [FieldEvidence.from_dict(row) for row in rows if isinstance(row, Mapping)]
+    return [row for row in rows if isinstance(row, Mapping)]
+
+
+def field_evidence_history(feature: GISFeature) -> list[FieldEvidence]:
+    return [FieldEvidence.from_dict(row) for row in _history_rows(feature)]
 
 
 def _write_history(feature: GISFeature, rows: Iterable[FieldEvidence]) -> None:
@@ -151,15 +156,25 @@ def attach_field_evidence(feature: GISFeature, evidence: FieldEvidence) -> None:
 
 
 def field_evidence_index(feature: GISFeature) -> dict[str, FieldEvidence]:
-    result: dict[str, FieldEvidence] = {}
-    for item in field_evidence_history(feature):
-        if item.decision_status == ACCEPTED_DECISION_STATUS:
-            result[item.field] = item
-    return result
+    # Keep the first accepted field's insertion position and last accepted
+    # decision, exactly as the exhaustive history reader does. Superseded and
+    # unrelated decisions need not be materialized for this projection.
+    rows_by_field: dict[str, Mapping[str, Any]] = {}
+    for row in _history_rows(feature):
+        if _text(row.get("decision_status")).upper() == ACCEPTED_DECISION_STATUS:
+            rows_by_field[_text(row.get("field")).upper()] = row
+    return {field: FieldEvidence.from_dict(row) for field, row in rows_by_field.items()}
 
 
 def evidence_for(feature: GISFeature, field: str) -> Optional[FieldEvidence]:
-    return field_evidence_index(feature).get(_text(field).upper())
+    target = _text(field).upper()
+    for row in reversed(_history_rows(feature)):
+        if (
+            _text(row.get("field")).upper() == target
+            and _text(row.get("decision_status")).upper() == ACCEPTED_DECISION_STATUS
+        ):
+            return FieldEvidence.from_dict(row)
+    return None
 
 
 def _audit_source_refs(feature: GISFeature) -> tuple[str, ...]:
@@ -224,6 +239,21 @@ def backfill_audited_strict_field_evidence(
                 evidence_level="SOURCE_STRICT", source_type="SOURCE",
                 rule_id=code_source, source_refs=refs,
                 confidence=1.0, scope="OBJECT_IDENTITY",
+            ))
+
+        # Structured source capacities also belong to boxes/sites. Keeping the
+        # raw value without its evidence would make final strict-field checks
+        # discard a valid attribute on those layers.
+        capacity = props.get("CAPACITE")
+        capacity_source = _text(props.get("CAPACITY_SOURCE"))
+        if capacity is not None and capacity_source in {
+            "BLOCK_ATTRIBUTE_TAG", "BLOCK_ATTRIBUTE_VALUE", "OBJECT_LINKED_TEXT",
+        }:
+            record(feature, FieldEvidence(
+                field="CAPACITE", value=capacity,
+                evidence_level="SOURCE_STRICT", source_type="SOURCE",
+                rule_id=capacity_source, source_refs=refs,
+                confidence=1.0, scope="OBJECT",
             ))
 
         if layer != "CABLE":
@@ -365,8 +395,12 @@ def validate_field_evidence(
     for feature in features:
         layer = _layer(feature)
         props = _props(feature)
-        history_fields = {item.field for item in field_evidence_history(feature)}
-        evidence_index = field_evidence_index(feature)
+        history = field_evidence_history(feature)
+        history_fields = {item.field for item in history}
+        evidence_index = {
+            item.field: item for item in history
+            if item.decision_status == ACCEPTED_DECISION_STATUS
+        }
         governed = set((contract.get("field_rules") or {}).get(layer, {}))
         governed.update((contract.get("field_rules") or {}).get("*", {}))
         fields = governed | (registry.get(layer, set()) if enforce_all else set())

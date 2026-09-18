@@ -64,74 +64,8 @@ auto_rate:
 # global semantic rules: Indonesian FDT/FAT detail layers reuse business words
 # for splicing sheets and information frames, while Morocco uses those words
 # for real network objects.
-drawing_profiles:
-  indonesia:
-    # The CABLE TYPE legend uses sample strokes longer than the generic symbol
-    # threshold.  Keep this heuristic drawing-profile local so it cannot expand
-    # a Morocco legend into nearby physical network geometry.
-    allow_long_line_legend_samples: true
-    detail_layout_layers:
-      - "FDT STRUCTURE"
-      - "FAT SP"
-      - "FDT SP"
-      - "FAT AREA FDT 1"
-      - "FAT INFO"
-      - "BOUNDARY FAT"
-      - "FAT AREA"
-      - "FAT CODE"
-      - "FAT ARAR"
-      - "FDT INFO"
-      - "Service Core"
-      - "Expansion Core"
-      - "Expansion Cores"
-      - "moniter core"
-    polygon_layout_layers:
-      - "Line"
-      - "COVER"
-      - "lcp1_f1"
-    # These are paper-space sheets, not additional network geometry.  Their
-    # model-space viewport objects remain auditable but must not be promoted
-    # to BOITE/CABLE merely because the sheet contains words such as FAT/FDT.
-    detail_paper_layouts:
-      - "SPLICING FDT"
-      - "FDT LAYOUT"
-    business_paper_layouts:
-      - "FDT-ALL"
-      - "FDT-01"
-      - "FDT-01 TOPOLOGY"
-      - "FDT-02"
-      - "FDT-02 TOPOLOGY"
-    # Exact layer semantics are profile-local.  They are intentionally not
-    # added to the global layer_mapping.csv, because another operator may use
-    # the same layer name for a different object family.
-    confirmed_layer_rules:
-      - layer: "FO 24 CORE"
-        target_code: "4203011"
-        target_name: "CABLE"
-      - layer: "FO 48 CORE"
-        target_code: "4203011"
-        target_name: "CABLE"
-    # 真实物理区的杆与 CABLE TYPE 表中的非光学线类。图例几何仍由
-    # layout_role/图例过滤器先排除。杆属于 PTECH 物理支撑点；SLING
-    # WIRE / DROP DUCT / FEEDER CABLE ROUTE 留在 CABLE 体系，但以
-    # NON_OPTICAL_* 明确禁止参加光纤 ORIGINE/EXTREMITE 拓扑。
-    confirmed_layer_pattern_rules:
-      - pattern: "^(?:NEW|EXISTING|EXT)\\s+POLE(?:\\s+.*)?$"
-        geometry_type: "Point"
-        target_code: "4104011"
-        target_name: "PTECH"
-      - pattern: "^SLING\\s+WIRE$"
-        geometry_type: "LineString"
-        target_code: "4203011"
-        target_name: "CABLE"
-      - pattern: "^DROP\\s+DUCT$"
-        geometry_type: "LineString"
-        target_code: "4203011"
-        target_name: "CABLE"
-      - pattern: "^FEEDER\\s+CABLE\\s+ROUTE$"
-        geometry_type: "LineString"
-        target_code: "4203011"
-        target_name: "CABLE"
+# Family-specific selectors are loaded only after source contract detection.
+drawing_profiles: {}
 
 # ── Evidence capability planning ──
 # These defaults describe what the generic engine is allowed to inspect.  A
@@ -224,9 +158,9 @@ telecom_delivery:
   # 当前两份交付按 GIS 组既定“单项目区码 + 服务边界”规则恢复 ZPM/ZNRO。
   # 通用边框必须先通过 >=80% 业务锚点覆盖校验；推导面、补齐的父/子面及
   # 内部区码均保留 PENDING/INFERRED_REVIEW，不冒充运营商已确认边界。
-  promote_validated_service_zones: true
-  complete_service_zone_pair: true
-  assign_internal_zone_region_codes: true
+  promote_validated_service_zones: false
+  complete_service_zone_pair: false
+  assign_internal_zone_region_codes: false
   identifier_annotation_distance: 8.0
   # 服务关系解析先看图纸结构证据，不按国家名称硬分支。默认 auto 只有在
   # “标注 + 服务区域 + 对应设备”三类证据齐全时才运行相应解析器。

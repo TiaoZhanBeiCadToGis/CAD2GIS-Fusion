@@ -26,6 +26,9 @@ try {
             Copy-Item -LiteralPath (Join-Path $projectRoot $folder) `
                 -Destination $engineRoot -Recurse -Force
         }
+        $referenceRoot = Join-Path $engineRoot 'data'
+        New-Item -ItemType Directory -Force -Path $referenceRoot | Out-Null
+        Copy-Item -LiteralPath (Join-Path $projectRoot 'data\reference') -Destination $referenceRoot -Recurse -Force
         # Ship the candidate review UI against the same bundled domain core.
         $reviewUiRoot = Join-Path $engineRoot 'qgis_plugin'
         New-Item -ItemType Directory -Force -Path $reviewUiRoot | Out-Null

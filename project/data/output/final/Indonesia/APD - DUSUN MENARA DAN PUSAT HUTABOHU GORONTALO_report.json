@@ -1,6 +1,6 @@
 {
   "input_file": "D:\\Avid\\CAD2GIS\\CAD2GIS-Fusion\\project\\data\\cad_input\\APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
-  "output_path": "D:\\Avid\\CAD2GIS\\release-qa-20260918\\rerun-final\\Indonesia",
+  "output_path": "D:\\Avid\\CAD2GIS\\product-release-check-20260918\\final-verified\\Indonesia",
   "crs": {
     "source_epsg": 3857,
     "target_epsg": 4326,
@@ -48561,7 +48561,7 @@
           "DMPH-2.011"
         ]
       },
-      "rejected_cross_viewport_roots": 2
+      "rejected_cross_viewport_roots": 8
     },
     "fdt_site_mapping": {
       "status": "PROMOTED",
@@ -91130,7 +91130,7 @@
           ],
           "service_device_patterns": [
             "\\bFAT\\b",
-            "\\bDMPH[-.]\\d"
+            "\\b[A-Z][A-Z0-9]{1,15}[-.]\\d+[.]\\d+[.][A-Z]\\d+\\b"
           ],
           "area_device_tolerance": 8.0,
           "allow_ordered_open_area_closure": true
@@ -91156,12 +91156,12 @@
             "FEEDER CABLE ROUTE"
           ],
           "layout_table_rules": {
-            "authorized": true,
             "rule_id": "exploded_splicing_grid_v1",
             "source_layers": [
               "0"
             ],
             "minimum_candidates": 8,
+            "authorized": true,
             "fallback_all_source_lines": true
           }
         }
@@ -91219,20 +91219,17 @@
             "FO 24 CORE",
             "FO 48 CORE"
           ],
-          "evidence_patterns": [
-            "\\bFDT[- ]?0?[12]\\b"
-          ],
           "identifier_normalization": {
-            "recover_displaced_source_identifiers": true,
-            "source_asset_pattern": "(?:\\b(?:EXT\\.)?MR[.\\-_ ]+[A-Z0-9.\\-_]*P\\d{2,4}\\b|\\bDMPH[-.\\-_ ]*\\d+[.\\-_ ]*\\d+[.\\-_ ]*[A-Z]\\d{2}\\b)",
-            "terminal_asset_pattern": "\\bDMPH[-.\\-_ ]*\\d+[.\\-_ ]*\\d+[.\\-_ ]*[A-Z]\\d{2}\\b",
             "pole_layer_pattern": "\\bPOLE\\b",
-            "terminal_label_distance": 18.0,
-            "pole_label_distance": 30.0,
             "generate_standard_codes": false,
             "source_pole_semantics": true,
             "reject_support_identifiers_as_cable_codes": true,
-            "layout_root_identifiers": true
+            "layout_root_identifiers": true,
+            "source_asset_pattern": "(?:\\b(?:EXT\\.)?[A-Z][A-Z0-9]{1,15}[.\\-_ ]+[A-Z0-9.\\-_]*P\\d{2,4}\\b|\\b[A-Z][A-Z0-9]{1,15}[-.\\-_ ]*\\d+[.\\-_ ]*\\d+[.\\-_ ]*[A-Z]\\d{2}\\b)",
+            "terminal_asset_pattern": "\\b[A-Z][A-Z0-9]{1,15}[-.\\-_ ]*\\d+[.\\-_ ]*\\d+[.\\-_ ]*[A-Z]\\d{2}\\b",
+            "recover_displaced_source_identifiers": true,
+            "terminal_label_distance": 18.0,
+            "pole_label_distance": 30.0
           }
         }
       },
@@ -91440,7 +91437,6 @@
             "EXISTING POLE",
             "EXT POLE"
           ],
-          "tolerance": 15.0,
           "delivery_relation_types": [
             "boite_ptech"
           ],
@@ -91456,7 +91452,8 @@
                 "TOPOLOGY_ROLE": "PHYSICAL_SUPPORT"
               }
             }
-          ]
+          ],
+          "tolerance": 15.0
         }
       },
       "terminal_building_service": {
@@ -93651,7 +93648,7 @@
           ],
           "service_device_patterns": [
             "\\bFAT\\b",
-            "\\bDMPH[-.]\\d"
+            "\\b[A-Z][A-Z0-9]{1,15}[-.]\\d+[.]\\d+[.][A-Z]\\d+\\b"
           ],
           "area_device_tolerance": 8.0,
           "allow_ordered_open_area_closure": true
@@ -93677,12 +93674,12 @@
             "FEEDER CABLE ROUTE"
           ],
           "layout_table_rules": {
-            "authorized": true,
             "rule_id": "exploded_splicing_grid_v1",
             "source_layers": [
               "0"
             ],
             "minimum_candidates": 8,
+            "authorized": true,
             "fallback_all_source_lines": true
           }
         }
@@ -93976,20 +93973,17 @@
             "FO 24 CORE",
             "FO 48 CORE"
           ],
-          "evidence_patterns": [
-            "\\bFDT[- ]?0?[12]\\b"
-          ],
           "identifier_normalization": {
-            "recover_displaced_source_identifiers": true,
-            "source_asset_pattern": "(?:\\b(?:EXT\\.)?MR[.\\-_ ]+[A-Z0-9.\\-_]*P\\d{2,4}\\b|\\bDMPH[-.\\-_ ]*\\d+[.\\-_ ]*\\d+[.\\-_ ]*[A-Z]\\d{2}\\b)",
-            "terminal_asset_pattern": "\\bDMPH[-.\\-_ ]*\\d+[.\\-_ ]*\\d+[.\\-_ ]*[A-Z]\\d{2}\\b",
             "pole_layer_pattern": "\\bPOLE\\b",
-            "terminal_label_distance": 18.0,
-            "pole_label_distance": 30.0,
             "generate_standard_codes": false,
             "source_pole_semantics": true,
             "reject_support_identifiers_as_cable_codes": true,
-            "layout_root_identifiers": true
+            "layout_root_identifiers": true,
+            "source_asset_pattern": "(?:\\b(?:EXT\\.)?[A-Z][A-Z0-9]{1,15}[.\\-_ ]+[A-Z0-9.\\-_]*P\\d{2,4}\\b|\\b[A-Z][A-Z0-9]{1,15}[-.\\-_ ]*\\d+[.\\-_ ]*\\d+[.\\-_ ]*[A-Z]\\d{2}\\b)",
+            "terminal_asset_pattern": "\\b[A-Z][A-Z0-9]{1,15}[-.\\-_ ]*\\d+[.\\-_ ]*\\d+[.\\-_ ]*[A-Z]\\d{2}\\b",
+            "recover_displaced_source_identifiers": true,
+            "terminal_label_distance": 18.0,
+            "pole_label_distance": 30.0
           }
         }
       },
@@ -94086,7 +94080,6 @@
             "EXISTING POLE",
             "EXT POLE"
           ],
-          "tolerance": 15.0,
           "delivery_relation_types": [
             "boite_ptech"
           ],
@@ -94102,7 +94095,8 @@
                 "TOPOLOGY_ROLE": "PHYSICAL_SUPPORT"
               }
             }
-          ]
+          ],
+          "tolerance": 15.0
         }
       },
       "terminal_building_service": {
@@ -96434,7 +96428,7 @@
           ],
           "service_device_patterns": [
             "\\bFAT\\b",
-            "\\bDMPH[-.]\\d"
+            "\\b[A-Z][A-Z0-9]{1,15}[-.]\\d+[.]\\d+[.][A-Z]\\d+\\b"
           ],
           "area_device_tolerance": 8.0,
           "allow_ordered_open_area_closure": true
@@ -96461,12 +96455,12 @@
             "FEEDER CABLE ROUTE"
           ],
           "layout_table_rules": {
-            "authorized": true,
             "rule_id": "exploded_splicing_grid_v1",
             "source_layers": [
               "0"
             ],
             "minimum_candidates": 8,
+            "authorized": true,
             "fallback_all_source_lines": true
           }
         }
@@ -96769,20 +96763,17 @@
             "FO 24 CORE",
             "FO 48 CORE"
           ],
-          "evidence_patterns": [
-            "\\bFDT[- ]?0?[12]\\b"
-          ],
           "identifier_normalization": {
-            "recover_displaced_source_identifiers": true,
-            "source_asset_pattern": "(?:\\b(?:EXT\\.)?MR[.\\-_ ]+[A-Z0-9.\\-_]*P\\d{2,4}\\b|\\bDMPH[-.\\-_ ]*\\d+[.\\-_ ]*\\d+[.\\-_ ]*[A-Z]\\d{2}\\b)",
-            "terminal_asset_pattern": "\\bDMPH[-.\\-_ ]*\\d+[.\\-_ ]*\\d+[.\\-_ ]*[A-Z]\\d{2}\\b",
             "pole_layer_pattern": "\\bPOLE\\b",
-            "terminal_label_distance": 18.0,
-            "pole_label_distance": 30.0,
             "generate_standard_codes": false,
             "source_pole_semantics": true,
             "reject_support_identifiers_as_cable_codes": true,
-            "layout_root_identifiers": true
+            "layout_root_identifiers": true,
+            "source_asset_pattern": "(?:\\b(?:EXT\\.)?[A-Z][A-Z0-9]{1,15}[.\\-_ ]+[A-Z0-9.\\-_]*P\\d{2,4}\\b|\\b[A-Z][A-Z0-9]{1,15}[-.\\-_ ]*\\d+[.\\-_ ]*\\d+[.\\-_ ]*[A-Z]\\d{2}\\b)",
+            "terminal_asset_pattern": "\\b[A-Z][A-Z0-9]{1,15}[-.\\-_ ]*\\d+[.\\-_ ]*\\d+[.\\-_ ]*[A-Z]\\d{2}\\b",
+            "recover_displaced_source_identifiers": true,
+            "terminal_label_distance": 18.0,
+            "pole_label_distance": 30.0
           }
         }
       },
@@ -97039,7 +97030,6 @@
             "EXISTING POLE",
             "EXT POLE"
           ],
-          "tolerance": 15.0,
           "delivery_relation_types": [
             "boite_ptech"
           ],
@@ -97055,7 +97045,8 @@
                 "TOPOLOGY_ROLE": "PHYSICAL_SUPPORT"
               }
             }
-          ]
+          ],
+          "tolerance": 15.0
         }
       },
       "terminal_building_service": {
@@ -99170,12 +99161,12 @@
             "FEEDER CABLE ROUTE"
           ],
           "layout_table_rules": {
-            "authorized": true,
             "rule_id": "exploded_splicing_grid_v1",
             "source_layers": [
               "0"
             ],
             "minimum_candidates": 8,
+            "authorized": true,
             "fallback_all_source_lines": true
           }
         }
@@ -99582,7 +99573,6 @@
             "EXISTING POLE",
             "EXT POLE"
           ],
-          "tolerance": 15.0,
           "delivery_relation_types": [
             "boite_ptech"
           ],
@@ -99598,7 +99588,8 @@
                 "TOPOLOGY_ROLE": "PHYSICAL_SUPPORT"
               }
             }
-          ]
+          ],
+          "tolerance": 15.0
         }
       },
       {
@@ -99627,20 +99618,17 @@
             "FO 24 CORE",
             "FO 48 CORE"
           ],
-          "evidence_patterns": [
-            "\\bFDT[- ]?0?[12]\\b"
-          ],
           "identifier_normalization": {
-            "recover_displaced_source_identifiers": true,
-            "source_asset_pattern": "(?:\\b(?:EXT\\.)?MR[.\\-_ ]+[A-Z0-9.\\-_]*P\\d{2,4}\\b|\\bDMPH[-.\\-_ ]*\\d+[.\\-_ ]*\\d+[.\\-_ ]*[A-Z]\\d{2}\\b)",
-            "terminal_asset_pattern": "\\bDMPH[-.\\-_ ]*\\d+[.\\-_ ]*\\d+[.\\-_ ]*[A-Z]\\d{2}\\b",
             "pole_layer_pattern": "\\bPOLE\\b",
-            "terminal_label_distance": 18.0,
-            "pole_label_distance": 30.0,
             "generate_standard_codes": false,
             "source_pole_semantics": true,
             "reject_support_identifiers_as_cable_codes": true,
-            "layout_root_identifiers": true
+            "layout_root_identifiers": true,
+            "source_asset_pattern": "(?:\\b(?:EXT\\.)?[A-Z][A-Z0-9]{1,15}[.\\-_ ]+[A-Z0-9.\\-_]*P\\d{2,4}\\b|\\b[A-Z][A-Z0-9]{1,15}[-.\\-_ ]*\\d+[.\\-_ ]*\\d+[.\\-_ ]*[A-Z]\\d{2}\\b)",
+            "terminal_asset_pattern": "\\b[A-Z][A-Z0-9]{1,15}[-.\\-_ ]*\\d+[.\\-_ ]*\\d+[.\\-_ ]*[A-Z]\\d{2}\\b",
+            "recover_displaced_source_identifiers": true,
+            "terminal_label_distance": 18.0,
+            "pole_label_distance": 30.0
           }
         }
       },
@@ -101254,7 +101242,7 @@
           ],
           "service_device_patterns": [
             "\\bFAT\\b",
-            "\\bDMPH[-.]\\d"
+            "\\b[A-Z][A-Z0-9]{1,15}[-.]\\d+[.]\\d+[.][A-Z]\\d+\\b"
           ],
           "area_device_tolerance": 8.0,
           "allow_ordered_open_area_closure": true
@@ -103466,7 +103454,9 @@
     "actual": "homepass_fat_area",
     "planned": "homepass_fat_area",
     "match": true,
-    "enforced": true
+    "enforced": true,
+    "legacy_requested": "homepass_fat_area",
+    "post_execution_plan": "homepass_fat_area"
   },
   "empty_fields_explanation": {
     "cad_mapped": {

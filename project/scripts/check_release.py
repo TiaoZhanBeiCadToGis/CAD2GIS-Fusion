@@ -36,8 +36,6 @@ def is_forbidden_generated_path(name: str) -> bool:
         return False
     if name == output_root + ".gitkeep":
         return False
-    if name.startswith(output_root + "design_inputs/"):
-        return False
     final_root = output_root + "final/"
     if name.startswith(final_root):
         relative = "/" + name[len(final_root) :].strip("/") + "/"
@@ -88,6 +86,14 @@ def main():
         errors.append("Current installable plugin ZIP is missing")
     else:
         with zipfile.ZipFile(package) as archive:
+            for source in (ROOT / "project/qgis_plugin/tracenet_cad2gis").rglob("*"):
+                if source.is_file() and "__pycache__" not in source.parts and source.suffix not in {".pyc", ".pyo"}:
+                    member = "tracenet_cad2gis/" + source.relative_to(ROOT / "project/qgis_plugin/tracenet_cad2gis").as_posix()
+                    # The packager includes the upstream redistribution notice
+                    # in place of the source-tree license pointer.
+                    expected_source = ROOT / "project/lib/cad_to_gis_convert/LICENSE" if source.name == "LICENSE" else source
+                    if member not in archive.namelist() or archive.read(member).replace(b"\r\n", b"\n") != expected_source.read_bytes().replace(b"\r\n", b"\n"):
+                        errors.append(f"Plugin host mismatch: {source.relative_to(ROOT)}")
             for folder in ("cad2gis", "config", "services"):
                 for source in (ROOT / "project" / folder).rglob("*"):
                     if source.is_file() and "__pycache__" not in source.parts and source.suffix not in {".pyc", ".pyo"}:

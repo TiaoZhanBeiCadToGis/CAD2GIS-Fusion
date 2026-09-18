@@ -1,0 +1,132 @@
+schema_version: 2
+kind: project_facts
+source_sha256: 557E01413C394421C55709CE94B091793196BEE1EC0452C46F69A72E4E815557
+settings:
+  capabilities:
+    homepass_area_service:
+      area_device_tolerance: 8.0
+      allow_ordered_open_area_closure: true
+    rooted_optical_network:
+      identifier_normalization:
+        recover_displaced_source_identifiers: true
+        terminal_label_distance: 18.0
+        pole_label_distance: 30.0
+    support_colocation:
+      tolerance: 15.0
+    legend_codebook:
+      layout_table_rules:
+        authorized: true
+        fallback_all_source_lines: true
+    project_participants:
+      authorized: true
+      evidence_patterns:
+      - FiberHome
+      - MyRepublic
+      - PT. EKA MAS REPUBLIK
+    address_context:
+      authorized: true
+      evidence_patterns:
+      - GORONTALO
+      - LIMBOTO
+      - HUTABOHU
+  telecom_delivery:
+    reviewed_fat_defaults:
+      CAPACITE: 16
+      MODE_POSE: APPUI
+      decision_source: REVIEWED_SOURCE_FAT_SYMBOL
+    auxiliary_enrichment:
+      decision_source: USER_APPROVED_AUXILIARY_INFERENCE_20260904
+      defaults:
+        CABLE:
+          FABRIQUANT: FiberHome
+          TYPE_FIBRE: G652
+          REF_PRODUIT: SM SIMPLE MODE
+        BOITE:
+          FABRIQUANT: FiberHome
+      catalog: []
+    region_code: IDN-GOR
+    fat_ptech_distance: 15.0
+    emit_ptech_review_candidates: false
+    homepass_area_boite_tolerance: 8.0
+    homepass_allow_ordered_open_area_closure: true
+    homepass_code_prefix: IDN-GOR-BAT
+    boite_enrichment:
+      household_counting: true
+      reserve_fibres: 0
+      default_splices: 0
+      decision_source: SHARED_FIELD_ENRICHMENT_REVIEW_20260904
+      count_named_services_for_fibre: true
+    evidence_inference:
+      decision_source: USER_APPROVED_TIERED_FIELD_INFERENCE_20260905
+      cable:
+        planned_type_prop: CONSTRUCTION
+      ptech:
+        pole_nature_default: AUTRE
+        pole_type_appui_default: S
+      site:
+        manufacturer_default: FiberHome
+        colocated_support_mode: AERIEN
+        colocation_tolerance: 0.0
+      homepass:
+        residential:
+          TYPE_CLIENT: RESIDENTIEL
+          TYPE_BATIMENT: BATIMENT
+          NB_LOC_RES: 1
+          NB_LOC_PRO: 0
+          NB_LOC_TOT: 1
+        public:
+          TYPE_CLIENT: ADMINISTRATION
+          TYPE_BATIMENT: BATIMENT PUBLIC
+          NB_LOC_RES: 0
+          NB_LOC_PRO: 1
+          NB_LOC_TOT: 1
+      zones:
+        count_service_points: true
+        count_scope: DRAWING_SERVICE_SET
+        relationships:
+          enabled: true
+          split_multi_root_zpm: true
+          single_nro_fallback: true
+          single_pm_fallback: true
+          decision_source: USER_APPROVED_ZONE_RELATIONSHIP_20260905
+    cable_delivery:
+      use_ordered_branch_evidence: true
+      project_code: IDN-GOR
+      root_bindings:
+        DMPH-1.010: FDT-01
+        DMPH-2.011: FDT-02
+      fibre_module_size: 12
+      fibre_module_decision_source: HUMAN_REVIEW_20260902
+      reviewed_tube_conflicts:
+        '48':
+          legend_cable_spec: FIBER 48C/4T
+          legend_tube_count: 4
+    infrastructure_delivery:
+      enabled: true
+      project_code: IDN-GOR
+      allow_single_drawing_role_fallback: true
+      endpoint_tolerance: 1.0e-08
+    status_inference:
+      enabled: true
+      drawing_context: PLANNING_DESIGN
+      design_default: EN PROJET
+      default_layers:
+      - SITE
+      - BOITE
+      - PTECH
+      - IMB
+      - CABLE
+      - INFRASTRUCTURE
+      - ZPM
+      - ZNRO
+    promote_validated_service_zones: true
+    complete_service_zone_pair: true
+    assign_internal_zone_region_codes: true
+  drawing_profiles:
+    indonesia:
+      business_paper_layouts:
+      - FDT-ALL
+      - FDT-01
+      - FDT-01 TOPOLOGY
+      - FDT-02
+      - FDT-02 TOPOLOGY

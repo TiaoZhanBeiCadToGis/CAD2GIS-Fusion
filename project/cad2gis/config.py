@@ -11,6 +11,7 @@ config.py — 配置加载模块
 from __future__ import annotations
 
 import csv
+import copy
 import json
 import logging
 import os
@@ -151,6 +152,7 @@ class AppConfig:
 
     def load(self) -> "AppConfig":
         """加载全部配置"""
+        self.__dict__.pop("_profile_base_raw", None)
         # 全局配置
         try:
             self._raw = load_yaml("default_config.yaml", self._config_dir)
@@ -179,11 +181,7 @@ class AppConfig:
         return self
 
     def apply_semantic_profile(self, path: str | Path) -> "AppConfig":
-        """Overlay drawing-specific evidence onto the generic configuration.
-
-        Profiles are explicit inputs, so project identifiers and confirmed
-        source handles never leak into the default engine or unseen drawings.
-        """
+        """Replace the requested profile; authorize its facts when reading CAD."""
         source = Path(path).expanduser().resolve()
         if not source.is_file():
             raise ConfigError(
@@ -200,9 +198,41 @@ class AppConfig:
             raise ConfigError(
                 f"语义配置根节点必须是对象: {source}", source_file=str(source)
             )
-        self._raw = _deep_merge(self._raw, overlay)
+        # Even legacy overlays are requests, never authority to import facts.
+        # Replacing a request also revokes any previously resolved overlay.
+        self._raw = self.profile_base()._raw
+        self.__dict__.pop("_profile_base_raw", None)
+        for key in ("semantic_profile_recipe", "semantic_profile_pending", "semantic_profile_source"):
+            self._raw.pop(key, None)
+        if overlay.get("kind") == "composition":
+            self._raw["semantic_profile_recipe"] = overlay
+        else:
+            self._raw["semantic_profile_pending"] = overlay
         self._raw["semantic_profile_source"] = str(source)
         return self
+
+    def profile_base(self) -> "AppConfig":
+        """Clone the pre-resolution configuration for a new source.
+
+        Only runtime switches and explicitly declared CRS values survive changes
+        made to an effective config. Domain settings must be set on the base
+        configuration, or supplied through a newly authorized profile.
+        """
+        effective = copy.deepcopy(self)
+        baseline = effective.__dict__.pop("_profile_base_raw", None)
+        if baseline is not None:
+            runtime_keys = ("reviewed_drawing_autoload", "profile_family_autoload",
+                            "review_workbench_enabled", "intermediate_dir", "output_format",
+                            "llm_provider", "llm_model", "llm_api_key", "llm_base_url",
+                            "llm_max_requests", "source_epsg_explicit", "target_epsg_explicit")
+            for key in runtime_keys:
+                if key in self._raw:
+                    baseline[key] = copy.deepcopy(self._raw[key])
+            for key in ("source_epsg", "target_epsg"):
+                if self.get(key + "_explicit"):
+                    baseline[key] = self.get(key)
+            effective._raw = baseline
+        return effective
 
     # ── 便捷属性 ──
 

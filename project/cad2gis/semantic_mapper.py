@@ -174,8 +174,34 @@ def _fill_technical_fields(
     capacity: Optional[int] = None
     capacity_source = ""
 
+    # Canonical numeric ATTRIBs are stronger than a layer/block-name guess.
+    # Conflicting or malformed explicit values must not fall through to a guess.
+    explicit_capacity = {
+        key: val for key, val in block_attrs.items()
+        if isinstance(key, str) and key.lower().startswith("att_")
+        and key[4:].upper() in {"CAPACITE", "CAPACITY"}
+    }
+    capacity_conflict = False
+    if explicit_capacity:
+        values = {int(str(value).strip()) for value in explicit_capacity.values()
+                  if re.fullmatch(r"[1-9]\d*", str(value).strip())}
+        valid = all(re.fullmatch(r"[1-9]\d*", str(value).strip()) for value in explicit_capacity.values())
+        capacity_conflict = not valid or len(values) != 1
+        if capacity_conflict:
+            result.attributes.pop("CAPACITE", None)
+            result.attributes["CAPACITY_STATUS"] = "SOURCE_ATTRIBUTE_CONFLICT"
+            result.attributes["CAPACITY_SOURCE"] = "BLOCK_ATTRIBUTE_CONFLICT"
+            result.review_required = True
+            result.evidence.append(Evidence("source_attribute_conflict", explicit_capacity,
+                                            "CANONICAL_CAPACITY_ATTRIBUTE", (prim.handle,)))
+        else:
+            capacity = next(iter(values))
+            capacity_source = "BLOCK_ATTRIBUTE_TAG"
+
     # 1) 块属性: att_12C → 12, att_24C → 24
     for key, val in block_attrs.items():
+        if explicit_capacity:
+            break
         if not isinstance(key, str) or not key.startswith("att_"):
             continue
         tag_suffix = key[4:]
@@ -194,7 +220,7 @@ def _fill_technical_fields(
     # 2) 图层名: "MICRO CABLE 48FO" → 48
     tube_count: Optional[int] = None
     cable_spec = ""
-    if capacity is None:
+    if capacity is None and not capacity_conflict:
         spec = parse_cable_specification(layer_name)
         if spec:
             capacity = spec.capacity
@@ -203,7 +229,7 @@ def _fill_technical_fields(
             capacity_source = "CAD_LAYER"
 
     # 3) 块名: "Slimbox 24fo" → 24
-    if capacity is None and block_name:
+    if capacity is None and not capacity_conflict and block_name:
         spec = parse_cable_specification(block_name)
         if spec:
             capacity = spec.capacity
@@ -211,7 +237,7 @@ def _fill_technical_fields(
             cable_spec = spec.raw_text
             capacity_source = "CAD_BLOCK_NAME"
 
-    if capacity is None and semantic_text:
+    if capacity is None and not capacity_conflict and semantic_text:
         spec = parse_cable_specification(semantic_text)
         if spec:
             capacity = spec.capacity
@@ -219,7 +245,7 @@ def _fill_technical_fields(
             cable_spec = spec.raw_text
             capacity_source = "OBJECT_LINKED_TEXT"
 
-    if capacity is None:
+    if capacity is None and not capacity_conflict:
         legend_capacity = (getattr(prim, "attributes", {}) or {}).get("_legend_capacity")
         try:
             if legend_capacity not in (None, ""):
@@ -235,9 +261,9 @@ def _fill_technical_fields(
         except (TypeError, ValueError):
             pass
 
-    if capacity is not None and "CAPACITE" not in result.attributes:
+    if capacity is not None and ("CAPACITE" not in result.attributes or capacity_source.startswith("BLOCK_ATTRIBUTE")):
         result.attributes["CAPACITE"] = capacity
-        result.attributes.setdefault("CAPACITY_SOURCE", capacity_source)
+        result.attributes["CAPACITY_SOURCE"] = capacity_source
         if tube_count is not None:
             result.attributes.setdefault("TUBE_COUNT", tube_count)
         if cable_spec:

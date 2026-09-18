@@ -273,6 +273,7 @@ def test_dmph_tree_removes_cross_viewport_pollution_before_snapping():
             "FDT-01 TOPOLOGY": ["DMPH-1.010", "DMPH-2.011"],
             "FDT-02 TOPOLOGY": ["DMPH-1.010", "DMPH-2.011"],
         }},
+        root_bindings={"DMPH-1.010": "FDT-01", "DMPH-2.011": "FDT-02"},
     )
 
     assert fat_01.fixed_props["TOPOLOGY_LAYOUTS"] == "FDT-01 TOPOLOGY"
@@ -791,6 +792,7 @@ def test_indonesia_fat_mount_rule_colocates_every_uniquely_nearest_dmph_pole():
     stats = link_boites_to_pole_supports(
         [*fats, *poles], max_distance=1.0,
         require_fat_pole_colocation=True, fat_max_distance=15.0,
+        reviewed_fat_defaults={"CAPACITE": 16, "MODE_POSE": "APPUI", "decision_source": "REVIEWED_DMPH_SYMBOL"},
     )
     assert stats["strict_fat_colocated"] == 2
     assert [fat.fixed_props["CODE_PTC"] for fat in fats] == ["MR.DMPH.P001", "MR.DMPH.P002"]

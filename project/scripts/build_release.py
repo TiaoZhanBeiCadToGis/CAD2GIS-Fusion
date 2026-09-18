@@ -13,12 +13,12 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[2]
 WEB_FOLDERS = (
     "web/dist", "project/cad2gis", "project/config", "project/services",
-    "project/scripts", "project/data/cad_input",
+    "project/scripts", "project/data/cad_input", "project/data/reference",
 )
 WEB_FILES = (
     "Start-FiberWeave.cmd", "Start-FiberWeave.ps1", "web/open-fiberweave.ps1",
     "web/start-web.ps1", "project/requirements.txt", "project/.env.example",
-    "project/docs/USER_GUIDE.md",
+    "project/docs/USER_GUIDE.md", "project/docs/PROFILE_RULES.md",
 )
 
 
@@ -51,7 +51,9 @@ def main():
         "powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
         str(ROOT / "project/scripts/build_qgis_plugin.ps1"),
     ], env=env, check=True)
-    shutil.copyfile(ROOT / "project/dist/qgis-plugin/FiberWeave-QGIS.zip", release / "FiberWeave-QGIS.zip")
+    plugin_temporary = release / "FiberWeave-QGIS.tmp"
+    shutil.copyfile(ROOT / "project/dist/qgis-plugin/FiberWeave-QGIS.zip", plugin_temporary)
+    plugin_temporary.replace(release / "FiberWeave-QGIS.zip")
     archive_path = release / "FiberWeave-Web.zip"
     temporary = archive_path.with_suffix(".tmp")
     with zipfile.ZipFile(temporary, "w", zipfile.ZIP_DEFLATED) as archive:
@@ -59,8 +61,8 @@ def main():
             archive.write(path, "FiberWeave/" + name)
         archive.writestr("FiberWeave/README.md", (
             "# FiberWeave 网站\n\n"
-            "完整解压到可写目录，安装 Python 3.12 x64 后双击 Start-FiberWeave.cmd。\n"
-            "首次启动会创建 .venv 并联网安装依赖。此包已含网页，无需 Node.js。\n"
+            "Windows x64 完整解压到可写目录，双击 Start-FiberWeave.cmd。\n"
+            "首次启动会按需下载校验 Python、创建 .venv 并联网安装依赖；之后双击打开。无需 Node.js。\n"
             "DWG 需 ODA，完整 QGIS 工程需 QGIS，模型规划需 Ollama 和模型。\n"
             "操作步骤见 project/docs/USER_GUIDE.md。\n"
         ).encode("utf-8"))

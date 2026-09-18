@@ -11,7 +11,7 @@
       "profile": "config/design/profiles/morocco_aga.yaml",
       "freeze_status": "PROVISIONAL",
       "conversion_run_id": "morocco_full_20260825_final_basename_v31",
-      "manifest": "data/output/design_inputs/aga-v31-provisional/design_input_manifest.json"
+      "manifest": "data/reference/design_inputs/aga-v31-provisional/design_input_manifest.json"
     }
   },
   "indonesia": {

@@ -104,9 +104,9 @@ def main() -> int:
     parser.add_argument("output", type=Path)
     parser.add_argument("--project-name")
     parser.add_argument("--profile", choices=("auto", "morocco", "indonesia"), default="auto",
-                        help="QGIS styling only; reviewed drawing rules require --semantic-profile")
+                        help="QGIS styling only; family rules and reviewed facts are resolved from CAD evidence")
     parser.add_argument("--semantic-profile", type=Path,
-                        help="drawing-specific semantic evidence YAML")
+                        help="profile composition request; source evidence and SHA256 gates still apply")
     parser.add_argument("--basemap", choices=("auto", "on", "off"), default="auto")
     parser.add_argument("--enable-llm", action="store_true",
                         help="request LLM review candidates after deterministic topology")

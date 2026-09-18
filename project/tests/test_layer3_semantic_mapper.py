@@ -10,11 +10,9 @@
 """
 
 
-from pathlib import Path
-
-from cad2gis.config import AppConfig
 from cad2gis.models import SemanticResult
 from cad2gis.semantic_mapper import SemanticMapper, fuse_results
+from profile_test_helpers import resolved_builtin_profile
 
 
 class _FakeLLM:
@@ -218,11 +216,7 @@ class TestSubtypeFill:
 class TestCapabilitySupportAttributes:
     @staticmethod
     def _configured_mapper():
-        profile = (
-            Path(__file__).resolve().parents[1]
-            / "config" / "semantic_profiles" / "gorontalo_dmph.yaml"
-        )
-        return SemanticMapper(AppConfig().load().apply_semantic_profile(profile))
+        return SemanticMapper(resolved_builtin_profile("gorontalo_dmph.yaml"))
 
     def test_authorized_pole_rule_sets_ptech_appui(self, make_point):
         mapper = self._configured_mapper()
@@ -426,8 +420,8 @@ class TestTechnicalFieldFill:
 
     # ── 不覆盖已有值 ──
 
-    def test_does_not_overwrite_existing_attributes(self):
-        """已有 CODE/CAPACITE 时不被覆盖(setdefault 语义)"""
+    def test_source_capacity_outranks_rule_guess_while_existing_code_is_retained(self):
+        """Explicit capacity attributes outrank an unproven configured value."""
         from cad2gis.semantic_mapper import _fill_technical_fields
         from cad2gis.models import RuleMatch, CADPrimitive
         from shapely.geometry import Point
@@ -439,7 +433,8 @@ class TestTechnicalFieldFill:
                              attributes={"CODE": "MYCODE", "CAPACITE": 99}, source="RULE")
         _fill_technical_fields(res, prim, rm)
         assert res.attributes["CODE"] == "MYCODE"
-        assert res.attributes["CAPACITE"] == 99
+        assert res.attributes["CAPACITE"] == 12
+        assert res.attributes["CAPACITY_SOURCE"] == "BLOCK_ATTRIBUTE_TAG"
 
     def test_promotes_allowlisted_legend_fields_with_source_handles(self):
         from cad2gis.models import CADPrimitive, RuleMatch

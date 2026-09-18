@@ -20,6 +20,7 @@ from shapely.geometry import LineString, MultiPoint, Point, Polygon, box
 from shapely.ops import linemerge, polygonize, substring, unary_union
 
 from .models import CADPrimitive, GISFeature
+from .delivery_overrides import profile_source_conflict
 from .topology_tree import feature_topology_roots, topology_compatible
 
 
@@ -566,6 +567,9 @@ def _set_code(
     source_confirmed: bool = True,
 ) -> None:
     props = feature.fixed_props if isinstance(feature.fixed_props, dict) else {}
+    if profile_source_conflict(feature, "CODE", props.get("CODE"), code, "SOURCE_IDENTIFIER_NORMALIZATION"):
+        feature.instance_id = str(props["CODE"])
+        return
     prior_label_source = str(props.get("LABEL_SOURCE") or "")
     if original and original != code:
         props["ORIGINAL_ID"] = original
@@ -579,6 +583,15 @@ def _set_code(
     props["SEMANTIC_STATUS"] = "SOURCE_CONFIRMED" if source_confirmed else "INFERRED_REVIEW"
     feature.fixed_props = props
     feature.instance_id = code
+
+
+def _clear_unconfirmed_identifier(feature: GISFeature, props: Dict[str, Any]) -> None:
+    if profile_source_conflict(feature, "CODE", props.get("CODE"), None, "UNRECOGNIZED_IDENTIFIER_PATTERN"):
+        feature.instance_id = str(props["CODE"])
+        return
+    props.pop("CODE", None)
+    props.pop("DISPLAY_LABEL", None)
+    feature.instance_id = None
 
 
 def _normalise_source_asset_code(value: str) -> str:
@@ -1606,6 +1619,7 @@ def link_boites_to_pole_supports(
     mount_snap_distance: float = 8.0,
     require_fat_pole_colocation: bool = False,
     fat_max_distance: Optional[float] = None,
+    reviewed_fat_defaults: Optional[Mapping[str, Any]] = None,
 ) -> Dict[str, int]:
     """Link mounted BOITE/PTECH records and safely co-locate shared symbols."""
     poles = [
@@ -1660,13 +1674,20 @@ def link_boites_to_pole_supports(
             require_fat_pole_colocation
             and str(props.get("TYPE") or "").strip().upper() == "FAT"
         )
-        if strict_fat:
-            # The Indonesian source legend defines every DMPH [16] as a
-            # 16-port aerial FAT drawn inside its MR.DMPH pole symbol.
-            props["CAPACITE"] = 16
-            props["CAPACITY_SOURCE"] = "SOURCE_DMPH_16_SYMBOL"
-            props["MODE_POSE"] = "APPUI"
-            props["MODE_POSE_SOURCE"] = "SOURCE_FAT_INSIDE_MR_DMPH_POLE"
+        defaults = reviewed_fat_defaults or {}
+        decision = str(defaults.get("decision_source") or "").strip()
+        if strict_fat and decision:
+            # Colocation is a structural rule; equipment material facts need
+            # a separately authorized drawing decision, never a family default.
+            for field, source_field in (("CAPACITE", "CAPACITY_SOURCE"), ("MODE_POSE", "MODE_POSE_SOURCE")):
+                value = defaults.get(field)
+                if value in (None, "") or profile_source_conflict(
+                    boite, field, props.get(field), value, decision,
+                ):
+                    continue
+                if props.get(field) != value:
+                    props[field] = value
+                    props[source_field] = str(defaults.get(source_field) or decision)
         if existing_code and existing_code not in poles_by_code:
             props["SUPPORT_LINK_STATUS"] = "PRESERVED_SOURCE_CODE_PTC"
             boite.fixed_props = props
@@ -2100,9 +2121,7 @@ def normalize_telecom_identifiers(
                         True,
                     )
                 else:
-                    props.pop("CODE", None)
-                    props.pop("DISPLAY_LABEL", None)
-                    feature.instance_id = None
+                    _clear_unconfirmed_identifier(feature, props)
                 stats["fdt"] += 1
             elif pb or subtype in {"SLIMBOX", "FAT", "PBO", "BLACKBOX"}:
                 # FAT is a source equipment subtype, not an Indonesia-only
@@ -2127,9 +2146,7 @@ def normalize_telecom_identifiers(
                     props.setdefault("SEMANTIC_STATUS", "SOURCE_CONFIRMED")
                     feature.instance_id = confirmed_code
                 else:
-                    props.pop("CODE", None)
-                    props.pop("DISPLAY_LABEL", None)
-                    feature.instance_id = None
+                    _clear_unconfirmed_identifier(feature, props)
                 stats[local_type.lower()] += 1
             elif bj or "CLOSURE" in subtype or subtype == "BPE":
                 props["TYPE"] = "BPE"
@@ -2144,9 +2161,7 @@ def normalize_telecom_identifiers(
                         True,
                     )
                 else:
-                    props.pop("CODE", None)
-                    props.pop("DISPLAY_LABEL", None)
-                    feature.instance_id = None
+                    _clear_unconfirmed_identifier(feature, props)
                 stats["bpe"] += 1
             feature.fixed_props = props
 

@@ -8,13 +8,1305 @@
   "converter": {
     "engine": {
       "name": "CAD2GIS-Fusion",
-      "sha256": "081e496577ee9dcbfc8b3feb2dd85b51adadb91154e8781d0095b5d5d2d1b670",
+      "sha256": "167e85485a85184be0f3a6d3d9d5856a18145e0b216a9529f4fa11304f1cfa98",
       "contract": "1.0"
     },
     "version": "unversioned",
     "rule_version": "unversioned",
     "semantic_profile": "aga_alb_tr2.yaml",
-    "reviewed_drawing_match": null
+    "reviewed_drawing_match": null,
+    "profile_resolution": {
+      "version": 1,
+      "status": "MATCHED",
+      "selected_family": "building_access",
+      "candidates": [
+        {
+          "family_id": "building_access",
+          "matched": true,
+          "missing": [],
+          "evidence": {
+            "labels": {
+              "count": 17,
+              "references": [
+                {
+                  "handle": "10071217",
+                  "layer": "outline",
+                  "entity_type": "TEXT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "1007121F",
+                  "layer": "outline",
+                  "entity_type": "TEXT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10071227",
+                  "layer": "outline",
+                  "entity_type": "TEXT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "1007122F",
+                  "layer": "outline",
+                  "entity_type": "TEXT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10071237",
+                  "layer": "outline",
+                  "entity_type": "TEXT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "1007123F",
+                  "layer": "outline",
+                  "entity_type": "TEXT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10071247",
+                  "layer": "outline",
+                  "entity_type": "TEXT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "1007124F",
+                  "layer": "outline",
+                  "entity_type": "TEXT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10071257",
+                  "layer": "outline",
+                  "entity_type": "TEXT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "1007125F",
+                  "layer": "outline",
+                  "entity_type": "TEXT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10071267",
+                  "layer": "outline",
+                  "entity_type": "TEXT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "1007126F",
+                  "layer": "outline",
+                  "entity_type": "TEXT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10071277",
+                  "layer": "outline",
+                  "entity_type": "TEXT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "1007127F",
+                  "layer": "outline",
+                  "entity_type": "TEXT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10071287",
+                  "layer": "outline",
+                  "entity_type": "TEXT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "1007128F",
+                  "layer": "outline",
+                  "entity_type": "TEXT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10071297",
+                  "layer": "outline",
+                  "entity_type": "TEXT",
+                  "geometry_type": "Point"
+                }
+              ]
+            },
+            "areas": {
+              "count": 10,
+              "references": [
+                {
+                  "handle": "10071202",
+                  "layer": "outline",
+                  "entity_type": "LINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "10071203",
+                  "layer": "outline",
+                  "entity_type": "LINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "10071204",
+                  "layer": "outline",
+                  "entity_type": "LINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "10071207",
+                  "layer": "outline",
+                  "entity_type": "LINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "10071208",
+                  "layer": "outline",
+                  "entity_type": "LINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "1007120B",
+                  "layer": "outline",
+                  "entity_type": "LINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "1007120C",
+                  "layer": "outline",
+                  "entity_type": "LINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "1007120D",
+                  "layer": "outline",
+                  "entity_type": "LINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "1007120E",
+                  "layer": "outline",
+                  "entity_type": "LINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "1007120F",
+                  "layer": "outline",
+                  "entity_type": "LINE",
+                  "geometry_type": "LineString"
+                }
+              ]
+            },
+            "devices": {
+              "count": 76,
+              "references": [
+                {
+                  "handle": "100704BF",
+                  "layer": "Slimbox 12fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "100704CF",
+                  "layer": "Slimbox 12fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10070788",
+                  "layer": "Slimbox 12fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "1007078D",
+                  "layer": "Slimbox 24fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "100707DE",
+                  "layer": "Slimbox 24fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "100707EE",
+                  "layer": "Slimbox 24fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10070821",
+                  "layer": "Slimbox 12fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10070831",
+                  "layer": "Slimbox 24fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10070841",
+                  "layer": "Slimbox 12fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10070856",
+                  "layer": "Slimbox 12fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "1007085B",
+                  "layer": "Slimbox 24fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10070875",
+                  "layer": "Slimbox 12fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "1007087A",
+                  "layer": "Slimbox 24fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "1007087F",
+                  "layer": "Slimbox 12fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10070894",
+                  "layer": "Slimbox 12fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10070899",
+                  "layer": "Slimbox 24fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "100708B5",
+                  "layer": "Slimbox 12fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "100708BA",
+                  "layer": "Slimbox 24fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10070DD4",
+                  "layer": "Slimbox",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10070DD7",
+                  "layer": "Slimbox",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10071029",
+                  "layer": "Slimbox",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "1007103B",
+                  "layer": "Slimbox",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10071052",
+                  "layer": "Slimbox",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10071055",
+                  "layer": "Slimbox",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "1007108B",
+                  "layer": "Slimbox",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "1007109E",
+                  "layer": "Slimbox",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "100710B5",
+                  "layer": "Slimbox",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "100710B8",
+                  "layer": "Slimbox",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "100710EE",
+                  "layer": "Slimbox",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "100710F7",
+                  "layer": "Slimbox",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10071107",
+                  "layer": "Slimbox",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "1007110A",
+                  "layer": "Slimbox",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10071140",
+                  "layer": "Slimbox",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10071149",
+                  "layer": "Slimbox",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "100712B6",
+                  "layer": "Slimbox 12fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "100712BB",
+                  "layer": "Slimbox 24fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "100712D0",
+                  "layer": "Slimbox 12fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "100712D5",
+                  "layer": "Slimbox 24fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "100712EA",
+                  "layer": "Slimbox 12fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "100712EF",
+                  "layer": "Slimbox 24fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10071304",
+                  "layer": "Slimbox 12fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10071309",
+                  "layer": "Slimbox 24fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10071323",
+                  "layer": "Slimbox 12fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10071328",
+                  "layer": "Slimbox 24fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "1007132D",
+                  "layer": "Slimbox 12fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10071342",
+                  "layer": "Slimbox 12fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10071347",
+                  "layer": "Slimbox 24fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "1007135C",
+                  "layer": "Slimbox 12fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10071361",
+                  "layer": "Slimbox 24fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "1007137D",
+                  "layer": "Slimbox 12fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10071382",
+                  "layer": "Slimbox 24fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10071397",
+                  "layer": "Slimbox 12fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "1007139C",
+                  "layer": "Slimbox 24fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "100713B1",
+                  "layer": "Slimbox 12fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "100713B6",
+                  "layer": "Slimbox 24fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10071567",
+                  "layer": "Slimbox",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "1007156A",
+                  "layer": "Slimbox",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "100715A0",
+                  "layer": "Slimbox",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "100715A9",
+                  "layer": "Slimbox",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "100715C2",
+                  "layer": "Slimbox",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "100715C5",
+                  "layer": "Slimbox",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "100715FB",
+                  "layer": "Slimbox",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10071604",
+                  "layer": "Slimbox",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "1007161D",
+                  "layer": "Slimbox",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10071620",
+                  "layer": "Slimbox",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10071656",
+                  "layer": "Slimbox",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "1007165F",
+                  "layer": "Slimbox",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10071676",
+                  "layer": "Slimbox",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10071679",
+                  "layer": "Slimbox",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "100716AF",
+                  "layer": "Slimbox",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "100716B8",
+                  "layer": "Slimbox",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "100716DB",
+                  "layer": "Slimbox",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10071711",
+                  "layer": "Slimbox",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10071779",
+                  "layer": "Slimbox",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10071782",
+                  "layer": "Slimbox",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "1007179A",
+                  "layer": "Slimbox",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                }
+              ]
+            },
+            "optical_routes": {
+              "count": 81,
+              "references": [
+                {
+                  "handle": "10070745",
+                  "layer": "MICRO CABLE 12FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "10070746",
+                  "layer": "MICRO CABLE 24FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "10070747",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "1007074D",
+                  "layer": "MICRO CABLE 72FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "10070750",
+                  "layer": "MICRO CABLE 144FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "10070752",
+                  "layer": "LOOSE CABLE 144FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "1007077D",
+                  "layer": "MICRO CABLE 12FO Facade",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "1007077F",
+                  "layer": "MICRO CABLE 24FO Facade",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "10070780",
+                  "layer": "MICRO CABLE 48FO Facade",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "1007079E",
+                  "layer": "ADSS Cable 12FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "100707A0",
+                  "layer": "ADSS Cable 24FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "100707A2",
+                  "layer": "ADSS Cable 48FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "100708EA",
+                  "layer": "MICRO CABLE 144FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "100708EC",
+                  "layer": "MICRO CABLE 144FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "100708ED",
+                  "layer": "MICRO CABLE 144FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "100708EE",
+                  "layer": "MICRO CABLE 144FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "100708F2",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "100708F3",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "100708F4",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "100708F5",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "100708F6",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "100708F7",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "10070910",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "10070911",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "10070DB0",
+                  "layer": "MICRO CABLE 144FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "10070E1A",
+                  "layer": "MICRO CABLE 144FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "10070E70",
+                  "layer": "MICRO CABLE 144FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "10070EC8",
+                  "layer": "MICRO CABLE 144FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "100713E2",
+                  "layer": "MICRO CABLE 144FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "100713FB",
+                  "layer": "MICRO CABLE 144FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "10071414",
+                  "layer": "MICRO CABLE 144FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "1007148A",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "1007148B",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "100714AC",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "100714AD",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "100714C2",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "100714C3",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "100714D8",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "100714F8",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "100714F9",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "1007151C",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "10071555",
+                  "layer": "MICRO CABLE 144FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "100715B0",
+                  "layer": "MICRO CABLE 144FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "1007160B",
+                  "layer": "MICRO CABLE 144FO",
+                  "entity_type": "LWPOLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "10070DCA",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "POLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "10070DCF",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "POLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "10071030",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "POLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "10071036",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "POLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "10071048",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "POLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "1007104D",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "POLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "10071086",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "POLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "10071099",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "POLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "100710AB",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "POLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "100710B0",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "POLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "100710E9",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "POLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "100710F2",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "POLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "100710FD",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "POLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "10071102",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "POLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "1007113B",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "POLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "10071144",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "POLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "1007155D",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "POLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "10071562",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "POLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "1007159B",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "POLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "100715A4",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "POLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "100715B8",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "POLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "100715BD",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "POLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "100715F6",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "POLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "100715FF",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "POLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "10071613",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "POLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "10071618",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "POLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "10071651",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "POLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "1007165A",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "POLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "1007166C",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "POLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "10071671",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "POLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "100716AA",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "POLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "100716B3",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "POLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "100716D6",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "POLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "1007170C",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "POLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "10071774",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "POLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "1007177D",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "POLYLINE",
+                  "geometry_type": "LineString"
+                },
+                {
+                  "handle": "10071795",
+                  "layer": "MICRO CABLE 48FO",
+                  "entity_type": "POLYLINE",
+                  "geometry_type": "LineString"
+                }
+              ]
+            },
+            "label_device_region": {
+              "count": 12,
+              "references": [
+                {
+                  "handle": "10070856",
+                  "layer": "Slimbox 12fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "1007085B",
+                  "layer": "Slimbox 24fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "100708B5",
+                  "layer": "Slimbox 12fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "100708BA",
+                  "layer": "Slimbox 24fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10071342",
+                  "layer": "Slimbox 12fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10071347",
+                  "layer": "Slimbox 24fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "1007135C",
+                  "layer": "Slimbox 12fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10071361",
+                  "layer": "Slimbox 24fo",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10071247",
+                  "layer": "outline",
+                  "entity_type": "TEXT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "1007124F",
+                  "layer": "outline",
+                  "entity_type": "TEXT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10071257",
+                  "layer": "outline",
+                  "entity_type": "TEXT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "1007125F",
+                  "layer": "outline",
+                  "entity_type": "TEXT",
+                  "geometry_type": "Point"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "family_id": "homepass_fat",
+          "matched": false,
+          "missing": [
+            "labels",
+            "areas",
+            "optical_routes",
+            "supports",
+            "label_device_region"
+          ],
+          "evidence": {
+            "labels": {
+              "count": 0,
+              "references": []
+            },
+            "areas": {
+              "count": 0,
+              "references": []
+            },
+            "devices": {
+              "count": 2,
+              "references": [
+                {
+                  "handle": "1007077C",
+                  "layer": "FAT",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                },
+                {
+                  "handle": "10070792",
+                  "layer": "FAT",
+                  "entity_type": "INSERT",
+                  "geometry_type": "Point"
+                }
+              ]
+            },
+            "optical_routes": {
+              "count": 0,
+              "references": []
+            },
+            "supports": {
+              "count": 0,
+              "references": []
+            },
+            "label_device_region": {
+              "count": 0,
+              "references": []
+            }
+          }
+        }
+      ],
+      "merge_order": [
+        "core",
+        "family",
+        "project_facts"
+      ],
+      "project_facts": {
+        "status": "APPLIED",
+        "source_sha256": "3B842E307EC19C90259A4B176B5A641FCE94D1E5C1B5BF46CB984CEDE89E3CCA",
+        "expected_sha256": "3B842E307EC19C90259A4B176B5A641FCE94D1E5C1B5BF46CB984CEDE89E3CCA"
+      },
+      "layers": [
+        {
+          "kind": "family",
+          "file": "profile_families\\building_access.yaml",
+          "sha256": "059DE06B20156CF46CDD9C7BD1325C04DAC5E3F6212A1A3EC0235D4CC7EB0AAC"
+        },
+        {
+          "kind": "project_facts",
+          "file": "project_facts\\aga_alb_tr2.yaml",
+          "sha256": "F2A44DD022D4054EB44F0234C07AA86C44E6051381165355382828672071F9D2"
+        }
+      ],
+      "source_variables": {
+        "variables": {},
+        "root_bindings": {},
+        "invalid": []
+      }
+    }
   },
   "crs": {
     "source_epsg": 26192,
@@ -1307,8 +2599,8 @@
           "layer",
           "text_content"
         ],
-        "area_device_tolerance": 0.6,
-        "defer_relation_uniqueness_to_resolver": true
+        "defer_relation_uniqueness_to_resolver": true,
+        "area_device_tolerance": 0.6
       }
     }
   },
@@ -2521,8 +3813,8 @@
             "layer",
             "text_content"
           ],
-          "area_device_tolerance": 0.6,
-          "defer_relation_uniqueness_to_resolver": true
+          "defer_relation_uniqueness_to_resolver": true,
+          "area_device_tolerance": 0.6
         }
       },
       {

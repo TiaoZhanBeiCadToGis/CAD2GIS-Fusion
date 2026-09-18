@@ -347,7 +347,7 @@ def test_qgz_primary_contract_rejects_count_mismatch(tmp_path):
 
 
 def test_final99_profile_uses_confirmed_ptech_reason_and_nonempty_znro():
-    profile_path = Path(__file__).parents[2] / "config" / "design" / "profiles" / "morocco_aga_final99.yaml"
+    profile_path = Path(__file__).parents[2] / "tests" / "fixtures" / "design" / "final99.yaml"
     profile = yaml.safe_load(profile_path.read_text(encoding="utf-8"))
 
     assert sum(profile["layer_counts"].values()) == 99

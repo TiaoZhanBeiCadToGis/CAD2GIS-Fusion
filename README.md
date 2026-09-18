@@ -8,16 +8,16 @@
 
 | 使用方式 | 入口 | 环境 |
 |---|---|---|
-| 网站发行包 | [FiberWeave-Web.zip](releases/FiberWeave-Web.zip)，完整解压后双击 `Start-FiberWeave.cmd` | Windows 10/11、Python 3.12；首次安装依赖需联网。发行包含已构建网页，无需 Node.js |
+| 网站发行包 | [FiberWeave-Web.zip](releases/FiberWeave-Web.zip)，完整解压后双击 `Start-FiberWeave.cmd` | Windows 10/11 x64；首次自动安装运行环境需联网。发行包含已构建网页，无需 Node.js |
 | QGIS 插件 | [FiberWeave-QGIS.zip](releases/FiberWeave-QGIS.zip) | QGIS 3.44 LTR；在插件管理器中从 ZIP 安装 |
 | 最终样例 | [Morocco](project/data/output/final/Morocco)、[Indonesia](project/data/output/final/Indonesia) | QGIS 打开各目录 `Shape` 内的 `.qgz` |
-| 源码运行 | 根目录 `Start-FiberWeave.cmd` | Python 3.12；完整仓库可自动从内附网站 ZIP 恢复已构建网页 |
+| 源码运行 | 根目录 `Start-FiberWeave.cmd` | Windows x64；完整仓库可自动安装运行环境并从内附网站 ZIP 恢复网页 |
 
-校验文件：[SHA256SUMS.txt](releases/SHA256SUMS.txt)。必须解压整个网站发行包，不能只复制启动器。网站在本机运行，浏览器地址为 `http://127.0.0.1:8000/`。首次启动会按需创建本目录的 Python 虚拟环境并安装依赖，后续双击直接打开。完整仓库首次启动会从内附发行 ZIP 恢复网页，无需前端构建工具。
+校验文件：[SHA256SUMS.txt](releases/SHA256SUMS.txt)。必须解压整个网站发行包，不能只复制启动器。网站在本机运行，浏览器地址为 `http://127.0.0.1:8000/`。首次启动会按需下载并校验官方 Python 运行时，创建本目录的 Python 虚拟环境并安装依赖，后续双击直接打开。完整仓库首次启动会从内附发行 ZIP 恢复网页，无需前端构建工具。
 
 DWG 读取需要另装 ODA File Converter 或其他受支持转换器；完整 QGIS 工程生成需要 QGIS Python。插件自带转换核心和便携 CAD 解析库，不需要克隆源码仓库。各电脑首次安装软件后均需运行自己的环境检查，不复制另一台电脑的 `.venv`。
 
-网站发行包不包含 Python、QGIS、ODA 或大型模型权重，不能视为未装环境电脑上的免安装程序。具体步骤见[使用指南](project/docs/USER_GUIDE.md)。
+网站发行包不内置 Python；首次启动按需联网安装到当前用户目录，无需管理员权限。QGIS、ODA 和大型模型仍需分别安装，不能将网站可启动等同于这些扩展能力已经可用。具体步骤见[使用指南](project/docs/USER_GUIDE.md)。
 
 ## 功能与边界
 
@@ -38,6 +38,8 @@ DWG 读取需要另装 ODA File Converter 或其他受支持转换器；完整 Q
 
 不以自动接受比例、规则覆盖率、结构健康度或模型调用次数宣称人工准确率达标。独立真值、工程可施工性和人工节时仍需专项评估。
 
+转换配置分为通用核心、图纸族规则和项目事实三层。系统根据 CAD 的图层、标注、设备和区域关系识别建筑接入型或 Homepass/FAT 型；证据不足、冲突或混合制式时保留通用处理。SHA256 仅用于授权已审核原图的项目事实，不用于识别图纸族。修改或重新保存图纸后可复用符合证据的族规则，但不会继承原项目代码、根绑定和人工裁决。现有样例验证不代表任意未知图纸都能无配置正确转换。配置与加载记录见 [Profile 规则](project/docs/PROFILE_RULES.md)。
+
 ## 最终成果
 
 `project/data/output/final/` 仅保留本次重新运行的两份标准样例。每份目录包含：
@@ -46,7 +48,7 @@ DWG 读取需要另装 ODA File Converter 或其他受支持转换器；完整 Q
 - `gpkg/`：含完整属性与证据的 GeoPackage。
 - 预览、质量报告、空间复核页面与 `conversion_manifest.json`。
 
-整体复制单个国家目录即可移动成果；不要只复制 QGZ。在线底图需要网络，八个本地业务层可以离线打开。原始 DWG 位于 `project/data/cad_input/`，保留字节级来源证据。`design_inputs/` 为功能回归所需冻结输入，不是本轮最新转换结果。
+整体复制单个国家目录即可移动成果；不要只复制 QGZ。在线底图需要网络，八个本地业务层可以离线打开。原始 DWG 位于 `project/data/cad_input/`，保留字节级来源证据。`project/data/reference/design_inputs/` 为内部回归所需参考输入，不作为当前转换成果。
 
 [交付验证记录](project/docs/RELEASE.md)列出实际检查及尚未验证的范围。
 
@@ -69,7 +71,7 @@ pnpm.cmd --dir web build
 .\.venv\Scripts\python.exe project/scripts/build_template_delivery.py "project/data/cad_input/APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg" project/data/output/final/Indonesia --profile indonesia --semantic-profile project/config/semantic_profiles/gorontalo_dmph.yaml --project-name Gorontalo_Indonesia
 ```
 
-这些图纸专用规则只适用于相应来源证据，不能强制套用到其他图纸。构建发行包和更新主分支见[发布指南](project/docs/PUBLISH.md)。
+上述语义配置是组合入口：图纸族须通过源证据检查，项目事实须匹配原图 SHA256。手动选择也不会跳过检查。构建发行包和更新主分支见[发布指南](project/docs/PUBLISH.md)。
 
 ```text
 project/cad2gis/      共享转换、审查与辅助设计核心
@@ -79,7 +81,7 @@ project/services/     HTTP API 与后台 worker
 project/tests/        自动化回归
 project/scripts/      构建、检查与复跑
 project/data/         原始样例、参考资料、冻结输入与最终成果
-project/docs/         用户指南、架构、验证与必要原始依据
+project/docs/         用户指南、架构、方法、配置与验证
 web/                  网站源码
 releases/             当前网站与插件发行包
 ```

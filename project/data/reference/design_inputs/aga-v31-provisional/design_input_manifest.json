@@ -11,31 +11,31 @@
   "crs_status": "SOURCE_CONFIRMED_OUTPUT_REPROJECTED",
   "direction_evidence_ref": "NOT_RECORDED_BY_CONVERTER",
   "evidence_package_ref": [
-    "project/data/output/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.qgz",
-    "project/data/output/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2_report.json",
+    "project/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.qgz",
+    "project/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2_report.json",
     "project/config/design/profiles/morocco_aga.yaml",
-    "project/data/output/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2-audit.gpkg",
-    "project/docs/gis/intelligent_design/AGA设计输入冻结表_临时基线_20260827.xlsx",
-    "project/data/output/design_inputs/aga-v31-provisional/frozen/field_source_registry.json",
+    "project/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2-audit.gpkg",
+    "project/data/reference/design/aga-v31-freeze.xlsx",
+    "project/data/reference/design_inputs/aga-v31-provisional/frozen/field_source_registry.json",
     "project/config/design/code_dependency_rules.yaml",
     "project/config/regression_profiles.json"
   ],
   "field_source_registry_version": "2026-08-18",
   "files": [
     {
-      "path": "project/data/output/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.gpkg",
+      "path": "project/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.gpkg",
       "role": "GPKG",
       "sha256": "7064C396EC2CE9C1B738DCE012B5936473962768C0B709099D1EEA5F4B537B55",
       "size_bytes": 282624
     },
     {
-      "path": "project/data/output/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.qgz",
+      "path": "project/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.qgz",
       "role": "QGZ",
       "sha256": "86318728817046AFD0617DDB537F5FFDEEA55172A45B80139F8401556B70FA3D",
       "size_bytes": 49305
     },
     {
-      "path": "project/data/output/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2_report.json",
+      "path": "project/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2_report.json",
       "role": "REPORT",
       "sha256": "8E851F76C54C00F6CBFBA705CD727832ED34EAC5370CCE626C4FCD8355EB9F42",
       "size_bytes": 512915
@@ -43,23 +43,23 @@
     {
       "path": "project/config/design/profiles/morocco_aga.yaml",
       "role": "PROJECT_PROFILE",
-      "sha256": "A7C792FCC83E16229BFF00E62B836012E85C4C92F46C7644E728F7704BF1DED6",
-      "size_bytes": 2584
+      "sha256": "C4099156ED9CF193881F0A0A63D7A15134F25BFEA64881AC131A0AC3C9E43881",
+      "size_bytes": 2633
     },
     {
-      "path": "project/data/output/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2-audit.gpkg",
+      "path": "project/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2-audit.gpkg",
       "role": "AUDIT_GPKG",
       "sha256": "C75AE0C243D2A28B69C0C7DFBB80385B409212E1C0ACB0CFC60590DB8431D7EF",
       "size_bytes": 471040
     },
     {
-      "path": "project/docs/gis/intelligent_design/AGA设计输入冻结表_临时基线_20260827.xlsx",
+      "path": "project/data/reference/design/aga-v31-freeze.xlsx",
       "role": "FREEZE_TABLE",
       "sha256": "EC410CA8AF6082AD659B55EE2AF9E6D8502F17D1979F30EE5987E076DCD40BC4",
       "size_bytes": 21565
     },
     {
-      "path": "project/data/output/design_inputs/aga-v31-provisional/frozen/field_source_registry.json",
+      "path": "project/data/reference/design_inputs/aga-v31-provisional/frozen/field_source_registry.json",
       "role": "FIELD_SOURCE_REGISTRY",
       "sha256": "741F06828DBA02237535D952273E1602AB5FB6984545B0D3A4F46D8D6D02B2AF",
       "size_bytes": 6407
@@ -73,8 +73,8 @@
     {
       "path": "project/config/regression_profiles.json",
       "role": "REGRESSION_PROFILE",
-      "sha256": "36C7F66BA8ADBC56DBAF03B52DFA23F10C03C8FCE1A068682D87339844832E5C",
-      "size_bytes": 1231
+      "sha256": "B7B47C658977C40AF8D0EF7C0764E8E1973B78313D8956A2596685EF3157D72D",
+      "size_bytes": 1261
     },
     {
       "path": "project/data/cad_input/AGA-Al Baraka TR2-含坐标系.dwg",

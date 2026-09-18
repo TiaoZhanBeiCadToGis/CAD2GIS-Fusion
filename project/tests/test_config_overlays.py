@@ -1,9 +1,13 @@
 from __future__ import annotations
 
 from pathlib import Path
+import hashlib
+import json
 
 from cad2gis.config import AppConfig
+from cad2gis.reviewed_profiles import resolve_config
 from cad2gis.capability_model import CapabilityName
+from profile_test_helpers import resolved_builtin_profile
 
 
 def test_semantic_profile_deep_merges_without_replacing_global_config(tmp_path: Path) -> None:
@@ -19,7 +23,14 @@ telecom_delivery:
     )
 
     config = AppConfig().load().apply_semantic_profile(profile)
-
+    assert config.get("telecom_delivery").get("rooted_delivery") is None
+    source = tmp_path / "reviewed.dwg"
+    source.write_bytes(b"reviewed source")
+    (tmp_path / "reviewed_drawings.json").write_text(json.dumps({"drawings": [{
+        "sha256": hashlib.sha256(source.read_bytes()).hexdigest(), "profile": profile.name,
+    }]}))
+    config._config_dir = tmp_path
+    config = resolve_config(config, source)
     delivery = config.get("telecom_delivery")
     assert delivery["building_label_boundary_tolerance"] == 0.75
     assert delivery["rooted_delivery"]["project_code"] == "NET-ZONE-01"
@@ -53,11 +64,7 @@ def test_default_config_contains_no_project_specific_rooted_delivery() -> None:
 
 
 def test_gorontalo_profile_enables_validated_homepass_area_contract() -> None:
-    root = Path(__file__).resolve().parents[1]
-
-    config = AppConfig().load().apply_semantic_profile(
-        root / "config" / "semantic_profiles" / "gorontalo_dmph.yaml"
-    )
+    config = resolved_builtin_profile("gorontalo_dmph.yaml")
 
     delivery = config.get("telecom_delivery")
     assert delivery["service_resolution_strategy"] == "homepass_fat_area"
@@ -108,10 +115,7 @@ def test_gorontalo_profile_enables_validated_homepass_area_contract() -> None:
 
 
 def test_aga_profile_authorizes_building_and_schematic_capabilities() -> None:
-    root = Path(__file__).resolve().parents[1]
-    config = AppConfig().load().apply_semantic_profile(
-        root / "config" / "semantic_profiles" / "aga_alb_tr2.yaml"
-    )
+    config = resolved_builtin_profile("aga_alb_tr2.yaml")
 
     capabilities = config.get("capabilities")
     assert capabilities["terminal_building_service"]["authorized"] is True

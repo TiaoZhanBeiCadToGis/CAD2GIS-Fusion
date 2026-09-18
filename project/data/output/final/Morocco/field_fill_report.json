@@ -5206,7 +5206,8 @@
       "source_geometry_preserved": true
     },
     "oriented_cables": 25,
-    "unresolved_cables": []
+    "unresolved_cables": [],
+    "source_conflicts": []
   },
   "multi_root_cable_finalization": null,
   "infrastructure_finalization": null,
@@ -6786,8 +6787,9 @@
     "review": []
   },
   "strict_evidence_migration": {
-    "attached": 159,
+    "attached": 196,
     "by_field": {
+      "BOITE.CAPACITE": 37,
       "CABLE.CAPACITE": 25,
       "CABLE.CODE": 25,
       "CABLE.EXTREMITE": 25,

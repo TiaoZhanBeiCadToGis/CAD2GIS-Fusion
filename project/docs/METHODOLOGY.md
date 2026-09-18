@@ -36,6 +36,13 @@ standard details test false promotion, not full-network recognition accuracy.
 
 ## Evidence hierarchy
 
+Configuration is separated into universal core, evidence-selected drawing family,
+and exact-source project facts. Family detection uses CAD structure rather than
+filenames, countries or file hashes. SHA256 authorizes reviewed project facts
+only. A changed source may reuse its family grammar without inheriting codes,
+root bindings, capacity decisions or geometry exceptions. Composition never
+raises configuration above strong CAD evidence. See [PROFILE_RULES.md](PROFILE_RULES.md).
+
 Use, in order: structured block attributes or tables; object-owned source text;
 unique nearby text; explicit CAD layer; drawing-local legend; schematic and
 topological relation; geometry-only inference. Preserve the chosen source,
