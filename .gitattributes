@@ -21,3 +21,4 @@
 *.sqlite3 binary
 *.png binary
 *.mp4 binary
+project/data/output/final/** linguist-generated=true

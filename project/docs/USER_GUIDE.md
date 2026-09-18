@@ -42,6 +42,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File project/scripts/start-local-
 - 缺少 ODA / QGIS：安装对应软件后重新运行环境检查。自定义安装可配置 `ODA_CONVERTER`、`QGIS_PYTHON_BAT`。
 - 只有空白网页：确认完整解压了网站发行 ZIP；源码运行需要完成前端构建。
 - 模型不可用：检查 Ollama 服务与模型名称；仍可使用普通转换和规则审查。
+- Windows 后台转换速度：网站和插件 worker 启动时会请求本进程的交互计算性能，避免隐藏窗口触发节能调度。保持系统电源方案、CPU 亲和性和进程优先级不变；系统不支持时仍可正常运行。
 - 成果文件被占用：关闭 QGIS 中的旧工程，换新的输出目录或重新启动。
 - 底图没有显示：在线底图需要网络；这不影响本地业务图层。未知 CRS 的图纸不会被强行放到地球坐标。
 

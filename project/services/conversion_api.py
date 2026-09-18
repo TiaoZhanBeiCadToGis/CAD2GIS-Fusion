@@ -34,7 +34,7 @@ import time
 import uuid
 import stat
 from collections.abc import Mapping, Sequence
-from contextlib import contextmanager
+from contextlib import asynccontextmanager, contextmanager
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from typing import Any, Dict, List, Optional
@@ -139,10 +139,18 @@ _STAGE_PROGRESS = (
     ("[pipeline]", 99),
 )
 
+@asynccontextmanager
+async def _host_lifespan(_app):
+    from services.host_performance import enable_interactive_performance
+    enable_interactive_performance()
+    yield
+
+
 app = FastAPI(
     title="CAD2GIS 转换服务",
     description="电信工程 CAD(DWG/DXF)→ GIS 智能转换,FTTH 光纤到户。",
-    version="0.8.0",
+    version="1.0.0",
+    lifespan=_host_lifespan,
 )
 
 

@@ -43,6 +43,8 @@ def main(argv=None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     args = build_parser().parse_args(argv)
+    from services.host_performance import enable_interactive_performance
+    enable_interactive_performance()
     import os
     request = ConversionRequest(
         input_path=args.input,
