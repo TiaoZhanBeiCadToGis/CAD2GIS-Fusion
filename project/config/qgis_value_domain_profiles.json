@@ -1,0 +1,66 @@
+{
+  "_meta": {
+    "description": "Profile-scoped QGIS editor value domains. Morocco consumes resolvable layer_fields value_list declarations; Indonesia uses only reviewed Gorontalo delivery/profile evidence.",
+    "indonesia_evidence": [
+      "config/project_facts/gorontalo_dmph.yaml",
+      "data/output/final/Indonesia/gpkg/APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.gpkg"
+    ]
+  },
+  "catalog_files": {
+    "l_bpe_type": "Type boite.csv",
+    "l_imb_client": "l_imb_type.csv"
+  },
+  "inline_domains": {
+    "morocco_boite_type": ["BPE", "PBO", "BPI", "PTO"],
+    "indonesia_site_type": ["FDT"],
+    "indonesia_site_mode_pose": ["AERIEN"],
+    "indonesia_boite_type": ["FAT"],
+    "indonesia_boite_structure": ["DISTRIBUTION"],
+    "indonesia_boite_mode_pose": ["APPUI"],
+    "indonesia_cable_type": ["DISTRIBUTION"],
+    "indonesia_cable_mode_pose": ["AERIEN"],
+    "indonesia_fibre_type": ["G652"],
+    "indonesia_type_prop": ["CONSTRUCTION"],
+    "indonesia_ptech_type": ["APPUI"],
+    "indonesia_ptech_nature": ["AUTRE"],
+    "indonesia_imb_bat": ["BATIMENT", "BATIMENT PUBLIC"],
+    "indonesia_imb_client": ["ADMINISTRATION", "RESIDENTIEL"],
+    "indonesia_infrastructure_type": ["AERIEN"],
+    "indonesia_infrastructure_type_log": ["DISTRIBUTION"]
+  },
+  "profiles": {
+    "morocco": {
+      "schema_value_lists": true,
+      "field_domains": {
+        "BOITE.TYPE": "morocco_boite_type"
+      }
+    },
+    "indonesia": {
+      "field_domains": {
+        "SITE.TYPE": "indonesia_site_type",
+        "SITE.MODE_POSE": "indonesia_site_mode_pose",
+        "SITE.STATUT": "l_statut",
+        "BOITE.TYPE": "indonesia_boite_type",
+        "BOITE.TYPE_STRUCTURE": "indonesia_boite_structure",
+        "BOITE.MODE_POSE": "indonesia_boite_mode_pose",
+        "BOITE.STATUT": "l_statut",
+        "CABLE.TYPE_CABLE": "indonesia_cable_type",
+        "CABLE.MODE_POSE": "indonesia_cable_mode_pose",
+        "CABLE.TYPE_FIBRE": "indonesia_fibre_type",
+        "CABLE.STATUT": "l_statut",
+        "CABLE.TYPE_PROP": "indonesia_type_prop",
+        "PTECH.TYPE": "indonesia_ptech_type",
+        "PTECH.NATURE": "indonesia_ptech_nature",
+        "PTECH.STATUT": "l_statut",
+        "IMB.TYPE_BATIMENT": "indonesia_imb_bat",
+        "IMB.TYPE_CLIENT": "indonesia_imb_client",
+        "IMB.STATUT": "l_statut",
+        "INFRASTRUCTURE.TYPE": "indonesia_infrastructure_type",
+        "INFRASTRUCTURE.TYPE_LOG": "indonesia_infrastructure_type_log",
+        "INFRASTRUCTURE.STATUT": "l_statut",
+        "ZNRO.STATUT": "l_statut",
+        "ZPM.STATUT": "l_statut"
+      }
+    }
+  }
+}
