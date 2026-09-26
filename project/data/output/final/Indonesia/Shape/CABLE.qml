@@ -1,250 +1,250 @@
 <!DOCTYPE qgis PUBLIC 'http://mrcc.com/qgis.dtd' 'SYSTEM'>
-<qgis maxScale="0" simplifyDrawingTol="1" hasScaleBasedVisibilityFlag="0" simplifyMaxScale="1" autoRefreshMode="Disabled" autoRefreshTime="0" labelsEnabled="0" styleCategories="AllStyleCategories" version="3.44.12-Solothurn" minScale="100000000" simplifyAlgorithm="0" simplifyLocal="1" symbologyReferenceScale="-1" readOnly="0" simplifyDrawingHints="1">
+<qgis minScale="100000000" simplifyAlgorithm="0" simplifyDrawingTol="1" autoRefreshMode="Disabled" autoRefreshTime="0" labelsEnabled="0" simplifyLocal="1" readOnly="0" symbologyReferenceScale="-1" simplifyDrawingHints="1" simplifyMaxScale="1" styleCategories="AllStyleCategories" hasScaleBasedVisibilityFlag="0" version="3.44.13-Solothurn" maxScale="0">
   <flags>
     <Identifiable>1</Identifiable>
     <Removable>1</Removable>
     <Searchable>1</Searchable>
     <Private>0</Private>
   </flags>
-  <temporal startField="" endExpression="" limitMode="0" durationField="" fixedDuration="0" mode="0" durationUnit="min" accumulate="0" startExpression="" enabled="0" endField="">
+  <temporal limitMode="0" accumulate="0" endField="" startExpression="" enabled="0" endExpression="" durationUnit="min" fixedDuration="0" startField="" mode="0" durationField="">
     <fixedRange>
       <start></start>
       <end></end>
     </fixedRange>
   </temporal>
-  <elevation zoffset="0" extrusionEnabled="0" symbology="Line" type="IndividualFeatures" showMarkerSymbolInSurfacePlots="0" extrusion="0" binding="Centroid" respectLayerSymbol="1" zscale="1" customToleranceEnabled="1" clamping="Terrain">
+  <elevation zoffset="0" customToleranceEnabled="1" symbology="Line" type="IndividualFeatures" extrusion="0" respectLayerSymbol="1" clamping="Terrain" extrusionEnabled="0" zscale="1" binding="Centroid" showMarkerSymbolInSurfacePlots="0">
     <data-defined-properties>
       <Option type="Map">
-        <Option type="QString" name="name" value=""/>
+        <Option value="" type="QString" name="name"/>
         <Option name="properties"/>
-        <Option type="QString" name="type" value="collection"/>
+        <Option value="collection" type="QString" name="type"/>
       </Option>
     </data-defined-properties>
     <profileLineSymbol>
-      <symbol type="line" force_rhr="0" name="" alpha="1" is_animated="0" clip_to_extent="1" frame_rate="10">
+      <symbol frame_rate="10" is_animated="0" type="line" name="" clip_to_extent="1" alpha="1" force_rhr="0">
         <data_defined_properties>
           <Option type="Map">
-            <Option type="QString" name="name" value=""/>
+            <Option value="" type="QString" name="name"/>
             <Option name="properties"/>
-            <Option type="QString" name="type" value="collection"/>
+            <Option value="collection" type="QString" name="type"/>
           </Option>
         </data_defined_properties>
-        <layer class="SimpleLine" locked="0" id="{476f9a93-e02a-4a59-8b36-edbd9e0ba7f3}" pass="0" enabled="1">
+        <layer locked="0" class="SimpleLine" pass="0" enabled="1" id="{476f9a93-e02a-4a59-8b36-edbd9e0ba7f3}">
           <Option type="Map">
-            <Option type="QString" name="align_dash_pattern" value="0"/>
-            <Option type="QString" name="capstyle" value="square"/>
-            <Option type="QString" name="customdash" value="5;2"/>
-            <Option type="QString" name="customdash_map_unit_scale" value="3x:0,0,0,0,0,0"/>
-            <Option type="QString" name="customdash_unit" value="MM"/>
-            <Option type="QString" name="dash_pattern_offset" value="0"/>
-            <Option type="QString" name="dash_pattern_offset_map_unit_scale" value="3x:0,0,0,0,0,0"/>
-            <Option type="QString" name="dash_pattern_offset_unit" value="MM"/>
-            <Option type="QString" name="draw_inside_polygon" value="0"/>
-            <Option type="QString" name="joinstyle" value="bevel"/>
-            <Option type="QString" name="line_color" value="243,166,178,255,rgb:0.9529412,0.6509804,0.6980392,1"/>
-            <Option type="QString" name="line_style" value="solid"/>
-            <Option type="QString" name="line_width" value="0.6"/>
-            <Option type="QString" name="line_width_unit" value="MM"/>
-            <Option type="QString" name="offset" value="0"/>
-            <Option type="QString" name="offset_map_unit_scale" value="3x:0,0,0,0,0,0"/>
-            <Option type="QString" name="offset_unit" value="MM"/>
-            <Option type="QString" name="ring_filter" value="0"/>
-            <Option type="QString" name="trim_distance_end" value="0"/>
-            <Option type="QString" name="trim_distance_end_map_unit_scale" value="3x:0,0,0,0,0,0"/>
-            <Option type="QString" name="trim_distance_end_unit" value="MM"/>
-            <Option type="QString" name="trim_distance_start" value="0"/>
-            <Option type="QString" name="trim_distance_start_map_unit_scale" value="3x:0,0,0,0,0,0"/>
-            <Option type="QString" name="trim_distance_start_unit" value="MM"/>
-            <Option type="QString" name="tweak_dash_pattern_on_corners" value="0"/>
-            <Option type="QString" name="use_custom_dash" value="0"/>
-            <Option type="QString" name="width_map_unit_scale" value="3x:0,0,0,0,0,0"/>
+            <Option value="0" type="QString" name="align_dash_pattern"/>
+            <Option value="square" type="QString" name="capstyle"/>
+            <Option value="5;2" type="QString" name="customdash"/>
+            <Option value="3x:0,0,0,0,0,0" type="QString" name="customdash_map_unit_scale"/>
+            <Option value="MM" type="QString" name="customdash_unit"/>
+            <Option value="0" type="QString" name="dash_pattern_offset"/>
+            <Option value="3x:0,0,0,0,0,0" type="QString" name="dash_pattern_offset_map_unit_scale"/>
+            <Option value="MM" type="QString" name="dash_pattern_offset_unit"/>
+            <Option value="0" type="QString" name="draw_inside_polygon"/>
+            <Option value="bevel" type="QString" name="joinstyle"/>
+            <Option value="243,166,178,255,rgb:0.9529412,0.6509804,0.6980392,1" type="QString" name="line_color"/>
+            <Option value="solid" type="QString" name="line_style"/>
+            <Option value="0.6" type="QString" name="line_width"/>
+            <Option value="MM" type="QString" name="line_width_unit"/>
+            <Option value="0" type="QString" name="offset"/>
+            <Option value="3x:0,0,0,0,0,0" type="QString" name="offset_map_unit_scale"/>
+            <Option value="MM" type="QString" name="offset_unit"/>
+            <Option value="0" type="QString" name="ring_filter"/>
+            <Option value="0" type="QString" name="trim_distance_end"/>
+            <Option value="3x:0,0,0,0,0,0" type="QString" name="trim_distance_end_map_unit_scale"/>
+            <Option value="MM" type="QString" name="trim_distance_end_unit"/>
+            <Option value="0" type="QString" name="trim_distance_start"/>
+            <Option value="3x:0,0,0,0,0,0" type="QString" name="trim_distance_start_map_unit_scale"/>
+            <Option value="MM" type="QString" name="trim_distance_start_unit"/>
+            <Option value="0" type="QString" name="tweak_dash_pattern_on_corners"/>
+            <Option value="0" type="QString" name="use_custom_dash"/>
+            <Option value="3x:0,0,0,0,0,0" type="QString" name="width_map_unit_scale"/>
           </Option>
           <data_defined_properties>
             <Option type="Map">
-              <Option type="QString" name="name" value=""/>
+              <Option value="" type="QString" name="name"/>
               <Option name="properties"/>
-              <Option type="QString" name="type" value="collection"/>
+              <Option value="collection" type="QString" name="type"/>
             </Option>
           </data_defined_properties>
         </layer>
       </symbol>
     </profileLineSymbol>
     <profileFillSymbol>
-      <symbol type="fill" force_rhr="0" name="" alpha="1" is_animated="0" clip_to_extent="1" frame_rate="10">
+      <symbol frame_rate="10" is_animated="0" type="fill" name="" clip_to_extent="1" alpha="1" force_rhr="0">
         <data_defined_properties>
           <Option type="Map">
-            <Option type="QString" name="name" value=""/>
+            <Option value="" type="QString" name="name"/>
             <Option name="properties"/>
-            <Option type="QString" name="type" value="collection"/>
+            <Option value="collection" type="QString" name="type"/>
           </Option>
         </data_defined_properties>
-        <layer class="SimpleFill" locked="0" id="{4401c409-4a7e-4a78-86c3-ceb9c4f8dab8}" pass="0" enabled="1">
+        <layer locked="0" class="SimpleFill" pass="0" enabled="1" id="{4401c409-4a7e-4a78-86c3-ceb9c4f8dab8}">
           <Option type="Map">
-            <Option type="QString" name="border_width_map_unit_scale" value="3x:0,0,0,0,0,0"/>
-            <Option type="QString" name="color" value="243,166,178,255,rgb:0.9529412,0.6509804,0.6980392,1"/>
-            <Option type="QString" name="joinstyle" value="bevel"/>
-            <Option type="QString" name="offset" value="0,0"/>
-            <Option type="QString" name="offset_map_unit_scale" value="3x:0,0,0,0,0,0"/>
-            <Option type="QString" name="offset_unit" value="MM"/>
-            <Option type="QString" name="outline_color" value="174,119,127,255,rgb:0.6806592,0.4649729,0.4985885,1"/>
-            <Option type="QString" name="outline_style" value="solid"/>
-            <Option type="QString" name="outline_width" value="0.2"/>
-            <Option type="QString" name="outline_width_unit" value="MM"/>
-            <Option type="QString" name="style" value="solid"/>
+            <Option value="3x:0,0,0,0,0,0" type="QString" name="border_width_map_unit_scale"/>
+            <Option value="243,166,178,255,rgb:0.9529412,0.6509804,0.6980392,1" type="QString" name="color"/>
+            <Option value="bevel" type="QString" name="joinstyle"/>
+            <Option value="0,0" type="QString" name="offset"/>
+            <Option value="3x:0,0,0,0,0,0" type="QString" name="offset_map_unit_scale"/>
+            <Option value="MM" type="QString" name="offset_unit"/>
+            <Option value="174,119,127,255,rgb:0.6806592,0.4649729,0.4985885,1" type="QString" name="outline_color"/>
+            <Option value="solid" type="QString" name="outline_style"/>
+            <Option value="0.2" type="QString" name="outline_width"/>
+            <Option value="MM" type="QString" name="outline_width_unit"/>
+            <Option value="solid" type="QString" name="style"/>
           </Option>
           <data_defined_properties>
             <Option type="Map">
-              <Option type="QString" name="name" value=""/>
+              <Option value="" type="QString" name="name"/>
               <Option name="properties"/>
-              <Option type="QString" name="type" value="collection"/>
+              <Option value="collection" type="QString" name="type"/>
             </Option>
           </data_defined_properties>
         </layer>
       </symbol>
     </profileFillSymbol>
     <profileMarkerSymbol>
-      <symbol type="marker" force_rhr="0" name="" alpha="1" is_animated="0" clip_to_extent="1" frame_rate="10">
+      <symbol frame_rate="10" is_animated="0" type="marker" name="" clip_to_extent="1" alpha="1" force_rhr="0">
         <data_defined_properties>
           <Option type="Map">
-            <Option type="QString" name="name" value=""/>
+            <Option value="" type="QString" name="name"/>
             <Option name="properties"/>
-            <Option type="QString" name="type" value="collection"/>
+            <Option value="collection" type="QString" name="type"/>
           </Option>
         </data_defined_properties>
-        <layer class="SimpleMarker" locked="0" id="{c9c5f123-68cd-4d8d-990d-f94cc40c0098}" pass="0" enabled="1">
+        <layer locked="0" class="SimpleMarker" pass="0" enabled="1" id="{c9c5f123-68cd-4d8d-990d-f94cc40c0098}">
           <Option type="Map">
-            <Option type="QString" name="angle" value="0"/>
-            <Option type="QString" name="cap_style" value="square"/>
-            <Option type="QString" name="color" value="243,166,178,255,rgb:0.9529412,0.6509804,0.6980392,1"/>
-            <Option type="QString" name="horizontal_anchor_point" value="1"/>
-            <Option type="QString" name="joinstyle" value="bevel"/>
-            <Option type="QString" name="name" value="diamond"/>
-            <Option type="QString" name="offset" value="0,0"/>
-            <Option type="QString" name="offset_map_unit_scale" value="3x:0,0,0,0,0,0"/>
-            <Option type="QString" name="offset_unit" value="MM"/>
-            <Option type="QString" name="outline_color" value="174,119,127,255,rgb:0.6806592,0.4649729,0.4985885,1"/>
-            <Option type="QString" name="outline_style" value="solid"/>
-            <Option type="QString" name="outline_width" value="0.2"/>
-            <Option type="QString" name="outline_width_map_unit_scale" value="3x:0,0,0,0,0,0"/>
-            <Option type="QString" name="outline_width_unit" value="MM"/>
-            <Option type="QString" name="scale_method" value="diameter"/>
-            <Option type="QString" name="size" value="3"/>
-            <Option type="QString" name="size_map_unit_scale" value="3x:0,0,0,0,0,0"/>
-            <Option type="QString" name="size_unit" value="MM"/>
-            <Option type="QString" name="vertical_anchor_point" value="1"/>
+            <Option value="0" type="QString" name="angle"/>
+            <Option value="square" type="QString" name="cap_style"/>
+            <Option value="243,166,178,255,rgb:0.9529412,0.6509804,0.6980392,1" type="QString" name="color"/>
+            <Option value="1" type="QString" name="horizontal_anchor_point"/>
+            <Option value="bevel" type="QString" name="joinstyle"/>
+            <Option value="diamond" type="QString" name="name"/>
+            <Option value="0,0" type="QString" name="offset"/>
+            <Option value="3x:0,0,0,0,0,0" type="QString" name="offset_map_unit_scale"/>
+            <Option value="MM" type="QString" name="offset_unit"/>
+            <Option value="174,119,127,255,rgb:0.6806592,0.4649729,0.4985885,1" type="QString" name="outline_color"/>
+            <Option value="solid" type="QString" name="outline_style"/>
+            <Option value="0.2" type="QString" name="outline_width"/>
+            <Option value="3x:0,0,0,0,0,0" type="QString" name="outline_width_map_unit_scale"/>
+            <Option value="MM" type="QString" name="outline_width_unit"/>
+            <Option value="diameter" type="QString" name="scale_method"/>
+            <Option value="3" type="QString" name="size"/>
+            <Option value="3x:0,0,0,0,0,0" type="QString" name="size_map_unit_scale"/>
+            <Option value="MM" type="QString" name="size_unit"/>
+            <Option value="1" type="QString" name="vertical_anchor_point"/>
           </Option>
           <data_defined_properties>
             <Option type="Map">
-              <Option type="QString" name="name" value=""/>
+              <Option value="" type="QString" name="name"/>
               <Option name="properties"/>
-              <Option type="QString" name="type" value="collection"/>
+              <Option value="collection" type="QString" name="type"/>
             </Option>
           </data_defined_properties>
         </layer>
       </symbol>
     </profileMarkerSymbol>
   </elevation>
-  <renderer-v2 symbollevels="0" type="RuleRenderer" forceraster="0" referencescale="-1" enableorderby="0">
-    <rules key="{9a326e08-acdc-46d7-83b8-9cdecf7c33ce}">
-      <rule filter="upper(replace(replace(trim(coalesce(&quot;TYPE_CABLE&quot;,'')),' ','_'),'-','_'))='TRANSPORT'" key="{de792c59-4c9d-4eb3-b630-bf0a12a87210}" label="Transport"/>
-      <rule filter="upper(replace(replace(trim(coalesce(&quot;TYPE_CABLE&quot;,'')),' ','_'),'-','_'))='DISTRIBUTION'" key="{93803609-c42a-4967-8c85-69764b4c30c4}" label="Distribution">
-        <rule filter="(upper(replace(replace(trim(coalesce(&quot;TYPE_CABLE&quot;,'')),' ','_'),'-','_'))='DISTRIBUTION') AND &quot;CAPACITE&quot;=24" symbol="0" key="{70ffd947-f5e4-4ebf-b3f9-d06ff7ac41b2}" label="24 FO"/>
-        <rule filter="(upper(replace(replace(trim(coalesce(&quot;TYPE_CABLE&quot;,'')),' ','_'),'-','_'))='DISTRIBUTION') AND &quot;CAPACITE&quot;=48" symbol="1" key="{f329d9da-b2cf-40da-a5c3-6742f62db000}" label="48 FO"/>
+  <renderer-v2 referencescale="-1" symbollevels="0" type="RuleRenderer" forceraster="0" enableorderby="0">
+    <rules key="{21faa394-d386-4119-9bee-88057df7e328}">
+      <rule filter="upper(replace(replace(trim(coalesce(&quot;TYPE_CABLE&quot;,'')),' ','_'),'-','_'))='TRANSPORT'" key="{64ded8fa-12b7-41cf-9edd-d7d7231e2c0d}" label="Transport"/>
+      <rule filter="upper(replace(replace(trim(coalesce(&quot;TYPE_CABLE&quot;,'')),' ','_'),'-','_'))='DISTRIBUTION'" key="{188833e3-4b73-4828-ab2b-5827736fbf39}" label="Distribution">
+        <rule symbol="0" filter="(upper(replace(replace(trim(coalesce(&quot;TYPE_CABLE&quot;,'')),' ','_'),'-','_'))='DISTRIBUTION') AND &quot;CAPACITE&quot;=24" key="{d6d75a33-706b-40b8-aba9-1f6932d84aab}" label="24 FO"/>
+        <rule symbol="1" filter="(upper(replace(replace(trim(coalesce(&quot;TYPE_CABLE&quot;,'')),' ','_'),'-','_'))='DISTRIBUTION') AND &quot;CAPACITE&quot;=48" key="{c3a8dbbf-d778-4cf5-a228-bb597099a299}" label="48 FO"/>
       </rule>
-      <rule filter="upper(replace(replace(trim(coalesce(&quot;TYPE_CABLE&quot;,'')),' ','_'),'-','_'))='RACCORDEMENT'" key="{3afccf64-1320-4b29-a00e-a2fafdf80ca8}" label="Raccordement"/>
-      <rule filter="upper(replace(replace(trim(coalesce(&quot;TYPE_CABLE&quot;,'')),' ','_'),'-','_')) NOT IN ('DISTRIBUTION','RACCORDEMENT','TRANSPORT')" key="{6d30afff-4134-45b0-ac04-336471a9decf}" label="Unknown cable role"/>
+      <rule filter="upper(replace(replace(trim(coalesce(&quot;TYPE_CABLE&quot;,'')),' ','_'),'-','_'))='RACCORDEMENT'" key="{8be3dce9-a3d7-4814-8aa7-38e5813759c9}" label="Raccordement"/>
+      <rule filter="upper(replace(replace(trim(coalesce(&quot;TYPE_CABLE&quot;,'')),' ','_'),'-','_')) NOT IN ('DISTRIBUTION','RACCORDEMENT','TRANSPORT')" key="{300317fc-9d5c-4c9f-ae82-0464114bb067}" label="Unknown cable role"/>
     </rules>
     <symbols>
-      <symbol type="line" force_rhr="0" name="0" alpha="1" is_animated="0" clip_to_extent="1" frame_rate="10">
+      <symbol frame_rate="10" is_animated="0" type="line" name="0" clip_to_extent="1" alpha="1" force_rhr="0">
         <data_defined_properties>
           <Option type="Map">
-            <Option type="QString" name="name" value=""/>
+            <Option value="" type="QString" name="name"/>
             <Option name="properties"/>
-            <Option type="QString" name="type" value="collection"/>
+            <Option value="collection" type="QString" name="type"/>
           </Option>
         </data_defined_properties>
-        <layer class="SimpleLine" locked="0" id="{b426bcc2-993e-4d93-b65d-db4413632343}" pass="0" enabled="1">
+        <layer locked="0" class="SimpleLine" pass="0" enabled="1" id="{6f7b25be-7c01-465d-98e3-19b2d4db005b}">
           <Option type="Map">
-            <Option type="QString" name="align_dash_pattern" value="0"/>
-            <Option type="QString" name="capstyle" value="square"/>
-            <Option type="QString" name="customdash" value="5;2"/>
-            <Option type="QString" name="customdash_map_unit_scale" value="3x:0,0,0,0,0,0"/>
-            <Option type="QString" name="customdash_unit" value="MM"/>
-            <Option type="QString" name="dash_pattern_offset" value="0"/>
-            <Option type="QString" name="dash_pattern_offset_map_unit_scale" value="3x:0,0,0,0,0,0"/>
-            <Option type="QString" name="dash_pattern_offset_unit" value="MM"/>
-            <Option type="QString" name="draw_inside_polygon" value="0"/>
-            <Option type="QString" name="joinstyle" value="bevel"/>
-            <Option type="QString" name="line_color" value="32,184,72,255,rgb:0.1254902,0.7215686,0.2823529,1"/>
-            <Option type="QString" name="line_style" value="solid"/>
-            <Option type="QString" name="line_width" value="0.72"/>
-            <Option type="QString" name="line_width_unit" value="MM"/>
-            <Option type="QString" name="offset" value="0"/>
-            <Option type="QString" name="offset_map_unit_scale" value="3x:0,0,0,0,0,0"/>
-            <Option type="QString" name="offset_unit" value="MM"/>
-            <Option type="QString" name="ring_filter" value="0"/>
-            <Option type="QString" name="trim_distance_end" value="0"/>
-            <Option type="QString" name="trim_distance_end_map_unit_scale" value="3x:0,0,0,0,0,0"/>
-            <Option type="QString" name="trim_distance_end_unit" value="MM"/>
-            <Option type="QString" name="trim_distance_start" value="0"/>
-            <Option type="QString" name="trim_distance_start_map_unit_scale" value="3x:0,0,0,0,0,0"/>
-            <Option type="QString" name="trim_distance_start_unit" value="MM"/>
-            <Option type="QString" name="tweak_dash_pattern_on_corners" value="0"/>
-            <Option type="QString" name="use_custom_dash" value="0"/>
-            <Option type="QString" name="width_map_unit_scale" value="3x:0,0,0,0,0,0"/>
+            <Option value="0" type="QString" name="align_dash_pattern"/>
+            <Option value="square" type="QString" name="capstyle"/>
+            <Option value="5;2" type="QString" name="customdash"/>
+            <Option value="3x:0,0,0,0,0,0" type="QString" name="customdash_map_unit_scale"/>
+            <Option value="MM" type="QString" name="customdash_unit"/>
+            <Option value="0" type="QString" name="dash_pattern_offset"/>
+            <Option value="3x:0,0,0,0,0,0" type="QString" name="dash_pattern_offset_map_unit_scale"/>
+            <Option value="MM" type="QString" name="dash_pattern_offset_unit"/>
+            <Option value="0" type="QString" name="draw_inside_polygon"/>
+            <Option value="bevel" type="QString" name="joinstyle"/>
+            <Option value="32,184,72,255,rgb:0.1254902,0.7215686,0.2823529,1" type="QString" name="line_color"/>
+            <Option value="solid" type="QString" name="line_style"/>
+            <Option value="0.72" type="QString" name="line_width"/>
+            <Option value="MM" type="QString" name="line_width_unit"/>
+            <Option value="0" type="QString" name="offset"/>
+            <Option value="3x:0,0,0,0,0,0" type="QString" name="offset_map_unit_scale"/>
+            <Option value="MM" type="QString" name="offset_unit"/>
+            <Option value="0" type="QString" name="ring_filter"/>
+            <Option value="0" type="QString" name="trim_distance_end"/>
+            <Option value="3x:0,0,0,0,0,0" type="QString" name="trim_distance_end_map_unit_scale"/>
+            <Option value="MM" type="QString" name="trim_distance_end_unit"/>
+            <Option value="0" type="QString" name="trim_distance_start"/>
+            <Option value="3x:0,0,0,0,0,0" type="QString" name="trim_distance_start_map_unit_scale"/>
+            <Option value="MM" type="QString" name="trim_distance_start_unit"/>
+            <Option value="0" type="QString" name="tweak_dash_pattern_on_corners"/>
+            <Option value="0" type="QString" name="use_custom_dash"/>
+            <Option value="3x:0,0,0,0,0,0" type="QString" name="width_map_unit_scale"/>
           </Option>
           <data_defined_properties>
             <Option type="Map">
-              <Option type="QString" name="name" value=""/>
+              <Option value="" type="QString" name="name"/>
               <Option name="properties"/>
-              <Option type="QString" name="type" value="collection"/>
+              <Option value="collection" type="QString" name="type"/>
             </Option>
           </data_defined_properties>
         </layer>
       </symbol>
-      <symbol type="line" force_rhr="0" name="1" alpha="1" is_animated="0" clip_to_extent="1" frame_rate="10">
+      <symbol frame_rate="10" is_animated="0" type="line" name="1" clip_to_extent="1" alpha="1" force_rhr="0">
         <data_defined_properties>
           <Option type="Map">
-            <Option type="QString" name="name" value=""/>
+            <Option value="" type="QString" name="name"/>
             <Option name="properties"/>
-            <Option type="QString" name="type" value="collection"/>
+            <Option value="collection" type="QString" name="type"/>
           </Option>
         </data_defined_properties>
-        <layer class="SimpleLine" locked="0" id="{195460b6-17ce-42df-92de-8317a988db92}" pass="0" enabled="1">
+        <layer locked="0" class="SimpleLine" pass="0" enabled="1" id="{f5255287-45d4-447c-b728-938148fd27f6}">
           <Option type="Map">
-            <Option type="QString" name="align_dash_pattern" value="0"/>
-            <Option type="QString" name="capstyle" value="square"/>
-            <Option type="QString" name="customdash" value="5;2"/>
-            <Option type="QString" name="customdash_map_unit_scale" value="3x:0,0,0,0,0,0"/>
-            <Option type="QString" name="customdash_unit" value="MM"/>
-            <Option type="QString" name="dash_pattern_offset" value="0"/>
-            <Option type="QString" name="dash_pattern_offset_map_unit_scale" value="3x:0,0,0,0,0,0"/>
-            <Option type="QString" name="dash_pattern_offset_unit" value="MM"/>
-            <Option type="QString" name="draw_inside_polygon" value="0"/>
-            <Option type="QString" name="joinstyle" value="bevel"/>
-            <Option type="QString" name="line_color" value="32,184,72,255,rgb:0.1254902,0.7215686,0.2823529,1"/>
-            <Option type="QString" name="line_style" value="solid"/>
-            <Option type="QString" name="line_width" value="0.84"/>
-            <Option type="QString" name="line_width_unit" value="MM"/>
-            <Option type="QString" name="offset" value="0"/>
-            <Option type="QString" name="offset_map_unit_scale" value="3x:0,0,0,0,0,0"/>
-            <Option type="QString" name="offset_unit" value="MM"/>
-            <Option type="QString" name="ring_filter" value="0"/>
-            <Option type="QString" name="trim_distance_end" value="0"/>
-            <Option type="QString" name="trim_distance_end_map_unit_scale" value="3x:0,0,0,0,0,0"/>
-            <Option type="QString" name="trim_distance_end_unit" value="MM"/>
-            <Option type="QString" name="trim_distance_start" value="0"/>
-            <Option type="QString" name="trim_distance_start_map_unit_scale" value="3x:0,0,0,0,0,0"/>
-            <Option type="QString" name="trim_distance_start_unit" value="MM"/>
-            <Option type="QString" name="tweak_dash_pattern_on_corners" value="0"/>
-            <Option type="QString" name="use_custom_dash" value="0"/>
-            <Option type="QString" name="width_map_unit_scale" value="3x:0,0,0,0,0,0"/>
+            <Option value="0" type="QString" name="align_dash_pattern"/>
+            <Option value="square" type="QString" name="capstyle"/>
+            <Option value="5;2" type="QString" name="customdash"/>
+            <Option value="3x:0,0,0,0,0,0" type="QString" name="customdash_map_unit_scale"/>
+            <Option value="MM" type="QString" name="customdash_unit"/>
+            <Option value="0" type="QString" name="dash_pattern_offset"/>
+            <Option value="3x:0,0,0,0,0,0" type="QString" name="dash_pattern_offset_map_unit_scale"/>
+            <Option value="MM" type="QString" name="dash_pattern_offset_unit"/>
+            <Option value="0" type="QString" name="draw_inside_polygon"/>
+            <Option value="bevel" type="QString" name="joinstyle"/>
+            <Option value="32,184,72,255,rgb:0.1254902,0.7215686,0.2823529,1" type="QString" name="line_color"/>
+            <Option value="solid" type="QString" name="line_style"/>
+            <Option value="0.84" type="QString" name="line_width"/>
+            <Option value="MM" type="QString" name="line_width_unit"/>
+            <Option value="0" type="QString" name="offset"/>
+            <Option value="3x:0,0,0,0,0,0" type="QString" name="offset_map_unit_scale"/>
+            <Option value="MM" type="QString" name="offset_unit"/>
+            <Option value="0" type="QString" name="ring_filter"/>
+            <Option value="0" type="QString" name="trim_distance_end"/>
+            <Option value="3x:0,0,0,0,0,0" type="QString" name="trim_distance_end_map_unit_scale"/>
+            <Option value="MM" type="QString" name="trim_distance_end_unit"/>
+            <Option value="0" type="QString" name="trim_distance_start"/>
+            <Option value="3x:0,0,0,0,0,0" type="QString" name="trim_distance_start_map_unit_scale"/>
+            <Option value="MM" type="QString" name="trim_distance_start_unit"/>
+            <Option value="0" type="QString" name="tweak_dash_pattern_on_corners"/>
+            <Option value="0" type="QString" name="use_custom_dash"/>
+            <Option value="3x:0,0,0,0,0,0" type="QString" name="width_map_unit_scale"/>
           </Option>
           <data_defined_properties>
             <Option type="Map">
-              <Option type="QString" name="name" value=""/>
+              <Option value="" type="QString" name="name"/>
               <Option name="properties"/>
-              <Option type="QString" name="type" value="collection"/>
+              <Option value="collection" type="QString" name="type"/>
             </Option>
           </data_defined_properties>
         </layer>
@@ -252,9 +252,9 @@
     </symbols>
     <data-defined-properties>
       <Option type="Map">
-        <Option type="QString" name="name" value=""/>
+        <Option value="" type="QString" name="name"/>
         <Option name="properties"/>
-        <Option type="QString" name="type" value="collection"/>
+        <Option value="collection" type="QString" name="type"/>
       </Option>
     </data-defined-properties>
   </renderer-v2>
@@ -263,15 +263,15 @@
   </selection>
   <customproperties>
     <Option type="Map">
-      <Option type="int" name="cad2gis/record_count" value="43"/>
+      <Option value="43" type="int" name="cad2gis/record_count"/>
     </Option>
   </customproperties>
   <blendMode>0</blendMode>
   <featureBlendMode>0</featureBlendMode>
   <layerOpacity>1</layerOpacity>
-  <geometryOptions removeDuplicateNodes="0" geometryPrecision="0">
+  <geometryOptions geometryPrecision="0" removeDuplicateNodes="0">
     <activeChecks type="StringList">
-      <Option type="QString" value=""/>
+      <Option value="" type="QString"/>
     </activeChecks>
     <checkConfiguration/>
   </geometryOptions>
@@ -336,9 +336,15 @@
       </editWidget>
     </field>
     <field configurationFlags="NoFlag" name="TYPE_CABLE">
-      <editWidget type="">
+      <editWidget type="ValueMap">
         <config>
-          <Option/>
+          <Option type="Map">
+            <Option type="List" name="map">
+              <Option type="Map">
+                <Option value="DISTRIBUTION" type="QString" name="DISTRIBUTION"/>
+              </Option>
+            </Option>
+          </Option>
         </config>
       </editWidget>
     </field>
@@ -350,9 +356,15 @@
       </editWidget>
     </field>
     <field configurationFlags="NoFlag" name="MODE_POSE">
-      <editWidget type="">
+      <editWidget type="ValueMap">
         <config>
-          <Option/>
+          <Option type="Map">
+            <Option type="List" name="map">
+              <Option type="Map">
+                <Option value="AERIEN" type="QString" name="AERIEN"/>
+              </Option>
+            </Option>
+          </Option>
         </config>
       </editWidget>
     </field>
@@ -385,9 +397,15 @@
       </editWidget>
     </field>
     <field configurationFlags="NoFlag" name="TYPE_FIBRE">
-      <editWidget type="">
+      <editWidget type="ValueMap">
         <config>
-          <Option/>
+          <Option type="Map">
+            <Option type="List" name="map">
+              <Option type="Map">
+                <Option value="G652" type="QString" name="G652"/>
+              </Option>
+            </Option>
+          </Option>
         </config>
       </editWidget>
     </field>
@@ -406,9 +424,21 @@
       </editWidget>
     </field>
     <field configurationFlags="NoFlag" name="STATUT">
-      <editWidget type="">
+      <editWidget type="ValueMap">
         <config>
-          <Option/>
+          <Option type="Map">
+            <Option type="List" name="map">
+              <Option type="Map">
+                <Option value="DEPLOYE" type="QString" name="DEPLOYE"/>
+              </Option>
+              <Option type="Map">
+                <Option value="EN COURS DE DEPLOIEMENT" type="QString" name="EN COURS DE DEPLOIEMENT"/>
+              </Option>
+              <Option type="Map">
+                <Option value="EN PROJET" type="QString" name="EN PROJET"/>
+              </Option>
+            </Option>
+          </Option>
         </config>
       </editWidget>
     </field>
@@ -427,9 +457,15 @@
       </editWidget>
     </field>
     <field configurationFlags="NoFlag" name="TYPE_PROP">
-      <editWidget type="">
+      <editWidget type="ValueMap">
         <config>
-          <Option/>
+          <Option type="Map">
+            <Option type="List" name="map">
+              <Option type="Map">
+                <Option value="CONSTRUCTION" type="QString" name="CONSTRUCTION"/>
+              </Option>
+            </Option>
+          </Option>
         </config>
       </editWidget>
     </field>
@@ -449,138 +485,138 @@
     </field>
   </fieldConfiguration>
   <aliases>
-    <alias name="" field="CODE" index="0"/>
-    <alias name="" field="NOM" index="1"/>
-    <alias name="" field="REF_PLAQUE" index="2"/>
-    <alias name="" field="REF_NRO" index="3"/>
-    <alias name="" field="REF_PM" index="4"/>
-    <alias name="" field="CODE_INFRA" index="5"/>
-    <alias name="" field="ORIGINE" index="6"/>
-    <alias name="" field="EXTREMITE" index="7"/>
-    <alias name="" field="TYPE_CABLE" index="8"/>
-    <alias name="" field="DIAMETRE" index="9"/>
-    <alias name="" field="MODE_POSE" index="10"/>
-    <alias name="" field="CAPACITE" index="11"/>
-    <alias name="" field="MODULO" index="12"/>
-    <alias name="" field="FABRIQUANT" index="13"/>
-    <alias name="" field="REF_PRODUI" index="14"/>
-    <alias name="" field="TYPE_FIBRE" index="15"/>
-    <alias name="" field="NB_FIBRE_U" index="16"/>
-    <alias name="" field="NB_FIBRE_D" index="17"/>
-    <alias name="" field="STATUT" index="18"/>
-    <alias name="" field="PROPRIETAI" index="19"/>
-    <alias name="" field="GESTIONNAI" index="20"/>
-    <alias name="" field="TYPE_PROP" index="21"/>
-    <alias name="" field="LONGUEUR" index="22"/>
-    <alias name="" field="COMMENT" index="23"/>
+    <alias index="0" name="" field="CODE"/>
+    <alias index="1" name="" field="NOM"/>
+    <alias index="2" name="" field="REF_PLAQUE"/>
+    <alias index="3" name="" field="REF_NRO"/>
+    <alias index="4" name="" field="REF_PM"/>
+    <alias index="5" name="" field="CODE_INFRA"/>
+    <alias index="6" name="" field="ORIGINE"/>
+    <alias index="7" name="" field="EXTREMITE"/>
+    <alias index="8" name="" field="TYPE_CABLE"/>
+    <alias index="9" name="" field="DIAMETRE"/>
+    <alias index="10" name="" field="MODE_POSE"/>
+    <alias index="11" name="" field="CAPACITE"/>
+    <alias index="12" name="" field="MODULO"/>
+    <alias index="13" name="" field="FABRIQUANT"/>
+    <alias index="14" name="" field="REF_PRODUI"/>
+    <alias index="15" name="" field="TYPE_FIBRE"/>
+    <alias index="16" name="" field="NB_FIBRE_U"/>
+    <alias index="17" name="" field="NB_FIBRE_D"/>
+    <alias index="18" name="" field="STATUT"/>
+    <alias index="19" name="" field="PROPRIETAI"/>
+    <alias index="20" name="" field="GESTIONNAI"/>
+    <alias index="21" name="" field="TYPE_PROP"/>
+    <alias index="22" name="" field="LONGUEUR"/>
+    <alias index="23" name="" field="COMMENT"/>
   </aliases>
   <defaults>
-    <default expression="" applyOnUpdate="0" field="CODE"/>
-    <default expression="" applyOnUpdate="0" field="NOM"/>
-    <default expression="" applyOnUpdate="0" field="REF_PLAQUE"/>
-    <default expression="" applyOnUpdate="0" field="REF_NRO"/>
-    <default expression="" applyOnUpdate="0" field="REF_PM"/>
-    <default expression="" applyOnUpdate="0" field="CODE_INFRA"/>
-    <default expression="" applyOnUpdate="0" field="ORIGINE"/>
-    <default expression="" applyOnUpdate="0" field="EXTREMITE"/>
-    <default expression="" applyOnUpdate="0" field="TYPE_CABLE"/>
-    <default expression="" applyOnUpdate="0" field="DIAMETRE"/>
-    <default expression="" applyOnUpdate="0" field="MODE_POSE"/>
-    <default expression="" applyOnUpdate="0" field="CAPACITE"/>
-    <default expression="" applyOnUpdate="0" field="MODULO"/>
-    <default expression="" applyOnUpdate="0" field="FABRIQUANT"/>
-    <default expression="" applyOnUpdate="0" field="REF_PRODUI"/>
-    <default expression="" applyOnUpdate="0" field="TYPE_FIBRE"/>
-    <default expression="" applyOnUpdate="0" field="NB_FIBRE_U"/>
-    <default expression="" applyOnUpdate="0" field="NB_FIBRE_D"/>
-    <default expression="" applyOnUpdate="0" field="STATUT"/>
-    <default expression="" applyOnUpdate="0" field="PROPRIETAI"/>
-    <default expression="" applyOnUpdate="0" field="GESTIONNAI"/>
-    <default expression="" applyOnUpdate="0" field="TYPE_PROP"/>
-    <default expression="" applyOnUpdate="0" field="LONGUEUR"/>
-    <default expression="" applyOnUpdate="0" field="COMMENT"/>
+    <default expression="" field="CODE" applyOnUpdate="0"/>
+    <default expression="" field="NOM" applyOnUpdate="0"/>
+    <default expression="" field="REF_PLAQUE" applyOnUpdate="0"/>
+    <default expression="" field="REF_NRO" applyOnUpdate="0"/>
+    <default expression="" field="REF_PM" applyOnUpdate="0"/>
+    <default expression="" field="CODE_INFRA" applyOnUpdate="0"/>
+    <default expression="" field="ORIGINE" applyOnUpdate="0"/>
+    <default expression="" field="EXTREMITE" applyOnUpdate="0"/>
+    <default expression="" field="TYPE_CABLE" applyOnUpdate="0"/>
+    <default expression="" field="DIAMETRE" applyOnUpdate="0"/>
+    <default expression="" field="MODE_POSE" applyOnUpdate="0"/>
+    <default expression="" field="CAPACITE" applyOnUpdate="0"/>
+    <default expression="" field="MODULO" applyOnUpdate="0"/>
+    <default expression="" field="FABRIQUANT" applyOnUpdate="0"/>
+    <default expression="" field="REF_PRODUI" applyOnUpdate="0"/>
+    <default expression="" field="TYPE_FIBRE" applyOnUpdate="0"/>
+    <default expression="" field="NB_FIBRE_U" applyOnUpdate="0"/>
+    <default expression="" field="NB_FIBRE_D" applyOnUpdate="0"/>
+    <default expression="" field="STATUT" applyOnUpdate="0"/>
+    <default expression="" field="PROPRIETAI" applyOnUpdate="0"/>
+    <default expression="" field="GESTIONNAI" applyOnUpdate="0"/>
+    <default expression="" field="TYPE_PROP" applyOnUpdate="0"/>
+    <default expression="" field="LONGUEUR" applyOnUpdate="0"/>
+    <default expression="" field="COMMENT" applyOnUpdate="0"/>
   </defaults>
   <constraints>
-    <constraint unique_strength="0" constraints="0" exp_strength="0" field="CODE" notnull_strength="0"/>
-    <constraint unique_strength="0" constraints="0" exp_strength="0" field="NOM" notnull_strength="0"/>
-    <constraint unique_strength="0" constraints="0" exp_strength="0" field="REF_PLAQUE" notnull_strength="0"/>
-    <constraint unique_strength="0" constraints="0" exp_strength="0" field="REF_NRO" notnull_strength="0"/>
-    <constraint unique_strength="0" constraints="0" exp_strength="0" field="REF_PM" notnull_strength="0"/>
-    <constraint unique_strength="0" constraints="0" exp_strength="0" field="CODE_INFRA" notnull_strength="0"/>
-    <constraint unique_strength="0" constraints="0" exp_strength="0" field="ORIGINE" notnull_strength="0"/>
-    <constraint unique_strength="0" constraints="0" exp_strength="0" field="EXTREMITE" notnull_strength="0"/>
-    <constraint unique_strength="0" constraints="0" exp_strength="0" field="TYPE_CABLE" notnull_strength="0"/>
-    <constraint unique_strength="0" constraints="0" exp_strength="0" field="DIAMETRE" notnull_strength="0"/>
-    <constraint unique_strength="0" constraints="0" exp_strength="0" field="MODE_POSE" notnull_strength="0"/>
-    <constraint unique_strength="0" constraints="0" exp_strength="0" field="CAPACITE" notnull_strength="0"/>
-    <constraint unique_strength="0" constraints="0" exp_strength="0" field="MODULO" notnull_strength="0"/>
-    <constraint unique_strength="0" constraints="0" exp_strength="0" field="FABRIQUANT" notnull_strength="0"/>
-    <constraint unique_strength="0" constraints="0" exp_strength="0" field="REF_PRODUI" notnull_strength="0"/>
-    <constraint unique_strength="0" constraints="0" exp_strength="0" field="TYPE_FIBRE" notnull_strength="0"/>
-    <constraint unique_strength="0" constraints="0" exp_strength="0" field="NB_FIBRE_U" notnull_strength="0"/>
-    <constraint unique_strength="0" constraints="0" exp_strength="0" field="NB_FIBRE_D" notnull_strength="0"/>
-    <constraint unique_strength="0" constraints="0" exp_strength="0" field="STATUT" notnull_strength="0"/>
-    <constraint unique_strength="0" constraints="0" exp_strength="0" field="PROPRIETAI" notnull_strength="0"/>
-    <constraint unique_strength="0" constraints="0" exp_strength="0" field="GESTIONNAI" notnull_strength="0"/>
-    <constraint unique_strength="0" constraints="0" exp_strength="0" field="TYPE_PROP" notnull_strength="0"/>
-    <constraint unique_strength="0" constraints="0" exp_strength="0" field="LONGUEUR" notnull_strength="0"/>
-    <constraint unique_strength="0" constraints="0" exp_strength="0" field="COMMENT" notnull_strength="0"/>
+    <constraint exp_strength="0" constraints="0" unique_strength="0" notnull_strength="0" field="CODE"/>
+    <constraint exp_strength="0" constraints="0" unique_strength="0" notnull_strength="0" field="NOM"/>
+    <constraint exp_strength="0" constraints="0" unique_strength="0" notnull_strength="0" field="REF_PLAQUE"/>
+    <constraint exp_strength="0" constraints="0" unique_strength="0" notnull_strength="0" field="REF_NRO"/>
+    <constraint exp_strength="0" constraints="0" unique_strength="0" notnull_strength="0" field="REF_PM"/>
+    <constraint exp_strength="0" constraints="0" unique_strength="0" notnull_strength="0" field="CODE_INFRA"/>
+    <constraint exp_strength="0" constraints="0" unique_strength="0" notnull_strength="0" field="ORIGINE"/>
+    <constraint exp_strength="0" constraints="0" unique_strength="0" notnull_strength="0" field="EXTREMITE"/>
+    <constraint exp_strength="0" constraints="0" unique_strength="0" notnull_strength="0" field="TYPE_CABLE"/>
+    <constraint exp_strength="0" constraints="0" unique_strength="0" notnull_strength="0" field="DIAMETRE"/>
+    <constraint exp_strength="0" constraints="0" unique_strength="0" notnull_strength="0" field="MODE_POSE"/>
+    <constraint exp_strength="0" constraints="0" unique_strength="0" notnull_strength="0" field="CAPACITE"/>
+    <constraint exp_strength="0" constraints="0" unique_strength="0" notnull_strength="0" field="MODULO"/>
+    <constraint exp_strength="0" constraints="0" unique_strength="0" notnull_strength="0" field="FABRIQUANT"/>
+    <constraint exp_strength="0" constraints="0" unique_strength="0" notnull_strength="0" field="REF_PRODUI"/>
+    <constraint exp_strength="0" constraints="0" unique_strength="0" notnull_strength="0" field="TYPE_FIBRE"/>
+    <constraint exp_strength="0" constraints="0" unique_strength="0" notnull_strength="0" field="NB_FIBRE_U"/>
+    <constraint exp_strength="0" constraints="0" unique_strength="0" notnull_strength="0" field="NB_FIBRE_D"/>
+    <constraint exp_strength="0" constraints="0" unique_strength="0" notnull_strength="0" field="STATUT"/>
+    <constraint exp_strength="0" constraints="0" unique_strength="0" notnull_strength="0" field="PROPRIETAI"/>
+    <constraint exp_strength="0" constraints="0" unique_strength="0" notnull_strength="0" field="GESTIONNAI"/>
+    <constraint exp_strength="0" constraints="0" unique_strength="0" notnull_strength="0" field="TYPE_PROP"/>
+    <constraint exp_strength="0" constraints="0" unique_strength="0" notnull_strength="0" field="LONGUEUR"/>
+    <constraint exp_strength="0" constraints="0" unique_strength="0" notnull_strength="0" field="COMMENT"/>
   </constraints>
   <constraintExpressions>
-    <constraint exp="" desc="" field="CODE"/>
-    <constraint exp="" desc="" field="NOM"/>
-    <constraint exp="" desc="" field="REF_PLAQUE"/>
-    <constraint exp="" desc="" field="REF_NRO"/>
-    <constraint exp="" desc="" field="REF_PM"/>
-    <constraint exp="" desc="" field="CODE_INFRA"/>
-    <constraint exp="" desc="" field="ORIGINE"/>
-    <constraint exp="" desc="" field="EXTREMITE"/>
-    <constraint exp="" desc="" field="TYPE_CABLE"/>
-    <constraint exp="" desc="" field="DIAMETRE"/>
-    <constraint exp="" desc="" field="MODE_POSE"/>
-    <constraint exp="" desc="" field="CAPACITE"/>
-    <constraint exp="" desc="" field="MODULO"/>
-    <constraint exp="" desc="" field="FABRIQUANT"/>
-    <constraint exp="" desc="" field="REF_PRODUI"/>
-    <constraint exp="" desc="" field="TYPE_FIBRE"/>
-    <constraint exp="" desc="" field="NB_FIBRE_U"/>
-    <constraint exp="" desc="" field="NB_FIBRE_D"/>
-    <constraint exp="" desc="" field="STATUT"/>
-    <constraint exp="" desc="" field="PROPRIETAI"/>
-    <constraint exp="" desc="" field="GESTIONNAI"/>
-    <constraint exp="" desc="" field="TYPE_PROP"/>
-    <constraint exp="" desc="" field="LONGUEUR"/>
-    <constraint exp="" desc="" field="COMMENT"/>
+    <constraint exp="" field="CODE" desc=""/>
+    <constraint exp="" field="NOM" desc=""/>
+    <constraint exp="" field="REF_PLAQUE" desc=""/>
+    <constraint exp="" field="REF_NRO" desc=""/>
+    <constraint exp="" field="REF_PM" desc=""/>
+    <constraint exp="" field="CODE_INFRA" desc=""/>
+    <constraint exp="" field="ORIGINE" desc=""/>
+    <constraint exp="" field="EXTREMITE" desc=""/>
+    <constraint exp="" field="TYPE_CABLE" desc=""/>
+    <constraint exp="" field="DIAMETRE" desc=""/>
+    <constraint exp="" field="MODE_POSE" desc=""/>
+    <constraint exp="" field="CAPACITE" desc=""/>
+    <constraint exp="" field="MODULO" desc=""/>
+    <constraint exp="" field="FABRIQUANT" desc=""/>
+    <constraint exp="" field="REF_PRODUI" desc=""/>
+    <constraint exp="" field="TYPE_FIBRE" desc=""/>
+    <constraint exp="" field="NB_FIBRE_U" desc=""/>
+    <constraint exp="" field="NB_FIBRE_D" desc=""/>
+    <constraint exp="" field="STATUT" desc=""/>
+    <constraint exp="" field="PROPRIETAI" desc=""/>
+    <constraint exp="" field="GESTIONNAI" desc=""/>
+    <constraint exp="" field="TYPE_PROP" desc=""/>
+    <constraint exp="" field="LONGUEUR" desc=""/>
+    <constraint exp="" field="COMMENT" desc=""/>
   </constraintExpressions>
   <expressionfields/>
   <attributeactions/>
-  <attributetableconfig sortOrder="0" sortExpression="&quot;CODE&quot;" actionWidgetStyle="dropDown">
+  <attributetableconfig sortExpression="&quot;CODE&quot;" actionWidgetStyle="dropDown" sortOrder="0">
     <columns>
-      <column type="field" width="190" name="CODE" hidden="0"/>
-      <column type="field" width="-1" name="TYPE_CABLE" hidden="0"/>
-      <column type="field" width="-1" name="MODE_POSE" hidden="0"/>
-      <column type="field" width="115" name="CAPACITE" hidden="0"/>
-      <column type="field" width="190" name="ORIGINE" hidden="0"/>
-      <column type="field" width="190" name="EXTREMITE" hidden="0"/>
-      <column type="actions" width="-1" hidden="0"/>
-      <column type="field" width="-1" name="CODE_INFRA" hidden="0"/>
-      <column type="field" width="-1" name="COMMENT" hidden="0"/>
-      <column type="field" width="-1" name="DIAMETRE" hidden="0"/>
-      <column type="field" width="-1" name="FABRIQUANT" hidden="0"/>
-      <column type="field" width="-1" name="GESTIONNAI" hidden="0"/>
-      <column type="field" width="-1" name="LONGUEUR" hidden="0"/>
-      <column type="field" width="-1" name="MODULO" hidden="0"/>
-      <column type="field" width="-1" name="NB_FIBRE_D" hidden="0"/>
-      <column type="field" width="-1" name="NB_FIBRE_U" hidden="0"/>
-      <column type="field" width="-1" name="NOM" hidden="0"/>
-      <column type="field" width="-1" name="PROPRIETAI" hidden="0"/>
-      <column type="field" width="-1" name="REF_NRO" hidden="0"/>
-      <column type="field" width="-1" name="REF_PLAQUE" hidden="0"/>
-      <column type="field" width="-1" name="REF_PM" hidden="0"/>
-      <column type="field" width="-1" name="REF_PRODUI" hidden="0"/>
-      <column type="field" width="-1" name="STATUT" hidden="0"/>
-      <column type="field" width="-1" name="TYPE_FIBRE" hidden="0"/>
-      <column type="field" width="-1" name="TYPE_PROP" hidden="0"/>
+      <column width="190" type="field" name="CODE" hidden="0"/>
+      <column width="-1" type="field" name="TYPE_CABLE" hidden="0"/>
+      <column width="-1" type="field" name="MODE_POSE" hidden="0"/>
+      <column width="115" type="field" name="CAPACITE" hidden="0"/>
+      <column width="190" type="field" name="ORIGINE" hidden="0"/>
+      <column width="190" type="field" name="EXTREMITE" hidden="0"/>
+      <column width="-1" type="actions" hidden="0"/>
+      <column width="-1" type="field" name="CODE_INFRA" hidden="0"/>
+      <column width="-1" type="field" name="COMMENT" hidden="0"/>
+      <column width="-1" type="field" name="DIAMETRE" hidden="0"/>
+      <column width="-1" type="field" name="FABRIQUANT" hidden="0"/>
+      <column width="-1" type="field" name="GESTIONNAI" hidden="0"/>
+      <column width="-1" type="field" name="LONGUEUR" hidden="0"/>
+      <column width="-1" type="field" name="MODULO" hidden="0"/>
+      <column width="-1" type="field" name="NB_FIBRE_D" hidden="0"/>
+      <column width="-1" type="field" name="NB_FIBRE_U" hidden="0"/>
+      <column width="-1" type="field" name="NOM" hidden="0"/>
+      <column width="-1" type="field" name="PROPRIETAI" hidden="0"/>
+      <column width="-1" type="field" name="REF_NRO" hidden="0"/>
+      <column width="-1" type="field" name="REF_PLAQUE" hidden="0"/>
+      <column width="-1" type="field" name="REF_PM" hidden="0"/>
+      <column width="-1" type="field" name="REF_PRODUI" hidden="0"/>
+      <column width="-1" type="field" name="STATUT" hidden="0"/>
+      <column width="-1" type="field" name="TYPE_FIBRE" hidden="0"/>
+      <column width="-1" type="field" name="TYPE_PROP" hidden="0"/>
     </columns>
   </attributetableconfig>
   <conditionalstyles>

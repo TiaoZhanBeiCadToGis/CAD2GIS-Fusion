@@ -28,6 +28,13 @@ from cad2gis.qgis_style_catalog import (
     point_label_show_expression,
     resolve_qgis_filter_expression,
 )
+from cad2gis.qgis_value_domains import (
+    ValueDomainResult,
+    load_profile_value_maps,
+    qgis_value_map_config,
+    resolve_physical_field_name,
+    write_value_domain_snapshot,
+)
 
 # Python 3.8+ no longer searches PATH for dependent DLLs of extension
 # modules.  Some OSGeo/QGIS batch launchers therefore locate Python itself
@@ -59,6 +66,7 @@ from qgis.core import (
     QgsApplication,
     QgsCoordinateReferenceSystem,
     QgsCoordinateTransform,
+    QgsEditorWidgetSetup,
     QgsFillSymbol,
     QgsLayerTreeGroup,
     QgsLineSymbol,
@@ -251,6 +259,34 @@ def _clear_display_aliases(layer: QgsVectorLayer) -> None:
     for index in range(len(layer.fields())):
         if str(layer.attributeAlias(index) or "").strip():
             layer.setFieldAlias(index, "")
+
+
+def _configure_editor_value_maps(
+    layer: QgsVectorLayer,
+    domains: ValueDomainResult,
+) -> tuple[list[str], list[str]]:
+    """Apply profile-authorized value maps to canonical or SHP-truncated fields."""
+
+    available_fields = [field.name() for field in layer.fields()]
+    applied: list[str] = []
+    missing: list[str] = []
+    for (layer_name, canonical_field), options in domains.value_maps.items():
+        if layer_name != layer.name():
+            continue
+        physical_field = resolve_physical_field_name(
+            available_fields, canonical_field, FIELD_NAME_ALIASES
+        )
+        qualified_name = f"{layer_name}.{canonical_field}"
+        if physical_field is None:
+            missing.append(qualified_name)
+            continue
+        index = layer.fields().indexOf(physical_field)
+        layer.setEditorWidgetSetup(
+            index,
+            QgsEditorWidgetSetup("ValueMap", qgis_value_map_config(options)),
+        )
+        applied.append(qualified_name)
+    return applied, missing
 
 
 def _label(
@@ -662,6 +698,7 @@ def build(
     except (AttributeError, TypeError):
         pass
     profile = _profile_for(gpkg, profile)
+    value_domains = load_profile_value_maps(PROJECT_ROOT, profile)
     project.setTitle(f"{gpkg.stem} - FTTH Routing Plan")
     engine = project.labelingEngineSettings()
     engine.setFlag(Qgis.LabelingFlag.UseAllLabels, False)
@@ -673,6 +710,8 @@ def build(
     root = project.layerTreeRoot()
 
     visible_layers = []
+    configured_value_maps: list[str] = []
+    missing_value_map_fields: list[str] = []
     for name in BUSINESS_ORDER:
         layer = _add_layer(
             project, gpkg, name, root, visible=True, shape_dir=shape_dir
@@ -681,6 +720,9 @@ def build(
             _default_style(layer)
             _clear_display_aliases(layer)
             _configure_attribute_table(layer)
+            applied, missing = _configure_editor_value_maps(layer, value_domains)
+            configured_value_maps.extend(applied)
+            missing_value_map_fields.extend(missing)
             visible_layers.append(layer)
     data_crs = next(
         (layer.crs() for layer in visible_layers
@@ -774,6 +816,9 @@ def build(
     metadata_files = []
     if shape_dir is not None:
         shape_dir.mkdir(parents=True, exist_ok=True)
+        write_value_domain_snapshot(
+            value_domains, shape_dir / "qgis_value_domains.csv"
+        )
         for layer in visible_layers:
             qml = shape_dir / f"{layer.name()}.qml"
             qmd = shape_dir / f"{layer.name()}.qmd"
@@ -835,6 +880,13 @@ def build(
         "shape_dir": str(shape_dir) if shape_dir else None,
         "qml_count": len(style_files),
         "qmd_count": len(metadata_files),
+        "value_map_count": len(configured_value_maps),
+        "value_map_fields": configured_value_maps,
+        "missing_value_map_fields": missing_value_map_fields,
+        "unresolved_value_domains": {
+            f"{layer}.{field}": domain
+            for (layer, field), domain in value_domains.unresolved.items()
+        },
     }
 
 

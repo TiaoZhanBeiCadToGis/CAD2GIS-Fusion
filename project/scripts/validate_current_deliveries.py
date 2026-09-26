@@ -16,14 +16,14 @@ from shapely import wkt
 from shapely.geometry import LineString, Point
 from shapely.ops import unary_union
 
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
-ROOT = Path(__file__).resolve().parents[2] / "project" / "data" / "output" / "final"
-CONTRACT_PATH = (
-    Path(__file__).resolve().parents[2]
-    / "project"
-    / "config"
-    / "delivery_regression_contract.json"
-)
+from cad2gis.qgis_value_domains import validate_qgis_value_maps
+
+ROOT = PROJECT_ROOT / "data" / "output" / "final"
+CONTRACT_PATH = PROJECT_ROOT / "config" / "delivery_regression_contract.json"
 LAYERS = ("SITE", "BOITE", "PTECH", "IMB", "CABLE", "INFRASTRUCTURE", "ZPM", "ZNRO")
 
 
@@ -809,6 +809,14 @@ def main(candidate_root: Path | None = None) -> None:
     ishape, indonesia = package(
         "Indonesia", "Gorontalo_Indonesia.qgz", root=delivery_root,
     )
+    qgis_value_domains = {
+        "Morocco": validate_qgis_value_maps(
+            PROJECT_ROOT, "morocco", mshape, "AGA_Morocco.qgz"
+        ),
+        "Indonesia": validate_qgis_value_maps(
+            PROJECT_ROOT, "indonesia", ishape, "Gorontalo_Indonesia.qgz"
+        ),
+    }
     contract_result = {
         "Indonesia": validate_delivery_contract("Indonesia", indonesia, contract),
         "Morocco": validate_delivery_contract("Morocco", morocco, contract),
@@ -1188,6 +1196,7 @@ def main(candidate_root: Path | None = None) -> None:
             "baseline_date": contract["baseline_date"],
             "countries": contract_result,
         },
+        "qgis_value_domains": qgis_value_domains,
         "morocco": {
             "fdt_code": fdt_code,
             "linked_cables": linked_count,
