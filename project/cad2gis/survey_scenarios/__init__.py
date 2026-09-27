@@ -1,6 +1,8 @@
 from .models import (
     CapacityRule,
+    DegradationRule,
     DemandRule,
+    DemandSynthesisRule,
     EvidenceRecord,
     FactStatus,
     FieldAction,
@@ -8,11 +10,18 @@ from .models import (
     LayerAction,
     ObjectCorrespondence,
     ProjectedSurveyScenario,
+    PremiseModel,
+    PublicLayerAction,
+    ResourceSynthesisRule,
+    ScenarioVariant,
     ScenarioError,
+    SynthesisOutputRule,
+    SurveySynthesisPolicy,
     SurveyScenarioPolicy,
 )
 from .evaluation import BenchmarkReport, LayerComparison, evaluate_completed_design
 from .policy import load_survey_scenario_policy
+from .synthesis_policy import load_survey_synthesis_policy
 from .projection import project_source_pair
 from .sources import (
     LayerInventory,
@@ -40,7 +49,9 @@ from .writers import (
 __all__ = [
     "CapacityRule",
     "BenchmarkReport",
+    "DegradationRule",
     "DemandRule",
+    "DemandSynthesisRule",
     "EvidenceRecord",
     "EvaluationTruth",
     "FactStatus",
@@ -51,11 +62,17 @@ __all__ = [
     "LayerInventory",
     "ObjectCorrespondence",
     "ProjectedSurveyScenario",
+    "PremiseModel",
+    "PublicLayerAction",
     "PublicSurveyInput",
+    "ResourceSynthesisRule",
+    "ScenarioVariant",
     "ScenarioError",
     "ScenarioValidationReport",
     "SourceFileFingerprint",
     "SourcePairInventory",
+    "SynthesisOutputRule",
+    "SurveySynthesisPolicy",
     "SurveyScenarioPolicy",
     "SurveyScenarioPackage",
     "SurveySourcePair",
@@ -63,6 +80,7 @@ __all__ = [
     "inventory_source_pair",
     "load_source_pair",
     "load_survey_scenario_policy",
+    "load_survey_synthesis_policy",
     "load_evaluation_truth",
     "load_public_survey_input",
     "project_source_pair",
