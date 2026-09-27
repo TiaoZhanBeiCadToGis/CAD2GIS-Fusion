@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Treat all files below `D:\挑战杯\2026年挑战杯\组委会提供资料\赛题一\赛题一` as read-only source evidence.
+- Treat the organizer-provided Task 1 source directory as read-only source evidence; resolve its location from the local workspace configuration rather than storing a host-specific absolute path.
 - Keep the eight business layers exactly `SITE`, `BOITE`, `PTECH`, `IMB`, `CABLE`, `INFRASTRUCTURE`, `ZPM`, and `ZNRO`.
 - Use only `SOURCE`, `HUMAN_CONFIRMED`, `DERIVED`, `SYNTHETIC`, and `UNRESOLVED` as fact-status values.
 - Do not invent a CRS; reject a survey/full CRS mismatch and retain `UNKNOWN` or relative-space status when evidence is absent.
