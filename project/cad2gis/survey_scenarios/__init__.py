@@ -24,6 +24,8 @@ from .evaluation import BenchmarkReport, LayerComparison, evaluate_completed_des
 from .policy import load_survey_scenario_policy
 from .synthesis_policy import load_survey_synthesis_policy
 from .full_source import load_full_design_source
+from .demand_synthesis import normalize_homepass_demand, synthesize_building_access_demand
+from .synthesis import synthesize_survey_scenario
 from .projection import project_source_pair
 from .sources import (
     LayerInventory,
@@ -87,7 +89,10 @@ __all__ = [
     "load_evaluation_truth",
     "load_full_design_source",
     "load_public_survey_input",
+    "normalize_homepass_demand",
     "project_source_pair",
+    "synthesize_building_access_demand",
+    "synthesize_survey_scenario",
     "evaluate_completed_design",
     "require_valid_scenario",
     "validate_projected_scenario",
