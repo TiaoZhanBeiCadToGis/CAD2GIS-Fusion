@@ -182,12 +182,17 @@ class DesignReviewPlugin:
         self.iface = iface
         self.dock = None
         self.action = None
+        self.fibre_dock = None
+        self.fibre_action = None
 
     def initGui(self):
         from qgis.PyQt.QtWidgets import QAction
         self.action = QAction("CAD2GIS 候选审核技术预览", self.iface.mainWindow())
         self.action.triggered.connect(self.run)
         self.iface.addPluginToMenu("CAD2GIS", self.action)
+        self.fibre_action = QAction("CAD2GIS 光纤拓扑（只读）", self.iface.mainWindow())
+        self.fibre_action.triggered.connect(self.run_fibre)
+        self.iface.addPluginToMenu("CAD2GIS", self.fibre_action)
 
     def run(self):
         from qgis.PyQt.QtCore import Qt
@@ -198,6 +203,15 @@ class DesignReviewPlugin:
         self.dock.show()
         self.dock.raise_()
 
+    def run_fibre(self):
+        from qgis.PyQt.QtCore import Qt
+        from .fibre_dock import FibreTopologyDock
+        if self.fibre_dock is None:
+            self.fibre_dock = FibreTopologyDock(self.iface)
+            self.iface.addDockWidget(Qt.RightDockWidgetArea, self.fibre_dock)
+        self.fibre_dock.show()
+        self.fibre_dock.raise_()
+
     def unload(self):
         # QGIS unloadPlugin ignores return values: only an exception preserves
         # its registry entry. Never report success after a cancelled close.
@@ -207,7 +221,15 @@ class DesignReviewPlugin:
             self.iface.removeDockWidget(self.dock)
             self.dock.deleteLater()
             self.dock = None
+        if self.fibre_dock is not None:
+            self.iface.removeDockWidget(self.fibre_dock)
+            self.fibre_dock.deleteLater()
+            self.fibre_dock = None
         if self.action is not None:
             self.iface.removePluginMenu("CAD2GIS", self.action)
             self.action.deleteLater()
             self.action = None
+        if self.fibre_action is not None:
+            self.iface.removePluginMenu("CAD2GIS", self.fibre_action)
+            self.fibre_action.deleteLater()
+            self.fibre_action = None
