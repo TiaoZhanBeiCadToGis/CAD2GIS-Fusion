@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType
+import json
 
 import geopandas as gpd
 import pandas as pd
@@ -187,3 +188,49 @@ def policy() -> SurveyScenarioPolicy:
 @pytest.fixture
 def projected(source_pair: SourceDirectories, policy: SurveyScenarioPolicy):
     return project_source_pair(load_source_pair(source_pair.survey, source_pair.full, policy), policy)
+
+
+def policy_payload(policy: SurveyScenarioPolicy) -> dict[str, object]:
+    return {
+        "schema_version": policy.schema_version,
+        "policy_version": policy.policy_version,
+        "scenario_id": policy.scenario_id,
+        "profile_id": policy.profile_id,
+        "business_layers": list(policy.business_layers),
+        "random_seed": policy.random_seed,
+        "expected_survey_counts": dict(policy.expected_survey_counts),
+        "expected_full_counts": dict(policy.expected_full_counts),
+        "layer_actions": {key: value.value for key, value in policy.layer_actions.items()},
+        "field_rules": {
+            key: {"action": value.action.value, "status": value.status.value, "reason": value.reason}
+            for key, value in policy.field_rules.items()
+        },
+        "demand_rule": {
+            "residential_field": policy.demand_rule.residential_field,
+            "business_field": policy.demand_rule.business_field,
+            "total_field": policy.demand_rule.total_field,
+            "expected_residential": policy.demand_rule.expected_residential,
+            "expected_business": policy.demand_rule.expected_business,
+            "expected_total": policy.demand_rule.expected_total,
+        },
+        "capacity_rules": [
+            {
+                "layer": rule.layer,
+                "capacity_field": rule.capacity_field,
+                "allocation_fields": list(rule.allocation_fields),
+            }
+            for rule in policy.capacity_rules
+        ],
+    }
+
+
+@pytest.fixture
+def policy_path(tmp_path: Path, policy: SurveyScenarioPolicy) -> Path:
+    path = tmp_path / "policy.yaml"
+    path.write_text(json.dumps(policy_payload(policy), ensure_ascii=False), encoding="utf-8")
+    return path
+
+
+@pytest.fixture
+def policy_payload_data(policy: SurveyScenarioPolicy) -> dict[str, object]:
+    return policy_payload(policy)
