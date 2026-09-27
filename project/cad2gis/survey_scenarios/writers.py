@@ -160,6 +160,7 @@ def write_survey_scenario_package(
             "full_counts": {layer: len(scenario.hidden_layers[layer]) for layer in BUSINESS_LAYERS},
             "masked_fields": list(scenario.masked_fields),
             "demand": asdict(policy.demand_rule),
+            "capacity_rules": [asdict(rule) for rule in policy.capacity_rules],
         }
         _write_json(temporary / "expected_checks.json", expected_checks)
         (temporary / "README.md").write_text(
@@ -191,6 +192,7 @@ def write_survey_scenario_package(
             "random_seed": scenario.random_seed,
             "semantic_digest": scenario.semantic_digest,
             "source_fingerprints": dict(sorted(scenario.source_fingerprints.items())),
+            "capacity_rules": [asdict(rule) for rule in policy.capacity_rules],
             "files": [
                 _file_record(temporary, temporary / relative, role)
                 for relative, role in payload_roles.items()

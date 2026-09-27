@@ -11,6 +11,7 @@ from .models import (
     ScenarioError,
     SurveyScenarioPolicy,
 )
+from .evaluation import BenchmarkReport, LayerComparison, evaluate_completed_design
 from .policy import load_survey_scenario_policy
 from .projection import project_source_pair
 from .sources import (
@@ -38,6 +39,7 @@ from .writers import (
 
 __all__ = [
     "CapacityRule",
+    "BenchmarkReport",
     "DemandRule",
     "EvidenceRecord",
     "EvaluationTruth",
@@ -45,6 +47,7 @@ __all__ = [
     "FieldAction",
     "FieldRule",
     "LayerAction",
+    "LayerComparison",
     "LayerInventory",
     "ObjectCorrespondence",
     "ProjectedSurveyScenario",
@@ -63,6 +66,7 @@ __all__ = [
     "load_evaluation_truth",
     "load_public_survey_input",
     "project_source_pair",
+    "evaluate_completed_design",
     "require_valid_scenario",
     "validate_projected_scenario",
     "write_survey_scenario_package",
