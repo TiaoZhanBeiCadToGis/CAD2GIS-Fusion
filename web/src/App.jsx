@@ -5,6 +5,7 @@ import { createJob } from './api'
 import StartPage from './pages/StartPage'
 const ProcessPage = lazy(() => import('./pages/ProcessPage'))
 const ResultPage = lazy(() => import('./pages/ResultPage'))
+const FibreTopologyWorkbench = lazy(() => import('./components/FibreTopologyWorkbench'))
 const Grainient = lazy(() => import('./components/Grainient'))
 import { useSlideDeck } from './components/SlideContext'
 import './App.css'
@@ -129,6 +130,7 @@ function App() {
         <Route path="/" element={<StartPage />} />
         <Route path="/process/:jobId" element={<ProcessPage />} />
         <Route path="/result/:jobId" element={<ResultPage />} />
+        <Route path="/topology/:jobId" element={<FibreTopologyWorkbench />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes></Suspense></WorkbenchBoundary>
     </BrowserRouter>
