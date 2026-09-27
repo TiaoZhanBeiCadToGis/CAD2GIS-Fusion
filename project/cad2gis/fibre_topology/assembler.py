@@ -149,6 +149,19 @@ def assemble_topology(
             claim_links.add(
                 ClaimEvidence("cable", raw.cable_code, field_name, evidence.evidence_id)
             )
+    node_attributes: dict[str, dict[str, object]] = {}
+    for raw in bundle.nodes:
+        node_attributes[raw.node_code] = {
+            "TYPE": raw.node_type,
+            "REF_PM": raw.ref_pm,
+            "NB_SPLICES": raw.nb_splices,
+            "SOURCE_FEATURE_ID": raw.source_feature_id,
+        }
+        for field_name, evidence in raw.evidence.items():
+            evidence_by_id[evidence.evidence_id] = evidence
+            claim_links.add(
+                ClaimEvidence("node", raw.node_code, field_name, evidence.evidence_id)
+            )
 
     route_service: dict[str, list[tuple[ServiceState, str]]] = defaultdict(list)
     route_connection: dict[str, list[tuple[ConnectionState, str]]] = defaultdict(list)
@@ -521,4 +534,5 @@ def assemble_topology(
             )
         ),
         issues=tuple(sorted(issues, key=lambda item: item.issue_id)),
+        node_attributes=node_attributes,
     )

@@ -48,6 +48,16 @@ class RawCableRecord:
 
 
 @dataclass(frozen=True)
+class RawNodeRecord:
+    node_code: str
+    node_type: str | None
+    ref_pm: str | None
+    nb_splices: int | None
+    source_feature_id: str
+    evidence: Mapping[str, EvidenceRef] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
 class RawSpliceRecord:
     node_code: str
     cable_a: str
@@ -104,6 +114,7 @@ class RawRoute:
 @dataclass(frozen=True)
 class SourceBundle:
     cables: tuple[RawCableRecord, ...]
+    nodes: tuple[RawNodeRecord, ...]
     splices: tuple[RawSpliceRecord, ...]
     terminations: tuple[RawTerminationRecord, ...]
     fibre_states: tuple[RawFibreStateRecord, ...]
@@ -114,6 +125,10 @@ class SourceBundle:
     @property
     def cables_by_code(self) -> dict[str, RawCableRecord]:
         return {item.cable_code: item for item in self.cables}
+
+    @property
+    def nodes_by_code(self) -> dict[str, RawNodeRecord]:
+        return {item.node_code: item for item in self.nodes}
 
 
 def _clean_text(value: object) -> str | None:
@@ -134,10 +149,14 @@ def _optional_int(value: object) -> int | None:
     return int(value)
 
 
-def _file_sha256(path: Path) -> str:
+def _file_sha256(path: Path, family: str | None = None) -> str:
     digest = sha256()
     files = (
-        sorted(item for item in path.iterdir() if item.stem.casefold() == "cable")
+        sorted(
+            item
+            for item in path.iterdir()
+            if family is None or item.stem.casefold() == family.casefold()
+        )
         if path.is_dir()
         else [path]
     )
@@ -178,27 +197,32 @@ def make_evidence(
     )
 
 
-def _read_cable_layer(path: Path):
+def _read_named_layer(path: Path, layer_name: str, *, required: bool):
     if path.is_dir():
         candidates = sorted(
             item
             for item in path.iterdir()
             if item.is_file()
             and item.suffix.casefold() == ".shp"
-            and item.stem.casefold() == "cable"
+            and item.stem.casefold() == layer_name.casefold()
         )
         if not candidates:
-            raise FileNotFoundError(f"No CABLE layer found in {path}")
+            if required:
+                raise FileNotFoundError(f"No {layer_name} layer found in {path}")
+            return None
         return gpd.read_file(candidates[0])
-    try:
-        return gpd.read_file(path, layer="CABLE")
-    except (ValueError, KeyError, IndexError):
+    layers = [str(item).casefold() for item in gpd.list_layers(path)["name"]]
+    if layer_name.casefold() in layers:
+        actual_name = gpd.list_layers(path).iloc[layers.index(layer_name.casefold())]["name"]
+        return gpd.read_file(path, layer=actual_name)
+    if required:
         return gpd.read_file(path)
+    return None
 
 
 def _parse_gis_cables(path: Path) -> tuple[tuple[RawCableRecord, ...], tuple[EvidenceRef, ...]]:
-    frame = _read_cable_layer(path)
-    file_hash = _file_sha256(path)
+    frame = _read_named_layer(path, "CABLE", required=True)
+    file_hash = _file_sha256(path, "CABLE")
     records: list[RawCableRecord] = []
     evidence: list[EvidenceRef] = []
     field_map = {
@@ -252,6 +276,52 @@ def _parse_gis_cables(path: Path) -> tuple[tuple[RawCableRecord, ...], tuple[Evi
     return tuple(records), tuple(evidence)
 
 
+def _parse_gis_nodes(path: Path) -> tuple[tuple[RawNodeRecord, ...], tuple[EvidenceRef, ...]]:
+    frame = _read_named_layer(path, "BOITE", required=False)
+    if frame is None:
+        return (), ()
+    file_hash = _file_sha256(path, "BOITE")
+    records: list[RawNodeRecord] = []
+    evidence: list[EvidenceRef] = []
+    field_map = {
+        "node_code": "CODE",
+        "node_type": "TYPE",
+        "ref_pm": "REF_PM",
+        "nb_splices": "NB_SPLICES",
+    }
+    for index, row in frame.iterrows():
+        code = _clean_text(row.get("CODE"))
+        if code is None:
+            continue
+        normalized = {
+            "node_code": code,
+            "node_type": _clean_text(row.get("TYPE")),
+            "ref_pm": _clean_text(row.get("REF_PM")),
+            "nb_splices": _optional_int(row.get("NB_SPLICES")),
+        }
+        field_evidence: dict[str, EvidenceRef] = {}
+        for attribute, field_name in field_map.items():
+            ref = make_evidence(
+                source_kind="GIS_FIELD",
+                path=path,
+                locator=f"BOITE:{index}:{field_name}",
+                field_name=field_name,
+                raw_value=row.get(field_name),
+                normalized_value=normalized[attribute],
+                file_sha256=file_hash,
+            )
+            field_evidence[attribute] = ref
+            evidence.append(ref)
+        records.append(
+            RawNodeRecord(
+                **normalized,
+                source_feature_id=str(index),
+                evidence=field_evidence,
+            )
+        )
+    return tuple(records), tuple(evidence)
+
+
 def parse_source_bundle(paths: SourcePaths) -> SourceBundle:
     """Parse all five source families without inferring unrecorded relationships."""
 
@@ -263,12 +333,14 @@ def parse_source_bundle(paths: SourcePaths) -> SourceBundle:
     )
 
     cables, gis_evidence = _parse_gis_cables(paths.gis_path)
+    nodes, node_evidence = _parse_gis_nodes(paths.gis_path)
     terminations, bay_evidence = parse_plan_de_baie(paths.plan_de_baie)
     splices, fibre_states, splice_evidence = parse_plans_de_boite(paths.plans_de_boite)
     routes, route_evidence = parse_routes_optiques(paths.routes_optiques)
     synoptique_evidence = workbook_evidence(paths.synoptique, "SYNOPTIQUE")
     all_evidence = (
         gis_evidence
+        + node_evidence
         + bay_evidence
         + splice_evidence
         + route_evidence
@@ -277,6 +349,7 @@ def parse_source_bundle(paths: SourcePaths) -> SourceBundle:
     digest = sha256("".join(sorted(item.file_sha256 or "" for item in all_evidence)).encode()).hexdigest()
     return SourceBundle(
         cables=cables,
+        nodes=nodes,
         splices=splices,
         terminations=terminations,
         fibre_states=fibre_states,

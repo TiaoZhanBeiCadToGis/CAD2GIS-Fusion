@@ -3,7 +3,7 @@ from pathlib import Path
 import geopandas as gpd
 import pytest
 from openpyxl import Workbook
-from shapely.geometry import LineString
+from shapely.geometry import LineString, Point
 
 
 def _save_workbook(path: Path, title: str) -> tuple[Workbook, object]:
@@ -60,6 +60,19 @@ def source_paths(tmp_path):
         crs="EPSG:4326",
     )
     cables.to_file(gis_path, layer="CABLE", driver="GPKG")
+    boxes = gpd.GeoDataFrame(
+        [
+            {
+                "CODE": "BPE-JAD-MAR-1006",
+                "TYPE": "BPE",
+                "REF_PM": "JAD-MAR-0001",
+                "NB_SPLICES": 1,
+                "geometry": Point(2, 0),
+            }
+        ],
+        crs="EPSG:4326",
+    )
+    boxes.to_file(gis_path, layer="BOITE", driver="GPKG", mode="a")
 
     routes = tmp_path / "Routes_Optiques.xlsx"
     workbook, sheet = _save_workbook(routes, "Routes_Optiques")
