@@ -43,6 +43,7 @@ from fastapi import Body, FastAPI, File, Form, HTTPException, Request, UploadFil
 from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from pydantic import BaseModel, ConfigDict
 
 # 允许 `python services/conversion_api.py` 直接跑(把项目根加进 sys.path)
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -89,6 +90,15 @@ from cad2gis.review.writers import (  # noqa: E402
 )
 from cad2gis.runtime_status import collect_runtime_status  # noqa: E402
 from cad2gis.utils import dump_json  # noqa: E402
+from cad2gis.fibre_topology.assembler import assemble_topology  # noqa: E402
+from cad2gis.fibre_topology.package import (  # noqa: E402
+    TopologyPackageError,
+    load_topology_package,
+    write_topology_package,
+)
+from cad2gis.fibre_topology.quality import validate_topology  # noqa: E402
+from cad2gis.fibre_topology.query import FibreTopologyQuery  # noqa: E402
+from cad2gis.fibre_topology.sources import SourcePaths, parse_source_bundle  # noqa: E402
 
 logger = logging.getLogger(__name__)
 
@@ -473,6 +483,103 @@ def _review_operation_lock(job_id: str):
             yield
     except InterprocessLockError as exc:
         raise ReviewWorkspaceError("REVIEW_LOCK_TIMEOUT") from exc
+
+
+@contextmanager
+def _topology_operation_lock(job_id: str):
+    resource = OUTPUT_ROOT / str(job_id) / "topology-workspace"
+    try:
+        with interprocess_lock(resource, timeout_seconds=30.0):
+            yield
+    except InterprocessLockError as exc:
+        raise TopologyPackageError("TOPOLOGY_LOCK_TIMEOUT") from exc
+
+
+class TopologyBuildRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+def _topology_http_exception(exc: Exception) -> HTTPException:
+    if isinstance(exc, HTTPException):
+        return exc
+    raw_code = str(exc) or exc.__class__.__name__
+    code = raw_code.split(":", 1)[0]
+    status_code = 404 if code.endswith(("NOT_FOUND", "MISSING_FILE")) else 400
+    if code in {"DESTINATION_EXISTS", "TOPOLOGY_LOCK_TIMEOUT"}:
+        status_code = 409
+    return HTTPException(
+        status_code,
+        detail={
+            "code": code,
+            "message": "光纤拓扑包无法读取或生成",
+            "context": {},
+        },
+    )
+
+
+def _topology_directory(job_id: str) -> Path:
+    job_directory = _completed_job_directory(job_id)
+    topology_directory = job_directory / "topology"
+    if topology_directory.is_symlink():
+        raise HTTPException(400, "topology 目录不能是符号链接")
+    try:
+        resolved = topology_directory.resolve(strict=True)
+        resolved.relative_to(job_directory)
+    except FileNotFoundError as exc:
+        raise HTTPException(404, "光纤拓扑包尚未生成") from exc
+    except (OSError, ValueError) as exc:
+        raise HTTPException(400, "topology 目录不安全") from exc
+    if not _same_filesystem_path(topology_directory.absolute(), resolved):
+        raise HTTPException(400, "topology 目录不能经过符号链接或目录联接")
+    return resolved
+
+
+def _topology_query(job_id: str) -> FibreTopologyQuery:
+    try:
+        return FibreTopologyQuery(load_topology_package(_topology_directory(job_id)))
+    except Exception as exc:
+        raise _topology_http_exception(exc) from exc
+
+
+def _topology_source_paths(job_id: str) -> tuple[SourcePaths, str]:
+    job_directory = _completed_job_directory(job_id)
+    manifest_path = job_directory / "topology_inputs.json"
+    if manifest_path.is_symlink() or not manifest_path.is_file():
+        raise TopologyPackageError("TOPOLOGY_INPUTS_NOT_FOUND")
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise TopologyPackageError("TOPOLOGY_INPUTS_INVALID") from exc
+    required = (
+        "gis_path",
+        "routes_optiques",
+        "plans_de_boite",
+        "plan_de_baie",
+        "synoptique",
+    )
+    resolved_paths: dict[str, Path] = {}
+    for name in required:
+        raw_value = manifest.get(name)
+        if not isinstance(raw_value, str) or not raw_value.strip():
+            raise TopologyPackageError(f"TOPOLOGY_INPUT_MISSING:{name}")
+        relative = Path(raw_value)
+        if relative.is_absolute() or ".." in relative.parts:
+            raise TopologyPackageError(f"TOPOLOGY_INPUT_UNSAFE:{name}")
+        unresolved = job_directory / relative
+        if unresolved.is_symlink():
+            raise TopologyPackageError(f"TOPOLOGY_INPUT_UNSAFE:{name}")
+        try:
+            resolved = unresolved.resolve(strict=True)
+            resolved.relative_to(job_directory)
+        except (OSError, ValueError) as exc:
+            raise TopologyPackageError(f"TOPOLOGY_INPUT_UNSAFE:{name}") from exc
+        if not _same_filesystem_path(unresolved.absolute(), resolved):
+            raise TopologyPackageError(f"TOPOLOGY_INPUT_UNSAFE:{name}")
+        resolved_paths[name] = resolved
+    project_code = str(manifest.get("project_code", "EJA01-MRJ01")).strip()
+    if not project_code:
+        raise TopologyPackageError("PROJECT_CODE_MISSING")
+    return SourcePaths(**resolved_paths), project_code
 
 
 def _design_http_exception(exc: Exception) -> HTTPException:
@@ -1188,6 +1295,100 @@ async def create_job(
 def get_job(job_id: str) -> JSONResponse:
     """Return real pipeline state, progress messages and result when complete."""
     return JSONResponse(content=_job_snapshot(job_id))
+
+
+@app.post("/jobs/{job_id}/topology/build")
+def build_fibre_topology(
+    job_id: str, _request: TopologyBuildRequest
+) -> JSONResponse:
+    """Build only from relative source paths registered inside the completed job."""
+    try:
+        with _topology_operation_lock(job_id):
+            source_paths, project_code = _topology_source_paths(job_id)
+            job_directory = _completed_job_directory(job_id)
+            dataset = assemble_topology(
+                parse_source_bundle(source_paths), project_code=project_code
+            )
+            quality_issues = validate_topology(dataset)
+            manifest = write_topology_package(
+                dataset,
+                job_directory / "topology",
+                quality_issues=quality_issues,
+            )
+            overview = FibreTopologyQuery(
+                load_topology_package(job_directory / "topology")
+            ).overview()
+            return JSONResponse(
+                status_code=201,
+                content={"manifest": manifest, "overview": overview.to_record()},
+            )
+    except Exception as exc:
+        raise _topology_http_exception(exc) from exc
+
+
+@app.get("/jobs/{job_id}/topology")
+def get_fibre_topology(job_id: str, pm: Optional[str] = None) -> JSONResponse:
+    return JSONResponse(content=_topology_query(job_id).overview(pm_code=pm).to_record())
+
+
+@app.get("/jobs/{job_id}/topology/search")
+def search_fibre_topology(job_id: str, q: str, limit: int = 50) -> JSONResponse:
+    payload = [item.to_record() for item in _topology_query(job_id).search(q, limit=limit)]
+    return JSONResponse(content=payload)
+
+
+@app.get("/jobs/{job_id}/topology/objects/{object_code}")
+def get_fibre_topology_object(job_id: str, object_code: str) -> JSONResponse:
+    try:
+        payload = _topology_query(job_id).object_details(object_code).to_record()
+    except KeyError as exc:
+        raise HTTPException(
+            404,
+            detail={
+                "code": "TOPOLOGY_OBJECT_NOT_FOUND",
+                "message": "拓扑对象不存在",
+                "context": {"object_code": object_code},
+            },
+        ) from exc
+    return JSONResponse(content=payload)
+
+
+@app.get("/jobs/{job_id}/topology/cables/{cable_code}/fibres")
+def get_fibre_matrix(job_id: str, cable_code: str) -> JSONResponse:
+    try:
+        payload = _topology_query(job_id).fibre_matrix(cable_code).to_record()
+    except KeyError as exc:
+        raise HTTPException(404, "光缆不存在") from exc
+    return JSONResponse(content=payload)
+
+
+@app.get("/jobs/{job_id}/topology/fibres/{fibre_id}/trace")
+def trace_fibre_topology(
+    job_id: str, fibre_id: str, direction: str = "BOTH"
+) -> JSONResponse:
+    try:
+        payload = _topology_query(job_id).trace(
+            fibre_id, direction=direction
+        ).to_record()
+    except KeyError as exc:
+        raise HTTPException(404, "纤芯不存在") from exc
+    except ValueError as exc:
+        raise HTTPException(422, "direction 必须是 UPSTREAM、DOWNSTREAM 或 BOTH") from exc
+    return JSONResponse(content=payload)
+
+
+@app.get("/jobs/{job_id}/topology/cables/{cable_code}/corridor")
+def get_fibre_corridor(job_id: str, cable_code: str) -> JSONResponse:
+    return JSONResponse(
+        content=_topology_query(job_id).corridor(cable_code).to_record()
+    )
+
+
+@app.get("/jobs/{job_id}/topology/quality")
+def get_fibre_topology_quality(job_id: str) -> JSONResponse:
+    package = _topology_query(job_id).package
+    payload = json.loads(dump_json(list(package.quality_issues), ensure_ascii=False))
+    return JSONResponse(content=payload)
 
 
 @app.post("/jobs/{job_id}/review/analyze")
