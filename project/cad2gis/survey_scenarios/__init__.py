@@ -21,6 +21,12 @@ from .sources import (
     inventory_source_pair,
     load_source_pair,
 )
+from .validation import (
+    ScenarioValidationReport,
+    ValidationIssue,
+    require_valid_scenario,
+    validate_projected_scenario,
+)
 
 __all__ = [
     "CapacityRule",
@@ -34,12 +40,16 @@ __all__ = [
     "ObjectCorrespondence",
     "ProjectedSurveyScenario",
     "ScenarioError",
+    "ScenarioValidationReport",
     "SourceFileFingerprint",
     "SourcePairInventory",
     "SurveyScenarioPolicy",
     "SurveySourcePair",
+    "ValidationIssue",
     "inventory_source_pair",
     "load_source_pair",
     "load_survey_scenario_policy",
     "project_source_pair",
+    "require_valid_scenario",
+    "validate_projected_scenario",
 ]
