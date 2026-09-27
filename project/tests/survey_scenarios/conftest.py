@@ -18,7 +18,9 @@ from cad2gis.survey_scenarios import (
     FieldRule,
     LayerAction,
     SurveyScenarioPolicy,
+    project_source_pair,
 )
+from cad2gis.survey_scenarios.sources import load_source_pair
 from scripts.freeze_design_input import BUSINESS_LAYERS
 
 
@@ -180,3 +182,8 @@ def policy() -> SurveyScenarioPolicy:
         demand_rule=DemandRule("NB_LOC_RES", "NB_LOC_PRO", "NB_LOC_TOT", 3, 1, 4),
         capacity_rules=(CapacityRule("CABLE", "CAPACITE", ("NB_FIBRE_U", "NB_FIBRE_D")),),
     )
+
+
+@pytest.fixture
+def projected(source_pair: SourceDirectories, policy: SurveyScenarioPolicy):
+    return project_source_pair(load_source_pair(source_pair.survey, source_pair.full, policy), policy)
