@@ -125,9 +125,16 @@ def _optional_int(value: object) -> int | None:
 
 def _file_sha256(path: Path) -> str:
     digest = sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(block)
+    files = (
+        sorted(item for item in path.iterdir() if item.stem.casefold() == "cable")
+        if path.is_dir()
+        else [path]
+    )
+    for item in files:
+        digest.update(item.name.encode("utf-8"))
+        with item.open("rb") as stream:
+            for block in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(block)
     return digest.hexdigest()
 
 
@@ -162,7 +169,13 @@ def make_evidence(
 
 def _read_cable_layer(path: Path):
     if path.is_dir():
-        candidates = sorted(path.glob("CABLE.*"))
+        candidates = sorted(
+            item
+            for item in path.iterdir()
+            if item.is_file()
+            and item.suffix.casefold() == ".shp"
+            and item.stem.casefold() == "cable"
+        )
         if not candidates:
             raise FileNotFoundError(f"No CABLE layer found in {path}")
         return gpd.read_file(candidates[0])
@@ -174,7 +187,7 @@ def _read_cable_layer(path: Path):
 
 def _parse_gis_cables(path: Path) -> tuple[tuple[RawCableRecord, ...], tuple[EvidenceRef, ...]]:
     frame = _read_cable_layer(path)
-    file_hash = _file_sha256(path) if path.is_file() else None
+    file_hash = _file_sha256(path)
     records: list[RawCableRecord] = []
     evidence: list[EvidenceRef] = []
     field_map = {
