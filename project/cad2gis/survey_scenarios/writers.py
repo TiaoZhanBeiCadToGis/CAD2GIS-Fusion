@@ -13,6 +13,7 @@ from types import MappingProxyType
 import geopandas as gpd
 import pyogrio
 
+from cad2gis.output_writer import write_template_geodataframes
 from scripts.freeze_design_input import BUSINESS_LAYERS
 
 from .models import (
@@ -22,9 +23,11 @@ from .models import (
     ProjectedSurveyScenario,
     ScenarioError,
     SurveyScenarioPolicy,
+    SurveySynthesisPolicy,
 )
+from .portable_qgis import validate_portable_qgz, write_portable_qgz
 from .projection import _canonical_frame
-from .validation import require_valid_scenario
+from .validation import require_valid_scenario, require_valid_synthesized_scenario
 
 
 @dataclass(frozen=True)
@@ -107,6 +110,7 @@ def _scenario_state_digest(scenario: ProjectedSurveyScenario) -> str:
             for item in scenario.evidence
         ],
         "correspondences": [asdict(item) for item in scenario.correspondences],
+        "transformations": [asdict(item) for item in scenario.transformations],
     }
     encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest().upper()
@@ -114,13 +118,24 @@ def _scenario_state_digest(scenario: ProjectedSurveyScenario) -> str:
 
 def write_survey_scenario_package(
     scenario: ProjectedSurveyScenario,
-    policy: SurveyScenarioPolicy,
+    policy: SurveyScenarioPolicy | SurveySynthesisPolicy,
     output_dir: Path,
+    *,
+    style_dir: Path | None = None,
+    qgz_template: Path | None = None,
 ) -> dict[str, object]:
     output = Path(output_dir)
     if output.exists() or output.is_symlink():
         raise _fail("PACKAGE_EXISTS", "scenario package destination already exists", path=str(output))
-    require_valid_scenario(scenario, policy)
+    if isinstance(policy, SurveySynthesisPolicy):
+        require_valid_synthesized_scenario(scenario, policy)
+    else:
+        require_valid_scenario(scenario, policy)
+    if (style_dir is None) != (qgz_template is None):
+        raise _fail(
+            "PORTABLE_OUTPUT_INCOMPLETE",
+            "style directory and QGZ template must be supplied together",
+        )
 
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.parent / f".{output.name}.tmp-{uuid.uuid4().hex}"
@@ -143,15 +158,54 @@ def write_survey_scenario_package(
         _write_geopackage(truth_gpkg, scenario.hidden_layers)
         _write_json(correspondence_path, [asdict(item) for item in scenario.correspondences])
 
+        public_records = [
+            _file_record(input_dir, public_gpkg, "PUBLIC_GIS"),
+            _file_record(input_dir, evidence_path, "PUBLIC_EVIDENCE"),
+        ]
+        if scenario.transformations:
+            transformations_path = input_dir / "transformations.json"
+            _write_json(transformations_path, [asdict(item) for item in scenario.transformations])
+            public_records.append(
+                _file_record(input_dir, transformations_path, "PUBLIC_TRANSFORMATIONS")
+            )
+        if style_dir is not None and qgz_template is not None:
+            source_styles = Path(style_dir)
+            shape_dir = input_dir / "Shape"
+            for path in write_template_geodataframes(scenario.public_layers, shape_dir):
+                relative = path.relative_to(input_dir).as_posix()
+                public_records.append(
+                    _file_record(input_dir, path, f"PUBLIC_SHAPEFILE:{relative}")
+                )
+            for layer in BUSINESS_LAYERS:
+                for suffix in (".qml", ".qmd"):
+                    source_style = source_styles / f"{layer}{suffix}"
+                    if source_style.is_symlink() or not source_style.is_file():
+                        raise _fail(
+                            "PORTABLE_STYLE_MISSING",
+                            "portable style sidecar is missing or unsafe",
+                            path=str(source_style),
+                        )
+                    destination_style = shape_dir / source_style.name
+                    shutil.copy2(source_style, destination_style)
+                    relative = destination_style.relative_to(input_dir).as_posix()
+                    public_records.append(
+                        _file_record(input_dir, destination_style, f"PUBLIC_STYLE:{relative}")
+                    )
+            qgz_path = shape_dir / f"{scenario.scenario_id}.qgz"
+            project_title = (
+                policy.output.project_title
+                if isinstance(policy, SurveySynthesisPolicy)
+                else scenario.scenario_id
+            )
+            write_portable_qgz(Path(qgz_template), qgz_path, project_title)
+            public_records.append(_file_record(input_dir, qgz_path, "PUBLIC_QGIS_PROJECT"))
+
         input_manifest = {
             "schema_version": "1.0",
             "scenario_id": scenario.scenario_id,
             "profile_id": scenario.profile_id,
             "semantic_digest": scenario.semantic_digest,
-            "files": [
-                _file_record(input_dir, public_gpkg, "PUBLIC_GIS"),
-                _file_record(input_dir, evidence_path, "PUBLIC_EVIDENCE"),
-            ],
+            "files": public_records,
         }
         _write_json(input_dir / "manifest.json", input_manifest)
 
@@ -160,8 +214,13 @@ def write_survey_scenario_package(
             "public_counts": {layer: len(scenario.public_layers[layer]) for layer in BUSINESS_LAYERS},
             "full_counts": {layer: len(scenario.hidden_layers[layer]) for layer in BUSINESS_LAYERS},
             "masked_fields": list(scenario.masked_fields),
-            "demand": asdict(policy.demand_rule),
-            "capacity_rules": [asdict(rule) for rule in policy.capacity_rules],
+            "demand": asdict(policy.demand if isinstance(policy, SurveySynthesisPolicy) else policy.demand_rule),
+            "capacity_rules": (
+                []
+                if isinstance(policy, SurveySynthesisPolicy)
+                else [asdict(rule) for rule in policy.capacity_rules]
+            ),
+            "transformations": len(scenario.transformations),
         }
         _write_json(temporary / "expected_checks.json", expected_checks)
         (temporary / "README.md").write_text(
@@ -177,8 +236,10 @@ def write_survey_scenario_package(
             )
 
         payload_roles = {
-            "input/survey_input.gpkg": "PUBLIC_GIS",
-            "input/evidence.jsonl": "PUBLIC_EVIDENCE",
+            **{
+                f"input/{record['path']}": str(record["role"])
+                for record in public_records
+            },
             "input/manifest.json": "PUBLIC_MANIFEST",
             "hidden_truth/full_design.gpkg": "HIDDEN_TRUTH_GIS",
             "hidden_truth/object_correspondence.json": "HIDDEN_TRUTH_CORRESPONDENCE",
@@ -193,7 +254,11 @@ def write_survey_scenario_package(
             "random_seed": scenario.random_seed,
             "semantic_digest": scenario.semantic_digest,
             "source_fingerprints": dict(sorted(scenario.source_fingerprints.items())),
-            "capacity_rules": [asdict(rule) for rule in policy.capacity_rules],
+            "capacity_rules": (
+                []
+                if isinstance(policy, SurveySynthesisPolicy)
+                else [asdict(rule) for rule in policy.capacity_rules]
+            ),
             "files": [
                 _file_record(temporary, temporary / relative, role)
                 for relative, role in payload_roles.items()
@@ -282,8 +347,6 @@ def load_public_survey_input(input_manifest: Path) -> PublicSurveyInput:
     payload = _read_json(manifest_path)
     if not isinstance(payload, dict) or not isinstance(payload.get("files"), list):
         raise _fail("PACKAGE_HASH_MISMATCH", "public manifest has an invalid shape")
-    if len(payload["files"]) != 2:
-        raise _fail("PACKAGE_HASH_MISMATCH", "public manifest must contain exactly two file entries")
     files: dict[str, Path] = {}
     for raw_record in payload["files"]:
         if not isinstance(raw_record, dict):
@@ -291,12 +354,17 @@ def load_public_survey_input(input_manifest: Path) -> PublicSurveyInput:
         role = raw_record.get("role")
         if not isinstance(role, str) or "HIDDEN" in role.upper() or "TRUTH" in role.upper():
             raise _fail("PUBLIC_TRUTH_LEAKAGE", "public manifest contains a hidden-truth role", role=role)
+        if not role.startswith("PUBLIC_"):
+            raise _fail("PACKAGE_HASH_MISMATCH", "public manifest contains an unknown role", role=role)
         path = _verify_record(manifest_path.parent, raw_record, public=True)
         if role in files:
             raise _fail("PACKAGE_HASH_MISMATCH", "public manifest contains a duplicate file role", role=role)
         files[role] = path
-    if set(files) != {"PUBLIC_GIS", "PUBLIC_EVIDENCE"}:
-        raise _fail("PACKAGE_HASH_MISMATCH", "public manifest must name exactly GIS and evidence payloads")
+    if not {"PUBLIC_GIS", "PUBLIC_EVIDENCE"}.issubset(files):
+        raise _fail("PACKAGE_HASH_MISMATCH", "public manifest must name GIS and evidence payloads")
+    for role, path in files.items():
+        if role == "PUBLIC_QGIS_PROJECT":
+            validate_portable_qgz(path)
 
     evidence: list[EvidenceRecord] = []
     for line in files["PUBLIC_EVIDENCE"].read_text(encoding="utf-8").splitlines():
