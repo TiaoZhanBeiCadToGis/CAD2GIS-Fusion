@@ -86,6 +86,16 @@ def test_degradation_is_deterministic_bounded_and_preserves_formal_facts() -> No
     assert len(_record_codes(records, "SHIFT_GEOMETRY")) == math.ceil(20 * 0.25)
     distances = [dict(record.parameters)["distance_m"] for record in records if record.operation == "SHIFT_GEOMETRY"]
     assert all(0 < float(distance) <= 5.0 for distance in distances)
+    assert all(
+        "original" not in dict(record.parameters)
+        for record in records
+        if record.operation == "MASK_OPTIONAL_FIELD"
+    )
+    assert all(
+        "original_wkt" not in dict(record.parameters)
+        for record in records
+        if record.operation == "SHIFT_GEOMETRY"
+    )
     assert result["IMB"][["NB_LOC_RES", "NB_LOC_PRO", "NB_LOC_TOT"]].equals(before_demand)
     assert result["IMB"]["CODE"].tolist() == before_codes
     conflicts = [record for record in records if record.operation == "ALTERNATE_VALUE_CONFLICT"]

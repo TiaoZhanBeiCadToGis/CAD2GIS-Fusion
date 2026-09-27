@@ -10,7 +10,7 @@
       "qgis_smoke": {"business_layers": 8, "invalid_layers": 0},
       "random_seed": 203,
       "resource_counts": {"INFRASTRUCTURE": 0, "PTECH": 49},
-      "semantic_digest": "A53FC206CF0C9AA29D0059D576B355C8FFC4976A74D3930448F1B83C7914996F",
+      "semantic_digest": "9DB31E42DB1C6B8A61BEA3C42D941E68F5934145AD8E0E9FECA8F5DAFD9779B6",
       "source_fingerprints": {"full-design/APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.gpkg": "2ED9AEF46517EA0176812AA6178553BF81DB7E35D6852247036B62C65D64A3BE"},
       "transformation_count": 174,
       "variant": "CONFLICT"
@@ -55,7 +55,7 @@
       "qgis_smoke": {"business_layers": 8, "invalid_layers": 0},
       "random_seed": 103,
       "resource_counts": {"INFRASTRUCTURE": 4, "PTECH": 4},
-      "semantic_digest": "2B4CDC33502F6AB8F7621788637EBF9448E219642A5913A350D8C355C6107E43",
+      "semantic_digest": "1B126525360AE2C789B6850FBC180C7BA183FB2DB56F51722077550513AA66DE",
       "source_fingerprints": {"full-design/AGA-Al Baraka TR2-含坐标系.gpkg": "E2B82C62EE13C82603BF25286A42FA78DA482F6FCEF86814F624164D5880A914"},
       "transformation_count": 16,
       "variant": "CONFLICT"

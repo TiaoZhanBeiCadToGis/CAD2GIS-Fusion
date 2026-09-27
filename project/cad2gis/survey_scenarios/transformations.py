@@ -81,7 +81,6 @@ def apply_controlled_degradation(
         for index in _select(rng, candidates, _count(len(candidates), rule.missing_fraction)):
             row = result[layer].loc[index]
             code = str(row.get("CODE") or f"ROW:{index}")
-            original = row[field]
             result[layer].at[index, field] = None
             transformations.append(
                 TransformationRecord(
@@ -89,7 +88,7 @@ def apply_controlled_degradation(
                     code,
                     "MASK_OPTIONAL_FIELD",
                     "CONTROLLED_MISSING",
-                    _parameter_tuple({"field": field, "original": str(original)}),
+                    _parameter_tuple({"field": field}),
                 )
             )
 
@@ -119,7 +118,6 @@ def apply_controlled_degradation(
                     _parameter_tuple(
                         {
                             "distance_m": round(distance, 9),
-                            "original_wkt": original.wkt,
                         }
                     ),
                 )
