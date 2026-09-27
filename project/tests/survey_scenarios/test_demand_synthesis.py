@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import replace
 from types import MappingProxyType
 
 import geopandas as gpd
@@ -154,3 +155,19 @@ def test_homepass_rejects_unbalanced_demand() -> None:
     with pytest.raises(ScenarioError) as exc_info:
         normalize_homepass_demand(frame, policy)
     assert exc_info.value.code == "SYNTHESIS_DEMAND_INVALID"
+
+
+def test_homepass_masks_numeric_design_relation_with_typed_null() -> None:
+    policy = replace(
+        _policy(
+            PremiseModel.HOMEPASS_FAT,
+            DemandSynthesisRule("PRESERVE_HOMEPASS", (), 0, 1, "AERIEN"),
+        ),
+        masked_fields=("IMB.AREA_BOITE_DISTANCE",),
+    )
+    frame = _homepass_frame()
+    frame["AREA_BOITE_DISTANCE"] = [1.25, 2.5]
+
+    result, _ = normalize_homepass_demand(frame, policy)
+
+    assert result["AREA_BOITE_DISTANCE"].isna().all()

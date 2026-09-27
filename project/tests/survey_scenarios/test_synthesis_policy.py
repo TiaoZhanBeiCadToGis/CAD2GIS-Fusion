@@ -123,3 +123,35 @@ def test_conflict_requires_degradation_rule(tmp_path: Path) -> None:
         "SYNTHESIS_POLICY_DEGRADATION_REQUIRED",
         lambda: load_survey_synthesis_policy(_write(tmp_path, payload)),
     )
+
+
+def test_six_reviewed_country_profile_policies_are_strict_and_distinct() -> None:
+    root = Path(__file__).parents[2] / "config" / "survey_scenarios"
+    names = (
+        "morocco_aga_minimal",
+        "morocco_aga_reuse",
+        "morocco_aga_conflict",
+        "indonesia_gorontalo_minimal",
+        "indonesia_gorontalo_reuse",
+        "indonesia_gorontalo_conflict",
+    )
+    policies = [load_survey_synthesis_policy(root / f"{name}.yaml") for name in names]
+
+    assert [policy.scenario_id for policy in policies] == [f"{name}_v1" for name in names]
+    assert len({policy.random_seed for policy in policies}) == 6
+    assert [policy.variant for policy in policies[:3]] == [
+        ScenarioVariant.MINIMAL,
+        ScenarioVariant.REUSE,
+        ScenarioVariant.CONFLICT,
+    ]
+    assert [policy.variant for policy in policies[3:]] == [
+        ScenarioVariant.MINIMAL,
+        ScenarioVariant.REUSE,
+        ScenarioVariant.CONFLICT,
+    ]
+    assert all(policy.premise_model is PremiseModel.BUILDING_ACCESS for policy in policies[:3])
+    assert all(policy.premise_model is PremiseModel.HOMEPASS_FAT for policy in policies[3:])
+    assert policies[1].resources.strategy == "PUBLIC_GEOMETRY_TRUNK"
+    assert policies[4].resources.strategy == "SOURCE_STATUS_FILTER"
+    assert policies[2].degradation is not None
+    assert policies[5].degradation is not None

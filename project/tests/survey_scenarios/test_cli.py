@@ -4,6 +4,7 @@ import json
 import shutil
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -11,6 +12,65 @@ import pytest
 from cad2gis.survey_scenarios import write_survey_scenario_package
 
 PROJECT_ROOT = Path(__file__).parents[2]
+
+
+def _synthesis_inputs(tmp_path: Path, projected) -> tuple[Path, Path, Path]:
+    from cad2gis.survey_scenarios.writers import _write_geopackage
+    from scripts.freeze_design_input import BUSINESS_LAYERS
+
+    layers = {layer: frame.copy(deep=True) for layer, frame in projected.hidden_layers.items()}
+    layers["IMB"]["TYPE_CLIENT"] = "RESIDENTIEL"
+    layers["IMB"]["RACCORDEMENT"] = "AERIEN"
+    full_gpkg = tmp_path / "full.gpkg"
+    _write_geopackage(full_gpkg, layers)
+
+    style_dir = tmp_path / "styles"
+    style_dir.mkdir()
+    for layer in BUSINESS_LAYERS:
+        (style_dir / f"{layer}.qml").write_text(f"<qml layer='{layer}'/>", encoding="utf-8")
+        (style_dir / f"{layer}.qmd").write_text(f"<qmd layer='{layer}'/>", encoding="utf-8")
+    qgz = tmp_path / "template.qgz"
+    qgs = "<qgis projectname='Old'><title>Old</title><projectlayers>" + "".join(
+        f"<maplayer><id>{layer}</id><datasource>./{layer}.shp</datasource></maplayer>"
+        for layer in BUSINESS_LAYERS
+    ) + "</projectlayers></qgis>"
+    with zipfile.ZipFile(qgz, "w") as archive:
+        archive.writestr("old.qgs", qgs)
+    return full_gpkg, style_dir, qgz
+
+
+def _synthesis_policy(tmp_path: Path, *, expected_imb: int = 2) -> Path:
+    from scripts.freeze_design_input import BUSINESS_LAYERS
+
+    counts = {layer: 1 for layer in BUSINESS_LAYERS}
+    counts.update(SITE=2, IMB=expected_imb)
+    actions = {layer: "EMPTY_SCHEMA" for layer in BUSINESS_LAYERS}
+    actions.update(SITE="COPY_SOURCE", IMB="COPY_SOURCE")
+    payload = {
+        "schema_version": "1.0",
+        "policy_version": "1.0.0",
+        "scenario_id": "synthesis_fixture",
+        "profile_id": "fixture_homepass",
+        "variant": "MINIMAL",
+        "premise_model": "HOMEPASS_FAT",
+        "random_seed": 91,
+        "expected_full_counts": counts,
+        "public_layer_actions": actions,
+        "masked_fields": ["IMB.BPE_CODE"],
+        "demand": {
+            "strategy": "PRESERVE_HOMEPASS",
+            "residential_tiers": [],
+            "commercial_every": 0,
+            "floors_divisor": 1,
+            "access_mode": "AERIEN",
+        },
+        "resources": None,
+        "degradation": None,
+        "output": {"project_title": "Synthesis fixture"},
+    }
+    path = tmp_path / f"policy-{expected_imb}.yaml"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    return path
 
 def _last_json(capsys) -> dict[str, object]:
     lines = [line for line in capsys.readouterr().out.splitlines() if line.strip()]
@@ -253,3 +313,83 @@ def test_missing_evaluation_result_returns_stable_json(
 
     assert code != 0
     assert _last_json(capsys)["error"]["code"] == "EVALUATION_RESULT_INVALID"
+
+
+def test_synthesize_cli_creates_three_formats_and_compact_summary(
+    tmp_path, projected, capsys
+) -> None:
+    from scripts.survey_scenario import main
+
+    full, styles, qgz = _synthesis_inputs(tmp_path, projected)
+    policy = _synthesis_policy(tmp_path)
+    output = tmp_path / "scenario"
+    code = main(
+        [
+            "synthesize",
+            "--full-gpkg", str(full),
+            "--policy", str(policy),
+            "--style-dir", str(styles),
+            "--qgz-template", str(qgz),
+            "--output-dir", str(output),
+        ]
+    )
+
+    summary = _last_json(capsys)
+    assert code == 0
+    assert set(summary) == {"ok", "scenario_id", "semantic_digest", "public_counts", "artifacts"}
+    assert summary["scenario_id"] == "synthesis_fixture"
+    assert summary["public_counts"]["IMB"] == 2
+    assert set(summary["artifacts"]) == {
+        "survey_input.gpkg",
+        "Shape",
+        "synthesis_fixture.qgz",
+    }
+    assert "hidden_truth" not in json.dumps(summary)
+    assert (output / "input" / "survey_input.gpkg").is_file()
+    assert (output / "input" / "Shape" / "SITE.shp").is_file()
+    assert (output / "input" / "Shape" / "synthesis_fixture.qgz").is_file()
+
+
+@pytest.mark.parametrize(
+    ("failure", "expected"),
+    [
+        ("count", "SYNTHESIS_COUNT_MISMATCH"),
+        ("style", "PORTABLE_STYLE_MISSING"),
+        ("qgz", "QGIS_TEMPLATE_UNSAFE"),
+        ("destination", "PACKAGE_EXISTS"),
+    ],
+)
+def test_synthesize_cli_returns_stable_errors(tmp_path, projected, capsys, failure, expected) -> None:
+    from scripts.survey_scenario import main
+
+    full, styles, qgz = _synthesis_inputs(tmp_path, projected)
+    policy = _synthesis_policy(tmp_path, expected_imb=3 if failure == "count" else 2)
+    output = tmp_path / "scenario"
+    if failure == "style":
+        (styles / "SITE.qmd").unlink()
+    elif failure == "qgz":
+        with zipfile.ZipFile(qgz, "w") as archive:
+            archive.writestr(
+                "unsafe.qgs",
+                "<qgis><title>Old</title><projectlayers>"
+                "<maplayer><datasource>C:/private/SITE.shp</datasource></maplayer>"
+                "</projectlayers></qgis>",
+            )
+    elif failure == "destination":
+        output.mkdir()
+
+    code = main(
+        [
+            "synthesize",
+            "--full-gpkg", str(full),
+            "--policy", str(policy),
+            "--style-dir", str(styles),
+            "--qgz-template", str(qgz),
+            "--output-dir", str(output),
+        ]
+    )
+    summary = _last_json(capsys)
+
+    assert code != 0
+    assert summary["error"]["code"] == expected
+    assert "hidden_truth" not in json.dumps(summary)

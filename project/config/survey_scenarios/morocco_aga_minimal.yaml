@@ -1,0 +1,37 @@
+schema_version: "1.0"
+policy_version: "1.0.0"
+scenario_id: morocco_aga_minimal_v1
+profile_id: morocco_aga_building_access
+variant: MINIMAL
+premise_model: BUILDING_ACCESS
+random_seed: 101
+expected_full_counts:
+  SITE: 1
+  BOITE: 46
+  PTECH: 0
+  IMB: 17
+  CABLE: 25
+  INFRASTRUCTURE: 34
+  ZPM: 1
+  ZNRO: 1
+public_layer_actions:
+  SITE: COPY_SOURCE
+  BOITE: EMPTY_SCHEMA
+  PTECH: EMPTY_SCHEMA
+  IMB: COPY_SOURCE
+  CABLE: EMPTY_SCHEMA
+  INFRASTRUCTURE: EMPTY_SCHEMA
+  ZPM: EMPTY_SCHEMA
+  ZNRO: EMPTY_SCHEMA
+masked_fields:
+  - IMB.BPE_CODE
+demand:
+  strategy: BUILDING_TIERS
+  residential_tiers: [4, 8, 12, 16]
+  commercial_every: 5
+  floors_divisor: 4
+  access_mode: SOUTERRAIN
+resources: null
+degradation: null
+output:
+  project_title: "Morocco AGA minimal survey v1"

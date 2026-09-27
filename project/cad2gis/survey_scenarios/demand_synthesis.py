@@ -68,7 +68,12 @@ def _mask_design_relations(
                         visibility="HIDDEN",
                     )
                 )
-        result.loc[:, field] = None
+        # Preserve a nullable representation compatible with the source dtype.
+        # Assigning ``None`` directly to a NumPy float column is rejected by
+        # current pandas, while ``mask`` selects NaN/pd.NA as appropriate.
+        result[field] = result[field].mask(
+            pd.Series(True, index=result.index, dtype="bool")
+        )
     return result, records
 
 
