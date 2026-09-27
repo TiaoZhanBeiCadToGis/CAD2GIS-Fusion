@@ -230,3 +230,26 @@ def test_evaluation_result_inside_hidden_truth_is_rejected(
     )
     assert code != 0
     assert _last_json(capsys)["error"]["code"] == "EVALUATION_RESULT_UNSAFE"
+
+
+def test_missing_evaluation_result_returns_stable_json(
+    tmp_path, projected, policy, capsys
+) -> None:
+    from scripts.survey_scenario import main
+
+    package = tmp_path / "scenario"
+    write_survey_scenario_package(projected, policy, package)
+    code = main(
+        [
+            "evaluate",
+            "--package",
+            str(package),
+            "--result-gpkg",
+            str(tmp_path / "missing.gpkg"),
+            "--output",
+            str(tmp_path / "report.json"),
+        ]
+    )
+
+    assert code != 0
+    assert _last_json(capsys)["error"]["code"] == "EVALUATION_RESULT_INVALID"

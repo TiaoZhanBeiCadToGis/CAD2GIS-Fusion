@@ -282,6 +282,8 @@ def load_public_survey_input(input_manifest: Path) -> PublicSurveyInput:
     payload = _read_json(manifest_path)
     if not isinstance(payload, dict) or not isinstance(payload.get("files"), list):
         raise _fail("PACKAGE_HASH_MISMATCH", "public manifest has an invalid shape")
+    if len(payload["files"]) != 2:
+        raise _fail("PACKAGE_HASH_MISMATCH", "public manifest must contain exactly two file entries")
     files: dict[str, Path] = {}
     for raw_record in payload["files"]:
         if not isinstance(raw_record, dict):
@@ -290,6 +292,8 @@ def load_public_survey_input(input_manifest: Path) -> PublicSurveyInput:
         if not isinstance(role, str) or "HIDDEN" in role.upper() or "TRUTH" in role.upper():
             raise _fail("PUBLIC_TRUTH_LEAKAGE", "public manifest contains a hidden-truth role", role=role)
         path = _verify_record(manifest_path.parent, raw_record, public=True)
+        if role in files:
+            raise _fail("PACKAGE_HASH_MISMATCH", "public manifest contains a duplicate file role", role=role)
         files[role] = path
     if set(files) != {"PUBLIC_GIS", "PUBLIC_EVIDENCE"}:
         raise _fail("PACKAGE_HASH_MISMATCH", "public manifest must name exactly GIS and evidence payloads")
