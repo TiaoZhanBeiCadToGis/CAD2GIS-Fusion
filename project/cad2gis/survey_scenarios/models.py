@@ -117,6 +117,16 @@ class SurveySynthesisPolicy:
 
 
 @dataclass(frozen=True)
+class FullDesignSource:
+    source_name: str
+    layers: Mapping[str, gpd.GeoDataFrame]
+    counts: Mapping[str, int]
+    crs: str
+    sha256: str
+    semantic_digest: str
+
+
+@dataclass(frozen=True)
 class SurveyScenarioPolicy:
     schema_version: str
     policy_version: str
@@ -181,6 +191,7 @@ __all__ = [
     "FactStatus",
     "FieldAction",
     "FieldRule",
+    "FullDesignSource",
     "LayerAction",
     "ObjectCorrespondence",
     "ProjectedSurveyScenario",
