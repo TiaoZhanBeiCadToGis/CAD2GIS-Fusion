@@ -19,6 +19,7 @@ from .models import (
     SynthesisOutputRule,
     SurveySynthesisPolicy,
     SurveyScenarioPolicy,
+    TransformationRecord,
 )
 from .evaluation import BenchmarkReport, LayerComparison, evaluate_completed_design
 from .policy import load_survey_scenario_policy
@@ -26,6 +27,7 @@ from .synthesis_policy import load_survey_synthesis_policy
 from .full_source import load_full_design_source
 from .demand_synthesis import normalize_homepass_demand, synthesize_building_access_demand
 from .synthesis import synthesize_survey_scenario
+from .resource_synthesis import add_partial_resources
 from .projection import project_source_pair
 from .sources import (
     LayerInventory,
@@ -81,8 +83,10 @@ __all__ = [
     "SurveyScenarioPolicy",
     "SurveyScenarioPackage",
     "SurveySourcePair",
+    "TransformationRecord",
     "ValidationIssue",
     "inventory_source_pair",
+    "add_partial_resources",
     "load_source_pair",
     "load_survey_scenario_policy",
     "load_survey_synthesis_policy",

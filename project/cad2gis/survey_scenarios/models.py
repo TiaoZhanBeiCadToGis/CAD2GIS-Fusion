@@ -162,6 +162,15 @@ class ObjectCorrespondence:
 
 
 @dataclass(frozen=True)
+class TransformationRecord:
+    layer: str
+    object_code: str
+    operation: str
+    rule_id: str
+    parameters: tuple[tuple[str, object], ...] = ()
+
+
+@dataclass(frozen=True)
 class ProjectedSurveyScenario:
     scenario_id: str
     profile_id: str
@@ -173,6 +182,7 @@ class ProjectedSurveyScenario:
     masked_fields: tuple[str, ...]
     source_fingerprints: Mapping[str, str]
     semantic_digest: str
+    transformations: tuple[TransformationRecord, ...] = ()
 
 
 class ScenarioError(RuntimeError):
@@ -203,4 +213,5 @@ __all__ = [
     "SynthesisOutputRule",
     "SurveySynthesisPolicy",
     "SurveyScenarioPolicy",
+    "TransformationRecord",
 ]
