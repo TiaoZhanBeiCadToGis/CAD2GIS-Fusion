@@ -21,9 +21,11 @@ from .models import (
     PublicLayerAction,
     ScenarioError,
     SurveySynthesisPolicy,
+    TransformationRecord,
 )
 from .projection import _canonical_frame
 from .resource_synthesis import add_partial_resources
+from .transformations import apply_controlled_degradation
 
 
 def _present(value: object) -> bool:
@@ -49,6 +51,7 @@ def _digest(
     public_layers: dict[str, gpd.GeoDataFrame],
     evidence: tuple[EvidenceRecord, ...],
     correspondences: tuple[ObjectCorrespondence, ...],
+    transformations: tuple[TransformationRecord, ...],
 ) -> str:
     payload = {
         "source_name": source.source_name,
@@ -61,6 +64,7 @@ def _digest(
         "public_layers": {layer: _canonical_frame(public_layers[layer]) for layer in BUSINESS_LAYERS},
         "evidence": [{**asdict(item), "status": item.status.value} for item in evidence],
         "correspondences": [asdict(item) for item in correspondences],
+        "transformations": [asdict(item) for item in transformations],
     }
     encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest().upper()
@@ -94,7 +98,21 @@ def synthesize_survey_scenario(
     else:
         resource_evidence = ()
 
-    evidence: list[EvidenceRecord] = [*demand_evidence, *resource_evidence]
+    if policy.degradation is not None:
+        degraded_layers, degradation_evidence, degradation_transformations = apply_controlled_degradation(public, policy)
+        public = {layer: degraded_layers[layer].copy(deep=True) for layer in BUSINESS_LAYERS}
+    else:
+        degradation_evidence = ()
+        degradation_transformations = ()
+
+    transformations = tuple(
+        sorted(
+            [*resource_transformations, *degradation_transformations],
+            key=lambda item: (item.layer, item.object_code, item.operation, item.rule_id),
+        )
+    )
+
+    evidence: list[EvidenceRecord] = [*demand_evidence, *resource_evidence, *degradation_evidence]
     evidence_keys = {
         (item.layer, item.object_code, item.field, item.visibility)
         for item in evidence
@@ -140,7 +158,7 @@ def synthesize_survey_scenario(
     )
     public_proxy = MappingProxyType({layer: public[layer].copy(deep=True) for layer in BUSINESS_LAYERS})
     hidden_proxy = MappingProxyType({layer: source.layers[layer].copy(deep=True) for layer in BUSINESS_LAYERS})
-    semantic_digest = _digest(source, policy, public, evidence_tuple, correspondence_tuple)
+    semantic_digest = _digest(source, policy, public, evidence_tuple, correspondence_tuple, transformations)
     return ProjectedSurveyScenario(
         scenario_id=policy.scenario_id,
         profile_id=policy.profile_id,
@@ -152,7 +170,7 @@ def synthesize_survey_scenario(
         masked_fields=tuple(sorted(policy.masked_fields)),
         source_fingerprints=MappingProxyType({f"full-design/{source.source_name}": source.sha256}),
         semantic_digest=semantic_digest,
-        transformations=resource_transformations,
+        transformations=transformations,
     )
 
 

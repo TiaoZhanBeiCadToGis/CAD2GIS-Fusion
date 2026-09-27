@@ -28,6 +28,7 @@ from .full_source import load_full_design_source
 from .demand_synthesis import normalize_homepass_demand, synthesize_building_access_demand
 from .synthesis import synthesize_survey_scenario
 from .resource_synthesis import add_partial_resources
+from .transformations import apply_controlled_degradation
 from .projection import project_source_pair
 from .sources import (
     LayerInventory,
@@ -41,7 +42,9 @@ from .validation import (
     ScenarioValidationReport,
     ValidationIssue,
     require_valid_scenario,
+    require_valid_synthesized_scenario,
     validate_projected_scenario,
+    validate_synthesized_scenario,
 )
 from .writers import (
     EvaluationTruth,
@@ -87,6 +90,7 @@ __all__ = [
     "ValidationIssue",
     "inventory_source_pair",
     "add_partial_resources",
+    "apply_controlled_degradation",
     "load_source_pair",
     "load_survey_scenario_policy",
     "load_survey_synthesis_policy",
@@ -99,6 +103,8 @@ __all__ = [
     "synthesize_survey_scenario",
     "evaluate_completed_design",
     "require_valid_scenario",
+    "require_valid_synthesized_scenario",
     "validate_projected_scenario",
+    "validate_synthesized_scenario",
     "write_survey_scenario_package",
 ]
