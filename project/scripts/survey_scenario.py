@@ -18,10 +18,14 @@ from cad2gis.survey_scenarios import (
     ScenarioError,
     evaluate_completed_design,
     inventory_source_pair,
+    load_full_design_source,
     load_source_pair,
     load_survey_scenario_policy,
+    load_survey_synthesis_policy,
     project_source_pair,
     require_valid_scenario,
+    require_valid_synthesized_scenario,
+    synthesize_survey_scenario,
     write_survey_scenario_package,
 )
 
@@ -116,6 +120,36 @@ def run_evaluate(
     return payload
 
 
+def run_synthesize(
+    full_gpkg: Path,
+    policy_path: Path,
+    style_dir: Path,
+    qgz_template: Path,
+    output_dir: Path,
+) -> dict[str, object]:
+    policy = load_survey_synthesis_policy(policy_path)
+    source = load_full_design_source(full_gpkg, policy)
+    scenario = synthesize_survey_scenario(source, policy)
+    report = require_valid_synthesized_scenario(scenario, policy)
+    write_survey_scenario_package(
+        scenario,
+        policy,
+        output_dir,
+        style_dir=style_dir,
+        qgz_template=qgz_template,
+    )
+    return {
+        "scenario_id": scenario.scenario_id,
+        "semantic_digest": scenario.semantic_digest,
+        "public_counts": report.public_counts,
+        "artifacts": [
+            "survey_input.gpkg",
+            "Shape",
+            f"{scenario.scenario_id}.qgz",
+        ],
+    }
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -132,6 +166,16 @@ def _parser() -> argparse.ArgumentParser:
     build_parser.add_argument("--policy", type=Path, required=True)
     build_parser.add_argument("--output-dir", type=Path, required=True)
 
+    synthesize_parser = subparsers.add_parser(
+        "synthesize",
+        help="synthesize a portable survey package from a complete-design GeoPackage",
+    )
+    synthesize_parser.add_argument("--full-gpkg", type=Path, required=True)
+    synthesize_parser.add_argument("--policy", type=Path, required=True)
+    synthesize_parser.add_argument("--style-dir", type=Path, required=True)
+    synthesize_parser.add_argument("--qgz-template", type=Path, required=True)
+    synthesize_parser.add_argument("--output-dir", type=Path, required=True)
+
     evaluate_parser = subparsers.add_parser("evaluate", help="evaluate a completed design")
     evaluate_parser.add_argument("--package", type=Path, required=True)
     evaluate_parser.add_argument("--result-gpkg", type=Path, required=True)
@@ -146,6 +190,14 @@ def main(argv: list[str] | None = None) -> int:
             result = run_inspect(args.survey_dir, args.full_dir, args.policy, args.output)
         elif args.command == "build":
             result = run_build(args.survey_dir, args.full_dir, args.policy, args.output_dir)
+        elif args.command == "synthesize":
+            result = run_synthesize(
+                args.full_gpkg,
+                args.policy,
+                args.style_dir,
+                args.qgz_template,
+                args.output_dir,
+            )
         else:
             result = run_evaluate(args.package, args.result_gpkg, args.output)
         _print_json({"ok": True, **result})
