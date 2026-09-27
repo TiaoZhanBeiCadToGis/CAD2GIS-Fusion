@@ -72,6 +72,16 @@ class RawTerminationRecord:
 
 
 @dataclass(frozen=True)
+class RawFibreStateRecord:
+    node_code: str
+    cable_code: str
+    tube_no: int
+    fibre_no: int
+    state: str
+    evidence: EvidenceRef
+
+
+@dataclass(frozen=True)
 class RawRouteSegment:
     cable_code: str
     tube_no: int | None
@@ -96,6 +106,7 @@ class SourceBundle:
     cables: tuple[RawCableRecord, ...]
     splices: tuple[RawSpliceRecord, ...]
     terminations: tuple[RawTerminationRecord, ...]
+    fibre_states: tuple[RawFibreStateRecord, ...]
     routes: tuple[RawRoute, ...]
     evidence: tuple[EvidenceRef, ...]
     source_digest: str
@@ -253,7 +264,7 @@ def parse_source_bundle(paths: SourcePaths) -> SourceBundle:
 
     cables, gis_evidence = _parse_gis_cables(paths.gis_path)
     terminations, bay_evidence = parse_plan_de_baie(paths.plan_de_baie)
-    splices, splice_evidence = parse_plans_de_boite(paths.plans_de_boite)
+    splices, fibre_states, splice_evidence = parse_plans_de_boite(paths.plans_de_boite)
     routes, route_evidence = parse_routes_optiques(paths.routes_optiques)
     synoptique_evidence = workbook_evidence(paths.synoptique, "SYNOPTIQUE")
     all_evidence = (
@@ -268,6 +279,7 @@ def parse_source_bundle(paths: SourcePaths) -> SourceBundle:
         cables=cables,
         splices=splices,
         terminations=terminations,
+        fibre_states=fibre_states,
         routes=routes,
         evidence=all_evidence,
         source_digest=digest,

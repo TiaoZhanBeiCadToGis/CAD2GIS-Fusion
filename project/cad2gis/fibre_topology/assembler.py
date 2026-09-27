@@ -79,6 +79,7 @@ def _all_referenced_cables(bundle: SourceBundle) -> set[str]:
     for splice in bundle.splices:
         result.update((splice.cable_a, splice.cable_b))
     result.update(item.cable_code for item in bundle.terminations)
+    result.update(item.cable_code for item in bundle.fibre_states)
     for route in bundle.routes:
         result.update(segment.cable_code for segment in route.segments)
     return result
@@ -115,6 +116,8 @@ def _fibre_keys(bundle: SourceBundle, cables: dict[str, Cable]) -> set[tuple[str
         keys.add((splice.cable_b, splice.tube_b, splice.fibre_b))
     for termination in bundle.terminations:
         keys.add((termination.cable_code, termination.tube_no, termination.fibre_no))
+    for state in bundle.fibre_states:
+        keys.add((state.cable_code, state.tube_no, state.fibre_no))
     for route in bundle.routes:
         for segment in route.segments:
             if segment.tube_no and segment.fibre_no:
@@ -166,6 +169,21 @@ def assemble_topology(
             if connection is not ConnectionState.UNKNOWN:
                 route_connection[fibre_id].append((connection, segment.evidence.evidence_id))
 
+    for raw in bundle.fibre_states:
+        fibre_id = make_fibre_id(raw.cable_code, raw.tube_no, raw.fibre_no)
+        evidence_by_id[raw.evidence.evidence_id] = raw.evidence
+        claim_links.add(
+            ClaimEvidence("fibre", fibre_id, "service_state", raw.evidence.evidence_id)
+        )
+        if raw.state == "ABONNE":
+            route_service[fibre_id].append(
+                (ServiceState.IN_SERVICE, raw.evidence.evidence_id)
+            )
+        elif raw.state in {"STOCKEE", "STOCKÉE"}:
+            route_service[fibre_id].append(
+                (ServiceState.RESERVED, raw.evidence.evidence_id)
+            )
+
     exact_connection: dict[str, set[ConnectionState]] = defaultdict(set)
     for raw in bundle.splices:
         exact_connection[make_fibre_id(raw.cable_a, raw.tube_a, raw.fibre_a)].add(
@@ -177,6 +195,12 @@ def assemble_topology(
     for raw in bundle.terminations:
         exact_connection[make_fibre_id(raw.cable_code, raw.tube_no, raw.fibre_no)].add(
             ConnectionState.TERMINATED
+        )
+    for raw in bundle.fibre_states:
+        exact_connection[make_fibre_id(raw.cable_code, raw.tube_no, raw.fibre_no)].add(
+            ConnectionState.TERMINATED
+            if raw.state == "ABONNE"
+            else ConnectionState.STORED
         )
 
     fibres: list[Fibre] = []
@@ -215,6 +239,10 @@ def assemble_topology(
                 certainty = RelationStatus.CONFIRMED
         elif ConnectionState.TERMINATED in exact_values:
             connection_state = ConnectionState.TERMINATED
+            if certainty is RelationStatus.UNKNOWN:
+                certainty = RelationStatus.CONFIRMED
+        elif ConnectionState.STORED in exact_values:
+            connection_state = ConnectionState.STORED
             if certainty is RelationStatus.UNKNOWN:
                 certainty = RelationStatus.CONFIRMED
         else:
@@ -352,6 +380,31 @@ def assemble_topology(
         )
         claim_links.add(
             ClaimEvidence("fibre", fibre_id, "termination", raw.evidence.evidence_id)
+        )
+
+    for raw in sorted(
+        (item for item in bundle.fibre_states if item.state == "ABONNE"),
+        key=lambda item: (item.cable_code, item.tube_no, item.fibre_no, item.node_code),
+    ):
+        fibre_id = make_fibre_id(raw.cable_code, raw.tube_no, raw.fibre_no)
+        cable = cables[raw.cable_code]
+        role = _role_at_node(cable, raw.node_code)
+        termination_id = _stable_id(
+            "termination", raw.node_code, raw.cable_code, raw.tube_no, raw.fibre_no
+        )
+        terminations.append(
+            Termination(
+                termination_id=termination_id,
+                endpoint_id=_endpoint_id(fibre_id, role or "B"),
+                node_code=raw.node_code,
+                terminal_kind="ABONNE",
+                status=(
+                    RelationStatus.CONFIRMED if role else RelationStatus.UNKNOWN
+                ),
+            )
+        )
+        claim_links.add(
+            ClaimEvidence("termination", termination_id, "state", raw.evidence.evidence_id)
         )
 
     routes: list[Route] = []

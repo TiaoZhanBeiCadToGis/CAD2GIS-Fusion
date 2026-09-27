@@ -11,6 +11,7 @@ from openpyxl.utils import get_column_letter
 
 from .models import EvidenceRef
 from .sources import (
+    RawFibreStateRecord,
     RawRoute,
     RawRouteSegment,
     RawSpliceRecord,
@@ -145,10 +146,15 @@ def _is_splice_header(values: tuple[object, ...]) -> bool:
 
 def parse_plans_de_boite(
     path: Path,
-) -> tuple[tuple[RawSpliceRecord, ...], tuple[EvidenceRef, ...]]:
+) -> tuple[
+    tuple[RawSpliceRecord, ...],
+    tuple[RawFibreStateRecord, ...],
+    tuple[EvidenceRef, ...],
+]:
     workbook = load_workbook(path, read_only=True, data_only=True)
     file_hash = _workbook_hash(path)
     records: list[RawSpliceRecord] = []
+    fibre_states: list[RawFibreStateRecord] = []
     evidence: list[EvidenceRef] = []
     try:
         for sheet in workbook.worksheets:
@@ -165,6 +171,36 @@ def parse_plans_de_boite(
                 right_fibre = _number(values[4]) if len(values) > 4 else None
                 right_tube = _number(values[5]) if len(values) > 5 else None
                 right_cable = _text(values[6]) if len(values) > 6 else None
+                if (
+                    left_cable
+                    and left_tube
+                    and left_fibre
+                    and relation
+                    and relation.upper() in {"ABONNE", "STOCKEE", "STOCKÉE"}
+                ):
+                    cell_range = f"A{row_no}:G{row_no}"
+                    ref = make_evidence(
+                        source_kind="PLAN_DE_BOITE_FIBRE_STATE",
+                        path=path,
+                        locator=f"{sheet.title}!{cell_range}",
+                        sheet_name=sheet.title,
+                        cell_range=cell_range,
+                        raw_value=list(values[:7]),
+                        normalized_value=relation.upper(),
+                        file_sha256=file_hash,
+                    )
+                    evidence.append(ref)
+                    fibre_states.append(
+                        RawFibreStateRecord(
+                            node_code=node_code,
+                            cable_code=left_cable,
+                            tube_no=left_tube,
+                            fibre_no=left_fibre,
+                            state=relation.upper(),
+                            evidence=ref,
+                        )
+                    )
+                    continue
                 if not all(
                     (
                         left_cable,
@@ -203,7 +239,7 @@ def parse_plans_de_boite(
                 )
     finally:
         workbook.close()
-    return tuple(records), tuple(evidence)
+    return tuple(records), tuple(fibre_states), tuple(evidence)
 
 
 def _node_from_label(value: object) -> str | None:
@@ -261,8 +297,16 @@ def parse_routes_optiques(
                     segments.append(
                         RawRouteSegment(
                             cable_code=cable,
-                            tube_no=_number(values[tube_col]) if len(values) > tube_col else None,
-                            fibre_no=_number(values[fibre_col]) if len(values) > fibre_col else None,
+                            tube_no=(
+                                _number(values[tube_col])
+                                if sequence == 1 and len(values) > tube_col
+                                else None
+                            ),
+                            fibre_no=(
+                                _number(values[fibre_col])
+                                if sequence == 1 and len(values) > fibre_col
+                                else None
+                            ),
                             state=(state or "UNKNOWN").upper(),
                             node_code=_node_from_label(values[node_col]) if len(values) > node_col else None,
                             evidence=ref,
