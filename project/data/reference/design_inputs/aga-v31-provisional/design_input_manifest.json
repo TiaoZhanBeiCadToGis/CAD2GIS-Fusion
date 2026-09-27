@@ -43,8 +43,8 @@
     {
       "path": "project/config/design/profiles/morocco_aga.yaml",
       "role": "PROJECT_PROFILE",
-      "sha256": "C4099156ED9CF193881F0A0A63D7A15134F25BFEA64881AC131A0AC3C9E43881",
-      "size_bytes": 2633
+      "sha256": "0A3647AD7FA320F14D3F3837E92A33138ABF83B035A8538A62371751B5C1ECEB",
+      "size_bytes": 2561
     },
     {
       "path": "project/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2-audit.gpkg",
@@ -73,8 +73,8 @@
     {
       "path": "project/config/regression_profiles.json",
       "role": "REGRESSION_PROFILE",
-      "sha256": "B7B47C658977C40AF8D0EF7C0764E8E1973B78313D8956A2596685EF3157D72D",
-      "size_bytes": 1261
+      "sha256": "D7FAED45C12890E6AE547C9518B0A9003A1FBF4007F0031DFEE4F84D5787DEA6",
+      "size_bytes": 1234
     },
     {
       "path": "project/data/cad_input/AGA-Al Baraka TR2-含坐标系.dwg",
