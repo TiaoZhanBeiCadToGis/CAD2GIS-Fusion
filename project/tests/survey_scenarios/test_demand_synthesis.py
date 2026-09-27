@@ -171,3 +171,18 @@ def test_homepass_masks_numeric_design_relation_with_typed_null() -> None:
     result, _ = normalize_homepass_demand(frame, policy)
 
     assert result["AREA_BOITE_DISTANCE"].isna().all()
+
+
+def test_masking_rejects_unknown_configured_field() -> None:
+    policy = replace(
+        _policy(
+            PremiseModel.HOMEPASS_FAT,
+            DemandSynthesisRule("PRESERVE_HOMEPASS", (), 0, 1, "AERIEN"),
+        ),
+        masked_fields=("IMB.NOT_A_REAL_FIELD",),
+    )
+
+    with pytest.raises(ScenarioError) as exc_info:
+        normalize_homepass_demand(_homepass_frame(), policy)
+
+    assert exc_info.value.code == "SYNTHESIS_MASK_FIELD_INVALID"

@@ -10,7 +10,12 @@ from cad2gis.survey_scenarios import ScenarioError
 from scripts.freeze_design_input import BUSINESS_LAYERS
 
 
-def _qgz(path: Path, datasource: str = "./SITE.shp") -> Path:
+def _qgz(
+    path: Path,
+    datasource: str = "./SITE.shp",
+    *,
+    additional_datasource: str | None = None,
+) -> Path:
     datasources = {
         layer: datasource if layer == "SITE" else f"./{layer}.shp"
         for layer in BUSINESS_LAYERS
@@ -22,6 +27,14 @@ def _qgz(path: Path, datasource: str = "./SITE.shp") -> Path:
         + "".join(
             f"<maplayer><id>{layer}</id><datasource>{source}</datasource></maplayer>"
             for layer, source in datasources.items()
+        )
+        + (
+            ""
+            if additional_datasource is None
+            else (
+                "<maplayer><id>CONTEXT</id>"
+                f"<datasource>{additional_datasource}</datasource></maplayer>"
+            )
         )
         + "</projectlayers></qgis>"
     )
@@ -80,4 +93,18 @@ def test_portable_qgz_rejects_unsafe_business_datasource(tmp_path, datasource) -
             tmp_path / "out.qgz",
             "Unsafe",
         )
+    assert exc_info.value.code == "QGIS_TEMPLATE_UNSAFE"
+
+
+def test_portable_qgz_rejects_absolute_non_business_datasource(tmp_path) -> None:
+    from cad2gis.survey_scenarios.portable_qgis import write_portable_qgz
+
+    template = _qgz(
+        tmp_path / "unsafe-context.qgz",
+        additional_datasource="/private/context.tif",
+    )
+
+    with pytest.raises(ScenarioError) as exc_info:
+        write_portable_qgz(template, tmp_path / "out.qgz", "Unsafe context")
+
     assert exc_info.value.code == "QGIS_TEMPLATE_UNSAFE"

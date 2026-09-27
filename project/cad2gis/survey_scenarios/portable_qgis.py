@@ -25,6 +25,17 @@ def _business_datasource(source: str) -> str | None:
 
 
 def _validate_datasource(source: str) -> str | None:
+    raw = source.strip()
+    path_part = raw.split("|", 1)[0].strip()
+    windows_path = PureWindowsPath(path_part)
+    posix_path = PurePosixPath(path_part.replace("\\", "/"))
+    if (
+        windows_path.is_absolute()
+        or posix_path.is_absolute()
+        or path_part.startswith("\\\\")
+        or raw.lower().startswith("file:")
+    ):
+        raise _fail("QGIS datasource contains an absolute filesystem reference", datasource=source)
     plain = _business_datasource(source)
     if plain is None:
         return None

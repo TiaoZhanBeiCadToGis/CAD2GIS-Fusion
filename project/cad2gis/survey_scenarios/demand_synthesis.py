@@ -55,7 +55,11 @@ def _mask_design_relations(
     for field_ref in policy.masked_fields:
         layer, separator, field = field_ref.partition(".")
         if not separator or layer != "IMB" or field not in result.columns:
-            continue
+            raise ScenarioError(
+                "SYNTHESIS_MASK_FIELD_INVALID",
+                "configured IMB mask field is missing or invalid",
+                context={"field": field_ref},
+            )
         for index, row in result.iterrows():
             if _present(row[field]):
                 records.append(
