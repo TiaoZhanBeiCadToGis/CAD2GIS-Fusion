@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields, is_dataclass
 from enum import Enum
+from math import isfinite
 from typing import Any, Mapping
 
 
@@ -260,3 +261,28 @@ class TopologyDataset:
             if {item.endpoint_a_id, item.endpoint_b_id} == requested:
                 return item
         raise KeyError((endpoint_a_id, endpoint_b_id))
+
+    def to_record(self) -> dict[str, Any]:
+        return _to_record(self)
+
+
+def _to_record(value: Any) -> Any:
+    if isinstance(value, Enum):
+        return value.value
+    if is_dataclass(value):
+        return {item.name: _to_record(getattr(value, item.name)) for item in fields(value)}
+    if isinstance(value, Mapping):
+        return {
+            str(key): _to_record(item)
+            for key, item in sorted(value.items(), key=lambda pair: str(pair[0]))
+        }
+    if isinstance(value, (tuple, list, set)):
+        return [_to_record(item) for item in value]
+    if isinstance(value, float) and not isfinite(value):
+        return None
+    if hasattr(value, "item") and callable(value.item):
+        try:
+            return _to_record(value.item())
+        except (TypeError, ValueError):
+            pass
+    return value
