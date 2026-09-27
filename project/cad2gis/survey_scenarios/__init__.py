@@ -7,6 +7,7 @@ from .models import (
     FactStatus,
     FieldAction,
     FieldRule,
+    FullDesignSource,
     LayerAction,
     ObjectCorrespondence,
     ProjectedSurveyScenario,
@@ -22,6 +23,7 @@ from .models import (
 from .evaluation import BenchmarkReport, LayerComparison, evaluate_completed_design
 from .policy import load_survey_scenario_policy
 from .synthesis_policy import load_survey_synthesis_policy
+from .full_source import load_full_design_source
 from .projection import project_source_pair
 from .sources import (
     LayerInventory,
@@ -57,6 +59,7 @@ __all__ = [
     "FactStatus",
     "FieldAction",
     "FieldRule",
+    "FullDesignSource",
     "LayerAction",
     "LayerComparison",
     "LayerInventory",
@@ -82,6 +85,7 @@ __all__ = [
     "load_survey_scenario_policy",
     "load_survey_synthesis_policy",
     "load_evaluation_truth",
+    "load_full_design_source",
     "load_public_survey_input",
     "project_source_pair",
     "evaluate_completed_design",
