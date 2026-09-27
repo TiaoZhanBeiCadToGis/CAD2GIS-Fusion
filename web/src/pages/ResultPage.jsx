@@ -12,6 +12,7 @@ import {
   Gauge,
   GitBranch,
   Layers3,
+  Network,
   Plus,
   ScanSearch,
   ShieldCheck,
@@ -208,6 +209,7 @@ function ResultPage() {
         <BorderGlow as="section" className="downloads-card" data-scene-card>
           <div className="result-card-title"><div><small>OUTPUT ARTIFACTS</small><h2>交付文件</h2></div><span>{outputFiles.length} FILES</span></div>
           <a className="report-link" href={`${API_ROOT}/jobs/${encodeURIComponent(jobId)}/bundle`}>下载完整交付 ZIP（工程、图层、样式、审计）</a>
+          <Link className="report-link" to={`/topology/${encodeURIComponent(jobId)}`}><Network size={16} /> 打开光纤拓扑工作台（物理、纤芯、证据与容量）</Link>
           <div className="qgis-build"><p>QGIS 工程构建：{({ built: '已生成', completed: '已生成', failed: '失败', unavailable: '不可用', skipped: '已跳过' })[result.qgis_build?.status] || result.qgis_build?.status || '未请求'}</p>{(result.qgis_build?.message || result.qgis_build?.reason) && <details><summary>查看构建记录</summary><pre>{result.qgis_build.message || result.qgis_build.reason}</pre></details>}</div>
           <div className="file-list">
             {outputFiles.length ? outputFiles.map((name) => (

@@ -46,6 +46,60 @@ export async function getJob(jobId) {
   return parseResponse(await fetch(`${API_ROOT}/jobs/${encodeURIComponent(jobId)}`, { cache: 'no-store' }))
 }
 
+export async function getTopologyOverview(jobId, { pm, signal } = {}) {
+  const params = new URLSearchParams()
+  if (pm) params.set('pm', pm)
+  const query = params.size ? `?${params}` : ''
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/topology${query}`,
+    { cache: 'no-store', signal },
+  ))
+}
+
+export async function searchTopology(jobId, text, { signal, limit = 50 } = {}) {
+  const params = new URLSearchParams({ q: text, limit: String(limit) })
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/topology/search?${params}`,
+    { cache: 'no-store', signal },
+  ))
+}
+
+export async function getTopologyObject(jobId, objectCode, { signal } = {}) {
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/topology/objects/${encodeURIComponent(objectCode)}`,
+    { cache: 'no-store', signal },
+  ))
+}
+
+export async function getFibreMatrix(jobId, cableCode, { signal } = {}) {
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/topology/cables/${encodeURIComponent(cableCode)}/fibres`,
+    { cache: 'no-store', signal },
+  ))
+}
+
+export async function traceFibre(jobId, fibreId, { direction = 'BOTH', signal } = {}) {
+  const params = new URLSearchParams({ direction })
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/topology/fibres/${encodeURIComponent(fibreId)}/trace?${params}`,
+    { cache: 'no-store', signal },
+  ))
+}
+
+export async function getTopologyCorridor(jobId, cableCode, { signal } = {}) {
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/topology/cables/${encodeURIComponent(cableCode)}/corridor`,
+    { cache: 'no-store', signal },
+  ))
+}
+
+export async function getTopologyQuality(jobId, { signal } = {}) {
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/topology/quality`,
+    { cache: 'no-store', signal },
+  ))
+}
+
 export async function analyzeReview(jobId, payload, options = {}) {
   return parseResponse(await fetch(
     `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/review/analyze`,
