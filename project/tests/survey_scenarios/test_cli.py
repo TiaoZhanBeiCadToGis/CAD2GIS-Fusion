@@ -393,3 +393,33 @@ def test_synthesize_cli_returns_stable_errors(tmp_path, projected, capsys, failu
     assert code != 0
     assert summary["error"]["code"] == expected
     assert "hidden_truth" not in json.dumps(summary)
+
+
+def test_tracked_real_scenario_baseline_matches_six_policies_without_payloads() -> None:
+    from cad2gis.survey_scenarios import load_survey_synthesis_policy
+
+    baseline_path = PROJECT_ROOT / "config" / "baselines" / "morocco_indonesia_survey_scenarios.json"
+    policy_root = PROJECT_ROOT / "config" / "survey_scenarios"
+    baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
+    names = (
+        "morocco_aga_minimal",
+        "morocco_aga_reuse",
+        "morocco_aga_conflict",
+        "indonesia_gorontalo_minimal",
+        "indonesia_gorontalo_reuse",
+        "indonesia_gorontalo_conflict",
+    )
+    policies = [load_survey_synthesis_policy(policy_root / f"{name}.yaml") for name in names]
+
+    assert set(baseline["scenarios"]) == {policy.scenario_id for policy in policies}
+    assert len({policy.random_seed for policy in policies}) == 6
+    for policy in policies:
+        record = baseline["scenarios"][policy.scenario_id]
+        assert record["profile_id"] == policy.profile_id
+        assert record["variant"] == policy.variant.value
+        assert record["premise_model"] == policy.premise_model.value
+        assert record["policy_version"] == policy.policy_version
+        assert record["random_seed"] == policy.random_seed
+        assert record["full_counts"] == dict(policy.expected_full_counts)
+        assert record["qgis_smoke"] == {"business_layers": 8, "invalid_layers": 0}
+        assert all(not Path(name).is_absolute() for name in record["source_fingerprints"])
