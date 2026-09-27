@@ -25,6 +25,24 @@ class FieldAction(str, Enum):
     MASK_NULL = "MASK_NULL"
 
 
+class ScenarioVariant(str, Enum):
+    MINIMAL = "MINIMAL"
+    REUSE = "REUSE"
+    CONFLICT = "CONFLICT"
+
+
+class PremiseModel(str, Enum):
+    BUILDING_ACCESS = "BUILDING_ACCESS"
+    HOMEPASS_FAT = "HOMEPASS_FAT"
+
+
+class PublicLayerAction(str, Enum):
+    COPY_SOURCE = "COPY_SOURCE"
+    EMPTY_SCHEMA = "EMPTY_SCHEMA"
+    SYNTHESIZE_RESOURCE = "SYNTHESIZE_RESOURCE"
+    FILTER_SOURCE = "FILTER_SOURCE"
+
+
 @dataclass(frozen=True)
 class FieldRule:
     action: FieldAction
@@ -47,6 +65,55 @@ class CapacityRule:
     layer: str
     capacity_field: str
     allocation_fields: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class DemandSynthesisRule:
+    strategy: str
+    residential_tiers: tuple[int, ...]
+    commercial_every: int
+    floors_divisor: int
+    access_mode: str
+
+
+@dataclass(frozen=True)
+class ResourceSynthesisRule:
+    strategy: str
+    accepted_statuses: tuple[str, ...]
+    anchor_count: int
+    spacing_m: float
+
+
+@dataclass(frozen=True)
+class DegradationRule:
+    nullable_fields: tuple[str, ...]
+    missing_fraction: float
+    shift_fraction: float
+    max_shift_m: float
+    conflict_fields: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class SynthesisOutputRule:
+    project_title: str
+
+
+@dataclass(frozen=True)
+class SurveySynthesisPolicy:
+    schema_version: str
+    policy_version: str
+    scenario_id: str
+    profile_id: str
+    variant: ScenarioVariant
+    premise_model: PremiseModel
+    random_seed: int
+    expected_full_counts: Mapping[str, int]
+    public_layer_actions: Mapping[str, PublicLayerAction]
+    masked_fields: tuple[str, ...]
+    demand: DemandSynthesisRule
+    resources: ResourceSynthesisRule | None
+    degradation: DegradationRule | None
+    output: SynthesisOutputRule
 
 
 @dataclass(frozen=True)
@@ -107,7 +174,9 @@ class ScenarioError(RuntimeError):
 
 __all__ = [
     "CapacityRule",
+    "DegradationRule",
     "DemandRule",
+    "DemandSynthesisRule",
     "EvidenceRecord",
     "FactStatus",
     "FieldAction",
@@ -115,6 +184,12 @@ __all__ = [
     "LayerAction",
     "ObjectCorrespondence",
     "ProjectedSurveyScenario",
+    "PremiseModel",
+    "PublicLayerAction",
+    "ResourceSynthesisRule",
+    "ScenarioVariant",
     "ScenarioError",
+    "SynthesisOutputRule",
+    "SurveySynthesisPolicy",
     "SurveyScenarioPolicy",
 ]
