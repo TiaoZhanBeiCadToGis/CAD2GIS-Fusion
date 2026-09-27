@@ -34,7 +34,7 @@ class QgisValueDomainArtifactTests(unittest.TestCase):
         return value_maps
 
     def test_morocco_qgz_and_qml_preserve_editor_domains(self):
-        maps = self._assert_delivery("Morocco", "AGA_Morocco.qgz", 26)
+        maps = self._assert_delivery("Morocco", "AGA_Morocco.qgz", 29)
 
         self.assertEqual(
             maps[("SITE", "TYPE")],
@@ -46,6 +46,16 @@ class QgisValueDomainArtifactTests(unittest.TestCase):
             for field in qml_root.findall("./fieldConfiguration/field")
         }
         self.assertEqual(qml_fields["TYPE"], "ValueMap")
+        self.assertEqual(maps[("IMB", "TYPE_VOIE")], ["RUE", "AV", "BD", "NR"])
+        self.assertEqual(maps[("SITE", "MODE_POSE")], ["ARMOIRE DE RUE"])
+        self.assertEqual(maps[("PTECH", "TYPE_APPUI")], ["NA", "NR"])
+        self.assertIn("PRIVE", maps[("IMB", "TYPE_CLIEN")])
+        self.assertEqual(
+            maps[("PTECH", "NATURE")][-5:],
+            ["PNP4", "PNS1", "PNS2", "PNS3", "AUTRE"],
+        )
+        self.assertIn("SOUTERRAIN", maps[("IMB", "RACCORDEME")])
+        self.assertNotIn("SOUSTERRAIN", maps[("IMB", "RACCORDEME")])
 
     def test_indonesia_qgz_uses_only_reviewed_project_domains(self):
         maps = self._assert_delivery(
@@ -55,6 +65,9 @@ class QgisValueDomainArtifactTests(unittest.TestCase):
         self.assertEqual(maps[("SITE", "TYPE")], ["FDT"])
         self.assertEqual(maps[("BOITE", "TYPE")], ["FAT"])
         self.assertEqual(maps[("PTECH", "NATURE")], ["AUTRE"])
+        self.assertEqual(maps[("SITE", "MODE_POSE")], ["AERIEN"])
+        self.assertNotIn(("PTECH", "TYPE_APPUI"), maps)
+        self.assertNotIn("PRIVE", maps[("IMB", "TYPE_CLIEN")])
         self.assertNotIn("NRO", maps[("SITE", "TYPE")])
 
 

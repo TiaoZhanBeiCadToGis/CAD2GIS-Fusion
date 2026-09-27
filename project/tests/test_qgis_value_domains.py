@@ -24,7 +24,7 @@ class QgisValueDomainTests(unittest.TestCase):
     def test_morocco_profile_loads_only_resolved_schema_domains(self):
         result = load_profile_value_maps(PROJECT_ROOT, "morocco")
 
-        self.assertEqual(len(result.value_maps), 26)
+        self.assertEqual(len(result.value_maps), 29)
         self.assertEqual(
             _values(result, "SITE", "TYPE"),
             [
@@ -36,22 +36,51 @@ class QgisValueDomainTests(unittest.TestCase):
                 "SHELTER",
             ],
         )
-        self.assertEqual(len(_values(result, "PTECH", "NATURE")), 118)
+        self.assertEqual(len(_values(result, "PTECH", "NATURE")), 121)
+        self.assertEqual(
+            _values(result, "PTECH", "NATURE")[-5:],
+            ["PNP4", "PNS1", "PNS2", "PNS3", "AUTRE"],
+        )
+        self.assertEqual(
+            _values(result, "PTECH", "TYPE_APPUI"), ["NA", "NR"]
+        )
         self.assertEqual(
             _values(result, "BOITE", "TYPE"), ["BPE", "PBO", "BPI", "PTO"]
         )
         self.assertEqual(
-            result.unresolved,
-            {
-                ("IMB", "TYPE_VOIE"): "l_imb_type_voie",
-                ("SITE", "MODE_POSE"): "l_site_type_phy",
-            },
+            _values(result, "IMB", "TYPE_VOIE"), ["RUE", "AV", "BD", "NR"]
         )
+        self.assertEqual(
+            _values(result, "SITE", "MODE_POSE"), ["ARMOIRE DE RUE"]
+        )
+        self.assertEqual(
+            _values(result, "IMB", "TYPE_CLIENT"),
+            [
+                "RESIDENTIEL",
+                "PROFESSIONNEL",
+                "ADMINISTRATION",
+                "ENTREPRISE",
+                "OPERATEUR",
+                "PRIVE",
+            ],
+        )
+        self.assertEqual(
+            _values(result, "IMB", "RACCORDEMENT"),
+            ["SOUTERRAIN", "FACADE", "AERIEN", "COLONNE MONTANTE"],
+        )
+        self.assertNotIn(
+            "EN COURS DE DEPMOIEMENT", _values(result, "BOITE", "STATUT")
+        )
+        self.assertEqual(
+            _values(result, "IMB", "SOUS_SOL_COMMUN"), ["OUI", "NON", "NC"]
+        )
+        self.assertEqual(result.unresolved, {})
 
     def test_indonesia_profile_is_scoped_to_reviewed_local_options(self):
         result = load_profile_value_maps(PROJECT_ROOT, "indonesia")
 
         self.assertEqual(_values(result, "SITE", "TYPE"), ["FDT"])
+        self.assertEqual(_values(result, "SITE", "MODE_POSE"), ["AERIEN"])
         self.assertEqual(_values(result, "BOITE", "TYPE"), ["FAT"])
         self.assertEqual(_values(result, "PTECH", "TYPE"), ["APPUI"])
         self.assertEqual(_values(result, "PTECH", "NATURE"), ["AUTRE"])
@@ -59,6 +88,9 @@ class QgisValueDomainTests(unittest.TestCase):
             _values(result, "IMB", "TYPE_CLIENT"),
             ["ADMINISTRATION", "RESIDENTIEL"],
         )
+        self.assertNotIn(("PTECH", "TYPE_APPUI"), result.value_maps)
+        self.assertNotIn("PRIVE", _values(result, "IMB", "TYPE_CLIENT"))
+        self.assertNotIn("ARMOIRE DE RUE", _values(result, "SITE", "MODE_POSE"))
         self.assertNotIn("NRO", _values(result, "SITE", "TYPE"))
         self.assertEqual(result.unresolved, {})
 
