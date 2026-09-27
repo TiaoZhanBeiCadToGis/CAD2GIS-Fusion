@@ -637,6 +637,23 @@ def _write_template_shapefile(
     geometry_type = _TEMPLATE_LAYER_GEOMETRY[layer_name]
     gdf = _to_geodataframe(features, crs=crs, layer_name=layer_name)
 
+    _write_template_geodataframe(gdf, shp_path, layer_name)
+
+
+def _write_template_geodataframe(gdf, shp_path: Path, layer_name: str) -> None:
+    """Write one canonical GeoDataFrame using the reference DBF contract."""
+    import geopandas as gpd
+    import pyogrio
+    from shapely.geometry import Polygon
+
+    layer_name = layer_name.upper()
+    if layer_name not in _TEMPLATE_LAYER_GEOMETRY:
+        raise OutputError(f"Unknown template layer: {layer_name}")
+    if not isinstance(gdf, gpd.GeoDataFrame):
+        raise OutputError(f"Template layer {layer_name} is not a GeoDataFrame")
+    gdf = _apply_morocco_template_schema(gdf.copy(deep=True), layer_name)
+    geometry_type = _TEMPLATE_LAYER_GEOMETRY[layer_name]
+
     def normalise(row):
         geometry = row.geometry
         if geometry is None or geometry.is_empty:
@@ -702,6 +719,41 @@ def _write_template_shapefile(
     except Exception as ex:
         raise OutputError(f"模板 Shapefile 写入失败: {shp_path} → {ex}")
     shp_path.with_suffix(".cpg").write_text("UTF-8", encoding="ascii")
+
+
+def write_template_geodataframes(layers, shape_dir: str | Path) -> tuple[Path, ...]:
+    """Write the exact eight-layer portable Shape bundle from GeoDataFrames.
+
+    Every layer is emitted even when empty.  Returned paths include the five
+    required sidecars for each family so callers can hash the complete public
+    delivery instead of treating a Shapefile as a single file.
+    """
+    import geopandas as gpd
+
+    actual = {str(name).upper() for name in layers}
+    expected = set(_TEMPLATE_LAYER_ORDER)
+    if actual != expected:
+        raise OutputError(
+            "Template GeoDataFrame set must contain exactly the eight business "
+            f"layers; missing={sorted(expected - actual)}, extra={sorted(actual - expected)}"
+        )
+    root = Path(shape_dir)
+    root.mkdir(parents=True, exist_ok=True)
+    written: list[Path] = []
+    for layer in _TEMPLATE_LAYER_ORDER:
+        frame = layers[layer]
+        if not isinstance(frame, gpd.GeoDataFrame):
+            raise OutputError(f"Template layer {layer} is not a GeoDataFrame")
+        if frame.crs is None:
+            raise OutputError(f"Template layer {layer} has no CRS")
+        shp_path = root / f"{layer}.shp"
+        _write_template_geodataframe(frame, shp_path, layer)
+        for suffix in (".shp", ".shx", ".dbf", ".prj", ".cpg"):
+            sidecar = shp_path.with_suffix(suffix)
+            if not sidecar.is_file():
+                raise OutputError(f"Missing required Shapefile sidecar: {sidecar}")
+            written.append(sidecar)
+    return tuple(written)
 
 
 def write_output_by_layer(

@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import json
+import hashlib
+import zipfile
+from dataclasses import replace
 from pathlib import Path
 
 import geopandas as gpd
@@ -15,6 +18,22 @@ def _write(root: Path, projected, policy):
     from cad2gis.survey_scenarios import write_survey_scenario_package
 
     return write_survey_scenario_package(projected, policy, root)
+
+
+def _portable_sources(root: Path) -> tuple[Path, Path]:
+    style_dir = root / "styles"
+    style_dir.mkdir()
+    for layer in BUSINESS_LAYERS:
+        (style_dir / f"{layer}.qml").write_text(f"<qml layer='{layer}'/>", encoding="utf-8")
+        (style_dir / f"{layer}.qmd").write_text(f"<qmd layer='{layer}'/>", encoding="utf-8")
+    template = root / "template.qgz"
+    qgs = "<qgis projectname='Old'><title>Old</title><projectlayers>" + "".join(
+        f"<maplayer><id>{layer}</id><datasource>./{layer}.shp</datasource></maplayer>"
+        for layer in BUSINESS_LAYERS
+    ) + "</projectlayers></qgis>"
+    with zipfile.ZipFile(template, "w") as archive:
+        archive.writestr("old.qgs", qgs)
+    return style_dir, template
 
 
 def _assert_code(code: str, action) -> None:
@@ -153,6 +172,126 @@ def test_public_manifest_requires_exactly_two_unique_roles(tmp_path, projected, 
     manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
 
     _assert_code("PACKAGE_HASH_MISMATCH", lambda: load_public_survey_input(manifest_path))
+
+
+def test_portable_package_hashes_every_public_artifact(tmp_path, projected, policy) -> None:
+    from cad2gis.survey_scenarios import load_public_survey_input, write_survey_scenario_package
+
+    style_dir, template = _portable_sources(tmp_path)
+    root = tmp_path / "scenario"
+    root_manifest = write_survey_scenario_package(
+        projected,
+        policy,
+        root,
+        style_dir=style_dir,
+        qgz_template=template,
+    )
+    public = load_public_survey_input(root / "input" / "manifest.json")
+    public_manifest = json.loads((root / "input" / "manifest.json").read_text(encoding="utf-8"))
+    public_paths = {item["path"] for item in public_manifest["files"]}
+    root_paths = {item["path"] for item in root_manifest["files"]}
+    expected_portable = {
+        f"Shape/{layer}{suffix}"
+        for layer in BUSINESS_LAYERS
+        for suffix in (".shp", ".shx", ".dbf", ".prj", ".cpg", ".qml", ".qmd")
+    } | {"Shape/fixture.qgz"}
+
+    assert public.scenario_id == "fixture"
+    assert expected_portable.issubset(public_paths)
+    assert {f"input/{path}" for path in expected_portable}.issubset(root_paths)
+
+
+def test_portable_public_manifest_rejects_tampered_sidecar(tmp_path, projected, policy) -> None:
+    from cad2gis.survey_scenarios import load_public_survey_input, write_survey_scenario_package
+
+    style_dir, template = _portable_sources(tmp_path)
+    root = tmp_path / "scenario"
+    write_survey_scenario_package(
+        projected,
+        policy,
+        root,
+        style_dir=style_dir,
+        qgz_template=template,
+    )
+    with (root / "input" / "Shape" / "SITE.qml").open("a", encoding="utf-8") as handle:
+        handle.write("tamper")
+    _assert_code(
+        "PACKAGE_HASH_MISMATCH",
+        lambda: load_public_survey_input(root / "input" / "manifest.json"),
+    )
+
+
+def test_portable_public_manifest_rejects_hidden_optional_role(tmp_path, projected, policy) -> None:
+    from cad2gis.survey_scenarios import load_public_survey_input, write_survey_scenario_package
+
+    style_dir, template = _portable_sources(tmp_path)
+    root = tmp_path / "scenario"
+    write_survey_scenario_package(
+        projected,
+        policy,
+        root,
+        style_dir=style_dir,
+        qgz_template=template,
+    )
+    manifest_path = root / "input" / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["files"][2]["role"] = "HIDDEN_PRESENTATION"
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    _assert_code("PUBLIC_TRUTH_LEAKAGE", lambda: load_public_survey_input(manifest_path))
+
+
+def test_public_loader_rejects_rehashed_unsafe_qgz(tmp_path, projected, policy) -> None:
+    from cad2gis.survey_scenarios import load_public_survey_input, write_survey_scenario_package
+
+    style_dir, template = _portable_sources(tmp_path)
+    root = tmp_path / "scenario"
+    write_survey_scenario_package(
+        projected,
+        policy,
+        root,
+        style_dir=style_dir,
+        qgz_template=template,
+    )
+    qgz = root / "input" / "Shape" / "fixture.qgz"
+    with zipfile.ZipFile(qgz) as archive:
+        members = {name: archive.read(name) for name in archive.namelist()}
+    qgs_name = next(name for name in members if name.endswith(".qgs"))
+    members[qgs_name] = members[qgs_name].replace(b"./SITE.shp", b"C:/private/SITE.shp")
+    with zipfile.ZipFile(qgz, "w") as archive:
+        for name, payload in members.items():
+            archive.writestr(name, payload)
+
+    manifest_path = root / "input" / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    record = next(item for item in manifest["files"] if item["role"] == "PUBLIC_QGIS_PROJECT")
+    record["size"] = qgz.stat().st_size
+    record["sha256"] = hashlib.sha256(qgz.read_bytes()).hexdigest().upper()
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    _assert_code("QGIS_TEMPLATE_UNSAFE", lambda: load_public_survey_input(manifest_path))
+
+
+def test_transformations_are_serialized_and_hashed(tmp_path, projected, policy) -> None:
+    from cad2gis.survey_scenarios import TransformationRecord, write_survey_scenario_package
+
+    transformed = replace(
+        projected,
+        transformations=(
+            TransformationRecord(
+                "IMB",
+                "IMB-1",
+                "MASK_OPTIONAL_FIELD",
+                "TEST_RULE",
+                (("field", "TYPE"),),
+            ),
+        ),
+    )
+    root = tmp_path / "scenario"
+    root_manifest = write_survey_scenario_package(transformed, policy, root)
+    public_manifest = json.loads((root / "input" / "manifest.json").read_text(encoding="utf-8"))
+
+    assert any(item["role"] == "PUBLIC_TRANSFORMATIONS" for item in public_manifest["files"])
+    assert any(item["path"] == "input/transformations.json" for item in root_manifest["files"])
 
 
 def test_geopackage_preserves_source_field_named_fid(tmp_path, projected) -> None:
