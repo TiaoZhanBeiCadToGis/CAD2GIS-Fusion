@@ -23,6 +23,7 @@ from .models import (
     SurveySynthesisPolicy,
 )
 from .projection import _canonical_frame
+from .resource_synthesis import add_partial_resources
 
 
 def _present(value: object) -> bool:
@@ -50,7 +51,7 @@ def _digest(
     correspondences: tuple[ObjectCorrespondence, ...],
 ) -> str:
     payload = {
-        "source": source.semantic_digest,
+        "source_name": source.source_name,
         "scenario_id": policy.scenario_id,
         "profile_id": policy.profile_id,
         "variant": policy.variant.value,
@@ -74,7 +75,7 @@ def synthesize_survey_scenario(
     public: dict[str, gpd.GeoDataFrame] = {}
     for layer in BUSINESS_LAYERS:
         action = policy.public_layer_actions[layer]
-        if action is PublicLayerAction.COPY_SOURCE:
+        if action in {PublicLayerAction.COPY_SOURCE, PublicLayerAction.FILTER_SOURCE}:
             public[layer] = source.layers[layer].copy(deep=True)
         else:
             public[layer] = source.layers[layer].iloc[0:0].copy(deep=True)
@@ -86,7 +87,14 @@ def synthesize_survey_scenario(
     else:  # pragma: no cover - strict policy parsing prevents this
         raise ScenarioError("SYNTHESIS_PREMISE_MODEL_INVALID", "unsupported premise model")
 
-    evidence: list[EvidenceRecord] = list(demand_evidence)
+    resource_transformations = ()
+    if policy.resources is not None:
+        resource_layers, resource_evidence, resource_transformations = add_partial_resources(public, policy)
+        public = {layer: resource_layers[layer].copy(deep=True) for layer in BUSINESS_LAYERS}
+    else:
+        resource_evidence = ()
+
+    evidence: list[EvidenceRecord] = [*demand_evidence, *resource_evidence]
     evidence_keys = {
         (item.layer, item.object_code, item.field, item.visibility)
         for item in evidence
@@ -144,6 +152,7 @@ def synthesize_survey_scenario(
         masked_fields=tuple(sorted(policy.masked_fields)),
         source_fingerprints=MappingProxyType({f"full-design/{source.source_name}": source.sha256}),
         semantic_digest=semantic_digest,
+        transformations=resource_transformations,
     )
 
 
