@@ -1,3 +1,7 @@
+from dataclasses import replace
+
+import geopandas as gpd
+
 from cad2gis.fibre_topology.sources import parse_source_bundle
 
 
@@ -12,6 +16,17 @@ def test_parser_preserves_blank_usage_and_field_evidence(source_paths):
     assert cable.extremity == "JAD-MAR-0002"
     assert cable.evidence["capacity"].field_name == "CAPACITE"
     assert cable.evidence["capacity"].source_kind == "GIS_FIELD"
+
+
+def test_shapefile_directory_selects_shp_not_sidecar(source_paths, tmp_path):
+    shape_dir = tmp_path / "Shape"
+    shape_dir.mkdir()
+    frame = gpd.read_file(source_paths.gis_path, layer="CABLE")
+    frame.to_file(shape_dir / "CABLE.shp")
+
+    bundle = parse_source_bundle(replace(source_paths, gis_path=shape_dir))
+
+    assert "CDI-JAD-MAR-01-1006" in bundle.cables_by_code
 
 
 def test_plan_de_baie_maps_position_without_inventing_splice(source_paths):
