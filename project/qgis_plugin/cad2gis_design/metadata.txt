@@ -1,7 +1,7 @@
 [general]
-name=CAD2GIS 候选审核技术预览
-description=本地候选审核技术预览；NOT_PUBLISHED；不是正式发布或多人审批
-version=0.1.0
+name=CAD2GIS 设计审核与光纤拓扑
+description=本地候选审核及只读光纤拓扑浏览；NOT_PUBLISHED；不修改源 GIS 或拓扑包
+version=0.2.0
 qgisMinimumVersion=3.44
 author=CAD2GIS team
 email=
