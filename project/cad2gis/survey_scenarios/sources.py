@@ -10,7 +10,7 @@ import geopandas as gpd
 
 from scripts.freeze_design_input import BUSINESS_LAYERS
 
-from .models import ScenarioError, SurveyScenarioPolicy
+from .models import LayerAction, ScenarioError, SurveyScenarioPolicy
 
 _SIDECAR_SUFFIXES = (".shp", ".shx", ".dbf", ".prj", ".cpg")
 
@@ -81,14 +81,12 @@ def _find_layers(directory: Path, side: str) -> Mapping[str, Path]:
             raise _fail("SOURCE_PATH_UNSAFE", "ambiguous source layer names", side=side, layer=layer)
         found[layer] = path
     missing = sorted(set(BUSINESS_LAYERS) - set(found))
-    extra = sorted(set(found) - set(BUSINESS_LAYERS))
-    if missing or extra:
+    if missing:
         raise _fail(
             "SOURCE_LAYER_MISSING",
-            "source must contain exactly the eight business layers",
+            "source must contain all eight canonical business layers",
             side=side,
             missing=missing,
-            extra=extra,
         )
     return MappingProxyType({layer: found[layer] for layer in BUSINESS_LAYERS})
 
@@ -159,12 +157,18 @@ def _validate_codes(side: str, layers: Mapping[str, gpd.GeoDataFrame]) -> None:
 
 
 def _validate_counts(
-    side: str, layers: Mapping[str, gpd.GeoDataFrame], expected: Mapping[str, int]
+    side: str,
+    layers: Mapping[str, gpd.GeoDataFrame],
+    expected: Mapping[str, int],
+    *,
+    validate_layers: set[str] | None = None,
 ) -> Mapping[str, int]:
     counts = {layer: len(layers[layer]) for layer in BUSINESS_LAYERS}
+    checked = set(BUSINESS_LAYERS) if validate_layers is None else validate_layers
     mismatches = {
         layer: {"expected": expected[layer], "actual": counts[layer]}
         for layer in BUSINESS_LAYERS
+        if layer in checked
         if counts[layer] != expected[layer]
     }
     if mismatches:
@@ -220,7 +224,17 @@ def load_source_pair(
     if dict(before) != after_hashes:
         raise _fail("SOURCE_MUTATED", "source sidecars changed while they were being read")
 
-    survey_counts = _validate_counts("survey", survey_layers, policy.expected_survey_counts)
+    copied_survey_layers = {
+        layer
+        for layer, action in policy.layer_actions.items()
+        if action is LayerAction.COPY_SURVEY
+    }
+    survey_counts = _validate_counts(
+        "survey",
+        survey_layers,
+        policy.expected_survey_counts,
+        validate_layers=copied_survey_layers,
+    )
     full_counts = _validate_counts("full", full_layers, policy.expected_full_counts)
     fields = _validate_schemas(survey_layers, full_layers)
     crs = _validate_crs(survey_layers, full_layers)

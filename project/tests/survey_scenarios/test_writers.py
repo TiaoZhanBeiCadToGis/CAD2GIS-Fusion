@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import geopandas as gpd
+import pandas as pd
 import pytest
 
 from cad2gis.survey_scenarios import ScenarioError
@@ -138,3 +140,20 @@ def test_public_manifest_hidden_truth_role_is_rejected(tmp_path, projected, poli
     manifest["files"][0]["role"] = "HIDDEN_TRUTH"
     manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
     _assert_code("PUBLIC_TRUTH_LEAKAGE", lambda: load_public_survey_input(manifest_path))
+
+
+def test_geopackage_preserves_source_field_named_fid(tmp_path, projected) -> None:
+    from cad2gis.survey_scenarios.writers import _write_geopackage
+
+    layers = {}
+    for layer, source in projected.public_layers.items():
+        frame = source.copy()
+        frame.insert(0, "fid", pd.Series(range(1, len(frame) + 1), index=frame.index, dtype="int64"))
+        layers[layer] = frame
+
+    path = tmp_path / "fid-field.gpkg"
+    _write_geopackage(path, layers)
+
+    for layer in BUSINESS_LAYERS:
+        loaded = gpd.read_file(path, layer=layer)
+        assert "fid" in loaded.columns

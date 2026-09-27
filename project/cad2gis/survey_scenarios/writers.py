@@ -93,6 +93,7 @@ def _write_geopackage(path: Path, layers: Mapping[str, gpd.GeoDataFrame]) -> Non
             driver="GPKG",
             append=index > 0,
             geometry_type=_geometry_type(frame),
+            layer_options={"FID": "__gpkg_fid"},
         )
 
 
