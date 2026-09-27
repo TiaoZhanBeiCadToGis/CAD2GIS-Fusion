@@ -122,3 +122,19 @@ def test_topology_build_rejects_untrusted_server_path(topology_client, topology_
         json={"source_path": "C:/secret"},
     )
     assert response.status_code == 422
+
+
+def test_desktop_spa_serves_topology_deep_link(tmp_path, monkeypatch):
+    from services import conversion_api
+
+    project_root = tmp_path / "project"
+    dist = tmp_path / "web" / "dist"
+    project_root.mkdir()
+    dist.mkdir(parents=True)
+    (dist / "index.html").write_text('<div id="root"></div>', encoding="utf-8")
+    monkeypatch.setattr(conversion_api, "_PROJECT_ROOT", project_root)
+
+    response = TestClient(conversion_api.desktop_app).get("/topology/demo-job")
+
+    assert response.status_code == 200
+    assert '<div id="root">' in response.text

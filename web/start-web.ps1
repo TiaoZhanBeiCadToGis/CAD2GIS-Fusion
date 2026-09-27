@@ -67,7 +67,8 @@ try {
         $logs = Join-Path $projectRoot 'data\temp\web-runtime'
         New-Item -ItemType Directory -Path $logs -Force | Out-Null
         $env:PYTHONIOENCODING = 'utf-8'
-        $env:PYTHONPATH = $projectRoot
+        $existingPythonPath = $env:PYTHONPATH
+        $env:PYTHONPATH = if ($existingPythonPath) { "$projectRoot;$existingPythonPath" } else { $projectRoot }
         $apiProcess = Start-Process -FilePath $Python -ArgumentList '-m','services.conversion_api' -WorkingDirectory $projectRoot -WindowStyle Hidden -RedirectStandardOutput (Join-Path $logs 'api.log') -RedirectStandardError (Join-Path $logs 'api-error.log') -PassThru
         $ready = $false
         for ($attempt = 0; $attempt -lt 30; $attempt++) {
