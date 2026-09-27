@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 from pathlib import Path
+import shutil
 from types import MappingProxyType
 
 import geopandas as gpd
@@ -107,3 +108,26 @@ def test_loaded_frames_are_detached_from_subsequent_reads(source_pair, policy) -
 
     assert gpd.read_file(source_pair.survey / "IMB.shp").loc[0, "CODE"] == "IMB-1"
     assert tuple(pair.survey_layers) == BUSINESS_LAYERS
+
+
+def test_auxiliary_shapefile_does_not_replace_or_block_business_layers(source_pair, policy) -> None:
+    from cad2gis.survey_scenarios.sources import load_source_pair
+
+    for sidecar in source_pair.survey.glob("IMB.*"):
+        shutil.copy2(sidecar, sidecar.with_name(f"_IMB{sidecar.suffix}"))
+
+    pair = load_source_pair(source_pair.survey, source_pair.full, policy)
+
+    assert len(pair.survey_layers["IMB"]) == 2
+    assert "_IMB" not in pair.survey_layers
+
+
+def test_empty_schema_action_can_filter_nonempty_raw_survey_layer(source_pair, policy) -> None:
+    from cad2gis.survey_scenarios.sources import load_source_pair
+
+    path = source_pair.survey / "CABLE.shp"
+    gpd.read_file(source_pair.full / "CABLE.shp").to_file(path, driver="ESRI Shapefile")
+
+    pair = load_source_pair(source_pair.survey, source_pair.full, policy)
+
+    assert pair.inventory.survey_counts["CABLE"] == 1

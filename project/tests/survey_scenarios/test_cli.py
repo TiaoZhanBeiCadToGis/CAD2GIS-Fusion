@@ -2,15 +2,32 @@ from __future__ import annotations
 
 import json
 import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
 from cad2gis.survey_scenarios import write_survey_scenario_package
 
+PROJECT_ROOT = Path(__file__).parents[2]
+
 def _last_json(capsys) -> dict[str, object]:
     lines = [line for line in capsys.readouterr().out.splitlines() if line.strip()]
     return json.loads(lines[-1])
+
+
+def test_script_can_run_directly_outside_project_directory(tmp_path) -> None:
+    completed = subprocess.run(
+        [sys.executable, str(PROJECT_ROOT / "scripts/survey_scenario.py"), "--help"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert completed.returncode == 0, completed.stderr
+    assert "inspect" in completed.stdout
 
 
 def test_inspect_cli_writes_inventory(tmp_path, source_pair, policy_path, capsys) -> None:
