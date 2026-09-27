@@ -95,17 +95,17 @@ def write_source_bundles(root: Path) -> SourceDirectories:
             {
                 "CODE": "IMB-1",
                 "BPE_CODE": "BPE-1",
-                "NB_LOC_RES": 10,
+                "NB_LOC_RES": 1,
                 "NB_LOC_PRO": 1,
-                "NB_LOC_TOT": 11,
+                "NB_LOC_TOT": 2,
                 "geometry": Point(1, 0),
             },
             {
                 "CODE": "IMB-2",
                 "BPE_CODE": "BPE-1",
-                "NB_LOC_RES": 20,
+                "NB_LOC_RES": 2,
                 "NB_LOC_PRO": 0,
-                "NB_LOC_TOT": 20,
+                "NB_LOC_TOT": 2,
                 "geometry": Point(2, 0),
             },
         ],
@@ -177,6 +177,6 @@ def policy() -> SurveyScenarioPolicy:
                 )
             }
         ),
-        demand_rule=DemandRule("NB_LOC_RES", "NB_LOC_PRO", "NB_LOC_TOT", 30, 1, 31),
+        demand_rule=DemandRule("NB_LOC_RES", "NB_LOC_PRO", "NB_LOC_TOT", 3, 1, 4),
         capacity_rules=(CapacityRule("CABLE", "CAPACITE", ("NB_FIBRE_U", "NB_FIBRE_D")),),
     )
