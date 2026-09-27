@@ -9,9 +9,11 @@ from pathlib import Path
 import geopandas as gpd
 import pandas as pd
 import pyogrio
+from pyogrio.errors import DataSourceError
 
 from scripts.freeze_design_input import BUSINESS_LAYERS
 
+from .models import ScenarioError
 from .writers import load_evaluation_truth
 
 
@@ -71,12 +73,23 @@ def _comparison(truth: gpd.GeoDataFrame, result: gpd.GeoDataFrame | None) -> Lay
 
 
 def _read_result(path: Path) -> tuple[dict[str, gpd.GeoDataFrame], set[str]]:
-    available = {str(name) for name, _ in pyogrio.list_layers(path)}
-    layers = {
-        layer: gpd.read_file(path, layer=layer).copy(deep=True)
-        for layer in BUSINESS_LAYERS
-        if layer in available
-    }
+    if path.is_symlink() or not path.is_file():
+        raise ScenarioError(
+            "EVALUATION_RESULT_INVALID",
+            "evaluation result is missing or is an unsafe symlink",
+        )
+    try:
+        available = {str(name) for name, _ in pyogrio.list_layers(path)}
+        layers = {
+            layer: gpd.read_file(path, layer=layer).copy(deep=True)
+            for layer in BUSINESS_LAYERS
+            if layer in available
+        }
+    except (DataSourceError, OSError, ValueError) as exc:
+        raise ScenarioError(
+            "EVALUATION_RESULT_INVALID",
+            "evaluation result is not a readable GeoPackage",
+        ) from exc
     return layers, available
 
 

@@ -142,6 +142,19 @@ def test_public_manifest_hidden_truth_role_is_rejected(tmp_path, projected, poli
     _assert_code("PUBLIC_TRUTH_LEAKAGE", lambda: load_public_survey_input(manifest_path))
 
 
+def test_public_manifest_requires_exactly_two_unique_roles(tmp_path, projected, policy) -> None:
+    from cad2gis.survey_scenarios import load_public_survey_input
+
+    root = tmp_path / "scenario"
+    _write(root, projected, policy)
+    manifest_path = root / "input" / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["files"].append(dict(manifest["files"][0]))
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    _assert_code("PACKAGE_HASH_MISMATCH", lambda: load_public_survey_input(manifest_path))
+
+
 def test_geopackage_preserves_source_field_named_fid(tmp_path, projected) -> None:
     from cad2gis.survey_scenarios.writers import _write_geopackage
 
