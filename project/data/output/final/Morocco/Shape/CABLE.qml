@@ -1,18 +1,18 @@
 <!DOCTYPE qgis PUBLIC 'http://mrcc.com/qgis.dtd' 'SYSTEM'>
-<qgis styleCategories="AllStyleCategories" hasScaleBasedVisibilityFlag="0" simplifyDrawingHints="1" version="3.44.13-Solothurn" simplifyLocal="1" maxScale="0" labelsEnabled="0" minScale="100000000" autoRefreshMode="Disabled" simplifyAlgorithm="0" symbologyReferenceScale="-1" simplifyMaxScale="1" readOnly="0" simplifyDrawingTol="1" autoRefreshTime="0">
+<qgis autoRefreshMode="Disabled" labelsEnabled="0" autoRefreshTime="0" simplifyLocal="1" simplifyMaxScale="1" simplifyDrawingHints="1" hasScaleBasedVisibilityFlag="0" readOnly="0" simplifyAlgorithm="0" simplifyDrawingTol="1" symbologyReferenceScale="-1" styleCategories="AllStyleCategories" minScale="100000000" version="3.44.13-Solothurn" maxScale="0">
   <flags>
     <Identifiable>1</Identifiable>
     <Removable>1</Removable>
     <Searchable>1</Searchable>
     <Private>0</Private>
   </flags>
-  <temporal endField="" accumulate="0" fixedDuration="0" limitMode="0" startExpression="" mode="0" durationUnit="min" enabled="0" durationField="" startField="" endExpression="">
+  <temporal mode="0" endExpression="" limitMode="0" endField="" durationField="" startField="" startExpression="" accumulate="0" fixedDuration="0" durationUnit="min" enabled="0">
     <fixedRange>
       <start></start>
       <end></end>
     </fixedRange>
   </temporal>
-  <elevation binding="Centroid" customToleranceEnabled="1" clamping="Terrain" respectLayerSymbol="1" extrusion="0" zoffset="0" extrusionEnabled="0" showMarkerSymbolInSurfacePlots="0" zscale="1" type="IndividualFeatures" symbology="Line">
+  <elevation showMarkerSymbolInSurfacePlots="0" zoffset="0" respectLayerSymbol="1" extrusion="0" zscale="1" extrusionEnabled="0" clamping="Terrain" customToleranceEnabled="1" symbology="Line" binding="Centroid" type="IndividualFeatures">
     <data-defined-properties>
       <Option type="Map">
         <Option value="" name="name" type="QString"/>
@@ -21,7 +21,7 @@
       </Option>
     </data-defined-properties>
     <profileLineSymbol>
-      <symbol is_animated="0" alpha="1" force_rhr="0" clip_to_extent="1" frame_rate="10" name="" type="line">
+      <symbol clip_to_extent="1" frame_rate="10" is_animated="0" name="" force_rhr="0" alpha="1" type="line">
         <data_defined_properties>
           <Option type="Map">
             <Option value="" name="name" type="QString"/>
@@ -29,7 +29,7 @@
             <Option value="collection" name="type" type="QString"/>
           </Option>
         </data_defined_properties>
-        <layer class="SimpleLine" id="{76d0577f-be3b-4e9e-97bc-28aaae842ad2}" enabled="1" locked="0" pass="0">
+        <layer id="{76d0577f-be3b-4e9e-97bc-28aaae842ad2}" pass="0" class="SimpleLine" enabled="1" locked="0">
           <Option type="Map">
             <Option value="0" name="align_dash_pattern" type="QString"/>
             <Option value="square" name="capstyle" type="QString"/>
@@ -70,7 +70,7 @@
       </symbol>
     </profileLineSymbol>
     <profileFillSymbol>
-      <symbol is_animated="0" alpha="1" force_rhr="0" clip_to_extent="1" frame_rate="10" name="" type="fill">
+      <symbol clip_to_extent="1" frame_rate="10" is_animated="0" name="" force_rhr="0" alpha="1" type="fill">
         <data_defined_properties>
           <Option type="Map">
             <Option value="" name="name" type="QString"/>
@@ -78,7 +78,7 @@
             <Option value="collection" name="type" type="QString"/>
           </Option>
         </data_defined_properties>
-        <layer class="SimpleFill" id="{558abb1b-9376-480e-8c7f-48fd519fe527}" enabled="1" locked="0" pass="0">
+        <layer id="{558abb1b-9376-480e-8c7f-48fd519fe527}" pass="0" class="SimpleFill" enabled="1" locked="0">
           <Option type="Map">
             <Option value="3x:0,0,0,0,0,0" name="border_width_map_unit_scale" type="QString"/>
             <Option value="133,182,111,255,rgb:0.5215686,0.7137255,0.4352941,1" name="color" type="QString"/>
@@ -103,7 +103,7 @@
       </symbol>
     </profileFillSymbol>
     <profileMarkerSymbol>
-      <symbol is_animated="0" alpha="1" force_rhr="0" clip_to_extent="1" frame_rate="10" name="" type="marker">
+      <symbol clip_to_extent="1" frame_rate="10" is_animated="0" name="" force_rhr="0" alpha="1" type="marker">
         <data_defined_properties>
           <Option type="Map">
             <Option value="" name="name" type="QString"/>
@@ -111,7 +111,7 @@
             <Option value="collection" name="type" type="QString"/>
           </Option>
         </data_defined_properties>
-        <layer class="SimpleMarker" id="{0bfa843f-7d07-457a-b408-2a81dd44ca8f}" enabled="1" locked="0" pass="0">
+        <layer id="{0bfa843f-7d07-457a-b408-2a81dd44ca8f}" pass="0" class="SimpleMarker" enabled="1" locked="0">
           <Option type="Map">
             <Option value="0" name="angle" type="QString"/>
             <Option value="square" name="cap_style" type="QString"/>
@@ -144,18 +144,18 @@
       </symbol>
     </profileMarkerSymbol>
   </elevation>
-  <renderer-v2 symbollevels="0" forceraster="0" enableorderby="0" referencescale="-1" type="RuleRenderer">
-    <rules key="{74e3ed50-f0e3-4e2a-a4fb-6233e56fb45f}">
-      <rule key="{75b664ab-5342-4703-94f4-e0f43e2fd015}" label="Transport" filter="upper(replace(replace(trim(coalesce(&quot;TYPE_CABLE&quot;,'')),' ','_'),'-','_'))='TRANSPORT'"/>
-      <rule key="{9da3f083-959f-4d6d-9867-44ccc9e84773}" label="Distribution" filter="upper(replace(replace(trim(coalesce(&quot;TYPE_CABLE&quot;,'')),' ','_'),'-','_'))='DISTRIBUTION'">
-        <rule key="{1c006680-1e26-4e47-b1ff-13bbe20a904e}" symbol="0" label="48 FO" filter="(upper(replace(replace(trim(coalesce(&quot;TYPE_CABLE&quot;,'')),' ','_'),'-','_'))='DISTRIBUTION') AND &quot;CAPACITE&quot;=48"/>
-        <rule key="{d25dbf00-f19c-4354-a554-2995f3536e45}" symbol="1" label="144 FO" filter="(upper(replace(replace(trim(coalesce(&quot;TYPE_CABLE&quot;,'')),' ','_'),'-','_'))='DISTRIBUTION') AND &quot;CAPACITE&quot;=144"/>
+  <renderer-v2 enableorderby="0" forceraster="0" referencescale="-1" symbollevels="0" type="RuleRenderer">
+    <rules key="{d279980e-b1c2-46e3-813c-2bbaf5a03db5}">
+      <rule filter="upper(replace(replace(trim(coalesce(&quot;TYPE_CABLE&quot;,'')),' ','_'),'-','_'))='TRANSPORT'" label="Transport" key="{290bf32f-c90b-4753-a4dd-54c63c1a206c}"/>
+      <rule filter="upper(replace(replace(trim(coalesce(&quot;TYPE_CABLE&quot;,'')),' ','_'),'-','_'))='DISTRIBUTION'" label="Distribution" key="{a3f174ae-b02a-4d88-b596-8bcd5889f267}">
+        <rule symbol="0" filter="(upper(replace(replace(trim(coalesce(&quot;TYPE_CABLE&quot;,'')),' ','_'),'-','_'))='DISTRIBUTION') AND &quot;CAPACITE&quot;=48" label="48 FO" key="{602eae91-ed49-4c37-9a84-9e760bc915ed}"/>
+        <rule symbol="1" filter="(upper(replace(replace(trim(coalesce(&quot;TYPE_CABLE&quot;,'')),' ','_'),'-','_'))='DISTRIBUTION') AND &quot;CAPACITE&quot;=144" label="144 FO" key="{0dcd4e7a-302c-4a65-9f8c-ac95e4c7367a}"/>
       </rule>
-      <rule key="{6ec15c51-a4a0-4a60-af9d-f03222b05a2e}" label="Raccordement" filter="upper(replace(replace(trim(coalesce(&quot;TYPE_CABLE&quot;,'')),' ','_'),'-','_'))='RACCORDEMENT'"/>
-      <rule key="{9356c906-2750-4a6c-ad9f-15757f79bed1}" label="Unknown cable role" filter="upper(replace(replace(trim(coalesce(&quot;TYPE_CABLE&quot;,'')),' ','_'),'-','_')) NOT IN ('DISTRIBUTION','RACCORDEMENT','TRANSPORT')"/>
+      <rule filter="upper(replace(replace(trim(coalesce(&quot;TYPE_CABLE&quot;,'')),' ','_'),'-','_'))='RACCORDEMENT'" label="Raccordement" key="{aa12f579-901a-4491-8cd0-adf1d17cebba}"/>
+      <rule filter="upper(replace(replace(trim(coalesce(&quot;TYPE_CABLE&quot;,'')),' ','_'),'-','_')) NOT IN ('DISTRIBUTION','RACCORDEMENT','TRANSPORT')" label="Unknown cable role" key="{bcbbc3a2-e866-4c0d-88e7-c49ff435f3ac}"/>
     </rules>
     <symbols>
-      <symbol is_animated="0" alpha="1" force_rhr="0" clip_to_extent="1" frame_rate="10" name="0" type="line">
+      <symbol clip_to_extent="1" frame_rate="10" is_animated="0" name="0" force_rhr="0" alpha="1" type="line">
         <data_defined_properties>
           <Option type="Map">
             <Option value="" name="name" type="QString"/>
@@ -163,7 +163,7 @@
             <Option value="collection" name="type" type="QString"/>
           </Option>
         </data_defined_properties>
-        <layer class="SimpleLine" id="{b1a4a300-4127-46a3-8967-b7fbb02a9208}" enabled="1" locked="0" pass="0">
+        <layer id="{2a73a1d5-d810-4370-900c-a6623a6889e7}" pass="0" class="SimpleLine" enabled="1" locked="0">
           <Option type="Map">
             <Option value="0" name="align_dash_pattern" type="QString"/>
             <Option value="square" name="capstyle" type="QString"/>
@@ -202,7 +202,7 @@
           </data_defined_properties>
         </layer>
       </symbol>
-      <symbol is_animated="0" alpha="1" force_rhr="0" clip_to_extent="1" frame_rate="10" name="1" type="line">
+      <symbol clip_to_extent="1" frame_rate="10" is_animated="0" name="1" force_rhr="0" alpha="1" type="line">
         <data_defined_properties>
           <Option type="Map">
             <Option value="" name="name" type="QString"/>
@@ -210,7 +210,7 @@
             <Option value="collection" name="type" type="QString"/>
           </Option>
         </data_defined_properties>
-        <layer class="SimpleLine" id="{f41c8cd5-67ae-438f-b53a-67e8f7666a2f}" enabled="1" locked="0" pass="0">
+        <layer id="{6c2ec290-203e-4547-ac82-e99d49d4889b}" pass="0" class="SimpleLine" enabled="1" locked="0">
           <Option type="Map">
             <Option value="0" name="align_dash_pattern" type="QString"/>
             <Option value="square" name="capstyle" type="QString"/>
@@ -612,86 +612,86 @@
     <default field="COMMENT" applyOnUpdate="0" expression=""/>
   </defaults>
   <constraints>
-    <constraint constraints="0" notnull_strength="0" unique_strength="0" exp_strength="0" field="CODE"/>
-    <constraint constraints="0" notnull_strength="0" unique_strength="0" exp_strength="0" field="NOM"/>
-    <constraint constraints="0" notnull_strength="0" unique_strength="0" exp_strength="0" field="REF_PLAQUE"/>
-    <constraint constraints="0" notnull_strength="0" unique_strength="0" exp_strength="0" field="REF_NRO"/>
-    <constraint constraints="0" notnull_strength="0" unique_strength="0" exp_strength="0" field="REF_PM"/>
-    <constraint constraints="0" notnull_strength="0" unique_strength="0" exp_strength="0" field="CODE_INFRA"/>
-    <constraint constraints="0" notnull_strength="0" unique_strength="0" exp_strength="0" field="ORIGINE"/>
-    <constraint constraints="0" notnull_strength="0" unique_strength="0" exp_strength="0" field="EXTREMITE"/>
-    <constraint constraints="0" notnull_strength="0" unique_strength="0" exp_strength="0" field="TYPE_CABLE"/>
-    <constraint constraints="0" notnull_strength="0" unique_strength="0" exp_strength="0" field="DIAMETRE"/>
-    <constraint constraints="0" notnull_strength="0" unique_strength="0" exp_strength="0" field="MODE_POSE"/>
-    <constraint constraints="0" notnull_strength="0" unique_strength="0" exp_strength="0" field="CAPACITE"/>
-    <constraint constraints="0" notnull_strength="0" unique_strength="0" exp_strength="0" field="MODULO"/>
-    <constraint constraints="0" notnull_strength="0" unique_strength="0" exp_strength="0" field="FABRIQUANT"/>
-    <constraint constraints="0" notnull_strength="0" unique_strength="0" exp_strength="0" field="REF_PRODUI"/>
-    <constraint constraints="0" notnull_strength="0" unique_strength="0" exp_strength="0" field="TYPE_FIBRE"/>
-    <constraint constraints="0" notnull_strength="0" unique_strength="0" exp_strength="0" field="NB_FIBRE_U"/>
-    <constraint constraints="0" notnull_strength="0" unique_strength="0" exp_strength="0" field="NB_FIBRE_D"/>
-    <constraint constraints="0" notnull_strength="0" unique_strength="0" exp_strength="0" field="STATUT"/>
-    <constraint constraints="0" notnull_strength="0" unique_strength="0" exp_strength="0" field="PROPRIETAI"/>
-    <constraint constraints="0" notnull_strength="0" unique_strength="0" exp_strength="0" field="GESTIONNAI"/>
-    <constraint constraints="0" notnull_strength="0" unique_strength="0" exp_strength="0" field="TYPE_PROP"/>
-    <constraint constraints="0" notnull_strength="0" unique_strength="0" exp_strength="0" field="LONGUEUR"/>
-    <constraint constraints="0" notnull_strength="0" unique_strength="0" exp_strength="0" field="COMMENT"/>
+    <constraint constraints="0" field="CODE" unique_strength="0" notnull_strength="0" exp_strength="0"/>
+    <constraint constraints="0" field="NOM" unique_strength="0" notnull_strength="0" exp_strength="0"/>
+    <constraint constraints="0" field="REF_PLAQUE" unique_strength="0" notnull_strength="0" exp_strength="0"/>
+    <constraint constraints="0" field="REF_NRO" unique_strength="0" notnull_strength="0" exp_strength="0"/>
+    <constraint constraints="0" field="REF_PM" unique_strength="0" notnull_strength="0" exp_strength="0"/>
+    <constraint constraints="0" field="CODE_INFRA" unique_strength="0" notnull_strength="0" exp_strength="0"/>
+    <constraint constraints="0" field="ORIGINE" unique_strength="0" notnull_strength="0" exp_strength="0"/>
+    <constraint constraints="0" field="EXTREMITE" unique_strength="0" notnull_strength="0" exp_strength="0"/>
+    <constraint constraints="0" field="TYPE_CABLE" unique_strength="0" notnull_strength="0" exp_strength="0"/>
+    <constraint constraints="0" field="DIAMETRE" unique_strength="0" notnull_strength="0" exp_strength="0"/>
+    <constraint constraints="0" field="MODE_POSE" unique_strength="0" notnull_strength="0" exp_strength="0"/>
+    <constraint constraints="0" field="CAPACITE" unique_strength="0" notnull_strength="0" exp_strength="0"/>
+    <constraint constraints="0" field="MODULO" unique_strength="0" notnull_strength="0" exp_strength="0"/>
+    <constraint constraints="0" field="FABRIQUANT" unique_strength="0" notnull_strength="0" exp_strength="0"/>
+    <constraint constraints="0" field="REF_PRODUI" unique_strength="0" notnull_strength="0" exp_strength="0"/>
+    <constraint constraints="0" field="TYPE_FIBRE" unique_strength="0" notnull_strength="0" exp_strength="0"/>
+    <constraint constraints="0" field="NB_FIBRE_U" unique_strength="0" notnull_strength="0" exp_strength="0"/>
+    <constraint constraints="0" field="NB_FIBRE_D" unique_strength="0" notnull_strength="0" exp_strength="0"/>
+    <constraint constraints="0" field="STATUT" unique_strength="0" notnull_strength="0" exp_strength="0"/>
+    <constraint constraints="0" field="PROPRIETAI" unique_strength="0" notnull_strength="0" exp_strength="0"/>
+    <constraint constraints="0" field="GESTIONNAI" unique_strength="0" notnull_strength="0" exp_strength="0"/>
+    <constraint constraints="0" field="TYPE_PROP" unique_strength="0" notnull_strength="0" exp_strength="0"/>
+    <constraint constraints="0" field="LONGUEUR" unique_strength="0" notnull_strength="0" exp_strength="0"/>
+    <constraint constraints="0" field="COMMENT" unique_strength="0" notnull_strength="0" exp_strength="0"/>
   </constraints>
   <constraintExpressions>
-    <constraint exp="" desc="" field="CODE"/>
-    <constraint exp="" desc="" field="NOM"/>
-    <constraint exp="" desc="" field="REF_PLAQUE"/>
-    <constraint exp="" desc="" field="REF_NRO"/>
-    <constraint exp="" desc="" field="REF_PM"/>
-    <constraint exp="" desc="" field="CODE_INFRA"/>
-    <constraint exp="" desc="" field="ORIGINE"/>
-    <constraint exp="" desc="" field="EXTREMITE"/>
-    <constraint exp="" desc="" field="TYPE_CABLE"/>
-    <constraint exp="" desc="" field="DIAMETRE"/>
-    <constraint exp="" desc="" field="MODE_POSE"/>
-    <constraint exp="" desc="" field="CAPACITE"/>
-    <constraint exp="" desc="" field="MODULO"/>
-    <constraint exp="" desc="" field="FABRIQUANT"/>
-    <constraint exp="" desc="" field="REF_PRODUI"/>
-    <constraint exp="" desc="" field="TYPE_FIBRE"/>
-    <constraint exp="" desc="" field="NB_FIBRE_U"/>
-    <constraint exp="" desc="" field="NB_FIBRE_D"/>
-    <constraint exp="" desc="" field="STATUT"/>
-    <constraint exp="" desc="" field="PROPRIETAI"/>
-    <constraint exp="" desc="" field="GESTIONNAI"/>
-    <constraint exp="" desc="" field="TYPE_PROP"/>
-    <constraint exp="" desc="" field="LONGUEUR"/>
-    <constraint exp="" desc="" field="COMMENT"/>
+    <constraint field="CODE" exp="" desc=""/>
+    <constraint field="NOM" exp="" desc=""/>
+    <constraint field="REF_PLAQUE" exp="" desc=""/>
+    <constraint field="REF_NRO" exp="" desc=""/>
+    <constraint field="REF_PM" exp="" desc=""/>
+    <constraint field="CODE_INFRA" exp="" desc=""/>
+    <constraint field="ORIGINE" exp="" desc=""/>
+    <constraint field="EXTREMITE" exp="" desc=""/>
+    <constraint field="TYPE_CABLE" exp="" desc=""/>
+    <constraint field="DIAMETRE" exp="" desc=""/>
+    <constraint field="MODE_POSE" exp="" desc=""/>
+    <constraint field="CAPACITE" exp="" desc=""/>
+    <constraint field="MODULO" exp="" desc=""/>
+    <constraint field="FABRIQUANT" exp="" desc=""/>
+    <constraint field="REF_PRODUI" exp="" desc=""/>
+    <constraint field="TYPE_FIBRE" exp="" desc=""/>
+    <constraint field="NB_FIBRE_U" exp="" desc=""/>
+    <constraint field="NB_FIBRE_D" exp="" desc=""/>
+    <constraint field="STATUT" exp="" desc=""/>
+    <constraint field="PROPRIETAI" exp="" desc=""/>
+    <constraint field="GESTIONNAI" exp="" desc=""/>
+    <constraint field="TYPE_PROP" exp="" desc=""/>
+    <constraint field="LONGUEUR" exp="" desc=""/>
+    <constraint field="COMMENT" exp="" desc=""/>
   </constraintExpressions>
   <expressionfields/>
   <attributeactions/>
-  <attributetableconfig actionWidgetStyle="dropDown" sortExpression="&quot;CODE&quot;" sortOrder="0">
+  <attributetableconfig sortOrder="0" actionWidgetStyle="dropDown" sortExpression="&quot;CODE&quot;">
     <columns>
-      <column width="190" hidden="0" name="CODE" type="field"/>
-      <column width="-1" hidden="0" name="TYPE_CABLE" type="field"/>
-      <column width="-1" hidden="0" name="MODE_POSE" type="field"/>
-      <column width="115" hidden="0" name="CAPACITE" type="field"/>
-      <column width="190" hidden="0" name="ORIGINE" type="field"/>
-      <column width="190" hidden="0" name="EXTREMITE" type="field"/>
-      <column width="-1" hidden="0" type="actions"/>
-      <column width="-1" hidden="0" name="CODE_INFRA" type="field"/>
-      <column width="-1" hidden="0" name="COMMENT" type="field"/>
-      <column width="-1" hidden="0" name="DIAMETRE" type="field"/>
-      <column width="-1" hidden="0" name="FABRIQUANT" type="field"/>
-      <column width="-1" hidden="0" name="GESTIONNAI" type="field"/>
-      <column width="-1" hidden="0" name="LONGUEUR" type="field"/>
-      <column width="-1" hidden="0" name="MODULO" type="field"/>
-      <column width="-1" hidden="0" name="NB_FIBRE_D" type="field"/>
-      <column width="-1" hidden="0" name="NB_FIBRE_U" type="field"/>
-      <column width="-1" hidden="0" name="NOM" type="field"/>
-      <column width="-1" hidden="0" name="PROPRIETAI" type="field"/>
-      <column width="-1" hidden="0" name="REF_NRO" type="field"/>
-      <column width="-1" hidden="0" name="REF_PLAQUE" type="field"/>
-      <column width="-1" hidden="0" name="REF_PM" type="field"/>
-      <column width="-1" hidden="0" name="REF_PRODUI" type="field"/>
-      <column width="-1" hidden="0" name="STATUT" type="field"/>
-      <column width="-1" hidden="0" name="TYPE_FIBRE" type="field"/>
-      <column width="-1" hidden="0" name="TYPE_PROP" type="field"/>
+      <column width="190" name="CODE" type="field" hidden="0"/>
+      <column width="-1" name="TYPE_CABLE" type="field" hidden="0"/>
+      <column width="-1" name="MODE_POSE" type="field" hidden="0"/>
+      <column width="115" name="CAPACITE" type="field" hidden="0"/>
+      <column width="190" name="ORIGINE" type="field" hidden="0"/>
+      <column width="190" name="EXTREMITE" type="field" hidden="0"/>
+      <column width="-1" type="actions" hidden="0"/>
+      <column width="-1" name="CODE_INFRA" type="field" hidden="0"/>
+      <column width="-1" name="COMMENT" type="field" hidden="0"/>
+      <column width="-1" name="DIAMETRE" type="field" hidden="0"/>
+      <column width="-1" name="FABRIQUANT" type="field" hidden="0"/>
+      <column width="-1" name="GESTIONNAI" type="field" hidden="0"/>
+      <column width="-1" name="LONGUEUR" type="field" hidden="0"/>
+      <column width="-1" name="MODULO" type="field" hidden="0"/>
+      <column width="-1" name="NB_FIBRE_D" type="field" hidden="0"/>
+      <column width="-1" name="NB_FIBRE_U" type="field" hidden="0"/>
+      <column width="-1" name="NOM" type="field" hidden="0"/>
+      <column width="-1" name="PROPRIETAI" type="field" hidden="0"/>
+      <column width="-1" name="REF_NRO" type="field" hidden="0"/>
+      <column width="-1" name="REF_PLAQUE" type="field" hidden="0"/>
+      <column width="-1" name="REF_PM" type="field" hidden="0"/>
+      <column width="-1" name="REF_PRODUI" type="field" hidden="0"/>
+      <column width="-1" name="STATUT" type="field" hidden="0"/>
+      <column width="-1" name="TYPE_FIBRE" type="field" hidden="0"/>
+      <column width="-1" name="TYPE_PROP" type="field" hidden="0"/>
     </columns>
   </attributetableconfig>
   <conditionalstyles>
