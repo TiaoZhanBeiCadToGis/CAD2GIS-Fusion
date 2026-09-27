@@ -1,0 +1,209 @@
+from cad2gis.fibre_topology.assembler import assemble_topology
+from cad2gis.fibre_topology.models import (
+    Cable,
+    ConnectionState,
+    CorridorMember,
+    Fibre,
+    FibreEndpoint,
+    RelationStatus,
+    RouteStatus,
+    ServiceState,
+    Splice,
+    Termination,
+    TopologyDataset,
+    make_fibre_id,
+)
+from cad2gis.fibre_topology.sources import parse_source_bundle
+
+
+def _fibre(cable_code):
+    fibre_id = make_fibre_id(cable_code, 1, 1)
+    return Fibre(
+        fibre_id=fibre_id,
+        cable_code=cable_code,
+        tube_no=1,
+        fibre_no=1,
+        global_no=1,
+        service_state=ServiceState.IN_SERVICE,
+        connection_state=ConnectionState.SPLICED,
+        certainty=RelationStatus.CONFIRMED,
+    )
+
+
+def _endpoint(fibre_id, role, node):
+    return FibreEndpoint(
+        endpoint_id=f"{fibre_id}:{role}",
+        fibre_id=fibre_id,
+        end_role="ORIGIN" if role == "A" else "EXTREMITY",
+        node_code=node,
+        status=RelationStatus.CONFIRMED,
+    )
+
+
+def test_trace_returns_ordered_end_to_end_members(source_paths):
+    from cad2gis.fibre_topology.graph import build_fibre_graph, trace_fibre
+
+    dataset = assemble_topology(parse_source_bundle(source_paths), project_code="EJA01-MRJ01")
+    graph = build_fibre_graph(dataset)
+    result = trace_fibre(
+        graph,
+        make_fibre_id("CDI-JAD-MAR-01-1006", 1, 1),
+        direction="DOWNSTREAM",
+    )
+
+    assert result.status is RouteStatus.COMPLETE
+    assert [item.object_code for item in result.members] == [
+        "JAD-MAR-0001",
+        "CDI-JAD-MAR-01-1006",
+        "BPE-JAD-MAR-1006",
+        "CDI-JAD-MAR-01-0001",
+        "PBO-JAD-MAR-0001",
+    ]
+
+
+def test_overlap_never_merges_cable_identity():
+    from cad2gis.fibre_topology.graph import build_physical_graph, find_corridor_members
+
+    cables = tuple(
+        Cable(code, "SITE", f"BPE-{code}", 144, infrastructure_code="UNF-INF-0001")
+        for code in ("C1006", "C1008", "C1010")
+    )
+    dataset = TopologyDataset(
+        dataset_id="overlap",
+        schema_version="1.0",
+        project_code="TEST",
+        source_digest="digest",
+        cables=cables,
+        corridor_members=tuple(
+            CorridorMember("UNF-INF-0001", cable.cable_code, "UNF-INF-0001")
+            for cable in cables
+        ),
+    )
+
+    members = find_corridor_members(dataset, "UNF-INF-0001")
+    assert [item.cable_code for item in members] == ["C1006", "C1008", "C1010"]
+    assert len(build_physical_graph(dataset).edges) == 3
+
+
+def test_trace_stops_on_multiple_confirmed_next_hops():
+    from cad2gis.fibre_topology.graph import build_fibre_graph, trace_fibre
+
+    cables = (
+        Cable("C1", "SITE", "BPE", 1),
+        Cable("C2", "BPE", "PBO-2", 1),
+        Cable("C3", "BPE", "PBO-3", 1),
+    )
+    fibres = tuple(_fibre(item.cable_code) for item in cables)
+    endpoints = tuple(
+        endpoint
+        for fibre, cable in zip(fibres, cables)
+        for endpoint in (
+            _endpoint(fibre.fibre_id, "A", cable.origin),
+            _endpoint(fibre.fibre_id, "B", cable.extremity),
+        )
+    )
+    splices = (
+        Splice("S1", "BPE", f"{fibres[0].fibre_id}:B", f"{fibres[1].fibre_id}:A", status=RelationStatus.CONFIRMED),
+        Splice("S2", "BPE", f"{fibres[0].fibre_id}:B", f"{fibres[2].fibre_id}:A", status=RelationStatus.CONFIRMED),
+    )
+    dataset = TopologyDataset(
+        dataset_id="fork",
+        schema_version="1.0",
+        project_code="TEST",
+        source_digest="digest",
+        cables=cables,
+        fibres=fibres,
+        endpoints=endpoints,
+        splices=splices,
+    )
+
+    result = trace_fibre(build_fibre_graph(dataset), fibres[0].fibre_id, direction="DOWNSTREAM")
+    assert result.status is RouteStatus.AMBIGUOUS
+    assert result.stop_reason == "MULTIPLE_CONFIRMED_NEXT_HOPS"
+
+
+def test_trace_detects_cycle():
+    from cad2gis.fibre_topology.graph import build_fibre_graph, trace_fibre
+
+    cables = (Cable("C1", "N1", "N2", 1), Cable("C2", "N2", "N1", 1))
+    fibres = tuple(_fibre(item.cable_code) for item in cables)
+    endpoints = tuple(
+        endpoint
+        for fibre, cable in zip(fibres, cables)
+        for endpoint in (
+            _endpoint(fibre.fibre_id, "A", cable.origin),
+            _endpoint(fibre.fibre_id, "B", cable.extremity),
+        )
+    )
+    dataset = TopologyDataset(
+        dataset_id="cycle",
+        schema_version="1.0",
+        project_code="TEST",
+        source_digest="digest",
+        cables=cables,
+        fibres=fibres,
+        endpoints=endpoints,
+        splices=(
+            Splice("S1", "N2", f"{fibres[0].fibre_id}:B", f"{fibres[1].fibre_id}:A", status=RelationStatus.CONFIRMED),
+            Splice("S2", "N1", f"{fibres[1].fibre_id}:B", f"{fibres[0].fibre_id}:A", status=RelationStatus.CONFIRMED),
+        ),
+    )
+
+    result = trace_fibre(build_fibre_graph(dataset), fibres[0].fibre_id, direction="DOWNSTREAM")
+    assert result.status is RouteStatus.CONFLICT
+    assert result.stop_reason == "CYCLE_DETECTED"
+
+
+def test_confirmed_abonne_termination_stops_before_internal_passage():
+    from cad2gis.fibre_topology.graph import build_fibre_graph, trace_fibre
+
+    cable = Cable("C1", "BPE", "PBO-1", 24)
+    first = _fibre("C1")
+    second_id = make_fibre_id("C1", 2, 1)
+    second = Fibre(
+        fibre_id=second_id,
+        cable_code="C1",
+        tube_no=2,
+        fibre_no=1,
+        global_no=13,
+        service_state=ServiceState.UNKNOWN,
+        connection_state=ConnectionState.SPLICED,
+        certainty=RelationStatus.CONFIRMED,
+    )
+    endpoints = (
+        _endpoint(first.fibre_id, "A", "BPE"),
+        _endpoint(first.fibre_id, "B", "PBO-1"),
+        _endpoint(second.fibre_id, "A", "BPE"),
+        _endpoint(second.fibre_id, "B", "PBO-1"),
+    )
+    dataset = TopologyDataset(
+        dataset_id="pbo-passage",
+        schema_version="1.0",
+        project_code="TEST",
+        source_digest="digest",
+        cables=(cable,),
+        fibres=(first, second),
+        endpoints=endpoints,
+        splices=(
+            Splice(
+                "PASSAGE",
+                "PBO-1",
+                f"{first.fibre_id}:B",
+                f"{second.fibre_id}:B",
+                status=RelationStatus.CONFIRMED,
+            ),
+        ),
+        terminations=(
+            Termination(
+                "ABONNE",
+                f"{first.fibre_id}:B",
+                "PBO-1",
+                terminal_kind="ABONNE",
+                status=RelationStatus.CONFIRMED,
+            ),
+        ),
+    )
+
+    result = trace_fibre(build_fibre_graph(dataset), first.fibre_id, direction="DOWNSTREAM")
+    assert result.status is RouteStatus.COMPLETE
+    assert [item.object_code for item in result.members] == ["BPE", "C1", "PBO-1"]

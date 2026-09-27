@@ -81,6 +81,21 @@ def test_plan_de_boite_extracts_exact_splice_with_cell_evidence(source_paths):
         1,
     )
     assert splice.evidence.cell_range == "A15:G15"
+    assert len(bundle.fibre_states) == 1
+    state = bundle.fibre_states[0]
+    assert (
+        state.node_code,
+        state.cable_code,
+        state.tube_no,
+        state.fibre_no,
+        state.state,
+    ) == (
+        "PBO-JAD-MAR-0001",
+        "CDI-JAD-MAR-01-0001",
+        1,
+        1,
+        "ABONNE",
+    )
 
 
 def test_routes_optique_keeps_ordered_segments_and_states(source_paths):
@@ -94,6 +109,10 @@ def test_routes_optique_keeps_ordered_segments_and_states(source_paths):
         ("CDI-JAD-MAR-01-0001", "EPISSURE"),
     ]
     assert route.terminal_state == "ABONNE"
+    assert [(item.tube_no, item.fibre_no) for item in route.segments] == [
+        (1, 1),
+        (None, None),
+    ]
 
     stocked = bundle.routes[1]
     assert stocked.destination is None

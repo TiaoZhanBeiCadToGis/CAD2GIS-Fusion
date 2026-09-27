@@ -103,6 +103,17 @@ def source_paths(tmp_path):
             "F1", "Tube 1", "CDI-JAD-MAR-01-0001",
         ]
     )
+    pbo = workbook.create_sheet("PBO-JAD-MAR-0001")
+    pbo.cell(row=14, column=1, value="Nom Cable")
+    pbo.cell(row=14, column=2, value="Tube")
+    pbo.cell(row=14, column=3, value="Fibre")
+    pbo.cell(row=14, column=4, value="Type")
+    pbo.cell(row=14, column=5, value="Fibre")
+    pbo.cell(row=14, column=6, value="Tube")
+    pbo.cell(row=14, column=7, value="Nom Cable")
+    pbo.append(
+        ["CDI-JAD-MAR-01-0001", "Tube 1", "F1", "ABONNE", None, None, None]
+    )
     workbook.save(plans)
 
     bay = tmp_path / "Plan_de_Baie.xlsx"
