@@ -2266,7 +2266,9 @@ class DesktopApp:
             path = scope["path"]
             if path.startswith("/api/"):
                 scope = dict(scope, path=path[4:], raw_path=path[4:].encode())
-            elif path.startswith(("/assets/", "/media/", "/process/", "/result/")) or path == "/":
+            elif path.startswith(
+                ("/assets/", "/media/", "/process/", "/result/", "/topology/")
+            ) or path == "/":
                 dist = _PROJECT_ROOT.parent / "web/dist"
                 target = (dist / path.lstrip("/")).resolve()
                 if not target.is_relative_to(dist.resolve()):
