@@ -30,6 +30,7 @@ class QgisValueDomainTests(unittest.TestCase):
             [
                 "NRO",
                 "PM",
+                "FDT",
                 "ARMOIRE DE RUE",
                 "BATIMENT",
                 "LOCAL TECHNIQUE",
@@ -45,13 +46,26 @@ class QgisValueDomainTests(unittest.TestCase):
             _values(result, "PTECH", "TYPE_APPUI"), ["NA", "NR"]
         )
         self.assertEqual(
-            _values(result, "BOITE", "TYPE"), ["BPE", "PBO", "BPI", "PTO"]
+            _values(result, "BOITE", "TYPE"),
+            [
+                "BPE",
+                "PBO",
+                "BPI",
+                "PTO",
+                "FAT",
+                "CLOSURE",
+                "SPLITTER",
+                "OTB",
+                "SLIMBOX",
+                "BLACKBOX",
+                "ACCESS_BOX",
+            ],
         )
         self.assertEqual(
             _values(result, "IMB", "TYPE_VOIE"), ["RUE", "AV", "BD", "NR"]
         )
         self.assertEqual(
-            _values(result, "SITE", "MODE_POSE"), ["ARMOIRE DE RUE"]
+            _values(result, "SITE", "MODE_POSE"), ["ARMOIRE DE RUE", "AERIEN"]
         )
         self.assertEqual(
             _values(result, "IMB", "TYPE_CLIENT"),
@@ -76,22 +90,22 @@ class QgisValueDomainTests(unittest.TestCase):
         )
         self.assertEqual(result.unresolved, {})
 
-    def test_indonesia_profile_is_scoped_to_reviewed_local_options(self):
+    def test_indonesia_and_morocco_share_the_same_engineering_value_domains(self):
         result = load_profile_value_maps(PROJECT_ROOT, "indonesia")
+        morocco = load_profile_value_maps(PROJECT_ROOT, "morocco")
 
-        self.assertEqual(_values(result, "SITE", "TYPE"), ["FDT"])
-        self.assertEqual(_values(result, "SITE", "MODE_POSE"), ["AERIEN"])
-        self.assertEqual(_values(result, "BOITE", "TYPE"), ["FAT"])
-        self.assertEqual(_values(result, "PTECH", "TYPE"), ["APPUI"])
-        self.assertEqual(_values(result, "PTECH", "NATURE"), ["AUTRE"])
+        self.assertEqual(len(result.value_maps), 29)
+        self.assertEqual(result.value_maps, morocco.value_maps)
         self.assertEqual(
-            _values(result, "IMB", "TYPE_CLIENT"),
-            ["ADMINISTRATION", "RESIDENTIEL"],
+            _values(result, "SITE", "MODE_POSE"), ["ARMOIRE DE RUE", "AERIEN"]
         )
-        self.assertNotIn(("PTECH", "TYPE_APPUI"), result.value_maps)
-        self.assertNotIn("PRIVE", _values(result, "IMB", "TYPE_CLIENT"))
-        self.assertNotIn("ARMOIRE DE RUE", _values(result, "SITE", "MODE_POSE"))
-        self.assertNotIn("NRO", _values(result, "SITE", "TYPE"))
+        self.assertIn("NRO", _values(result, "SITE", "TYPE"))
+        self.assertIn("FDT", _values(result, "SITE", "TYPE"))
+        self.assertIn("FAT", _values(result, "BOITE", "TYPE"))
+        self.assertNotIn("FDT", _values(result, "BOITE", "TYPE"))
+        self.assertNotIn("ONT", _values(result, "BOITE", "TYPE"))
+        self.assertIn("PRIVE", _values(result, "IMB", "TYPE_CLIENT"))
+        self.assertEqual(_values(result, "PTECH", "TYPE_APPUI"), ["NA", "NR"])
         self.assertEqual(result.unresolved, {})
 
     def test_csv_reader_deduplicates_rows_and_keeps_stored_value(self):
@@ -143,6 +157,7 @@ class QgisValueDomainTests(unittest.TestCase):
                 "map": [
                     {"NRO": "NRO"},
                     {"PM": "PM"},
+                    {"FDT": "FDT"},
                     {"ARMOIRE DE RUE": "ARMOIRE DE RUE"},
                     {"BATIMENT": "BATIMENT"},
                     {"LOCAL TECHNIQUE": "LOCAL TECHNIQUE"},
