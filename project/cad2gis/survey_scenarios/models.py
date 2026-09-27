@@ -4,6 +4,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import Enum
 
+import geopandas as gpd
+
 
 class FactStatus(str, Enum):
     SOURCE = "SOURCE"
@@ -63,6 +65,39 @@ class SurveyScenarioPolicy:
     capacity_rules: tuple[CapacityRule, ...]
 
 
+@dataclass(frozen=True)
+class EvidenceRecord:
+    layer: str
+    object_code: str
+    field: str
+    status: FactStatus
+    source_ref: str
+    rule_id: str
+    visibility: str
+
+
+@dataclass(frozen=True)
+class ObjectCorrespondence:
+    layer: str
+    public_code: str
+    truth_code: str
+    match_basis: str
+
+
+@dataclass(frozen=True)
+class ProjectedSurveyScenario:
+    scenario_id: str
+    profile_id: str
+    random_seed: int
+    public_layers: Mapping[str, gpd.GeoDataFrame]
+    hidden_layers: Mapping[str, gpd.GeoDataFrame]
+    evidence: tuple[EvidenceRecord, ...]
+    correspondences: tuple[ObjectCorrespondence, ...]
+    masked_fields: tuple[str, ...]
+    source_fingerprints: Mapping[str, str]
+    semantic_digest: str
+
+
 class ScenarioError(RuntimeError):
     def __init__(self, code: str, message: str, *, context: Mapping[str, object] | None = None):
         super().__init__(message)
@@ -73,10 +108,13 @@ class ScenarioError(RuntimeError):
 __all__ = [
     "CapacityRule",
     "DemandRule",
+    "EvidenceRecord",
     "FactStatus",
     "FieldAction",
     "FieldRule",
     "LayerAction",
+    "ObjectCorrespondence",
+    "ProjectedSurveyScenario",
     "ScenarioError",
     "SurveyScenarioPolicy",
 ]
