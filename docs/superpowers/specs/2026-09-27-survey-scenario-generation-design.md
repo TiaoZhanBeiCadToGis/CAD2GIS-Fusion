@@ -329,3 +329,28 @@ LLM 不得独立确认：
 本方向不是“从完整图纸反向伪造一份唯一正确的场勘图”，而是建立一套有证据、有约束、有难度分级的实验方法：真实资料负责提供空间与业务骨架，合成规则负责产生可控变量，隐藏真值负责评价，人工审核负责确认无法由证据决定的业务语义。
 
 它把 CAD2GIS 转换从单一格式转换入口，推进为后续光纤入户智能设计和智能审查的可验证数据基础。
+
+## 17. 第一版交付决定（2026-09-28）
+
+用户确认第一版场勘场景同时交付以下三种格式，不额外生成 DWG：
+
+- `input/survey_input.gpkg`：保留八个业务图层的完整字段、来源状态和场景属性；
+- `input/Shape/`：固定八图层 Shapefile，并包含对应 QML/QMD；
+- `input/Shape/<scenario_id>.qgz`：以相对路径引用同目录 Shapefile，可直接在 QGIS 中查看。
+
+首版固定生成六套场景：
+
+| 国家/Profile | 最小需求 | 部分现网 | 受控异常 |
+| --- | --- | --- | --- |
+| 摩洛哥 AGA / `building_access` | `morocco_aga_minimal_v1` | `morocco_aga_reuse_v1` | `morocco_aga_conflict_v1` |
+| 印尼 Gorontalo / `homepass_fat` | `indonesia_gorontalo_minimal_v1` | `indonesia_gorontalo_reuse_v1` | `indonesia_gorontalo_conflict_v1` |
+
+三类场景具有以下固定边界：
+
+1. **最小需求**：只公开起始 SITE/FDT 和 IMB/Homepass 需求；BOITE、CABLE、设计后服务关系与末端设施为空或遮蔽。
+2. **部分现网**：在最小需求上加入可复用资源。印尼只保留具有来源状态证据的已部署 PTECH；摩洛哥没有真实 PTECH 现网证据，因此仅允许从公开 SITE 与 IMB 几何构造测试用骨干 PTECH/INFRASTRUCTURE，且逐对象标记 `SYNTHETIC`，不得复制隐藏真值的 BOITE/CABLE/INFRASTRUCTURE 拓扑。
+3. **受控异常**：在部分现网上施加少量、确定性的缺字段和位置偏移，并把冲突的备选值写入公开证据记录；需求总量守恒，正式 CODE 不重复，隐藏真值仍不可见。
+
+摩洛哥需求由固定种子和建筑顺序生成住宅、商用、总需求、楼层、地下室、垂直通道和接入方式等场勘字段；印尼优先保留 Home Number/公共机构已经提供的需求事实，同时遮蔽 `BPE_CODE`、FAT 归属和其他设计后字段。每个合成或退化值都必须具有 `SYNTHETIC` 或 `DERIVED` 证据，且相同输入哈希、配置和随机种子必须得到相同输出。
+
+六套场景分别保存，不共用可变数据文件。场景根目录继续保持 `input/` 与 `hidden_truth/` 隔离，并在清单中记录 GPKG、Shapefile、QML/QMD、QGZ、证据、规则参数和文件哈希。
