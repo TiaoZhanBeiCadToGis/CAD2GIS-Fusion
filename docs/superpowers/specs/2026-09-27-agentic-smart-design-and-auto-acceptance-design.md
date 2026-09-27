@@ -2,7 +2,7 @@
 
 日期：2026-09-27
 
-状态：待书面评审（对话方案已确认）
+状态：设计已确认（2026-09-27）
 
 适用范围：CAD2GIS 转换后的多源工程资料融合、候选光纤网络设计、设计审查、Profile 资格管理与 GIS 交付
 
@@ -279,9 +279,10 @@ Agent 层由一个受限的工作流协调器和三种逻辑职责组成。逻�
 现有 Profile 文件继续保存在现有配置目录。新增资格记录与运行报告时应使用独立文件，避免把运行统计写回 Profile：
 
 ```text
-project/config/design/
-  profiles/                         # 现有 Profile 定义
-  profile_qualification/            # 版本化资格记录和适用范围
+project/config/
+  design_profiles/                  # 现有辅助设计 Profile
+  design/profiles/                  # 现有转换语义 Profile
+  design/profile_qualification/     # 版本化资格记录和适用范围
 
 <job>/design/
   ai/                               # AI 规划运行和模型信息
