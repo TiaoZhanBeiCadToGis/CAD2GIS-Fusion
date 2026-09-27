@@ -161,3 +161,34 @@ def source_paths(tmp_path):
         plan_de_baie=bay,
         synoptique=synoptique,
     )
+
+
+@pytest.fixture
+def assembled_dataset(source_paths):
+    from cad2gis.fibre_topology.assembler import assemble_topology
+    from cad2gis.fibre_topology.sources import parse_source_bundle
+
+    return assemble_topology(
+        parse_source_bundle(source_paths), project_code="EJA01-MRJ01"
+    )
+
+
+@pytest.fixture
+def package_dir(assembled_dataset, tmp_path):
+    from cad2gis.fibre_topology.package import write_topology_package
+    from cad2gis.fibre_topology.quality import validate_topology
+
+    destination = tmp_path / "topology"
+    write_topology_package(
+        assembled_dataset,
+        destination,
+        quality_issues=validate_topology(assembled_dataset),
+    )
+    return destination
+
+
+@pytest.fixture
+def topology_package(package_dir):
+    from cad2gis.fibre_topology.package import load_topology_package
+
+    return load_topology_package(package_dir)
