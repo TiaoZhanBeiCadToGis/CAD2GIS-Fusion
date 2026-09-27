@@ -13,6 +13,7 @@ from .models import (
     RouteStatus,
     Splice,
     TopologyDataset,
+    _to_record,
 )
 
 
@@ -51,6 +52,9 @@ class TraceResult:
     members: tuple[TraceMember, ...]
     stop_reason: str | None = None
     issue_ids: tuple[str, ...] = ()
+
+    def to_record(self) -> dict:
+        return _to_record(self)
 
 
 @dataclass(frozen=True)

@@ -21,6 +21,8 @@ from .models import (
     TopologyDataset,
     make_fibre_id,
 )
+from .package import TopologyPackage, load_topology_package, write_topology_package
+from .query import FibreTopologyQuery
 
 __all__ = [
     "Cable",
@@ -42,4 +44,8 @@ __all__ = [
     "Termination",
     "TopologyDataset",
     "make_fibre_id",
+    "FibreTopologyQuery",
+    "TopologyPackage",
+    "load_topology_package",
+    "write_topology_package",
 ]
