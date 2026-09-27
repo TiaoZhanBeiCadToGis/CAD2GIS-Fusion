@@ -16,6 +16,9 @@ def test_parser_preserves_blank_usage_and_field_evidence(source_paths):
     assert cable.extremity == "JAD-MAR-0002"
     assert cable.evidence["capacity"].field_name == "CAPACITE"
     assert cable.evidence["capacity"].source_kind == "GIS_FIELD"
+    boite = bundle.nodes_by_code["BPE-JAD-MAR-1006"]
+    assert boite.nb_splices == 1
+    assert boite.evidence["nb_splices"].field_name == "NB_SPLICES"
 
 
 def test_shapefile_directory_selects_shp_not_sidecar(source_paths, tmp_path):
