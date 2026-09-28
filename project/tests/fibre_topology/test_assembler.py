@@ -102,3 +102,27 @@ def test_assembly_is_stable_when_source_order_changes(source_paths):
     assert forward.dataset_id == reverse.dataset_id
     assert forward.fibres == reverse.fibres
     assert forward.splices == reverse.splices
+    assert forward.corridor_segments == reverse.corridor_segments
+    assert forward.corridor_segment_members == reverse.corridor_segment_members
+
+
+def test_assembly_builds_local_overlap_from_cable_geometry(source_paths):
+    from cad2gis.fibre_topology.assembler import assemble_topology
+
+    dataset = assemble_topology(parse_source_bundle(source_paths), project_code="EJA01-MRJ01")
+
+    shared = [
+        segment
+        for segment in dataset.corridor_segments
+        if {
+            member.cable_code
+            for member in dataset.corridor_segment_members
+            if member.segment_id == segment.segment_id
+        }
+        == {"CTR-JAD-MAR-01-1002", "CDI-JAD-MAR-01-1006"}
+    ]
+    assert len(shared) == 1
+    assert round(shared[0].length_m, 3) == 111319.491
+    assert next(
+        cable for cable in dataset.cables if cable.cable_code == "CDI-JAD-MAR-01-1006"
+    ).geometry_crs == "EPSG:4326"

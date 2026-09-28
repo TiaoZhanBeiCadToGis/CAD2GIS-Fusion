@@ -18,6 +18,8 @@ from .models import (
     ClaimEvidence,
     ConnectionState,
     CorridorMember,
+    CorridorSegment,
+    CorridorSegmentMember,
     EvidenceRef,
     Fibre,
     FibreEndpoint,
@@ -53,6 +55,7 @@ class TopologyPackage:
     manifest: Mapping[str, Any]
     quality_issues: tuple[QualityIssue, ...]
     fingerprint: str
+    compatibility_warnings: tuple[str, ...] = ()
 
 
 def _canonical_json(value: Any) -> str:
@@ -112,6 +115,10 @@ def _table_records(record: Mapping[str, Any]) -> dict[str, list[Mapping[str, Any
         "ft_route": list(record.get("routes", [])),
         "ft_route_member": list(record.get("route_members", [])),
         "ft_corridor_member": list(record.get("corridor_members", [])),
+        "ft_corridor_segment": list(record.get("corridor_segments", [])),
+        "ft_corridor_segment_member": list(
+            record.get("corridor_segment_members", [])
+        ),
         "ft_evidence": list(record.get("evidence", [])),
         "ft_claim_evidence": list(record.get("claim_evidence", [])),
         "ft_quality_issue": list(record.get("issues", [])),
@@ -122,7 +129,7 @@ def _table_records(record: Mapping[str, Any]) -> dict[str, list[Mapping[str, Any
 def _write_gpkg(path: Path, dataset_record: Mapping[str, Any]) -> None:
     with closing(sqlite3.connect(path)) as connection:
         connection.execute("PRAGMA application_id = 1196444487")
-        connection.execute("PRAGMA user_version = 10300")
+        connection.execute("PRAGMA user_version = 10400")
         connection.execute(
             """
             CREATE TABLE gpkg_spatial_ref_sys (
@@ -254,6 +261,16 @@ def _dataset_from_record(record: Mapping[str, Any]) -> TopologyDataset:
         corridor_members=tuple(
             CorridorMember(**item) for item in record.get("corridor_members", ())
         ),
+        corridor_segments=tuple(
+            CorridorSegment(
+                **{**item, "status": RelationStatus(item["status"])}
+            )
+            for item in record.get("corridor_segments", ())
+        ),
+        corridor_segment_members=tuple(
+            CorridorSegmentMember(**item)
+            for item in record.get("corridor_segment_members", ())
+        ),
         evidence=tuple(EvidenceRef(**item) for item in record.get("evidence", ())),
         claim_evidence=tuple(
             ClaimEvidence(**item) for item in record.get("claim_evidence", ())
@@ -378,10 +395,17 @@ def load_topology_package(directory: Path) -> TopologyPackage:
         raise TopologyPackageError("INVALID_DATASET_SCHEMA") from exc
     if dataset.dataset_id != manifest.get("dataset_id"):
         raise TopologyPackageError("DATASET_ID_MISMATCH")
+    compatibility_warnings = ()
+    if (
+        "corridor_segments" not in dataset_record
+        or "corridor_segment_members" not in dataset_record
+    ):
+        compatibility_warnings = ("CORRIDOR_SEGMENTS_UNAVAILABLE",)
     return TopologyPackage(
         directory=resolved,
         dataset=dataset,
         manifest=manifest,
         quality_issues=quality_issues,
         fingerprint=_hash_file(resolved / "manifest.json"),
+        compatibility_warnings=compatibility_warnings,
     )

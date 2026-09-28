@@ -44,6 +44,7 @@ class RawCableRecord:
     infrastructure_code: str | None
     geometry_wkb_hex: str | None
     source_feature_id: str
+    geometry_crs: str | None = None
     evidence: Mapping[str, EvidenceRef] = field(default_factory=dict)
 
 
@@ -270,6 +271,7 @@ def _parse_gis_cables(path: Path) -> tuple[tuple[RawCableRecord, ...], tuple[Evi
                 **normalized,
                 geometry_wkb_hex=None if geometry is None else geometry.wkb_hex,
                 source_feature_id=str(index),
+                geometry_crs=None if frame.crs is None else str(frame.crs),
                 evidence=field_evidence,
             )
         )

@@ -33,6 +33,8 @@ def test_package_roundtrip_writes_attribute_tables_and_manifest(source_paths, tm
             )
         }
     assert {"ft_cable", "ft_fibre", "ft_splice", "ft_evidence"} <= tables
+    assert {"ft_corridor_segment", "ft_corridor_segment_member"} <= tables
+    assert loaded.compatibility_warnings == ()
 
 
 def test_package_rejects_hash_mismatch(source_paths, tmp_path):
@@ -80,3 +82,53 @@ def test_manifest_contains_no_absolute_source_paths(source_paths, tmp_path):
     manifest = json.loads(manifest_text)
     assert source_paths.routes_optiques.as_posix() not in manifest_text
     assert manifest["source_digest"] == dataset.source_digest
+
+
+def test_loader_marks_legacy_package_without_segment_tables_as_compatible(
+    source_paths, tmp_path
+):
+    from cad2gis.fibre_topology.package import load_topology_package, write_topology_package
+
+    dataset = assemble_topology(parse_source_bundle(source_paths), project_code="EJA01-MRJ01")
+    destination = tmp_path / "legacy-topology"
+    write_topology_package(dataset, destination)
+
+    record_path = destination / "fibre_topology.json"
+    record = json.loads(record_path.read_text(encoding="utf-8"))
+    record.pop("corridor_segments", None)
+    record.pop("corridor_segment_members", None)
+    serialized = json.dumps(
+        record, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+    ) + "\n"
+    record_path.write_text(serialized, encoding="utf-8")
+    with sqlite3.connect(destination / "fibre_topology.gpkg") as connection:
+        connection.execute(
+            "UPDATE ft_dataset SET record_json = ? WHERE record_id = ?",
+            (serialized.strip(), dataset.dataset_id),
+        )
+        connection.execute("DROP TABLE ft_corridor_segment")
+        connection.execute("DROP TABLE ft_corridor_segment_member")
+        connection.execute(
+            "DELETE FROM gpkg_contents WHERE table_name IN "
+            "('ft_corridor_segment', 'ft_corridor_segment_member')"
+        )
+        connection.commit()
+
+    from hashlib import sha256
+
+    manifest_path = destination / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    for name in ("fibre_topology.json", "fibre_topology.gpkg"):
+        data = (destination / name).read_bytes()
+        manifest["files"][name] = {"sha256": sha256(data).hexdigest(), "size": len(data)}
+    manifest_path.write_text(
+        json.dumps(manifest, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        + "\n",
+        encoding="utf-8",
+    )
+
+    loaded = load_topology_package(destination)
+
+    assert loaded.dataset.corridor_segments == ()
+    assert loaded.dataset.corridor_segment_members == ()
+    assert loaded.compatibility_warnings == ("CORRIDOR_SEGMENTS_UNAVAILABLE",)

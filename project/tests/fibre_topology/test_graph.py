@@ -14,6 +14,7 @@ from cad2gis.fibre_topology.models import (
     make_fibre_id,
 )
 from cad2gis.fibre_topology.sources import parse_source_bundle
+from shapely.geometry import LineString
 
 
 def _fibre(cable_code):
@@ -207,3 +208,93 @@ def test_confirmed_abonne_termination_stops_before_internal_passage():
     result = trace_fibre(build_fibre_graph(dataset), first.fibre_id, direction="DOWNSTREAM")
     assert result.status is RouteStatus.COMPLETE
     assert [item.object_code for item in result.members] == ["BPE", "C1", "PBO-1"]
+
+
+def _cable_with_geometry(code, coordinates, infrastructure=None, geometry_crs=None):
+    return Cable(
+        code,
+        "SITE",
+        f"BPE-{code}",
+        144,
+        infrastructure_code=infrastructure,
+        geometry_wkb_hex=LineString(coordinates).wkb_hex,
+        source_feature_id=code,
+        geometry_crs=geometry_crs,
+    )
+
+
+def test_corridor_segments_split_five_shared_cables_where_they_branch():
+    from cad2gis.fibre_topology.graph import build_corridor_segments
+
+    cables = (
+        _cable_with_geometry("C1006", [(0, 0), (4, 0), (10, 0)], "INF-A"),
+        _cable_with_geometry("C1008", [(0, 0), (4, 0), (10, 0)], "INF-A"),
+        _cable_with_geometry("C1010", [(0, 0), (4, 0), (10, 0)], "INF-A"),
+        _cable_with_geometry("C1012", [(0, 0), (4, 0), (4, 6)], "INF-B"),
+        _cable_with_geometry("C1013", [(0, 0), (4, 0), (4, -6)], "INF-B"),
+    )
+    dataset = TopologyDataset(
+        dataset_id="five-way",
+        schema_version="1.1",
+        project_code="TEST",
+        source_digest="digest",
+        cables=cables,
+    )
+
+    segments, members = build_corridor_segments(
+        dataset, minimum_length=0.001, snap_tolerance=0.0
+    )
+
+    by_length = {round(item.length_m, 3): item for item in segments}
+    assert sorted(by_length) == [4.0, 6.0]
+    assert {
+        item.cable_code
+        for item in members
+        if item.segment_id == by_length[4.0].segment_id
+    } == {"C1006", "C1008", "C1010", "C1012", "C1013"}
+    assert {
+        item.cable_code
+        for item in members
+        if item.segment_id == by_length[6.0].segment_id
+    } == {"C1006", "C1008", "C1010"}
+
+
+def test_corridor_segments_ignore_point_contacts_and_disjoint_lines():
+    from cad2gis.fibre_topology.graph import build_corridor_segments
+
+    dataset = TopologyDataset(
+        dataset_id="contacts",
+        schema_version="1.1",
+        project_code="TEST",
+        source_digest="digest",
+        cables=(
+            _cable_with_geometry("C1", [(0, 0), (1, 0)]),
+            _cable_with_geometry("C2", [(1, 0), (2, 0)]),
+            _cable_with_geometry("C3", [(0, 2), (1, 2)]),
+        ),
+    )
+
+    segments, members = build_corridor_segments(dataset)
+
+    assert segments == ()
+    assert members == ()
+
+
+def test_corridor_segment_length_is_metres_for_geographic_crs():
+    from cad2gis.fibre_topology.graph import build_corridor_segments
+
+    dataset = TopologyDataset(
+        dataset_id="wgs84-length",
+        schema_version="1.1",
+        project_code="TEST",
+        source_digest="digest",
+        cables=(
+            _cable_with_geometry("C1", [(0, 0), (0.001, 0)], geometry_crs="EPSG:4326"),
+            _cable_with_geometry("C2", [(0, 0), (0.001, 0)], geometry_crs="EPSG:4326"),
+        ),
+    )
+
+    segments, _ = build_corridor_segments(dataset)
+
+    assert len(segments) == 1
+    assert round(segments[0].length_m, 3) == 111.319
