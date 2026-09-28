@@ -91,9 +91,24 @@ def test_eja01_mrj01_capacity_and_trace_baselines(eja01_package):
 
     cable_1006 = query.object_details("CDI-JAD-MAR-01-1006").capacity
     cable_0013 = query.object_details("CDI-JAD-MAR-01-0013").capacity
+    ledger_1006 = query.capacity_ledger("CDI-JAD-MAR-01-1006")
+    ledger_0013 = query.capacity_ledger("CDI-JAD-MAR-01-0013")
     assert (cable_1006.capacity, cable_1006.used_count) == (144, 122)
     assert cable_0013.available_confirmed_count is None
     assert cable_0013.unknown_count == 12
+    assert (
+        ledger_1006.service.in_service_count,
+        ledger_1006.service.reserved_count,
+        ledger_1006.service.available_confirmed_count,
+        ledger_1006.service.unknown_count,
+    ) == (122, 22, 0, 0)
+    assert ledger_1006.connection.spliced_count == 144
+    assert (
+        ledger_0013.service.in_service_count,
+        ledger_0013.service.reserved_count,
+        ledger_0013.service.available_confirmed_count,
+        ledger_0013.service.unknown_count,
+    ) == (10, 2, 0, 12)
 
     trace = query.trace("CDI-JAD-MAR-01-1006:T01:F01")
     assert trace.status.value == "COMPLETE"

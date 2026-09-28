@@ -29,6 +29,37 @@ class CapacitySummary:
 
 
 @dataclass(frozen=True)
+class ServiceLedger:
+    in_service_count: int
+    reserved_count: int
+    available_confirmed_count: int
+    not_applicable_count: int
+    unknown_count: int | None
+    coverage_ratio: float | None
+
+
+@dataclass(frozen=True)
+class ConnectionLedger:
+    unconnected_count: int
+    passage_count: int
+    spliced_count: int
+    terminated_count: int
+    stored_count: int
+    unknown_count: int | None
+    coverage_ratio: float | None
+
+
+@dataclass(frozen=True)
+class CapacityLedger:
+    cable_code: str
+    capacity: int | None
+    service: ServiceLedger
+    connection: ConnectionLedger
+    design_eligible: bool
+    issue_codes: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
 class SpliceSummary:
     node_code: str
     source_value: int | None
@@ -50,35 +81,12 @@ def summarize_cable_capacity(
     )
     if cable is None:
         raise KeyError(cable_code)
-    fibres = tuple(item for item in dataset.fibres if item.cable_code == cable_code)
-    explicit_available = tuple(item for item in fibres if item.is_available_for_design)
-    unresolved = tuple(
-        item
-        for item in fibres
-        if item.service_state is ServiceState.UNKNOWN
-        or item.certainty in {RelationStatus.UNKNOWN, RelationStatus.CONFLICT}
-    )
-    inventory_count = len({item.global_no for item in fibres if item.global_no is not None})
-    missing = (
-        max(cable.capacity - inventory_count, 0) if cable.capacity is not None else 0
-    )
-    unknown_count = len(unresolved) + missing if cable.capacity is not None else None
-    fully_classified = (
-        cable.capacity is not None
-        and inventory_count == cable.capacity
-        and unknown_count == 0
-    )
-    available_confirmed_count = (
-        len(explicit_available)
-        if fully_classified or explicit_available
-        else None
-    )
-    issue_codes = {
-        issue.code
-        for issue in dataset.issues
-        if issue.object_id == cable_code
-        or issue.object_id.startswith(f"{cable_code}:")
-    }
+    ledger = summarize_capacity_ledger(dataset, cable_code)
+    fully_classified = ledger.service.unknown_count == 0
+    available_confirmed_count = ledger.service.available_confirmed_count
+    if not fully_classified and available_confirmed_count == 0:
+        available_confirmed_count = None
+    issue_codes = set(ledger.issue_codes)
     if cable.capacity is not None and cable.used is not None and cable.used > cable.capacity:
         issue_codes.add("CABLE_USAGE_EXCEEDS_CAPACITY")
     return CapacitySummary(
@@ -86,16 +94,111 @@ def summarize_cable_capacity(
         capacity=cable.capacity,
         used_count=cable.used,
         available_confirmed_count=available_confirmed_count,
-        reserved_count=sum(
-            item.service_state is ServiceState.RESERVED for item in fibres
+        reserved_count=ledger.service.reserved_count,
+        connected_count=(
+            ledger.connection.passage_count
+            + ledger.connection.spliced_count
+            + ledger.connection.terminated_count
+            + ledger.connection.stored_count
         ),
-        connected_count=sum(
-            item.connection_state
-            not in {ConnectionState.UNCONNECTED, ConnectionState.UNKNOWN}
-            for item in fibres
-        ),
-        unknown_count=unknown_count,
+        unknown_count=ledger.service.unknown_count,
         design_eligible=bool(available_confirmed_count and not issue_codes),
+        issue_codes=tuple(sorted(issue_codes)),
+    )
+
+
+def summarize_capacity_ledger(
+    dataset: TopologyDataset, cable_code: str
+) -> CapacityLedger:
+    cable = next(
+        (item for item in dataset.cables if item.cable_code == cable_code), None
+    )
+    if cable is None:
+        raise KeyError(cable_code)
+    fibres = tuple(item for item in dataset.fibres if item.cable_code == cable_code)
+    inventory_count = len(
+        {item.global_no for item in fibres if item.global_no is not None}
+    )
+    missing = (
+        max(cable.capacity - inventory_count, 0) if cable.capacity is not None else 0
+    )
+
+    service_counts = Counter()
+    connection_counts = Counter()
+    for fibre in fibres:
+        if fibre.certainty is not RelationStatus.CONFIRMED:
+            service_counts[ServiceState.UNKNOWN] += 1
+            connection_counts[ConnectionState.UNKNOWN] += 1
+            continue
+        service_counts[fibre.service_state] += 1
+        connection_counts[fibre.connection_state] += 1
+    service_unknown = service_counts[ServiceState.UNKNOWN] + missing
+    connection_unknown = connection_counts[ConnectionState.UNKNOWN] + missing
+
+    def coverage(unknown_count: int) -> float | None:
+        if cable.capacity is None or cable.capacity <= 0:
+            return None
+        return max(0.0, min(1.0, (cable.capacity - unknown_count) / cable.capacity))
+
+    service = ServiceLedger(
+        in_service_count=service_counts[ServiceState.IN_SERVICE],
+        reserved_count=service_counts[ServiceState.RESERVED],
+        available_confirmed_count=service_counts[ServiceState.AVAILABLE_CONFIRMED],
+        not_applicable_count=service_counts[ServiceState.NOT_APPLICABLE],
+        unknown_count=service_unknown if cable.capacity is not None else None,
+        coverage_ratio=coverage(service_unknown),
+    )
+    connection = ConnectionLedger(
+        unconnected_count=connection_counts[ConnectionState.UNCONNECTED],
+        passage_count=connection_counts[ConnectionState.PASSAGE],
+        spliced_count=connection_counts[ConnectionState.SPLICED],
+        terminated_count=connection_counts[ConnectionState.TERMINATED],
+        stored_count=connection_counts[ConnectionState.STORED],
+        unknown_count=connection_unknown if cable.capacity is not None else None,
+        coverage_ratio=coverage(connection_unknown),
+    )
+    issue_codes = {
+        issue.code
+        for issue in dataset.issues
+        if issue.object_id == cable_code
+        or issue.object_id.startswith(f"{cable_code}:")
+    }
+    if cable.capacity is not None:
+        service_total = sum(
+            value
+            for value in (
+                service.in_service_count,
+                service.reserved_count,
+                service.available_confirmed_count,
+                service.not_applicable_count,
+                service.unknown_count,
+            )
+            if value is not None
+        )
+        connection_total = sum(
+            value
+            for value in (
+                connection.unconnected_count,
+                connection.passage_count,
+                connection.spliced_count,
+                connection.terminated_count,
+                connection.stored_count,
+                connection.unknown_count,
+            )
+            if value is not None
+        )
+        if service_total != cable.capacity:
+            issue_codes.add("SERVICE_LEDGER_UNBALANCED")
+        if connection_total != cable.capacity:
+            issue_codes.add("CONNECTION_LEDGER_UNBALANCED")
+    return CapacityLedger(
+        cable_code=cable_code,
+        capacity=cable.capacity,
+        service=service,
+        connection=connection,
+        design_eligible=(
+            service.available_confirmed_count > 0 and not issue_codes
+        ),
         issue_codes=tuple(sorted(issue_codes)),
     )
 
@@ -129,6 +232,22 @@ def validate_topology(dataset: TopologyDataset) -> tuple[QualityIssue, ...]:
     endpoints_by_id = {item.endpoint_id: item for item in dataset.endpoints}
 
     for cable in dataset.cables:
+        ledger = summarize_capacity_ledger(dataset, cable.cable_code)
+        for code in (
+            "SERVICE_LEDGER_UNBALANCED",
+            "CONNECTION_LEDGER_UNBALANCED",
+        ):
+            if code in ledger.issue_codes:
+                issue = QualityIssue(
+                    issue_id=_issue_id(code, cable.cable_code),
+                    code=code,
+                    severity="ERROR",
+                    object_kind="cable",
+                    object_id=cable.cable_code,
+                    message="Detailed fibre ledger does not reconcile to cable capacity.",
+                    context={"capacity": cable.capacity},
+                )
+                issues[issue.issue_id] = issue
         if (
             cable.capacity is not None
             and cable.used is not None
