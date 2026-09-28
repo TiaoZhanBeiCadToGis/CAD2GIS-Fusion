@@ -324,7 +324,11 @@ class FibreTopologyDock(QDockWidget):
             feature = QgsFeature(layer.fields())
             geometry_hex = preview.get("geometry_wkb_hex")
             if geometry_hex:
-                feature.setGeometry(QgsGeometry.fromWkb(bytes.fromhex(geometry_hex)))
+                geometry = QgsGeometry()
+                geometry.fromWkb(bytes.fromhex(geometry_hex))
+                if geometry.isNull():
+                    continue
+                feature.setGeometry(geometry)
             else:
                 source_feature = source.getFeature(int(source_id))
                 if not source_feature.isValid() or source_feature.geometry().isNull():

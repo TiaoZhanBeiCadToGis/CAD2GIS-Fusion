@@ -45,7 +45,12 @@ try {
         # portable Python sources so a package built by Python 3.13 remains
         # loadable by QGIS' Python 3.12; optional binary accelerators fall back
         # to the upstream pure-Python implementation.
-        $ezdxfSource = (& python -c "import ezdxf, pathlib; print(pathlib.Path(ezdxf.__file__).resolve().parent)").Trim()
+        # Windows PowerShell 5.1 may decode child-process stdout with a legacy
+        # code page.  Transfer the potentially non-ASCII installation path as
+        # ASCII base64, then decode it explicitly as UTF-8.
+        $ezdxfSourceBase64 = (& python -c "import base64,ezdxf,pathlib; p=str(pathlib.Path(ezdxf.__file__).resolve().parent); print(base64.b64encode(p.encode('utf-8')).decode('ascii'))").Trim()
+        if (-not $ezdxfSourceBase64) { throw 'Cannot resolve the ezdxf installation path.' }
+        $ezdxfSource = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($ezdxfSourceBase64))
         if (-not (Test-Path -LiteralPath $ezdxfSource -PathType Container)) {
             throw "Cannot locate ezdxf. Install it in the build Python environment first."
         }
@@ -94,8 +99,18 @@ try {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $archive = [IO.Compression.ZipFile]::OpenRead($zipPath)
     try {
-        $required = @('tracenet_cad2gis/metadata.txt', 'tracenet_cad2gis/dialog.py')
-        if (-not $SourceOnly) { $required += 'tracenet_cad2gis/engine/cad2gis/pipeline.py' }
+        $required = @(
+            'tracenet_cad2gis/metadata.txt',
+            'tracenet_cad2gis/dialog.py'
+        )
+        if (-not $SourceOnly) {
+            $required += @(
+                'tracenet_cad2gis/engine/cad2gis/pipeline.py',
+                'tracenet_cad2gis/engine/cad2gis/fibre_topology/__init__.py',
+                'tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/fibre_dock.py',
+                'tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/fibre_adapter.py'
+            )
+        }
         foreach ($entry in $required) {
             if (-not $archive.GetEntry($entry)) { throw "Incomplete plugin archive: $entry" }
         }
