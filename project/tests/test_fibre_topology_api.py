@@ -116,6 +116,24 @@ def test_topology_search_matrix_and_quality(topology_client, topology_job):
     assert quality.json() == []
 
 
+def test_topology_status_segments_and_filtered_quality(topology_client, topology_job):
+    status = topology_client.get(f"/jobs/{topology_job}/topology/status")
+    segments = topology_client.get(
+        f"/jobs/{topology_job}/topology/cables/CDI-JAD-MAR-01-1006/segments"
+    )
+    filtered = topology_client.get(
+        f"/jobs/{topology_job}/topology/quality",
+        params={"severity": "ERROR", "blocks_design": "true"},
+    )
+
+    assert status.status_code == 200
+    assert status.json()["status"] == "READY"
+    assert segments.status_code == 200
+    assert segments.json() == []
+    assert filtered.status_code == 200
+    assert filtered.json() == []
+
+
 def test_topology_build_rejects_untrusted_server_path(topology_client, topology_job):
     response = topology_client.post(
         f"/jobs/{topology_job}/topology/build",

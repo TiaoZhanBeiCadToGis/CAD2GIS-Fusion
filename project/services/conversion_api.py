@@ -118,6 +118,9 @@ _PIPELINE_LOCK = threading.Lock()
 _AI_PLANNER_CONFIG = _PROJECT_ROOT / "config" / "ai_design" / "planner.yaml"
 _PUSHPK_ID = re.compile(r"^PPK-[A-F0-9]{20}$")
 _PUSHPK_ARCHIVE_LIMIT = 256 * 1024 * 1024
+TOPOLOGY_INPUT_FILE_LIMIT = 256 * 1024 * 1024
+TOPOLOGY_ARCHIVE_EXPANDED_LIMIT = 1024 * 1024 * 1024
+TOPOLOGY_ARCHIVE_MEMBER_LIMIT = 10_000
 _PUSHPK_FILE_LIMIT = 256 * 1024 * 1024
 _PUSHPK_TOTAL_LIMIT = 1024 * 1024 * 1024
 _PUSHPK_ENTRY_LIMIT = 1024
@@ -497,6 +500,133 @@ def _topology_operation_lock(job_id: str):
 
 class TopologyBuildRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
+
+
+def _topology_input_error(code: str, *, status_code: int = 400) -> HTTPException:
+    return HTTPException(
+        status_code,
+        detail={
+            "code": code,
+            "message": "光纤拓扑输入无效",
+            "context": {},
+        },
+    )
+
+
+async def _read_topology_upload(upload: UploadFile) -> tuple[str, bytes]:
+    filename = str(upload.filename or "").replace("\\", "/").rsplit("/", 1)[-1]
+    if not filename or any(char in filename for char in '<>:"|?*'):
+        raise _topology_input_error("TOPOLOGY_INPUT_FILENAME_INVALID")
+    payload = await upload.read(TOPOLOGY_INPUT_FILE_LIMIT + 1)
+    if len(payload) > TOPOLOGY_INPUT_FILE_LIMIT:
+        raise _topology_input_error("TOPOLOGY_INPUT_TOO_LARGE", status_code=413)
+    if not payload:
+        raise _topology_input_error("TOPOLOGY_INPUT_EMPTY")
+    return filename, payload
+
+
+def _validate_topology_workbook(filename: str, payload: bytes) -> None:
+    if Path(filename).suffix.casefold() != ".xlsx":
+        raise _topology_input_error("TOPOLOGY_INPUT_TYPE_INVALID")
+    try:
+        from openpyxl import load_workbook
+
+        workbook = load_workbook(io.BytesIO(payload), read_only=True, data_only=True)
+        if not workbook.sheetnames:
+            raise ValueError("empty workbook")
+        workbook.close()
+    except Exception as exc:
+        raise _topology_input_error("TOPOLOGY_WORKBOOK_INVALID") from exc
+
+
+def _validated_topology_archive(payload: bytes) -> tuple[tuple[str, bytes], ...]:
+    try:
+        with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+            infos = [item for item in archive.infolist() if not item.is_dir()]
+            if len(infos) > TOPOLOGY_ARCHIVE_MEMBER_LIMIT:
+                raise _topology_input_error("TOPOLOGY_ARCHIVE_TOO_MANY_FILES")
+            if sum(item.file_size for item in infos) > TOPOLOGY_ARCHIVE_EXPANDED_LIMIT:
+                raise _topology_input_error(
+                    "TOPOLOGY_ARCHIVE_TOO_LARGE", status_code=413
+                )
+            members = []
+            for info in infos:
+                normalized = info.filename.replace("\\", "/")
+                relative = PurePosixPath(normalized)
+                if (
+                    not normalized
+                    or relative.is_absolute()
+                    or ".." in relative.parts
+                    or ":" in relative.parts[0]
+                ):
+                    raise _topology_input_error("TOPOLOGY_ARCHIVE_UNSAFE")
+                members.append((relative.as_posix(), archive.read(info)))
+    except HTTPException:
+        raise
+    except (OSError, zipfile.BadZipFile, RuntimeError) as exc:
+        raise _topology_input_error("TOPOLOGY_ARCHIVE_INVALID") from exc
+    if not any(PurePosixPath(name).name.casefold() == "cable.shp" for name, _ in members):
+        raise _topology_input_error("TOPOLOGY_GIS_CABLE_LAYER_MISSING")
+    return tuple(members)
+
+
+def _write_topology_project(
+    *,
+    project_code: str,
+    uploads: Mapping[str, tuple[str, bytes]],
+    gis_members: Sequence[tuple[str, bytes]] | None,
+) -> dict[str, Any]:
+    OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
+    job_id = _new_job_id(project_code)
+    job_directory = OUTPUT_ROOT / job_id
+    inputs_directory = job_directory / "inputs"
+    inputs_directory.mkdir(parents=True)
+    manifest: dict[str, str] = {"project_code": project_code}
+
+    gis_filename, gis_payload = uploads["gis"]
+    if gis_members is not None:
+        gis_directory = inputs_directory / "gis"
+        for relative_name, content in gis_members:
+            target = gis_directory.joinpath(*PurePosixPath(relative_name).parts)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(content)
+        manifest["gis_path"] = gis_directory.relative_to(job_directory).as_posix()
+    else:
+        target = inputs_directory / "gis" / gis_filename
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(gis_payload)
+        manifest["gis_path"] = target.relative_to(job_directory).as_posix()
+
+    for role in ("routes_optiques", "plans_de_boite", "plan_de_baie", "synoptique"):
+        filename, payload = uploads[role]
+        target = inputs_directory / role / filename
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(payload)
+        manifest[role] = target.relative_to(job_directory).as_posix()
+    (job_directory / "topology_inputs.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    now = _utc_now()
+    job = {
+        "job_id": job_id,
+        "status": "completed",
+        "task_type": "fibre_topology",
+        "stage": "拓扑资料已登记",
+        "progress": 100,
+        "message": "资料预检通过，可以构建光纤拓扑",
+        "topology_status": "REGISTERED",
+        "project_code": project_code,
+        "input_name": project_code,
+        "created_at": now,
+        "updated_at": now,
+        "logs": [{"at": now, "message": "五类拓扑资料已安全登记"}],
+    }
+    (job_directory / "job.json").write_text(
+        json.dumps(job, ensure_ascii=False), encoding="utf-8"
+    )
+    with _JOBS_LOCK:
+        _JOBS[job_id] = job
+    return _job_snapshot(job_id)
 
 
 def _topology_http_exception(exc: Exception) -> HTTPException:
@@ -1207,6 +1337,51 @@ def runtime_status(probe: bool = False) -> JSONResponse:
     )
 
 
+@app.post("/topology-projects")
+async def create_topology_project(
+    project_code: str = Form(...),
+    gis: UploadFile = File(...),
+    routes_optiques: UploadFile = File(...),
+    plans_de_boite: UploadFile = File(...),
+    plan_de_baie: UploadFile = File(...),
+    synoptique: UploadFile = File(...),
+) -> JSONResponse:
+    """Register five role-specific topology inputs inside one isolated job."""
+    normalized_project = project_code.strip()
+    if not normalized_project or len(normalized_project) > 128:
+        raise _topology_input_error("TOPOLOGY_PROJECT_CODE_INVALID")
+    raw_uploads = {
+        "gis": gis,
+        "routes_optiques": routes_optiques,
+        "plans_de_boite": plans_de_boite,
+        "plan_de_baie": plan_de_baie,
+        "synoptique": synoptique,
+    }
+    uploads = {
+        role: await _read_topology_upload(upload)
+        for role, upload in raw_uploads.items()
+    }
+    filenames = [filename.casefold() for filename, _ in uploads.values()]
+    if len(set(filenames)) != len(filenames):
+        raise _topology_input_error("TOPOLOGY_DUPLICATE_FILENAME")
+    for role in ("routes_optiques", "plans_de_boite", "plan_de_baie", "synoptique"):
+        _validate_topology_workbook(*uploads[role])
+    gis_filename, gis_payload = uploads["gis"]
+    gis_suffix = Path(gis_filename).suffix.casefold()
+    if gis_suffix == ".zip":
+        gis_members = _validated_topology_archive(gis_payload)
+    elif gis_suffix == ".gpkg":
+        gis_members = None
+    else:
+        raise _topology_input_error("TOPOLOGY_INPUT_TYPE_INVALID")
+    payload = _write_topology_project(
+        project_code=normalized_project,
+        uploads=uploads,
+        gis_members=gis_members,
+    )
+    return JSONResponse(status_code=201, content=payload)
+
+
 @app.post("/jobs")
 async def create_job(
     file: Optional[UploadFile] = File(None),
@@ -1304,6 +1479,11 @@ def build_fibre_topology(
     """Build only from relative source paths registered inside the completed job."""
     try:
         with _topology_operation_lock(job_id):
+            _update_job(
+                job_id,
+                topology_status="BUILDING",
+                message="正在构建光纤拓扑",
+            )
             source_paths, project_code = _topology_source_paths(job_id)
             job_directory = _completed_job_directory(job_id)
             dataset = assemble_topology(
@@ -1318,12 +1498,55 @@ def build_fibre_topology(
             overview = FibreTopologyQuery(
                 load_topology_package(job_directory / "topology")
             ).overview()
+            _update_job(
+                job_id,
+                topology_status="READY",
+                message="光纤拓扑构建完成",
+            )
             return JSONResponse(
                 status_code=201,
                 content={"manifest": manifest, "overview": overview.to_record()},
             )
     except Exception as exc:
+        try:
+            _update_job(
+                job_id,
+                topology_status="FAILED",
+                message="光纤拓扑构建失败",
+            )
+        except Exception:
+            pass
         raise _topology_http_exception(exc) from exc
+
+
+@app.get("/jobs/{job_id}/topology/status")
+def get_fibre_topology_status(job_id: str) -> JSONResponse:
+    job_directory = _completed_job_directory(job_id)
+    package_directory = job_directory / "topology"
+    input_manifest = job_directory / "topology_inputs.json"
+    if package_directory.is_dir():
+        try:
+            package = load_topology_package(package_directory)
+            return JSONResponse(
+                content={
+                    "status": "READY",
+                    "job_id": job_id,
+                    "dataset_id": package.dataset.dataset_id,
+                    "project_code": package.dataset.project_code,
+                    "compatibility_warnings": list(package.compatibility_warnings),
+                }
+            )
+        except Exception as exc:
+            return JSONResponse(
+                content={
+                    "status": "INVALID",
+                    "job_id": job_id,
+                    "code": str(exc).split(":", 1)[0],
+                }
+            )
+    if input_manifest.is_file() and not input_manifest.is_symlink():
+        return JSONResponse(content={"status": "REGISTERED", "job_id": job_id})
+    return JSONResponse(content={"status": "NOT_CONFIGURED", "job_id": job_id})
 
 
 @app.get("/jobs/{job_id}/topology")
@@ -1384,10 +1607,35 @@ def get_fibre_corridor(job_id: str, cable_code: str) -> JSONResponse:
     )
 
 
+@app.get("/jobs/{job_id}/topology/cables/{cable_code}/segments")
+def get_fibre_corridor_segments(job_id: str, cable_code: str) -> JSONResponse:
+    try:
+        payload = [
+            item.to_record()
+            for item in _topology_query(job_id).corridor_segments(cable_code)
+        ]
+    except KeyError as exc:
+        raise HTTPException(404, "光缆不存在") from exc
+    return JSONResponse(content=payload)
+
+
 @app.get("/jobs/{job_id}/topology/quality")
-def get_fibre_topology_quality(job_id: str) -> JSONResponse:
-    package = _topology_query(job_id).package
-    payload = json.loads(dump_json(list(package.quality_issues), ensure_ascii=False))
+def get_fibre_topology_quality(
+    job_id: str,
+    severity: Optional[str] = None,
+    code: Optional[str] = None,
+    object_kind: Optional[str] = None,
+    pm: Optional[str] = None,
+    blocks_design: Optional[bool] = None,
+) -> JSONResponse:
+    issues = _topology_query(job_id).quality(
+        severity=severity,
+        code=code,
+        object_kind=object_kind,
+        pm_code=pm,
+        blocks_design=blocks_design,
+    )
+    payload = json.loads(dump_json(list(issues), ensure_ascii=False))
     return JSONResponse(content=payload)
 
 
