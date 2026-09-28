@@ -27,6 +27,7 @@ from .policy import load_survey_scenario_policy
 from .synthesis_policy import load_survey_synthesis_policy
 from .full_source import load_full_design_source
 from .demand_synthesis import normalize_homepass_demand, synthesize_building_access_demand
+from .survey_enrichment import enrich_survey_register
 from .synthesis import synthesize_survey_scenario
 from .resource_synthesis import add_partial_resources
 from .transformations import apply_controlled_degradation
@@ -104,6 +105,7 @@ __all__ = [
     "synthesize_building_access_demand",
     "synthesize_survey_scenario",
     "evaluate_completed_design",
+    "enrich_survey_register",
     "require_valid_scenario",
     "require_valid_synthesized_scenario",
     "validate_projected_scenario",

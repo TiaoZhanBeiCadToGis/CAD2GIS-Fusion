@@ -5,6 +5,7 @@ from numbers import Real
 
 import geopandas as gpd
 import pandas as pd
+from shapely import wkt
 
 from .models import EvidenceRecord, FactStatus, ScenarioError, SurveySynthesisPolicy
 
@@ -108,7 +109,29 @@ def synthesize_building_access_demand(
             context={"fields": missing},
         )
 
-    ordered = sorted(result.index, key=lambda index: (_object_code(result.loc[index], index), str(index)))
+    register = policy.survey_register
+    if (
+        register is not None
+        and register.strategy == "BUILDING_FOOTPRINT_REGISTER"
+        and register.footprint_field in result.columns
+    ):
+        def area_key(index: object) -> tuple[int, float, str, str]:
+            value = result.at[index, register.footprint_field]
+            try:
+                footprint = wkt.loads(str(value)) if _present(value) else None
+                area = float(footprint.area) if footprint is not None and footprint.is_valid else math.nan
+            except (TypeError, ValueError):
+                area = math.nan
+            return (
+                1 if not math.isfinite(area) or area <= 0 else 0,
+                area if math.isfinite(area) and area > 0 else 0.0,
+                _object_code(result.loc[index], index),
+                str(index),
+            )
+
+        ordered = sorted(result.index, key=area_key)
+    else:
+        ordered = sorted(result.index, key=lambda index: (_object_code(result.loc[index], index), str(index)))
     synthetic_fields = (
         "TYPE_CLIENT",
         "NB_LOC_RES",
@@ -121,7 +144,14 @@ def synthesize_building_access_demand(
         "RACCORDEMENT",
     )
     for ordinal, index in enumerate(ordered, start=1):
-        residential = rule.residential_tiers[(ordinal - 1) % len(rule.residential_tiers)]
+        if register is not None and register.strategy == "BUILDING_FOOTPRINT_REGISTER":
+            tier_index = min(
+                len(rule.residential_tiers) - 1,
+                ((ordinal - 1) * len(rule.residential_tiers)) // len(ordered),
+            )
+            residential = rule.residential_tiers[tier_index]
+        else:
+            residential = rule.residential_tiers[(ordinal - 1) % len(rule.residential_tiers)]
         business = 1 if rule.commercial_every and ordinal % rule.commercial_every == 0 else 0
         values = {
             "TYPE_CLIENT": "MIXTE" if business else "RESIDENTIEL",
