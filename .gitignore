@@ -51,6 +51,8 @@ Thumbs.db
 /web/dist/
 /web/data/
 /web/config/
+/web/test-results/
+/web/playwright-report/
 
 # Keep only the current installable release
 /releases/*
