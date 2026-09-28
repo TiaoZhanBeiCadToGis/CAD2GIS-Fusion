@@ -1,0 +1,59 @@
+schema_version: "1.0"
+policy_version: "1.0.0"
+scenario_id: task1_jad_marjane_minimal_v1
+profile_id: task1_building_access
+business_layers:
+  - SITE
+  - BOITE
+  - PTECH
+  - IMB
+  - CABLE
+  - INFRASTRUCTURE
+  - ZPM
+  - ZNRO
+random_seed: 0
+expected_survey_counts:
+  SITE: 1
+  BOITE: 0
+  PTECH: 0
+  IMB: 51
+  CABLE: 0
+  INFRASTRUCTURE: 0
+  ZPM: 0
+  ZNRO: 0
+expected_full_counts:
+  SITE: 3
+  BOITE: 118
+  PTECH: 141
+  IMB: 51
+  CABLE: 120
+  INFRASTRUCTURE: 193
+  ZPM: 2
+  ZNRO: 1
+layer_actions:
+  SITE: COPY_SURVEY
+  BOITE: EMPTY_SURVEY_SCHEMA
+  PTECH: EMPTY_SURVEY_SCHEMA
+  IMB: COPY_SURVEY
+  CABLE: EMPTY_SURVEY_SCHEMA
+  INFRASTRUCTURE: EMPTY_SURVEY_SCHEMA
+  ZPM: EMPTY_SURVEY_SCHEMA
+  ZNRO: EMPTY_SURVEY_SCHEMA
+field_rules:
+  IMB.BPE_CODE:
+    action: MASK_NULL
+    status: UNRESOLVED
+    reason: Pending GIS confirmation that the service assignment was known before design.
+demand_rule:
+  residential_field: NB_LOC_RES
+  business_field: NB_LOC_PRO
+  total_field: NB_LOC_TOT
+  expected_residential: 982
+  expected_business: 36
+  expected_total: 1018
+capacity_rules:
+  - layer: CABLE
+    capacity_field: CAPACITE
+    allocation_fields:
+      - NB_FIBRE_U
+      - NB_FIBRE_D
