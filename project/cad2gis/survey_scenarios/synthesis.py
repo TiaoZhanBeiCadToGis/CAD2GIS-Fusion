@@ -25,6 +25,7 @@ from .models import (
 )
 from .projection import _canonical_frame
 from .resource_synthesis import add_partial_resources
+from .survey_enrichment import enrich_survey_register
 from .transformations import apply_controlled_degradation
 
 
@@ -91,6 +92,8 @@ def synthesize_survey_scenario(
     else:  # pragma: no cover - strict policy parsing prevents this
         raise ScenarioError("SYNTHESIS_PREMISE_MODEL_INVALID", "unsupported premise model")
 
+    public["IMB"], survey_evidence = enrich_survey_register(public["IMB"], public["SITE"], policy)
+
     resource_transformations = ()
     if policy.resources is not None:
         resource_layers, resource_evidence, resource_transformations = add_partial_resources(public, policy)
@@ -112,7 +115,12 @@ def synthesize_survey_scenario(
         )
     )
 
-    evidence: list[EvidenceRecord] = [*demand_evidence, *resource_evidence, *degradation_evidence]
+    evidence: list[EvidenceRecord] = [
+        *demand_evidence,
+        *survey_evidence,
+        *resource_evidence,
+        *degradation_evidence,
+    ]
     evidence_keys = {
         (item.layer, item.object_code, item.field, item.visibility)
         for item in evidence

@@ -123,10 +123,10 @@ class SurveySynthesisPolicy:
     public_layer_actions: Mapping[str, PublicLayerAction]
     masked_fields: tuple[str, ...]
     demand: DemandSynthesisRule
-    survey_register: SurveyRegisterRule
     resources: ResourceSynthesisRule | None
     degradation: DegradationRule | None
     output: SynthesisOutputRule
+    survey_register: SurveyRegisterRule | None = None
 
 
 @dataclass(frozen=True)
