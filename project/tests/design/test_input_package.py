@@ -402,6 +402,33 @@ def test_active_design_input_is_repository_resolvable_and_matches_manifest():
         )
 
 
+def test_profile_refresh_uses_new_manifest_without_mutating_v31_history():
+    project_root = Path(__file__).parents[2]
+    regression_profiles = json.loads(
+        (project_root / "config" / "regression_profiles.json").read_text(encoding="utf-8")
+    )
+    active = regression_profiles["morocco"]["design_input"]
+    assert active["manifest"] == (
+        "data/reference/design_inputs/aga-v31-profile-refresh/design_input_manifest.json"
+    )
+
+    old_manifest = json.loads(
+        (
+            project_root
+            / "data/reference/design_inputs/aga-v31-provisional/design_input_manifest.json"
+        ).read_text(encoding="utf-8")
+    )
+    old_profile_record = next(
+        item for item in old_manifest["files"] if item["role"] == "PROJECT_PROFILE"
+    )
+    assert old_profile_record == {
+        "path": "project/config/design/profiles/morocco_aga.yaml",
+        "role": "PROJECT_PROFILE",
+        "sha256": "C4099156ED9CF193881F0A0A63D7A15134F25BFEA64881AC131A0AC3C9E43881",
+        "size_bytes": 2633,
+    }
+
+
 def test_frozen_registry_does_not_follow_live_converter_policy():
     repository_root = Path(__file__).parents[3]
     profile = yaml.safe_load(

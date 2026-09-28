@@ -1,0 +1,64 @@
+schema_version: "1.0"
+policy_version: "2.0.0"
+scenario_id: morocco_aga_conflict_v1
+profile_id: morocco_aga_building_access
+variant: CONFLICT
+premise_model: BUILDING_ACCESS
+random_seed: 103
+expected_full_counts:
+  SITE: 1
+  BOITE: 46
+  PTECH: 0
+  IMB: 17
+  CABLE: 25
+  INFRASTRUCTURE: 34
+  ZPM: 1
+  ZNRO: 1
+public_layer_actions:
+  SITE: COPY_SOURCE
+  BOITE: EMPTY_SCHEMA
+  PTECH: SYNTHESIZE_RESOURCE
+  IMB: COPY_SOURCE
+  CABLE: EMPTY_SCHEMA
+  INFRASTRUCTURE: SYNTHESIZE_RESOURCE
+  ZPM: EMPTY_SCHEMA
+  ZNRO: EMPTY_SCHEMA
+masked_fields:
+  - IMB.BPE_CODE
+demand:
+  strategy: BUILDING_TIERS
+  residential_tiers: [8, 12, 16, 20, 24]
+  commercial_every: 5
+  floors_divisor: 4
+  access_mode: SOUTERRAIN
+survey_register:
+  strategy: BUILDING_FOOTPRINT_REGISTER
+  fixed_fields:
+    REGION: SOUSS-MASSA
+    PROVINCE: AGADIR IDA-OUTANANE
+    VILLE: Agadir
+    COMMUNE: AGADIR
+    QUARTIER: AL BARAKA
+    CODE_POSTAL: "80000"
+    TYPE_VOIE: RUE
+  applicable_fields: [REGION, PROVINCE, VILLE, COMMUNE, QUARTIER, CODE_POSTAL, NUMERO_VOIE, COMPLEMENT_NUM, CODE_VOIE, TYPE_VOIE, NOM_VOIE, NOM_BATIMENT, TYPE_BATIMENT, TYPE_CLIENT, NB_LOC_RES, NB_LOC_PRO, NB_LOC_TOT, RACCORDEMENT, STATUT, NB_ETAGE, COL_MONTANTE, SOUS_SOL, SOUS_SOL_COMMUN, X, Y]
+  unresolved_fields: [GESTION, NUM_GESTIONNAIRE]
+  not_applicable_fields: [COMPLEMENT_VOIE]
+  frontage_labels: [VOIE ENQUETEE NORD, VOIE ENQUETEE EST, VOIE ENQUETEE SUD, VOIE ENQUETEE OUEST]
+  district_labels: []
+  footprint_field: BUILDING_FOOTPRINT_WKT
+resources:
+  strategy: PUBLIC_GEOMETRY_TRUNK
+  accepted_statuses: []
+  anchor_count: 4
+  spacing_m: 80.0
+degradation:
+  nullable_fields:
+    - IMB.SOUS_SOL
+  missing_fraction: 0.12
+  shift_fraction: 0.18
+  max_shift_m: 8.0
+  conflict_fields:
+    - IMB.RACCORDEMENT
+output:
+  project_title: "Morocco AGA controlled-conflict survey v1"
