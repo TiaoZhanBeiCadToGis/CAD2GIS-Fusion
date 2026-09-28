@@ -396,8 +396,6 @@ def build_corridor_segments(
     seen: set[str] = set()
     tolerance = max(1e-9, snap_tolerance)
     for part in _linear_parts(unary_union([geometry for _, geometry in sources])):
-        if part.length < minimum_length:
-            continue
         covering = []
         for cable, geometry in sources:
             overlap_length = geometry.intersection(part).length
@@ -411,12 +409,15 @@ def build_corridor_segments(
         segment_id = _stable_segment_id(geometry_hex, cable_codes)
         if segment_id in seen:
             continue
-        seen.add(segment_id)
         infrastructure_codes = {
             cable.infrastructure_code for cable, _ in covering if cable.infrastructure_code
         }
         crs_values = {cable.geometry_crs for cable, _ in covering if cable.geometry_crs}
         segment_crs = next(iter(crs_values)) if len(crs_values) == 1 else None
+        length_m = _length_in_metres(part, segment_crs)
+        if length_m < minimum_length:
+            continue
+        seen.add(segment_id)
         derivation = (
             "INFRASTRUCTURE_EXACT"
             if len(infrastructure_codes) == 1
@@ -427,7 +428,7 @@ def build_corridor_segments(
             CorridorSegment(
                 segment_id=segment_id,
                 geometry_wkb_hex=geometry_hex,
-                length_m=_length_in_metres(part, segment_crs),
+                length_m=length_m,
                 derivation=derivation,
                 status=RelationStatus.CONFIRMED,
             )

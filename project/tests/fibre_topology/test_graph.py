@@ -298,3 +298,23 @@ def test_corridor_segment_length_is_metres_for_geographic_crs():
 
     assert len(segments) == 1
     assert round(segments[0].length_m, 3) == 111.319
+
+
+def test_geographic_corridor_minimum_length_is_compared_in_metres():
+    from cad2gis.fibre_topology.graph import build_corridor_segments
+
+    dataset = TopologyDataset(
+        dataset_id="wgs84-short-coordinate-range",
+        schema_version="1.1",
+        project_code="TEST",
+        source_digest="digest",
+        cables=(
+            _cable_with_geometry("C1", [(0, 0), (0.00001, 0)], geometry_crs="EPSG:4326"),
+            _cable_with_geometry("C2", [(0, 0), (0.00001, 0)], geometry_crs="EPSG:4326"),
+        ),
+    )
+
+    segments, _ = build_corridor_segments(dataset, minimum_length=0.001)
+
+    assert len(segments) == 1
+    assert segments[0].length_m > 1
