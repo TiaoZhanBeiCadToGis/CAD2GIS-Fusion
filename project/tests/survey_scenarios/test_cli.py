@@ -21,6 +21,8 @@ def _synthesis_inputs(tmp_path: Path, projected) -> tuple[Path, Path, Path]:
     layers = {layer: frame.copy(deep=True) for layer, frame in projected.hidden_layers.items()}
     layers["IMB"]["TYPE_CLIENT"] = "RESIDENTIEL"
     layers["IMB"]["RACCORDEMENT"] = "AERIEN"
+    layers["IMB"]["QUARTIER"] = None
+    layers["IMB"]["NB_ETAGE"] = None
     full_gpkg = tmp_path / "full.gpkg"
     _write_geopackage(full_gpkg, layers)
 
@@ -63,6 +65,16 @@ def _synthesis_policy(tmp_path: Path, *, expected_imb: int = 2) -> Path:
             "commercial_every": 0,
             "floors_divisor": 1,
             "access_mode": "AERIEN",
+        },
+        "survey_register": {
+            "strategy": "HOMEPASS_SITE_REGISTER",
+            "fixed_fields": {},
+            "applicable_fields": ["QUARTIER", "NB_ETAGE"],
+            "unresolved_fields": [],
+            "not_applicable_fields": [],
+            "frontage_labels": [],
+            "district_labels": ["DISTRICT-1", "DISTRICT-2"],
+            "footprint_field": "BUILDING_FOOTPRINT_WKT",
         },
         "resources": None,
         "degradation": None,

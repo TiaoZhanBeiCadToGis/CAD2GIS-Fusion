@@ -60,10 +60,59 @@ def test_writer_separates_public_input_and_hidden_truth(tmp_path, projected, pol
         "hidden_truth/full_design.gpkg",
         "hidden_truth/object_correspondence.json",
         "input/evidence.jsonl",
+        "input/imb_survey_register.csv",
+        "input/demand_register.csv",
+        "input/survey_context.json",
         "input/manifest.json",
         "input/survey_input.gpkg",
         "manifest.json",
     }
+
+
+def test_writer_exports_hash_verified_multisource_survey_tables(tmp_path, projected, policy) -> None:
+    from cad2gis.survey_scenarios import load_public_survey_input
+
+    root = tmp_path / "scenario"
+    _write(root, projected, policy)
+    input_dir = root / "input"
+    imb_path = input_dir / "imb_survey_register.csv"
+    demand_path = input_dir / "demand_register.csv"
+    context_path = input_dir / "survey_context.json"
+    public = load_public_survey_input(input_dir / "manifest.json")
+    manifest = json.loads((input_dir / "manifest.json").read_text(encoding="utf-8"))
+
+    assert imb_path.read_bytes().startswith(b"\xef\xbb\xbf")
+    imb = pd.read_csv(imb_path, encoding="utf-8-sig")
+    demand = pd.read_csv(demand_path, encoding="utf-8-sig")
+    context = json.loads(context_path.read_text(encoding="utf-8"))
+    assert len(imb) == len(projected.public_layers["IMB"]) == len(demand)
+    assert demand["NB_LOC_TOT"].tolist() == (
+        demand["NB_LOC_RES"] + demand["NB_LOC_PRO"]
+    ).tolist()
+    assert imb["BPE_CODE"].isna().all()
+    assert context["masked_fields"] == ["IMB.BPE_CODE"]
+    assert {item["role"] for item in manifest["files"]} >= {
+        "PUBLIC_IMB_REGISTER",
+        "PUBLIC_DEMAND_REGISTER",
+        "PUBLIC_SURVEY_CONTEXT",
+    }
+    assert public.imb_register is not None and len(public.imb_register) == len(imb)
+    assert public.demand_register is not None and len(public.demand_register) == len(demand)
+    assert public.survey_context is not None
+
+
+def test_public_loader_rejects_tampered_survey_register(tmp_path, projected, policy) -> None:
+    from cad2gis.survey_scenarios import load_public_survey_input
+
+    root = tmp_path / "scenario"
+    _write(root, projected, policy)
+    with (root / "input" / "imb_survey_register.csv").open("a", encoding="utf-8") as handle:
+        handle.write("tampered\n")
+
+    _assert_code(
+        "PACKAGE_HASH_MISMATCH",
+        lambda: load_public_survey_input(root / "input" / "manifest.json"),
+    )
 
 
 def test_empty_layers_keep_schema_and_crs_round_trip(tmp_path, projected, policy) -> None:
