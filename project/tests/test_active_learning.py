@@ -69,8 +69,10 @@ class TestSelect:
 # ── feedback ─────────────────────────────────────────
 
 class TestFeedback:
-    def test_layer_rule(self):
-        learner = ActiveLearner(threshold=0.6)
+    def test_layer_rule(self, tmp_path):
+        learner = ActiveLearner(
+            threshold=0.6, feedback_log=str(tmp_path / "feedback.jsonl")
+        )
         corr = {"correct_standard_code": "4101011",
                 "correct_feature_type": "楼宇", "correct_ext_code": 1,
                 "rule_type": "layer"}
@@ -80,8 +82,10 @@ class TestFeedback:
         assert s["rule"]["target_code"] == "4101011"
         assert s["rule"]["category_type"] == "thing"  # Point→thing
 
-    def test_text_rule(self):
-        learner = ActiveLearner(threshold=0.6)
+    def test_text_rule(self, tmp_path):
+        learner = ActiveLearner(
+            threshold=0.6, feedback_log=str(tmp_path / "feedback.jsonl")
+        )
         corr = {"correct_standard_code": "4102011",
                 "correct_feature_type": "基站", "correct_ext_code": 1,
                 "rule_type": "text"}
@@ -89,8 +93,10 @@ class TestFeedback:
         assert s["rule_type"] == "text"
         assert s["rule"]["pattern"] == "基站设备"
 
-    def test_geometry_rule(self):
-        learner = ActiveLearner(threshold=0.6)
+    def test_geometry_rule(self, tmp_path):
+        learner = ActiveLearner(
+            threshold=0.6, feedback_log=str(tmp_path / "feedback.jsonl")
+        )
         corr = {"correct_standard_code": "4303013",
                 "correct_feature_type": "机房", "correct_ext_code": 7,
                 "rule_type": "geometry"}

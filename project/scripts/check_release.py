@@ -13,6 +13,40 @@ from scripts.build_release import web_members
 
 ROOT = Path(__file__).resolve().parents[2]
 
+PLUGIN_TOPOLOGY_MEMBERS = {
+    "tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/fibre_dock.py": "fibre_dock.py",
+    "tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/fibre_adapter.py": "fibre_adapter.py",
+    "tracenet_cad2gis/engine/cad2gis/fibre_topology/__init__.py": "shared topology package",
+}
+
+
+def release_capability_errors(plugin_package: Path, web_package: Path) -> list[str]:
+    """Return stable release-gate errors for the topology review capability."""
+    errors: list[str] = []
+    try:
+        with zipfile.ZipFile(plugin_package) as archive:
+            names = set(archive.namelist())
+            for member, label in PLUGIN_TOPOLOGY_MEMBERS.items():
+                if member not in names:
+                    errors.append(f"Plugin topology capability missing: {label}")
+    except (FileNotFoundError, zipfile.BadZipFile):
+        errors.append("Plugin topology capability cannot be inspected")
+
+    try:
+        with zipfile.ZipFile(web_package) as archive:
+            javascript = b"\n".join(
+                archive.read(name)
+                for name in archive.namelist()
+                if name.startswith("FiberWeave/web/dist/") and name.endswith(".js")
+            )
+            if b"/topology/" not in javascript:
+                errors.append("Website topology route is missing from the production build")
+            if b"topology-project-wizard" not in javascript:
+                errors.append("Website topology project wizard is missing from the production build")
+    except (FileNotFoundError, zipfile.BadZipFile):
+        errors.append("Website topology capability cannot be inspected")
+    return errors
+
 
 def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT)
@@ -115,6 +149,8 @@ def main():
                 name = "FiberWeave/" + relative
                 if name not in names or archive.read(name) != source.read_bytes():
                     errors.append(f"Website package mismatch: {relative}")
+    if package.is_file() and web_package.is_file():
+        errors.extend(release_capability_errors(package, web_package))
     checksum = ROOT / "releases/SHA256SUMS.txt"
     checksums = dict(line.split(None, 1)[::-1] for line in checksum.read_text().splitlines() if line.strip()) if checksum.is_file() else {}
     for name in ("FiberWeave-QGIS.zip", "FiberWeave-Web.zip"):
