@@ -115,6 +115,44 @@ def test_public_loader_rejects_tampered_survey_register(tmp_path, projected, pol
     )
 
 
+def _rehash_public_record(manifest_path: Path, role: str, payload_path: Path) -> None:
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    record = next(item for item in manifest["files"] if item["role"] == role)
+    record["size"] = payload_path.stat().st_size
+    record["sha256"] = hashlib.sha256(payload_path.read_bytes()).hexdigest().upper()
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+
+def test_public_loader_rejects_rehashed_unbalanced_demand_register(tmp_path, projected, policy) -> None:
+    from cad2gis.survey_scenarios import load_public_survey_input
+
+    root = tmp_path / "scenario"
+    _write(root, projected, policy)
+    input_dir = root / "input"
+    demand_path = input_dir / "demand_register.csv"
+    demand = pd.read_csv(demand_path, encoding="utf-8-sig")
+    demand.loc[0, "NB_LOC_TOT"] = 999
+    demand.to_csv(demand_path, index=False, encoding="utf-8-sig", lineterminator="\n")
+    manifest_path = input_dir / "manifest.json"
+    _rehash_public_record(manifest_path, "PUBLIC_DEMAND_REGISTER", demand_path)
+
+    _assert_code("PACKAGE_HASH_MISMATCH", lambda: load_public_survey_input(manifest_path))
+
+
+def test_public_loader_rejects_rehashed_invalid_survey_context(tmp_path, projected, policy) -> None:
+    from cad2gis.survey_scenarios import load_public_survey_input
+
+    root = tmp_path / "scenario"
+    _write(root, projected, policy)
+    input_dir = root / "input"
+    context_path = input_dir / "survey_context.json"
+    context_path.write_text("[]\n", encoding="utf-8")
+    manifest_path = input_dir / "manifest.json"
+    _rehash_public_record(manifest_path, "PUBLIC_SURVEY_CONTEXT", context_path)
+
+    _assert_code("PACKAGE_HASH_MISMATCH", lambda: load_public_survey_input(manifest_path))
+
+
 def test_empty_layers_keep_schema_and_crs_round_trip(tmp_path, projected, policy) -> None:
     from cad2gis.survey_scenarios import load_public_survey_input
 

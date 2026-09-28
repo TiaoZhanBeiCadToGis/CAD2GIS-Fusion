@@ -11,12 +11,14 @@ from cad2gis.survey_scenarios import (
     PremiseModel,
     PublicLayerAction,
     ScenarioVariant,
+    ScenarioError,
     SurveyRegisterRule,
     SurveySynthesisPolicy,
     SynthesisOutputRule,
     enrich_survey_register,
     synthesize_building_access_demand,
 )
+import pytest
 from scripts.freeze_design_input import BUSINESS_LAYERS
 
 
@@ -191,3 +193,65 @@ def test_homepass_register_preserves_demand_and_uses_nearest_public_site() -> No
         ("NB_ETAGE", FactStatus.DERIVED),
         ("NOM_VOIE", FactStatus.UNRESOLVED),
     }
+
+
+def test_invalid_building_footprint_uses_deterministic_middle_demand_tier() -> None:
+    frame = gpd.GeoDataFrame(
+        {
+            "CODE": ["BAT-BROKEN"],
+            "BPE_CODE": ["ANSWER"],
+            "TYPE_CLIENT": [None],
+            "TYPE_BATIMENT": ["IMMEUBLE"],
+            "NB_LOC_RES": [None],
+            "NB_LOC_PRO": [None],
+            "NB_LOC_TOT": [None],
+            "RACCORDEMENT": [None],
+            "BUILDING_FOOTPRINT_WKT": ["POLYGON ((broken))"],
+            **_base_columns(1),
+        },
+        geometry=[Point(0, 0)],
+        crs="EPSG:4326",
+    )
+    register = SurveyRegisterRule(
+        strategy="BUILDING_FOOTPRINT_REGISTER",
+        fixed_fields=MappingProxyType({}),
+        applicable_fields=("NUMERO_VOIE", "COMPLEMENT_NUM", "CODE_VOIE", "NOM_VOIE"),
+        unresolved_fields=(),
+        not_applicable_fields=(),
+        frontage_labels=("NORTH", "EAST", "SOUTH", "WEST"),
+        district_labels=(),
+        footprint_field="BUILDING_FOOTPRINT_WKT",
+    )
+    policy = _policy(register, PremiseModel.BUILDING_ACCESS)
+
+    result, _ = synthesize_building_access_demand(frame, policy)
+
+    assert result.loc[0, "NB_LOC_RES"] == 16
+
+
+def test_enrichment_rejects_unknown_applicable_field() -> None:
+    frame = gpd.GeoDataFrame(
+        {
+            "CODE": ["HOME-1"],
+            "QUARTIER": [None],
+            "NB_ETAGE": [None],
+        },
+        geometry=[Point(0, 0)],
+        crs="EPSG:4326",
+    )
+    sites = gpd.GeoDataFrame({"CODE": ["FDT-1"]}, geometry=[Point(0, 0)], crs="EPSG:4326")
+    register = SurveyRegisterRule(
+        strategy="HOMEPASS_SITE_REGISTER",
+        fixed_fields=MappingProxyType({}),
+        applicable_fields=("QUARTIER", "NB_ETAGE", "MISSPELLED_FIELD"),
+        unresolved_fields=(),
+        not_applicable_fields=(),
+        frontage_labels=(),
+        district_labels=("DISTRICT",),
+        footprint_field="BUILDING_FOOTPRINT_WKT",
+    )
+
+    with pytest.raises(ScenarioError) as exc_info:
+        enrich_survey_register(frame, sites, _policy(register, PremiseModel.HOMEPASS_FAT))
+
+    assert exc_info.value.code == "SYNTHESIS_SURVEY_FIELD_MISSING"

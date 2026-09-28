@@ -6,6 +6,7 @@ from numbers import Real
 import geopandas as gpd
 import pandas as pd
 from shapely import wkt
+from shapely.errors import GEOSException
 
 from .models import EvidenceRecord, FactStatus, ScenarioError, SurveySynthesisPolicy
 
@@ -115,21 +116,30 @@ def synthesize_building_access_demand(
         and register.strategy == "BUILDING_FOOTPRINT_REGISTER"
         and register.footprint_field in result.columns
     ):
-        def area_key(index: object) -> tuple[int, float, str, str]:
+        footprint_areas: dict[object, float] = {}
+        for index in result.index:
             value = result.at[index, register.footprint_field]
             try:
                 footprint = wkt.loads(str(value)) if _present(value) else None
                 area = float(footprint.area) if footprint is not None and footprint.is_valid else math.nan
-            except (TypeError, ValueError):
+            except (TypeError, ValueError, GEOSException):
                 area = math.nan
-            return (
-                1 if not math.isfinite(area) or area <= 0 else 0,
-                area if math.isfinite(area) and area > 0 else 0.0,
+            if math.isfinite(area) and area > 0:
+                footprint_areas[index] = area
+        valid_order = sorted(
+            footprint_areas,
+            key=lambda index: (
+                footprint_areas[index],
                 _object_code(result.loc[index], index),
                 str(index),
-            )
-
-        ordered = sorted(result.index, key=area_key)
+            ),
+        )
+        invalid_order = sorted(
+            set(result.index) - set(valid_order),
+            key=lambda index: (_object_code(result.loc[index], index), str(index)),
+        )
+        ordered = [*valid_order, *invalid_order]
+        area_rank = {index: rank for rank, index in enumerate(valid_order)}
     else:
         ordered = sorted(result.index, key=lambda index: (_object_code(result.loc[index], index), str(index)))
     synthetic_fields = (
@@ -144,12 +154,18 @@ def synthesize_building_access_demand(
         "RACCORDEMENT",
     )
     for ordinal, index in enumerate(ordered, start=1):
-        if register is not None and register.strategy == "BUILDING_FOOTPRINT_REGISTER":
+        if (
+            register is not None
+            and register.strategy == "BUILDING_FOOTPRINT_REGISTER"
+            and index in area_rank
+        ):
             tier_index = min(
                 len(rule.residential_tiers) - 1,
-                ((ordinal - 1) * len(rule.residential_tiers)) // len(ordered),
+                (area_rank[index] * len(rule.residential_tiers)) // len(area_rank),
             )
             residential = rule.residential_tiers[tier_index]
+        elif register is not None and register.strategy == "BUILDING_FOOTPRINT_REGISTER":
+            residential = rule.residential_tiers[len(rule.residential_tiers) // 2]
         else:
             residential = rule.residential_tiers[(ordinal - 1) % len(rule.residential_tiers)]
         business = 1 if rule.commercial_every and ordinal % rule.commercial_every == 0 else 0

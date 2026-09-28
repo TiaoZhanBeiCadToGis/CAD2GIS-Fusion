@@ -445,6 +445,58 @@ def _read_geopackage(path: Path) -> Mapping[str, gpd.GeoDataFrame]:
     )
 
 
+def _load_public_sidecars(
+    files: Mapping[str, Path],
+    layers: Mapping[str, gpd.GeoDataFrame],
+) -> tuple[pd.DataFrame | None, pd.DataFrame | None, Mapping[str, object] | None]:
+    roles = {"PUBLIC_IMB_REGISTER", "PUBLIC_DEMAND_REGISTER", "PUBLIC_SURVEY_CONTEXT"}
+    present = roles & set(files)
+    if present and present != roles:
+        raise _fail(
+            "PACKAGE_HASH_MISMATCH",
+            "public survey sidecars must be supplied as a complete set",
+            missing=sorted(roles - present),
+        )
+    if not present:
+        return None, None, None
+    try:
+        register = pd.read_csv(files["PUBLIC_IMB_REGISTER"], encoding="utf-8-sig")
+        demand = pd.read_csv(files["PUBLIC_DEMAND_REGISTER"], encoding="utf-8-sig")
+    except (OSError, UnicodeError, pd.errors.ParserError) as exc:
+        raise _fail("PACKAGE_HASH_MISMATCH", "public survey table is unreadable") from exc
+    context = _read_json(files["PUBLIC_SURVEY_CONTEXT"])
+    if not isinstance(context, dict) or not {
+        "scenario_id",
+        "profile_id",
+        "survey_register",
+        "masked_fields",
+        "tables",
+    }.issubset(context):
+        raise _fail("PACKAGE_HASH_MISMATCH", "public survey context has an invalid shape")
+    expected_rows = len(layers["IMB"])
+    if len(register) != expected_rows or len(demand) != expected_rows:
+        raise _fail(
+            "PACKAGE_HASH_MISMATCH",
+            "public survey table row count differs from the IMB layer",
+        )
+    required = {"CODE", "NB_LOC_RES", "NB_LOC_PRO", "NB_LOC_TOT"}
+    if not required.issubset(demand.columns) or "CODE" not in register.columns:
+        raise _fail("PACKAGE_HASH_MISMATCH", "public survey tables are missing required fields")
+    layer_codes = layers["IMB"]["CODE"].fillna("").astype(str).tolist()
+    register_codes = register["CODE"].fillna("").astype(str).tolist()
+    demand_codes = demand["CODE"].fillna("").astype(str).tolist()
+    if register_codes != layer_codes or demand_codes != layer_codes:
+        raise _fail("PACKAGE_HASH_MISMATCH", "public survey table rows do not match the IMB layer")
+    numeric = demand[["NB_LOC_RES", "NB_LOC_PRO", "NB_LOC_TOT"]].apply(
+        pd.to_numeric, errors="coerce"
+    )
+    if numeric.isna().any().any() or not (
+        numeric["NB_LOC_RES"] + numeric["NB_LOC_PRO"] == numeric["NB_LOC_TOT"]
+    ).all():
+        raise _fail("PACKAGE_HASH_MISMATCH", "public demand register violates demand identity")
+    return register, demand, MappingProxyType(context)
+
+
 def load_public_survey_input(input_manifest: Path) -> PublicSurveyInput:
     manifest_path = Path(input_manifest)
     if manifest_path.is_symlink():
@@ -478,28 +530,18 @@ def load_public_survey_input(input_manifest: Path) -> PublicSurveyInput:
         item = json.loads(line)
         item["status"] = FactStatus(item["status"])
         evidence.append(EvidenceRecord(**item))
+    layers = _read_geopackage(files["PUBLIC_GIS"])
+    imb_register, demand_register, survey_context = _load_public_sidecars(files, layers)
     return PublicSurveyInput(
         scenario_id=str(payload.get("scenario_id", "")),
         profile_id=str(payload.get("profile_id", "")),
-        layers=_read_geopackage(files["PUBLIC_GIS"]),
+        layers=layers,
         evidence=tuple(evidence),
         semantic_digest=str(payload.get("semantic_digest", "")),
         manifest=MappingProxyType(payload),
-        imb_register=(
-            pd.read_csv(files["PUBLIC_IMB_REGISTER"], encoding="utf-8-sig")
-            if "PUBLIC_IMB_REGISTER" in files
-            else None
-        ),
-        demand_register=(
-            pd.read_csv(files["PUBLIC_DEMAND_REGISTER"], encoding="utf-8-sig")
-            if "PUBLIC_DEMAND_REGISTER" in files
-            else None
-        ),
-        survey_context=(
-            MappingProxyType(_read_json(files["PUBLIC_SURVEY_CONTEXT"]))
-            if "PUBLIC_SURVEY_CONTEXT" in files
-            else None
-        ),
+        imb_register=imb_register,
+        demand_register=demand_register,
+        survey_context=survey_context,
     )
 
 
