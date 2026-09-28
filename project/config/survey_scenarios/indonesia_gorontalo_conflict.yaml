@@ -38,6 +38,19 @@ demand:
   commercial_every: 0
   floors_divisor: 1
   access_mode: AERIEN
+survey_register:
+  strategy: HOMEPASS_SITE_REGISTER
+  fixed_fields:
+    TYPE_VOIE: NR
+    COL_MONTANTE: NON
+    SOUS_SOL: NON
+    SOUS_SOL_COMMUN: NON
+  applicable_fields: [REGION, PROVINCE, VILLE, COMMUNE, QUARTIER, CODE_POSTAL, NUMERO_VOIE, TYPE_VOIE, NOM_BATIMENT, TYPE_BATIMENT, TYPE_CLIENT, NB_LOC_RES, NB_LOC_PRO, NB_LOC_TOT, RACCORDEMENT, STATUT, NB_ETAGE, COL_MONTANTE, SOUS_SOL, SOUS_SOL_COMMUN, X, Y]
+  unresolved_fields: [CODE_VOIE, NOM_VOIE, GESTION, NUM_GESTIONNAIRE]
+  not_applicable_fields: [COMPLEMENT_NUM, COMPLEMENT_VOIE]
+  frontage_labels: []
+  district_labels: [DUSUN MENARA, PUSAT HUTABOHU]
+  footprint_field: BUILDING_FOOTPRINT_WKT
 resources:
   strategy: SOURCE_STATUS_FILTER
   accepted_statuses: [DEPLOYE]

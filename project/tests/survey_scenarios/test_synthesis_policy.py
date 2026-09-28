@@ -39,6 +39,25 @@ def _payload() -> dict[str, object]:
             "floors_divisor": 4,
             "access_mode": "IMMEUBLE",
         },
+        "survey_register": {
+            "strategy": "BUILDING_FOOTPRINT_REGISTER",
+            "fixed_fields": {
+                "REGION": "SOUSS-MASSA",
+                "VILLE": "AGADIR",
+            },
+            "applicable_fields": [
+                "REGION",
+                "VILLE",
+                "TYPE_VOIE",
+                "NOM_VOIE",
+                "NUMERO_VOIE",
+            ],
+            "unresolved_fields": ["NUM_GESTIONNAIRE"],
+            "not_applicable_fields": [],
+            "frontage_labels": ["VOIE NORD", "VOIE EST", "VOIE SUD", "VOIE OUEST"],
+            "district_labels": [],
+            "footprint_field": "BUILDING_FOOTPRINT_WKT",
+        },
         "resources": None,
         "degradation": None,
         "output": {"project_title": "Morocco AGA minimal survey"},
@@ -66,6 +85,17 @@ def test_loads_minimal_building_access_policy(tmp_path: Path) -> None:
     assert policy.demand.strategy == "BUILDING_TIERS"
     assert policy.demand.residential_tiers == (12, 16, 20, 24)
     assert policy.demand.commercial_every == 5
+    assert policy.survey_register.strategy == "BUILDING_FOOTPRINT_REGISTER"
+    assert dict(policy.survey_register.fixed_fields) == {
+        "REGION": "SOUSS-MASSA",
+        "VILLE": "AGADIR",
+    }
+    assert policy.survey_register.frontage_labels == (
+        "VOIE NORD",
+        "VOIE EST",
+        "VOIE SUD",
+        "VOIE OUEST",
+    )
     assert policy.resources is None
     assert policy.degradation is None
     assert policy.output.project_title == "Morocco AGA minimal survey"
@@ -78,6 +108,52 @@ def test_rejects_unknown_synthesis_key(tmp_path: Path) -> None:
 
     _assert_code(
         "SYNTHESIS_POLICY_UNKNOWN_KEY",
+        lambda: load_survey_synthesis_policy(_write(tmp_path, payload)),
+    )
+
+
+def test_rejects_unknown_survey_register_key(tmp_path: Path) -> None:
+    payload = _payload()
+    payload["survey_register"]["country"] = "Morocco"
+
+    _assert_code(
+        "SYNTHESIS_POLICY_UNKNOWN_KEY",
+        lambda: load_survey_synthesis_policy(_write(tmp_path, payload)),
+    )
+
+
+def test_rejects_overlapping_survey_field_classes(tmp_path: Path) -> None:
+    payload = _payload()
+    payload["survey_register"]["unresolved_fields"] = ["REGION"]
+
+    _assert_code(
+        "SYNTHESIS_POLICY_SURVEY_FIELDS_INVALID",
+        lambda: load_survey_synthesis_policy(_write(tmp_path, payload)),
+    )
+
+
+@pytest.mark.parametrize(
+    ("strategy", "frontage_labels", "district_labels"),
+    [
+        ("BUILDING_FOOTPRINT_REGISTER", [], []),
+        ("HOMEPASS_SITE_REGISTER", [], []),
+    ],
+)
+def test_register_strategy_requires_spatial_labels(
+    tmp_path: Path,
+    strategy: str,
+    frontage_labels: list[str],
+    district_labels: list[str],
+) -> None:
+    payload = _payload()
+    payload["survey_register"].update(
+        strategy=strategy,
+        frontage_labels=frontage_labels,
+        district_labels=district_labels,
+    )
+
+    _assert_code(
+        "SYNTHESIS_POLICY_SURVEY_REGISTER_INVALID",
         lambda: load_survey_synthesis_policy(_write(tmp_path, payload)),
     )
 
