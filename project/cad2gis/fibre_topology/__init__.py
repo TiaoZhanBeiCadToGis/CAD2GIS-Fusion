@@ -6,6 +6,8 @@ from .models import (
     ClaimEvidence,
     ConnectionState,
     CorridorMember,
+    CorridorSegment,
+    CorridorSegmentMember,
     EvidenceRef,
     Fibre,
     FibreEndpoint,
@@ -22,7 +24,8 @@ from .models import (
     make_fibre_id,
 )
 from .package import TopologyPackage, load_topology_package, write_topology_package
-from .query import FibreTopologyQuery
+from .quality import CapacityLedger, ConnectionLedger, ServiceLedger
+from .query import CorridorSegmentView, FibreTopologyQuery
 
 __all__ = [
     "Cable",
@@ -30,6 +33,12 @@ __all__ = [
     "ClaimEvidence",
     "ConnectionState",
     "CorridorMember",
+    "CorridorSegment",
+    "CorridorSegmentMember",
+    "CorridorSegmentView",
+    "CapacityLedger",
+    "ConnectionLedger",
+    "ServiceLedger",
     "EvidenceRef",
     "Fibre",
     "FibreEndpoint",

@@ -13,9 +13,21 @@ from .graph import (
     find_corridor_members,
     trace_fibre,
 )
-from .models import EvidenceRef, QualityIssue, _to_record
+from .models import (
+    CorridorSegmentMember,
+    EvidenceRef,
+    QualityIssue,
+    _to_record,
+)
 from .package import TopologyPackage
-from .quality import CapacitySummary, SpliceSummary, summarize_boite_splices, summarize_cable_capacity
+from .quality import (
+    CapacityLedger,
+    CapacitySummary,
+    SpliceSummary,
+    summarize_boite_splices,
+    summarize_cable_capacity,
+    summarize_capacity_ledger,
+)
 
 
 class _RecordMixin:
@@ -53,6 +65,7 @@ class ObjectDetails(_RecordMixin):
     object_code: str
     attributes: Mapping[str, Any]
     capacity: CapacitySummary | None
+    capacity_ledger: CapacityLedger | None
     splice_summary: SpliceSummary | None
     evidence: tuple[EvidenceRef, ...]
     issues: tuple[QualityIssue, ...]
@@ -87,6 +100,17 @@ class CorridorView(_RecordMixin):
     cable_code: str
     corridor_id: str | None
     members: tuple[Any, ...]
+
+
+@dataclass(frozen=True)
+class CorridorSegmentView(_RecordMixin):
+    segment_id: str
+    geometry_wkb_hex: str
+    length_m: float
+    derivation: str
+    status: str
+    selected_member: CorridorSegmentMember
+    members: tuple[CorridorSegmentMember, ...]
 
 
 @dataclass(frozen=True)
@@ -192,6 +216,7 @@ class FibreTopologyQuery:
                 object_code=object_code,
                 attributes=_to_record(cable),
                 capacity=summarize_cable_capacity(self.dataset, object_code),
+                capacity_ledger=summarize_capacity_ledger(self.dataset, object_code),
                 splice_summary=None,
                 evidence=self.dataset.evidence_for("cable", object_code),
                 issues=self._issues_for(object_code),
@@ -208,6 +233,7 @@ class FibreTopologyQuery:
                 object_code=object_code,
                 attributes=self.dataset.node_attributes.get(object_code, {}),
                 capacity=None,
+                capacity_ledger=None,
                 splice_summary=summarize_boite_splices(self.dataset, object_code),
                 evidence=self.dataset.evidence_for("node", object_code),
                 issues=self._issues_for(object_code),
@@ -219,6 +245,7 @@ class FibreTopologyQuery:
                 object_code=object_code,
                 attributes=_to_record(fibre),
                 capacity=None,
+                capacity_ledger=None,
                 splice_summary=None,
                 evidence=self.dataset.evidence_for("fibre", object_code),
                 issues=self._issues_for(object_code),
@@ -278,6 +305,104 @@ class FibreTopologyQuery:
             membership.corridor_id,
             find_corridor_members(self.dataset, membership.corridor_id),
         )
+
+    def capacity_ledger(self, cable_code: str) -> CapacityLedger:
+        return summarize_capacity_ledger(self.dataset, cable_code)
+
+    def corridor_segments(self, cable_code: str) -> tuple[CorridorSegmentView, ...]:
+        if not any(item.cable_code == cable_code for item in self.dataset.cables):
+            raise KeyError(cable_code)
+        segments_by_id = {
+            item.segment_id: item for item in self.dataset.corridor_segments
+        }
+        members_by_segment: dict[str, list[CorridorSegmentMember]] = {}
+        selected_members = []
+        for member in self.dataset.corridor_segment_members:
+            members_by_segment.setdefault(member.segment_id, []).append(member)
+            if member.cable_code == cable_code:
+                selected_members.append(member)
+        views = []
+        for selected in selected_members:
+            segment = segments_by_id.get(selected.segment_id)
+            if segment is None:
+                continue
+            views.append(
+                CorridorSegmentView(
+                    segment_id=segment.segment_id,
+                    geometry_wkb_hex=segment.geometry_wkb_hex,
+                    length_m=segment.length_m,
+                    derivation=segment.derivation,
+                    status=segment.status.value,
+                    selected_member=selected,
+                    members=tuple(
+                        sorted(
+                            members_by_segment.get(segment.segment_id, ()),
+                            key=lambda item: item.cable_code,
+                        )
+                    ),
+                )
+            )
+        return tuple(
+            sorted(
+                views,
+                key=lambda item: (
+                    min(
+                        item.selected_member.start_measure,
+                        item.selected_member.end_measure,
+                    ),
+                    item.segment_id,
+                ),
+            )
+        )
+
+    def quality(
+        self,
+        *,
+        severity: str | None = None,
+        code: str | None = None,
+        object_kind: str | None = None,
+        pm_code: str | None = None,
+        blocks_design: bool | None = None,
+    ) -> tuple[QualityIssue, ...]:
+        blocking_codes = {
+            "CABLE_USAGE_EXCEEDS_CAPACITY",
+            "CONNECTION_LEDGER_UNBALANCED",
+            "FIBRE_OUTSIDE_CAPACITY",
+            "FIBRE_STATE_COVERAGE_INCOMPLETE",
+            "MULTIPLE_CONFIRMED_SPLICES",
+            "SERVICE_LEDGER_UNBALANCED",
+        }
+        cables_by_code = {item.cable_code: item for item in self.dataset.cables}
+
+        def issue_pm(issue: QualityIssue) -> str | None:
+            cable = next(
+                (
+                    item
+                    for key, item in cables_by_code.items()
+                    if issue.object_id == key or issue.object_id.startswith(f"{key}:")
+                ),
+                None,
+            )
+            if cable is not None:
+                return cable.ref_pm
+            value = self.dataset.node_attributes.get(issue.object_id, {}).get("REF_PM")
+            return str(value) if value else None
+
+        result = []
+        for issue in self._quality_issues:
+            if severity and issue.severity.casefold() != severity.casefold():
+                continue
+            if code and issue.code.casefold() != code.casefold():
+                continue
+            if object_kind and issue.object_kind.casefold() != object_kind.casefold():
+                continue
+            if pm_code and issue_pm(issue) != pm_code:
+                continue
+            is_blocking = issue.severity.upper() == "ERROR" or issue.code in blocking_codes
+            if blocks_design is not None and is_blocking is not blocks_design:
+                continue
+            result.append(issue)
+        return tuple(sorted(result, key=lambda item: item.issue_id))
 
     def design_availability(self, cable_code: str) -> DesignAvailability:
         if not any(item.cable_code == cable_code for item in self.dataset.cables):
