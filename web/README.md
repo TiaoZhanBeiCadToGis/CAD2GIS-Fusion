@@ -6,12 +6,13 @@ React/Vite interface for the shared conversion, review and assisted-design API. 
 - `/process/:jobId`: actual task progress.
 - `/result/:jobId`: eight-layer delivery, spatial review, intelligent review, candidate planning and version management.
 - `/topology/:jobId`: read-only physical/fibre topology, capacity and evidence explorer.
+- `/#intake`: five-role topology project intake and build status.
 
 Develop with `web/start-web.ps1`; port 5173 proxies the API to port 8000. The root launcher uses prebuilt `web/dist` in production. Pass `-Rebuild` after changing frontend source. The distributed website ZIP contains the built assets and needs no Node.js on the target computer.
 
 ## 光纤拓扑工作台
 
-任务完成并生成 `topology/` 包后，可从结果页点击“打开光纤拓扑工作台”，或直接访问 `/topology/<jobId>`。页面使用与 QGIS 相同的后端查询语义，不在浏览器重新推断熔接或可用容量。
+先在 `/#intake` 按角色登记 GIS、`Routes Optiques`、`Plans de Boite`、`Plan de Baie` 和 `Synoptique`；预检后构建。状态达到 `READY` 时，可从结果页点击“打开拓扑工作台”，或直接访问 `/topology/<jobId>`。页面使用与 QGIS 相同的后端查询语义，不在浏览器重新推断熔接或可用容量。
 
 工作台支持：
 
@@ -30,4 +31,5 @@ Develop with `web/start-web.ps1`; port 5173 proxies the API to port 8000. The ro
 npm test
 npm run lint
 npm run build
+npm run test:e2e
 ```

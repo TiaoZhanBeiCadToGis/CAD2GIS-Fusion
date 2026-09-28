@@ -42,9 +42,7 @@ class FibreQgisAdapter:
             details["capacity"] = capacity_summary["capacity"]
             details["fibre_matrix"] = self.query.fibre_matrix(object_code).to_record()
             details["corridor"] = self.query.corridor(object_code).to_record()
-            details["corridor_segments"] = [
-                item.to_record() for item in self.query.corridor_segments(object_code)
-            ]
+            details["corridor_segments"] = self.segment_previews(object_code)
         return details
 
     def corridor_preview(self, cable_code):

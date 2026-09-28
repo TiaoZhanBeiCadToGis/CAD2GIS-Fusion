@@ -115,6 +115,10 @@ def test_qgis_session_selects_pm_object_and_fibre_without_mutation(tmp_path):
     assert overview["selected_pm"] == "JAD-MAR-0001"
     assert payload["capacity"] == 144
     assert len(payload["fibre_matrix"]["tubes"]) == 12
+    assert [
+        item["display_offset_index"]
+        for item in payload["corridor_segments"][0]["members"]
+    ] == [-1, 1]
     assert trace["members"]
     assert not session.dirty
 
