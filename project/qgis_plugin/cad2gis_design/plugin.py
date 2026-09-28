@@ -222,6 +222,7 @@ class DesignReviewPlugin:
             self.dock.deleteLater()
             self.dock = None
         if self.fibre_dock is not None:
+            self.fibre_dock.close()
             self.iface.removeDockWidget(self.fibre_dock)
             self.fibre_dock.deleteLater()
             self.fibre_dock = None

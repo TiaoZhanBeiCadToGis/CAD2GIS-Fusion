@@ -2,6 +2,8 @@ from cad2gis.fibre_topology.models import (
     Cable,
     ConnectionState,
     CorridorMember,
+    CorridorSegment,
+    CorridorSegmentMember,
     Fibre,
     FibreEndpoint,
     RelationStatus,
@@ -21,6 +23,7 @@ def _package(directory):
             144,
             ref_pm="JAD-MAR-0001",
             infrastructure_code="UNF-INF-0001",
+            source_feature_id="7",
         ),
         Cable(
             "CDI-JAD-MAR-01-1008",
@@ -29,6 +32,7 @@ def _package(directory):
             144,
             ref_pm="JAD-MAR-0001",
             infrastructure_code="UNF-INF-0001",
+            source_feature_id="8",
         ),
     )
     fibres = []
@@ -80,6 +84,19 @@ def _package(directory):
             CorridorMember("UNF-INF-0001", cables[0].cable_code, "UNF-INF-0001"),
             CorridorMember("UNF-INF-0001", cables[1].cable_code, "UNF-INF-0001"),
         ),
+        corridor_segments=(
+            CorridorSegment(
+                "segment-shared",
+                "01020000000200000000000000000000000000000000000000000000000000F03F0000000000000000",
+                1.0,
+                "GEOMETRY_OVERLAP",
+                RelationStatus.CONFIRMED,
+            ),
+        ),
+        corridor_segment_members=(
+            CorridorSegmentMember("segment-shared", cables[0].cable_code, 0.0, 0.5, "FORWARD", "7"),
+            CorridorSegmentMember("segment-shared", cables[1].cable_code, 0.0, 0.5, "FORWARD", "8"),
+        ),
     )
     write_topology_package(dataset, directory)
     return directory
@@ -125,3 +142,40 @@ def test_qgis_session_search_and_evidence_view_are_plain_records(tmp_path):
 
     assert session.search("1006")[0]["object_code"] == "CDI-JAD-MAR-01-1006"
     assert session.select_object("CDI-JAD-MAR-01-1006")["evidence"] == []
+
+
+def test_qgis_session_exposes_route_rows_and_bidirectional_feature_lookup(tmp_path):
+    from qgis_plugin.cad2gis_design.fibre_adapter import FibreTopologySession
+
+    session = FibreTopologySession()
+    session.load(_package(tmp_path / "topology"))
+    route = session.route_rows("CDI-JAD-MAR-01-1006:T01:F01")
+
+    assert route[0] == {"sequence": 1, "kind": "NODE", "code": "JAD-MAR-0001"}
+    assert any(item["code"] == "CDI-JAD-MAR-01-1006" for item in route)
+    assert session.feature_id_for_object("CDI-JAD-MAR-01-1006") == 7
+    assert session.object_for_feature_id(8) == "CDI-JAD-MAR-01-1008"
+    assert session.object_for_feature_id(999) is None
+
+
+def test_qgis_segment_preview_is_local_and_preview_lifecycle_only_removes_owned_layer(tmp_path):
+    from qgis_plugin.cad2gis_design.fibre_adapter import (
+        FibreTopologySession,
+        PreviewLayerLifecycle,
+    )
+
+    session = FibreTopologySession()
+    session.load(_package(tmp_path / "topology"))
+    previews = session.segment_previews("CDI-JAD-MAR-01-1006")
+    removed = []
+    lifecycle = PreviewLayerLifecycle()
+
+    assert len(previews) == 1
+    assert previews[0]["segment_id"] == "segment-shared"
+    assert [item["source_feature_id"] for item in previews[0]["members"]] == ["7", "8"]
+    lifecycle.replace("preview-a", removed.append)
+    lifecycle.replace("preview-b", removed.append)
+    lifecycle.clear(removed.append)
+
+    assert removed == ["preview-a", "preview-b"]
+    assert lifecycle.layer_id is None

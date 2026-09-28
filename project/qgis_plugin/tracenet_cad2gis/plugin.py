@@ -21,19 +21,27 @@ class TraceNetPlugin:
         self.provider = None
         self.review_action = None
         self.review_plugin = None
+        self.topology_action = None
+        self.topology_plugin = None
 
     def initGui(self):
         self.initProcessing()
         if self.iface is None:
             return
-        icon = QIcon(str(Path(__file__).parent / "icons" / "tracenet.svg"))
-        self.action = QAction(icon, "FiberWeave 通信 CAD → GIS", self.iface.mainWindow())
-        self.action.triggered.connect(self.show_dialog)
-        self.iface.addPluginToMenu(self.MENU, self.action)
-        self.iface.addToolBarIcon(self.action)
-        self.review_action = QAction("FiberWeave 候选审核（技术预览）", self.iface.mainWindow())
-        self.review_action.triggered.connect(self.show_review)
-        self.iface.addPluginToMenu(self.MENU, self.review_action)
+        if self.action is None:
+            icon = QIcon(str(Path(__file__).parent / "icons" / "tracenet.svg"))
+            self.action = QAction(icon, "FiberWeave 通信 CAD → GIS", self.iface.mainWindow())
+            self.action.triggered.connect(self.show_dialog)
+            self.iface.addPluginToMenu(self.MENU, self.action)
+            self.iface.addToolBarIcon(self.action)
+        if self.review_action is None:
+            self.review_action = QAction("FiberWeave 候选审核（技术预览）", self.iface.mainWindow())
+            self.review_action.triggered.connect(self.show_review)
+            self.iface.addPluginToMenu(self.MENU, self.review_action)
+        if self.topology_action is None:
+            self.topology_action = QAction("FiberWeave 光纤拓扑（只读复核）", self.iface.mainWindow())
+            self.topology_action.triggered.connect(self.show_topology)
+            self.iface.addPluginToMenu(self.MENU, self.topology_action)
 
     def initProcessing(self):
         """Register for both QGIS Desktop and headless qgis_process."""
@@ -46,6 +54,13 @@ class TraceNetPlugin:
         if self.review_plugin is not None:
             self.review_plugin.unload()
             self.review_plugin = None
+        if self.topology_plugin is not None:
+            self.topology_plugin.unload()
+            self.topology_plugin = None
+        if self.topology_action is not None and self.iface is not None:
+            self.iface.removePluginMenu(self.MENU, self.topology_action)
+            self.topology_action.deleteLater()
+            self.topology_action = None
         if self.review_action is not None and self.iface is not None:
             self.iface.removePluginMenu(self.MENU, self.review_action)
             self.review_action.deleteLater()
@@ -69,6 +84,20 @@ class TraceNetPlugin:
         self.dialog.activateWindow()
 
     def show_review(self):
+        DesignReviewPlugin = self._design_plugin_class()
+
+        if self.review_plugin is None:
+            self.review_plugin = DesignReviewPlugin(self.iface)
+        self.review_plugin.run()
+
+    def show_topology(self):
+        DesignReviewPlugin = self._design_plugin_class()
+        if self.topology_plugin is None:
+            self.topology_plugin = DesignReviewPlugin(self.iface)
+        self.topology_plugin.run_fibre()
+
+    @staticmethod
+    def _design_plugin_class():
         from .bootstrap import resolve_engine_root
 
         root = resolve_engine_root()
@@ -76,6 +105,4 @@ class TraceNetPlugin:
             sys.path.insert(0, str(root))
         from qgis_plugin.cad2gis_design.plugin import DesignReviewPlugin
 
-        if self.review_plugin is None:
-            self.review_plugin = DesignReviewPlugin(self.iface)
-        self.review_plugin.run()
+        return DesignReviewPlugin
