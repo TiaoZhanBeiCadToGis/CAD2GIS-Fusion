@@ -435,3 +435,18 @@ def test_tracked_real_scenario_baseline_matches_six_policies_without_payloads() 
         assert record["full_counts"] == dict(policy.expected_full_counts)
         assert record["qgis_smoke"] == {"business_layers": 8, "invalid_layers": 0}
         assert all(not Path(name).is_absolute() for name in record["source_fingerprints"])
+        assert record["survey_register"] == {
+            "strategy": policy.survey_register.strategy,
+            "applicable_field_count": len(policy.survey_register.applicable_fields),
+            "unresolved_fields": list(policy.survey_register.unresolved_fields),
+            "not_applicable_fields": list(policy.survey_register.not_applicable_fields),
+        }
+        assert record["public_artifacts"] == [
+            "demand_register.csv",
+            "imb_survey_register.csv",
+            "survey_context.json",
+            "survey_input.gpkg",
+            "Shape",
+        ]
+        assert record["field_completeness"]["BPE_CODE"] == 0
+        assert record["field_completeness"]["QUARTIER"] == record["public_counts"]["IMB"]
