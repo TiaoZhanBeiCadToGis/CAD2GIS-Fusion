@@ -20,6 +20,7 @@ import ModelSetup from '../components/ModelSetup'
 import ApiModelSetup from '../components/ApiModelSetup'
 import BorderGlow from '../components/BorderGlow'
 import RuntimeStatus from '../components/RuntimeStatus'
+import TopologyProjectWizard from '../components/TopologyProjectWizard'
 import SceneHeading, { OpeningSequence } from '../components/SceneHeading'
 import usePageMotion from '../components/usePageMotion'
 import { SlideDeck, Slide } from '../components/SlideDeck'
@@ -172,11 +173,14 @@ function StartPage() {
         <SceneHeading>Conversion studio</SceneHeading>
         <BorderGlow as="form" className="intake-card" data-scene-card onSubmit={submit}>
           <div className="intake-head">
-            <div><small>CONVERSION INPUT</small><h2>创建转换任务</h2></div>
+            <div><small>PROJECT INTAKE</small><h2>创建工程任务</h2></div>
             <span className={`service-state ${service.status}`}><i /> {service.status === 'ok' ? 'ENGINE ONLINE' : service.status === 'offline' ? 'ENGINE OFFLINE' : 'CHECKING'}</span>
           </div>
 
           <RuntimeStatus status={runtime} loading={runtimeLoading} error={runtimeError} onRefresh={() => refreshRuntime({ probe: true })} />
+
+          <TopologyProjectWizard />
+          <div className="intake-workflow-divider">或从 CAD 建立八层 GIS</div>
 
           <div className="mode-switch" role="group" aria-label="输入方式">
             <BorderGlow as="button" borderRadius={8} glowRadius={12} type="button" aria-pressed={inputMode === 'upload'} className={`mode-option ${inputMode === 'upload' ? 'active' : ''}`} onClick={() => chooseMode('upload')}>上传文件</BorderGlow>

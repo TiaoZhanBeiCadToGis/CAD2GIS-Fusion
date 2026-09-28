@@ -46,6 +46,31 @@ export async function getJob(jobId) {
   return parseResponse(await fetch(`${API_ROOT}/jobs/${encodeURIComponent(jobId)}`, { cache: 'no-store' }))
 }
 
+export async function createTopologyProject({ projectCode, files }) {
+  const form = new FormData()
+  form.append('project_code', projectCode)
+  for (const [role, file] of Object.entries(files)) form.append(role, file)
+  return parseResponse(await fetch(`${API_ROOT}/topology-projects`, { method: 'POST', body: form }))
+}
+
+export async function getTopologyStatus(jobId, { signal } = {}) {
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/topology/status`,
+    { cache: 'no-store', signal },
+  ))
+}
+
+export async function buildTopology(jobId) {
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/topology/build`,
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({}),
+    },
+  ))
+}
+
 export async function getTopologyOverview(jobId, { pm, signal } = {}) {
   const params = new URLSearchParams()
   if (pm) params.set('pm', pm)

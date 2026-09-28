@@ -26,7 +26,8 @@ import { SlideDeck, Slide } from '../components/SlideDeck'
 import DeliveryEvidence from '../components/DeliveryEvidence'
 import DesignWorkbench from '../components/DesignWorkbench'
 import ReviewWorkbench from '../components/ReviewWorkbench'
-import { fileUrl, getJob, API_ROOT, evaluateLabels } from '../api'
+import { buildTopology, fileUrl, getJob, getTopologyStatus, API_ROOT, evaluateLabels } from '../api'
+import { canOpenTopology, topologyStatusPresentation } from '../topologyProject'
 
 const layerOrder = ['SITE', 'BOITE', 'PTECH', 'IMB', 'CABLE', 'INFRASTRUCTURE', 'ZPM', 'ZNRO']
 
@@ -51,6 +52,7 @@ function ResultPage() {
   const [evaluation, setEvaluation] = useState(null)
   const [spatialState, setSpatialState] = useState(null)
   const [manifestState, setManifestState] = useState({ key: '', data: null, error: '' })
+  const [topologyState, setTopologyState] = useState({ status: undefined, error: '', building: false })
 
   const manifestFile = job?.result?.conversion_manifest || job?.result?.output_files?.find(name => name === 'conversion_manifest.json')
   const manifestKey = `${jobId}/${manifestFile || ''}`
@@ -78,6 +80,16 @@ function ResultPage() {
     }).catch((requestError) => !cancelled && setError(requestError.message))
     return () => { cancelled = true }
   }, [jobId, navigate])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    getTopologyStatus(jobId, { signal: controller.signal })
+      .then((data) => setTopologyState({ status: data.status, error: '', building: false }))
+      .catch((requestError) => {
+        if (requestError.name !== 'AbortError') setTopologyState({ status: undefined, error: requestError.message, building: false })
+      })
+    return () => controller.abort()
+  }, [jobId])
 
   useEffect(() => {
     async function refresh() {
@@ -111,6 +123,18 @@ function ResultPage() {
   const modelAudit = result.stats?.llm_context
   const ruleShare = acceptance?.rule_direct_share ?? mappingRate
   const slideIds = resultSlideIds(outputFiles.includes('audit/review.html'))
+  const topologyView = topologyStatusPresentation(topologyState.building ? 'BUILDING' : topologyState.status)
+
+  const requestTopologyBuild = async () => {
+    setTopologyState((current) => ({ ...current, building: true, error: '' }))
+    try {
+      await buildTopology(jobId)
+      const refreshed = await getTopologyStatus(jobId)
+      setTopologyState({ status: refreshed.status, error: '', building: false })
+    } catch (requestError) {
+      setTopologyState({ status: 'FAILED', error: requestError.message, building: false })
+    }
+  }
 
   if (error) {
     return (
@@ -209,7 +233,17 @@ function ResultPage() {
         <BorderGlow as="section" className="downloads-card" data-scene-card>
           <div className="result-card-title"><div><small>OUTPUT ARTIFACTS</small><h2>交付文件</h2></div><span>{outputFiles.length} FILES</span></div>
           <a className="report-link" href={`${API_ROOT}/jobs/${encodeURIComponent(jobId)}/bundle`}>下载完整交付 ZIP（工程、图层、样式、审计）</a>
-          <Link className="report-link" to={`/topology/${encodeURIComponent(jobId)}`}><Network size={16} /> 打开光纤拓扑工作台（物理、纤芯、证据与容量）</Link>
+          <div className={`topology-entry-state ${topologyView.tone}`}>
+            <div><Network size={17} /><p><b>{topologyView.label}</b><span>{topologyView.reason}</span></p></div>
+            {canOpenTopology(topologyState.status) ? (
+              <Link className="report-link" to={`/topology/${encodeURIComponent(jobId)}`}>打开光纤拓扑工作台</Link>
+            ) : topologyState.status === 'REGISTERED' || topologyState.status === 'FAILED' || topologyState.status === 'INVALID' ? (
+              <button type="button" onClick={requestTopologyBuild} disabled={topologyState.building}>{topologyView.action}</button>
+            ) : topologyState.status === 'NOT_CONFIGURED' ? (
+              <Link className="report-link" to="/#intake">补充五类拓扑资料</Link>
+            ) : null}
+            {topologyState.error && <small role="alert">{topologyState.error}</small>}
+          </div>
           <div className="qgis-build"><p>QGIS 工程构建：{({ built: '已生成', completed: '已生成', failed: '失败', unavailable: '不可用', skipped: '已跳过' })[result.qgis_build?.status] || result.qgis_build?.status || '未请求'}</p>{(result.qgis_build?.message || result.qgis_build?.reason) && <details><summary>查看构建记录</summary><pre>{result.qgis_build.message || result.qgis_build.reason}</pre></details>}</div>
           <div className="file-list">
             {outputFiles.length ? outputFiles.map((name) => (

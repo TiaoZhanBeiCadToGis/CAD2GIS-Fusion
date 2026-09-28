@@ -144,6 +144,15 @@ html { scroll-padding-top: 0; overflow-anchor: none; }
 .model-setup code { display: block; padding: 12px; background: #151220; user-select: all; }
 .model-setup pre { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
 .slide-deck .file-list, .slide-deck .log-stream { height: auto; max-height: none; overflow: visible; }
+.topology-entry-state { display: grid; gap: 12px; margin: 14px 0; padding: 16px; border: 1px solid var(--line); border-radius: 10px; background: rgba(21, 16, 32, .45); }
+.topology-entry-state > div { display: flex; align-items: flex-start; gap: 11px; }
+.topology-entry-state p { display: grid; gap: 3px; margin: 0; }
+.topology-entry-state p b { color: var(--strong); }
+.topology-entry-state p span, .topology-entry-state small { color: var(--muted); font-size: 12px; }
+.topology-entry-state.ready { border-color: rgba(182, 255, 110, .4); }
+.topology-entry-state.error { border-color: rgba(255, 126, 105, .5); }
+.topology-entry-state > button { justify-self: start; padding: 10px 14px; border: 1px solid #9d87c3; border-radius: 8px; color: var(--strong); background: #2b2140; cursor: pointer; }
+.topology-entry-state > button:disabled { opacity: .45; cursor: wait; }
 .reasoning-config .reasoning-title b, .reasoning-config .model-strategy-row b { font: 600 16px/1.6 var(--sans); }
 .reasoning-config .reasoning-title small, .reasoning-config .model-strategy-row small { font: 400 14px/1.7 var(--sans); }
 .api-model-setup { display: grid; gap: 14px; padding: 12px 0 22px; font-size: 13px; line-height: 1.7; }
