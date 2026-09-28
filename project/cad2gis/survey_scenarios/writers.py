@@ -11,6 +11,7 @@ from pathlib import Path, PurePath
 from types import MappingProxyType
 
 import geopandas as gpd
+import pandas as pd
 import pyogrio
 
 from cad2gis.output_writer import write_template_geodataframes
@@ -44,6 +45,9 @@ class PublicSurveyInput:
     evidence: tuple[EvidenceRecord, ...]
     semantic_digest: str
     manifest: Mapping[str, object]
+    imb_register: pd.DataFrame | None = None
+    demand_register: pd.DataFrame | None = None
+    survey_context: Mapping[str, object] | None = None
 
 
 @dataclass(frozen=True)
@@ -98,6 +102,100 @@ def _write_geopackage(path: Path, layers: Mapping[str, gpd.GeoDataFrame]) -> Non
             geometry_type=_geometry_type(frame),
             layer_options={"FID": "__gpkg_fid"},
         )
+
+
+def _write_public_survey_tables(
+    input_dir: Path,
+    scenario: ProjectedSurveyScenario,
+    policy: SurveyScenarioPolicy | SurveySynthesisPolicy,
+) -> tuple[Path, Path, Path]:
+    imb = scenario.public_layers["IMB"]
+    geometry_column = imb.geometry.name
+    register = pd.DataFrame(imb.drop(columns=[geometry_column])).copy(deep=True)
+    register_path = input_dir / "imb_survey_register.csv"
+    register.to_csv(register_path, index=False, encoding="utf-8-sig", lineterminator="\n")
+
+    preferred_demand_fields = (
+        "CODE",
+        "REF_PLAQUE",
+        "REGION",
+        "PROVINCE",
+        "VILLE",
+        "COMMUNE",
+        "QUARTIER",
+        "CODE_POSTAL",
+        "NUMERO_VOIE",
+        "NOM_BATIMENT",
+        "TYPE_BATIMENT",
+        "TYPE_CLIENT",
+        "NB_LOC_RES",
+        "NB_LOC_PRO",
+        "NB_LOC_TOT",
+        "RACCORDEMENT",
+        "NB_ETAGE",
+        "COL_MONTANTE",
+        "SOUS_SOL",
+        "SOUS_SOL_COMMUN",
+        "X",
+        "Y",
+    )
+    demand_fields = [field for field in preferred_demand_fields if field in register.columns]
+    required_demand = {"CODE", "NB_LOC_RES", "NB_LOC_PRO", "NB_LOC_TOT"}
+    if not required_demand.issubset(demand_fields):
+        raise _fail(
+            "PUBLIC_DEMAND_REGISTER_INVALID",
+            "public IMB layer cannot produce the required demand register",
+            fields=sorted(required_demand - set(demand_fields)),
+        )
+    demand_path = input_dir / "demand_register.csv"
+    register.loc[:, demand_fields].to_csv(
+        demand_path,
+        index=False,
+        encoding="utf-8-sig",
+        lineterminator="\n",
+    )
+
+    if isinstance(policy, SurveySynthesisPolicy) and policy.survey_register is not None:
+        survey_rule = policy.survey_register
+        register_context = {
+            "strategy": survey_rule.strategy,
+            "applicable_fields": list(survey_rule.applicable_fields),
+            "unresolved_fields": list(survey_rule.unresolved_fields),
+            "not_applicable_fields": list(survey_rule.not_applicable_fields),
+        }
+        premise_model = policy.premise_model.value
+    else:
+        register_context = {
+            "strategy": "LEGACY_SURVEY_PAIR",
+            "applicable_fields": [],
+            "unresolved_fields": [],
+            "not_applicable_fields": [],
+        }
+        premise_model = "UNSPECIFIED"
+    context_path = input_dir / "survey_context.json"
+    _write_json(
+        context_path,
+        {
+            "schema_version": "1.0",
+            "scenario_id": scenario.scenario_id,
+            "profile_id": scenario.profile_id,
+            "premise_model": premise_model,
+            "survey_register": register_context,
+            "masked_fields": list(scenario.masked_fields),
+            "fact_statuses": {
+                "SOURCE": "direct source fact",
+                "DERIVED": "deterministic derivation from public source facts",
+                "SYNTHETIC": "controlled test value",
+                "UNRESOLVED": "insufficient or conflicting evidence",
+            },
+            "tables": {
+                "imb_register": register_path.name,
+                "demand_register": demand_path.name,
+                "field_evidence": "evidence.jsonl",
+            },
+        },
+    )
+    return register_path, demand_path, context_path
 
 
 def _scenario_state_digest(scenario: ProjectedSurveyScenario) -> str:
@@ -158,9 +256,16 @@ def write_survey_scenario_package(
         _write_geopackage(truth_gpkg, scenario.hidden_layers)
         _write_json(correspondence_path, [asdict(item) for item in scenario.correspondences])
 
+        register_path, demand_path, context_path = _write_public_survey_tables(
+            input_dir, scenario, policy
+        )
+
         public_records = [
             _file_record(input_dir, public_gpkg, "PUBLIC_GIS"),
             _file_record(input_dir, evidence_path, "PUBLIC_EVIDENCE"),
+            _file_record(input_dir, register_path, "PUBLIC_IMB_REGISTER"),
+            _file_record(input_dir, demand_path, "PUBLIC_DEMAND_REGISTER"),
+            _file_record(input_dir, context_path, "PUBLIC_SURVEY_CONTEXT"),
         ]
         if scenario.transformations:
             transformations_path = input_dir / "transformations.json"
@@ -380,6 +485,21 @@ def load_public_survey_input(input_manifest: Path) -> PublicSurveyInput:
         evidence=tuple(evidence),
         semantic_digest=str(payload.get("semantic_digest", "")),
         manifest=MappingProxyType(payload),
+        imb_register=(
+            pd.read_csv(files["PUBLIC_IMB_REGISTER"], encoding="utf-8-sig")
+            if "PUBLIC_IMB_REGISTER" in files
+            else None
+        ),
+        demand_register=(
+            pd.read_csv(files["PUBLIC_DEMAND_REGISTER"], encoding="utf-8-sig")
+            if "PUBLIC_DEMAND_REGISTER" in files
+            else None
+        ),
+        survey_context=(
+            MappingProxyType(_read_json(files["PUBLIC_SURVEY_CONTEXT"]))
+            if "PUBLIC_SURVEY_CONTEXT" in files
+            else None
+        ),
     )
 
 
