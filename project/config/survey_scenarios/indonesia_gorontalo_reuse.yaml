@@ -1,5 +1,5 @@
 schema_version: "1.0"
-policy_version: "1.0.0"
+policy_version: "2.0.0"
 scenario_id: indonesia_gorontalo_reuse_v1
 profile_id: indonesia_gorontalo_homepass_fat
 variant: REUSE

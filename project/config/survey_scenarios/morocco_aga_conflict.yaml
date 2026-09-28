@@ -1,5 +1,5 @@
 schema_version: "1.0"
-policy_version: "1.0.0"
+policy_version: "2.0.0"
 scenario_id: morocco_aga_conflict_v1
 profile_id: morocco_aga_building_access
 variant: CONFLICT
@@ -27,7 +27,7 @@ masked_fields:
   - IMB.BPE_CODE
 demand:
   strategy: BUILDING_TIERS
-  residential_tiers: [4, 8, 12, 16]
+  residential_tiers: [8, 12, 16, 20, 24]
   commercial_every: 5
   floors_divisor: 4
   access_mode: SOUTERRAIN
