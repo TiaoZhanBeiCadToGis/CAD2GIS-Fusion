@@ -77,6 +77,18 @@ class DemandSynthesisRule:
 
 
 @dataclass(frozen=True)
+class SurveyRegisterRule:
+    strategy: str
+    fixed_fields: Mapping[str, str]
+    applicable_fields: tuple[str, ...]
+    unresolved_fields: tuple[str, ...]
+    not_applicable_fields: tuple[str, ...]
+    frontage_labels: tuple[str, ...]
+    district_labels: tuple[str, ...]
+    footprint_field: str
+
+
+@dataclass(frozen=True)
 class ResourceSynthesisRule:
     strategy: str
     accepted_statuses: tuple[str, ...]
@@ -111,6 +123,7 @@ class SurveySynthesisPolicy:
     public_layer_actions: Mapping[str, PublicLayerAction]
     masked_fields: tuple[str, ...]
     demand: DemandSynthesisRule
+    survey_register: SurveyRegisterRule
     resources: ResourceSynthesisRule | None
     degradation: DegradationRule | None
     output: SynthesisOutputRule
@@ -212,6 +225,7 @@ __all__ = [
     "ScenarioError",
     "SynthesisOutputRule",
     "SurveySynthesisPolicy",
+    "SurveyRegisterRule",
     "SurveyScenarioPolicy",
     "TransformationRecord",
 ]

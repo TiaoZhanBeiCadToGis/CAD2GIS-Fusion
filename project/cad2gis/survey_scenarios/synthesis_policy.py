@@ -17,6 +17,7 @@ from .models import (
     ResourceSynthesisRule,
     ScenarioError,
     ScenarioVariant,
+    SurveyRegisterRule,
     SurveySynthesisPolicy,
     SynthesisOutputRule,
 )
@@ -59,6 +60,7 @@ _TOP_KEYS = {
     "public_layer_actions",
     "masked_fields",
     "demand",
+    "survey_register",
     "resources",
     "degradation",
     "output",
@@ -69,6 +71,16 @@ _DEMAND_KEYS = {
     "commercial_every",
     "floors_divisor",
     "access_mode",
+}
+_SURVEY_REGISTER_KEYS = {
+    "strategy",
+    "fixed_fields",
+    "applicable_fields",
+    "unresolved_fields",
+    "not_applicable_fields",
+    "frontage_labels",
+    "district_labels",
+    "footprint_field",
 }
 _RESOURCE_KEYS = {"strategy", "accepted_statuses", "anchor_count", "spacing_m"}
 _DEGRADATION_KEYS = {
@@ -137,6 +149,15 @@ def _texts(value: object, location: str) -> tuple[str, ...]:
     return tuple(item.strip() for item in value)
 
 
+def _text_mapping(value: object, location: str) -> Mapping[str, str]:
+    raw = _mapping(value, location)
+    result: dict[str, str] = {}
+    for key, item in raw.items():
+        normalized_key = _text(key, f"{location}.key")
+        result[normalized_key] = _text(item, f"{location}.{normalized_key}")
+    return MappingProxyType(result)
+
+
 E = TypeVar("E")
 
 
@@ -183,6 +204,57 @@ def _load_optional_degradation(value: object) -> DegradationRule | None:
         shift_fraction=_number(raw["shift_fraction"], "degradation.shift_fraction", fraction=True),
         max_shift_m=_number(raw["max_shift_m"], "degradation.max_shift_m"),
         conflict_fields=_texts(raw["conflict_fields"], "degradation.conflict_fields"),
+    )
+
+
+def _load_survey_register(value: object) -> SurveyRegisterRule:
+    raw = _mapping(value, "survey_register")
+    _strict_keys(raw, _SURVEY_REGISTER_KEYS, "survey_register")
+    strategy = _text(raw["strategy"], "survey_register.strategy")
+    if strategy not in {"BUILDING_FOOTPRINT_REGISTER", "HOMEPASS_SITE_REGISTER"}:
+        raise _error(
+            "SYNTHESIS_POLICY_SURVEY_REGISTER_INVALID",
+            "survey register strategy is unsupported",
+            strategy=strategy,
+        )
+    fixed_fields = _text_mapping(raw["fixed_fields"], "survey_register.fixed_fields")
+    applicable_fields = _texts(raw["applicable_fields"], "survey_register.applicable_fields")
+    unresolved_fields = _texts(raw["unresolved_fields"], "survey_register.unresolved_fields")
+    not_applicable_fields = _texts(
+        raw["not_applicable_fields"], "survey_register.not_applicable_fields"
+    )
+    field_sets = (set(applicable_fields), set(unresolved_fields), set(not_applicable_fields))
+    if any(field_sets[left] & field_sets[right] for left, right in ((0, 1), (0, 2), (1, 2))):
+        raise _error(
+            "SYNTHESIS_POLICY_SURVEY_FIELDS_INVALID",
+            "survey field classifications must not overlap",
+        )
+    if not set(fixed_fields).issubset(field_sets[0]):
+        raise _error(
+            "SYNTHESIS_POLICY_SURVEY_FIELDS_INVALID",
+            "fixed survey fields must be classified as applicable",
+        )
+    frontage_labels = _texts(raw["frontage_labels"], "survey_register.frontage_labels")
+    district_labels = _texts(raw["district_labels"], "survey_register.district_labels")
+    if strategy == "BUILDING_FOOTPRINT_REGISTER" and len(frontage_labels) != 4:
+        raise _error(
+            "SYNTHESIS_POLICY_SURVEY_REGISTER_INVALID",
+            "building survey register requires four frontage labels",
+        )
+    if strategy == "HOMEPASS_SITE_REGISTER" and not district_labels:
+        raise _error(
+            "SYNTHESIS_POLICY_SURVEY_REGISTER_INVALID",
+            "Homepass survey register requires district labels",
+        )
+    return SurveyRegisterRule(
+        strategy=strategy,
+        fixed_fields=fixed_fields,
+        applicable_fields=applicable_fields,
+        unresolved_fields=unresolved_fields,
+        not_applicable_fields=not_applicable_fields,
+        frontage_labels=frontage_labels,
+        district_labels=district_labels,
+        footprint_field=_text(raw["footprint_field"], "survey_register.footprint_field"),
     )
 
 
@@ -237,6 +309,7 @@ def load_survey_synthesis_policy(path: Path) -> SurveySynthesisPolicy:
             floors_divisor=_integer(demand_raw["floors_divisor"], "demand.floors_divisor", positive=True),
             access_mode=_text(demand_raw["access_mode"], "demand.access_mode"),
         ),
+        survey_register=_load_survey_register(root["survey_register"]),
         resources=resources,
         degradation=degradation,
         output=SynthesisOutputRule(project_title=_text(output_raw["project_title"], "output.project_title")),

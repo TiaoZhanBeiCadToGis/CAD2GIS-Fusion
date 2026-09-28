@@ -31,6 +31,22 @@ demand:
   commercial_every: 5
   floors_divisor: 4
   access_mode: SOUTERRAIN
+survey_register: &morocco_survey_register
+  strategy: BUILDING_FOOTPRINT_REGISTER
+  fixed_fields:
+    REGION: SOUSS-MASSA
+    PROVINCE: AGADIR IDA-OUTANANE
+    VILLE: Agadir
+    COMMUNE: AGADIR
+    QUARTIER: AL BARAKA
+    CODE_POSTAL: "80000"
+    TYPE_VOIE: RUE
+  applicable_fields: [REGION, PROVINCE, VILLE, COMMUNE, QUARTIER, CODE_POSTAL, NUMERO_VOIE, COMPLEMENT_NUM, CODE_VOIE, TYPE_VOIE, NOM_VOIE, NOM_BATIMENT, TYPE_BATIMENT, TYPE_CLIENT, NB_LOC_RES, NB_LOC_PRO, NB_LOC_TOT, RACCORDEMENT, STATUT, NB_ETAGE, COL_MONTANTE, SOUS_SOL, SOUS_SOL_COMMUN, X, Y]
+  unresolved_fields: [GESTION, NUM_GESTIONNAIRE]
+  not_applicable_fields: [COMPLEMENT_VOIE]
+  frontage_labels: [VOIE ENQUETEE NORD, VOIE ENQUETEE EST, VOIE ENQUETEE SUD, VOIE ENQUETEE OUEST]
+  district_labels: []
+  footprint_field: BUILDING_FOOTPRINT_WKT
 resources: null
 degradation: null
 output:

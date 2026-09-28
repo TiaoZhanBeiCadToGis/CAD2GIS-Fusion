@@ -18,6 +18,7 @@ from .models import (
     ScenarioError,
     SynthesisOutputRule,
     SurveySynthesisPolicy,
+    SurveyRegisterRule,
     SurveyScenarioPolicy,
     TransformationRecord,
 )
@@ -83,6 +84,7 @@ __all__ = [
     "SourcePairInventory",
     "SynthesisOutputRule",
     "SurveySynthesisPolicy",
+    "SurveyRegisterRule",
     "SurveyScenarioPolicy",
     "SurveyScenarioPackage",
     "SurveySourcePair",
