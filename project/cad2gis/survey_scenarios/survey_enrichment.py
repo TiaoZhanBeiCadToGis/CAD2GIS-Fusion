@@ -1,10 +1,9 @@
 from __future__ import annotations
 
-import math
-
 import geopandas as gpd
 import pandas as pd
 from shapely import wkt
+from shapely.errors import GEOSException
 from shapely.geometry.base import BaseGeometry
 
 from .models import EvidenceRecord, FactStatus, ScenarioError, SurveySynthesisPolicy
@@ -17,7 +16,7 @@ def _present(value: object) -> bool:
         missing = pd.isna(value)
         if isinstance(missing, bool) and missing:
             return False
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, GEOSException):
         pass
     return bool(str(value).strip()) if isinstance(value, str) else True
 
@@ -190,7 +189,10 @@ def enrich_survey_register(
     result = frame.copy(deep=True)
     _required_columns(
         result,
-        set(rule.fixed_fields) | set(rule.unresolved_fields) | set(rule.not_applicable_fields),
+        set(rule.applicable_fields)
+        | set(rule.fixed_fields)
+        | set(rule.unresolved_fields)
+        | set(rule.not_applicable_fields),
     )
     records = _fill_fixed_fields(result, policy)
     if rule.strategy == "BUILDING_FOOTPRINT_REGISTER":
