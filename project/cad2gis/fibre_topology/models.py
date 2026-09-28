@@ -95,6 +95,7 @@ class Cable:
     infrastructure_code: str | None = None
     geometry_wkb_hex: str | None = None
     source_feature_id: str | None = None
+    geometry_crs: str | None = None
 
 
 @dataclass(frozen=True)
@@ -205,6 +206,25 @@ class CorridorMember:
 
 
 @dataclass(frozen=True)
+class CorridorSegment:
+    segment_id: str
+    geometry_wkb_hex: str
+    length_m: float
+    derivation: str
+    status: RelationStatus = RelationStatus.CONFIRMED
+
+
+@dataclass(frozen=True)
+class CorridorSegmentMember:
+    segment_id: str
+    cable_code: str
+    start_measure: float
+    end_measure: float
+    direction: str
+    source_feature_id: str | None = None
+
+
+@dataclass(frozen=True)
 class QualityIssue:
     issue_id: str
     code: str
@@ -233,6 +253,8 @@ class TopologyDataset:
     routes: tuple[Route, ...] = ()
     route_members: tuple[RouteMember, ...] = ()
     corridor_members: tuple[CorridorMember, ...] = ()
+    corridor_segments: tuple[CorridorSegment, ...] = ()
+    corridor_segment_members: tuple[CorridorSegmentMember, ...] = ()
     evidence: tuple[EvidenceRef, ...] = ()
     claim_evidence: tuple[ClaimEvidence, ...] = ()
     issues: tuple[QualityIssue, ...] = ()

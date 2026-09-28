@@ -3,10 +3,17 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from hashlib import sha256
 from typing import Literal, Mapping
+
+from pyproj import CRS
+from shapely import from_wkb, normalize, set_precision, to_wkb, unary_union
+from shapely.geometry import Point
 
 from .models import (
     CorridorMember,
+    CorridorSegment,
+    CorridorSegmentMember,
     Fibre,
     FibreEndpoint,
     RelationStatus,
@@ -329,4 +336,118 @@ def find_corridor_members(
             ),
             key=lambda item: item.cable_code,
         )
+    )
+
+
+def _linear_parts(geometry):
+    if geometry.is_empty:
+        return
+    if geometry.geom_type == "LineString":
+        yield geometry
+        return
+    if geometry.geom_type in {"MultiLineString", "GeometryCollection"}:
+        for item in geometry.geoms:
+            yield from _linear_parts(item)
+
+
+def _stable_segment_id(geometry_wkb_hex: str, cable_codes: tuple[str, ...]) -> str:
+    payload = "|".join((geometry_wkb_hex, *cable_codes))
+    return f"corridor-segment:{sha256(payload.encode('utf-8')).hexdigest()[:24]}"
+
+
+def _length_in_metres(geometry, crs_text: str | None) -> float:
+    if not crs_text:
+        return float(geometry.length)
+    crs = CRS.from_user_input(crs_text)
+    if crs.is_geographic:
+        return float(abs(crs.get_geod().geometry_length(geometry)))
+    axis = crs.axis_info[0] if crs.axis_info else None
+    factor = axis.unit_conversion_factor if axis is not None else 1.0
+    return float(geometry.length * factor)
+
+
+def build_corridor_segments(
+    dataset: TopologyDataset,
+    *,
+    minimum_length: float = 0.001,
+    snap_tolerance: float = 0.0,
+) -> tuple[tuple[CorridorSegment, ...], tuple[CorridorSegmentMember, ...]]:
+    """Split cable geometry into local segments shared by at least two cables."""
+    if minimum_length < 0:
+        raise ValueError("minimum_length must be non-negative")
+    if snap_tolerance < 0:
+        raise ValueError("snap_tolerance must be non-negative")
+
+    sources = []
+    for cable in sorted(dataset.cables, key=lambda item: item.cable_code):
+        if not cable.geometry_wkb_hex:
+            continue
+        geometry = from_wkb(bytes.fromhex(cable.geometry_wkb_hex))
+        if geometry.is_empty or geometry.geom_type not in {"LineString", "MultiLineString"}:
+            continue
+        if snap_tolerance:
+            geometry = set_precision(geometry, grid_size=snap_tolerance)
+        sources.append((cable, geometry))
+    if len(sources) < 2:
+        return (), ()
+
+    segments: list[CorridorSegment] = []
+    members: list[CorridorSegmentMember] = []
+    seen: set[str] = set()
+    tolerance = max(1e-9, snap_tolerance)
+    for part in _linear_parts(unary_union([geometry for _, geometry in sources])):
+        if part.length < minimum_length:
+            continue
+        covering = []
+        for cable, geometry in sources:
+            overlap_length = geometry.intersection(part).length
+            if overlap_length >= part.length - tolerance:
+                covering.append((cable, geometry))
+        if len(covering) < 2:
+            continue
+        normalized_part = normalize(part)
+        geometry_hex = to_wkb(normalized_part, hex=True, output_dimension=2)
+        cable_codes = tuple(sorted(cable.cable_code for cable, _ in covering))
+        segment_id = _stable_segment_id(geometry_hex, cable_codes)
+        if segment_id in seen:
+            continue
+        seen.add(segment_id)
+        infrastructure_codes = {
+            cable.infrastructure_code for cable, _ in covering if cable.infrastructure_code
+        }
+        crs_values = {cable.geometry_crs for cable, _ in covering if cable.geometry_crs}
+        segment_crs = next(iter(crs_values)) if len(crs_values) == 1 else None
+        derivation = (
+            "INFRASTRUCTURE_EXACT"
+            if len(infrastructure_codes) == 1
+            and all(cable.infrastructure_code for cable, _ in covering)
+            else "GEOMETRY_OVERLAP"
+        )
+        segments.append(
+            CorridorSegment(
+                segment_id=segment_id,
+                geometry_wkb_hex=geometry_hex,
+                length_m=_length_in_metres(part, segment_crs),
+                derivation=derivation,
+                status=RelationStatus.CONFIRMED,
+            )
+        )
+        start = Point(normalized_part.coords[0])
+        end = Point(normalized_part.coords[-1])
+        for cable, geometry in covering:
+            start_measure = float(geometry.project(start, normalized=True))
+            end_measure = float(geometry.project(end, normalized=True))
+            members.append(
+                CorridorSegmentMember(
+                    segment_id=segment_id,
+                    cable_code=cable.cable_code,
+                    start_measure=start_measure,
+                    end_measure=end_measure,
+                    direction="FORWARD" if end_measure >= start_measure else "REVERSE",
+                    source_feature_id=cable.source_feature_id,
+                )
+            )
+    return (
+        tuple(sorted(segments, key=lambda item: item.segment_id)),
+        tuple(sorted(members, key=lambda item: (item.segment_id, item.cable_code))),
     )

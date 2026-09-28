@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from dataclasses import replace
 from hashlib import sha256
 
 from .models import (
@@ -102,6 +103,7 @@ def _make_cables(bundle: SourceBundle) -> dict[str, Cable]:
             infrastructure_code=raw.infrastructure_code if raw else None,
             geometry_wkb_hex=raw.geometry_wkb_hex if raw else None,
             source_feature_id=raw.source_feature_id if raw else None,
+            geometry_crs=raw.geometry_crs if raw else None,
         )
     return result
 
@@ -134,7 +136,7 @@ def assemble_topology(
     bundle: SourceBundle,
     *,
     project_code: str,
-    schema_version: str = "1.0",
+    schema_version: str = "1.1",
 ) -> TopologyDataset:
     """Assemble facts without allowing input order to resolve contradictions."""
 
@@ -502,7 +504,7 @@ def assemble_topology(
         )
     )
     dataset_id = _stable_id("dataset", project_code, schema_version, bundle.source_digest)
-    return TopologyDataset(
+    dataset = TopologyDataset(
         dataset_id=dataset_id,
         schema_version=schema_version,
         project_code=project_code,
@@ -535,4 +537,12 @@ def assemble_topology(
         ),
         issues=tuple(sorted(issues, key=lambda item: item.issue_id)),
         node_attributes=node_attributes,
+    )
+    from .graph import build_corridor_segments
+
+    corridor_segments, corridor_segment_members = build_corridor_segments(dataset)
+    return replace(
+        dataset,
+        corridor_segments=corridor_segments,
+        corridor_segment_members=corridor_segment_members,
     )
