@@ -118,9 +118,30 @@ export async function getTopologyCorridor(jobId, cableCode, { signal } = {}) {
   ))
 }
 
-export async function getTopologyQuality(jobId, { signal } = {}) {
+export async function getTopologySegments(jobId, cableCode, { signal } = {}) {
   return parseResponse(await fetch(
-    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/topology/quality`,
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/topology/cables/${encodeURIComponent(cableCode)}/segments`,
+    { cache: 'no-store', signal },
+  ))
+}
+
+export async function getTopologyQuality(jobId, {
+  signal,
+  severity,
+  code,
+  objectKind,
+  pm,
+  blocksDesign,
+} = {}) {
+  const params = new URLSearchParams()
+  if (severity) params.set('severity', severity)
+  if (code) params.set('code', code)
+  if (objectKind) params.set('object_kind', objectKind)
+  if (pm) params.set('pm', pm)
+  if (typeof blocksDesign === 'boolean') params.set('blocks_design', String(blocksDesign))
+  const query = params.size ? `?${params}` : ''
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/topology/quality${query}`,
     { cache: 'no-store', signal },
   ))
 }

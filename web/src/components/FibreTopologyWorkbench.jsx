@@ -5,8 +5,11 @@ import {
   ArrowLeft,
   Cable,
   ChevronRight,
+  Copy,
   Database,
+  Download,
   FileSearch,
+  Focus,
   Layers3,
   Network,
   RefreshCw,
@@ -19,10 +22,18 @@ import {
   getTopologyObject,
   getTopologyOverview,
   getTopologyQuality,
+  getTopologySegments,
+  fileUrl,
   searchTopology,
   traceFibre,
 } from '../api'
-import { buildTopologyTree, capacityBuckets, fibreCellState } from '../fibreTopology'
+import {
+  buildTopologyHierarchy,
+  capacityLedgerGroups,
+  fibreCellState,
+  focusedTopologyEdges,
+  issueBlocksDesign,
+} from '../fibreTopology'
 import './FibreTopologyWorkbench.css'
 
 
@@ -38,50 +49,46 @@ function EmptyState({ children }) {
 }
 
 function TopologyTree({ overview, selectedCode, onSelect }) {
-  const tree = useMemo(() => buildTopologyTree(overview), [overview])
-  const grouped = useMemo(() => {
-    const result = new Map()
-    for (const edge of tree.edges) {
-      if (!result.has(edge.origin)) result.set(edge.origin, [])
-      result.get(edge.origin).push(edge)
-    }
-    return [...result.entries()]
-  }, [tree])
-  return (
-    <div className="ft-tree" role="tree" aria-label="物理拓扑树">
-      {grouped.map(([origin, edges]) => (
-        <section key={origin}>
-          <div className="ft-tree-node"><Network size={14} /><b>{origin}</b></div>
-          {edges.map((edge) => (
-            <button
-              type="button"
-              role="treeitem"
-              aria-selected={selectedCode === edge.code}
-              className={selectedCode === edge.code ? 'selected' : ''}
-              key={edge.id}
-              onClick={() => onSelect(edge.code)}
-            >
+  const roots = useMemo(() => buildTopologyHierarchy(overview, overview.selected_pm), [overview])
+
+  function renderNode(node, depth = 0) {
+    return (
+      <div className="ft-hierarchy-node" key={`${node.code}-${depth}`} style={{ '--ft-depth': depth }}>
+        <button type="button" className={selectedCode === node.code ? 'selected device' : 'device'} onClick={() => onSelect(node.code)}>
+          <Network size={14} />
+          <span><b>{node.code}</b><small>{node.kind}</small></span>
+        </button>
+        {node.children.map((branch) => (
+          <div className="ft-hierarchy-branch" key={branch.edgeId}>
+            <button type="button" aria-selected={selectedCode === branch.cableCode} className={selectedCode === branch.cableCode ? 'selected cable' : 'cable'} onClick={() => onSelect(branch.cableCode)}>
               <Cable size={14} />
-              <span><b>{edge.code}</b><small>{edge.extremity}</small></span>
+              <span><b>{branch.cableCode}</b><small>{node.code} → {branch.node.code}</small></span>
               <ChevronRight size={13} />
             </button>
-          ))}
-        </section>
-      ))}
+            {renderNode(branch.node, depth + 1)}
+          </div>
+        ))}
+      </div>
+    )
+  }
+
+  return (
+    <div className="ft-tree" role="tree" aria-label="物理拓扑树">
+      {roots.map((node) => renderNode(node))}
     </div>
   )
 }
 
-function TopologyCanvas({ overview, corridor, selectedCode, trace }) {
+function TopologyCanvas({ overview, selectedCode, selectedSegment, trace }) {
   const visibleEdges = useMemo(() => {
-    const corridorCodes = new Set((corridor?.members || []).map((item) => item.cable_code))
+    const corridorCodes = new Set((selectedSegment?.members || []).map((item) => item.cable_code))
     const traceCodes = new Set((trace?.members || []).map((item) => item.object_code))
-    const weighted = [...(overview?.edges || [])].sort((a, b) => {
+    const focused = focusedTopologyEdges(overview?.edges || [], selectedCode, 1)
+    return focused.sort((a, b) => {
       const score = (edge) => (edge.cable_code === selectedCode ? 3 : corridorCodes.has(edge.cable_code) ? 2 : traceCodes.has(edge.cable_code) ? 1 : 0)
       return score(b) - score(a) || a.cable_code.localeCompare(b.cable_code)
     })
-    return weighted.slice(0, 8)
-  }, [corridor, overview, selectedCode, trace])
+  }, [overview, selectedCode, selectedSegment, trace])
   if (!visibleEdges.length) return <EmptyState>没有可显示的物理边</EmptyState>
   return (
     <div className="ft-canvas-wrap">
@@ -102,8 +109,8 @@ function TopologyCanvas({ overview, corridor, selectedCode, trace }) {
           )
         })}
       </svg>
-      {corridor?.members?.length > 1 ? (
-        <div className="ft-overlap-note"><Layers3 size={14} /> 同一通道内 {corridor.members.length} 条光缆保持独立显示</div>
+      {selectedSegment?.members?.length > 1 ? (
+        <div className="ft-overlap-note"><Layers3 size={14} /> 当前局部区段有 {selectedSegment.members.length} 条光缆重合，业务边仍保持独立</div>
       ) : null}
     </div>
   )
@@ -142,26 +149,75 @@ function FibreMatrix({ matrix, selectedFibre, onSelect }) {
   )
 }
 
-function CapacityLedger({ summary }) {
-  const buckets = capacityBuckets(summary)
-  const metrics = [
-    ['容量', buckets.capacity],
-    ['GIS 已用', buckets.used],
-    ['明确可用', buckets.availableConfirmed],
-    ['未知', buckets.unknown],
-  ]
+function CapacityLedger({ ledger }) {
+  const groups = capacityLedgerGroups(ledger)
+  if (!groups.length) return <section className="ft-capacity"><p>当前拓扑包没有双容量账；需重新构建后才能用于设计判断。</p></section>
   return (
     <section className="ft-capacity">
-      <header><b>容量账本</b><span>{buckets.capacity ? `${buckets.capacity} 芯` : '容量未知'}</span></header>
-      <div className="ft-capacity-metrics">
-        {metrics.map(([label, value]) => <div key={label}><small>{label}</small><strong>{value ?? '未知'}</strong></div>)}
-      </div>
-      <p>“明确可用”只来自逐芯确认；不会用“容量－已用”反推。</p>
+      <header><b>双容量账</b><span>{ledger.capacity ? `${ledger.capacity} 芯` : '容量未知'}</span></header>
+      {groups.map((group) => (
+        <div className="ft-ledger-group" key={group.key}>
+          <div className="ft-ledger-title"><b>{group.title}</b><small>覆盖率 {group.coverage == null ? '未知' : `${Math.round(group.coverage * 100)}%`}</small></div>
+          <div className="ft-capacity-metrics">
+            {group.rows.map((row) => <div className={row.key === 'unknown' ? 'unknown' : ''} key={row.key}><small>{row.label}</small><strong>{row.value ?? '未知'}</strong></div>)}
+          </div>
+        </div>
+      ))}
+      <p>业务使用与物理连接分别守恒；“通过/熔接”不等于“在用”，“未知”也不等于可用。</p>
     </section>
   )
 }
 
-function InspectorTab({ activeTab, details, fibreDetails, trace, quality }) {
+function safeEvidenceDownload(jobId, sourceFile) {
+  if (!sourceFile || /^[a-z]:[\\/]/i.test(sourceFile) || sourceFile.startsWith('/') || sourceFile.split(/[\\/]/).includes('..')) return null
+  return fileUrl(jobId, sourceFile.replaceAll('\\', '/'))
+}
+
+function EvidenceList({ evidence, objectCode, jobId }) {
+  if (!evidence?.length) return <EmptyState>这个对象暂没有直接证据记录</EmptyState>
+  const copyReference = (item) => {
+    const value = [item.source_file, item.sheet_name, item.cell_range || item.field_name].filter(Boolean).join(' · ')
+    navigator.clipboard?.writeText(value)
+  }
+  return (
+    <div className="ft-evidence-list">
+      {objectCode ? <p className="ft-evidence-scope">当前对象：{objectCode}</p> : null}
+      {evidence.map((item) => {
+        const href = safeEvidenceDownload(jobId, item.source_file)
+        return (
+          <article key={item.evidence_id}>
+            <FileSearch size={15} />
+            <div><b>{item.source_kind}</b><p>{item.sheet_name || 'GIS'} · {item.cell_range || item.field_name || '文件级证据'}</p><small>{item.source_file?.split(/[\\/]/).pop()}</small></div>
+            <div className="ft-evidence-actions">
+              <button type="button" title="复制证据引用" aria-label="复制证据引用" onClick={() => copyReference(item)}><Copy size={13} /></button>
+              {href
+                ? <a href={href} download title="从任务目录下载证据" aria-label="下载证据"><Download size={13} /></a>
+                : <button type="button" disabled title="外部源文件不允许通过网站直接下载" aria-label="外部证据禁止直接下载"><Download size={13} /></button>}
+            </div>
+          </article>
+        )
+      })}
+    </div>
+  )
+}
+
+function IssueQueue({ issues, catalog, filters, onFilters, onSelect }) {
+  const codes = [...new Set(catalog.map((item) => item.code))].sort()
+  const kinds = [...new Set(catalog.map((item) => item.object_kind))].sort()
+  return (
+    <div className="ft-issue-queue">
+      <div className="ft-issue-filters">
+        <select aria-label="问题严重程度" value={filters.severity} onChange={(event) => onFilters({ ...filters, severity: event.target.value })}><option value="">全部级别</option><option value="ERROR">错误</option><option value="WARNING">警告</option><option value="INFO">提示</option></select>
+        <select aria-label="问题对象类型" value={filters.objectKind} onChange={(event) => onFilters({ ...filters, objectKind: event.target.value })}><option value="">全部对象</option>{kinds.map((kind) => <option key={kind} value={kind}>{kind}</option>)}</select>
+        <select aria-label="问题代码" value={filters.code} onChange={(event) => onFilters({ ...filters, code: event.target.value })}><option value="">全部问题</option>{codes.map((code) => <option key={code} value={code}>{code}</option>)}</select>
+        <label><input type="checkbox" checked={filters.blocksDesign} onChange={(event) => onFilters({ ...filters, blocksDesign: event.target.checked })} />只看阻断设计</label>
+      </div>
+      {issues.length ? <div className="ft-issue-list">{issues.map((item) => <button type="button" key={item.issue_id} onClick={() => onSelect(item.object_id)}><AlertTriangle size={15} /><div><b>{item.code}{issueBlocksDesign(item) ? ' · 阻断设计' : ''}</b><p>{item.object_id} · {item.message}</p></div></button>)}</div> : <EmptyState>当前过滤条件下没有质量问题</EmptyState>}
+    </div>
+  )
+}
+
+function InspectorTab({ activeTab, details, fibreDetails, trace, quality, qualityCatalog, issueFilters, onIssueFilters, onSelect, jobId }) {
   if (!details) return <EmptyState>选择光缆或设备查看详情</EmptyState>
   if (activeTab === 'route') {
     return trace?.members?.length ? (
@@ -172,23 +228,10 @@ function InspectorTab({ activeTab, details, fibreDetails, trace, quality }) {
   }
   if (activeTab === 'evidence') {
     const evidence = fibreDetails?.evidence?.length ? fibreDetails.evidence : details.evidence
-    return evidence?.length ? (
-      <div className="ft-evidence-list">
-        {fibreDetails ? <p className="ft-evidence-scope">当前纤芯：{fibreDetails.object_code}</p> : null}
-        {evidence.map((item) => (
-          <article key={item.evidence_id}>
-            <FileSearch size={15} />
-            <div><b>{item.source_kind}</b><p>{item.sheet_name || 'GIS'} · {item.cell_range || item.field_name || '文件级证据'}</p><small>{item.source_file?.split(/[\\/]/).pop()}</small></div>
-          </article>
-        ))}
-      </div>
-    ) : <EmptyState>这个对象暂没有直接证据记录</EmptyState>
+    return <EvidenceList evidence={evidence} objectCode={fibreDetails?.object_code || details.object_code} jobId={jobId} />
   }
   if (activeTab === 'issues') {
-    const objectIssues = details.issues || []
-    return objectIssues.length ? (
-      <div className="ft-issue-list">{objectIssues.map((item) => <article key={item.issue_id}><AlertTriangle size={15} /><div><b>{item.code}</b><p>{item.message}</p></div></article>)}</div>
-    ) : <EmptyState>当前对象无质量问题；全网共 {quality.length} 条记录</EmptyState>
+    return <IssueQueue issues={quality} catalog={qualityCatalog} filters={issueFilters} onFilters={onIssueFilters} onSelect={onSelect} />
   }
   return (
     <dl className="ft-details-list">
@@ -206,6 +249,8 @@ export default function FibreTopologyWorkbench() {
   const [pmOptions, setPmOptions] = useState([])
   const [overview, setOverview] = useState(null)
   const [quality, setQuality] = useState([])
+  const [qualityCatalog, setQualityCatalog] = useState([])
+  const [issueFilters, setIssueFilters] = useState({ severity: '', code: '', objectKind: '', blocksDesign: false })
   const [queryText, setQueryText] = useState('')
   const deferredQuery = useDeferredValue(queryText)
   const [hits, setHits] = useState([])
@@ -213,6 +258,8 @@ export default function FibreTopologyWorkbench() {
   const [details, setDetails] = useState(null)
   const [matrix, setMatrix] = useState(null)
   const [corridor, setCorridor] = useState(null)
+  const [segments, setSegments] = useState([])
+  const [selectedSegmentId, setSelectedSegmentId] = useState('')
   const [selectedFibre, setSelectedFibre] = useState(null)
   const [fibreDetails, setFibreDetails] = useState(null)
   const [trace, setTrace] = useState(null)
@@ -226,10 +273,10 @@ export default function FibreTopologyWorkbench() {
     Promise.all([
       getTopologyOverview(jobId, { pm: pm || undefined, signal: controller.signal }),
       getTopologyQuality(jobId, { signal: controller.signal }),
-    ]).then(([nextOverview, nextQuality]) => {
+    ]).then(([nextOverview, nextQualityCatalog]) => {
       setError('')
       setOverview(nextOverview)
-      setQuality(nextQuality)
+      setQualityCatalog(nextQualityCatalog)
       if (!pm) setPmOptions(nextOverview.pm_nodes || [])
       const codes = new Set(nextOverview.edges.map((edge) => edge.cable_code))
       setSelectedCode((current) => codes.has(current) ? current : nextOverview.edges.find((edge) => edge.cable_code.includes('1006'))?.cable_code || nextOverview.edges[0]?.cable_code || null)
@@ -240,6 +287,21 @@ export default function FibreTopologyWorkbench() {
     })
     return () => controller.abort()
   }, [jobId, pm, refreshKey])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    getTopologyQuality(jobId, {
+      signal: controller.signal,
+      severity: issueFilters.severity || undefined,
+      code: issueFilters.code || undefined,
+      objectKind: issueFilters.objectKind || undefined,
+      pm: pm || undefined,
+      blocksDesign: issueFilters.blocksDesign ? true : undefined,
+    }).then(setQuality).catch((reason) => {
+      if (reason.name !== 'AbortError') setError(reason.message)
+    })
+    return () => controller.abort()
+  }, [issueFilters, jobId, pm, refreshKey])
 
   useEffect(() => {
     if (!deferredQuery.trim()) return undefined
@@ -255,11 +317,17 @@ export default function FibreTopologyWorkbench() {
     const controller = new AbortController()
     const isCable = overview.edges.some((edge) => edge.cable_code === selectedCode)
     const requests = [getTopologyObject(jobId, selectedCode, { signal: controller.signal })]
-    if (isCable) requests.push(getFibreMatrix(jobId, selectedCode, { signal: controller.signal }), getTopologyCorridor(jobId, selectedCode, { signal: controller.signal }))
-    Promise.all(requests).then(([nextDetails, nextMatrix, nextCorridor]) => {
+    if (isCable) requests.push(
+      getFibreMatrix(jobId, selectedCode, { signal: controller.signal }),
+      getTopologyCorridor(jobId, selectedCode, { signal: controller.signal }),
+      getTopologySegments(jobId, selectedCode, { signal: controller.signal }),
+    )
+    Promise.all(requests).then(([nextDetails, nextMatrix, nextCorridor, nextSegments]) => {
       setDetails(nextDetails)
       setMatrix(nextMatrix || null)
       setCorridor(nextCorridor || null)
+      setSegments(nextSegments || [])
+      setSelectedSegmentId(nextSegments?.[0]?.segment_id || '')
       setSelectedFibre(null)
       setFibreDetails(null)
       setTrace(null)
@@ -280,7 +348,8 @@ export default function FibreTopologyWorkbench() {
   }, [jobId, selectedFibre])
 
   const visibleHits = queryText.trim() ? hits : []
-  const capacity = details?.capacity || null
+  const capacityLedger = details?.capacity_ledger || null
+  const selectedSegment = segments.find((segment) => segment.segment_id === selectedSegmentId) || null
 
   return (
     <main className="ft-workbench">
@@ -306,7 +375,8 @@ export default function FibreTopologyWorkbench() {
         <section className="ft-center-panel">
           <article className="ft-canvas-panel">
             <div className="ft-panel-head"><div><RouteIcon size={16} /><b>光纤拓扑视图</b></div><span>{selectedCode || '未选择'}</span></div>
-            <TopologyCanvas overview={overview} corridor={corridor} selectedCode={selectedCode} trace={trace} />
+            <TopologyCanvas overview={overview} selectedCode={selectedCode} selectedSegment={selectedSegment} trace={trace} />
+            {segments.length ? <div className="ft-segment-strip" aria-label="局部共路区段">{segments.map((segment, index) => <button type="button" className={segment.segment_id === selectedSegmentId ? 'selected' : ''} key={segment.segment_id} onClick={() => setSelectedSegmentId(segment.segment_id)}><span>区段 {index + 1}</span><b>{segment.length_m.toFixed(3)} m</b><small>{segment.members.length} 条光缆</small></button>)}</div> : <div className="ft-segment-empty"><Focus size={13} />当前光缆没有可确认的重合线段</div>}
           </article>
           <article className="ft-matrix-panel">
             <div className="ft-panel-head"><div><Database size={16} /><b>束管—纤芯矩阵</b></div><span>{matrix ? `${matrix.cable_code} · ${matrix.capacity ?? '未知'} 芯` : '未选择光缆'}</span></div>
@@ -318,9 +388,9 @@ export default function FibreTopologyWorkbench() {
         <aside className="ft-inspector">
           <div className="ft-panel-head"><div><Cable size={16} /><b>对象检查器</b></div><span>{details?.object_kind || '—'}</span></div>
           <section className="ft-object-title"><small>当前对象</small><h2>{details?.object_code || '请选择对象'}</h2><p>{overview?.selected_pm || '全网视图'} · 只读证据视图</p></section>
-          {capacity ? <CapacityLedger summary={capacity} /> : null}
+          {details?.object_kind === 'CABLE' ? <CapacityLedger ledger={capacityLedger} /> : null}
           <nav className="ft-tabs" aria-label="对象详情页签">{TABS.map(([id,label]) => <button type="button" key={id} className={activeTab === id ? 'active' : ''} onClick={() => setActiveTab(id)}>{label}{id === 'issues' && details?.issues?.length ? <em>{details.issues.length}</em> : null}</button>)}</nav>
-          <div className="ft-tab-body"><InspectorTab activeTab={activeTab} details={details} fibreDetails={fibreDetails} trace={trace} quality={quality} /></div>
+          <div className="ft-tab-body"><InspectorTab activeTab={activeTab} details={details} fibreDetails={fibreDetails} trace={trace} quality={quality} qualityCatalog={qualityCatalog} issueFilters={issueFilters} onIssueFilters={setIssueFilters} onSelect={(code) => { setSelectedCode(code); setActiveTab('details') }} jobId={jobId} /></div>
           {quality.length ? <section className="ft-quality-summary"><AlertTriangle size={17} /><div><b>全网质量提示</b><p>{quality.length} 条记录待解释或复核；未知状态不会进入智能设计。</p></div></section> : null}
         </aside>
       </div>

@@ -58,3 +58,143 @@ export function buildTopologyTree(overview = {}) {
     corridors,
   }
 }
+
+
+export function topologyDeviceKind(code = '') {
+  const normalized = code.toUpperCase()
+  if (normalized.startsWith('JAD-MAR-') || normalized.startsWith('SITE')) return 'PM'
+  if (normalized.startsWith('BPE')) return 'BPE'
+  if (normalized.startsWith('PBO')) return 'PBO'
+  return 'NODE'
+}
+
+
+export function buildTopologyHierarchy(overview = {}, selectedPm = '') {
+  const edges = Array.isArray(overview.edges) ? overview.edges : []
+  const scoped = selectedPm ? edges.filter((edge) => !edge.ref_pm || edge.ref_pm === selectedPm) : edges
+  const outgoing = new Map()
+  const incoming = new Set()
+  for (const edge of scoped) {
+    if (!outgoing.has(edge.origin)) outgoing.set(edge.origin, [])
+    outgoing.get(edge.origin).push(edge)
+    incoming.add(edge.extremity)
+  }
+  for (const values of outgoing.values()) values.sort((a, b) => a.cable_code.localeCompare(b.cable_code))
+  const pmRoots = [...new Set(scoped.flatMap((edge) => [edge.origin, edge.extremity]))]
+    .filter((code) => topologyDeviceKind(code) === 'PM')
+    .sort()
+  const roots = selectedPm
+    ? [selectedPm]
+    : pmRoots.length
+      ? pmRoots
+      : [...outgoing.keys()].filter((code) => !incoming.has(code)).sort()
+  const fallbackRoots = roots.length ? roots : [...outgoing.keys()].sort().slice(0, 1)
+
+  function node(code, path) {
+    const nextPath = new Set(path)
+    nextPath.add(code)
+    return {
+      code,
+      kind: topologyDeviceKind(code),
+      children: (outgoing.get(code) || [])
+        .filter((edge) => !nextPath.has(edge.extremity))
+        .map((edge) => ({
+          cableCode: edge.cable_code,
+          edgeId: edge.edge_id || edge.cable_code,
+          node: node(edge.extremity, nextPath),
+        })),
+    }
+  }
+
+  return fallbackRoots.map((code) => node(code, new Set()))
+}
+
+
+export function focusedTopologyEdges(edges = [], selectedCode, hops = 1) {
+  if (!selectedCode) return [...edges].sort((a, b) => a.cable_code.localeCompare(b.cable_code))
+  const selectedEdges = edges.filter((edge) => edge.cable_code === selectedCode)
+  let frontier = new Set()
+  const included = new Set()
+  if (selectedEdges.length) {
+    for (const edge of selectedEdges) {
+      included.add(edge.edge_id || edge.cable_code)
+      frontier.add(edge.origin)
+      frontier.add(edge.extremity)
+    }
+  } else {
+    frontier.add(selectedCode)
+  }
+  for (let depth = 0; depth < Math.max(1, hops); depth += 1) {
+    const next = new Set()
+    for (const edge of edges) {
+      if (!frontier.has(edge.origin) && !frontier.has(edge.extremity)) continue
+      included.add(edge.edge_id || edge.cable_code)
+      next.add(edge.origin)
+      next.add(edge.extremity)
+    }
+    frontier = next
+  }
+  return edges
+    .filter((edge) => included.has(edge.edge_id || edge.cable_code))
+    .sort((a, b) => a.cable_code.localeCompare(b.cable_code))
+}
+
+
+export function capacityLedgerGroups(ledger) {
+  if (!ledger) return []
+  const service = ledger.service || {}
+  const connection = ledger.connection || {}
+  return [
+    {
+      key: 'service',
+      title: '业务使用账',
+      coverage: service.coverage_ratio,
+      rows: [
+        ['inService', '在用', service.in_service_count],
+        ['reserved', '预留', service.reserved_count],
+        ['available', '明确可用', service.available_confirmed_count],
+        ['notApplicable', '不适用', service.not_applicable_count],
+        ['unknown', '未知', service.unknown_count],
+      ].map(([key, label, value]) => ({ key, label, value })),
+    },
+    {
+      key: 'connection',
+      title: '物理连接账',
+      coverage: connection.coverage_ratio,
+      rows: [
+        ['unconnected', '未接续', connection.unconnected_count],
+        ['passage', '通过', connection.passage_count],
+        ['spliced', '熔接', connection.spliced_count],
+        ['terminated', '端接', connection.terminated_count],
+        ['stored', '盘留', connection.stored_count],
+        ['unknown', '未知', connection.unknown_count],
+      ].map(([key, label, value]) => ({ key, label, value })),
+    },
+  ]
+}
+
+
+const DESIGN_BLOCKING_CODES = new Set([
+  'CABLE_USAGE_EXCEEDS_CAPACITY',
+  'CONNECTION_LEDGER_UNBALANCED',
+  'FIBRE_OUTSIDE_CAPACITY',
+  'FIBRE_STATE_COVERAGE_INCOMPLETE',
+  'MULTIPLE_CONFIRMED_SPLICES',
+  'SERVICE_LEDGER_UNBALANCED',
+])
+
+export function issueBlocksDesign(issue = {}) {
+  return issue.blocks_design === true || issue.severity === 'ERROR' || DESIGN_BLOCKING_CODES.has(issue.code)
+}
+
+
+export function filterQualityIssues(issues = [], filters = {}) {
+  return issues.filter((issue) => {
+    if (filters.severity && issue.severity !== filters.severity) return false
+    if (filters.code && issue.code !== filters.code) return false
+    if (filters.objectKind && issue.object_kind !== filters.objectKind) return false
+    if (filters.pm && issue.pm_code !== filters.pm) return false
+    if (filters.blocksDesign === true && !issueBlocksDesign(issue)) return false
+    return true
+  })
+}

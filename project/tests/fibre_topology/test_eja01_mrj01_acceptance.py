@@ -85,6 +85,26 @@ def test_eja01_mrj01_baseline_keeps_known_unknowns(eja01_package):
     assert transport.available_confirmed_count is None
 
 
+def test_eja01_mrj01_keeps_the_five_shared_distribution_cables_distinct(eja01_package):
+    _, package = eja01_package
+    query = FibreTopologyQuery(package)
+    expected = {
+        "CDI-JAD-MAR-01-1006",
+        "CDI-JAD-MAR-01-1008",
+        "CDI-JAD-MAR-01-1010",
+        "CDI-JAD-MAR-01-1012",
+        "CDI-JAD-MAR-01-1013",
+    }
+
+    segments = query.corridor_segments("CDI-JAD-MAR-01-1006")
+
+    assert segments
+    assert any(
+        expected.issubset({member.cable_code for member in segment.members})
+        for segment in segments
+    )
+
+
 def test_eja01_mrj01_capacity_and_trace_baselines(eja01_package):
     _, package = eja01_package
     query = FibreTopologyQuery(package)
