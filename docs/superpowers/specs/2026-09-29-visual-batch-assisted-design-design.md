@@ -1,6 +1,6 @@
 # 可视化框选与实验性线路草案设计
 
-状态：待负责人审阅。适用分支：`codex/spike-task1-design-validation`。开发前回溯标签：`codex/pre-visual-batch-design-20260929`，指向 `c083df4`。
+状态：负责人于 2026-09-29 确认。适用分支：`codex/spike-task1-design-validation`。开发前回溯标签：`codex/pre-visual-batch-design-20260929`，指向 `c083df4`。
 
 ## 目标与已确认意图
 
