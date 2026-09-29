@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import BorderGlow from './BorderGlow'
 import AiDesignPlanner from './AiDesignPlanner'
+import ExperimentalDesignPanel from './ExperimentalDesignPanel'
 import {
   analyzeDesign,
   createDesignVersion,
@@ -406,6 +407,8 @@ function DesignWorkbenchSession({ jobId }) {
       reason={reason}
       onPlanned={handleAiPlanned}
     />
+
+    <ExperimentalDesignPanel jobId={jobId} />
 
     {(activeScenario || design.scenario_count > 0) && <div className="design-candidates">
       <div className="design-section-title"><div><small>LEVEL 3–4</small><h3>设计候选审批与部分采纳</h3></div><span>{activeScenario ? `${candidates.length} CANDIDATES` : `${design.scenario_count} SAVED SCENARIOS`}</span></div>

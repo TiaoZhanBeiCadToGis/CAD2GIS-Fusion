@@ -87,11 +87,11 @@ export default function ExperimentalDesignMap({
     if (!point) return
     if (active.action === 'pan') {
       const matrix = event.currentTarget.getScreenCTM()
-      if (matrix) setView((old) => ({
-        ...old,
-        x: old.x - (event.clientX - active.lastClientX) / matrix.a,
-        y: old.y - (event.clientY - active.lastClientY) / matrix.d,
-      }))
+      if (matrix) {
+        const dx = (event.clientX - active.lastClientX) / matrix.a
+        const dy = (event.clientY - active.lastClientY) / matrix.d
+        setView((old) => ({ ...old, x: old.x - dx, y: old.y - dy }))
+      }
     } else {
       setSelectionRect({ start: active.start, end: point })
     }
@@ -150,7 +150,7 @@ export default function ExperimentalDesignMap({
       </g>}
       {rect && <rect {...rect} className="experimental-selection-rect" strokeWidth={unit * 0.6} />}
     </svg>
-    <p className="experimental-map-note">{spatialStatus === 'RELATIVE_SPACE'
+    <p className="experimental-map-note">{spatialStatus !== 'GEOREFERENCED'
       ? '相对坐标视图：未验证坐标系，不显示在线底图或米制长度。'
       : '原图坐标视图：背景是既有要素，虚线仅为实验设计建议。'} Shift 追加，Alt 移除。</p>
   </div>
