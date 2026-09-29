@@ -30,6 +30,12 @@ from .gap_analysis import (
     load_design_profile,
 )
 from .drop_routing import generate_drop_scenario as build_drop_scenario
+from .experimental import build_experimental_completion_scenario
+from .experimental_store import (
+    experimental_map_payload,
+    load_experimental_scenario,
+    persist_experimental_scenario,
+)
 from .gaps import (
     GapDecision,
     GapDecisionStatus,
@@ -831,6 +837,40 @@ class DesignWorkspace:
             )
         return scenario
 
+    def generate_experimental_scenario(self) -> Scenario:
+        """Build one isolated, deterministic low-evidence design scenario."""
+
+        package, conversion, profile = self._load_or_freeze_input()
+        inventory = self._validated_inventory(package, profile)
+        source = self._primary_gpkg(conversion)
+        before = _sha256_file(source)
+        if before != inventory.source_gpkg_sha256:
+            raise DesignWorkspaceError("SOURCE_FACTS_CHANGED", "source GPKG changed")
+        try:
+            scenario = build_experimental_completion_scenario(package, inventory, profile)
+            persist_experimental_scenario(self.root, scenario, package.manifest.output_crs)
+        except (OSError, TypeError, ValueError) as exc:
+            raise DesignWorkspaceError("EXPERIMENTAL_SCENARIO_INVALID", str(exc)) from exc
+        if _sha256_file(source) != before:
+            raise DesignWorkspaceError("SOURCE_FACTS_CHANGED", "source GPKG changed during generation")
+        return scenario
+
+    def experimental_map(self, scenario_id: str) -> dict[str, Any]:
+        """Read an isolated scenario only against its exact frozen input."""
+
+        if not isinstance(scenario_id, str) or not scenario_id.startswith("SCN-EXP-") or Path(scenario_id).name != scenario_id:
+            raise DesignWorkspaceError("SCENARIO_ID_INVALID", "unsafe experimental scenario ID")
+        package, conversion, profile = self._load_or_freeze_input()
+        inventory = self._validated_inventory(package, profile)
+        if _sha256_file(self._primary_gpkg(conversion)) != inventory.source_gpkg_sha256:
+            raise DesignWorkspaceError("SOURCE_FACTS_CHANGED", "source GPKG changed")
+        try:
+            scenario = load_experimental_scenario(self.root, scenario_id, inventory)
+            return experimental_map_payload(package, scenario)
+        except (OSError, TypeError, ValueError) as exc:
+            code = str(exc) if str(exc) in {"SCENARIO_ID_INVALID", "SCENARIO_NOT_FOUND", "STALE_SCENARIO"} else "SCENARIO_PACKAGE_INVALID"
+            raise DesignWorkspaceError(code, str(exc)) from exc
+
     def generate_optimization_scenario(
         self, selected_gap_ids: Sequence[str]
     ) -> Scenario:
@@ -1007,7 +1047,7 @@ class DesignWorkspace:
                 return blocked
             try:
                 run = planner.revise(run, feedback)
-            except (TypeError, ValueError, RuntimeError) as exc:
+            except (TypeError, ValueError, RuntimeError):
                 failed = self._final_ai_run(
                     run,
                     status="FAILED",

@@ -124,6 +124,20 @@ export async function reviewDesignCandidate(jobId, request) {
   ))
 }
 
+export async function generateExperimentalScenario(jobId) {
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/design/experimental/scenarios`,
+    { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' },
+  ))
+}
+
+export async function getExperimentalMap(jobId, scenarioId, { signal } = {}) {
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/design/experimental/scenarios/${encodeURIComponent(scenarioId)}/map`,
+    { cache: 'no-store', signal },
+  ))
+}
+
 export async function createDesignVersion(jobId, request) {
   return parseResponse(await fetch(
     `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/design/versions`,

@@ -1340,6 +1340,34 @@ def generate_design_scenario(
         raise _design_http_exception(exc) from exc
 
 
+@app.post("/jobs/{job_id}/design/experimental/scenarios")
+def generate_experimental_design_scenario(
+    job_id: str, payload: Any = Body(None)
+) -> JSONResponse:
+    """Generate isolated concept lines; caller may not supply source geometry."""
+    _design_payload({} if payload is None else payload, allowed=set(), required=set())
+    try:
+        with _design_operation_lock(job_id):
+            workspace = _design_workspace(job_id, require_started=True)
+            scenario = workspace.generate_experimental_scenario()
+            return _design_response(
+                workspace, generated_experimental_scenario=scenario.to_record()
+            )
+    except (DesignWorkspaceError, DesignVersionError, ReviewError) as exc:
+        raise _design_http_exception(exc) from exc
+
+
+@app.get("/jobs/{job_id}/design/experimental/scenarios/{scenario_id}/map")
+def get_experimental_design_map(job_id: str, scenario_id: str) -> JSONResponse:
+    """Return source-context and proposal overlays in the same coordinates."""
+    try:
+        with _design_operation_lock(job_id):
+            workspace = _design_workspace(job_id, require_started=True)
+            return JSONResponse(content=_serialize_response(workspace.experimental_map(scenario_id)))
+    except (DesignWorkspaceError, DesignVersionError, ReviewError) as exc:
+        raise _design_http_exception(exc) from exc
+
+
 @app.post("/jobs/{job_id}/design/review")
 def review_design_candidate(
     job_id: str, payload: Any = Body(None)
