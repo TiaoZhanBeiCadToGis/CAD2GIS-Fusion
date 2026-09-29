@@ -9,6 +9,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -19,6 +20,7 @@ import pandas as pd
 from shapely.geometry import LineString, mapping
 
 from .gaps import GapInventory
+from .experimental import EXPERIMENTAL_COMPLETION_RULE
 from .input_package import DesignInputPackage
 from .models import Scenario
 from .writers import load_candidate_package, write_candidate_package
@@ -75,6 +77,8 @@ def load_experimental_scenario(root: Path, scenario_id: str, inventory: GapInven
     scenario = loaded.scenarios[0]
     if scenario.scenario_id != scenario_id or scenario.metadata.get("experimental") is not True:
         raise ValueError("SCENARIO_PACKAGE_INVALID")
+    if scenario.metadata.get("generation_rule") != EXPERIMENTAL_COMPLETION_RULE:
+        raise ValueError("STALE_SCENARIO")
     if (
         scenario.input_version != inventory.input_version
         or scenario.rule_version != inventory.rule_version
@@ -128,7 +132,8 @@ def experimental_map_payload(package: DesignInputPackage, scenario: Scenario) ->
         "scenario_id": scenario.scenario_id,
         "source_gpkg_sha256": scenario.metadata["source_gpkg_sha256"],
         "spatial_status": scenario.spatial_status.value,
-        "output_crs": package.manifest.output_crs if scenario.spatial_status.value != "RELATIVE_SPACE" else None,
+        "output_crs": package.manifest.output_crs if scenario.spatial_status.value == "GEOREFERENCED" else None,
+        "recorded_output_crs": package.manifest.output_crs,
         "context": _feature_collection(context),
         "proposals": _feature_collection(proposals),
     }
@@ -182,7 +187,10 @@ def experimental_revision(root: Path) -> int:
 def experimental_draft_preview(root: Path, scenario: Scenario, ids: Sequence[str]) -> dict[str, Any]:
     chosen = validate_experimental_selection(scenario, ids)
     risk_counts: dict[str, int] = {}
+    endpoint_basis_counts: dict[str, int] = {}
     for candidate in chosen:
+        basis = candidate.extensions.get("endpoint_basis", "UNVERIFIED")
+        endpoint_basis_counts[basis] = endpoint_basis_counts.get(basis, 0) + 1
         for flag in candidate.extensions.get("risk_flags", []):
             risk_counts[flag] = risk_counts.get(flag, 0) + 1
     return {
@@ -192,6 +200,8 @@ def experimental_draft_preview(root: Path, scenario: Scenario, ids: Sequence[str
         "source_gpkg_sha256": scenario.metadata["source_gpkg_sha256"],
         "revision": experimental_revision(root),
         "risk_counts": risk_counts,
+        "endpoint_basis_counts": endpoint_basis_counts,
+        "blocked_premises": list(scenario.metadata.get("blocked_premises") or []),
         "status": "EXPERIMENTAL",
         "engineering_approval": "NOT_ENGINEERING_APPROVED",
     }
@@ -281,21 +291,22 @@ def write_experimental_draft(
             "route_basis": item.extensions["route_basis"],
             "risk_flags": ",".join(item.extensions["risk_flags"]),
             "geometry": item.proposed_geometry,
-        } for item in selected], geometry="geometry", crs=package.manifest.output_crs)
+        } for item in selected], geometry="geometry", crs=(
+            package.manifest.output_crs if scenario.spatial_status.value == "GEOREFERENCED" else None
+        ))
         frame.to_file(stage / "proposals.gpkg", layer="DESIGN_PROPOSAL", driver="GPKG")
         qgz_status = "UNAVAILABLE"
         qgz_message = "PyQGIS not configured"
         copied_source = stage / "source_facts.gpkg"
+        shutil.copyfile(source_gpkg, copied_source)
+        if _sha256(copied_source) != preview["source_gpkg_sha256"]:
+            raise ValueError("SOURCE_FACTS_CHANGED")
         if _qgis_python() is not None:
-            shutil.copyfile(source_gpkg, copied_source)
-            if _sha256(copied_source) != preview["source_gpkg_sha256"]:
-                raise ValueError("SOURCE_FACTS_CHANGED")
             success, qgz_message = build_experimental_qgz(stage, copied_source)
             if success and (stage / "proposal.qgz").is_file():
                 qgz_status = "CREATED"
             else:
                 (stage / "proposal.qgz").unlink(missing_ok=True)
-                copied_source.unlink(missing_ok=True)
         files = {
             item.name: {"path": item.name, "sha256": _sha256(item)}
             for item in sorted(stage.iterdir()) if item.is_file()
@@ -308,6 +319,8 @@ def write_experimental_draft(
             "actor": actor.strip(), "reason": reason.strip(),
             "created_at": datetime.now(timezone.utc).isoformat(),
             "source_gpkg_sha256": preview["source_gpkg_sha256"],
+            "spatial_status": scenario.spatial_status.value,
+            "recorded_output_crs": package.manifest.output_crs,
             "source_gpkg_reference": str(source_gpkg.relative_to(root).as_posix()),
             "input_version": scenario.input_version, "rule_version": scenario.rule_version,
             "revision": revision + 1, "risk_counts": preview["risk_counts"],
@@ -337,8 +350,92 @@ def write_experimental_draft(
     return {**manifest, "path": target.relative_to(root).as_posix()}
 
 
+def _load_draft_manifest(root: Path, draft_id: str) -> tuple[Path, dict[str, Any]]:
+    if not isinstance(draft_id, str) or not re.fullmatch(r"DRAFT-[0-9]{6}-[0-9A-F]{12}", draft_id):
+        raise ValueError("DRAFT_ID_INVALID")
+    directory = experimental_draft_root(root) / draft_id
+    if directory.is_symlink() or not directory.is_dir():
+        raise ValueError("DRAFT_NOT_FOUND")
+    try:
+        manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        raise ValueError("EXPERIMENTAL_DRAFT_INVALID") from exc
+    if manifest.get("draft_id") != draft_id or manifest.get("status") != "EXPERIMENTAL":
+        raise ValueError("EXPERIMENTAL_DRAFT_INVALID")
+    return directory, manifest
+
+
+def list_experimental_drafts(root: Path) -> list[dict[str, Any]]:
+    drafts = experimental_draft_root(root)
+    if drafts.is_symlink():
+        raise ValueError("EXPERIMENTAL_DRAFT_ROOT_INVALID")
+    if not drafts.exists():
+        return []
+    if not drafts.is_dir():
+        raise ValueError("EXPERIMENTAL_DRAFT_ROOT_INVALID")
+    summaries = []
+    for directory in sorted(drafts.iterdir()):
+        if not directory.name.startswith("DRAFT-"):
+            continue
+        _, manifest = _load_draft_manifest(root, directory.name)
+        summaries.append({
+            "draft_id": manifest["draft_id"], "path": directory.relative_to(root).as_posix(),
+            "scenario_id": manifest["scenario_id"], "selected_count": manifest["selected_count"],
+            "created_at": manifest["created_at"], "status": manifest["status"],
+            "source_gpkg_sha256": manifest["source_gpkg_sha256"],
+            "qgz_status": manifest.get("qgz_status"), "qgz_message": manifest.get("qgz_message"),
+            "files": manifest.get("files", {}),
+        })
+    return summaries
+
+
+def experimental_draft_map_payload(root: Path, draft_id: str) -> dict[str, Any]:
+    """Reopen the exact copied eight-layer facts plus only selected draft lines."""
+
+    directory, manifest = _load_draft_manifest(root, draft_id)
+    files = manifest.get("files")
+    if not isinstance(files, dict):
+        raise ValueError("EXPERIMENTAL_DRAFT_INVALID")
+    for name in ("source_facts.gpkg", "proposals.geojson", "proposals.gpkg", "audit.json"):
+        path = directory / name
+        expected = files.get(name)
+        if path.is_symlink() or not path.is_file() or not isinstance(expected, dict) or _sha256(path) != expected.get("sha256"):
+            raise ValueError("EXPERIMENTAL_DRAFT_INVALID")
+    if _sha256(directory / "source_facts.gpkg") != manifest.get("source_gpkg_sha256"):
+        raise ValueError("EXPERIMENTAL_DRAFT_INVALID")
+    try:
+        proposals = json.loads((directory / "proposals.geojson").read_text(encoding="utf-8"))
+        if proposals.get("type") != "FeatureCollection":
+            raise ValueError("proposal GeoJSON is not a FeatureCollection")
+        ids = [item["properties"]["candidate_id"] for item in proposals["features"]]
+        if ids != manifest["selected_candidate_ids"]:
+            raise ValueError("proposal selection differs from manifest")
+        context = []
+        for name in CONTEXT_LAYERS:
+            for _, feature in gpd.read_file(directory / "source_facts.gpkg", layer=name).iterrows():
+                geometry = feature.geometry
+                if geometry is None or geometry.is_empty or not geometry.is_valid:
+                    continue
+                label = _label(feature.get("CODE")) or _label(feature.get("HANDLE"))
+                context.append({
+                    "type": "Feature", "geometry": mapping(geometry),
+                    "properties": {"layer": name, "object_id": f"{name}:{label}" if label else None},
+                })
+    except (OSError, TypeError, KeyError, ValueError, json.JSONDecodeError) as exc:
+        raise ValueError("EXPERIMENTAL_DRAFT_INVALID") from exc
+    return {
+        "draft_id": draft_id, "status": "EXPERIMENTAL",
+        "source_gpkg_sha256": manifest["source_gpkg_sha256"],
+        "spatial_status": manifest["spatial_status"],
+        "output_crs": manifest["recorded_output_crs"] if manifest["spatial_status"] == "GEOREFERENCED" else None,
+        "recorded_output_crs": manifest["recorded_output_crs"],
+        "context": _feature_collection(context), "proposals": proposals,
+    }
+
+
 __all__ = [
     "CONTEXT_LAYERS", "experimental_map_payload", "load_experimental_scenario",
     "persist_experimental_scenario", "validate_experimental_selection",
     "experimental_draft_preview", "write_experimental_draft", "build_experimental_qgz",
+    "experimental_draft_map_payload", "list_experimental_drafts",
 ]

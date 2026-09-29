@@ -1412,6 +1412,26 @@ def create_experimental_design_draft(job_id: str, payload: Any = Body(None)) -> 
         raise _design_http_exception(exc) from exc
 
 
+@app.get("/jobs/{job_id}/design/experimental/drafts")
+def list_experimental_design_drafts(job_id: str) -> JSONResponse:
+    try:
+        with _design_operation_lock(job_id):
+            workspace = _design_workspace(job_id, require_started=True)
+            return JSONResponse(content=_serialize_response({"drafts": workspace.list_experimental_drafts()}))
+    except (DesignWorkspaceError, DesignVersionError, ReviewError) as exc:
+        raise _design_http_exception(exc) from exc
+
+
+@app.get("/jobs/{job_id}/design/experimental/drafts/{draft_id}/map")
+def get_experimental_design_draft_map(job_id: str, draft_id: str) -> JSONResponse:
+    try:
+        with _design_operation_lock(job_id):
+            workspace = _design_workspace(job_id, require_started=True)
+            return JSONResponse(content=_serialize_response(workspace.experimental_draft_map(draft_id)))
+    except (DesignWorkspaceError, DesignVersionError, ReviewError) as exc:
+        raise _design_http_exception(exc) from exc
+
+
 @app.post("/jobs/{job_id}/design/review")
 def review_design_candidate(
     job_id: str, payload: Any = Body(None)

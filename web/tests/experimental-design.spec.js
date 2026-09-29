@@ -18,6 +18,9 @@ const collection = (features) => ({ type: 'FeatureCollection', features })
 
 test('map batch selection, visibility, pan, keyboard and one-draft submit', async ({ page }) => {
   let submitted = null
+  let savedDrafts = []
+  let previewCalls = 0
+  let commitAttempts = 0
   await page.route('**/api/**', async (route) => {
     const request = route.request()
     const path = new URL(request.url()).pathname
@@ -31,7 +34,7 @@ test('map batch selection, visibility, pan, keyboard and one-draft submit', asyn
       gap_decision_count: 0, ai_runs: [],
     })
     if (path.endsWith('/design/experimental/scenarios') && request.method() === 'POST') return send({
-      generated_experimental_scenario: { scenario_id: 'SCN-EXP-MOCK', metadata: { blocked_premises: [] } },
+      generated_experimental_scenario: { scenario_id: 'SCN-EXP-MOCK', metadata: { blocked_premises: [{ premise: 'IMB:I-4', reason: 'MISSING_ENDPOINT' }] } },
     })
     if (path.endsWith('/design/experimental/scenarios/SCN-EXP-MOCK/map')) return send({
       scenario_id: 'SCN-EXP-MOCK', source_gpkg_sha256: sourceHash,
@@ -40,12 +43,26 @@ test('map batch selection, visibility, pan, keyboard and one-draft submit', asyn
       proposals: collection(proposals),
     })
     if (path.endsWith('/design/experimental/drafts/preview')) {
+      previewCalls += 1
       const ids = request.postDataJSON().selected_candidate_ids
       return send({ scenario_id: 'SCN-EXP-MOCK', selected_candidate_ids: ids, selected_count: ids.length,
-        source_gpkg_sha256: sourceHash, revision: 0, risk_counts: { CARRIER_UNVERIFIED: ids.length } })
+        source_gpkg_sha256: sourceHash, revision: commitAttempts ? 1 : 0,
+        risk_counts: { CARRIER_UNVERIFIED: ids.length },
+        endpoint_basis_counts: { SOURCE_BPE_CODE: ids.length },
+        blocked_premises: [{ premise: 'IMB:I-4', reason: 'MISSING_ENDPOINT' }] })
     }
+    if (path.endsWith('/design/experimental/drafts') && request.method() === 'GET') return send({ drafts: savedDrafts })
+    if (path.endsWith('/design/experimental/drafts/DRAFT-MOCK/map')) return send({
+      draft_id: 'DRAFT-MOCK', status: 'EXPERIMENTAL', source_gpkg_sha256: sourceHash,
+      spatial_status: 'RELATIVE_SPACE', output_crs: null,
+      context: collection([{ type: 'Feature', geometry: { type: 'Point', coordinates: [0, 0] }, properties: { layer: 'SITE' } }]),
+      proposals: collection(proposals.filter((item) => submitted.selected_candidate_ids.includes(item.properties.candidate_id))),
+    })
     if (path.endsWith('/design/experimental/drafts') && request.method() === 'POST') {
+      commitAttempts += 1
+      if (commitAttempts === 1) return send({ detail: { code: 'EXPERIMENTAL_REVISION_CONFLICT', message: 'revision changed' } }, 409)
       submitted = request.postDataJSON()
+      savedDrafts = [{ draft_id: 'DRAFT-MOCK', path: 'design/experimental/drafts/DRAFT-MOCK', selected_count: submitted.selected_candidate_ids.length }]
       return send({ draft_id: 'DRAFT-MOCK', path: 'design/experimental/drafts/DRAFT-MOCK',
         selected_count: submitted.selected_candidate_ids.length, status: 'EXPERIMENTAL',
         qgz_status: 'UNAVAILABLE', qgz_message: 'not configured', files: { 'proposals.gpkg': {} } })
@@ -104,11 +121,23 @@ test('map batch selection, visibility, pan, keyboard and one-draft submit', asyn
   await expect(page.locator('.experimental-stats span').nth(1).locator('b')).toHaveText('2')
 
   await page.getByRole('button', { name: '预检所选 2 条并生成草案' }).click()
-  await expect(page.getByRole('dialog', { name: '确认实验批量草案' })).toBeVisible()
+  const confirmation = page.getByRole('dialog', { name: '确认实验批量草案' })
+  await expect(confirmation).toBeVisible()
+  await expect(confirmation).toContainText('SOURCE_BPE_CODE')
+  await expect(confirmation).toContainText('IMB:I-4')
   await page.getByLabel('复核人').last().fill('TL')
   await page.getByLabel('本次采纳依据').fill('Visual review')
   await page.getByRole('button', { name: '确认并生成独立实验草案' }).click()
+  await expect.poll(() => previewCalls).toBe(2)
+  await expect(confirmation).toHaveCount(0)
+  await expect(page.locator('.experimental-stats span').nth(1).locator('b')).toHaveText('2')
+  await page.getByRole('button', { name: '预检所选 2 条并生成草案' }).click()
+  await page.getByRole('button', { name: '确认并生成独立实验草案' }).click()
   await expect(page.getByText('DRAFT-MOCK · EXPERIMENTAL / NOT ENGINEERING APPROVED')).toBeVisible()
   expect(submitted.selected_candidate_ids).toEqual(['line-a', 'line-b'])
-  await expect(page.getByRole('link', { name: '查看新版本线路' })).toHaveAttribute('href', /proposals\.geojson$/)
+  await expect(page.locator('.experimental-map-proposals path')).toHaveCount(2)
+  await expect(page.getByText('正在预览实验草案 DRAFT-MOCK')).toBeVisible()
+  await page.reload()
+  await page.getByRole('button', { name: '预览 DRAFT-MOCK' }).click()
+  await expect(page.locator('.experimental-map-proposals path')).toHaveCount(2)
 })

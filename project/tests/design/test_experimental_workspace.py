@@ -53,7 +53,7 @@ def test_map_contains_only_context_and_proposals(job_dir):
 
     payload = workspace.experimental_map(scenario.scenario_id)
 
-    assert set(payload) == {"scenario_id", "source_gpkg_sha256", "spatial_status", "output_crs", "context", "proposals"}
+    assert set(payload) == {"scenario_id", "source_gpkg_sha256", "spatial_status", "output_crs", "recorded_output_crs", "context", "proposals"}
     assert payload["source_gpkg_sha256"] == _sha256(workspace.fact_gpkg)
     assert {item["properties"]["layer"] for item in payload["context"]["features"]} == {
         "SITE", "BOITE", "IMB", "CABLE", "INFRASTRUCTURE",
@@ -79,6 +79,19 @@ def test_relative_space_never_claims_real_basemap_or_meters():
     assert payload["output_crs"] is None
     assert len(payload["proposals"]["features"]) == 1
     assert "length_m" not in payload["proposals"]["features"][0]["properties"]
+
+
+def test_recorded_but_unverified_crs_is_provenance_not_map_claim():
+    package = supported_package(crs="EPSG:32631", crs_status="OUTPUT_CRS_RECORDED")
+    profile = routing_profile()
+    inventory = analyze_engineering_gaps(package, profile)
+    scenario = build_experimental_completion_scenario(package, inventory, profile)
+
+    payload = experimental_map_payload(package, scenario)
+
+    assert scenario.spatial_status.value == "GEOREFERENCE_CANDIDATE"
+    assert payload["output_crs"] is None
+    assert payload["recorded_output_crs"] == "EPSG:32631"
 
 
 def test_map_uses_source_handle_when_code_is_missing():

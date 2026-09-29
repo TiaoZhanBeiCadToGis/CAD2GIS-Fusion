@@ -30,7 +30,7 @@ from .network_graph import EvidenceNetworkGraph, NetworkGraphError
 from .provenance import portable_manifest_reference
 
 
-EXPERIMENTAL_COMPLETION_RULE = "EXPERIMENTAL_CUSTOMER_DROP_V1"
+EXPERIMENTAL_COMPLETION_RULE = "EXPERIMENTAL_CUSTOMER_DROP_V2"
 
 
 def _text(value: Any) -> str:
@@ -169,6 +169,7 @@ def build_experimental_completion_scenario(
 
         geometry = straight
         route_basis = "GEOMETRY_ONLY"
+        segment_sources: list[dict[str, Any]] = []
         source_objects = {premise_id, endpoint_id}
         risk_flags = {"CAPACITY_UNVERIFIED", "CONSTRUCTION_UNVERIFIED"}
         if endpoint_kind == "BOITE":
@@ -182,7 +183,18 @@ def build_experimental_completion_scenario(
                 route = graph.shortest_supported_route(endpoint_id, premise_id)
                 if route.geometry is not None and not route.blocking_inputs:
                     geometry = route.geometry
-                    route_basis = "SUPPORTED_CARRIER"
+                    segment_sources = [dict(item) for item in route.segment_sources]
+                    has_carrier = any(item["segment_kind"] == "EXISTING_CARRIER" for item in segment_sources)
+                    proposed_span = any(
+                        item["segment_kind"] == "PROPOSED_PREMISE_SPAN" and item["length_m"] > 0
+                        for item in segment_sources
+                    )
+                    route_basis = (
+                        "SUPPORTED_CARRIER_PLUS_PROPOSED_SPAN" if has_carrier and proposed_span
+                        else "SUPPORTED_CARRIER" if has_carrier else "GEOMETRY_ONLY"
+                    )
+                    if proposed_span:
+                        risk_flags.add("CARRIER_UNVERIFIED")
                     source_objects.update(route.source_object_ids)
         if route_basis == "GEOMETRY_ONLY":
             risk_flags.add("CARRIER_UNVERIFIED")
@@ -221,6 +233,7 @@ def build_experimental_completion_scenario(
                 "publication_status": "NOT_ENGINEERING_APPROVED",
                 "endpoint_basis": endpoint_basis,
                 "route_basis": route_basis,
+                "segment_sources": segment_sources,
                 "risk_flags": sorted(risk_flags),
                 "source_gpkg_sha256": source_sha,
             },

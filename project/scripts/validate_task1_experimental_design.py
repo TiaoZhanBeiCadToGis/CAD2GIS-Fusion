@@ -30,7 +30,12 @@ ARCHIVE_SHA256 = {
     "survey": "D8940045F528F5AB79A95FFEAC7C0E610E3EF87B3266C607F60F26D8F732B860",
     "complete": "50F9C17CB3A8DF3A2A52ED82163693B8AAB73D9C2A329329CD33AFAA6AE26788",
 }
+EXTRACTED_MEMBER_DIGEST = {
+    "survey": "7934DD2865CA8B5A9195F69D3AB506DEF2183D815BCCB0C7C58A111E9DC5E32E",
+    "complete": "D74E08CA5AA1F7A0DD215016ABD13B1C7F5FBA569ACBABE57AD6733E82B3645D",
+}
 LAYERS = ("SITE", "BOITE", "PTECH", "IMB", "CABLE", "INFRASTRUCTURE", "ZPM", "ZNRO")
+SHAPE_COMPONENTS = frozenset({".shp", ".shx", ".dbf", ".prj", ".cpg"})
 
 
 def _sha256(path: Path) -> str:
@@ -48,6 +53,21 @@ def _empty_layer(crs: str | None) -> gpd.GeoDataFrame:
     )
 
 
+def _extracted_member_digest(directory: Path) -> str:
+    """Attest every business SHP component, independent of archive wrapper names."""
+
+    members: dict[str, str] = {}
+    for path in Path(directory).rglob("*"):
+        if not path.is_file() or path.stem.upper() not in LAYERS or path.suffix.lower() not in SHAPE_COMPONENTS:
+            continue
+        key = f"{path.stem.upper()}{path.suffix.lower()}"
+        if key in members:
+            raise ValueError(f"DUPLICATE_ARCHIVE_MEMBER: {key}")
+        members[key] = _sha256(path)
+    encoded = json.dumps(members, sort_keys=True, separators=(",", ":")).encode("ascii")
+    return hashlib.sha256(encoded).hexdigest().upper()
+
+
 def _load_stage(directory: Path, archive: Path, stage: str) -> DesignInputPackage:
     directory = Path(directory).resolve(strict=True)
     archive = Path(archive).resolve(strict=True)
@@ -56,6 +76,9 @@ def _load_stage(directory: Path, archive: Path, stage: str) -> DesignInputPackag
     actual = _sha256(archive)
     if actual != ARCHIVE_SHA256[stage]:
         raise ValueError(f"ARCHIVE_SHA256_MISMATCH: {stage}")
+    extracted_digest = _extracted_member_digest(directory)
+    if extracted_digest != EXTRACTED_MEMBER_DIGEST[stage]:
+        raise ValueError(f"EXTRACTED_MEMBERS_MISMATCH: {stage}")
     matches: dict[str, Path] = {}
     for path in directory.rglob("*.shp"):
         layer = path.stem.upper()
@@ -112,6 +135,7 @@ def _summarize(package: DesignInputPackage, stage: str) -> dict:
     return {
         "source_scope": "SURVEY_ONLY" if stage == "survey" else "COMPLETE_REFERENCE_ONLY",
         "archive_sha256": package.manifest.files[0].sha256,
+        "extracted_member_digest": EXTRACTED_MEMBER_DIGEST[stage],
         "archive_role": "SOURCE_ARCHIVE",
         "layer_counts": dict(package.manifest.layer_counts),
         "recorded_output_crs": package.manifest.output_crs,

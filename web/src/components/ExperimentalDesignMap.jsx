@@ -58,6 +58,7 @@ export default function ExperimentalDesignMap({
   const [selectionRect, setSelectionRect] = useState(null)
   const drag = useRef(null)
   const selected = useMemo(() => new Set(selectedIds), [selectedIds])
+  const canSelect = visible && typeof onSelectionChange === 'function'
 
   function zoom(factor) {
     setView((old) => {
@@ -71,7 +72,7 @@ export default function ExperimentalDesignMap({
     if (event.button !== 0) return
     const point = pointerInSvg(event.currentTarget, event)
     if (!point) return
-    const action = mode === 'select' && visible ? 'select' : 'pan'
+    const action = mode === 'select' && canSelect ? 'select' : 'pan'
     drag.current = { action, start: point, current: point,
       mode: event.altKey ? 'subtract' : event.shiftKey ? 'add' : 'replace',
       clientX: event.clientX, clientY: event.clientY,
@@ -104,7 +105,7 @@ export default function ExperimentalDesignMap({
     const active = drag.current
     drag.current = null
     setSelectionRect(null)
-    if (!active || active.action !== 'select' || !visible) return
+    if (!active || active.action !== 'select' || !canSelect) return
     if (Math.hypot(event.clientX - active.clientX, event.clientY - active.clientY) < 4) return
     const end = pointerInSvg(event.currentTarget, event) || active.current
     onSelectionChange(selectCandidatesInRect(proposalFeatures, {
@@ -122,12 +123,12 @@ export default function ExperimentalDesignMap({
   return <div className="experimental-map-shell">
     <div className="experimental-map-toolbar" role="group" aria-label="实验线路地图工具">
       <button type="button" aria-pressed={mode === 'pan'} onClick={() => setMode('pan')}>平移</button>
-      <button type="button" aria-pressed={mode === 'select'} disabled={!visible} onClick={() => setMode('select')}>框选线路</button>
+      <button type="button" aria-pressed={mode === 'select' && canSelect} disabled={!canSelect} onClick={() => setMode('select')}>框选线路</button>
       <button type="button" aria-label="放大地图" onClick={() => zoom(0.75)}>＋</button>
       <button type="button" aria-label="缩小地图" onClick={() => zoom(1.35)}>－</button>
       <button type="button" onClick={() => setView(bounds)}>复位</button>
     </div>
-    <svg className={`experimental-map ${mode === 'select' && visible ? 'is-selecting' : ''}`}
+    <svg className={`experimental-map ${mode === 'select' && canSelect ? 'is-selecting' : ''}`}
       viewBox={`${view.x} ${view.y} ${view.width} ${view.height}`}
       aria-label="既有图层和实验设计线路地图" role="img"
       onPointerDown={pointerDown} onPointerMove={pointerMove}

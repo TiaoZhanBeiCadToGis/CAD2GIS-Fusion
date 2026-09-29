@@ -44,6 +44,10 @@ def task1_samples(tmp_path, monkeypatch):
         "survey": hashlib.sha256(survey_archive.read_bytes()).hexdigest().upper(),
         "complete": hashlib.sha256(complete_archive.read_bytes()).hexdigest().upper(),
     })
+    monkeypatch.setattr(probe, "EXTRACTED_MEMBER_DIGEST", {
+        "survey": probe._extracted_member_digest(survey),
+        "complete": probe._extracted_member_digest(complete),
+    })
     return survey, complete, survey_archive, complete_archive
 
 
@@ -78,4 +82,12 @@ def test_wrong_archive_digest_rejects_probe(task1_samples):
     complete_archive.write_bytes(b"changed")
 
     with pytest.raises(ValueError, match="ARCHIVE_SHA256_MISMATCH"):
+        probe.validate_task1(survey, complete, survey_archive, complete_archive)
+
+
+def test_extracted_directory_must_match_archive_attestation(task1_samples):
+    survey, complete, survey_archive, complete_archive = task1_samples
+    (survey / "IMB.cpg").write_text("LATIN1", encoding="ascii")
+
+    with pytest.raises(ValueError, match="EXTRACTED_MEMBERS_MISMATCH"):
         probe.validate_task1(survey, complete, survey_archive, complete_archive)

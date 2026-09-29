@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from copy import deepcopy
+from dataclasses import replace
 from concurrent.futures import ThreadPoolExecutor
 from zipfile import ZipFile
 
@@ -11,6 +12,8 @@ import geopandas as gpd
 import pytest
 
 from cad2gis.design.workspace import DesignWorkspace, DesignWorkspaceError
+from cad2gis.design.gap_analysis import analyze_engineering_gaps
+from cad2gis.design.experimental import build_experimental_completion_scenario
 from cad2gis.design.experimental_store import _qgis_python
 from cad2gis.design.experimental_store import write_experimental_draft
 from shapely.geometry import LineString
@@ -51,6 +54,8 @@ def test_draft_contains_only_selected_lines_and_audit_fields(job_dir):
     assert not drafts.exists()
     assert preview["selected_count"] == 1
     assert preview["revision"] == 0
+    assert preview["endpoint_basis_counts"] == {"SOURCE_BPE_CODE": 1}
+    assert preview["blocked_premises"] == []
 
     result = _commit(workspace, scenario, selected, preview)
     directory = job_dir / result["path"]
@@ -96,6 +101,24 @@ def test_unselected_candidate_does_not_leak_into_draft(job_dir):
     assert "CAND-EXP-UNSELECTED" not in (directory / "proposals.geojson").read_text(encoding="utf-8")
 
 
+def test_unverified_recorded_crs_does_not_stamp_proposal_gpkg(job_dir):
+    workspace = DesignWorkspace.open(job_dir)
+    workspace.analyze()
+    package, _conversion, profile = workspace._load_or_freeze_input()
+    package = replace(package, manifest=replace(package.manifest, crs_status="UNVERIFIED"))
+    inventory = analyze_engineering_gaps(package, profile)
+    scenario = build_experimental_completion_scenario(package, inventory, profile)
+    result = write_experimental_draft(
+        workspace.root, workspace.fact_gpkg, package, scenario,
+        [scenario.candidate_objects[0].candidate_id], actor="TL", reason="CRS review pending",
+    )
+
+    directory = job_dir / result["path"]
+    assert result["spatial_status"] == "GEOREFERENCE_CANDIDATE"
+    assert result["recorded_output_crs"] == "EPSG:32631"
+    assert gpd.read_file(directory / "proposals.gpkg", layer="DESIGN_PROPOSAL").crs is None
+
+
 @pytest.mark.parametrize("selection", [[], ["bad-id"], ["DUP", "DUP"]])
 def test_empty_duplicate_cross_scenario_ids_fail_atomically(job_dir, selection):
     workspace, scenario, selected = _prepared(job_dir)
@@ -127,6 +150,23 @@ def test_formal_source_hash_and_eight_layers_unchanged(job_dir):
     assert not workspace.scenarios_dir.exists()
     assert not workspace.versions_dir.exists()
     assert not workspace.reviews_dir.exists()
+
+
+def test_draft_map_reopens_selected_lines_after_original_source_changes(job_dir):
+    workspace, scenario, selected = _prepared(job_dir)
+    preview = workspace.preview_experimental_draft(scenario.scenario_id, selected)
+    draft = _commit(workspace, scenario, selected, preview)
+    with workspace.fact_gpkg.open("ab") as stream:
+        stream.write(b"source changed after independent draft")
+
+    reopened = workspace.experimental_draft_map(draft["draft_id"])
+
+    assert reopened["draft_id"] == draft["draft_id"]
+    assert reopened["source_gpkg_sha256"] == preview["source_gpkg_sha256"]
+    assert [item["properties"]["candidate_id"] for item in reopened["proposals"]["features"]] == selected
+    assert {item["properties"]["layer"] for item in reopened["context"]["features"]} == {
+        "SITE", "BOITE", "IMB", "CABLE", "INFRASTRUCTURE",
+    }
 
 
 def test_qgz_failure_is_reported_without_false_file_claim(job_dir, monkeypatch):
@@ -179,3 +219,10 @@ def test_api_rejects_geometry_and_commits_one_batch(design_api):
     })
     assert response.status_code == 200, response.text
     assert response.json()["status"] == "EXPERIMENTAL"
+    draft_id = response.json()["draft_id"]
+    listed = client.get(route)
+    reopened = client.get(f"{route}/{draft_id}/map")
+    assert listed.status_code == 200, listed.text
+    assert [item["draft_id"] for item in listed.json()["drafts"]] == [draft_id]
+    assert reopened.status_code == 200, reopened.text
+    assert [item["properties"]["candidate_id"] for item in reopened.json()["proposals"]["features"]] == selected

@@ -230,3 +230,11 @@ select option{background:#181323;color:#f2edf8}
 .experimental-draft-result>b{color:#e6ffad;font-size:12px;overflow-wrap:anywhere}
 .experimental-draft-result>small{display:block;color:#ffc3ad;font-size:10px}
 @media(max-width:720px){.experimental-design-panel{padding:13px}.experimental-reviewer{grid-template-columns:1fr}.experimental-keyboard-list label{flex-wrap:wrap}.experimental-keyboard-list small{flex-basis:100%;margin-left:26px}}
+.experimental-draft-view-label,.experimental-saved-drafts{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:12px 0;color:#e6ffad;font-size:11px}
+.experimental-draft-view-label span{color:#c6ccd0}
+.experimental-draft-view-label button,.experimental-saved-drafts button{min-height:32px;padding:0 10px;border:1px solid rgba(202,255,140,.4);border-radius:7px;background:rgba(202,255,140,.08);color:#e6ffad;cursor:pointer}
+.experimental-evidence-list,.experimental-blocked-list{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0;font-size:10px}
+.experimental-evidence-list b,.experimental-blocked-list b{flex-basis:100%;color:#f1e8f5}
+.experimental-evidence-list span,.experimental-blocked-list span{padding:5px 8px;border-radius:6px;background:rgba(255,255,255,.07);color:#ded5e4}
+.experimental-blocked-list{max-height:125px;overflow:auto}
+.experimental-saved-drafts{border-top:1px solid rgba(225,212,255,.18);padding-top:12px}

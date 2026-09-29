@@ -152,6 +152,20 @@ export async function createExperimentalDraft(jobId, request) {
   ))
 }
 
+export async function listExperimentalDrafts(jobId, { signal } = {}) {
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/design/experimental/drafts`,
+    { cache: 'no-store', signal },
+  ))
+}
+
+export async function getExperimentalDraftMap(jobId, draftId, { signal } = {}) {
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/design/experimental/drafts/${encodeURIComponent(draftId)}/map`,
+    { cache: 'no-store', signal },
+  ))
+}
+
 export async function createDesignVersion(jobId, request) {
   return parseResponse(await fetch(
     `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/design/versions`,

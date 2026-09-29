@@ -33,7 +33,9 @@ from .drop_routing import generate_drop_scenario as build_drop_scenario
 from .experimental import build_experimental_completion_scenario
 from .experimental_store import (
     experimental_draft_preview,
+    experimental_draft_map_payload,
     experimental_map_payload,
+    list_experimental_drafts,
     load_experimental_scenario,
     persist_experimental_scenario,
     write_experimental_draft,
@@ -850,7 +852,10 @@ class DesignWorkspace:
             raise DesignWorkspaceError("SOURCE_FACTS_CHANGED", "source GPKG changed")
         try:
             scenario = build_experimental_completion_scenario(package, inventory, profile)
-            persist_experimental_scenario(self.root, scenario, package.manifest.output_crs)
+            persist_experimental_scenario(
+                self.root, scenario,
+                package.manifest.output_crs if scenario.spatial_status is SpatialStatus.GEOREFERENCED else None,
+            )
         except (OSError, TypeError, ValueError) as exc:
             raise DesignWorkspaceError("EXPERIMENTAL_SCENARIO_INVALID", str(exc)) from exc
         if _sha256_file(source) != before:
@@ -921,6 +926,19 @@ class DesignWorkspace:
             raise DesignWorkspaceError("DESIGN_LOCK_TIMEOUT", "another batch is being committed") from exc
         except (OSError, TypeError, ValueError) as exc:
             code = str(exc) if str(exc).startswith("EXPERIMENTAL_") else "EXPERIMENTAL_DRAFT_FAILED"
+            raise DesignWorkspaceError(code, str(exc)) from exc
+
+    def list_experimental_drafts(self) -> list[dict[str, Any]]:
+        try:
+            return list_experimental_drafts(self.root)
+        except (OSError, TypeError, ValueError) as exc:
+            raise DesignWorkspaceError("EXPERIMENTAL_DRAFT_INVALID", str(exc)) from exc
+
+    def experimental_draft_map(self, draft_id: str) -> dict[str, Any]:
+        try:
+            return experimental_draft_map_payload(self.root, draft_id)
+        except (OSError, TypeError, ValueError) as exc:
+            code = str(exc) if str(exc) in {"DRAFT_ID_INVALID", "DRAFT_NOT_FOUND"} else "EXPERIMENTAL_DRAFT_INVALID"
             raise DesignWorkspaceError(code, str(exc)) from exc
 
     def generate_optimization_scenario(

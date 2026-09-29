@@ -48,7 +48,8 @@ def build(directory: Path, source_gpkg: Path) -> Path:
             raise ValueError("invalid DESIGN_PROPOSAL layer")
         project.addMapLayer(line, False)
         proposals.addLayer(line)
-        project.setCrs(line.crs())
+        if line.crs().isValid():
+            project.setCrs(line.crs())
         path = directory / "proposal.qgz"
         project.setFileName(str(path))
         project.setFilePathStorage(Qgis.FilePathType.Relative)

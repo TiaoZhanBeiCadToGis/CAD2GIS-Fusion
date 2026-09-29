@@ -109,8 +109,11 @@ def test_supported_carrier_precedes_straight_fallback():
     scenario = _scenario(package)
 
     candidate = scenario.candidate_objects[0]
-    assert candidate.extensions["route_basis"] == "SUPPORTED_CARRIER"
-    assert "CARRIER_UNVERIFIED" not in candidate.extensions["risk_flags"]
+    assert candidate.extensions["route_basis"] == "SUPPORTED_CARRIER_PLUS_PROPOSED_SPAN"
+    assert "CARRIER_UNVERIFIED" in candidate.extensions["risk_flags"]
+    assert [segment["segment_kind"] for segment in candidate.extensions["segment_sources"]] == [
+        "EXISTING_CARRIER", "EXISTING_CARRIER", "PROPOSED_PREMISE_SPAN",
+    ]
     assert list(candidate.proposed_geometry.coords) == [
         (0.0, 0.0), (2.0, 0.0), (5.0, 0.0),
         (7.0, 0.0), (10.0, 0.0), (10.0, 2.0),
