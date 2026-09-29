@@ -32,9 +32,11 @@ from .gap_analysis import (
 from .drop_routing import generate_drop_scenario as build_drop_scenario
 from .experimental import build_experimental_completion_scenario
 from .experimental_store import (
+    experimental_draft_preview,
     experimental_map_payload,
     load_experimental_scenario,
     persist_experimental_scenario,
+    write_experimental_draft,
 )
 from .gaps import (
     GapDecision,
@@ -869,6 +871,56 @@ class DesignWorkspace:
             return experimental_map_payload(package, scenario)
         except (OSError, TypeError, ValueError) as exc:
             code = str(exc) if str(exc) in {"SCENARIO_ID_INVALID", "SCENARIO_NOT_FOUND", "STALE_SCENARIO"} else "SCENARIO_PACKAGE_INVALID"
+            raise DesignWorkspaceError(code, str(exc)) from exc
+
+    def _experimental_context(self, scenario_id: str):
+        package, conversion, profile = self._load_or_freeze_input()
+        inventory = self._validated_inventory(package, profile)
+        source = self._primary_gpkg(conversion)
+        if _sha256_file(source) != inventory.source_gpkg_sha256:
+            raise DesignWorkspaceError("SOURCE_FACTS_CHANGED", "source GPKG changed")
+        try:
+            scenario = load_experimental_scenario(self.root, scenario_id, inventory)
+        except (OSError, TypeError, ValueError) as exc:
+            code = str(exc) if str(exc) in {"SCENARIO_ID_INVALID", "SCENARIO_NOT_FOUND", "STALE_SCENARIO"} else "SCENARIO_PACKAGE_INVALID"
+            raise DesignWorkspaceError(code, str(exc)) from exc
+        return package, source, scenario
+
+    def preview_experimental_draft(
+        self, scenario_id: str, selected_candidate_ids: Sequence[str],
+    ) -> dict[str, Any]:
+        """Read-only validation of the complete proposed experimental batch."""
+
+        _package, _source, scenario = self._experimental_context(scenario_id)
+        try:
+            return experimental_draft_preview(self.root, scenario, selected_candidate_ids)
+        except (OSError, TypeError, ValueError) as exc:
+            code = str(exc) if str(exc).startswith("EXPERIMENTAL_") else "EXPERIMENTAL_SELECTION_INVALID"
+            raise DesignWorkspaceError(code, str(exc)) from exc
+
+    def create_experimental_draft(
+        self, scenario_id: str, selected_candidate_ids: Sequence[str], *,
+        actor: str, reason: str, expected_source_sha256: str, expected_revision: int,
+    ) -> dict[str, Any]:
+        """Serialize concurrent batches and never touch formal design versions."""
+
+        try:
+            with interprocess_lock(self.design_dir / "experimental-draft-commit", timeout_seconds=30.0):
+                package, source, scenario = self._experimental_context(scenario_id)
+                preview = experimental_draft_preview(self.root, scenario, selected_candidate_ids)
+                if expected_source_sha256 != preview["source_gpkg_sha256"]:
+                    raise DesignWorkspaceError("SOURCE_FACTS_CHANGED", "preview source is stale")
+                if isinstance(expected_revision, bool) or expected_revision != preview["revision"]:
+                    raise DesignWorkspaceError("EXPERIMENTAL_REVISION_CONFLICT", "preview revision is stale")
+                result = write_experimental_draft(
+                    self.root, source, package, scenario, selected_candidate_ids,
+                    actor=actor, reason=reason,
+                )
+                return result
+        except InterprocessLockError as exc:
+            raise DesignWorkspaceError("DESIGN_LOCK_TIMEOUT", "another batch is being committed") from exc
+        except (OSError, TypeError, ValueError) as exc:
+            code = str(exc) if str(exc).startswith("EXPERIMENTAL_") else "EXPERIMENTAL_DRAFT_FAILED"
             raise DesignWorkspaceError(code, str(exc)) from exc
 
     def generate_optimization_scenario(

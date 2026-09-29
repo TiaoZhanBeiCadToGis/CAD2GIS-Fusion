@@ -138,6 +138,20 @@ export async function getExperimentalMap(jobId, scenarioId, { signal } = {}) {
   ))
 }
 
+export async function previewExperimentalDraft(jobId, request) {
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/design/experimental/drafts/preview`,
+    { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(request) },
+  ))
+}
+
+export async function createExperimentalDraft(jobId, request) {
+  return parseResponse(await fetch(
+    `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/design/experimental/drafts`,
+    { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(request) },
+  ))
+}
+
 export async function createDesignVersion(jobId, request) {
   return parseResponse(await fetch(
     `${API_ROOT}/jobs/${encodeURIComponent(jobId)}/design/versions`,

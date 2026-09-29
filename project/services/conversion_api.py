@@ -1368,6 +1368,50 @@ def get_experimental_design_map(job_id: str, scenario_id: str) -> JSONResponse:
         raise _design_http_exception(exc) from exc
 
 
+@app.post("/jobs/{job_id}/design/experimental/drafts/preview")
+def preview_experimental_design_draft(job_id: str, payload: Any = Body(None)) -> JSONResponse:
+    values = _design_payload(
+        payload, allowed={"scenario_id", "selected_candidate_ids"},
+        required={"scenario_id", "selected_candidate_ids"},
+    )
+    scenario_id = _design_text(values, "scenario_id")
+    selected = _design_string_list(values, "selected_candidate_ids")
+    try:
+        with _design_operation_lock(job_id):
+            workspace = _design_workspace(job_id, require_started=True)
+            return JSONResponse(content=_serialize_response(
+                workspace.preview_experimental_draft(scenario_id, selected)
+            ))
+    except (DesignWorkspaceError, DesignVersionError, ReviewError) as exc:
+        raise _design_http_exception(exc) from exc
+
+
+@app.post("/jobs/{job_id}/design/experimental/drafts")
+def create_experimental_design_draft(job_id: str, payload: Any = Body(None)) -> JSONResponse:
+    values = _design_payload(
+        payload,
+        allowed={"scenario_id", "selected_candidate_ids", "actor", "reason", "expected_source_sha256", "expected_revision"},
+        required={"scenario_id", "selected_candidate_ids", "actor", "reason", "expected_source_sha256", "expected_revision"},
+    )
+    scenario_id = _design_text(values, "scenario_id")
+    selected = _design_string_list(values, "selected_candidate_ids")
+    actor = _design_text(values, "actor")
+    reason = _design_text(values, "reason")
+    source_sha = _design_text(values, "expected_source_sha256")
+    revision = values["expected_revision"]
+    if isinstance(revision, bool) or not isinstance(revision, int) or revision < 0:
+        raise HTTPException(400, "expected_revision 必须是非负整数")
+    try:
+        with _design_operation_lock(job_id):
+            workspace = _design_workspace(job_id, require_started=True)
+            return JSONResponse(content=_serialize_response(workspace.create_experimental_draft(
+                scenario_id, selected, actor=actor, reason=reason,
+                expected_source_sha256=source_sha, expected_revision=revision,
+            )))
+    except (DesignWorkspaceError, DesignVersionError, ReviewError) as exc:
+        raise _design_http_exception(exc) from exc
+
+
 @app.post("/jobs/{job_id}/design/review")
 def review_design_candidate(
     job_id: str, payload: Any = Body(None)

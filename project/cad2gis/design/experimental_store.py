@@ -3,10 +3,20 @@
 from __future__ import annotations
 
 from pathlib import Path
+from collections.abc import Sequence
+from datetime import datetime, timezone
+import hashlib
+import json
+import math
+import os
+import shutil
+import subprocess
+import tempfile
 from typing import Any
 
+import geopandas as gpd
 import pandas as pd
-from shapely.geometry import mapping
+from shapely.geometry import LineString, mapping
 
 from .gaps import GapInventory
 from .input_package import DesignInputPackage
@@ -124,7 +134,211 @@ def experimental_map_payload(package: DesignInputPackage, scenario: Scenario) ->
     }
 
 
+def validate_experimental_selection(
+    scenario: Scenario, selected_candidate_ids: Sequence[str],
+) -> list[Any]:
+    """Reject a whole batch if any line is untrusted or outside this scenario."""
+
+    ids = selected_candidate_ids
+    if (
+        isinstance(ids, (str, bytes)) or not isinstance(ids, Sequence)
+        or not ids or any(not isinstance(item, str) or not item.strip() for item in ids)
+        or len(ids) != len(set(ids))
+    ):
+        raise ValueError("EXPERIMENTAL_SELECTION_INVALID")
+    available = {candidate.candidate_id: candidate for candidate in scenario.candidate_objects}
+    if any(item not in available for item in ids):
+        raise ValueError("EXPERIMENTAL_SELECTION_INVALID")
+    chosen = [available[item] for item in ids]
+    for candidate in chosen:
+        geom = candidate.proposed_geometry
+        if (
+            candidate.scenario_id != scenario.scenario_id
+            or candidate.extensions.get("experimental") is not True
+            or candidate.code is not None
+            or not isinstance(geom, LineString)
+            or geom.is_empty or not geom.is_valid or geom.length <= 0
+            or not all(math.isfinite(value) for point in geom.coords for value in point)
+        ):
+            raise ValueError("EXPERIMENTAL_SELECTION_INVALID")
+    return chosen
+
+
+def experimental_draft_root(root: Path) -> Path:
+    return Path(root) / "design" / "experimental" / "drafts"
+
+
+def experimental_revision(root: Path) -> int:
+    drafts = experimental_draft_root(root)
+    if drafts.is_symlink():
+        raise ValueError("EXPERIMENTAL_DRAFT_ROOT_INVALID")
+    if not drafts.exists():
+        return 0
+    if not drafts.is_dir():
+        raise ValueError("EXPERIMENTAL_DRAFT_ROOT_INVALID")
+    return len([item for item in drafts.iterdir() if item.name.startswith("DRAFT-") and item.is_dir()])
+
+
+def experimental_draft_preview(root: Path, scenario: Scenario, ids: Sequence[str]) -> dict[str, Any]:
+    chosen = validate_experimental_selection(scenario, ids)
+    risk_counts: dict[str, int] = {}
+    for candidate in chosen:
+        for flag in candidate.extensions.get("risk_flags", []):
+            risk_counts[flag] = risk_counts.get(flag, 0) + 1
+    return {
+        "scenario_id": scenario.scenario_id,
+        "selected_candidate_ids": list(ids),
+        "selected_count": len(chosen),
+        "source_gpkg_sha256": scenario.metadata["source_gpkg_sha256"],
+        "revision": experimental_revision(root),
+        "risk_counts": risk_counts,
+        "status": "EXPERIMENTAL",
+        "engineering_approval": "NOT_ENGINEERING_APPROVED",
+    }
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest().upper()
+
+
+def build_experimental_qgz(directory: Path, source_gpkg: Path) -> tuple[bool, str]:
+    """Build with a separately configured PyQGIS interpreter when available."""
+
+    qgis_python = _qgis_python()
+    if qgis_python is None:
+        return False, "PyQGIS interpreter is not configured"
+    script = Path(__file__).resolve().parents[2] / "scripts" / "build_experimental_qgis.py"
+    try:
+        completed = subprocess.run(
+            [str(qgis_python), str(script), str(directory), str(source_gpkg)],
+            capture_output=True, text=True, timeout=90, check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return False, str(exc)
+    output = directory / "proposal.qgz"
+    if completed.returncode != 0 or not output.is_file():
+        detail = (completed.stderr or completed.stdout or "no output").strip()[:450]
+        return False, f"QGIS exit {completed.returncode}: {detail}"
+    return True, "QGZ created and reopened"
+
+
+def _qgis_python() -> Path | None:
+    configured = os.environ.get("CAD2GIS_QGIS_PYTHON", "").strip()
+    if configured:
+        selected = Path(configured)
+        return selected if selected.is_file() else None
+    roots = [Path(os.environ.get("OSGEO4W_ROOT", ""))] if os.environ.get("OSGEO4W_ROOT") else []
+    if os.name == "nt":
+        roots.extend(Path(drive) for drive in ("C:/", "D:/") if Path(drive).is_dir())
+    for root in roots:
+        candidates = [root / "bin" / "python-qgis-ltr.bat"]
+        candidates.extend(sorted(root.glob("QGIS */bin/python-qgis-ltr.bat"), reverse=True))
+        for candidate in candidates:
+            if candidate.is_file():
+                return candidate
+    return None
+
+
+def write_experimental_draft(
+    root: Path, source_gpkg: Path, package: DesignInputPackage, scenario: Scenario,
+    ids: Sequence[str], *, actor: str, reason: str,
+) -> dict[str, Any]:
+    """Stage selected geometry and publish one immutable experimental directory."""
+
+    preview = experimental_draft_preview(root, scenario, ids)
+    selected = validate_experimental_selection(scenario, ids)
+    if not isinstance(actor, str) or not actor.strip() or not isinstance(reason, str) or not reason.strip():
+        raise ValueError("EXPERIMENTAL_AUDIT_INVALID")
+    drafts = experimental_draft_root(root)
+    drafts.mkdir(parents=True, exist_ok=True)
+    revision = preview["revision"]
+    batch_id = f"DRAFT-{revision + 1:06d}-{hashlib.sha256((scenario.scenario_id + '|'.join(ids)).encode()).hexdigest()[:12].upper()}"
+    target = drafts / batch_id
+    if target.exists():
+        raise ValueError("EXPERIMENTAL_REVISION_CONFLICT")
+    stage = Path(tempfile.mkdtemp(prefix=".staging-", dir=drafts))
+    try:
+        features = [
+            {"type": "Feature", "geometry": mapping(candidate.proposed_geometry), "properties": {
+                "candidate_id": candidate.candidate_id,
+                "premise": candidate.attributes["premise"],
+                "proposed_endpoint": candidate.attributes["proposed_endpoint"],
+                "route_basis": candidate.extensions["route_basis"],
+                "risk_flags": candidate.extensions["risk_flags"],
+            }} for candidate in selected
+        ]
+        (stage / "proposals.geojson").write_text(
+            json.dumps(_feature_collection(features), ensure_ascii=False, indent=2) + "\n", encoding="utf-8",
+        )
+        frame = gpd.GeoDataFrame([{
+            "candidate_id": item.candidate_id,
+            "premise": item.attributes["premise"],
+            "proposed_endpoint": item.attributes["proposed_endpoint"],
+            "route_basis": item.extensions["route_basis"],
+            "risk_flags": ",".join(item.extensions["risk_flags"]),
+            "geometry": item.proposed_geometry,
+        } for item in selected], geometry="geometry", crs=package.manifest.output_crs)
+        frame.to_file(stage / "proposals.gpkg", layer="DESIGN_PROPOSAL", driver="GPKG")
+        qgz_status = "UNAVAILABLE"
+        qgz_message = "PyQGIS not configured"
+        copied_source = stage / "source_facts.gpkg"
+        if _qgis_python() is not None:
+            shutil.copyfile(source_gpkg, copied_source)
+            if _sha256(copied_source) != preview["source_gpkg_sha256"]:
+                raise ValueError("SOURCE_FACTS_CHANGED")
+            success, qgz_message = build_experimental_qgz(stage, copied_source)
+            if success and (stage / "proposal.qgz").is_file():
+                qgz_status = "CREATED"
+            else:
+                (stage / "proposal.qgz").unlink(missing_ok=True)
+                copied_source.unlink(missing_ok=True)
+        files = {
+            item.name: {"path": item.name, "sha256": _sha256(item)}
+            for item in sorted(stage.iterdir()) if item.is_file()
+        }
+        manifest = {
+            "schema_version": "1.0", "draft_id": batch_id,
+            "status": "EXPERIMENTAL", "engineering_approval": "NOT_ENGINEERING_APPROVED",
+            "scenario_id": scenario.scenario_id,
+            "selected_candidate_ids": list(ids), "selected_count": len(selected),
+            "actor": actor.strip(), "reason": reason.strip(),
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "source_gpkg_sha256": preview["source_gpkg_sha256"],
+            "source_gpkg_reference": str(source_gpkg.relative_to(root).as_posix()),
+            "input_version": scenario.input_version, "rule_version": scenario.rule_version,
+            "revision": revision + 1, "risk_counts": preview["risk_counts"],
+            "qgz_status": qgz_status, "qgz_message": qgz_message,
+            "files": files,
+        }
+        (stage / "audit.json").write_text(
+            json.dumps({
+                "draft_id": batch_id, "scenario_id": scenario.scenario_id,
+                "selected_candidate_ids": list(ids), "actor": actor.strip(),
+                "reason": reason.strip(), "created_at": manifest["created_at"],
+                "source_gpkg_sha256": preview["source_gpkg_sha256"],
+                "risk_counts": preview["risk_counts"],
+                "status": "EXPERIMENTAL", "engineering_approval": "NOT_ENGINEERING_APPROVED",
+            }, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8",
+        )
+        files["audit.json"] = {"path": "audit.json", "sha256": _sha256(stage / "audit.json")}
+        (stage / "manifest.json").write_text(
+            json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8",
+        )
+        if _sha256(source_gpkg) != preview["source_gpkg_sha256"]:
+            raise ValueError("SOURCE_FACTS_CHANGED")
+        os.rename(stage, target)
+    finally:
+        if stage.exists():
+            shutil.rmtree(stage)
+    return {**manifest, "path": target.relative_to(root).as_posix()}
+
+
 __all__ = [
     "CONTEXT_LAYERS", "experimental_map_payload", "load_experimental_scenario",
-    "persist_experimental_scenario",
+    "persist_experimental_scenario", "validate_experimental_selection",
+    "experimental_draft_preview", "write_experimental_draft", "build_experimental_qgz",
 ]
