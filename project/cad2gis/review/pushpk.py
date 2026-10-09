@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from hashlib import sha256
 import json
 import os
+from hashlib import sha256
 from pathlib import Path
 from typing import Any
 
@@ -77,14 +77,14 @@ def _load_attachments(root: Path, catalog: RuleCatalog) -> list[dict[str, Any]]:
     if set(payload) != {"schema_version", "attachments"} or not isinstance(payload["attachments"], list):
         raise PushPkAdapterError("ATTACHMENT_MANIFEST_INVALID", "unsupported schema")
     supported = {str(item).lower() for item in catalog.settings.get("supported_attachment_extensions", ())}
-    result = []
+    normalized_records = []
     for raw in payload["attachments"]:
         if not isinstance(raw, dict) or set(raw) != {"object_type", "object_id", "path"}:
             raise PushPkAdapterError("ATTACHMENT_MANIFEST_INVALID", "invalid attachment record")
         relative = str(raw["path"]).strip()
         target = _safe_child(root, relative, code="ATTACHMENT_PATH_ESCAPE")
         exists = target.is_file()
-        result.append({
+        normalized_records.append({
             "object_type": str(raw["object_type"]).strip(),
             "object_id": str(raw["object_id"]).strip(),
             "path": target.relative_to(root).as_posix(),
@@ -92,6 +92,22 @@ def _load_attachments(root: Path, catalog: RuleCatalog) -> list[dict[str, Any]]:
             "extension_supported": target.suffix.lower() in supported,
             "sha256": sha256(target.read_bytes()).hexdigest().upper() if exists else None,
         })
+    counts: dict[tuple[str, str, str], int] = {}
+    for record in normalized_records:
+        key = (record["object_type"], record["object_id"], record["path"])
+        counts[key] = counts.get(key, 0) + 1
+    result = []
+    for record in normalized_records:
+        key = (record["object_type"], record["object_id"], record["path"])
+        if counts[key] > 1:
+            status, reason = "UNRESOLVED", "DUPLICATE_MANIFEST_LINK"
+        elif not record["exists"]:
+            status, reason = "UNRESOLVED", "FILE_MISSING"
+        elif not record["extension_supported"]:
+            status, reason = "CANDIDATE", "UNSUPPORTED_EXTENSION"
+        else:
+            status, reason = "ACCEPTED", "EXACT_MANIFEST_LINK"
+        result.append({**record, "relation_status": status, "relation_reason": reason})
     return result
 
 
@@ -108,6 +124,53 @@ def _load_inventory(root: Path, catalog: RuleCatalog) -> list[dict[str, str]]:
             raise PushPkAdapterError("INVENTORY_MANIFEST_INVALID", "invalid inventory record")
         result.append({"object_type": str(item["object_type"]).strip(), "object_id": str(item["object_id"]).strip()})
     return result
+
+
+def _candidate_attachments(
+    layers: dict[str, Any], catalog: RuleCatalog
+) -> list[dict[str, Any]]:
+    configured = catalog.settings.get("attachment_candidate_fields") or {}
+    mappings = catalog.settings.get("object_id_fields") or {}
+    if not isinstance(configured, dict):
+        raise PushPkAdapterError(
+            "PUSHPK_PROFILE_INVALID", "attachment_candidate_fields must be a mapping"
+        )
+    result: dict[tuple[str, str, str, str], dict[str, Any]] = {}
+    for layer_name, raw_fields in configured.items():
+        frame = layers.get(str(layer_name))
+        if frame is None:
+            continue
+        fields = [raw_fields] if isinstance(raw_fields, str) else list(raw_fields or ())
+        object_field = str(mappings.get(layer_name) or "")
+        for field in fields:
+            field = str(field)
+            if field not in frame.columns:
+                continue
+            for index, value in frame[field].items():
+                reference = str(value).strip()
+                if not reference or reference.lower() in {"none", "nan", "null"}:
+                    continue
+                object_id = (
+                    str(frame.at[index, object_field]).strip()
+                    if object_field in frame.columns
+                    else ""
+                )
+                relative = Path(reference)
+                unsafe = relative.is_absolute() or ".." in relative.parts
+                key = (str(layer_name), object_id, field, reference)
+                result[key] = {
+                    "object_type": str(layer_name),
+                    "object_id": object_id or None,
+                    "source_field": field,
+                    "source_value": reference,
+                    "relation_status": "UNRESOLVED" if unsafe else "CANDIDATE",
+                    "relation_reason": (
+                        "UNSAFE_NATIVE_REFERENCE"
+                        if unsafe
+                        else "NATIVE_FIELD_REFERENCE_REQUIRES_CONFIRMATION"
+                    ),
+                }
+    return [result[key] for key in sorted(result)]
 
 
 def load_pushpk_dataset(root: str | Path, catalog: RuleCatalog) -> ReviewDataset:
@@ -141,6 +204,7 @@ def load_pushpk_dataset(root: str | Path, catalog: RuleCatalog) -> ReviewDataset
             "layers": sorted(native_layers),
         })
     attachments = _load_attachments(base, catalog)
+    attachment_candidates = _candidate_attachments(layers, catalog)
     inventory = _load_inventory(base, catalog)
     spatial_keys = []
     mapping_gaps = []
@@ -165,9 +229,11 @@ def load_pushpk_dataset(root: str | Path, catalog: RuleCatalog) -> ReviewDataset
         "qgis_projects": [item.relative_to(base).as_posix() for item in projects],
         "geopackages": gpkg_records,
         "attachments": attachments,
+        "attachment_candidates": attachment_candidates,
         "inventory_keys": inventory,
         "spatial_keys": sorted(spatial_keys, key=lambda item: (item["object_type"], item["object_id"])),
         "mapping_gaps": sorted(mapping_gaps),
+        "candidate_layer_mappings": catalog.settings.get("candidate_layer_mappings") or {},
     }
     return ReviewDataset(
         job_root=str(base),
