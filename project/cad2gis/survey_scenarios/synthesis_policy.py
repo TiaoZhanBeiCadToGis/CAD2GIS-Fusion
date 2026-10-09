@@ -6,7 +6,6 @@ from types import MappingProxyType
 from typing import Any, TypeVar
 
 import yaml
-
 from scripts.freeze_design_input import BUSINESS_LAYERS
 
 from .models import (
@@ -207,7 +206,9 @@ def _load_optional_degradation(value: object) -> DegradationRule | None:
     )
 
 
-def _load_survey_register(value: object) -> SurveyRegisterRule:
+def _load_survey_register(value: object) -> SurveyRegisterRule | None:
+    if value is None:
+        return None
     raw = _mapping(value, "survey_register")
     _strict_keys(raw, _SURVEY_REGISTER_KEYS, "survey_register")
     strategy = _text(raw["strategy"], "survey_register.strategy")
