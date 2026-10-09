@@ -4,6 +4,78 @@ Downstream modules should import stable contracts from :mod:`cad2gis.design`
 rather than depending on the internal layout of the design package.
 """
 
+from .access_planning import (
+    AccessPlanningResult,
+    CarrierRoutingResult,
+    PublicCarrierGraph,
+    PublicCarrierPath,
+    plan_eja02_access_points,
+    plan_eja02_carrier_routes,
+)
+from .aggregation import (
+    AggregationObjective,
+    AggregationPlanResult,
+    generate_eja02_aggregation_plans,
+)
+from .cable_planning import (
+    CableCapacityResult,
+    CableRequirement,
+    plan_eja02_cable_capacity,
+)
+from .constraints import evaluate_structural_constraints
+from .drop_routing import DROP_GENERATION_RULE, DropRoutingError, generate_drop_scenario
+from .eja02_planner import (
+    DemandNormalizationResult,
+    Eja02AssistedDesignResult,
+    Eja02DesignOption,
+    Eja02PlannerInput,
+    InputAuditResult,
+    NormalizedDemand,
+    audit_eja02_input,
+    normalize_eja02_demands,
+    run_eja02_assisted_design,
+)
+from .eja02_recompute import Eja02LocalRecomputePlan, plan_eja02_local_recompute
+from .evidence_corpus import (
+    EngineeringEvidenceCorpus,
+    EngineeringEvidenceSource,
+    EvidenceConflict,
+    EvidenceCorpusError,
+    EvidenceDecisionStatus,
+    EvidenceObservation,
+    EvidenceSourceRole,
+    load_engineering_evidence_corpus,
+)
+from .evidence_coverage import EvidenceCoverageReport, analyze_evidence_coverage
+from .final_review import FinalReviewResult, finalize_eja02_option
+from .gap_analysis import (
+    GapAnalysisError,
+    analyze_engineering_gaps,
+    load_design_profile,
+)
+from .gaps import (
+    EngineeringGap,
+    GapDecision,
+    GapDecisionStatus,
+    GapInventory,
+    GapKind,
+    GapSeverity,
+    load_gap_inventory,
+    stable_gap_id,
+    write_gap_inventory,
+)
+from .input_package import (
+    DesignInputError,
+    DesignInputManifest,
+    DesignInputPackage,
+    EvidenceIndex,
+    FrozenInputFile,
+    InputRelation,
+    InputValidationIssue,
+    load_design_input,
+)
+from .logical_tree import LogicalTreeResult, build_eja02_logical_tree
+from .metrics import summarize_design_metrics
 from .models import (
     MODEL_SCHEMA_VERSION,
     CandidateKind,
@@ -20,42 +92,81 @@ from .models import (
     ScoreBreakdown,
     SpatialStatus,
 )
-from .input_package import (
-    DesignInputError,
-    DesignInputManifest,
-    DesignInputPackage,
-    EvidenceIndex,
-    FrozenInputFile,
-    InputRelation,
-    InputValidationIssue,
-    load_design_input,
-)
-from .constraints import evaluate_structural_constraints
-from .scoring import score_scenario
-from .review import ReviewError, ReviewService
-from .writers import CandidatePackage, load_candidate_package, write_candidate_package
-from .validation import validate_design_delivery
-from .gaps import (
-    EngineeringGap,
-    GapDecision,
-    GapDecisionStatus,
-    GapInventory,
-    GapKind,
-    GapSeverity,
-    load_gap_inventory,
-    stable_gap_id,
-    write_gap_inventory,
-)
-from .gap_analysis import GapAnalysisError, analyze_engineering_gaps, load_design_profile
-from .workspace import DesignWorkspace, DesignWorkspaceError
 from .network_graph import EvidenceNetworkGraph, NetworkGraphError, SupportedRoute
-from .drop_routing import DROP_GENERATION_RULE, DropRoutingError, generate_drop_scenario
 from .optimization import (
     OPTIMIZATION_GENERATION_RULE,
     OptimizationError,
     generate_optimization_scenario,
 )
-from .session import PersistentReviewSession, SESSION_SCHEMA_VERSION
+from .option_scoring import Eja02OptionScore, score_eja02_options
+from .pbo_planning import (
+    PboPlanningResult,
+    ServiceDomainResult,
+    plan_eja02_pbos,
+    plan_eja02_service_domain,
+    required_pbo_count,
+)
+from .qgis_adapter import (
+    QGIS_INTERFACE_ACTIONS,
+    DesignQgisAdapter,
+    QgisReviewAction,
+    QgisReviewRequest,
+)
+from .readiness import (
+    DesignReadinessLevel,
+    DesignReadinessReport,
+    ReadinessCheckResult,
+    ReadinessCheckStatus,
+    ReadinessEvaluationError,
+    ReadinessSeverity,
+    evaluate_design_readiness,
+)
+from .review import ReviewError, ReviewService
+from .rule_authority import (
+    RuleAuthorityLevel,
+    RuleExecutionContext,
+    RuleExecutionMode,
+    RulePromotionRecord,
+    authority_is_allowed,
+)
+from .rule_registry import (
+    EngineeringRule,
+    EngineeringRuleRegistry,
+    RuleEvidenceClass,
+    RuleLifecycleStatus,
+    RuleRegistryError,
+    RuleScopeType,
+    RuleSourceRef,
+    load_engineering_rule_registry,
+    validate_engineering_rule_registry,
+)
+from .scoring import score_scenario
+from .session import SESSION_SCHEMA_VERSION, PersistentReviewSession
+from .stage_review import StageFinding, StageFindingSeverity, build_stage_review_report
+from .stages import (
+    DEFAULT_STAGE_DEPENDENCIES,
+    STAGE_SCHEMA_VERSION,
+    AssistedDesignStage,
+    RecomputePlan,
+    StageContractError,
+    StageDecision,
+    StageDecisionKind,
+    StageDependency,
+    StageReviewReport,
+    StageRun,
+    plan_stage_recompute,
+    stable_candidate_id,
+    validate_decision_history,
+    validate_stage_dependencies,
+)
+from .truth_evaluation import (
+    FrozenEja02CandidateSnapshot,
+    TruthEvaluationHandle,
+    TruthEvaluationReport,
+    evaluate_eja02_truth,
+    freeze_eja02_option,
+)
+from .validation import validate_design_delivery
 from .versioning import (
     DESIGN_VERSION_SCHEMA_VERSION,
     DesignVersion,
@@ -63,78 +174,160 @@ from .versioning import (
     create_design_version,
     load_design_version,
 )
-from .metrics import summarize_design_metrics
-from .qgis_adapter import (
-    QGIS_INTERFACE_ACTIONS,
-    DesignQgisAdapter,
-    QgisReviewAction,
-    QgisReviewRequest,
-)
+from .workspace import DesignWorkspace, DesignWorkspaceError
+from .writers import CandidatePackage, load_candidate_package, write_candidate_package
 
 __all__ = [
+    "DEFAULT_STAGE_DEPENDENCIES",
+    "DESIGN_VERSION_SCHEMA_VERSION",
+    "DROP_GENERATION_RULE",
     "MODEL_SCHEMA_VERSION",
+    "OPTIMIZATION_GENERATION_RULE",
+    "QGIS_INTERFACE_ACTIONS",
+    "SESSION_SCHEMA_VERSION",
+    "STAGE_SCHEMA_VERSION",
+    "AccessPlanningResult",
+    "AggregationObjective",
+    "AggregationPlanResult",
+    "AssistedDesignStage",
+    "CableCapacityResult",
+    "CableRequirement",
     "CandidateKind",
     "CandidateObject",
     "CandidatePackage",
     "CandidateRelation",
+    "CarrierRoutingResult",
     "ConstraintResult",
     "ConstraintStatus",
     "ConversionFeedback",
-    "DesignQgisAdapter",
+    "DemandNormalizationResult",
     "DesignInputError",
     "DesignInputManifest",
     "DesignInputPackage",
     "DesignMode",
+    "DesignQgisAdapter",
+    "DesignReadinessLevel",
+    "DesignReadinessReport",
     "DesignStatus",
     "DesignVersion",
     "DesignVersionError",
     "DesignWorkspace",
     "DesignWorkspaceError",
-    "DESIGN_VERSION_SCHEMA_VERSION",
-    "DROP_GENERATION_RULE",
     "DropRoutingError",
-    "EvidenceIndex",
+    "Eja02AssistedDesignResult",
+    "Eja02DesignOption",
+    "Eja02LocalRecomputePlan",
+    "Eja02OptionScore",
+    "Eja02PlannerInput",
+    "EngineeringEvidenceCorpus",
+    "EngineeringEvidenceSource",
     "EngineeringGap",
+    "EngineeringRule",
+    "EngineeringRuleRegistry",
+    "EvidenceConflict",
+    "EvidenceCorpusError",
+    "EvidenceCoverageReport",
+    "EvidenceDecisionStatus",
+    "EvidenceIndex",
     "EvidenceNetworkGraph",
+    "EvidenceObservation",
+    "EvidenceSourceRole",
+    "FinalReviewResult",
+    "FrozenEja02CandidateSnapshot",
     "FrozenInputFile",
+    "GapAnalysisError",
     "GapDecision",
     "GapDecisionStatus",
-    "GapAnalysisError",
     "GapInventory",
     "GapKind",
     "GapSeverity",
+    "InputAuditResult",
     "InputRelation",
     "InputValidationIssue",
+    "LogicalTreeResult",
     "NetworkGraphError",
-    "OPTIMIZATION_GENERATION_RULE",
+    "NormalizedDemand",
     "OptimizationError",
+    "PboPlanningResult",
     "PersistentReviewSession",
+    "PublicCarrierGraph",
+    "PublicCarrierPath",
     "PublicationRecord",
-    "QGIS_INTERFACE_ACTIONS",
     "QgisReviewAction",
     "QgisReviewRequest",
+    "ReadinessCheckResult",
+    "ReadinessCheckStatus",
+    "ReadinessEvaluationError",
+    "ReadinessSeverity",
+    "RecomputePlan",
     "ReviewDecision",
     "ReviewError",
     "ReviewService",
+    "RuleAuthorityLevel",
+    "RuleEvidenceClass",
+    "RuleExecutionContext",
+    "RuleExecutionMode",
+    "RuleLifecycleStatus",
+    "RulePromotionRecord",
+    "RuleRegistryError",
+    "RuleScopeType",
+    "RuleSourceRef",
     "Scenario",
-    "SESSION_SCHEMA_VERSION",
     "ScoreBreakdown",
+    "ServiceDomainResult",
     "SpatialStatus",
+    "StageContractError",
+    "StageDecision",
+    "StageDecisionKind",
+    "StageDependency",
+    "StageFinding",
+    "StageFindingSeverity",
+    "StageReviewReport",
+    "StageRun",
     "SupportedRoute",
+    "TruthEvaluationHandle",
+    "TruthEvaluationReport",
+    "analyze_engineering_gaps",
+    "analyze_evidence_coverage",
+    "audit_eja02_input",
+    "authority_is_allowed",
+    "build_eja02_logical_tree",
+    "build_stage_review_report",
+    "create_design_version",
+    "evaluate_design_readiness",
+    "evaluate_eja02_truth",
+    "evaluate_structural_constraints",
+    "finalize_eja02_option",
+    "freeze_eja02_option",
+    "generate_drop_scenario",
+    "generate_eja02_aggregation_plans",
+    "generate_optimization_scenario",
+    "load_candidate_package",
     "load_design_input",
     "load_design_profile",
-    "load_gap_inventory",
-    "evaluate_structural_constraints",
-    "score_scenario",
-    "load_candidate_package",
-    "write_candidate_package",
-    "validate_design_delivery",
-    "summarize_design_metrics",
-    "analyze_engineering_gaps",
-    "create_design_version",
-    "generate_drop_scenario",
-    "generate_optimization_scenario",
     "load_design_version",
+    "load_engineering_evidence_corpus",
+    "load_engineering_rule_registry",
+    "load_gap_inventory",
+    "normalize_eja02_demands",
+    "plan_eja02_access_points",
+    "plan_eja02_cable_capacity",
+    "plan_eja02_carrier_routes",
+    "plan_eja02_local_recompute",
+    "plan_eja02_pbos",
+    "plan_eja02_service_domain",
+    "plan_stage_recompute",
+    "required_pbo_count",
+    "run_eja02_assisted_design",
+    "score_eja02_options",
+    "score_scenario",
+    "stable_candidate_id",
     "stable_gap_id",
+    "summarize_design_metrics",
+    "validate_decision_history",
+    "validate_design_delivery",
+    "validate_engineering_rule_registry",
+    "validate_stage_dependencies",
+    "write_candidate_package",
     "write_gap_inventory",
 ]
