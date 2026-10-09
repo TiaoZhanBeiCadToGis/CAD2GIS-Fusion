@@ -5,7 +5,6 @@ from pathlib import Path
 
 import pytest
 import yaml
-
 from cad2gis.survey_scenarios import (
     PremiseModel,
     ScenarioError,
@@ -100,6 +99,24 @@ def test_loads_minimal_building_access_policy(tmp_path: Path) -> None:
     assert policy.degradation is None
     assert policy.output.project_title == "Morocco AGA minimal survey"
     assert tuple(policy.public_layer_actions) == BUSINESS_LAYERS
+
+
+def test_loads_source_preserving_policy_without_synthetic_register(tmp_path: Path) -> None:
+    payload = _payload()
+    payload["demand"] = {
+        "strategy": "PRESERVE_SOURCE",
+        "residential_tiers": [],
+        "commercial_every": 0,
+        "floors_divisor": 1,
+        "access_mode": "COLONNE MONTANTE",
+    }
+    payload["survey_register"] = None
+
+    policy = load_survey_synthesis_policy(_write(tmp_path, payload))
+
+    assert policy.demand.strategy == "PRESERVE_SOURCE"
+    assert policy.demand.residential_tiers == ()
+    assert policy.survey_register is None
 
 
 def test_rejects_unknown_synthesis_key(tmp_path: Path) -> None:
@@ -201,7 +218,7 @@ def test_conflict_requires_degradation_rule(tmp_path: Path) -> None:
     )
 
 
-def test_six_reviewed_country_profile_policies_are_strict_and_distinct() -> None:
+def test_nine_reviewed_country_profile_policies_are_strict_and_distinct() -> None:
     root = Path(__file__).parents[2] / "config" / "survey_scenarios"
     names = (
         "morocco_aga_minimal",
@@ -210,24 +227,34 @@ def test_six_reviewed_country_profile_policies_are_strict_and_distinct() -> None
         "indonesia_gorontalo_minimal",
         "indonesia_gorontalo_reuse",
         "indonesia_gorontalo_conflict",
+        "eja02_minimal",
+        "eja02_reuse",
+        "eja02_conflict",
     )
     policies = [load_survey_synthesis_policy(root / f"{name}.yaml") for name in names]
 
     assert [policy.scenario_id for policy in policies] == [f"{name}_v1" for name in names]
-    assert len({policy.random_seed for policy in policies}) == 6
+    assert len({policy.random_seed for policy in policies}) == 9
     assert [policy.variant for policy in policies[:3]] == [
         ScenarioVariant.MINIMAL,
         ScenarioVariant.REUSE,
         ScenarioVariant.CONFLICT,
     ]
-    assert [policy.variant for policy in policies[3:]] == [
+    assert [policy.variant for policy in policies[3:6]] == [
+        ScenarioVariant.MINIMAL,
+        ScenarioVariant.REUSE,
+        ScenarioVariant.CONFLICT,
+    ]
+    assert [policy.variant for policy in policies[6:]] == [
         ScenarioVariant.MINIMAL,
         ScenarioVariant.REUSE,
         ScenarioVariant.CONFLICT,
     ]
     assert all(policy.premise_model is PremiseModel.BUILDING_ACCESS for policy in policies[:3])
-    assert all(policy.premise_model is PremiseModel.HOMEPASS_FAT for policy in policies[3:])
+    assert all(policy.premise_model is PremiseModel.HOMEPASS_FAT for policy in policies[3:6])
+    assert all(policy.premise_model is PremiseModel.BUILDING_ACCESS for policy in policies[6:])
     assert policies[1].resources.strategy == "PUBLIC_GEOMETRY_TRUNK"
     assert policies[4].resources.strategy == "SOURCE_STATUS_FILTER"
+    assert policies[7].resources.strategy == "SOURCE_RESOURCE_SUBSET"
     assert policies[2].degradation is not None
     assert policies[5].degradation is not None

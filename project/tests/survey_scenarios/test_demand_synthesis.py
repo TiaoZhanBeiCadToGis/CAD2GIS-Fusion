@@ -5,8 +5,6 @@ from types import MappingProxyType
 
 import geopandas as gpd
 import pytest
-from shapely.geometry import Point
-
 from cad2gis.survey_scenarios import (
     DemandSynthesisRule,
     FactStatus,
@@ -20,6 +18,7 @@ from cad2gis.survey_scenarios import (
     synthesize_building_access_demand,
 )
 from scripts.freeze_design_input import BUSINESS_LAYERS
+from shapely.geometry import Point
 
 
 def _policy(model: PremiseModel, demand: DemandSynthesisRule) -> SurveySynthesisPolicy:
@@ -104,6 +103,80 @@ def test_building_access_same_seed_is_reproducible() -> None:
     assert left.drop(columns="geometry").equals(right.drop(columns="geometry"))
     assert left.geometry.to_wkb().tolist() == right.geometry.to_wkb().tolist()
     assert left_evidence == right_evidence
+
+
+def test_building_access_preserves_source_demand_and_masks_design_relations() -> None:
+    policy = _policy(
+        PremiseModel.BUILDING_ACCESS,
+        DemandSynthesisRule("PRESERVE_SOURCE", (), 0, 1, "COLONNE MONTANTE"),
+    )
+    frame = _building_frame()
+    frame[["NB_LOC_RES", "NB_LOC_PRO", "NB_LOC_TOT"]] = [
+        [10, 0, 10],
+        [14, 0, 14],
+        [16, 0, 16],
+        [20, 0, 20],
+    ]
+    frame["TYPE_CLIENT"] = ["RESIDENTIEL"] * 4
+    frame["NB_ETAGE"] = [4] * 4
+    frame["COL_MONTANTE"] = ["OUI"] * 4
+    frame["SOUS_SOL"] = ["NON"] * 4
+    frame["SOUS_SOL_COMMUN"] = ["NON"] * 4
+    frame["RACCORDEMENT"] = ["COLONNE MONTANTE"] * 4
+    source_values = frame[["NB_LOC_RES", "NB_LOC_PRO", "NB_LOC_TOT"]].copy(deep=True)
+
+    result, evidence = synthesize_building_access_demand(frame, policy)
+
+    assert result[["NB_LOC_RES", "NB_LOC_PRO", "NB_LOC_TOT"]].equals(source_values)
+    assert result["BPE_CODE"].isna().all()
+    assert result["SERVICE_BOITE_SOURCE_HANDLE"].isna().all()
+    assert {item.status for item in evidence if item.field == "NB_LOC_TOT"} == {
+        FactStatus.SOURCE
+    }
+
+
+@pytest.mark.parametrize("bad_value", [None, -1, 1.5])
+def test_building_access_rejects_invalid_source_demand(bad_value: object) -> None:
+    policy = _policy(
+        PremiseModel.BUILDING_ACCESS,
+        DemandSynthesisRule("PRESERVE_SOURCE", (), 0, 1, "COLONNE MONTANTE"),
+    )
+    frame = _building_frame()
+    frame[["NB_LOC_RES", "NB_LOC_PRO", "NB_LOC_TOT"]] = [[10, 0, 10]] * 4
+    frame["NB_LOC_RES"] = frame["NB_LOC_RES"].astype(object)
+    frame.loc[0, "NB_LOC_RES"] = bad_value
+
+    with pytest.raises(ScenarioError) as exc_info:
+        synthesize_building_access_demand(frame, policy)
+
+    assert exc_info.value.code == "SYNTHESIS_DEMAND_INVALID"
+    assert exc_info.value.context == {
+        "object_code": "BAT-0002",
+        "field": "NB_LOC_RES",
+        "reason": "NOT_NON_NEGATIVE_INTEGER",
+    }
+
+
+def test_building_access_rejects_unbalanced_source_demand() -> None:
+    policy = _policy(
+        PremiseModel.BUILDING_ACCESS,
+        DemandSynthesisRule("PRESERVE_SOURCE", (), 0, 1, "COLONNE MONTANTE"),
+    )
+    frame = _building_frame()
+    frame[["NB_LOC_RES", "NB_LOC_PRO", "NB_LOC_TOT"]] = [[10, 0, 10]] * 4
+    frame.loc[0, "NB_LOC_TOT"] = 11
+
+    with pytest.raises(ScenarioError) as exc_info:
+        synthesize_building_access_demand(frame, policy)
+
+    assert exc_info.value.code == "SYNTHESIS_DEMAND_INVALID"
+    assert exc_info.value.context == {
+        "object_code": "BAT-0002",
+        "residential": 10,
+        "business": 0,
+        "total": 11,
+        "reason": "DEMAND_BALANCE",
+    }
 
 
 def _homepass_frame() -> gpd.GeoDataFrame:

@@ -89,6 +89,48 @@ def synthesize_building_access_demand(
 ) -> tuple[gpd.GeoDataFrame, tuple[EvidenceRecord, ...]]:
     result, evidence = _mask_design_relations(frame, policy)
     rule = policy.demand
+    if rule.strategy == "PRESERVE_SOURCE":
+        fields = ("NB_LOC_RES", "NB_LOC_PRO", "NB_LOC_TOT")
+        missing = [field for field in fields if field not in result.columns]
+        if missing:
+            raise ScenarioError(
+                "SYNTHESIS_DEMAND_FIELD_MISSING",
+                "building-access IMB schema is missing source demand fields",
+                context={"fields": missing},
+            )
+        for index, row in result.iterrows():
+            code = _object_code(row, index)
+            for field in fields:
+                if not _valid_demand(row[field]):
+                    raise ScenarioError(
+                        "SYNTHESIS_DEMAND_INVALID",
+                        "building-access source demand must be non-negative integers",
+                        context={
+                            "object_code": code,
+                            "field": field,
+                            "reason": "NOT_NON_NEGATIVE_INTEGER",
+                        },
+                    )
+            residential, business, total = (int(row[field]) for field in fields)
+            if residential + business != total:
+                raise ScenarioError(
+                    "SYNTHESIS_DEMAND_INVALID",
+                    "building-access source demand balance is invalid",
+                    context={
+                        "object_code": code,
+                        "residential": residential,
+                        "business": business,
+                        "total": total,
+                        "reason": "DEMAND_BALANCE",
+                    },
+                )
+            for field in fields:
+                evidence.append(
+                    _evidence(code, field, policy, FactStatus.SOURCE, "PRESERVE_SOURCE")
+                )
+        return result, tuple(
+            sorted(evidence, key=lambda item: (item.object_code, item.field, item.visibility))
+        )
     if rule.strategy != "BUILDING_TIERS" or not rule.residential_tiers:
         raise ScenarioError("SYNTHESIS_DEMAND_INVALID", "building-access demand tiers are missing")
     required = {
