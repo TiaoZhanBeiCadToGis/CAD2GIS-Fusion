@@ -1,0 +1,246 @@
+schema_version: "1.0"
+corpus_id: PUSHPK-DREIEICH-NATIVE-EVIDENCE
+corpus_version: "2026-09-29"
+sources:
+  - source_id: PUSHPK-ADDRESS
+    source_kind: GPKG
+    logical_reference: PUSHPK_ROOT:Address.gpkg
+    sha256: null
+    size_bytes: null
+    scope_type: PROJECT
+    scope_ref: DREIEICH_MITTE_HANDWERK
+    authority: FIELD_DELIVERY
+    license_or_confidentiality: COMPETITION_INTERNAL
+    content_roles: [SURVEY_INPUT, CONSTRUCTION_EVIDENCE]
+    locator_scheme: layer/field/feature
+  - source_id: PUSHPK-PIPES
+    source_kind: GPKG
+    logical_reference: PUSHPK_ROOT:Pipes.gpkg
+    sha256: null
+    size_bytes: null
+    scope_type: PROJECT
+    scope_ref: DREIEICH_MITTE_HANDWERK
+    authority: FIELD_DELIVERY
+    license_or_confidentiality: COMPETITION_INTERNAL
+    content_roles: [EXISTING_RESOURCE, CONSTRUCTION_EVIDENCE]
+    locator_scheme: layer/field/feature
+  - source_id: PUSHPK-PITWORK
+    source_kind: GPKG
+    logical_reference: PUSHPK_ROOT:PitWork.gpkg
+    sha256: null
+    size_bytes: null
+    scope_type: PROJECT
+    scope_ref: DREIEICH_MITTE_HANDWERK
+    authority: FIELD_DELIVERY
+    license_or_confidentiality: COMPETITION_INTERNAL
+    content_roles: [CONSTRUCTION_EVIDENCE, ATTACHMENT]
+    locator_scheme: layer/field/feature
+  - source_id: PUSHPK-INFRASTRUCTURE
+    source_kind: GPKG
+    logical_reference: PUSHPK_ROOT:Infrastructure.gpkg
+    sha256: null
+    size_bytes: null
+    scope_type: PROJECT
+    scope_ref: DREIEICH_MITTE_HANDWERK
+    authority: FIELD_DELIVERY
+    license_or_confidentiality: COMPETITION_INTERNAL
+    content_roles: [EXISTING_RESOURCE, CONSTRUCTION_EVIDENCE]
+    locator_scheme: layer/field/feature
+  - source_id: PUSHPK-HOUSE-ENTRY
+    source_kind: GPKG
+    logical_reference: PUSHPK_ROOT:Hauseinführung.gpkg
+    sha256: null
+    size_bytes: null
+    scope_type: PROJECT
+    scope_ref: DREIEICH_MITTE_HANDWERK
+    authority: FIELD_DELIVERY
+    license_or_confidentiality: COMPETITION_INTERNAL
+    content_roles: [SURVEY_INPUT, CONSTRUCTION_EVIDENCE]
+    locator_scheme: layer/field/feature
+  - source_id: PUSHPK-SURVEYED-ASBUILT
+    source_kind: GPKG
+    logical_reference: PUSHPK_ROOT:Einmessung.gpkg
+    sha256: null
+    size_bytes: null
+    scope_type: PROJECT
+    scope_ref: DREIEICH_MITTE_HANDWERK
+    authority: FIELD_DELIVERY
+    license_or_confidentiality: COMPETITION_INTERNAL
+    content_roles: [AS_BUILT_EVIDENCE]
+    locator_scheme: layer/field/feature
+  - source_id: PUSHPK-PHOTOS
+    source_kind: GPKG
+    logical_reference: PUSHPK_ROOT:Fotos.gpkg
+    sha256: null
+    size_bytes: null
+    scope_type: PROJECT
+    scope_ref: DREIEICH_MITTE_HANDWERK
+    authority: FIELD_DELIVERY
+    license_or_confidentiality: COMPETITION_INTERNAL
+    content_roles: [ATTACHMENT]
+    locator_scheme: layer/field/feature
+  - source_id: PUSHPK-FOREIGN-UTILITIES
+    source_kind: GPKG
+    logical_reference: PUSHPK_ROOT:Fremdleitung.gpkg
+    sha256: null
+    size_bytes: null
+    scope_type: PROJECT
+    scope_ref: DREIEICH_MITTE_HANDWERK
+    authority: FIELD_DELIVERY
+    license_or_confidentiality: COMPETITION_INTERNAL
+    content_roles: [CONSTRUCTION_EVIDENCE]
+    locator_scheme: layer/field/feature
+  - source_id: PUSHPK-AREAS
+    source_kind: GPKG
+    logical_reference: PUSHPK_ROOT:Bereich.gpkg
+    sha256: null
+    size_bytes: null
+    scope_type: PROJECT
+    scope_ref: DREIEICH_MITTE_HANDWERK
+    authority: FIELD_DELIVERY
+    license_or_confidentiality: COMPETITION_INTERNAL
+    content_roles: [DISPLAY_ONLY]
+    locator_scheme: layer/field/feature
+  - source_id: PUSHPK-MATERIALS
+    source_kind: GPKG
+    logical_reference: PUSHPK_ROOT:DT_Materials.gpkg
+    sha256: null
+    size_bytes: null
+    scope_type: PROJECT
+    scope_ref: DREIEICH_MITTE_HANDWERK
+    authority: FIELD_DELIVERY
+    license_or_confidentiality: COMPETITION_INTERNAL
+    content_roles: [PRODUCT_REFERENCE]
+    locator_scheme: table/row
+  - source_id: PUSHPK-GBGS
+    source_kind: GPKG
+    logical_reference: PUSHPK_ROOT:GBGS.gpkg
+    sha256: null
+    size_bytes: null
+    scope_type: PROJECT
+    scope_ref: DREIEICH_MITTE_HANDWERK
+    authority: FIELD_DELIVERY
+    license_or_confidentiality: COMPETITION_INTERNAL
+    content_roles: [SURVEY_INPUT]
+    locator_scheme: table/row
+  - source_id: PUSHPK-PO-LIST
+    source_kind: GPKG
+    logical_reference: PUSHPK_ROOT:PO_Liste.gpkg
+    sha256: null
+    size_bytes: null
+    scope_type: PROJECT
+    scope_ref: DREIEICH_MITTE_HANDWERK
+    authority: FIELD_DELIVERY
+    license_or_confidentiality: COMPETITION_INTERNAL
+    content_roles: [CONSTRUCTION_EVIDENCE]
+    locator_scheme: table/row
+  - source_id: PUSHPK-REDLINES
+    source_kind: GPKG
+    logical_reference: PUSHPK_ROOT:Rotberichtigung.gpkg
+    sha256: null
+    size_bytes: null
+    scope_type: PROJECT
+    scope_ref: DREIEICH_MITTE_HANDWERK
+    authority: FIELD_DELIVERY
+    license_or_confidentiality: COMPETITION_INTERNAL
+    content_roles: [AS_BUILT_EVIDENCE]
+    locator_scheme: layer/field/feature
+  - source_id: PUSHPK-SITE-NUMBERS
+    source_kind: GPKG
+    logical_reference: PUSHPK_ROOT:Site_Nummer.gpkg
+    sha256: null
+    size_bytes: null
+    scope_type: PROJECT
+    scope_ref: DREIEICH_MITTE_HANDWERK
+    authority: FIELD_DELIVERY
+    license_or_confidentiality: COMPETITION_INTERNAL
+    content_roles: [CONSTRUCTION_EVIDENCE]
+    locator_scheme: table/row
+  - source_id: PUSHPK-QGIS-PROJECT
+    source_kind: QGZ
+    logical_reference: PUSHPK_ROOT:PushPK_Dreieich Mitte_Handwerk.qgz
+    sha256: null
+    size_bytes: null
+    scope_type: PROJECT
+    scope_ref: DREIEICH_MITTE_HANDWERK
+    authority: FIELD_DELIVERY
+    license_or_confidentiality: COMPETITION_INTERNAL
+    content_roles: [DISPLAY_ONLY]
+    locator_scheme: qgis-project/layer
+  - source_id: PUSHPK-DOCUMENTATION-DIRECTORY
+    source_kind: DIRECTORY
+    logical_reference: PUSHPK_ROOT:Dokumentation
+    sha256: null
+    size_bytes: null
+    scope_type: PROJECT
+    scope_ref: DREIEICH_MITTE_HANDWERK
+    authority: FIELD_DELIVERY
+    license_or_confidentiality: COMPETITION_INTERNAL
+    content_roles: [ATTACHMENT, CONSTRUCTION_EVIDENCE]
+    locator_scheme: relative-file
+  - source_id: PUSHPK-HOUSE-CONNECTION-DIRECTORY
+    source_kind: DIRECTORY
+    logical_reference: PUSHPK_ROOT:Hausanschluss
+    sha256: null
+    size_bytes: null
+    scope_type: PROJECT
+    scope_ref: DREIEICH_MITTE_HANDWERK
+    authority: FIELD_DELIVERY
+    license_or_confidentiality: COMPETITION_INTERNAL
+    content_roles: [ATTACHMENT, CONSTRUCTION_EVIDENCE]
+    locator_scheme: relative-file
+  - source_id: PUSHPK-STREET-POINT-DIRECTORY
+    source_kind: DIRECTORY
+    logical_reference: PUSHPK_ROOT:StrPkt
+    sha256: null
+    size_bytes: null
+    scope_type: PROJECT
+    scope_ref: DREIEICH_MITTE_HANDWERK
+    authority: FIELD_DELIVERY
+    license_or_confidentiality: COMPETITION_INTERNAL
+    content_roles: [ATTACHMENT, CONSTRUCTION_EVIDENCE]
+    locator_scheme: relative-file
+observations:
+  - observation_id: PUSHPK-ADDRESS-LAYER
+    source_id: PUSHPK-ADDRESS
+    locator: address
+    subject_type: LAYER
+    subject_ref: address
+    predicate: LAYER_COUNT
+    value: 843
+    unit: FEATURES
+    evidence_class: SOURCE_FACT
+    confidence: 1.0
+    scope_type: PROJECT
+    scope_ref: DREIEICH_MITTE_HANDWERK
+    decision_status: ACCEPTED
+    notes: IMB candidate input; native fields remain unchanged.
+  - observation_id: PUSHPK-PIPES-LAYER
+    source_id: PUSHPK-PIPES
+    locator: Pipes
+    subject_type: LAYER
+    subject_ref: Pipes
+    predicate: LAYER_COUNT
+    value: 420
+    unit: FEATURES
+    evidence_class: SOURCE_FACT
+    confidence: 1.0
+    scope_type: PROJECT
+    scope_ref: DREIEICH_MITTE_HANDWERK
+    decision_status: ACCEPTED
+    notes: INFRASTRUCTURE candidate, not an automatic accepted mapping.
+  - observation_id: PUSHPK-FOREIGN-UTILITY-CONSTRAINT
+    source_id: PUSHPK-FOREIGN-UTILITIES
+    locator: Fremdleitung
+    subject_type: LAYER
+    subject_ref: Fremdleitung
+    predicate: CONSTRUCTION_CONSTRAINT_ONLY
+    value: true
+    unit: null
+    evidence_class: SOURCE_FACT
+    confidence: 1.0
+    scope_type: PROJECT
+    scope_ref: DREIEICH_MITTE_HANDWERK
+    decision_status: ACCEPTED
+    notes: Never auto-promoted to reusable telecom carrier.
+conflicts: []
