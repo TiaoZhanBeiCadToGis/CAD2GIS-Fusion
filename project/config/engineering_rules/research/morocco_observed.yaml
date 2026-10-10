@@ -347,4 +347,21 @@ rules:
     design_gates: [DEMAND_AND_PARTITION, ROUTE_CANDIDATE]
     notes: Dimensionless test weights; no construction price is inferred.
     supersedes: null
+  - rule_id: MRC-HCA02-VILLA-DROP-TEST-001
+    rule_version: "1.0.0"
+    title: HCA02 scenario-only villa Drop distance bound
+    domain: hca02_test_villa_drop
+    evidence_class: TEST_ASSUMPTION
+    authority_level: TEST_ONLY
+    lifecycle_status: ACTIVE
+    scope_type: SCENARIO
+    scope_ref: hca02_mvp_v1
+    source_refs: [MOROCCO-INVERSE-STUDY]
+    applies_to: [CANDIDATE.VILLA.DROP_DISTANCE]
+    parameters: {maximum_m: 40.0, observed_p95_m: 38.2, formal_limit_confirmed: false}
+    dependencies: []
+    derivation: null
+    design_gates: [DEMAND_AND_PARTITION, ROUTE_CANDIDATE]
+    notes: Rounded research threshold derived from allocated HCA02 villa-to-PBO distances.
+    supersedes: null
 promotion_records: []
