@@ -140,6 +140,13 @@ from .hca03_scheme import (
     Hca03SchemeResult,
     select_hca03_schemes,
 )
+from .hca03_truth_evaluation import (
+    FrozenHca03CandidateSnapshot,
+    FrozenHca03Premise,
+    Hca03TruthEvaluationReport,
+    evaluate_hca03_truth,
+    freeze_hca03_option,
+)
 from .input_package import (
     DesignInputError,
     DesignInputManifest,
@@ -310,6 +317,8 @@ __all__ = [
     "EvidenceSourceRole",
     "FinalReviewResult",
     "FrozenEja02CandidateSnapshot",
+    "FrozenHca03CandidateSnapshot",
+    "FrozenHca03Premise",
     "FrozenInputFile",
     "GapAnalysisError",
     "GapDecision",
@@ -357,6 +366,7 @@ __all__ = [
     "Hca03RouteAlternative",
     "Hca03RoutingObjective",
     "Hca03SchemeResult",
+    "Hca03TruthEvaluationReport",
     "InputAuditResult",
     "InputRelation",
     "InputValidationIssue",
@@ -415,9 +425,11 @@ __all__ = [
     "draft_hca03_fibres",
     "evaluate_design_readiness",
     "evaluate_eja02_truth",
+    "evaluate_hca03_truth",
     "evaluate_structural_constraints",
     "finalize_eja02_option",
     "freeze_eja02_option",
+    "freeze_hca03_option",
     "generate_drop_scenario",
     "generate_eja02_aggregation_plans",
     "generate_optimization_scenario",
