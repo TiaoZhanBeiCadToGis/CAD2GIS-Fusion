@@ -167,34 +167,34 @@ Commit: `feat: 增加HCA03不可变异常修复候选`
 - Consumes: Task 1 scenarios, Task 2 options, Task 3 independent review result.
 - Produces: `Hca03AssistedDesignResult`, `run_hca03_assisted_design(...)`, `Hca03DualTrackResult`, and `run_hca03_dual_track_research(...)`.
 
-- [ ] **Step 1: Write failing orchestration tests**
+- [x] **Step 1: Write failing orchestration tests**
 
 Assert the planning-only entry point never accepts or reads review layers; the dual-track entry point runs each input independently, returns two options, never changes planning candidates when review rows or anomalies change, and always reports `construction_grade=false`.
 
-- [ ] **Step 2: Run tests to verify RED**
+- [x] **Step 2: Run tests to verify RED**
 
 Run: `python -m pytest project/tests/design/test_hca03_workflow_smoke.py -q`
 
 Expected: FAIL with missing orchestration API.
 
-- [ ] **Step 3: Implement orchestration and summaries**
+- [x] **Step 3: Implement orchestration and summaries**
 
 Wire input audit, demand normalization, option generation and independent review. Summaries expose demand conservation, coverage, object counts, unresolved engineering inputs, anomaly classes, coordinate conflicts, and zero source mutations without copying review identities into design options.
 
-- [ ] **Step 4: Add the real HCA03 source regression**
+- [x] **Step 4: Add the real HCA03 source regression**
 
 Load the tracked HCA03 Shapefiles read-only. Assert 105/776, 66/484, 39/292, two 39-PBO options, 16 `NR`, 22 unresolved IMB box references, the known unique-supported code repairs, coordinate-conflict aggregates, deterministic digests, masked public answers, and unchanged source fingerprints.
 
-- [ ] **Step 5: Update capability documentation**
+- [x] **Step 5: Update capability documentation**
 
 Record source facts, rule derivations, test assumptions, implemented APIs, real-source metrics, and deferred formal route/fibre work. Correct the earlier wording that treated only the 16 `NR` buildings as the public incremental cohort.
 
-- [ ] **Step 6: Run focused and full verification**
+- [x] **Step 6: Run focused and full verification**
 
 Run all HCA03, HCA02, EJA02, scenario, rule-authority and stage-contract tests; run the full repository suite excluding the one documented pre-existing frozen-manifest assertion; run Ruff on changed Python files.
 
 Expected: focused suites pass; full suite has no new regression; any environmental or pre-existing failure is reported by exact name.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 Commit: `feat: 完成HCA03双轨辅助设计MVP`
