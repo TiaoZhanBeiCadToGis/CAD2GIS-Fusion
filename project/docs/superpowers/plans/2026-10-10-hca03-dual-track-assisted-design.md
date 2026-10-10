@@ -120,35 +120,35 @@ Commit: `feat: 生成HCA03两类增量接入候选`
 - Consumes: full eight-layer mappings under role `EXISTING_DESIGN_REVIEW` and `MRC-HCA03-ANOMALY-001`.
 - Produces: `Hca03ReviewInput.from_layers(...)`, `Hca03AnomalyClass`, `Hca03RepairCandidate`, `Hca03CoordinateConflict`, `Hca03ReviewResult`, and `review_hca03_existing_design(...)`.
 
-- [ ] **Step 1: Write failing reference-review tests**
+- [x] **Step 1: Write failing reference-review tests**
 
 Use a small real-geometry fixture to assert valid references need no change, `NR` is an unassigned marker, edit-distance-one plus unique compatible endpoint geometry yields `UNIQUE_SUPPORTED`, proximity-only and contradictory evidence remain `UNRESOLVED`, and equal supported candidates yield `MULTIPLE_CANDIDATES`.
 
-- [ ] **Step 2: Run tests to verify RED**
+- [x] **Step 2: Run tests to verify RED**
 
 Run: `python -m pytest project/tests/design/test_hca03_anomaly_review.py -q`
 
 Expected: FAIL with missing review API.
 
-- [ ] **Step 3: Implement immutable reference findings and repair deltas**
+- [x] **Step 3: Implement immutable reference findings and repair deltas**
 
 Validate the explicit review role and HCA03 scenario context. Build per-layer code indexes, type-compatible reference contracts, normalized edit-distance candidates, and endpoint evidence. Emit candidates with original/candidate values and evidence; never expose a mutator or changed frame.
 
-- [ ] **Step 4: Add coordinate-conflict tests and implementation**
+- [x] **Step 4: Add coordinate-conflict tests and implementation**
 
 Assert offsets at or below1m are counted but not findings, offsets above1m produce conflicts, offsets above10m receive high priority, missing/non-numeric coordinates remain unresolved, and neither geometry nor attributes are declared authoritative.
 
-- [ ] **Step 5: Add determinism and immutability tests**
+- [x] **Step 5: Add determinism and immutability tests**
 
 Shuffle every layer and verify stable candidate IDs, result digest and aggregate metrics. Compare canonical source frames before and after review.
 
-- [ ] **Step 6: Run review and model regressions**
+- [x] **Step 6: Run review and model regressions**
 
 Run: `python -m pytest project/tests/design/test_hca03_anomaly_review.py project/tests/design/test_models.py project/tests/design/test_stage_review.py -q`
 
 Expected: all tests pass.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 Commit: `feat: 增加HCA03不可变异常修复候选`
 
