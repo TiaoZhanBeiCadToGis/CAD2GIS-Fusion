@@ -43,27 +43,27 @@
 - Consumes: `ResourceSynthesisRule`, `ProjectedSurveyScenario`, `synthesize_survey_scenario(...)`.
 - Produces: resource strategy `SOURCE_DEPLOYED_NETWORK_CLOSURE` and three loadable HCA02 policies.
 
-- [ ] **Step 1: Write failing scenario tests**
+- [x] **Step 1: Write failing scenario tests**
 
 Add tests asserting 100 public IMB, 498 total demand, masked `BPE_CODE`, minimal empty design layers, deterministic reuse closure, exclusion of planned/in-progress resources, and recorded removal of deployed edges with unresolved endpoints.
 
-- [ ] **Step 2: Run tests to verify RED**
+- [x] **Step 2: Run tests to verify RED**
 
 Run: `python -m pytest project/tests/survey_scenarios/test_hca02_scenarios.py -q`
 
 Expected: FAIL because policies and `SOURCE_DEPLOYED_NETWORK_CLOSURE` do not exist.
 
-- [ ] **Step 3: Add policies and minimal closure implementation**
+- [x] **Step 3: Add policies and minimal closure implementation**
 
 Implement `_source_deployed_network_closure(layers, policy)` and dispatch it from `add_partial_resources`. Filter public BOITE/PTECH/CABLE/INFRASTRUCTURE by accepted status, iteratively retain only explicit endpoint/reference closure, preserve SITE and IMB, and emit `RETAIN_SOURCE_RESOURCE_TEST_ASSUMPTION` or `OMIT_UNRESOLVED_RESOURCE_REFERENCE` transformations.
 
-- [ ] **Step 4: Run scenario tests to verify GREEN**
+- [x] **Step 4: Run scenario tests to verify GREEN**
 
 Run: `python -m pytest project/tests/survey_scenarios/test_hca02_scenarios.py project/tests/survey_scenarios/test_eja02_scenarios.py -q`
 
 Expected: all tests pass.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 Commit: `feat: 增加HCA02场勘三场景`
 
@@ -78,27 +78,27 @@ Commit: `feat: 增加HCA02场勘三场景`
 - Consumes: `ProjectedSurveyScenario`, `StageRun`, `StageReviewReport`, `NormalizedDemand`-equivalent field semantics.
 - Produces: `Hca02PlannerInput.from_scenario(...)`, `Hca02Demand`, `Hca02DemandResult`, `audit_hca02_input(...)`, and `normalize_hca02_incremental_demands(...)`.
 
-- [ ] **Step 1: Write failing audit and normalization tests**
+- [x] **Step 1: Write failing audit and normalization tests**
 
 Assert the valid baseline has one PM, 100 buildings, 498 total demand, 55 frozen/250 demand and 45 targets/248 demand. Assert formal mode, wrong project, non-empty `BPE_CODE`, hidden roles, unknown demand, invalid status partition, and altered totals block or remain unresolved as specified.
 
-- [ ] **Step 2: Run tests to verify RED**
+- [x] **Step 2: Run tests to verify RED**
 
 Run: `python -m pytest project/tests/design/test_hca02_input_audit.py -q`
 
 Expected: FAIL with missing HCA02 planner API.
 
-- [ ] **Step 3: Implement immutable HCA02 input and demand stages**
+- [x] **Step 3: Implement immutable HCA02 input and demand stages**
 
 Use `STATUT=EN PROJET` only as the HCA02 scenario cohort selector and `STATUT=DEPLOYE` as the frozen cohort. Preserve evidence references and create deterministic stage/candidate digests without reading hidden layers.
 
-- [ ] **Step 4: Run audit tests to verify GREEN**
+- [x] **Step 4: Run audit tests to verify GREEN**
 
 Run: `python -m pytest project/tests/design/test_hca02_input_audit.py project/tests/design/test_eja02_input_audit.py -q`
 
 Expected: all tests pass.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 Commit: `feat: 建立HCA02增量需求契约`
 
@@ -114,27 +114,27 @@ Commit: `feat: 建立HCA02增量需求契约`
 - Consumes: `Hca02PlannerInput`, `Hca02DemandResult`, active HCA02 research rules, public deployed resources.
 - Produces: `Hca02Objective`, `Hca02IncrementalOption`, `plan_hca02_incremental_options(...)` with BOITE/PTECH/INFRASTRUCTURE candidates and service relations.
 
-- [ ] **Step 1: Write failing collective and villa planning tests**
+- [x] **Step 1: Write failing collective and villa planning tests**
 
 Assert 29 collective PBO8 candidates for the baseline, deterministic villa clustering, capacity and 40 m limits, no planned-source reuse, frozen-resource immutability, distinct `REUSE_FIRST`, `FEWER_NEW_DEVICES`, and `DISTANCE_BALANCED` summaries, and stable candidate IDs under shuffled input rows.
 
-- [ ] **Step 2: Run tests to verify RED**
+- [x] **Step 2: Run tests to verify RED**
 
 Run: `python -m pytest project/tests/design/test_hca02_incremental_planning.py -q`
 
 Expected: FAIL with missing incremental planner API.
 
-- [ ] **Step 3: Implement deterministic mixed-access planning**
+- [x] **Step 3: Implement deterministic mixed-access planning**
 
 Create one or more PBO8 candidates per collective premise, capacity-limited deterministic villa clusters, associated logical PTECH/INFRA candidates, and explicit source/candidate relations. Rank public deployed anchors without treating geometry intersection as connectivity. Record unknown upstream BPE capacity as a finding rather than approving it.
 
-- [ ] **Step 4: Run planner tests to verify GREEN**
+- [x] **Step 4: Run planner tests to verify GREEN**
 
 Run: `python -m pytest project/tests/design/test_hca02_incremental_planning.py project/tests/design/test_pbo_planning.py project/tests/design/test_eja02_planner.py -q`
 
 Expected: all tests pass.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 Commit: `feat: 生成HCA02混合接入候选`
 
@@ -152,30 +152,30 @@ Commit: `feat: 生成HCA02混合接入候选`
 - Consumes: Task 1 scenarios, Task 2 normalized cohorts, Task 3 incremental options.
 - Produces: `Hca02AssistedDesignResult`, `run_hca02_assisted_design(...)`, final option metrics and documented limitations.
 
-- [ ] **Step 1: Write failing workflow tests**
+- [x] **Step 1: Write failing workflow tests**
 
 Assert minimal and reuse scenarios run deterministically, all 45 targets and 248 incremental demand are covered, total demand remains 498, deployed features are untouched, carrier gaps remain explicit, options are marked research-only/non-construction-grade, and public outputs contain no hidden IDs.
 
-- [ ] **Step 2: Run tests to verify RED**
+- [x] **Step 2: Run tests to verify RED**
 
 Run: `python -m pytest project/tests/design/test_hca02_workflow_smoke.py -q`
 
 Expected: FAIL with missing workflow orchestration.
 
-- [ ] **Step 3: Implement orchestration and review summaries**
+- [x] **Step 3: Implement orchestration and review summaries**
 
 Wire audit, normalization and option planning. Stop on upstream blockers, report demand conservation, target coverage, device counts, distance metrics, carrier coverage/gaps, unknown capacity and construction-grade false.
 
-- [ ] **Step 4: Update capability documentation**
+- [x] **Step 4: Update capability documentation**
 
 Record source facts, derived rules, test assumptions, shipped API, validation scope and deferred P7/P8 work without claiming formal design delivery.
 
-- [ ] **Step 5: Run focused and full verification**
+- [x] **Step 5: Run focused and full verification**
 
 Run focused HCA02, EJA02, scenario, stage and rule tests, then the full repository test suite and Ruff on changed Python files. Report every remaining failure by name and distinguish pre-existing/environmental failures.
 
 Expected: focused suites pass; full-suite result contains no new HCA02 regression.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 Commit: `feat: 完成HCA02增量辅助设计MVP`

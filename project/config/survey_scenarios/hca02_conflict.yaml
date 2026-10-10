@@ -25,6 +25,9 @@ public_layer_actions:
   ZNRO: EMPTY_SCHEMA
 masked_fields:
   - IMB.BPE_CODE
+allowed_duplicate_code_layers:
+  - PTECH
+  - INFRASTRUCTURE
 demand:
   strategy: PRESERVE_SOURCE
   residential_tiers: []

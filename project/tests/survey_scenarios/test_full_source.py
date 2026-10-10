@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import shutil
+from dataclasses import replace
 from pathlib import Path
 from types import MappingProxyType
 
@@ -162,6 +163,31 @@ def test_rejects_expected_count_mismatch(tmp_path: Path) -> None:
     path = _write_gpkg(tmp_path / "full.gpkg")
 
     _assert_code("SYNTHESIS_COUNT_MISMATCH", lambda: load_full_design_source(path, _policy(IMB=2)))
+
+
+def test_shapefile_loader_allows_declared_duplicate_code_layers_only(tmp_path: Path) -> None:
+    directory = _write_shape_bundle(tmp_path / "full")
+    duplicate = gpd.GeoDataFrame(
+        {"CODE": ["PTECH-1", "PTECH-1"]},
+        geometry=[Point(2, 0), Point(2.1, 0)],
+        crs="EPSG:4326",
+    )
+    pyogrio.write_dataframe(
+        duplicate,
+        directory / "PTECH.shp",
+        driver="ESRI Shapefile",
+        encoding="UTF-8",
+    )
+    strict = _policy(PTECH=2)
+    allowed = replace(strict, allowed_duplicate_code_layers=("PTECH",))
+
+    _assert_code(
+        "SOURCE_CODE_DUPLICATE",
+        lambda: survey_scenarios.load_full_design_directory(directory, strict),
+    )
+    source = survey_scenarios.load_full_design_directory(directory, allowed)
+
+    assert list(source.layers["PTECH"]["CODE"]) == ["PTECH-1", "PTECH-1"]
 
 
 def test_rejects_mixed_layer_crs(tmp_path: Path) -> None:

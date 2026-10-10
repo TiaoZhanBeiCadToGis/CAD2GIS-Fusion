@@ -63,7 +63,9 @@ _TOP_KEYS = {
     "resources",
     "degradation",
     "output",
+    "allowed_duplicate_code_layers",
 }
+_OPTIONAL_TOP_KEYS = {"allowed_duplicate_code_layers"}
 _DEMAND_KEYS = {
     "strategy",
     "residential_tiers",
@@ -102,9 +104,15 @@ def _mapping(value: object, location: str) -> Mapping[str, Any]:
     return value
 
 
-def _strict_keys(value: Mapping[str, Any], expected: set[str], location: str) -> None:
+def _strict_keys(
+    value: Mapping[str, Any],
+    expected: set[str],
+    location: str,
+    *,
+    optional: set[str] | None = None,
+) -> None:
     unknown = sorted(set(value) - expected)
-    missing = sorted(expected - set(value))
+    missing = sorted(expected - set(value) - (optional or set()))
     if unknown:
         raise _error(
             "SYNTHESIS_POLICY_UNKNOWN_KEY",
@@ -269,7 +277,7 @@ def load_survey_synthesis_policy(path: Path) -> SurveySynthesisPolicy:
         raise _error("SYNTHESIS_POLICY_VALUE_INVALID", "policy is unreadable or invalid YAML", path=str(source)) from exc
 
     root = _mapping(payload, "policy")
-    _strict_keys(root, _TOP_KEYS, "policy")
+    _strict_keys(root, _TOP_KEYS, "policy", optional=_OPTIONAL_TOP_KEYS)
     counts = _layer_mapping(root["expected_full_counts"], "expected_full_counts")
     actions = _layer_mapping(root["public_layer_actions"], "public_layer_actions")
     demand_raw = _mapping(root["demand"], "demand")
@@ -287,6 +295,20 @@ def load_survey_synthesis_policy(path: Path) -> SurveySynthesisPolicy:
         raise _error("SYNTHESIS_POLICY_DEGRADATION_REQUIRED", "conflict scenarios require degradation")
     output_raw = _mapping(root["output"], "output")
     _strict_keys(output_raw, _OUTPUT_KEYS, "output")
+
+    allowed_duplicate_code_layers = _texts(
+        root.get("allowed_duplicate_code_layers", []),
+        "allowed_duplicate_code_layers",
+    )
+    invalid_duplicate_layers = sorted(
+        set(allowed_duplicate_code_layers) - {"BOITE", "PTECH", "CABLE", "INFRASTRUCTURE"}
+    )
+    if invalid_duplicate_layers:
+        raise _error(
+            "SYNTHESIS_POLICY_VALUE_INVALID",
+            "duplicate CODE exceptions are restricted to resource layers",
+            layers=invalid_duplicate_layers,
+        )
 
     return SurveySynthesisPolicy(
         schema_version=_text(root["schema_version"], "schema_version"),
@@ -314,6 +336,7 @@ def load_survey_synthesis_policy(path: Path) -> SurveySynthesisPolicy:
         resources=resources,
         degradation=degradation,
         output=SynthesisOutputRule(project_title=_text(output_raw["project_title"], "output.project_title")),
+        allowed_duplicate_code_layers=tuple(sorted(set(allowed_duplicate_code_layers))),
     )
 
 

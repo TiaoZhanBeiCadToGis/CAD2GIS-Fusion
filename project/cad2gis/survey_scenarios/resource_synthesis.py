@@ -424,6 +424,12 @@ def _source_deployed_network_closure(
         for value in infra[field]
         if _normalized(value) in ptech_codes
     )
+    referenced_ptech.update(
+        _normalized(value)
+        for field in ("ORIGINE", "EXTREMITE")
+        for value in cable[field]
+        if _normalized(value) in ptech_codes
+    )
     ptech = ptech.loc[ptech["CODE"].map(lambda value: _normalized(value) in referenced_ptech)].copy(deep=True)
 
     retained = {

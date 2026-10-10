@@ -165,5 +165,25 @@ def test_planning_does_not_mutate_public_deployed_resources_and_reports_unknown_
         assert option.metrics["construction_grade"] is False
         assert option.metrics["target_count"] == 45
         assert option.metrics["target_demand"] == 248
+        assert option.metrics["new_ptech_count"] == option.metrics["total_pbo_count"]
+        assert option.metrics["new_infrastructure_count"] == option.metrics["total_pbo_count"]
+        assert option.metrics["logical_uplink_count"] == option.metrics["total_pbo_count"]
+        assert option.metrics["carrier_uncovered_pbo_count"] == option.metrics["total_pbo_count"]
+        assert option.metrics["review_gap_total_m"] == 0.0
     for layer, before in snapshots.items():
         assert planner_input.public_layers[layer].equals(before)
+
+
+def test_planning_reports_missing_and_mismatched_surveyed_access() -> None:
+    scenario = _scenario()
+    scenario.public_layers["IMB"].at[71, "RACCORDEME"] = "SOUTERRAIN"
+    scenario.public_layers["IMB"].at[72, "RACCORDEME"] = None
+
+    _, _, _, _, options = _plan(scenario)
+
+    for option in options:
+        codes = {item.code for item in option.findings}
+        assert "ACCESS_STRATEGY_MISMATCH" in codes
+        assert "ACCESS_EVIDENCE_MISSING" in codes
+        assert option.metrics["access_mismatch_count"] == 1
+        assert option.metrics["access_unknown_count"] == 1

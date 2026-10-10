@@ -275,6 +275,29 @@ def test_hca02_reuse_keeps_only_deployed_reference_closed_network() -> None:
     } <= omitted
 
 
+def test_hca02_reuse_keeps_ptech_referenced_only_by_a_deployed_cable() -> None:
+    source = _hca02_like_source()
+    layers = dict(source.layers)
+    cable = layers["CABLE"].copy(deep=True)
+    cable.loc[cable["CODE"] == "CB-DANGLING", "EXTREMITE"] = "PT-ORPHAN"
+    layers["CABLE"] = cable
+    source = FullDesignSource(
+        source_name=source.source_name,
+        layers=MappingProxyType(layers),
+        counts=source.counts,
+        crs=source.crs,
+        sha256=source.sha256,
+        semantic_digest=source.semantic_digest,
+    )
+
+    scenario = synthesize_survey_scenario(
+        source, load_survey_synthesis_policy(_policy_path("hca02_reuse"))
+    )
+
+    assert "CB-DANGLING" in set(scenario.public_layers["CABLE"]["CODE"])
+    assert "PT-ORPHAN" in set(scenario.public_layers["PTECH"]["CODE"])
+
+
 def test_hca02_conflict_records_missing_shift_capacity_and_source_conflicts() -> None:
     scenario = synthesize_survey_scenario(
         _hca02_like_source(), load_survey_synthesis_policy(_policy_path("hca02_conflict"))

@@ -155,16 +155,43 @@ def _carrier_anchors(
     infra = planner_input.public_layers["INFRASTRUCTURE"]
     if ptech.empty or infra.empty or not {"ORIGINE", "EXTREMITE"}.issubset(infra.columns):
         return ()
-    connected = {
+    adjacency: dict[str, set[str]] = {}
+
+    def add_edge(left: object, right: object) -> None:
+        start = str(left).strip() if left is not None else ""
+        end = str(right).strip() if right is not None else ""
+        if not start or not end:
+            return
+        adjacency.setdefault(start, set()).add(end)
+        adjacency.setdefault(end, set()).add(start)
+
+    for layer in ("CABLE", "INFRASTRUCTURE"):
+        frame = planner_input.public_layers[layer]
+        if {"ORIGINE", "EXTREMITE"}.issubset(frame.columns):
+            for _, row in frame.iterrows():
+                add_edge(row.get("ORIGINE"), row.get("EXTREMITE"))
+    boite = planner_input.public_layers["BOITE"]
+    if {"CODE", "CODE_PTC"}.issubset(boite.columns):
+        for _, row in boite.iterrows():
+            add_edge(row.get("CODE"), row.get("CODE_PTC"))
+
+    roots = {
         str(value).strip()
-        for field in ("ORIGINE", "EXTREMITE")
-        for value in infra[field]
+        for value in planner_input.public_layers["SITE"].get("CODE", ())
         if value is not None and str(value).strip()
     }
+    reachable = set(roots)
+    pending = sorted(roots, reverse=True)
+    while pending:
+        current = pending.pop()
+        for neighbor in sorted(adjacency.get(current, ()), reverse=True):
+            if neighbor not in reachable:
+                reachable.add(neighbor)
+                pending.append(neighbor)
     rows = [
         (str(row["CODE"]).strip(), row.geometry)
         for _, row in ptech.iterrows()
-        if str(row.get("CODE") or "").strip() in connected
+        if str(row.get("CODE") or "").strip() in reachable
         and str(row.get("STATUT") or "").strip().upper() == "DEPLOYE"
         and row.geometry is not None
         and not row.geometry.is_empty
@@ -482,6 +509,15 @@ def plan_hca02_incremental_options(
             key=lambda item: item.premise_id,
         )
     )
+    access_mismatches: list[Hca02Demand] = []
+    access_unknown: list[Hca02Demand] = []
+    for item in demand_result.target_demands:
+        expected = "COLONNE MONTANTE" if item.building_type == "IMMEUBLE COLLECTIF" else "SOUTERRAIN"
+        actual = str(item.surveyed_access_mode or "").strip().upper()
+        if not actual:
+            access_unknown.append(item)
+        elif actual != expected:
+            access_mismatches.append(item)
     options: list[Hca02IncrementalOption] = []
     for objective in Hca02Objective:
         bundles: list[tuple[tuple[_PremisePoint, ...], str]] = []
@@ -531,7 +567,17 @@ def plan_hca02_incremental_options(
             relations.extend(linked)
             drop_distances.extend(distances)
         pbo_objects = [item for item in objects if item.feature_type == "BOITE"]
+        ptech_objects = [item for item in objects if item.feature_type == "PTECH"]
+        infrastructure_objects = [
+            item for item in objects if item.feature_type == "INFRASTRUCTURE"
+        ]
         villa_pbos = [item for item in pbo_objects if item.attributes["building_type"] == "VILLA"]
+        carrier_covered_pbo_count = sum(
+            item.attributes["carrier_anchor_code"] is not None for item in pbo_objects
+        )
+        review_gap_total_m = sum(
+            float(item.attributes["carrier_gap_m"] or 0.0) for item in pbo_objects
+        )
         findings = [
             _finding(
                 "BPE_CAPACITY_UNCONFIRMED",
@@ -543,6 +589,30 @@ def plan_hca02_incremental_options(
                 object_ref="BOITE:BPE",
             )
         ]
+        findings.extend(
+            _finding(
+                "ACCESS_STRATEGY_MISMATCH",
+                rule_ref="MRC-HCA02-MIXED-ACCESS-001",
+                message="Surveyed access mode differs from the building-type candidate strategy.",
+                action="Review the surveyed access evidence before accepting the candidate.",
+                severity=StageFindingSeverity.WARNING,
+                blocking=False,
+                object_ref=f"IMB:{item.premise_id}",
+            )
+            for item in access_mismatches
+        )
+        findings.extend(
+            _finding(
+                "ACCESS_EVIDENCE_MISSING",
+                rule_ref="MRC-HCA02-MIXED-ACCESS-001",
+                message="Surveyed access mode is missing; the proposed strategy is inferred from building type.",
+                action="Confirm the building entrance and permitted access method.",
+                severity=StageFindingSeverity.UNVERIFIABLE,
+                blocking=False,
+                object_ref=f"IMB:{item.premise_id}",
+            )
+            for item in access_unknown
+        )
         if not anchors:
             findings.append(
                 _finding(
@@ -563,13 +633,23 @@ def plan_hca02_incremental_options(
                 "collective_pbo_count": len(pbo_objects) - len(villa_pbos),
                 "villa_pbo_count": len(villa_pbos),
                 "total_pbo_count": len(pbo_objects),
+                "new_ptech_count": len(ptech_objects),
+                "new_infrastructure_count": len(infrastructure_objects),
+                "logical_uplink_count": len(infrastructure_objects),
                 "max_drop_distance_m": round(max(drop_distances, default=0.0), 6),
                 "mean_drop_distance_m": round(sum(drop_distances) / len(drop_distances), 6) if drop_distances else 0.0,
                 "p95_drop_distance_m": round(float(pd.Series(drop_distances).quantile(0.95)), 6) if drop_distances else 0.0,
+                "drop_distance_variance_m2": round(
+                    float(pd.Series(drop_distances).var(ddof=0)), 6
+                )
+                if drop_distances
+                else 0.0,
                 "carrier_anchor_count": len(anchors),
-                "carrier_covered_pbo_count": sum(
-                    item.attributes["carrier_anchor_code"] is not None for item in pbo_objects
-                ),
+                "carrier_covered_pbo_count": carrier_covered_pbo_count,
+                "carrier_uncovered_pbo_count": len(pbo_objects) - carrier_covered_pbo_count,
+                "review_gap_total_m": round(review_gap_total_m, 6),
+                "access_mismatch_count": len(access_mismatches),
+                "access_unknown_count": len(access_unknown),
                 "construction_grade": False,
             }
         )

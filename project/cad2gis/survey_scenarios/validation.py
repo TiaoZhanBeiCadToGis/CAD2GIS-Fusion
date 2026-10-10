@@ -7,7 +7,6 @@ from dataclasses import asdict, dataclass
 from numbers import Real
 
 import pandas as pd
-
 from scripts.freeze_design_input import BUSINESS_LAYERS
 
 from .models import (
@@ -318,7 +317,20 @@ def validate_synthesized_scenario(
             codes = [str(value).strip() for value in frame["CODE"] if _present(value) and str(value).strip()]
             duplicates = sorted(code for code, count in Counter(codes).items() if count > 1)
             for code in duplicates:
-                errors.append(_issue("PUBLIC_CODE_DUPLICATE", "public CODE must be unique", layer=layer, object_code=code))
+                issue = _issue(
+                    "PUBLIC_CODE_DUPLICATE_ALLOWED"
+                    if layer in policy.allowed_duplicate_code_layers
+                    else "PUBLIC_CODE_DUPLICATE",
+                    "source duplicate CODE is retained for review"
+                    if layer in policy.allowed_duplicate_code_layers
+                    else "public CODE must be unique",
+                    layer=layer,
+                    object_code=code,
+                )
+                if layer in policy.allowed_duplicate_code_layers:
+                    warnings.append(issue)
+                else:
+                    errors.append(issue)
         if layer in scenario.hidden_layers and _crs_name(frame) != _crs_name(scenario.hidden_layers[layer]):
             errors.append(_issue("PUBLIC_CRS_CHANGED", "public CRS differs from hidden truth", layer=layer))
 
