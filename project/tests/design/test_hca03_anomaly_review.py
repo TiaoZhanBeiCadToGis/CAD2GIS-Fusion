@@ -162,6 +162,35 @@ def test_review_requires_explicit_existing_design_role_and_scenario_scope() -> N
         )
 
 
+def test_review_accepts_complete_layer_mapping_independent_of_mapping_order() -> None:
+    layers = _layers()
+    reversed_layers = dict(reversed(tuple(layers.items())))
+
+    review_input = Hca03ReviewInput.from_layers(
+        reversed_layers,
+        project_id="HCA03",
+        execution_mode=RuleExecutionMode.SCENARIO,
+        source_role="EXISTING_DESIGN_REVIEW",
+    )
+
+    assert tuple(review_input.layers) == BUSINESS_LAYERS
+
+
+def test_review_rejects_nonempty_geometry_layers_without_a_declared_crs() -> None:
+    layers = _layers()
+    layers["CABLE"] = layers["CABLE"].set_crs(None, allow_override=True)
+
+    review_input = Hca03ReviewInput.from_layers(
+        layers,
+        project_id="HCA03",
+        execution_mode=RuleExecutionMode.SCENARIO,
+        source_role="EXISTING_DESIGN_REVIEW",
+    )
+
+    with pytest.raises(StageContractError, match="HCA03_REVIEW_CRS_MISSING"):
+        review_hca03_existing_design(review_input, generated_at=NOW)
+
+
 def test_review_classifies_nr_missing_reference_and_unique_supported_repairs() -> None:
     _, result = _review()
 
@@ -206,6 +235,48 @@ def test_equal_supported_candidates_remain_multiple_and_unselected() -> None:
     assert candidate.anomaly_class is Hca03AnomalyClass.MULTIPLE_CANDIDATES
     assert candidate.proposed_value is None
     assert candidate.candidate_values == ("BPE-01", "BPE-02")
+
+
+def test_duplicate_target_codes_never_collapse_into_a_unique_repair() -> None:
+    layers = _layers()
+    duplicate = layers["BOITE"].loc[layers["BOITE"]["CODE"].eq("BPE-01")].copy(deep=True)
+    duplicate["geometry"] = [Point(-7.57, 33.28)]
+    layers["BOITE"] = pd.concat([layers["BOITE"], duplicate], ignore_index=True)
+
+    _, result = _review(layers)
+    candidate = _candidate(result, "CABLE", "CB-002", "ORIGINE")
+
+    assert candidate.anomaly_class is Hca03AnomalyClass.MULTIPLE_CANDIDATES
+    assert candidate.proposed_value is None
+    assert candidate.candidate_values == ("BPE-01",)
+
+
+def test_bpe_mount_repair_never_selects_an_imb_even_when_code_and_geometry_match() -> None:
+    layers = _layers()
+    bpe_point = layers["BOITE"].loc[layers["BOITE"]["CODE"].eq("BPE-01")].geometry.iloc[0]
+    layers["BOITE"].loc[layers["BOITE"]["CODE"].eq("BPE-01"), "CODE_PTC"] = "IMB-00X"
+    layers["IMB"].loc[layers["IMB"]["CODE"].eq("IMB-001"), "geometry"] = [bpe_point]
+
+    _, result = _review(layers)
+    candidate = _candidate(result, "BOITE", "BPE-01", "CODE_PTC")
+
+    assert candidate.anomaly_class is Hca03AnomalyClass.UNRESOLVED
+    assert candidate.proposed_value is None
+
+
+def test_cable_midspan_proximity_never_supports_a_boite_upstream_repair() -> None:
+    layers = _layers()
+    bpe_point = layers["BOITE"].loc[layers["BOITE"]["CODE"].eq("BPE-01")].geometry.iloc[0]
+    pbo_point = layers["BOITE"].loc[layers["BOITE"]["CODE"].eq("PBO-001")].geometry.iloc[0]
+    layers["CABLE"].loc[layers["CABLE"]["CODE"].eq("CB-001"), "geometry"] = [
+        LineString([bpe_point, pbo_point, Point(-7.5795, 33.2715)])
+    ]
+
+    _, result = _review(layers)
+    candidate = _candidate(result, "BOITE", "PBO-001", "CABLE_AMON")
+
+    assert candidate.anomaly_class is Hca03AnomalyClass.UNRESOLVED
+    assert candidate.proposed_value is None
 
 
 def test_coordinate_conflicts_use_thresholds_without_choosing_an_authority() -> None:

@@ -67,7 +67,7 @@ class Hca03ReviewInput:
         role = str(source_role).strip().upper()
         if role != _REVIEW_ROLE:
             raise StageContractError("HCA03_REVIEW_ROLE_INVALID")
-        if tuple(layers) != BUSINESS_LAYERS:
+        if len(layers) != len(BUSINESS_LAYERS) or set(layers) != set(BUSINESS_LAYERS):
             raise StageContractError("HCA03_REVIEW_LAYER_SET_INVALID")
         copied = MappingProxyType({name: layers[name].copy(deep=True) for name in BUSINESS_LAYERS})
         digest = _digest({name: _canonical_frame(copied[name]) for name in BUSINESS_LAYERS})
@@ -164,7 +164,6 @@ def _levenshtein(left: str, right: str, maximum: int = 1) -> int:
     previous = list(range(len(right) + 1))
     for left_index, left_char in enumerate(left, start=1):
         current = [left_index]
-        row_minimum = left_index
         for right_index, right_char in enumerate(right, start=1):
             value = min(
                 current[-1] + 1,
@@ -172,14 +171,16 @@ def _levenshtein(left: str, right: str, maximum: int = 1) -> int:
                 previous[right_index - 1] + (left_char != right_char),
             )
             current.append(value)
-            row_minimum = min(row_minimum, value)
-        if row_minimum > maximum:
-            return maximum + 1
         previous = current
     return previous[-1]
 
 
 def _metric_layers(review_input: Hca03ReviewInput) -> tuple[object, dict[str, gpd.GeoDataFrame]]:
+    missing_crs = [
+        name for name, frame in review_input.layers.items() if not frame.empty and frame.crs is None
+    ]
+    if missing_crs:
+        raise StageContractError("HCA03_REVIEW_CRS_MISSING", layers=",".join(missing_crs))
     seed = review_input.layers["IMB"]
     metric_crs = seed.estimate_utm_crs() if seed.crs is not None and not seed.empty else None
     if metric_crs is None:
@@ -192,8 +193,8 @@ def _metric_layers(review_input: Hca03ReviewInput) -> tuple[object, dict[str, gp
 
 def _target_rows(
     metric: Mapping[str, gpd.GeoDataFrame], target_layers: Sequence[str]
-) -> dict[str, tuple[str, object]]:
-    rows: dict[str, tuple[str, object]] = {}
+) -> dict[str, list[tuple[str, object]]]:
+    rows: dict[str, list[tuple[str, object]]] = {}
     for layer in target_layers:
         frame = metric[layer]
         if "CODE" not in frame.columns:
@@ -201,8 +202,31 @@ def _target_rows(
         for _, row in frame.iterrows():
             code = _text(row.get("CODE"))
             if code:
-                rows[code] = (layer, row.geometry)
+                rows.setdefault(code, []).append((layer, row.geometry))
     return rows
+
+
+def _target_type_compatible(
+    contract: _ReferenceContract,
+    source_row: pd.Series,
+    target_layer: str,
+) -> bool:
+    if contract.layer != "BOITE" or contract.field != "CODE_PTC":
+        return True
+    boite_type = _text(source_row.get("TYPE")).upper()
+    return (boite_type == "BPE" and target_layer == "PTECH") or (
+        boite_type == "PBO" and target_layer in {"PTECH", "IMB"}
+    )
+
+
+def _line_endpoint_distance(line_geometry: object, point_geometry: object) -> float:
+    parts = tuple(getattr(line_geometry, "geoms", (line_geometry,)))
+    endpoints = [
+        Point(coordinate)
+        for part in parts
+        for coordinate in (part.coords[0], part.coords[-1])
+    ]
+    return min(float(endpoint.distance(point_geometry)) for endpoint in endpoints)
 
 
 def _source_geometry_support(
@@ -216,7 +240,9 @@ def _source_geometry_support(
         return False, None
     if kind == "NONE":
         return False, None
-    if kind == "LINE_TOUCHES_POINT" or kind == "POINT_TO_POINT":
+    if kind == "LINE_TOUCHES_POINT":
+        distance = _line_endpoint_distance(target_geometry, source_geometry)
+    elif kind == "POINT_TO_POINT":
         distance = float(source_geometry.distance(target_geometry))
     elif kind == "LINE_START":
         distance = float(Point(source_geometry.coords[0]).distance(target_geometry))
@@ -305,15 +331,12 @@ def review_hca03_existing_design(
             original = _text(row.get(contract.field))
             if not original:
                 continue
-            if contract.layer == "BOITE" and contract.field == "CODE_PTC":
-                boite_type = _text(row.get("TYPE")).upper()
-                target_layer = targets.get(original, (None, None))[0]
-                valid_type = (boite_type == "BPE" and target_layer == "PTECH") or (
-                    boite_type == "PBO" and target_layer in {"PTECH", "IMB"}
-                )
-            else:
-                valid_type = original in targets
-            if original in targets and valid_type:
+            exact_targets = [
+                target
+                for target in targets.get(original, ())
+                if _target_type_compatible(contract, row, target[0])
+            ]
+            if len(exact_targets) == 1:
                 valid_reference_count += 1
                 continue
             if contract.layer == "IMB" and contract.field == "BPE_CODE" and original.upper() == "NR":
@@ -333,30 +356,47 @@ def review_hca03_existing_design(
                 )
                 continue
             supported: list[tuple[str, float]] = []
+            duplicate_target_code_supported = False
             if contract.repair_allowed:
-                for candidate_code, (_, geometry) in sorted(targets.items()):
-                    if _levenshtein(original, candidate_code, 1) > 1:
+                for candidate_code, target_rows in sorted(targets.items()):
+                    edit_distance = _levenshtein(original, candidate_code, 1)
+                    if edit_distance > 1:
                         continue
-                    geometry_ok, distance = _source_geometry_support(
-                        row, geometry, kind=contract.geometry_kind
-                    )
-                    if geometry_ok:
-                        supported.append((candidate_code, float(distance or 0.0)))
-            candidate_values = tuple(code for code, _ in supported)
-            if len(supported) == 1:
+                    compatible_rows = [
+                        target
+                        for target in target_rows
+                        if _target_type_compatible(contract, row, target[0])
+                    ]
+                    candidate_supports: list[tuple[str, float]] = []
+                    for _, geometry in compatible_rows:
+                        geometry_ok, distance = _source_geometry_support(
+                            row, geometry, kind=contract.geometry_kind
+                        )
+                        if geometry_ok:
+                            candidate_supports.append((candidate_code, float(distance or 0.0)))
+                    if candidate_supports and len(compatible_rows) > 1:
+                        duplicate_target_code_supported = True
+                    supported.extend(candidate_supports)
+            candidate_values = tuple(dict.fromkeys(code for code, _ in supported))
+            if len(supported) == 1 and not duplicate_target_code_supported:
                 anomaly_class = Hca03AnomalyClass.UNIQUE_SUPPORTED
                 proposed = supported[0][0]
                 confidence = 0.9
                 evidence = (
-                    "CODE_EDIT_DISTANCE:1",
+                    f"CODE_EDIT_DISTANCE:{_levenshtein(original, proposed, 1)}",
                     f"GEOMETRY_DISTANCE_M:{supported[0][1]:.6f}",
                     "TYPE_CONTRACT:PASS",
                 )
-            elif len(supported) > 1:
+            elif len(supported) > 1 or duplicate_target_code_supported:
                 anomaly_class = Hca03AnomalyClass.MULTIPLE_CANDIDATES
                 proposed = None
                 confidence = 0.45
-                evidence = ("MULTIPLE_CODE_AND_GEOMETRY_MATCHES", "MANUAL_SELECTION_REQUIRED")
+                evidence = (
+                    "DUPLICATE_TARGET_CODE"
+                    if duplicate_target_code_supported
+                    else "MULTIPLE_CODE_AND_GEOMETRY_MATCHES",
+                    "MANUAL_SELECTION_REQUIRED",
+                )
             else:
                 anomaly_class = Hca03AnomalyClass.UNRESOLVED
                 proposed = None
