@@ -80,6 +80,12 @@ from .hca02_planner import (
     normalize_hca02_incremental_demands,
     run_hca02_assisted_design,
 )
+from .hca03_corridor import (
+    Hca03AccessGap,
+    Hca03CorridorResult,
+    Hca03RouteAlternative,
+    plan_hca03_corridor_alternatives,
+)
 from .hca03_incremental import (
     Hca03DesignObjective,
     Hca03IncrementalOption,
@@ -291,10 +297,12 @@ __all__ = [
     "Hca02InputAuditResult",
     "Hca02Objective",
     "Hca02PlannerInput",
+    "Hca03AccessGap",
     "Hca03AnomalyClass",
     "Hca03AssistedDesignResult",
     "Hca03Cohort",
     "Hca03CoordinateConflict",
+    "Hca03CorridorResult",
     "Hca03Demand",
     "Hca03DemandResult",
     "Hca03DesignObjective",
@@ -305,6 +313,7 @@ __all__ = [
     "Hca03RepairCandidate",
     "Hca03ReviewInput",
     "Hca03ReviewResult",
+    "Hca03RouteAlternative",
     "InputAuditResult",
     "InputRelation",
     "InputValidationIssue",
@@ -385,6 +394,7 @@ __all__ = [
     "plan_eja02_pbos",
     "plan_eja02_service_domain",
     "plan_hca02_incremental_options",
+    "plan_hca03_corridor_alternatives",
     "plan_hca03_incremental_options",
     "plan_stage_recompute",
     "required_pbo_count",
