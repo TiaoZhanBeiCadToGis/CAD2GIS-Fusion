@@ -153,6 +153,20 @@ def test_audit_blocks_scope_mode_answer_and_hidden_truth_leaks() -> None:
     assert all(result.stage_run.blocked_reason_codes for result in (wrong_project, formal, answer, hidden))
 
 
+def test_audit_reports_duplicate_public_resource_codes_without_auto_renaming() -> None:
+    scenario = _scenario(extra_layer="PTECH")
+    frame = scenario.public_layers["PTECH"]
+    frame.loc[1, "CODE"] = "SECRET-PTECH"
+    frame.loc[1, "geometry"] = Point(-7.5839, 33.277)
+
+    result = audit_hca02_input(_input(scenario), rule_digest=RULE_DIGEST, generated_at=NOW)
+
+    duplicate = next(item for item in result.findings if item.code == "RESOURCE_CODE_DUPLICATE")
+    assert duplicate.object_ref == "PTECH:SECRET-PTECH"
+    assert duplicate.blocking is False
+    assert result.report.metrics["duplicate_resource_code_count"] == 1
+
+
 def test_audit_blocks_invalid_status_partition_and_changed_baseline() -> None:
     scenario = _scenario()
     scenario.public_layers["IMB"].at[0, "STATUT"] = "UNKNOWN"
@@ -208,6 +222,42 @@ def test_unknown_target_demand_remains_unknown_and_blocks_candidate_stages() -> 
     assert "NB_LOC_TOT" in target.unknown_fields
     assert "DEMAND_UNKNOWN" in _codes(result)
     assert result.stage_run.blocked_reason_codes == ("DEMAND_UNKNOWN",)
+
+
+def test_unsupported_target_building_type_blocks_candidate_stages() -> None:
+    scenario = _scenario()
+    scenario.public_layers["IMB"].at[55, "TYPE_BATIM"] = "UNKNOWN"
+    planner_input = _input(scenario)
+    audit = audit_hca02_input(planner_input, rule_digest=RULE_DIGEST, generated_at=NOW)
+
+    result = normalize_hca02_incremental_demands(
+        planner_input,
+        audit.stage_run,
+        rule_digest=RULE_DIGEST,
+        generated_at=NOW,
+    )
+
+    assert "BUILDING_TYPE_UNSUPPORTED" in _codes(result)
+    assert result.stage_run.blocked_reason_codes == ("BUILDING_TYPE_UNSUPPORTED",)
+
+
+def test_changed_valid_demand_baseline_is_rechecked_and_blocks_candidate_stages() -> None:
+    scenario = _scenario()
+    scenario.public_layers["IMB"].at[99, "NB_LOC_RES"] = 9
+    scenario.public_layers["IMB"].at[99, "NB_LOC_TOT"] = 9
+    planner_input = _input(scenario)
+    audit = audit_hca02_input(planner_input, rule_digest=RULE_DIGEST, generated_at=NOW)
+
+    result = normalize_hca02_incremental_demands(
+        planner_input,
+        audit.stage_run,
+        rule_digest=RULE_DIGEST,
+        generated_at=NOW,
+    )
+
+    assert "HCA02_DEMAND_TOTAL_MISMATCH" in _codes(result)
+    assert "HCA02_INCREMENTAL_BASELINE_MISMATCH" in _codes(result)
+    assert result.stage_run.blocked_reason_codes
 
 
 def test_non_demand_audit_blocker_stops_normalization() -> None:

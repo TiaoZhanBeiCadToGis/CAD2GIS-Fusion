@@ -127,6 +127,7 @@ class SurveySynthesisPolicy:
     degradation: DegradationRule | None
     output: SynthesisOutputRule
     survey_register: SurveyRegisterRule | None = None
+    allowed_duplicate_code_layers: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -217,15 +218,15 @@ __all__ = [
     "FullDesignSource",
     "LayerAction",
     "ObjectCorrespondence",
-    "ProjectedSurveyScenario",
     "PremiseModel",
+    "ProjectedSurveyScenario",
     "PublicLayerAction",
     "ResourceSynthesisRule",
-    "ScenarioVariant",
     "ScenarioError",
-    "SynthesisOutputRule",
-    "SurveySynthesisPolicy",
+    "ScenarioVariant",
     "SurveyRegisterRule",
     "SurveyScenarioPolicy",
+    "SurveySynthesisPolicy",
+    "SynthesisOutputRule",
     "TransformationRecord",
 ]

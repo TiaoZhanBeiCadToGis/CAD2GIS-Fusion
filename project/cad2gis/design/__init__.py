@@ -70,6 +70,7 @@ from .hca02_incremental import (
     plan_hca02_incremental_options,
 )
 from .hca02_planner import (
+    Hca02AssistedDesignResult,
     Hca02Cohort,
     Hca02Demand,
     Hca02DemandResult,
@@ -77,6 +78,7 @@ from .hca02_planner import (
     Hca02PlannerInput,
     audit_hca02_input,
     normalize_hca02_incremental_demands,
+    run_hca02_assisted_design,
 )
 from .input_package import (
     DesignInputError,
@@ -255,6 +257,7 @@ __all__ = [
     "GapInventory",
     "GapKind",
     "GapSeverity",
+    "Hca02AssistedDesignResult",
     "Hca02Cohort",
     "Hca02Demand",
     "Hca02DemandResult",
@@ -343,6 +346,7 @@ __all__ = [
     "plan_stage_recompute",
     "required_pbo_count",
     "run_eja02_assisted_design",
+    "run_hca02_assisted_design",
     "score_eja02_options",
     "score_scenario",
     "stable_candidate_id",

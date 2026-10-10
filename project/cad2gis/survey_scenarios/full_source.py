@@ -70,6 +70,11 @@ def load_full_design_source(gpkg: Path, policy: SurveySynthesisPolicy) -> FullDe
         raise _fail("SYNTHESIS_SOURCE_CHANGED", "complete-design source changed while it was read")
     if len(crs_values) != 1:
         raise _fail("SYNTHESIS_CRS_MISMATCH", "business layers do not share one CRS", crs=sorted(crs_values))
+    _validate_codes(
+        "full",
+        layers,
+        allowed_duplicate_layers=set(policy.allowed_duplicate_code_layers),
+    )
 
     counts = {layer: len(layers[layer]) for layer in BUSINESS_LAYERS}
     expected = dict(policy.expected_full_counts)
@@ -151,7 +156,11 @@ def load_full_design_directory(
             "complete-design source changed while it was read",
         )
 
-    _validate_codes("full", layers)
+    _validate_codes(
+        "full",
+        layers,
+        allowed_duplicate_layers=set(policy.allowed_duplicate_code_layers),
+    )
     try:
         counts = _validate_counts("full", layers, policy.expected_full_counts)
     except ScenarioError as exc:

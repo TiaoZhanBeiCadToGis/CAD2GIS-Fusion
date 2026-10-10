@@ -5,11 +5,13 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+from collections import Counter
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum
 from numbers import Real
+from pathlib import Path
 from types import MappingProxyType
 from typing import Any
 
@@ -209,6 +211,16 @@ class Hca02DemandResult:
     target_demands: tuple[Hca02Demand, ...]
 
 
+@dataclass(frozen=True)
+class Hca02AssistedDesignResult:
+    planner_input: Hca02PlannerInput
+    audit: Hca02InputAuditResult
+    demand: Hca02DemandResult
+    common_stage_runs: tuple[StageRun, ...]
+    options: tuple[object, ...]
+    summary: Mapping[str, object]
+
+
 def _finding(
     code: str,
     *,
@@ -333,11 +345,28 @@ def audit_hca02_input(
                     object_ref=layer,
                 )
             )
+    duplicate_resource_code_count = 0
     for layer in _PUBLIC_RESOURCE_LAYERS:
         frame = planner_input.public_layers[layer]
         if frame.empty:
             continue
-        public_codes = {str(value).strip() for value in frame.get("CODE", ()) if _present(value)}
+        code_values = [str(value).strip() for value in frame.get("CODE", ()) if _present(value)]
+        public_codes = set(code_values)
+        for code, count in sorted(Counter(code_values).items()):
+            if count <= 1:
+                continue
+            duplicate_resource_code_count += count - 1
+            findings.append(
+                _finding(
+                    "RESOURCE_CODE_DUPLICATE",
+                    rule_ref="HCA02-RESOURCE-IDENTITY",
+                    message=f"{layer} contains {count} public records with the same code.",
+                    action="Review the duplicate identities; do not rename source records automatically.",
+                    object_ref=f"{layer}:{code}",
+                    severity=StageFindingSeverity.WARNING,
+                    blocking=False,
+                )
+            )
         if public_codes != _selection_codes(planner_input, layer):
             findings.append(
                 _finding(
@@ -535,6 +564,7 @@ def audit_hca02_input(
             "frozen_demand": frozen_demand,
             "target_count": target_count,
             "target_demand": target_demand,
+            "duplicate_resource_code_count": duplicate_resource_code_count,
         },
         generated_at=generated_at,
     )
@@ -688,6 +718,21 @@ def normalize_hca02_incremental_demands(
             attributes[canonical] = value
             if not _present(value):
                 unknown_fields.add(canonical)
+        building_type = _optional_text(attributes["TYPE_BATIMENT"])
+        if cohort is Hca02Cohort.TARGET and _normalized(building_type) not in {
+            "IMMEUBLE COLLECTIF",
+            "VILLA",
+        }:
+            findings.append(
+                _finding(
+                    "BUILDING_TYPE_UNSUPPORTED",
+                    rule_ref="MRC-HCA02-MIXED-ACCESS-001",
+                    message="Incremental building type cannot be mapped to a supported access strategy.",
+                    action="Confirm whether the target is a collective building or villa before planning.",
+                    object_ref=f"IMB:{premise_id}",
+                    field_ref="IMB.TYPE_BATIMENT",
+                )
+            )
         demand_id = stable_candidate_id(
             planner_input.scenario_id,
             AssistedDesignStage.DEMAND_NORMALIZATION,
@@ -703,7 +748,7 @@ def normalize_hca02_incremental_demands(
                 residential_demand=values["NB_LOC_RES"],
                 commercial_demand=values["NB_LOC_PRO"],
                 total_demand=values["NB_LOC_TOT"],
-                building_type=_optional_text(attributes["TYPE_BATIMENT"]),
+                building_type=building_type,
                 client_type=_optional_text(attributes["TYPE_CLIENT"]),
                 floor_count=_optional_int(attributes["NB_ETAGE"]),
                 basement_state=_optional_text(attributes["SOUS_SOL"]),
@@ -721,6 +766,37 @@ def normalize_hca02_incremental_demands(
     total_demand = sum(item.total_demand or 0 for item in demands)
     frozen_demand = sum(item.total_demand or 0 for item in frozen)
     target_demand = sum(item.total_demand or 0 for item in targets)
+    if all(item.total_demand is not None for item in demands):
+        if total_demand != 498:
+            findings.append(
+                _finding(
+                    "HCA02_DEMAND_TOTAL_MISMATCH",
+                    rule_ref="HCA02-INPUT-BASELINE",
+                    message="Normalized HCA02 demand does not match the 498-demand research baseline.",
+                    action="Reconcile the public survey demand inventory.",
+                    field_ref="IMB.NB_LOC_TOT",
+                )
+            )
+        if len(frozen) != 55 or frozen_demand != 250:
+            findings.append(
+                _finding(
+                    "HCA02_FROZEN_BASELINE_MISMATCH",
+                    rule_ref="HCA02-INPUT-BASELINE",
+                    message="Normalized frozen cohort differs from 55 buildings and 250 demand.",
+                    action="Reconcile the deployed scenario cohort.",
+                    field_ref="IMB.STATUT",
+                )
+            )
+        if len(targets) != 45 or target_demand != 248:
+            findings.append(
+                _finding(
+                    "HCA02_INCREMENTAL_BASELINE_MISMATCH",
+                    rule_ref="MRC-HCA02-INCREMENTAL-001",
+                    message="Normalized target cohort differs from 45 buildings and 248 demand.",
+                    action="Reconcile the incremental scenario cohort.",
+                    field_ref="IMB.STATUT",
+                )
+            )
     findings_tuple = tuple(findings)
     report = build_stage_review_report(
         stage=AssistedDesignStage.DEMAND_NORMALIZATION,
@@ -750,7 +826,81 @@ def normalize_hca02_incremental_demands(
     return Hca02DemandResult(run, report, findings_tuple, tuple(demands), frozen, targets)
 
 
+def run_hca02_assisted_design(
+    scenario: ProjectedSurveyScenario,
+    *,
+    config_root: Path,
+    mvp_config_path: Path,
+    generated_at: datetime,
+) -> Hca02AssistedDesignResult:
+    """Run the research-only HCA02 incremental chain without publishing GIS outputs."""
+    from .hca02_incremental import plan_hca02_incremental_options
+    from .rule_authority import RuleExecutionContext
+    from .rule_registry import load_engineering_rule_registry
+
+    context = RuleExecutionContext(
+        mode=RuleExecutionMode.SCENARIO,
+        profile_id="MOROCCO_OBSERVED",
+        project_id="HCA02",
+        scenario_id="hca02_mvp_v1",
+    )
+    registry = load_engineering_rule_registry(
+        Path(config_root) / "engineering_rules" / "base.yaml",
+        Path(config_root) / "engineering_rules" / "research" / "morocco_observed.yaml",
+        execution_context=context,
+    )
+    planner_input = Hca02PlannerInput.from_scenario(
+        scenario,
+        project_id="HCA02",
+        execution_mode=RuleExecutionMode.SCENARIO,
+        public_source_roles=("SURVEY_INPUT", "EXISTING_RESOURCE"),
+    )
+    audit = audit_hca02_input(
+        planner_input,
+        rule_digest=registry.digest,
+        generated_at=generated_at,
+    )
+    demand = normalize_hca02_incremental_demands(
+        planner_input,
+        audit.stage_run,
+        rule_digest=registry.digest,
+        generated_at=generated_at,
+    )
+    common = (audit.stage_run, demand.stage_run)
+    options: tuple[object, ...] = ()
+    if not demand.stage_run.blocked_reason_codes:
+        options = plan_hca02_incremental_options(
+            planner_input,
+            demand,
+            registry=registry,
+            execution_context=context,
+            config_path=Path(mvp_config_path),
+            generated_at=generated_at,
+        )
+    summary = MappingProxyType(
+        {
+            "total_count": len(demand.all_demands),
+            "total_demand": sum(int(item.total_demand or 0) for item in demand.all_demands),
+            "frozen_count": len(demand.frozen_demands),
+            "frozen_demand": sum(int(item.total_demand or 0) for item in demand.frozen_demands),
+            "target_count": len(demand.target_demands),
+            "target_demand": sum(int(item.total_demand or 0) for item in demand.target_demands),
+            "option_count": len(options),
+            "construction_grade": False,
+        }
+    )
+    return Hca02AssistedDesignResult(
+        planner_input=planner_input,
+        audit=audit,
+        demand=demand,
+        common_stage_runs=common,
+        options=options,
+        summary=summary,
+    )
+
+
 __all__ = [
+    "Hca02AssistedDesignResult",
     "Hca02Cohort",
     "Hca02Demand",
     "Hca02DemandResult",
@@ -758,4 +908,5 @@ __all__ = [
     "Hca02PlannerInput",
     "audit_hca02_input",
     "normalize_hca02_incremental_demands",
+    "run_hca02_assisted_design",
 ]
