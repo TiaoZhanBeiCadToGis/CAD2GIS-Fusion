@@ -93,6 +93,14 @@ from .hca03_corridor import (
     Hca03RouteAlternative,
     plan_hca03_corridor_alternatives,
 )
+from .hca03_fibre_draft import (
+    Hca03DraftEndpoint,
+    Hca03DraftFibre,
+    Hca03DraftTube,
+    Hca03FibreDemandSlot,
+    Hca03FibreDraftResult,
+    draft_hca03_fibres,
+)
 from .hca03_incremental import (
     Hca03DesignObjective,
     Hca03IncrementalOption,
@@ -324,7 +332,12 @@ __all__ = [
     "Hca03DemandResult",
     "Hca03DesignMode",
     "Hca03DesignObjective",
+    "Hca03DraftEndpoint",
+    "Hca03DraftFibre",
+    "Hca03DraftTube",
     "Hca03DualTrackResult",
+    "Hca03FibreDemandSlot",
+    "Hca03FibreDraftResult",
     "Hca03IncrementalOption",
     "Hca03InputAuditResult",
     "Hca03PlannerInput",
@@ -389,6 +402,7 @@ __all__ = [
     "build_eja02_logical_tree",
     "build_stage_review_report",
     "create_design_version",
+    "draft_hca03_fibres",
     "evaluate_design_readiness",
     "evaluate_eja02_truth",
     "evaluate_structural_constraints",
