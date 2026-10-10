@@ -377,9 +377,20 @@ def _source_deployed_network_closure(
     # Resolve the mutually dependent BOITE/CABLE set to a stable fixed point.
     while True:
         ptech_codes = {_normalized(value) for value in ptech["CODE"] if _normalized(value)}
-        boite = boite.loc[
-            boite["CODE_PTC"].map(_normalized).isin(ptech_codes)
-        ].copy(deep=True)
+        mount_codes = boite["CODE_PTC"].map(_normalized)
+        boite_types = boite.get("TYPE", pd.Series("", index=boite.index)).map(
+            lambda value: _normalized(value).upper()
+        )
+        mount_modes = boite.get("MODE_POSE", pd.Series("", index=boite.index)).map(
+            lambda value: _normalized(value).upper()
+        )
+        ptech_mount = mount_codes.isin(ptech_codes)
+        evidenced_building_mount = (
+            boite_types.eq("PBO")
+            & mount_modes.eq("IMMEUBLE")
+            & mount_codes.isin(imb_codes)
+        )
+        boite = boite.loc[ptech_mount | evidenced_building_mount].copy(deep=True)
         boite_codes = {_normalized(value) for value in boite["CODE"] if _normalized(value)}
         cable_endpoints = site_codes | imb_codes | ptech_codes | boite_codes
         cable = cable.loc[

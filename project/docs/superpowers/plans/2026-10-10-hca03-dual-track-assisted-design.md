@@ -44,27 +44,27 @@
 - Consumes: `SOURCE_DEPLOYED_NETWORK_CLOSURE`, `SurveySynthesisPolicy`, `synthesize_survey_scenario(...)`.
 - Produces: three loadable HCA03 policies and closure support for a deployed PBO whose `CODE_PTC` resolves to a deployed IMB.
 
-- [ ] **Step 1: Write failing HCA03 scenario tests**
+- [x] **Step 1: Write failing HCA03 scenario tests**
 
 Assert 105 public IMB, 776 total demand, masked `BPE_CODE`, minimal empty network layers, exclusion of planned/in-progress resources, retention of a deployed direct-mounted PBO only when its host IMB is deployed, and deterministic conflict degradation.
 
-- [ ] **Step 2: Run tests to verify RED**
+- [x] **Step 2: Run tests to verify RED**
 
 Run: `python -m pytest project/tests/survey_scenarios/test_hca03_scenarios.py -q`
 
 Expected: FAIL because HCA03 policies do not exist and direct-IMB BOITE closure is unsupported.
 
-- [ ] **Step 3: Add policies and the smallest generic closure extension**
+- [x] **Step 3: Add policies and the smallest generic closure extension**
 
 Allow `BOITE.CODE_PTC` to resolve to either a retained PTECH or a deployed IMB. Keep the deployed-IMB gate, upstream-cable closure, stable sorting, omission transformations, and HCA02 behavior unchanged.
 
-- [ ] **Step 4: Run scenario regression tests**
+- [x] **Step 4: Run scenario regression tests**
 
 Run: `python -m pytest project/tests/survey_scenarios/test_hca03_scenarios.py project/tests/survey_scenarios/test_hca02_scenarios.py project/tests/survey_scenarios/test_eja02_scenarios.py -q`
 
 Expected: all tests pass.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 Commit: `feat: 增加HCA03双轨场勘场景`
 
