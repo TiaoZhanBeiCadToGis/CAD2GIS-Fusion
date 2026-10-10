@@ -4,7 +4,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
-from cad2gis.design import Hca03AnomalyClass, run_hca03_dual_track_research
+from cad2gis.design import (
+    Hca03AnomalyClass,
+    Hca03DesignMode,
+    run_hca03_detailed_assisted_design,
+    run_hca03_dual_track_research,
+)
 from cad2gis.survey_scenarios import (
     load_full_design_directory,
     load_survey_synthesis_policy,
@@ -101,3 +106,21 @@ def test_real_hca03_review_and_design_digests_are_deterministic() -> None:
     assert [item.stage_run.business_digest for item in left.assisted_design.options] == [
         item.stage_run.business_digest for item in right.assisted_design.options
     ]
+
+
+def test_real_hca03_detailed_entry_preserves_legacy_base_summary() -> None:
+    policy = load_survey_synthesis_policy(CONFIG / "survey_scenarios" / "hca03_reuse.yaml")
+    source = load_full_design_directory(SOURCE, policy)
+    scenario = synthesize_survey_scenario(source, policy)
+
+    result = run_hca03_detailed_assisted_design(
+        scenario,
+        config_root=CONFIG,
+        mvp_config_path=MVP,
+        design_mode=Hca03DesignMode.CONSERVATIVE,
+        generated_at=NOW,
+    )
+
+    assert result.base.summary["option_count"] == 2
+    assert result.summary["detailed_option_count"] == 4
+    assert result.summary["construction_grade"] is False
