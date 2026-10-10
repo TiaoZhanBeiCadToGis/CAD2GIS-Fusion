@@ -27,7 +27,9 @@ class AssistedDesignStage(str, Enum):
     LOGICAL_TREE = "LOGICAL_TREE"
     ACCESS_AND_PTECH = "ACCESS_AND_PTECH"
     CARRIER_ROUTING = "CARRIER_ROUTING"
+    SCHEME_SELECTION = "SCHEME_SELECTION"
     CABLE_CAPACITY = "CABLE_CAPACITY"
+    FIBRE_DRAFT = "FIBRE_DRAFT"
     FINAL_REVIEW = "FINAL_REVIEW"
 
 
@@ -402,8 +404,10 @@ DEFAULT_STAGE_DEPENDENCIES = tuple(
         (AssistedDesignStage.LOGICAL_TREE, (AssistedDesignStage.BPE_AGGREGATION,)),
         (AssistedDesignStage.ACCESS_AND_PTECH, (AssistedDesignStage.LOGICAL_TREE,)),
         (AssistedDesignStage.CARRIER_ROUTING, (AssistedDesignStage.ACCESS_AND_PTECH,)),
-        (AssistedDesignStage.CABLE_CAPACITY, (AssistedDesignStage.CARRIER_ROUTING,)),
-        (AssistedDesignStage.FINAL_REVIEW, (AssistedDesignStage.CABLE_CAPACITY,)),
+        (AssistedDesignStage.SCHEME_SELECTION, (AssistedDesignStage.CARRIER_ROUTING,)),
+        (AssistedDesignStage.CABLE_CAPACITY, (AssistedDesignStage.SCHEME_SELECTION,)),
+        (AssistedDesignStage.FIBRE_DRAFT, (AssistedDesignStage.CABLE_CAPACITY,)),
+        (AssistedDesignStage.FINAL_REVIEW, (AssistedDesignStage.FIBRE_DRAFT,)),
     )
 )
 
