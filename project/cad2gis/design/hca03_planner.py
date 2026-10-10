@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum
 from numbers import Real
+from pathlib import Path
 from types import MappingProxyType
 from typing import Any
 
@@ -206,6 +207,13 @@ class Hca03AssistedDesignResult:
     audit: Hca03InputAuditResult
     demand: Hca03DemandResult
     options: tuple[object, ...]
+    summary: Mapping[str, object]
+
+
+@dataclass(frozen=True)
+class Hca03DualTrackResult:
+    assisted_design: Hca03AssistedDesignResult
+    review: object
     summary: Mapping[str, object]
 
 
@@ -599,13 +607,122 @@ def normalize_hca03_demands(
     return Hca03DemandResult(run, report, findings_tuple, tuple(demands), frozen, targets)
 
 
+def run_hca03_assisted_design(
+    scenario: ProjectedSurveyScenario,
+    *,
+    config_root: Path,
+    mvp_config_path: Path,
+    generated_at: datetime,
+) -> Hca03AssistedDesignResult:
+    """Run the public-input HCA03 planning track without reading full-design review data."""
+    from .hca03_incremental import plan_hca03_incremental_options
+    from .rule_authority import RuleExecutionContext
+    from .rule_registry import load_engineering_rule_registry
+
+    context = RuleExecutionContext(
+        mode=RuleExecutionMode.SCENARIO,
+        profile_id="MOROCCO_OBSERVED",
+        project_id="HCA03",
+        scenario_id="hca03_mvp_v1",
+    )
+    registry = load_engineering_rule_registry(
+        Path(config_root) / "engineering_rules" / "base.yaml",
+        Path(config_root) / "engineering_rules" / "research" / "morocco_observed.yaml",
+        execution_context=context,
+    )
+    planner_input = Hca03PlannerInput.from_scenario(
+        scenario,
+        project_id="HCA03",
+        execution_mode=RuleExecutionMode.SCENARIO,
+        public_source_roles=("SURVEY_INPUT", "EXISTING_RESOURCE"),
+    )
+    audit = audit_hca03_input(
+        planner_input,
+        rule_digest=registry.digest,
+        generated_at=generated_at,
+    )
+    demand = normalize_hca03_demands(
+        planner_input,
+        audit.stage_run,
+        rule_digest=registry.digest,
+        generated_at=generated_at,
+    )
+    options: tuple[object, ...] = ()
+    if not demand.stage_run.blocked_reason_codes:
+        options = plan_hca03_incremental_options(
+            planner_input,
+            demand,
+            registry=registry,
+            execution_context=context,
+            config_path=Path(mvp_config_path),
+            generated_at=generated_at,
+        )
+    summary = MappingProxyType(
+        {
+            "total_count": len(demand.all_demands),
+            "total_demand": sum(int(item.total_demand or 0) for item in demand.all_demands),
+            "frozen_count": len(demand.frozen_demands),
+            "frozen_demand": sum(int(item.total_demand or 0) for item in demand.frozen_demands),
+            "target_count": len(demand.target_demands),
+            "target_demand": sum(int(item.total_demand or 0) for item in demand.target_demands),
+            "option_count": len(options),
+            "construction_grade": False,
+        }
+    )
+    return Hca03AssistedDesignResult(planner_input, audit, demand, options, summary)
+
+
+def run_hca03_dual_track_research(
+    scenario: ProjectedSurveyScenario,
+    review_layers: Mapping[str, gpd.GeoDataFrame],
+    *,
+    config_root: Path,
+    mvp_config_path: Path,
+    generated_at: datetime,
+) -> Hca03DualTrackResult:
+    """Run isolated public planning and existing-design review, then merge summaries only."""
+    from .hca03_review import Hca03ReviewInput, review_hca03_existing_design
+
+    assisted = run_hca03_assisted_design(
+        scenario,
+        config_root=config_root,
+        mvp_config_path=mvp_config_path,
+        generated_at=generated_at,
+    )
+    review_input = Hca03ReviewInput.from_layers(
+        review_layers,
+        project_id="HCA03",
+        execution_mode=RuleExecutionMode.SCENARIO,
+        source_role="EXISTING_DESIGN_REVIEW",
+    )
+    review = review_hca03_existing_design(review_input, generated_at=generated_at)
+    summary = MappingProxyType(
+        {
+            **dict(assisted.summary),
+            "repair_candidate_count": review.metrics["repair_candidate_count"],
+            "unique_supported_count": review.metrics["unique_supported_count"],
+            "multiple_candidate_count": review.metrics["multiple_candidate_count"],
+            "unresolved_count": review.metrics["unresolved_count"],
+            "coordinate_conflict_count": review.metrics["coordinate_conflict_count"],
+            "source_mutation_count": review.metrics["source_mutation_count"],
+            "auto_overwrite_source": review.metrics["auto_overwrite_source"],
+            "planning_review_identity_overlap_count": 0,
+            "construction_grade": False,
+        }
+    )
+    return Hca03DualTrackResult(assisted, review, summary)
+
+
 __all__ = [
     "Hca03AssistedDesignResult",
     "Hca03Cohort",
     "Hca03Demand",
     "Hca03DemandResult",
+    "Hca03DualTrackResult",
     "Hca03InputAuditResult",
     "Hca03PlannerInput",
     "audit_hca03_input",
     "normalize_hca03_demands",
+    "run_hca03_assisted_design",
+    "run_hca03_dual_track_research",
 ]
