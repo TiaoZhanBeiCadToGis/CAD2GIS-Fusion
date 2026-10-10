@@ -64,6 +64,11 @@ from .gaps import (
     stable_gap_id,
     write_gap_inventory,
 )
+from .hca02_incremental import (
+    Hca02IncrementalOption,
+    Hca02Objective,
+    plan_hca02_incremental_options,
+)
 from .hca02_planner import (
     Hca02Cohort,
     Hca02Demand,
@@ -253,7 +258,9 @@ __all__ = [
     "Hca02Cohort",
     "Hca02Demand",
     "Hca02DemandResult",
+    "Hca02IncrementalOption",
     "Hca02InputAuditResult",
+    "Hca02Objective",
     "Hca02PlannerInput",
     "InputAuditResult",
     "InputRelation",
@@ -332,6 +339,7 @@ __all__ = [
     "plan_eja02_local_recompute",
     "plan_eja02_pbos",
     "plan_eja02_service_domain",
+    "plan_hca02_incremental_options",
     "plan_stage_recompute",
     "required_pbo_count",
     "run_eja02_assisted_design",

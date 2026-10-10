@@ -1,0 +1,32 @@
+schema_version: "1.0"
+config_id: hca02_mvp_v1
+config_version: "2026-10-10"
+profile_id: MOROCCO_OBSERVED
+project_id: HCA02
+random_seed: 3402
+research_rule_refs:
+  - MRC-HCA02-MIXED-ACCESS-001
+  - MRC-HCA02-INCREMENTAL-001
+  - MRC-HCA02-PBO8-001
+test_assumption_rule_refs:
+  - MRC-HCA02-VILLA-DROP-TEST-001
+objectives:
+  - objective_id: REUSE_FIRST
+    villa_radius_factor: 1.0
+  - objective_id: FEWER_NEW_DEVICES
+    villa_radius_factor: 1.0
+  - objective_id: DISTANCE_BALANCED
+    villa_radius_factor: 0.5
+verifiable_metrics:
+  - TOTAL_DEMAND_CONSERVATION
+  - INCREMENTAL_DEMAND_CONSERVATION
+  - TARGET_COVERAGE
+  - PBO_CAPACITY_COMPLIANCE
+  - DROP_DISTANCE_COMPLIANCE
+  - FROZEN_RESOURCE_IMMUTABILITY
+unverifiable_without_more_input:
+  - BPE_PORT_CAPACITY
+  - SPLITTER_CAPACITY
+  - CONSTRUCTION_ROUTE
+  - CONSTRUCTION_COST
+  - OPTICAL_POWER_BUDGET
