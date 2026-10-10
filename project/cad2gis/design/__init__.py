@@ -80,6 +80,13 @@ from .hca02_planner import (
     normalize_hca02_incremental_demands,
     run_hca02_assisted_design,
 )
+from .hca03_capacity import (
+    Hca03BpeLoad,
+    Hca03CableRequirement,
+    Hca03CapacityResult,
+    Hca03DesignMode,
+    plan_hca03_capacity,
+)
 from .hca03_corridor import (
     Hca03AccessGap,
     Hca03CorridorResult,
@@ -307,11 +314,15 @@ __all__ = [
     "Hca03AnomalyClass",
     "Hca03AssistedDesignResult",
     "Hca03BpeAssignment",
+    "Hca03BpeLoad",
+    "Hca03CableRequirement",
+    "Hca03CapacityResult",
     "Hca03Cohort",
     "Hca03CoordinateConflict",
     "Hca03CorridorResult",
     "Hca03Demand",
     "Hca03DemandResult",
+    "Hca03DesignMode",
     "Hca03DesignObjective",
     "Hca03DualTrackResult",
     "Hca03IncrementalOption",
@@ -403,6 +414,7 @@ __all__ = [
     "plan_eja02_pbos",
     "plan_eja02_service_domain",
     "plan_hca02_incremental_options",
+    "plan_hca03_capacity",
     "plan_hca03_corridor_alternatives",
     "plan_hca03_incremental_options",
     "plan_stage_recompute",

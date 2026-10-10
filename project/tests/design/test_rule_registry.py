@@ -681,6 +681,31 @@ def test_repository_base_registry_loads_only_project_independent_safety_rules():
     )
 
 
+def test_hca03_capacity_assumptions_are_scenario_scoped_test_only_rules():
+    config = Path(__file__).parents[2] / "config" / "engineering_rules"
+    context = RuleExecutionContext(
+        mode=RuleExecutionMode.SCENARIO,
+        profile_id="MOROCCO_OBSERVED",
+        project_id="HCA03",
+        scenario_id="hca03_mvp_v1",
+    )
+    registry = load_engineering_rule_registry(
+        config / "base.yaml",
+        config / "research" / "morocco_observed.yaml",
+        execution_context=context,
+    )
+    expected = {
+        "MRC-HCA03-BPE-PBO16-TEST-001",
+        "MRC-HCA03-FIBRE-UNIT-TEST-001",
+    }
+    selected = {rule.rule_id: rule for rule in registry.active_rules(execution_context=context)}
+
+    assert expected <= set(selected)
+    assert all(selected[rule_id].evidence_class is RuleEvidenceClass.TEST_ASSUMPTION for rule_id in expected)
+    assert all(selected[rule_id].authority_level is RuleAuthorityLevel.TEST_ONLY for rule_id in expected)
+    assert all(selected[rule_id].scope_ref == "hca03_mvp_v1" for rule_id in expected)
+
+
 def test_overlay_derived_rule_can_reference_base_rule_and_source(tmp_path):
     base = _write_registry(tmp_path, name="base.yaml")
     derived = deepcopy(VALID_RULE)
