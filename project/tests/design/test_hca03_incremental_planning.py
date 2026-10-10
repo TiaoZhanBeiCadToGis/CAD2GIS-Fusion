@@ -39,6 +39,7 @@ def _replace_scenario(
     source: ProjectedSurveyScenario,
     *,
     public_layers=None,
+    masked_fields=None,
 ) -> ProjectedSurveyScenario:
     return ProjectedSurveyScenario(
         scenario_id=source.scenario_id,
@@ -48,7 +49,7 @@ def _replace_scenario(
         hidden_layers=source.hidden_layers,
         evidence=source.evidence,
         correspondences=source.correspondences,
-        masked_fields=source.masked_fields,
+        masked_fields=source.masked_fields if masked_fields is None else tuple(masked_fields),
         source_fingerprints=source.source_fingerprints,
         semantic_digest=source.semantic_digest,
         transformations=source.transformations,
@@ -143,6 +144,20 @@ def test_hca03_audit_blocks_wrong_scope_mode_unmasked_answers_and_hidden_roles()
     assert "ANSWER_FIELD_NOT_MASKED" in _codes(results[2])
     assert "HIDDEN_TRUTH_LEAK_DETECTED" in _codes(results[3])
     assert all(item.stage_run.blocked_reason_codes for item in results)
+
+
+def test_hca03_audit_requires_explicit_bpe_code_mask_declaration() -> None:
+    source = _scenario()
+    undeclared = _replace_scenario(source, masked_fields=())
+
+    result = audit_hca03_input(
+        _input(undeclared),
+        rule_digest=RULE_DIGEST,
+        generated_at=NOW,
+    )
+
+    assert "ANSWER_FIELD_MASK_DECLARATION_MISSING" in _codes(result)
+    assert result.stage_run.blocked_reason_codes
 
 
 def test_hca03_demand_normalization_rejects_unknown_or_changed_baseline() -> None:

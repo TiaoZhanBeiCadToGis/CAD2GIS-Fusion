@@ -399,6 +399,16 @@ def audit_hca03_input(
                 field_ref="IMB.BPE_CODE",
             )
         )
+    if "IMB.BPE_CODE" not in planner_input.masked_fields:
+        findings.append(
+            _finding(
+                "ANSWER_FIELD_MASK_DECLARATION_MISSING",
+                rule_ref="MRC-BPE-CODE-MASK-001",
+                message="The public scenario does not declare IMB.BPE_CODE as a masked design result.",
+                action="Rebuild the scenario with an explicit IMB.BPE_CODE mask declaration.",
+                field_ref="IMB.BPE_CODE",
+            )
+        )
     metrics = _demand_summary(imb, findings)
     if metrics["demand_total"] != 776:
         findings.append(
