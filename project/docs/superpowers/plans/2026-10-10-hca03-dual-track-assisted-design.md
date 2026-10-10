@@ -81,31 +81,31 @@ Commit: `feat: 增加HCA03双轨场勘场景`
 - Consumes: `ProjectedSurveyScenario`, `StageRun`, `StageReviewReport`, `CandidateObject`, `CandidateRelation`, HCA03 research rules.
 - Produces: `Hca03PlannerInput.from_scenario(...)`, `Hca03Demand`, `Hca03DemandResult`, `audit_hca03_input(...)`, `normalize_hca03_demands(...)`, `Hca03DesignObjective`, `Hca03IncrementalOption`, and `plan_hca03_incremental_options(...)`.
 
-- [ ] **Step 1: Write failing input and option tests**
+- [x] **Step 1: Write failing input and option tests**
 
 Assert one PM, 105/776 total demand, 66/484 frozen demand, 39/292 target demand, and blocking of wrong project/mode, unmasked answers, hidden roles, invalid demand, or altered totals. Assert two deterministic options, 39 PBO8 candidates in each, 39 extra PTECH and vertical carriers only in `INDOOR_PTECH`, separate mount/service relations, complete target coverage, capacity compliance, frozen-resource immutability, and no hidden identifiers.
 
-- [ ] **Step 2: Run tests to verify RED**
+- [x] **Step 2: Run tests to verify RED**
 
 Run: `python -m pytest project/tests/design/test_hca03_incremental_planning.py -q`
 
 Expected: FAIL with missing HCA03 planning API.
 
-- [ ] **Step 3: Implement immutable public input and demand audit**
+- [x] **Step 3: Implement immutable public input and demand audit**
 
 Use `STATUT=DEPLOYE` and `STATUT=EN PROJET` as project-scoped cohort selectors. Preserve evidence, block unknown demand, and compute stable public digests without reading hidden layers.
 
-- [ ] **Step 4: Implement two logical access options**
+- [x] **Step 4: Implement two logical access options**
 
 Generate `ceil(total_demand / 8)` PBO8 candidates at each target geometry. Direct attachment emits distinct mount and service relations; indoor-PTECH emits PTECH, vertical INFRASTRUCTURE, PBO-to-PTECH mount, PTECH-to-IMB access, and PBO-to-IMB service relations. Mark route, product, upstream capacity, and construction checks unverifiable.
 
-- [ ] **Step 5: Run planner regression tests**
+- [x] **Step 5: Run planner regression tests**
 
 Run: `python -m pytest project/tests/design/test_hca03_incremental_planning.py project/tests/design/test_hca02_incremental_planning.py project/tests/design/test_eja02_planner.py -q`
 
 Expected: all tests pass.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 Commit: `feat: 生成HCA03两类增量接入候选`
 
