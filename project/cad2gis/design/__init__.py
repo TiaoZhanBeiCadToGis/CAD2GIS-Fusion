@@ -112,6 +112,12 @@ from .hca03_review import (
     Hca03ReviewResult,
     review_hca03_existing_design,
 )
+from .hca03_scheme import (
+    Hca03BpeAssignment,
+    Hca03RoutingObjective,
+    Hca03SchemeResult,
+    select_hca03_schemes,
+)
 from .input_package import (
     DesignInputError,
     DesignInputManifest,
@@ -300,6 +306,7 @@ __all__ = [
     "Hca03AccessGap",
     "Hca03AnomalyClass",
     "Hca03AssistedDesignResult",
+    "Hca03BpeAssignment",
     "Hca03Cohort",
     "Hca03CoordinateConflict",
     "Hca03CorridorResult",
@@ -314,6 +321,8 @@ __all__ = [
     "Hca03ReviewInput",
     "Hca03ReviewResult",
     "Hca03RouteAlternative",
+    "Hca03RoutingObjective",
+    "Hca03SchemeResult",
     "InputAuditResult",
     "InputRelation",
     "InputValidationIssue",
@@ -405,6 +414,7 @@ __all__ = [
     "run_hca03_dual_track_research",
     "score_eja02_options",
     "score_scenario",
+    "select_hca03_schemes",
     "stable_candidate_id",
     "stable_gap_id",
     "summarize_design_metrics",
