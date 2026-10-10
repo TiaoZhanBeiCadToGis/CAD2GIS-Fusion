@@ -93,6 +93,10 @@ from .hca03_corridor import (
     Hca03RouteAlternative,
     plan_hca03_corridor_alternatives,
 )
+from .hca03_design_review import (
+    Hca03DetailedReviewResult,
+    review_hca03_detailed_option,
+)
 from .hca03_fibre_draft import (
     Hca03DraftEndpoint,
     Hca03DraftFibre,
@@ -111,12 +115,15 @@ from .hca03_planner import (
     Hca03Cohort,
     Hca03Demand,
     Hca03DemandResult,
+    Hca03DetailedDesignResult,
+    Hca03DetailedOptionResult,
     Hca03DualTrackResult,
     Hca03InputAuditResult,
     Hca03PlannerInput,
     audit_hca03_input,
     normalize_hca03_demands,
     run_hca03_assisted_design,
+    run_hca03_detailed_assisted_design,
     run_hca03_dual_track_research,
 )
 from .hca03_review import (
@@ -332,6 +339,9 @@ __all__ = [
     "Hca03DemandResult",
     "Hca03DesignMode",
     "Hca03DesignObjective",
+    "Hca03DetailedDesignResult",
+    "Hca03DetailedOptionResult",
+    "Hca03DetailedReviewResult",
     "Hca03DraftEndpoint",
     "Hca03DraftFibre",
     "Hca03DraftTube",
@@ -433,10 +443,12 @@ __all__ = [
     "plan_hca03_incremental_options",
     "plan_stage_recompute",
     "required_pbo_count",
+    "review_hca03_detailed_option",
     "review_hca03_existing_design",
     "run_eja02_assisted_design",
     "run_hca02_assisted_design",
     "run_hca03_assisted_design",
+    "run_hca03_detailed_assisted_design",
     "run_hca03_dual_track_research",
     "score_eja02_options",
     "score_scenario",

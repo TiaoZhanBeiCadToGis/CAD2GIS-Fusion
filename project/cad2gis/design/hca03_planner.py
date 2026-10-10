@@ -217,6 +217,24 @@ class Hca03DualTrackResult:
     summary: Mapping[str, object]
 
 
+@dataclass(frozen=True)
+class Hca03DetailedOptionResult:
+    option_key: str
+    corridor: object
+    scheme: object
+    capacity: object
+    fibre_draft: object
+    final_review: object
+
+
+@dataclass(frozen=True)
+class Hca03DetailedDesignResult:
+    base: Hca03AssistedDesignResult
+    corridors: tuple[object, ...]
+    options: tuple[Hca03DetailedOptionResult, ...]
+    summary: Mapping[str, object]
+
+
 def _demand_summary(imb: gpd.GeoDataFrame, findings: list[StageFinding]) -> dict[str, int]:
     totals = {
         "demand_total": 0,
@@ -723,16 +741,133 @@ def run_hca03_dual_track_research(
     return Hca03DualTrackResult(assisted, review, summary)
 
 
+def run_hca03_detailed_assisted_design(
+    scenario: ProjectedSurveyScenario,
+    *,
+    config_root: Path,
+    mvp_config_path: Path,
+    design_mode: object = "CONSERVATIVE",
+    generated_at: datetime,
+) -> Hca03DetailedDesignResult:
+    """Run public-only detailed candidates while retaining every blocked corridor audit."""
+    from .hca03_capacity import Hca03DesignMode, plan_hca03_capacity
+    from .hca03_corridor import plan_hca03_corridor_alternatives
+    from .hca03_design_review import review_hca03_detailed_option
+    from .hca03_fibre_draft import draft_hca03_fibres
+    from .hca03_scheme import select_hca03_schemes
+    from .rule_authority import RuleExecutionContext
+    from .rule_registry import load_engineering_rule_registry
+
+    try:
+        mode = Hca03DesignMode(design_mode)
+    except (TypeError, ValueError) as exc:
+        raise StageContractError("HCA03_DESIGN_MODE_INVALID") from exc
+    base = run_hca03_assisted_design(
+        scenario,
+        config_root=config_root,
+        mvp_config_path=mvp_config_path,
+        generated_at=generated_at,
+    )
+    context = RuleExecutionContext(
+        mode=RuleExecutionMode.SCENARIO,
+        profile_id="MOROCCO_OBSERVED",
+        project_id="HCA03",
+        scenario_id="hca03_mvp_v1",
+    )
+    registry = load_engineering_rule_registry(
+        Path(config_root) / "engineering_rules" / "base.yaml",
+        Path(config_root) / "engineering_rules" / "research" / "morocco_observed.yaml",
+        execution_context=context,
+    )
+    corridors: list[object] = []
+    detailed: list[Hca03DetailedOptionResult] = []
+    for access_option in base.options:
+        corridor = plan_hca03_corridor_alternatives(
+            base.planner_input,
+            access_option,
+            rule_digest=registry.digest,
+            generated_at=generated_at,
+        )
+        corridors.append(corridor)
+        if corridor.report.hard_failure_codes:
+            continue
+        for scheme in select_hca03_schemes(
+            base.planner_input,
+            access_option,
+            corridor,
+            rule_digest=registry.digest,
+            generated_at=generated_at,
+        ):
+            if scheme.report.hard_failure_codes:
+                continue
+            capacity = plan_hca03_capacity(
+                base.planner_input,
+                scheme,
+                mode=mode,
+                registry=registry,
+                execution_context=context,
+                generated_at=generated_at,
+            )
+            if capacity.report.hard_failure_codes:
+                continue
+            fibre_draft = draft_hca03_fibres(
+                base.planner_input,
+                capacity,
+                generated_at=generated_at,
+            )
+            if fibre_draft.report.hard_failure_codes:
+                continue
+            final_review = review_hca03_detailed_option(
+                base.planner_input,
+                access_option,
+                corridor,
+                scheme,
+                capacity,
+                fibre_draft,
+                generated_at=generated_at,
+            )
+            option_key = f"{access_option.objective.value}:{scheme.routing_objective.value}"
+            detailed.append(
+                Hca03DetailedOptionResult(
+                    option_key,
+                    corridor,
+                    scheme,
+                    capacity,
+                    fibre_draft,
+                    final_review,
+                )
+            )
+    summary = MappingProxyType(
+        {
+            **dict(base.summary),
+            "design_mode": mode.value,
+            "corridor_count": len(corridors),
+            "blocked_corridor_count": sum(
+                bool(item.report.hard_failure_codes) for item in corridors
+            ),
+            "detailed_option_count": len(detailed),
+            "review_pass_count": sum(
+                not item.final_review.report.hard_failure_codes for item in detailed
+            ),
+            "construction_grade": False,
+        }
+    )
+    return Hca03DetailedDesignResult(base, tuple(corridors), tuple(detailed), summary)
+
+
 __all__ = [
     "Hca03AssistedDesignResult",
     "Hca03Cohort",
     "Hca03Demand",
     "Hca03DemandResult",
+    "Hca03DetailedDesignResult",
+    "Hca03DetailedOptionResult",
     "Hca03DualTrackResult",
     "Hca03InputAuditResult",
     "Hca03PlannerInput",
     "audit_hca03_input",
     "normalize_hca03_demands",
     "run_hca03_assisted_design",
+    "run_hca03_detailed_assisted_design",
     "run_hca03_dual_track_research",
 ]
