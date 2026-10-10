@@ -64,6 +64,15 @@ from .gaps import (
     stable_gap_id,
     write_gap_inventory,
 )
+from .hca02_planner import (
+    Hca02Cohort,
+    Hca02Demand,
+    Hca02DemandResult,
+    Hca02InputAuditResult,
+    Hca02PlannerInput,
+    audit_hca02_input,
+    normalize_hca02_incremental_demands,
+)
 from .input_package import (
     DesignInputError,
     DesignInputManifest,
@@ -241,6 +250,11 @@ __all__ = [
     "GapInventory",
     "GapKind",
     "GapSeverity",
+    "Hca02Cohort",
+    "Hca02Demand",
+    "Hca02DemandResult",
+    "Hca02InputAuditResult",
+    "Hca02PlannerInput",
     "InputAuditResult",
     "InputRelation",
     "InputValidationIssue",
@@ -290,6 +304,7 @@ __all__ = [
     "analyze_engineering_gaps",
     "analyze_evidence_coverage",
     "audit_eja02_input",
+    "audit_hca02_input",
     "authority_is_allowed",
     "build_eja02_logical_tree",
     "build_stage_review_report",
@@ -310,6 +325,7 @@ __all__ = [
     "load_engineering_rule_registry",
     "load_gap_inventory",
     "normalize_eja02_demands",
+    "normalize_hca02_incremental_demands",
     "plan_eja02_access_points",
     "plan_eja02_cable_capacity",
     "plan_eja02_carrier_routes",
