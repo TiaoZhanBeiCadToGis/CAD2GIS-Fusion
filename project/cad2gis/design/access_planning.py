@@ -111,8 +111,24 @@ class PublicCarrierGraph:
 
     @classmethod
     def from_planner_input(cls, planner_input: Eja02PlannerInput) -> PublicCarrierGraph:
-        ptech = planner_input.public_layers["PTECH"]
-        infra = planner_input.public_layers["INFRASTRUCTURE"]
+        return cls.from_layers(
+            planner_input.public_layers["PTECH"],
+            planner_input.public_layers["INFRASTRUCTURE"],
+        )
+
+    @classmethod
+    def from_layers(
+        cls,
+        ptech: gpd.GeoDataFrame,
+        infrastructure: gpd.GeoDataFrame,
+        *,
+        required_status: str = "DEPLOYE",
+    ) -> PublicCarrierGraph:
+        if ptech.crs is None or infrastructure.crs is None:
+            raise StageContractError("CARRIER_CRS_MISSING")
+        if ptech.crs != infrastructure.crs:
+            raise StageContractError("CARRIER_CRS_MISMATCH")
+        status = _norm(required_status)
         nodes: dict[str, Point] = {}
         for _, row in ptech.iterrows():
             code = str(row.get("CODE") or "").strip()
@@ -120,15 +136,17 @@ class PublicCarrierGraph:
             if (
                 code
                 and _norm(row.get("TYPE")) == "CHAMBRE"
-                and _norm(row.get("STATUT")) == "DEPLOYE"
+                and _norm(row.get("STATUT")) == status
                 and geometry is not None
                 and not geometry.is_empty
                 and geometry.geom_type == "Point"
             ):
+                if code in nodes and not nodes[code].equals(geometry):
+                    raise StageContractError("CARRIER_NODE_CODE_DUPLICATE", node_code=code)
                 nodes[code] = geometry
 
         raw_edges: list[tuple[str, str, str, LineString]] = []
-        for _, row in infra.iterrows():
+        for _, row in infrastructure.iterrows():
             code = str(row.get("CODE") or "").strip()
             start = str(row.get("ORIGINE") or "").strip()
             end = str(row.get("EXTREMITE") or "").strip()
@@ -139,7 +157,7 @@ class PublicCarrierGraph:
                 and end in nodes
                 and start != end
                 and _norm(row.get("TYPE")) == "SOUTERRAIN"
-                and _norm(row.get("STATUT")) == "DEPLOYE"
+                and _norm(row.get("STATUT")) == status
                 and geometry is not None
                 and not geometry.is_empty
                 and geometry.geom_type == "LineString"
@@ -148,7 +166,7 @@ class PublicCarrierGraph:
 
         lengths = cls._metric_lengths(
             tuple(item[3] for item in raw_edges),
-            infra.crs,
+            infrastructure.crs,
         )
         edges = tuple(
             _CarrierEdge(start, end, f"INFRASTRUCTURE:{code}", geometry, length)
@@ -182,6 +200,32 @@ class PublicCarrierGraph:
     @property
     def edge_count(self) -> int:
         return len(self._edges)
+
+    def node_point(self, node_id: str) -> Point:
+        if node_id not in self._node_points:
+            raise KeyError(node_id)
+        return Point(self._node_points[node_id].coords[0])
+
+    def connected_components(self) -> tuple[tuple[str, ...], ...]:
+        remaining = set(self._node_points)
+        components: list[tuple[str, ...]] = []
+        while remaining:
+            start = min(remaining)
+            stack = [start]
+            visited: set[str] = set()
+            while stack:
+                node = stack.pop()
+                if node in visited:
+                    continue
+                visited.add(node)
+                stack.extend(
+                    neighbor
+                    for neighbor, _ in reversed(self._adjacency.get(node, ()))
+                    if neighbor not in visited
+                )
+            remaining -= visited
+            components.append(tuple(sorted(visited)))
+        return tuple(sorted(components))
 
     def nearest_nodes(self, point: Point, *, tolerance: float = 1e-12) -> tuple[str, ...]:
         if point is None or point.is_empty or point.geom_type != "Point" or not self._node_points:

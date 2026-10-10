@@ -52,7 +52,9 @@ def test_assisted_design_stage_order_is_fixed() -> None:
         "LOGICAL_TREE",
         "ACCESS_AND_PTECH",
         "CARRIER_ROUTING",
+        "SCHEME_SELECTION",
         "CABLE_CAPACITY",
+        "FIBRE_DRAFT",
         "FINAL_REVIEW",
     ]
 
