@@ -33,6 +33,8 @@ class Hca03DesignMode(str, Enum):
 @dataclass(frozen=True)
 class Hca03CableRequirement:
     requirement_id: str
+    scheme_assignment_id: str
+    premise_id: str
     bpe_code: str
     pbo_candidate_id: str
     required_service_units: int
@@ -203,6 +205,8 @@ def plan_hca03_capacity(
         requirements.append(
             Hca03CableRequirement(
                 requirement_id=requirement_id,
+                scheme_assignment_id=assignment.assignment_id,
+                premise_id=assignment.premise_id,
                 bpe_code=assignment.bpe_code,
                 pbo_candidate_id=assignment.pbo_candidate_id,
                 required_service_units=assignment.allocated_demand,
