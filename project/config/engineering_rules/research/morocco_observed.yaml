@@ -291,6 +291,40 @@ rules:
     design_gates: [DEMAND_AND_PARTITION]
     notes: Exact unassigned building identities remain hidden truth.
     supersedes: null
+  - rule_id: MRC-HCA03-BPE-PBO16-TEST-001
+    rule_version: "1.0.0"
+    title: HCA03 scenario-only 16-core BPE-to-PBO branch catalogue
+    domain: hca03_test_branch_capacity
+    evidence_class: TEST_ASSUMPTION
+    authority_level: TEST_ONLY
+    lifecycle_status: ACTIVE
+    scope_type: SCENARIO
+    scope_ref: hca03_mvp_v1
+    source_refs: [MOROCCO-INVERSE-STUDY]
+    applies_to: [CANDIDATE.CABLE.BPE_TO_PBO.CAPACITY]
+    parameters: {standard_capacity: 16, module_size: 4, formal_product_confirmed: false}
+    dependencies: []
+    derivation: null
+    design_gates: [FIBRE_DETAIL]
+    notes: Algorithm test catalogue only; never a formal Morocco product rule.
+    supersedes: null
+  - rule_id: MRC-HCA03-FIBRE-UNIT-TEST-001
+    rule_version: "1.0.0"
+    title: HCA03 scenario-only service-unit to logical-fibre mapping
+    domain: hca03_test_fibre_unit
+    evidence_class: TEST_ASSUMPTION
+    authority_level: TEST_ONLY
+    lifecycle_status: ACTIVE
+    scope_type: SCENARIO
+    scope_ref: hca03_mvp_v1
+    source_refs: [MOROCCO-INVERSE-STUDY]
+    applies_to: [CANDIDATE.CABLE.REQUIRED_FIBRES]
+    parameters: {fibres_per_service_unit: 1, formal_product_confirmed: false}
+    dependencies: []
+    derivation: null
+    design_gates: [FIBRE_DETAIL]
+    notes: Logical test mapping only; splitter, port and upstream fibre rules remain unknown.
+    supersedes: null
   - rule_id: MRC-EJA02-BPE-SEARCH-TEST-001
     rule_version: "1.0.0"
     title: EJA02 scenario-only BPE count search range
