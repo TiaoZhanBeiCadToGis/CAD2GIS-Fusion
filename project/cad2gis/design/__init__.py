@@ -26,6 +26,7 @@ from .candidate_freeze import (
     AssignmentScope,
     BuildingBoxAssignment,
     FrozenCandidatePackage,
+    freeze_unified_option,
 )
 from .constraints import evaluate_structural_constraints
 from .drop_routing import DROP_GENERATION_RULE, DropRoutingError, generate_drop_scenario
@@ -452,6 +453,7 @@ __all__ = [
     "finalize_eja02_option",
     "freeze_eja02_option",
     "freeze_hca03_option",
+    "freeze_unified_option",
     "generate_drop_scenario",
     "generate_eja02_aggregation_plans",
     "generate_optimization_scenario",
