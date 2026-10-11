@@ -436,7 +436,7 @@ def _route_path(row: list[Any]) -> dict[str, Any]:
     devices: list[str] = []
     statuses: list[str] = []
     for cable_index in (6, 11, 16):
-        if cable_index < len(row) and row[cable_index]:
+        if cable_index < len(row) and str(row[cable_index] or "").startswith(("CDI-", "CTR-")):
             cables.append(str(row[cable_index]))
         device_index = cable_index + 1
         if device_index < len(row) and row[device_index]:
@@ -444,6 +444,8 @@ def _route_path(row: list[Any]) -> dict[str, Any]:
         status_index = cable_index + 2
         if status_index < len(row) and row[status_index]:
             statuses.append(str(row[status_index]))
+    if "ABONNE" in row and "ABONNE" not in statuses:
+        statuses.append("ABONNE")
     return {
         "pm": row[0],
         "destination": row[1],

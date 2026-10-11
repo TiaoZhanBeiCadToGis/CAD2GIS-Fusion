@@ -5513,7 +5513,8 @@
           "statuses": [
             "PASSAGE",
             "PASSAGE",
-            "EPISSURE"
+            "EPISSURE",
+            "ABONNE"
           ]
         },
         {
@@ -5536,7 +5537,8 @@
           "statuses": [
             "PASSAGE",
             "PASSAGE",
-            "EPISSURE"
+            "EPISSURE",
+            "ABONNE"
           ]
         }
       ],
@@ -5596,7 +5598,6 @@
         "BPE-JAD-MAR-1010"
       ],
       "cable_ids": [
-        "ABONNE",
         "CDI-JAD-MAR-01-0031",
         "CDI-JAD-MAR-01-1010"
       ],
@@ -5610,8 +5611,7 @@
           "tube": 5,
           "cables": [
             "CDI-JAD-MAR-01-1010",
-            "CDI-JAD-MAR-01-0031",
-            "ABONNE"
+            "CDI-JAD-MAR-01-0031"
           ],
           "devices": [
             "BPE-JAD-MAR-1010",
@@ -5619,7 +5619,8 @@
           ],
           "statuses": [
             "PASSAGE",
-            "EPISSURE"
+            "EPISSURE",
+            "ABONNE"
           ]
         }
       ],
@@ -5684,7 +5685,6 @@
         "BPE-JAD-MAR-1013"
       ],
       "cable_ids": [
-        "ABONNE",
         "CDI-JAD-MAR-01-0045",
         "CDI-JAD-MAR-01-1013",
         "CDI-JAD-MAR-02-0046"
@@ -5705,8 +5705,7 @@
           "tube": 5,
           "cables": [
             "CDI-JAD-MAR-01-1013",
-            "CDI-JAD-MAR-01-0045",
-            "ABONNE"
+            "CDI-JAD-MAR-01-0045"
           ],
           "devices": [
             "BPE-JAD-MAR-1013",
@@ -5714,7 +5713,8 @@
           ],
           "statuses": [
             "PASSAGE",
-            "EPISSURE"
+            "EPISSURE",
+            "ABONNE"
           ]
         }
       ],
