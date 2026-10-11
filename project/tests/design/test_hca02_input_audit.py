@@ -5,6 +5,8 @@ from types import MappingProxyType
 
 import geopandas as gpd
 import pandas as pd
+from shapely.geometry import Point
+
 from cad2gis.design import (
     AssistedDesignStage,
     Hca02Cohort,
@@ -15,7 +17,6 @@ from cad2gis.design import (
 )
 from cad2gis.survey_scenarios import ProjectedSurveyScenario
 from scripts.freeze_design_input import BUSINESS_LAYERS
-from shapely.geometry import Point
 
 NOW = datetime(2026, 10, 10, 12, 0, tzinfo=timezone.utc)
 RULE_DIGEST = "A" * 64
@@ -34,6 +35,7 @@ def _scenario(
     bpe_value: str | None = None,
     extra_layer: str | None = None,
     crs: str | None = "EPSG:4326",
+    masked_fields: tuple[str, ...] = ("IMB.BPE_CODE",),
 ) -> ProjectedSurveyScenario:
     deployed_demands = [1] * 34 + [8] * 19 + [24, 40]
     planned_demands = [1] * 16 + [8] * 29
@@ -90,7 +92,7 @@ def _scenario(
         hidden_layers=MappingProxyType(hidden),
         evidence=(),
         correspondences=(),
-        masked_fields=("IMB.BPE_CODE",),
+        masked_fields=masked_fields,
         source_fingerprints=MappingProxyType({"public-survey": "B" * 64}),
         semantic_digest="C" * 64,
         transformations=(),
@@ -151,6 +153,17 @@ def test_audit_blocks_scope_mode_answer_and_hidden_truth_leaks() -> None:
     assert "ANSWER_FIELD_NOT_MASKED" in _codes(answer)
     assert "HIDDEN_TRUTH_LEAK_DETECTED" in _codes(hidden)
     assert all(result.stage_run.blocked_reason_codes for result in (wrong_project, formal, answer, hidden))
+
+
+def test_audit_requires_explicit_bpe_code_mask_declaration() -> None:
+    result = audit_hca02_input(
+        _input(_scenario(masked_fields=())),
+        rule_digest=RULE_DIGEST,
+        generated_at=NOW,
+    )
+
+    assert "ANSWER_FIELD_MASK_DECLARATION_MISSING" in _codes(result)
+    assert result.stage_run.blocked_reason_codes
 
 
 def test_audit_reports_duplicate_public_resource_codes_without_auto_renaming() -> None:
