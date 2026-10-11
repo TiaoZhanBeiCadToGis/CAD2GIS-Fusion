@@ -56,6 +56,35 @@ powershell -NoProfile -ExecutionPolicy Bypass -File project/scripts/start-local-
 
 如果任务要求整网设计，应先准备可路由工程底图、需求、现网、容量、规则和禁入约束，并使用后续路线中的设计模块；当前界面不会把缺少依据的自动连线包装成可施工方案。
 
+### 摩洛哥统一辅助设计入口
+
+开发接口 `run_unified_assisted_design` 已把三套摩洛哥研究工作流收敛为同一种请求和摘要格式，设计人员可以用一致方式查看阶段是否完成、为什么阻断、生成多少候选以及使用了哪些业务摘要。统一入口只负责协议和安全边界，不抹平各项目的真实差异：
+
+| 项目 | `BASE` | `DETAILED` | 当前主要用途 |
+|---|---|---|---|
+| EJA02-MRJ02 | 支持 | 不支持 | 完整十阶段树形设计研究与三方案比较 |
+| HCA02 | 支持 | 不支持 | 45栋未分配建筑的混合增量规划 |
+| HCA03 | 支持 | 支持 | 基础接入方案；详细模式增加承载、全局方案、容量与逐纤草案 |
+
+最小调用方式如下。`scenario`必须是经过项目场景策略生成、已显式遮蔽`IMB.BPE_CODE`的公开输入；`config_root`指向项目配置目录；时间必须带时区。
+
+```python
+from cad2gis.design import UnifiedDesignRequest, run_unified_assisted_design
+
+result = run_unified_assisted_design(
+    UnifiedDesignRequest(
+        project_id="HCA03",
+        scenario=scenario,
+        config_root=config_root,
+        generated_at=generated_at,
+        detail_level="DETAILED",
+    )
+)
+summary = result.to_record()
+```
+
+`COMPLETE`表示该阶段至少有一个未阻断的确定性运行，`BLOCKED`表示已经到达但全部被证据门阻断，`NOT_REACHED`表示项目支持但本次未运行，`UNSUPPORTED`表示该适配器没有此能力。摘要不会序列化原生图层、隐藏真值句柄或真实分配编码；发现不同输入摘要混入同一运行时直接拒绝。三套项目的输出当前都固定为`construction_grade=false`，不能据此生成施工指令、正式BOM或未经人工批准的编码修复。
+
 ### EJA02研究型分阶段设计
 
 开发接口已能对EJA02三类内存场景执行十阶段研究流程：输入审计、需求标准化、服务域、PBO、BPE聚合、逻辑树、楼内接入点、承载路由、容量需求和全面审查。设计人员可以比较均衡、少聚合器和承载感知三种候选，锁定或拒绝对象，并在单栋需求变化后只重算相关分支。
