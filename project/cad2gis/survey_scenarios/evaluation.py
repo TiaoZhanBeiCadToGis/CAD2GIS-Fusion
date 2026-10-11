@@ -120,6 +120,74 @@ def _append_once(items: list[str], code: str) -> None:
         items.append(code)
 
 
+def _endpoint_pairs(frame: gpd.GeoDataFrame | None) -> set[tuple[str, str]]:
+    if frame is None or not {"ORIGINE", "EXTREMITE"}.issubset(frame.columns):
+        return set()
+    pairs: set[tuple[str, str]] = set()
+    for _, row in frame.iterrows():
+        if not _present(row["ORIGINE"]) or not _present(row["EXTREMITE"]):
+            continue
+        origin = str(row["ORIGINE"]).strip()
+        extremity = str(row["EXTREMITE"]).strip()
+        if origin != extremity:
+            pairs.add(tuple(sorted((origin, extremity))))
+    return pairs
+
+
+def _topology(
+    site: gpd.GeoDataFrame | None,
+    boite: gpd.GeoDataFrame | None,
+    cable: gpd.GeoDataFrame | None,
+) -> tuple[set[str], int]:
+    roots = _code_set(site)
+    nodes = roots | _code_set(boite)
+    adjacency = {node: set() for node in nodes}
+    edges = {
+        pair
+        for pair in _endpoint_pairs(cable)
+        if pair[0] in nodes and pair[1] in nodes
+    }
+    for left, right in edges:
+        adjacency[left].add(right)
+        adjacency[right].add(left)
+    reachable = set(roots)
+    pending = sorted(roots, reverse=True)
+    while pending:
+        node = pending.pop()
+        for neighbor in sorted(adjacency.get(node, ())):
+            if neighbor not in reachable:
+                reachable.add(neighbor)
+                pending.append(neighbor)
+    unseen = set(nodes)
+    component_count = 0
+    while unseen:
+        component_count += 1
+        component = [min(unseen)]
+        unseen.remove(component[0])
+        while component:
+            node = component.pop()
+            for neighbor in adjacency[node]:
+                if neighbor in unseen:
+                    unseen.remove(neighbor)
+                    component.append(neighbor)
+    cycle_rank = max(len(edges) - len(nodes) + component_count, 0)
+    return reachable, cycle_rank
+
+
+def _precision_recall_f1(
+    result_values: set[object], truth_values: set[object]
+) -> tuple[float, float, float]:
+    matches = len(result_values & truth_values)
+    precision = (
+        matches / len(result_values)
+        if result_values
+        else (1.0 if not truth_values else 0.0)
+    )
+    recall = matches / len(truth_values) if truth_values else 1.0
+    f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+    return precision, recall, f1
+
+
 def evaluate_completed_design(result_gpkg: Path, package_root: Path) -> BenchmarkReport:
     truth = load_evaluation_truth(package_root)
     result_layers, available = _read_result(Path(result_gpkg))
@@ -217,6 +285,39 @@ def evaluate_completed_design(result_gpkg: Path, package_root: Path) -> Benchmar
             ):
                 served_demand += float(row["NB_LOC_TOT"])
     demand_coverage = min(served_demand / truth_demand, 1.0) if truth_demand else 1.0
+    reachable_nodes, cycle_rank = _topology(
+        result_layers.get("SITE"),
+        result_layers.get("BOITE"),
+        result_layers.get("CABLE"),
+    )
+    reachable_boites = result_boites & reachable_nodes
+    root_reachable_boite_ratio = (
+        len(reachable_boites) / len(result_boites) if result_boites else 1.0
+    )
+    root_reachable_demand = 0.0
+    if result_imb is not None and {"NB_LOC_TOT", "BPE_CODE"}.issubset(
+        result_imb.columns
+    ):
+        for _, row in result_imb.iterrows():
+            if (
+                _valid_demand(row["NB_LOC_TOT"])
+                and _present(row["BPE_CODE"])
+                and str(row["BPE_CODE"]).strip() in reachable_boites
+            ):
+                root_reachable_demand += float(row["NB_LOC_TOT"])
+    root_reachable_demand_ratio = (
+        min(root_reachable_demand / truth_demand, 1.0) if truth_demand else 1.0
+    )
+    if demand_coverage < 1.0:
+        _append_once(hard_failures, "DEMAND_NOT_FULLY_COVERED")
+    if root_reachable_demand + 1e-9 < served_demand:
+        _append_once(hard_failures, "SERVED_DEMAND_NOT_ROOT_REACHABLE")
+
+    result_edges = _endpoint_pairs(result_layers.get("CABLE"))
+    truth_edges = _endpoint_pairs(truth.layers["CABLE"])
+    edge_precision, edge_recall, edge_f1 = _precision_recall_f1(
+        set(result_edges), set(truth_edges)
+    )
 
     assignment_match = 1.0
     if result_imb is not None and {"CODE", "BPE_CODE"}.issubset(result_imb.columns) and {"CODE", "BPE_CODE"}.issubset(truth_imb.columns):
@@ -239,7 +340,13 @@ def evaluate_completed_design(result_gpkg: Path, package_root: Path) -> Benchmar
 
     metrics: dict[str, float] = {
         "demand_coverage": demand_coverage,
+        "root_reachable_boite_ratio": root_reachable_boite_ratio,
+        "root_reachable_demand_ratio": root_reachable_demand_ratio,
         "service_assignment_match": assignment_match,
+        "topology_cycle_rank": float(cycle_rank),
+        "topology_edge_f1": edge_f1,
+        "topology_edge_precision": edge_precision,
+        "topology_edge_recall": edge_recall,
         "unresolved_reference_count": float(unresolved_references),
     }
     for layer, item in comparisons.items():
@@ -253,10 +360,40 @@ def evaluate_completed_design(result_gpkg: Path, package_root: Path) -> Benchmar
             "HARD_GATE",
             "VALID_DEMAND_WITH_RESOLVED_RESULT_BOITE_REFERENCE",
         ),
+        "root_reachable_boite_ratio": MetricDetail(
+            metrics["root_reachable_boite_ratio"],
+            "HARD_GATE",
+            "UNDIRECTED_SITE_BOITE_CABLE_GRAPH",
+        ),
+        "root_reachable_demand_ratio": MetricDetail(
+            metrics["root_reachable_demand_ratio"],
+            "HARD_GATE",
+            "SERVED_IMB_TO_ANY_SITE_UNDIRECTED_REACHABILITY",
+        ),
         "service_assignment_match": MetricDetail(
             metrics["service_assignment_match"],
             "SOFT_TRUTH",
             "HISTORICAL_IMB_BPE_CODE",
+        ),
+        "topology_cycle_rank": MetricDetail(
+            metrics["topology_cycle_rank"],
+            "DIAGNOSTIC",
+            "UNDIRECTED_SIMPLE_GRAPH_CYCLE_RANK",
+        ),
+        "topology_edge_f1": MetricDetail(
+            metrics["topology_edge_f1"],
+            "SOFT_TRUTH",
+            "EXACT_UNDIRECTED_ENDPOINT_CODE_PAIR",
+        ),
+        "topology_edge_precision": MetricDetail(
+            metrics["topology_edge_precision"],
+            "SOFT_TRUTH",
+            "EXACT_UNDIRECTED_ENDPOINT_CODE_PAIR",
+        ),
+        "topology_edge_recall": MetricDetail(
+            metrics["topology_edge_recall"],
+            "SOFT_TRUTH",
+            "EXACT_UNDIRECTED_ENDPOINT_CODE_PAIR",
         ),
         "unresolved_reference_count": MetricDetail(
             metrics["unresolved_reference_count"],

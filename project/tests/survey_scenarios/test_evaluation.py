@@ -55,6 +55,10 @@ def test_full_truth_copy_scores_perfectly(package_root, truth_result_gpkg) -> No
     assert report.eligible is True
     assert report.metrics["demand_coverage"] == 1.0
     assert report.metrics["service_assignment_match"] == 1.0
+    assert report.metrics["root_reachable_demand_ratio"] == 1.0
+    assert report.metrics["root_reachable_boite_ratio"] == 1.0
+    assert report.metrics["topology_edge_f1"] == 1.0
+    assert report.metrics["topology_cycle_rank"] == 0.0
     assert all(item.code_f1 == 1.0 for item in report.layers.values())
 
 
@@ -139,5 +143,24 @@ def test_multiple_valid_design_can_score_nonperfect_soft_codes(tmp_path, package
 
     assert report.eligible is True
     assert report.metrics["demand_coverage"] == 1.0
+    assert report.metrics["root_reachable_demand_ratio"] == 1.0
+    assert report.metrics["topology_edge_f1"] < 1.0
     assert report.layers["BOITE"].code_f1 < 1.0
     assert report.layers["CABLE"].code_f1 < 1.0
+
+
+def test_served_demand_must_be_connected_to_a_site_root(tmp_path, package_root) -> None:
+    from cad2gis.survey_scenarios import evaluate_completed_design
+
+    frames = _read_truth_frames(package_root)
+    frames["CABLE"] = frames["CABLE"].iloc[0:0].copy()
+
+    report = evaluate_completed_design(
+        _write_result(tmp_path / "disconnected.gpkg", frames), package_root
+    )
+
+    assert report.metrics["demand_coverage"] == 1.0
+    assert report.metrics["root_reachable_demand_ratio"] == 0.0
+    assert report.metrics["root_reachable_boite_ratio"] == 0.0
+    assert "SERVED_DEMAND_NOT_ROOT_REACHABLE" in report.hard_failures
+    assert report.eligible is False
