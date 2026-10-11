@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import inspect
 import json
 import math
 from dataclasses import FrozenInstanceError, replace
@@ -17,9 +18,28 @@ from cad2gis.design.candidate_evidence import (
     PremiseDemandFact,
     RouteEngineeringFact,
     RouteEvidenceStatus,
+    freeze_candidate_engineering_snapshot,
 )
-from cad2gis.design.candidate_freeze import AssignmentScope
+from cad2gis.design.candidate_freeze import (
+    AssignmentScope,
+    FrozenCandidatePackage,
+    freeze_unified_option,
+)
 from cad2gis.design.stages import StageContractError
+from cad2gis.design.unified_pipeline import (
+    UnifiedDesignRequest,
+    UnifiedDetailLevel,
+    run_unified_assisted_design,
+)
+from cad2gis.survey_scenarios import (
+    load_survey_synthesis_policy,
+    synthesize_survey_scenario,
+)
+from tests.design.test_eja02_routing import _reuse_scenario as eja02_reuse_scenario
+from tests.design.test_hca03_corridor import _carrier_layers
+from tests.design.test_pbo_planning import CONFIG, NOW
+from tests.survey_scenarios.test_hca02_scenarios import _hca02_like_source
+from tests.survey_scenarios.test_hca03_scenarios import _hca03_like_source
 
 
 def _premise(
@@ -121,6 +141,14 @@ def _snapshot(
         fibre_summary=_fibre(),
         missing_input_codes=("UPSTREAM_FIBRE_UNRESOLVED",),
     )
+
+
+def _synthesized(project: str):
+    policy = load_survey_synthesis_policy(
+        CONFIG / "survey_scenarios" / f"{project.lower()}_reuse.yaml"
+    )
+    source = _hca02_like_source() if project == "HCA02" else _hca03_like_source()
+    return synthesize_survey_scenario(source, policy)
 
 
 def test_fact_contracts_are_immutable_digest_bound_and_json_safe() -> None:
@@ -348,3 +376,202 @@ def test_snapshot_rejects_digest_tampering_and_construction_grade_claim() -> Non
         replace(snapshot, snapshot_digest="BAD")
     with pytest.raises(StageContractError, match="CONSTRUCTION_GRADE_FORBIDDEN"):
         replace(snapshot, construction_grade=True)
+
+
+@pytest.mark.parametrize(
+    (
+        "project_id",
+        "scenario",
+        "option_key",
+        "premise_count",
+        "box_count",
+        "demand",
+        "route_status",
+    ),
+    [
+        (
+            "EJA02-MRJ02",
+            eja02_reuse_scenario,
+            "BALANCED_CAPACITY",
+            47,
+            93,
+            804,
+            "REVIEW_GAP",
+        ),
+        (
+            "HCA02",
+            lambda: _synthesized("HCA02"),
+            "REUSE_FIRST",
+            45,
+            32,
+            248,
+            "REVIEW_GAP",
+        ),
+        (
+            "HCA03",
+            lambda: _synthesized("HCA03"),
+            "DIRECT_ATTACHMENT",
+            39,
+            39,
+            292,
+            "UNAVAILABLE",
+        ),
+    ],
+)
+def test_freeze_candidate_engineering_snapshot_normalizes_base_projects(
+    project_id,
+    scenario,
+    option_key,
+    premise_count,
+    box_count,
+    demand,
+    route_status,
+) -> None:
+    result = run_unified_assisted_design(
+        UnifiedDesignRequest(project_id, scenario(), CONFIG, NOW)
+    )
+    package = freeze_unified_option(result, option_key)
+
+    snapshot = freeze_candidate_engineering_snapshot(result, package)
+
+    assert len(snapshot.premise_demands) == premise_count
+    assert len(snapshot.boxes) == box_count
+    assert len(snapshot.routes) == box_count
+    assert sum(item.expected_demand for item in snapshot.premise_demands) == demand
+    assert {item.route_status.value for item in snapshot.routes} == {route_status}
+    assert snapshot.candidate_package_digest == package.package_digest
+    assert {item.capacity_status.value for item in snapshot.boxes} == {
+        "ASSUMPTION_GATED"
+    }
+    assert {item.deployment_role.value for item in snapshot.boxes} == {"NEW"}
+
+
+def test_freeze_candidate_engineering_snapshot_normalizes_hca03_detailed() -> None:
+    result = run_unified_assisted_design(
+        UnifiedDesignRequest(
+            "HCA03",
+            _carrier_layers(),
+            CONFIG,
+            NOW,
+            detail_level=UnifiedDetailLevel.DETAILED,
+        )
+    )
+    package = freeze_unified_option(result, "DIRECT_ATTACHMENT:CORE_LENGTH_MIN")
+
+    snapshot = freeze_candidate_engineering_snapshot(result, package)
+
+    assert len(snapshot.premise_demands) == 39
+    assert len(snapshot.boxes) == 39
+    assert len(snapshot.routes) == 39
+    assert sum(item.expected_demand for item in snapshot.premise_demands) == 292
+    assert {item.route_status.value for item in snapshot.routes} == {"REVIEW_GAP"}
+    assert snapshot.fibre_summary is not None
+    assert snapshot.fibre_summary.required_service_units == 292
+    assert snapshot.fibre_summary.capacity_requirement_count == 39
+    assert snapshot.fibre_summary.selected_capacity_count == 0
+    assert snapshot.fibre_summary.demand_slot_count == 292
+    assert snapshot.fibre_summary.allocated_fibre_count == 0
+    assert snapshot.fibre_summary.upstream_occupancy_resolved is False
+    assert {
+        "CABLE_CATALOGUE_MISSING",
+        "PORT_RULE_MISSING",
+        "SPLITTER_RULE_MISSING",
+        "UPSTREAM_FIBRE_UNRESOLVED",
+    }.issubset(snapshot.missing_input_codes)
+
+
+def test_candidate_engineering_adapter_source_has_no_truth_imports() -> None:
+    from cad2gis.design import candidate_evidence
+
+    source = inspect.getsource(candidate_evidence)
+    assert "truth_evaluation" not in source
+    assert "hca03_truth_evaluation" not in source
+    assert "load_survey_truth" not in source
+
+
+def test_freeze_candidate_engineering_snapshot_rejects_scope_and_digest_mismatch() -> None:
+    result = run_unified_assisted_design(
+        UnifiedDesignRequest("HCA03", _synthesized("HCA03"), CONFIG, NOW)
+    )
+    package = freeze_unified_option(result, "DIRECT_ATTACHMENT")
+    other_digest = FrozenCandidatePackage.create(
+        adapter_id=package.adapter_id,
+        project_id=package.project_id,
+        scenario_id=package.scenario_id,
+        public_digest="F" * 64,
+        option_key=package.option_key,
+        detail_level=package.detail_level,
+        assignment_scope=package.assignment_scope,
+        assignments=package.assignments,
+        engineering_hard_failure_codes=(),
+    )
+    with pytest.raises(StageContractError, match="CANDIDATE_EVIDENCE_SCOPE_MISMATCH"):
+        freeze_candidate_engineering_snapshot(result, other_digest)
+
+    unknown_option = FrozenCandidatePackage.create(
+        adapter_id=package.adapter_id,
+        project_id=package.project_id,
+        scenario_id=package.scenario_id,
+        public_digest=package.public_digest,
+        option_key="UNKNOWN_OPTION",
+        detail_level=package.detail_level,
+        assignment_scope=package.assignment_scope,
+        assignments=package.assignments,
+        engineering_hard_failure_codes=(),
+    )
+    with pytest.raises(StageContractError, match="CANDIDATE_EVIDENCE_OPTION_INVALID"):
+        freeze_candidate_engineering_snapshot(result, unknown_option)
+
+    object.__setattr__(package, "package_digest", "0" * 64)
+    with pytest.raises(StageContractError, match="CANDIDATE_FREEZE_DIGEST_MISMATCH"):
+        freeze_candidate_engineering_snapshot(result, package)
+
+
+def test_freeze_candidate_engineering_snapshot_is_native_order_independent() -> None:
+    result = run_unified_assisted_design(
+        UnifiedDesignRequest("HCA02", _synthesized("HCA02"), CONFIG, NOW)
+    )
+    package = freeze_unified_option(result, "REUSE_FIRST")
+    baseline = freeze_candidate_engineering_snapshot(result, package)
+    option = next(
+        item
+        for item in result.native_result.options
+        if item.objective.value == "REUSE_FIRST"
+    )
+    reordered_option = replace(
+        option,
+        candidate_objects=tuple(reversed(option.candidate_objects)),
+        candidate_relations=tuple(reversed(option.candidate_relations)),
+    )
+    reordered_native = replace(
+        result.native_result,
+        options=tuple(
+            reordered_option if item is option else item
+            for item in reversed(result.native_result.options)
+        ),
+    )
+    reordered = freeze_candidate_engineering_snapshot(
+        replace(result, native_result=reordered_native), package
+    )
+
+    assert reordered.snapshot_digest == baseline.snapshot_digest
+    assert reordered.to_record() == baseline.to_record()
+
+
+def test_real_snapshot_serialization_excludes_private_or_spatial_payloads() -> None:
+    result = run_unified_assisted_design(
+        UnifiedDesignRequest(
+            "HCA03",
+            _carrier_layers(),
+            CONFIG,
+            NOW,
+            detail_level=UnifiedDetailLevel.DETAILED,
+        )
+    )
+    package = freeze_unified_option(result, "DIRECT_ATTACHMENT:CORE_LENGTH_MIN")
+    snapshot = freeze_candidate_engineering_snapshot(result, package)
+
+    payload = json.dumps(snapshot.to_record(), sort_keys=True, allow_nan=False).upper()
+    for forbidden in ("BPE_CODE", "TRUTH_HANDLE", "NATIVE_RESULT", "WKB", "GEOMETRY"):
+        assert forbidden not in payload
+    assert "HIDDEN_TRUTH_ISOLATION" in payload
