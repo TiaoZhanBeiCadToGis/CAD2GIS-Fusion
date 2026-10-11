@@ -27,12 +27,23 @@ class LayerComparison:
 
 
 @dataclass(frozen=True)
+class MetricDetail:
+    value: float | None
+    classification: str
+    basis: str
+    unavailable_reason: str | None = None
+
+
+@dataclass(frozen=True)
 class BenchmarkReport:
+    schema_version: str
     eligible: bool
     hard_failures: list[str]
     warnings: list[str]
     layers: dict[str, LayerComparison]
     metrics: dict[str, float]
+    metric_details: dict[str, MetricDetail]
+    unavailable_metrics: list[str]
     scenario_id: str
     semantic_digest: str
     limitations: list[str]
@@ -236,12 +247,41 @@ def evaluate_completed_design(result_gpkg: Path, package_root: Path) -> Benchmar
             item.result_count / item.truth_count if item.truth_count else (1.0 if item.result_count == 0 else 0.0)
         )
 
+    metric_details: dict[str, MetricDetail] = {
+        "demand_coverage": MetricDetail(
+            metrics["demand_coverage"],
+            "HARD_GATE",
+            "VALID_DEMAND_WITH_RESOLVED_RESULT_BOITE_REFERENCE",
+        ),
+        "service_assignment_match": MetricDetail(
+            metrics["service_assignment_match"],
+            "SOFT_TRUTH",
+            "HISTORICAL_IMB_BPE_CODE",
+        ),
+        "unresolved_reference_count": MetricDetail(
+            metrics["unresolved_reference_count"],
+            "HARD_GATE",
+            "RESULT_REFERENCE_INTEGRITY",
+        ),
+    }
+    for layer in BUSINESS_LAYERS:
+        name = f"object_count_ratio_{layer.lower()}"
+        metric_details[name] = MetricDetail(
+            metrics[name],
+            "SOFT_TRUTH",
+            f"{layer}_OBJECT_COUNT_RATIO",
+        )
+    metric_details = dict(sorted(metric_details.items()))
+
     return BenchmarkReport(
+        schema_version="2.0",
         eligible=not hard_failures,
         hard_failures=hard_failures,
         warnings=warnings,
         layers=comparisons,
         metrics=metrics,
+        metric_details=metric_details,
+        unavailable_metrics=[],
         scenario_id=str(truth.manifest.get("scenario_id", "")),
         semantic_digest=str(truth.manifest.get("semantic_digest", "")),
         limitations=[
@@ -251,4 +291,9 @@ def evaluate_completed_design(result_gpkg: Path, package_root: Path) -> Benchmar
     )
 
 
-__all__ = ["BenchmarkReport", "LayerComparison", "evaluate_completed_design"]
+__all__ = [
+    "BenchmarkReport",
+    "LayerComparison",
+    "MetricDetail",
+    "evaluate_completed_design",
+]

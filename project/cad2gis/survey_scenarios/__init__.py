@@ -2,7 +2,12 @@ from .demand_synthesis import (
     normalize_homepass_demand,
     synthesize_building_access_demand,
 )
-from .evaluation import BenchmarkReport, LayerComparison, evaluate_completed_design
+from .evaluation import (
+    BenchmarkReport,
+    LayerComparison,
+    MetricDetail,
+    evaluate_completed_design,
+)
 from .full_source import load_full_design_directory, load_full_design_source
 from .models import (
     CapacityRule,
@@ -75,6 +80,7 @@ __all__ = [
     "LayerAction",
     "LayerComparison",
     "LayerInventory",
+    "MetricDetail",
     "ObjectCorrespondence",
     "PremiseModel",
     "ProjectedSurveyScenario",
