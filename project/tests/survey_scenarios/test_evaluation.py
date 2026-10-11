@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import json
 import shutil
+from dataclasses import asdict
 from pathlib import Path
 
 import geopandas as gpd
@@ -54,6 +56,26 @@ def test_full_truth_copy_scores_perfectly(package_root, truth_result_gpkg) -> No
     assert report.metrics["demand_coverage"] == 1.0
     assert report.metrics["service_assignment_match"] == 1.0
     assert all(item.code_f1 == 1.0 for item in report.layers.values())
+
+
+def test_report_exposes_deterministic_metric_details_without_hidden_ids(
+    package_root, truth_result_gpkg
+) -> None:
+    from cad2gis.survey_scenarios import evaluate_completed_design
+
+    first = evaluate_completed_design(truth_result_gpkg, package_root)
+    second = evaluate_completed_design(truth_result_gpkg, package_root)
+
+    assert first.schema_version == "2.0"
+    assert tuple(first.metric_details) == tuple(sorted(first.metric_details))
+    assert first.metric_details["demand_coverage"].classification == "HARD_GATE"
+    assert first.metric_details["service_assignment_match"].classification == "SOFT_TRUTH"
+    assert first.metric_details["service_assignment_match"].basis == "HISTORICAL_IMB_BPE_CODE"
+    assert first.unavailable_metrics == []
+    assert asdict(first) == asdict(second)
+    serialized = json.dumps(asdict(first), sort_keys=True, allow_nan=False)
+    assert "PBO-" not in serialized
+    assert "BPE-" not in serialized
 
 
 def test_missing_business_layer_is_hard_failure(tmp_path, package_root) -> None:
