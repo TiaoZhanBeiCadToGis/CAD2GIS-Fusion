@@ -6,6 +6,9 @@ import pytest
 
 from cad2gis.eja01_reverse_engineering import (
     build_base_model,
+    build_example_traces,
+    derive_relations,
+    detect_known_conflicts,
     extract_control_totals,
     inventory_sources,
 )
@@ -21,6 +24,11 @@ def source_root() -> Path:
     if not SOURCE_ROOT.exists():
         pytest.skip(f"EJA01 reference bundle is unavailable: {SOURCE_ROOT}")
     return SOURCE_ROOT
+
+
+@pytest.fixture(scope="module")
+def base_model(source_root: Path) -> dict:
+    return build_base_model(source_root)
 
 
 def test_source_inventory_preserves_distinct_design_copies(source_root: Path) -> None:
@@ -74,13 +82,91 @@ def test_extract_control_totals_matches_frozen_eja01_counts(source_root: Path) -
     }
 
 
-def test_build_base_model_is_json_serializable_and_keeps_records(source_root: Path) -> None:
+def test_build_base_model_is_json_serializable_and_keeps_records(base_model: dict) -> None:
     """Catch returning GeoPandas/numpy objects that downstream JSON cannot consume."""
     import json
 
-    model = build_base_model(source_root)
+    assert base_model["controls"]["design"]["layers"]["CABLE"] == 120
+    assert len(base_model["records"]["survey"]["IMB"]) == 51
+    assert len(base_model["records"]["design"]["BOITE"]) == 118
+    json.dumps(base_model, ensure_ascii=False)
 
-    assert model["controls"]["design"]["layers"]["CABLE"] == 120
-    assert len(model["records"]["survey"]["IMB"]) == 51
-    assert len(model["records"]["design"]["BOITE"]) == 118
-    json.dumps(model, ensure_ascii=False)
+
+def test_imbs_keep_one_to_many_pbo_relations_without_rewriting_bpe_code(
+    base_model: dict,
+) -> None:
+    """Catch loss of the second PBO or replacement of the source BPE_CODE."""
+    relations = derive_relations(base_model)
+    imb_relations = [item for item in relations if item["relation_type"] == "IMB_TO_PBO"]
+
+    counts = [len(item["target_ids"]) for item in imb_relations]
+    assert counts.count(2) == 49
+    assert counts.count(1) == 2
+    assert all(item["allocated_demand"] == item["imb_total_demand"] for item in imb_relations)
+    assert all(
+        item["source_bpe_code"] in item["target_ids"]
+        and len([item["source_bpe_code"]]) == 1
+        for item in imb_relations
+    )
+
+
+def test_known_conflicts_preserve_all_three_demand_totals(base_model: dict) -> None:
+    """Catch silent reconciliation of GIS, box-plan, and routed-fibre totals."""
+    conflicts = detect_known_conflicts(base_model)
+    by_kind = {item["kind"]: item for item in conflicts}
+
+    assert by_kind["DEMAND_TOTAL_DIVERGENCE"]["values"] == {
+        "gis_imb_demand": 1018,
+        "box_plan_pbo_capacity": 998,
+        "routed_abonne_fibres": 984,
+    }
+    assert by_kind["MISSING_PBO_WORKBOOK_RECORDS"]["object_ids"] == [
+        "PBO-JAD-MAR-0046",
+        "PBO-JAD-MAR-0052",
+    ]
+    assert by_kind["PLAN_ROUTE_PBO_MISMATCH"]["differences"] == {
+        "PBO-JAD-MAR-0031": {"plan": 14, "route": 12},
+        "PBO-JAD-MAR-0032": {"plan": 14, "route": 12},
+        "PBO-JAD-MAR-0036": {"plan": 14, "route": 12},
+        "PBO-JAD-MAR-0054": {"plan": 14, "route": 12},
+        "PBO-JAD-MAR-0062": {"plan": 16, "route": 12},
+        "PBO-JAD-MAR-0088": {"plan": 14, "route": 12},
+    }
+
+
+def test_pm_and_splice_semantics_remain_explicit_conflicts(base_model: dict) -> None:
+    """Catch unsafe equality assumptions across GIS and optical workbooks."""
+    conflicts = detect_known_conflicts(base_model)
+    by_kind = {item["kind"]: item for item in conflicts}
+
+    assert by_kind["PBO_CABLE_PM_MISMATCH"]["object_ids"] == [
+        "PBO-JAD-MAR-0046",
+        "PBO-JAD-MAR-0052",
+    ]
+    assert by_kind["NB_SPLICES_NOT_EPISSURE"]["evidence"] == {
+        "object_id": "BPE-JAD-MAR-1007",
+        "gis_nb_splices": 38,
+        "workbook_epissure_cells": 96,
+    }
+    assert all(item["status"] == "CONFLICT" for item in conflicts)
+
+
+def test_three_real_object_traces_cover_complete_and_conflicted_cases(base_model: dict) -> None:
+    """Catch traces that omit demand, topology, fibre evidence, or conflicts."""
+    traces = build_example_traces(base_model)
+    by_id = {item["imb_id"]: item for item in traces}
+
+    assert list(by_id) == [
+        "JAD-MAR-BAT-0003",
+        "JAD-MAR-BAT-0001",
+        "JAD-MAR-BAT-0044",
+    ]
+    assert by_id["JAD-MAR-BAT-0003"]["demand"]["total"] == 20
+    assert by_id["JAD-MAR-BAT-0003"]["pbo_ids"] == [
+        "PBO-JAD-MAR-0026",
+        "PBO-JAD-MAR-0025",
+    ]
+    assert by_id["JAD-MAR-BAT-0003"]["optical_paths"][0]["tray"] == "TDI02-MRJ01"
+    assert by_id["JAD-MAR-BAT-0001"]["conflict_ids"] == ["EJA-CONFLICT-003"]
+    assert "EJA-CONFLICT-002" in by_id["JAD-MAR-BAT-0044"]["conflict_ids"]
+    assert all(item["coordinates"] and item["cable_ids"] for item in traces)
