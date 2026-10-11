@@ -255,6 +255,7 @@ from .unified_pipeline import (
     UnifiedDesignRequest,
     UnifiedDetailLevel,
     UnifiedStageSummary,
+    run_unified_assisted_design,
     supported_design_projects,
 )
 from .validation import validate_design_delivery
@@ -475,6 +476,7 @@ __all__ = [
     "run_hca03_assisted_design",
     "run_hca03_detailed_assisted_design",
     "run_hca03_dual_track_research",
+    "run_unified_assisted_design",
     "score_eja02_options",
     "score_scenario",
     "select_hca03_schemes",
