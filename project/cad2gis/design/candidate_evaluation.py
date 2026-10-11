@@ -31,6 +31,11 @@ class CandidateMetricCategory(str, Enum):
     DATA_COMPLETENESS = "DATA_COMPLETENESS"
 
 
+class NormalizationDirection(str, Enum):
+    HIGHER_IS_BETTER = "HIGHER_IS_BETTER"
+    LOWER_IS_BETTER = "LOWER_IS_BETTER"
+
+
 def _digest(payload: object) -> str:
     encoded = json.dumps(
         payload,
@@ -85,6 +90,248 @@ def _refs(values: object, field: str, *, allow_empty: bool = False) -> tuple[str
     if not normalized and not allow_empty:
         raise StageContractError("CANDIDATE_METRIC_FIELD_INVALID", field=field)
     return normalized
+
+
+@dataclass(frozen=True)
+class MetricNormalizationRule:
+    metric_code: str
+    direction: NormalizationDirection
+    lower_bound: float
+    upper_bound: float
+    rule_refs: tuple[str, ...]
+    rule_digest: str
+
+    def _business_record(self) -> dict[str, object]:
+        return {
+            "metric_code": self.metric_code,
+            "direction": self.direction.value,
+            "lower_bound": self.lower_bound,
+            "upper_bound": self.upper_bound,
+            "rule_refs": list(self.rule_refs),
+        }
+
+    @staticmethod
+    def _normalize(
+        metric_code: object,
+        direction: object,
+        lower_bound: object,
+        upper_bound: object,
+        rule_refs: object,
+    ) -> dict[str, object]:
+        try:
+            lower = _number(lower_bound, "lower_bound")
+            upper = _number(upper_bound, "upper_bound")
+        except StageContractError as exc:
+            raise StageContractError(
+                "CANDIDATE_NORMALIZATION_BOUNDS_INVALID"
+            ) from exc
+        if lower is None or upper is None or float(lower) >= float(upper):
+            raise StageContractError("CANDIDATE_NORMALIZATION_BOUNDS_INVALID")
+        return {
+            "metric_code": _text(metric_code, "metric_code"),
+            "direction": _enum(
+                direction, NormalizationDirection, "direction"
+            ).value,
+            "lower_bound": float(lower),
+            "upper_bound": float(upper),
+            "rule_refs": list(_refs(rule_refs, "rule_refs")),
+        }
+
+    def __post_init__(self) -> None:
+        record = self._normalize(
+            self.metric_code,
+            self.direction,
+            self.lower_bound,
+            self.upper_bound,
+            self.rule_refs,
+        )
+        object.__setattr__(
+            self, "direction", NormalizationDirection(str(record["direction"]))
+        )
+        object.__setattr__(self, "lower_bound", float(record["lower_bound"]))
+        object.__setattr__(self, "upper_bound", float(record["upper_bound"]))
+        object.__setattr__(self, "rule_refs", tuple(record["rule_refs"]))
+        if _sha(self.rule_digest, "rule_digest") != _digest(
+            self._business_record()
+        ):
+            raise StageContractError("CANDIDATE_NORMALIZATION_DIGEST_MISMATCH")
+
+    @classmethod
+    def create(
+        cls,
+        metric_code: str,
+        direction: NormalizationDirection | str,
+        lower_bound: float,
+        upper_bound: float,
+        rule_refs: tuple[str, ...],
+    ) -> MetricNormalizationRule:
+        record = cls._normalize(
+            metric_code, direction, lower_bound, upper_bound, rule_refs
+        )
+        return cls(
+            metric_code=str(record["metric_code"]),
+            direction=NormalizationDirection(str(record["direction"])),
+            lower_bound=float(record["lower_bound"]),
+            upper_bound=float(record["upper_bound"]),
+            rule_refs=tuple(record["rule_refs"]),
+            rule_digest=_digest(record),
+        )
+
+    def normalize(self, value: float) -> float:
+        normalized = _number(value, "normalization_value")
+        if normalized is None:
+            raise StageContractError("CANDIDATE_METRIC_VALUE_INVALID")
+        ratio = (float(normalized) - self.lower_bound) / (
+            self.upper_bound - self.lower_bound
+        )
+        clamped = min(1.0, max(0.0, ratio))
+        if self.direction is NormalizationDirection.LOWER_IS_BETTER:
+            return 1.0 - clamped
+        return clamped
+
+    def to_record(self) -> dict[str, object]:
+        return {**self._business_record(), "rule_digest": self.rule_digest}
+
+
+@dataclass(frozen=True)
+class CandidateScoringPolicy:
+    policy_id: str
+    project_id: str
+    detail_level: str
+    assignment_scope: AssignmentScope
+    metric_weights: tuple[tuple[str, float], ...]
+    required_metric_codes: tuple[str, ...]
+    normalization_rules: tuple[MetricNormalizationRule, ...]
+    authority: str
+    rule_refs: tuple[str, ...]
+    policy_digest: str
+
+    def _business_record(self) -> dict[str, object]:
+        return {
+            "policy_id": self.policy_id,
+            "project_id": self.project_id,
+            "detail_level": self.detail_level,
+            "assignment_scope": self.assignment_scope.value,
+            "metric_weights": [list(item) for item in self.metric_weights],
+            "required_metric_codes": list(self.required_metric_codes),
+            "normalization_rules": [
+                item.to_record() for item in self.normalization_rules
+            ],
+            "authority": self.authority,
+            "rule_refs": list(self.rule_refs),
+        }
+
+    @staticmethod
+    def _normalize(
+        *,
+        policy_id: object,
+        project_id: object,
+        detail_level: object,
+        assignment_scope: object,
+        metric_weights: object,
+        required_metric_codes: object,
+        normalization_rules: object,
+        authority: object,
+        rule_refs: object,
+    ) -> dict[str, object]:
+        try:
+            scope = (
+                assignment_scope
+                if isinstance(assignment_scope, AssignmentScope)
+                else AssignmentScope(str(assignment_scope).strip().upper())
+            )
+        except (TypeError, ValueError) as exc:
+            raise StageContractError("CANDIDATE_SCORING_POLICY_INVALID") from exc
+        if not isinstance(metric_weights, (tuple, list)) or not metric_weights:
+            raise StageContractError("CANDIDATE_SCORING_POLICY_INVALID")
+        weights: list[tuple[str, float]] = []
+        for item in metric_weights:
+            if not isinstance(item, (tuple, list)) or len(item) != 2:
+                raise StageContractError("CANDIDATE_SCORING_POLICY_INVALID")
+            code = _text(item[0], "metric_weight_code")
+            weight = item[1]
+            if (
+                isinstance(weight, bool)
+                or not isinstance(weight, (int, float))
+                or not math.isfinite(float(weight))
+                or float(weight) < 0.0
+            ):
+                raise StageContractError("CANDIDATE_SCORING_POLICY_INVALID")
+            weights.append((code, float(weight)))
+        weight_codes = [item[0] for item in weights]
+        if len(weight_codes) != len(set(weight_codes)) or sum(
+            item[1] for item in weights
+        ) <= 0.0:
+            raise StageContractError("CANDIDATE_SCORING_POLICY_INVALID")
+        required = _refs(required_metric_codes, "required_metric_codes")
+        if not set(weight_codes) <= set(required):
+            raise StageContractError("CANDIDATE_SCORING_POLICY_INVALID")
+        if not isinstance(normalization_rules, (tuple, list)) or not all(
+            isinstance(item, MetricNormalizationRule) for item in normalization_rules
+        ):
+            raise StageContractError("CANDIDATE_SCORING_POLICY_INVALID")
+        rules = tuple(sorted(normalization_rules, key=lambda item: item.metric_code))
+        rule_codes = [item.metric_code for item in rules]
+        if len(rule_codes) != len(set(rule_codes)) or set(rule_codes) != set(required):
+            raise StageContractError("CANDIDATE_SCORING_POLICY_INVALID")
+        return {
+            "policy_id": _text(policy_id, "policy_id"),
+            "project_id": _text(project_id, "project_id"),
+            "detail_level": _text(detail_level, "detail_level").upper(),
+            "assignment_scope": scope,
+            "metric_weights": tuple(sorted(weights)),
+            "required_metric_codes": required,
+            "normalization_rules": rules,
+            "authority": _text(authority, "authority"),
+            "rule_refs": _refs(rule_refs, "rule_refs"),
+        }
+
+    def __post_init__(self) -> None:
+        normalized = self._normalize(
+            policy_id=self.policy_id,
+            project_id=self.project_id,
+            detail_level=self.detail_level,
+            assignment_scope=self.assignment_scope,
+            metric_weights=self.metric_weights,
+            required_metric_codes=self.required_metric_codes,
+            normalization_rules=self.normalization_rules,
+            authority=self.authority,
+            rule_refs=self.rule_refs,
+        )
+        for field in (
+            "policy_id",
+            "project_id",
+            "detail_level",
+            "assignment_scope",
+            "metric_weights",
+            "required_metric_codes",
+            "normalization_rules",
+            "authority",
+            "rule_refs",
+        ):
+            object.__setattr__(self, field, normalized[field])
+        if _sha(self.policy_digest, "policy_digest") != _digest(
+            self._business_record()
+        ):
+            raise StageContractError("CANDIDATE_SCORING_POLICY_DIGEST_MISMATCH")
+
+    @classmethod
+    def create(cls, **values: object) -> CandidateScoringPolicy:
+        normalized = cls._normalize(**values)
+        record = {
+            **normalized,
+            "assignment_scope": normalized["assignment_scope"].value,
+            "metric_weights": [list(item) for item in normalized["metric_weights"]],
+            "required_metric_codes": list(normalized["required_metric_codes"]),
+            "normalization_rules": [
+                item.to_record() for item in normalized["normalization_rules"]
+            ],
+            "rule_refs": list(normalized["rule_refs"]),
+        }
+        return cls(**normalized, policy_digest=_digest(record))
+
+    def to_record(self) -> dict[str, object]:
+        return {**self._business_record(), "policy_digest": self.policy_digest}
 
 
 @dataclass(frozen=True)
@@ -155,6 +402,12 @@ class CandidateMetric:
                 "CANDIDATE_METRIC_VALUE_INVALID", field="denominator"
             )
         normalized_normalized = _number(normalized_value, "normalized_value")
+        if normalized_normalized is not None and not 0.0 <= float(
+            normalized_normalized
+        ) <= 1.0:
+            raise StageContractError(
+                "CANDIDATE_METRIC_VALUE_INVALID", field="normalized_value"
+            )
         return {
             "code": _text(code, "code"),
             "category": _enum(category, CandidateMetricCategory, "category").value,
@@ -243,6 +496,7 @@ class CandidateEngineeringScorecard:
     hard_unverifiable_codes: tuple[str, ...]
     warning_codes: tuple[str, ...]
     unavailable_codes: tuple[str, ...]
+    required_metric_codes: tuple[str, ...]
     policy_id: str | None
     policy_digest: str | None
     total_score: float | None
@@ -271,6 +525,7 @@ class CandidateEngineeringScorecard:
             "hard_unverifiable_codes": list(self.hard_unverifiable_codes),
             "warning_codes": list(self.warning_codes),
             "unavailable_codes": list(self.unavailable_codes),
+            "required_metric_codes": list(self.required_metric_codes),
             "policy_id": self.policy_id,
             "policy_digest": self.policy_digest,
             "total_score": self.total_score,
@@ -322,6 +577,7 @@ class CandidateEngineeringScorecard:
             "hard_unverifiable_codes",
             "warning_codes",
             "unavailable_codes",
+            "required_metric_codes",
         ):
             object.__setattr__(self, field, _refs(getattr(self, field), field, allow_empty=True))
         object.__setattr__(self, "policy_id", _optional_text(self.policy_id, "policy_id"))
@@ -332,6 +588,13 @@ class CandidateEngineeringScorecard:
         )
         if (self.policy_id is None) != (self.policy_digest is None):
             raise StageContractError("CANDIDATE_SCORECARD_POLICY_INVALID")
+        if self.policy_id is None and self.required_metric_codes:
+            raise StageContractError("CANDIDATE_SCORECARD_POLICY_INVALID")
+        if self.policy_id is not None and (
+            not self.required_metric_codes
+            or not set(self.required_metric_codes) <= set(codes)
+        ):
+            raise StageContractError("CANDIDATE_SCORECARD_POLICY_INVALID")
         total = _number(self.total_score, "total_score")
         object.__setattr__(self, "total_score", None if total is None else float(total))
         if self.rank is not None and (
@@ -340,6 +603,10 @@ class CandidateEngineeringScorecard:
             raise StageContractError("CANDIDATE_SCORECARD_VALUE_INVALID", field="rank")
         if self.policy_id is None and (self.total_score is not None or self.rank is not None):
             raise StageContractError("CANDIDATE_SCORECARD_POLICY_INVALID")
+        if self.rank is not None and (
+            self.total_score is None or not self.engineering_eligible
+        ):
+            raise StageContractError("CANDIDATE_SCORECARD_STATE_INVALID")
         if self.construction_grade:
             raise StageContractError("CONSTRUCTION_GRADE_FORBIDDEN")
         object.__setattr__(self, "construction_grade", False)
@@ -365,6 +632,7 @@ class CandidateEngineeringScorecard:
             "hard_unverifiable_codes": list(business["hard_unverifiable_codes"]),
             "warning_codes": list(business["warning_codes"]),
             "unavailable_codes": list(business["unavailable_codes"]),
+            "required_metric_codes": list(business["required_metric_codes"]),
         }
         return cls(**business, scorecard_digest=_digest(record))
 
@@ -953,9 +1221,105 @@ def _quality_metrics(
     return result
 
 
+def _apply_scoring_policy(
+    package: FrozenCandidatePackage,
+    metrics: tuple[CandidateMetric, ...],
+    policy: CandidateScoringPolicy,
+    *,
+    engineering_eligible: bool,
+) -> tuple[tuple[CandidateMetric, ...], float | None, bool]:
+    if (
+        policy.project_id != package.project_id
+        or policy.detail_level != package.detail_level
+        or policy.assignment_scope is not package.assignment_scope
+    ):
+        raise StageContractError("CANDIDATE_SCORING_POLICY_SCOPE_MISMATCH")
+    metric_by_code = {item.code: item for item in metrics}
+    if not set(policy.required_metric_codes) <= set(metric_by_code):
+        raise StageContractError("CANDIDATE_SCORING_POLICY_INVALID")
+    rules = {item.metric_code: item for item in policy.normalization_rules}
+    weighted = dict(policy.metric_weights)
+    scored: list[CandidateMetric] = []
+    weighted_unavailable = False
+    weighted_total = 0.0
+    weight_total = 0.0
+    for metric in metrics:
+        rule = rules.get(metric.code)
+        normalized: float | None = None
+        available = (
+            metric.raw_value is not None
+            and metric.status
+            not in {
+                EngineeringFactStatus.UNVERIFIABLE,
+                EngineeringFactStatus.NOT_APPLICABLE,
+            }
+        )
+        if rule is not None and available:
+            normalized = rule.normalize(float(metric.raw_value))
+        weight = weighted.get(metric.code, 0.0)
+        if weight > 0.0:
+            weight_total += weight
+            if normalized is None:
+                weighted_unavailable = True
+            else:
+                weighted_total += weight * normalized
+        scored.append(
+            CandidateMetric.create(
+                code=metric.code,
+                category=metric.category,
+                status=metric.status,
+                hard=metric.hard,
+                raw_value=metric.raw_value,
+                unit=metric.unit,
+                numerator=metric.numerator,
+                denominator=metric.denominator,
+                normalized_value=normalized,
+                basis=metric.basis,
+                rule_refs=metric.rule_refs,
+                unavailable_code=metric.unavailable_code,
+            )
+        )
+    total = (
+        weighted_total / weight_total
+        if engineering_eligible and not weighted_unavailable
+        else None
+    )
+    return tuple(scored), total, weighted_unavailable
+
+
+def _ranked_scorecard(
+    scorecard: CandidateEngineeringScorecard, rank: int | None
+) -> CandidateEngineeringScorecard:
+    return CandidateEngineeringScorecard.create(
+        adapter_id=scorecard.adapter_id,
+        project_id=scorecard.project_id,
+        scenario_id=scorecard.scenario_id,
+        public_digest=scorecard.public_digest,
+        option_key=scorecard.option_key,
+        detail_level=scorecard.detail_level,
+        assignment_scope=scorecard.assignment_scope,
+        candidate_package_digest=scorecard.candidate_package_digest,
+        snapshot_digest=scorecard.snapshot_digest,
+        metrics=scorecard.metrics,
+        structurally_valid=scorecard.structurally_valid,
+        engineering_eligible=scorecard.engineering_eligible,
+        approval_ready=scorecard.approval_ready,
+        hard_failure_codes=scorecard.hard_failure_codes,
+        hard_unverifiable_codes=scorecard.hard_unverifiable_codes,
+        warning_codes=scorecard.warning_codes,
+        unavailable_codes=scorecard.unavailable_codes,
+        required_metric_codes=scorecard.required_metric_codes,
+        policy_id=scorecard.policy_id,
+        policy_digest=scorecard.policy_digest,
+        total_score=scorecard.total_score,
+        rank=rank,
+    )
+
+
 def evaluate_candidate_engineering(
     package: FrozenCandidatePackage,
     snapshot: CandidateEngineeringSnapshot,
+    policy: CandidateScoringPolicy | None = None,
 ) -> CandidateEngineeringScorecard:
     """Evaluate immutable candidate artifacts without native or private inputs."""
 
@@ -1019,6 +1383,19 @@ def evaluate_candidate_engineering(
     )
     structurally_valid = not hard_errors
     engineering_eligible = structurally_valid and not hard_failures and not hard_unverifiable
+    total_score: float | None = None
+    weighted_unavailable = False
+    if policy is not None:
+        if not isinstance(policy, CandidateScoringPolicy):
+            raise StageContractError("CANDIDATE_SCORING_POLICY_INVALID")
+        metrics, total_score, weighted_unavailable = _apply_scoring_policy(
+            package,
+            metrics,
+            policy,
+            engineering_eligible=engineering_eligible,
+        )
+        if weighted_unavailable:
+            warnings.add("WEIGHTED_METRIC_UNAVAILABLE")
     approval_ready = (
         engineering_eligible
         and not warnings
@@ -1044,10 +1421,58 @@ def evaluate_candidate_engineering(
         hard_unverifiable_codes=tuple(sorted(hard_unverifiable)),
         warning_codes=tuple(sorted(warnings)),
         unavailable_codes=tuple(sorted(unavailable)),
-        policy_id=None,
-        policy_digest=None,
-        total_score=None,
+        required_metric_codes=(
+            () if policy is None else policy.required_metric_codes
+        ),
+        policy_id=None if policy is None else policy.policy_id,
+        policy_digest=None if policy is None else policy.policy_digest,
+        total_score=total_score,
         rank=None,
+    )
+
+
+def rank_candidate_scorecards(
+    scorecards: tuple[CandidateEngineeringScorecard, ...],
+) -> tuple[CandidateEngineeringScorecard, ...]:
+    """Rank only comparable eligible scorecards with fixed policy components."""
+
+    if (
+        not isinstance(scorecards, tuple)
+        or not scorecards
+        or not all(isinstance(item, CandidateEngineeringScorecard) for item in scorecards)
+    ):
+        raise StageContractError("CANDIDATE_RANKING_INPUT_INVALID")
+    cohort = {
+        (
+            item.project_id,
+            item.scenario_id,
+            item.public_digest,
+            item.assignment_scope,
+            item.detail_level,
+            item.policy_digest,
+            item.required_metric_codes,
+        )
+        for item in scorecards
+    }
+    if len(cohort) != 1:
+        raise StageContractError("CANDIDATE_RANKING_COHORT_MISMATCH")
+    eligible = [item for item in scorecards if item.engineering_eligible]
+    if any(item.total_score is None for item in eligible):
+        raise StageContractError("CANDIDATE_SCORE_UNAVAILABLE")
+    ordered_eligible = sorted(
+        eligible,
+        key=lambda item: (-float(item.total_score), item.option_key),
+    )
+    ordered_ineligible = sorted(
+        (item for item in scorecards if not item.engineering_eligible),
+        key=lambda item: item.option_key,
+    )
+    return tuple(
+        [
+            _ranked_scorecard(item, index)
+            for index, item in enumerate(ordered_eligible, start=1)
+        ]
+        + [_ranked_scorecard(item, None) for item in ordered_ineligible]
     )
 
 
@@ -1055,5 +1480,9 @@ __all__ = [
     "CandidateEngineeringScorecard",
     "CandidateMetric",
     "CandidateMetricCategory",
+    "CandidateScoringPolicy",
+    "MetricNormalizationRule",
+    "NormalizationDirection",
     "evaluate_candidate_engineering",
+    "rank_candidate_scorecards",
 ]
