@@ -7,6 +7,7 @@ import json
 import re
 from dataclasses import dataclass
 from enum import Enum
+from numbers import Integral
 
 from .stages import StageContractError
 
@@ -269,8 +270,209 @@ class FrozenCandidatePackage:
         return {**self._business_record(), "package_digest": self.package_digest}
 
 
+def _option_name(option: object) -> str:
+    if hasattr(option, "option_key"):
+        return str(option.option_key)
+    objective = getattr(option, "objective", "")
+    return str(getattr(objective, "value", objective))
+
+
+def _select_option(options: tuple[object, ...], option_key: str) -> object:
+    normalized = _text(option_key, "option_key")
+    matches = [item for item in options if _option_name(item) == normalized]
+    if len(matches) != 1:
+        raise StageContractError("CANDIDATE_OPTION_INVALID", option_key=normalized)
+    return matches[0]
+
+
+def _blocking_codes(runs: tuple[object, ...]) -> tuple[str, ...]:
+    return tuple(
+        sorted(
+            {
+                str(code)
+                for run in runs
+                for code in getattr(run, "blocked_reason_codes", ())
+            }
+        )
+    )
+
+
+def _demand_from_frame(frame: object) -> dict[str, int]:
+    expected: dict[str, int] = {}
+    for _, row in frame.iterrows():
+        premise_id = _text(row.get("CODE"), "IMB.CODE")
+        value = row.get("NB_LOC_TOT")
+        if isinstance(value, bool) or not isinstance(value, Integral) or int(value) <= 0:
+            raise StageContractError(
+                "CANDIDATE_ASSIGNMENT_DEMAND_INVALID", premise_id=premise_id
+            )
+        expected[premise_id] = int(value)
+    return expected
+
+
+def _demand_from_records(records: tuple[object, ...]) -> dict[str, int]:
+    expected: dict[str, int] = {}
+    for item in records:
+        premise_id = _text(getattr(item, "premise_id", ""), "premise_id")
+        value = getattr(item, "total_demand", None)
+        if isinstance(value, bool) or not isinstance(value, Integral) or int(value) <= 0:
+            raise StageContractError(
+                "CANDIDATE_ASSIGNMENT_DEMAND_INVALID", premise_id=premise_id
+            )
+        expected[premise_id] = int(value)
+    return expected
+
+
+def _pbo_allocations(option: object) -> dict[str, object]:
+    return {
+        str(item.candidate_id): getattr(item, "attributes", {}).get("allocated_demand")
+        for item in getattr(option, "candidate_objects", ())
+        if getattr(item, "feature_type", "") == "BOITE"
+        and str(getattr(item, "attributes", {}).get("TYPE", "")).upper() == "PBO"
+    }
+
+
+def _native_assignment_scope(
+    project_id: str,
+    native: object,
+    option_key: str,
+    detail_level: str,
+) -> tuple[
+    object,
+    tuple[object, ...],
+    dict[str, object] | None,
+    dict[str, int],
+    tuple[str, ...],
+    AssignmentScope,
+]:
+    if project_id == "EJA02-MRJ02":
+        option = _select_option(tuple(native.options), option_key)
+        return (
+            option,
+            tuple(option.logical_tree.candidate_relations),
+            None,
+            _demand_from_frame(native.planner_input.public_layers["IMB"]),
+            _blocking_codes(tuple(option.stage_runs)),
+            AssignmentScope.FULL_DEMAND,
+        )
+    if project_id == "HCA02":
+        option = _select_option(tuple(native.options), option_key)
+        return (
+            option,
+            tuple(option.candidate_relations),
+            _pbo_allocations(option),
+            _demand_from_records(tuple(native.demand.target_demands)),
+            _blocking_codes((option.stage_run,)),
+            AssignmentScope.INCREMENTAL_TARGET,
+        )
+    if project_id == "HCA03" and detail_level == "BASE":
+        option = _select_option(tuple(native.options), option_key)
+        return (
+            option,
+            tuple(option.candidate_relations),
+            _pbo_allocations(option),
+            _demand_from_records(tuple(native.demand.target_demands)),
+            _blocking_codes((option.stage_run,)),
+            AssignmentScope.INCREMENTAL_TARGET,
+        )
+    if project_id == "HCA03" and detail_level == "DETAILED":
+        option = _select_option(tuple(native.options), option_key)
+        access_key = _option_name(option).split(":", 1)[0]
+        access_option = _select_option(tuple(native.base.options), access_key)
+        runs = (
+            option.corridor.stage_run,
+            option.scheme.stage_run,
+            option.capacity.stage_run,
+            option.fibre_draft.stage_run,
+            option.final_review.stage_run,
+        )
+        return (
+            option,
+            tuple(access_option.candidate_relations),
+            _pbo_allocations(access_option),
+            _demand_from_records(tuple(native.base.demand.target_demands)),
+            _blocking_codes(runs),
+            AssignmentScope.INCREMENTAL_TARGET,
+        )
+    raise StageContractError("CANDIDATE_FREEZE_ADAPTER_UNSUPPORTED")
+
+
+def freeze_unified_option(result: object, option_key: str) -> FrozenCandidatePackage:
+    """Freeze one reviewed unified option without reading hidden truth."""
+
+    from .unified_pipeline import UnifiedAssistedDesignResult
+
+    if not isinstance(result, UnifiedAssistedDesignResult):
+        raise StageContractError("CANDIDATE_UNIFIED_RESULT_REQUIRED")
+    native = result.native_result
+    planner_input = getattr(native, "planner_input", None)
+    if planner_input is None:
+        planner_input = getattr(getattr(native, "base", None), "planner_input", None)
+    if planner_input is None or planner_input.public_digest != result.public_digest:
+        raise StageContractError("CANDIDATE_FREEZE_SCOPE_MISMATCH")
+    detail_level = result.request.detail_level.value
+    _, relations, pbo_allocations, expected, blockers, scope = _native_assignment_scope(
+        result.request.project_id,
+        native,
+        option_key,
+        detail_level,
+    )
+    if blockers:
+        raise StageContractError("CANDIDATE_FREEZE_BLOCKED", blockers=blockers)
+    accepted_types = {"SERVES_PREMISE", "PBO_TO_IMB"}
+    assignments: list[BuildingBoxAssignment] = []
+    for relation in relations:
+        if str(getattr(relation, "relation_type", "")) not in accepted_types:
+            continue
+        if getattr(relation, "input_version", None) != result.public_digest:
+            raise StageContractError("CANDIDATE_FREEZE_SCOPE_MISMATCH")
+        source = _text(getattr(relation, "source_object_id", ""), "source_object_id")
+        target = _text(getattr(relation, "target_object_id", ""), "target_object_id")
+        if pbo_allocations is not None and source not in pbo_allocations:
+            raise StageContractError("CANDIDATE_ASSIGNMENT_BOX_INVALID")
+        if not target.startswith("IMB:") or len(target) <= 4:
+            raise StageContractError("CANDIDATE_ASSIGNMENT_PREMISE_INVALID")
+        value = getattr(relation, "attributes", {}).get("allocated_demand")
+        if value is None and pbo_allocations is not None:
+            value = pbo_allocations[source]
+        if isinstance(value, bool) or not isinstance(value, Integral):
+            raise StageContractError("CANDIDATE_ASSIGNMENT_DEMAND_INVALID")
+        assignments.append(
+            BuildingBoxAssignment.create(
+                project_id=result.request.project_id,
+                scenario_id=result.request.scenario.scenario_id,
+                premise_id=target[4:],
+                box_candidate_id=source,
+                allocated_demand=int(value),
+                source_relation_id=str(relation.candidate_id),
+                generation_rule=str(relation.generation_rule),
+            )
+        )
+    assigned: dict[str, int] = {}
+    for item in assignments:
+        assigned[item.premise_id] = assigned.get(item.premise_id, 0) + item.allocated_demand
+    if assigned != expected:
+        raise StageContractError(
+            "CANDIDATE_ASSIGNMENT_DEMAND_MISMATCH",
+            expected_count=len(expected),
+            assigned_count=len(assigned),
+        )
+    return FrozenCandidatePackage.create(
+        adapter_id=result.adapter_id,
+        project_id=result.request.project_id,
+        scenario_id=result.request.scenario.scenario_id,
+        public_digest=result.public_digest,
+        option_key=_text(option_key, "option_key"),
+        detail_level=detail_level,
+        assignment_scope=scope,
+        assignments=tuple(assignments),
+        engineering_hard_failure_codes=(),
+    )
+
+
 __all__ = [
     "AssignmentScope",
     "BuildingBoxAssignment",
     "FrozenCandidatePackage",
+    "freeze_unified_option",
 ]
