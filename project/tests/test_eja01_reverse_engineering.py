@@ -181,6 +181,11 @@ def test_three_real_object_traces_cover_complete_and_conflicted_cases(base_model
     assert by_id["JAD-MAR-BAT-0001"]["conflict_ids"] == ["EJA-CONFLICT-003"]
     assert "EJA-CONFLICT-002" in by_id["JAD-MAR-BAT-0044"]["conflict_ids"]
     assert all(item["coordinates"] and item["cable_ids"] for item in traces)
+    assert all(
+        cable_id.startswith(("CDI-", "CTR-"))
+        for item in traces
+        for cable_id in item["cable_ids"]
+    )
 
 
 def test_knowledge_baseline_has_stable_schema_and_evidence_states(source_root: Path) -> None:
@@ -305,3 +310,44 @@ def test_evidence_workbook_has_required_sheets_and_controls() -> None:
         if isinstance(cell.value, str) and cell.value in error_tokens
     ]
     book.close()
+
+
+def test_developer_docx_contains_required_sections_and_evidence() -> None:
+    """Catch a visually polished document that omits required engineering evidence."""
+    from xml.etree import ElementTree
+    from zipfile import ZipFile
+
+    document_path = OUTPUT_DIR / "EJA01设计逻辑逆向说明.docx"
+    if not document_path.exists():
+        pytest.fail("Run build_eja01_reverse_engineering_docx.py before document verification")
+    with ZipFile(document_path) as archive:
+        root = ElementTree.fromstring(archive.read("word/document.xml"))
+    namespace = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
+    all_text = "\n".join(node.text or "" for node in root.findall(".//w:t", namespace))
+    for expected in (
+        "EJA01 光纤入户设计逻辑逆向说明",
+        "1. 结论与适用边界",
+        "2. 文件关系、职责与主键",
+        "3. 从 IMB 需求到 PM、BPE、PBO、光缆和纤芯",
+        "4. 八大 GIS 图层与关联表的边界",
+        "5. 光纤交付状态术语",
+        "6. 三个真实对象的完整拆解",
+        "7. 冲突与不可直接对应项",
+        "8. 面向开发的落地要求",
+        "附录 A：证据状态与来源",
+        "JAD-MAR-BAT-0003",
+        "JAD-MAR-BAT-0001",
+        "JAD-MAR-BAT-0044",
+        "SOURCE_FACT",
+        "DETERMINISTIC_DERIVATION",
+        "REVIEWED_RULE",
+        "HYPOTHESIS",
+        "CONFLICT",
+        "UNRESOLVED",
+        "EJA01_MRJ01_Routes_Optiques.xlsx",
+        "ZPM.shp",
+    ):
+        assert expected in all_text
+    assert len(root.findall(".//w:tbl", namespace)) >= 3
+    for index in range(1, 7):
+        assert f"EJA-CONFLICT-{index:03d}" in all_text
