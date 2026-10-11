@@ -274,4 +274,7 @@ for (const sheetName of ["资料清单", "图层统计", "字段来源", "对象
 }
 const output = await SpreadsheetFile.exportXlsx(workbook);
 await output.save(outputPath);
+// Artifact Tool may emit a large inspect sidecar beside the workbook.  It is
+// QA-only output; keep the delivery directory limited to the five public files.
+await fs.rm(`${outputPath}.inspect.ndjson`, { force: true });
 console.log("wrote EJA01 evidence workbook and eight QA previews");
