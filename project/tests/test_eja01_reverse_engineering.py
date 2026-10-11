@@ -251,3 +251,57 @@ def test_generated_json_files_parse_independently_after_build() -> None:
         scenarios = json.load(handle)
     assert baseline["control_totals"]["design"]["layers"]["BOITE"] == 118
     assert len(scenarios) == 12
+
+
+def test_evidence_workbook_has_required_sheets_and_controls() -> None:
+    """Catch missing sheets, filters, control totals, or developer evidence rows."""
+    from openpyxl import load_workbook
+
+    workbook_path = OUTPUT_DIR / "EJA01字段来源与开发规则.xlsx"
+    if not workbook_path.exists():
+        pytest.fail("Run build_eja01_knowledge_workbook.mjs before workbook verification")
+    book = load_workbook(workbook_path, read_only=False, data_only=False)
+    expected_sheets = [
+        "资料清单",
+        "图层统计",
+        "字段来源",
+        "对象关系",
+        "真实案例",
+        "冲突台账",
+        "测试场景",
+        "开发规则",
+    ]
+    assert book.sheetnames == expected_sheets
+    for sheet in book.worksheets:
+        assert sheet.freeze_panes == "A3"
+        assert len(sheet.tables) == 1
+        assert next(iter(sheet.tables.values())).autoFilter is not None
+        assert sheet.max_row >= 3
+        assert all(sheet.cell(2, column).value for column in range(1, sheet.max_column + 1))
+    stats = book["图层统计"]
+    rows = list(stats.iter_rows(min_row=3, values_only=True))
+    row_by_key = {(row[0], row[1]): row for row in rows}
+    assert row_by_key[("场勘", "IMB")][2] == 51
+    assert row_by_key[("完整设计", "BOITE")][2] == 118
+    assert row_by_key[("完整设计", "CABLE")][2] == 120
+    conflict_ids = {
+        row[0]
+        for row in book["冲突台账"].iter_rows(min_row=3, values_only=True)
+        if row[0]
+    }
+    scenario_ids = {
+        row[0]
+        for row in book["测试场景"].iter_rows(min_row=3, values_only=True)
+        if row[0]
+    }
+    assert conflict_ids == {f"EJA-CONFLICT-{index:03d}" for index in range(1, 7)}
+    assert scenario_ids == {f"EJA-SCENARIO-{index:03d}" for index in range(1, 13)}
+    error_tokens = {"#REF!", "#DIV/0!", "#VALUE!", "#NAME?", "#N/A"}
+    assert not [
+        cell.value
+        for sheet in book.worksheets
+        for row in sheet.iter_rows()
+        for cell in row
+        if isinstance(cell.value, str) and cell.value in error_tokens
+    ]
+    book.close()
