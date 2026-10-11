@@ -366,6 +366,21 @@ def test_route_reachability_and_completeness_states(
     assert _metric(scorecard, "ROUTE_COMPLETENESS").status.value == completeness
 
 
+def test_root_reachability_counts_unreachable_boxes_not_route_rows() -> None:
+    package, snapshot = _artifacts(
+        routes=(
+            _route(route_id="ROUTE-1", reachable=False),
+            _route(route_id="ROUTE-2", reachable=False),
+        )
+    )
+
+    metric = _metric(evaluate_candidate_engineering(package, snapshot), "ROOT_REACHABILITY")
+
+    assert metric.status.value == "FAIL"
+    assert metric.raw_value == 1
+    assert (metric.numerator, metric.denominator) == (0, 1)
+
+
 def test_safety_constraints_and_hard_unverifiable_control_eligibility() -> None:
     package, snapshot = _artifacts()
     passed = evaluate_candidate_engineering(package, snapshot)
@@ -780,8 +795,13 @@ def test_ranking_breaks_ties_by_option_and_keeps_ineligible_unranked() -> None:
 def test_ranking_rejects_mixed_cohorts_and_eligible_unscored_candidates() -> None:
     package, snapshot = _artifacts()
     unscored = evaluate_candidate_engineering(package, snapshot)
-    with pytest.raises(StageContractError, match="CANDIDATE_SCORE_UNAVAILABLE"):
+    with pytest.raises(StageContractError, match="CANDIDATE_SCORING_POLICY_REQUIRED"):
         rank_candidate_scorecards((unscored,))
+
+    _, ineligible_snapshot = _artifacts(routes=(_route(route_status="REVIEW_GAP"),))
+    unscored_ineligible = evaluate_candidate_engineering(package, ineligible_snapshot)
+    with pytest.raises(StageContractError, match="CANDIDATE_SCORING_POLICY_REQUIRED"):
+        rank_candidate_scorecards((unscored_ineligible,))
 
     policy = _policy()
     first = evaluate_candidate_engineering(package, snapshot, policy)

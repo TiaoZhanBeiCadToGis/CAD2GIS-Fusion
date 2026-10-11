@@ -803,18 +803,21 @@ def _hard_metrics(
     routes_by_box: dict[str, list[object]] = defaultdict(list)
     for item in snapshot.routes:
         routes_by_box[item.box_candidate_id].append(item)
-    explicit_false = sum(
-        item.root_reachable is False for item in snapshot.routes
-    )
+    explicit_false_boxes = {
+        box_id
+        for box_id, routes in routes_by_box.items()
+        if any(item.root_reachable is False for item in routes)
+    }
     explicit_true_boxes = {
         box_id
         for box_id, routes in routes_by_box.items()
-        if any(item.root_reachable is True for item in routes)
+        if box_id not in explicit_false_boxes
+        and any(item.root_reachable is True for item in routes)
     }
-    reachability_missing = set(boxes) - explicit_true_boxes
+    reachability_missing = set(boxes) - explicit_true_boxes - explicit_false_boxes
     reachability_status = (
         EngineeringFactStatus.FAIL
-        if explicit_false
+        if explicit_false_boxes
         else EngineeringFactStatus.UNVERIFIABLE
         if reachability_missing
         else EngineeringFactStatus.PASS
@@ -825,7 +828,13 @@ def _hard_metrics(
             CandidateMetricCategory.HARD_GATE,
             reachability_status,
             hard=True,
-            raw=explicit_false if explicit_false else None if reachability_missing else 0,
+            raw=(
+                len(explicit_false_boxes)
+                if explicit_false_boxes
+                else None
+                if reachability_missing
+                else 0
+            ),
             unit="UNREACHABLE_BOX_COUNT",
             numerator=len(explicit_true_boxes),
             denominator=len(boxes),
@@ -1442,6 +1451,8 @@ def rank_candidate_scorecards(
         or not all(isinstance(item, CandidateEngineeringScorecard) for item in scorecards)
     ):
         raise StageContractError("CANDIDATE_RANKING_INPUT_INVALID")
+    if any(item.policy_digest is None for item in scorecards):
+        raise StageContractError("CANDIDATE_SCORING_POLICY_REQUIRED")
     cohort = {
         (
             item.project_id,
