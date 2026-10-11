@@ -1,0 +1,153 @@
+[
+  {
+    "scenario_id": "EJA-SCENARIO-001",
+    "scenario_type": "DEMAND_CHANGE",
+    "base_object": "JAD-MAR-BAT-0003",
+    "mutation": "将 NB_LOC_TOT 从 20 调为 30",
+    "expected_findings": [
+      "重新计算 PBO 数量/容量",
+      "标记原纤芯方案需重算"
+    ],
+    "status": "REVIEWED_RULE",
+    "source_reference": "D:\\挑战杯\\2026年挑战杯\\人工标注\\GIS组提交成果\\GIS组逆向工程参考\\完整设计图\\Plan_de_récolement\\Shape",
+    "auto_repair_allowed": false
+  },
+  {
+    "scenario_id": "EJA-SCENARIO-002",
+    "scenario_type": "PBO_CAPACITY_SHORTAGE",
+    "base_object": "PBO-JAD-MAR-0031",
+    "mutation": "将 CAPACITE 从 24 调为 12，保留需求 14",
+    "expected_findings": [
+      "报告容量不足 2",
+      "禁止发布方案"
+    ],
+    "status": "REVIEWED_RULE",
+    "source_reference": "D:\\挑战杯\\2026年挑战杯\\人工标注\\GIS组提交成果\\GIS组逆向工程参考\\完整设计图\\Plan_de_récolement\\Shape",
+    "auto_repair_allowed": false
+  },
+  {
+    "scenario_id": "EJA-SCENARIO-003",
+    "scenario_type": "MISSING_SECOND_PBO",
+    "base_object": "JAD-MAR-BAT-0003",
+    "mutation": "删除 IMB 到 PBO-JAD-MAR-0025 的关系",
+    "expected_findings": [
+      "关系需求合计 10≠20",
+      "报告第二 PBO 缺失"
+    ],
+    "status": "REVIEWED_RULE",
+    "source_reference": "D:\\挑战杯\\2026年挑战杯\\人工标注\\GIS组提交成果\\GIS组逆向工程参考\\完整设计图\\Plan_de_récolement\\Shape",
+    "auto_repair_allowed": false
+  },
+  {
+    "scenario_id": "EJA-SCENARIO-004",
+    "scenario_type": "BROKEN_CABLE",
+    "base_object": "CDI-JAD-MAR-01-0025",
+    "mutation": "删除该光缆几何中间连接",
+    "expected_findings": [
+      "报告线路断裂",
+      "PBO-JAD-MAR-0025 不可达"
+    ],
+    "status": "REVIEWED_RULE",
+    "source_reference": "D:\\挑战杯\\2026年挑战杯\\人工标注\\GIS组提交成果\\GIS组逆向工程参考\\完整设计图\\Plan_de_récolement\\Shape",
+    "auto_repair_allowed": false
+  },
+  {
+    "scenario_id": "EJA-SCENARIO-005",
+    "scenario_type": "MISSING_ENDPOINT",
+    "base_object": "CDI-JAD-MAR-01-0031",
+    "mutation": "将 EXTREMITE 改为不存在的 PBO",
+    "expected_findings": [
+      "报告端点引用不存在"
+    ],
+    "status": "REVIEWED_RULE",
+    "source_reference": "D:\\挑战杯\\2026年挑战杯\\人工标注\\GIS组提交成果\\GIS组逆向工程参考\\完整设计图\\Plan_de_récolement\\Shape",
+    "auto_repair_allowed": false
+  },
+  {
+    "scenario_id": "EJA-SCENARIO-006",
+    "scenario_type": "WRONG_PM_REFERENCE",
+    "base_object": "CDI-JAD-MAR-02-0046",
+    "mutation": "保留现有 PM2 引用并与 PBO 所属 PM1 对照",
+    "expected_findings": [
+      "报告 PM 引用冲突",
+      "不自动改为 PM1"
+    ],
+    "status": "REVIEWED_RULE",
+    "source_reference": "D:\\挑战杯\\2026年挑战杯\\人工标注\\GIS组提交成果\\GIS组逆向工程参考\\完整设计图\\Plan_de_récolement\\Shape",
+    "auto_repair_allowed": false
+  },
+  {
+    "scenario_id": "EJA-SCENARIO-007",
+    "scenario_type": "MISSING_INFRASTRUCTURE",
+    "base_object": "CDI-JAD-MAR-01-0031",
+    "mutation": "将 CODE_INFRA 改为不存在的编号",
+    "expected_findings": [
+      "报告承载设施缺失"
+    ],
+    "status": "REVIEWED_RULE",
+    "source_reference": "D:\\挑战杯\\2026年挑战杯\\人工标注\\GIS组提交成果\\GIS组逆向工程参考\\完整设计图\\Plan_de_récolement\\Shape",
+    "auto_repair_allowed": false
+  },
+  {
+    "scenario_id": "EJA-SCENARIO-008",
+    "scenario_type": "DUPLICATE_FIBRE_OCCUPATION",
+    "base_object": "PBO-JAD-MAR-0025",
+    "mutation": "复制一条相同 PM/托盘/束管/纤芯的 ABONNE 路由",
+    "expected_findings": [
+      "报告重复占纤"
+    ],
+    "status": "REVIEWED_RULE",
+    "source_reference": "D:\\挑战杯\\2026年挑战杯\\人工标注\\GIS组提交成果\\GIS组逆向工程参考\\完整设计图\\Plan_de_récolement\\Shape",
+    "auto_repair_allowed": false
+  },
+  {
+    "scenario_id": "EJA-SCENARIO-009",
+    "scenario_type": "OCCUPIED_STOCKED_CONFLICT",
+    "base_object": "PBO-JAD-MAR-0025",
+    "mutation": "同一纤芯同时标记 ABONNE 与 STOCKEE",
+    "expected_findings": [
+      "报告状态互斥冲突"
+    ],
+    "status": "REVIEWED_RULE",
+    "source_reference": "D:\\挑战杯\\2026年挑战杯\\人工标注\\GIS组提交成果\\GIS组逆向工程参考\\完整设计图\\Plan_de_récolement\\Shape",
+    "auto_repair_allowed": false
+  },
+  {
+    "scenario_id": "EJA-SCENARIO-010",
+    "scenario_type": "WORKBOOK_COUNT_CONFLICT",
+    "base_object": "PBO-JAD-MAR-0031",
+    "mutation": "保持盒计划 14、路由 12 的真实差异",
+    "expected_findings": [
+      "报告计数差 2",
+      "保留两套源值"
+    ],
+    "status": "REVIEWED_RULE",
+    "source_reference": "D:\\挑战杯\\2026年挑战杯\\人工标注\\GIS组提交成果\\GIS组逆向工程参考\\完整设计图\\Plan_de_récolement\\Shape",
+    "auto_repair_allowed": false
+  },
+  {
+    "scenario_id": "EJA-SCENARIO-011",
+    "scenario_type": "DUPLICATE_IDENTIFIER",
+    "base_object": "PBO-JAD-MAR-0031",
+    "mutation": "复制一个相同 CODE 的 BOITE 对象",
+    "expected_findings": [
+      "报告主键重复"
+    ],
+    "status": "REVIEWED_RULE",
+    "source_reference": "D:\\挑战杯\\2026年挑战杯\\人工标注\\GIS组提交成果\\GIS组逆向工程参考\\完整设计图\\Plan_de_récolement\\Shape",
+    "auto_repair_allowed": false
+  },
+  {
+    "scenario_id": "EJA-SCENARIO-012",
+    "scenario_type": "DESIGN_FIELD_LEAKAGE",
+    "base_object": "场勘 IMB",
+    "mutation": "在场勘输入中预填完整设计 BPE_CODE",
+    "expected_findings": [
+      "报告设计字段泄漏",
+      "训练/评测时剔除泄漏字段"
+    ],
+    "status": "REVIEWED_RULE",
+    "source_reference": "D:\\挑战杯\\2026年挑战杯\\人工标注\\GIS组提交成果\\GIS组逆向工程参考\\完整设计图\\Plan_de_récolement\\Shape",
+    "auto_repair_allowed": false
+  }
+]
