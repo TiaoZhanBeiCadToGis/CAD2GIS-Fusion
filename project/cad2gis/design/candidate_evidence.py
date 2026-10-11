@@ -6,11 +6,13 @@ import hashlib
 import json
 import math
 import re
+from collections import defaultdict
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from enum import Enum
 from typing import TypeVar
 
-from .candidate_freeze import AssignmentScope
+from .candidate_freeze import AssignmentScope, FrozenCandidatePackage
 from .stages import StageContractError
 
 EVIDENCE_SCHEMA_VERSION = "1.0"
@@ -888,6 +890,615 @@ class CandidateEngineeringSnapshot:
         return {**self._business_record(), "snapshot_digest": self.snapshot_digest}
 
 
+def _option_name(option: object) -> str:
+    if hasattr(option, "option_key"):
+        return str(option.option_key)
+    objective = getattr(option, "objective", "")
+    return str(getattr(objective, "value", objective))
+
+
+def _select_option(options: Iterable[object], option_key: str) -> object:
+    matches = [item for item in options if _option_name(item) == option_key]
+    if len(matches) != 1:
+        raise StageContractError("CANDIDATE_EVIDENCE_OPTION_INVALID")
+    return matches[0]
+
+
+def _planner_input(native: object) -> object:
+    base = getattr(native, "base", native)
+    planner_input = getattr(base, "planner_input", None)
+    if planner_input is None:
+        raise StageContractError("CANDIDATE_EVIDENCE_SCOPE_MISMATCH")
+    return planner_input
+
+
+def _verify_freeze_scope(result: object, package: FrozenCandidatePackage) -> None:
+    from .unified_pipeline import UnifiedAssistedDesignResult
+
+    if not isinstance(result, UnifiedAssistedDesignResult):
+        raise StageContractError("CANDIDATE_UNIFIED_RESULT_REQUIRED")
+    if not isinstance(package, FrozenCandidatePackage):
+        raise StageContractError("CANDIDATE_PACKAGE_REQUIRED")
+    if package.package_digest != _digest(package._business_record()):
+        raise StageContractError("CANDIDATE_FREEZE_DIGEST_MISMATCH")
+    expected = (
+        result.adapter_id,
+        result.request.project_id,
+        result.request.scenario.scenario_id,
+        result.public_digest,
+        result.request.detail_level.value,
+    )
+    actual = (
+        package.adapter_id,
+        package.project_id,
+        package.scenario_id,
+        package.public_digest,
+        package.detail_level,
+    )
+    if actual != expected:
+        raise StageContractError("CANDIDATE_EVIDENCE_SCOPE_MISMATCH")
+    planner_input = _planner_input(result.native_result)
+    if (
+        getattr(planner_input, "public_digest", None) != result.public_digest
+        or getattr(planner_input, "scenario_id", None) != package.scenario_id
+        or getattr(planner_input, "project_id", None) != package.project_id
+    ):
+        raise StageContractError("CANDIDATE_EVIDENCE_SCOPE_MISMATCH")
+
+
+def _assignment_ledgers(
+    package: FrozenCandidatePackage,
+) -> tuple[dict[str, int], dict[str, tuple[int, int]]]:
+    by_premise: dict[str, int] = defaultdict(int)
+    by_box_demand: dict[str, int] = defaultdict(int)
+    by_box_premises: dict[str, set[str]] = defaultdict(set)
+    for item in package.assignments:
+        by_premise[item.premise_id] += item.allocated_demand
+        by_box_demand[item.box_candidate_id] += item.allocated_demand
+        by_box_premises[item.box_candidate_id].add(item.premise_id)
+    by_box = {
+        box_id: (demand, len(by_box_premises[box_id]))
+        for box_id, demand in by_box_demand.items()
+    }
+    return dict(by_premise), by_box
+
+
+def _demand_facts(
+    project_id: str,
+    native: object,
+    package: FrozenCandidatePackage,
+) -> tuple[PremiseDemandFact, ...]:
+    expected: dict[str, int] = {}
+    if project_id == "EJA02-MRJ02":
+        frame = native.planner_input.public_layers["IMB"]
+        for _, row in frame.iterrows():
+            premise_id = str(row.get("CODE") or "").strip()
+            demand = row.get("NB_LOC_TOT")
+            if not premise_id or isinstance(demand, bool):
+                raise StageContractError("CANDIDATE_EVIDENCE_DEMAND_INVALID")
+            expected[premise_id] = int(demand)
+    else:
+        base = getattr(native, "base", native)
+        for item in base.demand.target_demands:
+            demand = getattr(item, "total_demand", None)
+            if isinstance(demand, bool) or demand is None:
+                raise StageContractError("CANDIDATE_EVIDENCE_DEMAND_INVALID")
+            expected[str(item.premise_id)] = int(demand)
+    assigned, _ = _assignment_ledgers(package)
+    if assigned != expected:
+        raise StageContractError("CANDIDATE_EVIDENCE_DEMAND_MISMATCH")
+    return tuple(
+        PremiseDemandFact.create(
+            premise_id=premise_id,
+            expected_demand=demand,
+            demand_authority="SOURCE_FACT",
+            source_ref=f"IMB:{premise_id}:NB_LOC_TOT",
+        )
+        for premise_id, demand in sorted(expected.items())
+    )
+
+
+def _pbo_objects(option: object) -> dict[str, object]:
+    return {
+        str(item.candidate_id): item
+        for item in getattr(option, "candidate_objects", ())
+        if getattr(item, "feature_type", "") == "BOITE"
+        and str(getattr(item, "attributes", {}).get("TYPE", "")).upper() == "PBO"
+    }
+
+
+def _box_fact(
+    box_id: str,
+    item: object,
+    allocation: tuple[int, int],
+    *,
+    rule_ref: str | None = None,
+) -> BoxEngineeringFact:
+    attributes = getattr(item, "attributes", {})
+    allocated, served = allocation
+    if int(attributes.get("allocated_demand", -1)) != allocated:
+        raise StageContractError("CANDIDATE_EVIDENCE_BOX_ALLOCATION_MISMATCH")
+    capacity = attributes.get("capacity")
+    if isinstance(capacity, bool) or not isinstance(capacity, int):
+        raise StageContractError("CANDIDATE_EVIDENCE_CAPACITY_INVALID")
+    resolved_rule = rule_ref or f"{item.generation_rule}@{item.rule_version}"
+    return BoxEngineeringFact.create(
+        box_candidate_id=box_id,
+        allocated_demand=allocated,
+        capacity=capacity,
+        capacity_status="ASSUMPTION_GATED",
+        deployment_role="NEW",
+        served_premise_count=served,
+        rule_refs=(resolved_rule,),
+    )
+
+
+def _source_refs(attributes: Mapping[str, object]) -> tuple[str, ...]:
+    values = tuple(attributes.get("source_object_ids", ())) + tuple(
+        attributes.get("support_ids", ())
+    )
+    return tuple(sorted({f"PUBLIC_RESOURCE:{value}" for value in values})) or (
+        "PUBLIC_RESOURCE:EVIDENCED_CARRIER",
+    )
+
+
+def _eja02_facts(
+    native: object,
+    package: FrozenCandidatePackage,
+) -> tuple[
+    tuple[BoxEngineeringFact, ...],
+    tuple[RouteEngineeringFact, ...],
+    tuple[object, ...],
+    tuple[object, ...],
+]:
+    option = _select_option(native.options, package.option_key)
+    _, allocations = _assignment_ledgers(package)
+    access_by_pbo = {
+        str(item.attributes.get("pbo_candidate_id")): item
+        for item in option.access.candidate_objects
+    }
+    if set(access_by_pbo) != set(allocations):
+        raise StageContractError("CANDIDATE_EVIDENCE_BOX_SET_MISMATCH")
+    boxes = tuple(
+        _box_fact(
+            box_id,
+            access_by_pbo[box_id],
+            allocation,
+            rule_ref="MRC-EJA02-PBO12-001@1.0.0",
+        )
+        for box_id, allocation in sorted(allocations.items())
+    )
+    parent_by_pbo = {
+        str(item.target_object_id): str(item.source_object_id)
+        for item in option.logical_tree.candidate_relations
+        if str(item.relation_type) == "AGGREGATES_PBO"
+    }
+    routes_by_bpe = {
+        str(item.attributes.get("bpe_candidate_id")): item
+        for item in option.routing.candidate_objects
+    }
+    reachable = int(option.logical_tree.report.metrics.get("reachable_pbo_count", -1)) == len(
+        allocations
+    )
+    routes: list[RouteEngineeringFact] = []
+    for box_id in sorted(allocations):
+        bpe_id = parent_by_pbo.get(box_id)
+        route = routes_by_bpe.get(str(bpe_id))
+        if bpe_id is None or route is None:
+            raise StageContractError("CANDIDATE_EVIDENCE_ROUTE_MAPPING_INVALID")
+        attributes = route.attributes
+        carrier = float(attributes["length_m"])
+        access_gap = float(attributes["root_access_gap_m"]) + float(
+            attributes["bpe_access_gap_m"]
+        )
+        routes.append(
+            RouteEngineeringFact.create(
+                route_id=str(route.candidate_id),
+                box_candidate_id=box_id,
+                route_status="REVIEW_GAP",
+                carrier_length_m=carrier,
+                access_gap_length_m=access_gap,
+                root_reachable=reachable,
+                reuse_length_m=carrier,
+                new_length_m=None,
+                source_refs=_source_refs(attributes),
+                rule_refs=(
+                    f"{route.generation_rule}@{route.rule_version}",
+                ),
+            )
+        )
+    components = (
+        option.aggregation,
+        option.logical_tree,
+        option.access,
+        option.routing,
+        option.capacity,
+        option.final_review,
+    )
+    evidence_objects = tuple(access_by_pbo.values()) + tuple(
+        option.routing.candidate_objects
+    )
+    return boxes, tuple(routes), components, evidence_objects
+
+
+def _hca_access_facts(
+    option: object,
+    package: FrozenCandidatePackage,
+    *,
+    base_routes_unavailable: bool,
+) -> tuple[
+    tuple[BoxEngineeringFact, ...],
+    tuple[RouteEngineeringFact, ...],
+    tuple[object, ...],
+]:
+    _, allocations = _assignment_ledgers(package)
+    pbo_by_id = _pbo_objects(option)
+    if set(pbo_by_id) != set(allocations):
+        raise StageContractError("CANDIDATE_EVIDENCE_BOX_SET_MISMATCH")
+    boxes = tuple(
+        _box_fact(box_id, pbo_by_id[box_id], allocation)
+        for box_id, allocation in sorted(allocations.items())
+    )
+    routes: list[RouteEngineeringFact] = []
+    for box_id in sorted(allocations):
+        attributes = pbo_by_id[box_id].attributes
+        if base_routes_unavailable:
+            routes.append(
+                RouteEngineeringFact.create(
+                    route_id=f"{package.project_id}:{box_id}:ROUTING_NOT_GENERATED",
+                    box_candidate_id=box_id,
+                    route_status="UNAVAILABLE",
+                    carrier_length_m=None,
+                    access_gap_length_m=None,
+                    root_reachable=None,
+                    reuse_length_m=None,
+                    new_length_m=None,
+                    source_refs=("PUBLIC_ROUTE_INPUT:NOT_GENERATED",),
+                    rule_refs=("SHARED-ROUTE-EVIDENCE-001",),
+                )
+            )
+            continue
+        anchor = attributes.get("carrier_anchor_code")
+        gap = attributes.get("carrier_gap_m")
+        if not anchor or gap is None:
+            raise StageContractError("CANDIDATE_EVIDENCE_ROUTE_MAPPING_INVALID")
+        routes.append(
+            RouteEngineeringFact.create(
+                route_id=f"{package.project_id}:{box_id}:ACCESS_REVIEW_GAP",
+                box_candidate_id=box_id,
+                route_status="REVIEW_GAP",
+                carrier_length_m=None,
+                access_gap_length_m=float(gap),
+                root_reachable=None,
+                reuse_length_m=None,
+                new_length_m=None,
+                source_refs=(f"PUBLIC_CARRIER_ANCHOR:{anchor}",),
+                rule_refs=("SHARED-ROUTE-EVIDENCE-001",),
+            )
+        )
+    return boxes, tuple(routes), tuple(getattr(option, "candidate_objects", ()))
+
+
+def _hca03_detailed_routes(
+    detailed: object,
+    box_ids: set[str],
+) -> tuple[RouteEngineeringFact, ...]:
+    alternatives = {
+        str(item.alternative_id): item for item in detailed.corridor.alternatives
+    }
+    assignment_by_pbo = {
+        str(item.pbo_candidate_id): item for item in detailed.scheme.assignments
+    }
+    if set(assignment_by_pbo) != box_ids:
+        raise StageContractError("CANDIDATE_EVIDENCE_ROUTE_MAPPING_INVALID")
+    routes: list[RouteEngineeringFact] = []
+    for box_id, assignment in sorted(assignment_by_pbo.items()):
+        alternative = alternatives.get(str(assignment.route_alternative_id))
+        if alternative is None:
+            raise StageContractError("CANDIDATE_EVIDENCE_ROUTE_MAPPING_INVALID")
+        carrier = float(alternative.carrier_core_length_m)
+        sources = tuple(
+            sorted(
+                {
+                    *(f"PUBLIC_RESOURCE:{value}" for value in alternative.source_object_ids),
+                    *(f"PUBLIC_RESOURCE:{value}" for value in alternative.support_ids),
+                }
+            )
+        ) or ("PUBLIC_RESOURCE:EVIDENCED_CARRIER",)
+        routes.append(
+            RouteEngineeringFact.create(
+                route_id=str(alternative.alternative_id),
+                box_candidate_id=box_id,
+                route_status="REVIEW_GAP",
+                carrier_length_m=carrier,
+                access_gap_length_m=float(alternative.access_gap.length_m),
+                root_reachable=None,
+                reuse_length_m=carrier,
+                new_length_m=None,
+                source_refs=sources,
+                rule_refs=("SHARED-EXPLICIT-CARRIER-ROUTING-001@1.0.0",),
+            )
+        )
+    return tuple(routes)
+
+
+_STATUS_PRIORITY = {
+    EngineeringFactStatus.PASS: 0,
+    EngineeringFactStatus.NOT_APPLICABLE: 1,
+    EngineeringFactStatus.UNVERIFIABLE: 2,
+    EngineeringFactStatus.FAIL: 3,
+    EngineeringFactStatus.ERROR: 4,
+}
+
+
+def _constraint_facts(
+    components: Iterable[object],
+    candidate_objects: Iterable[object],
+) -> tuple[EngineeringConstraintFact, ...]:
+    accumulated: dict[tuple[str, tuple[str, ...]], dict[str, object]] = {}
+
+    def add(
+        code: str,
+        status: EngineeringFactStatus | str,
+        hard: bool,
+        rule_ref: str,
+        object_refs: tuple[str, ...],
+        basis: str,
+    ) -> None:
+        normalized = _enum(status, EngineeringFactStatus, "status")
+        key = (str(code), tuple(sorted(object_refs)))
+        current = accumulated.get(key)
+        if current is None:
+            accumulated[key] = {
+                "status": normalized,
+                "hard": hard,
+                "rules": {rule_ref},
+                "basis": basis,
+            }
+            return
+        current["hard"] = bool(current["hard"]) or hard
+        current["rules"].add(rule_ref)
+        if _STATUS_PRIORITY[normalized] > _STATUS_PRIORITY[current["status"]]:
+            current["status"] = normalized
+            current["basis"] = basis
+
+    status_map = {
+        "INFO": EngineeringFactStatus.PASS,
+        "WARNING": EngineeringFactStatus.FAIL,
+        "UNVERIFIABLE": EngineeringFactStatus.UNVERIFIABLE,
+        "ERROR": EngineeringFactStatus.ERROR,
+    }
+    for component in components:
+        if component is None:
+            continue
+        for finding in getattr(component, "findings", ()):
+            severity = str(getattr(getattr(finding, "severity", ""), "value", ""))
+            add(
+                str(finding.code),
+                status_map[severity],
+                bool(finding.blocking),
+                str(finding.rule_ref),
+                (() if finding.object_ref is None else (str(finding.object_ref),)),
+                f"Stage finding reported {severity}; blocking={bool(finding.blocking)}.",
+            )
+    for item in candidate_objects:
+        for constraint in getattr(item, "constraint_results", ()):
+            status = str(getattr(getattr(constraint, "status", ""), "value", ""))
+            add(
+                str(constraint.rule_id),
+                status,
+                bool(constraint.hard_constraint),
+                str(constraint.rule_id),
+                (str(item.candidate_id),),
+                f"Candidate constraint reported {status}.",
+            )
+    return tuple(
+        EngineeringConstraintFact.create(
+            code=code,
+            status=values["status"],
+            hard_constraint=bool(values["hard"]),
+            rule_refs=tuple(sorted(values["rules"])),
+            object_refs=object_refs,
+            basis=str(values["basis"]),
+        )
+        for (code, object_refs), values in sorted(accumulated.items())
+    )
+
+
+def _safety_constraints(
+    result: object,
+    candidate_objects: Iterable[object],
+) -> tuple[EngineeringConstraintFact, EngineeringConstraintFact]:
+    objects = tuple(candidate_objects)
+    mutation_counts: list[int] = []
+    for item in getattr(result.native_result, "options", ()):
+        if not hasattr(item, "final_review") or not hasattr(
+            item.final_review, "metrics"
+        ):
+            continue
+        mutation_counts.append(
+            int(item.final_review.metrics.get("source_mutation_count", 0))
+        )
+    immutable = all(
+        getattr(item, "input_version", result.public_digest) == result.public_digest
+        for item in objects
+    ) and not any(mutation_counts)
+    source_fact = EngineeringConstraintFact.create(
+        code="SOURCE_IMMUTABILITY",
+        status="PASS" if immutable else "FAIL",
+        hard_constraint=True,
+        rule_refs=("SAFETY-SOURCE-IMMUTABILITY-001",),
+        object_refs=("PUBLIC_PROJECTION",),
+        basis=(
+            "Candidate input versions match the frozen public digest and recorded mutation audits are clear."
+            if immutable
+            else "A candidate input version or recorded mutation audit violates source immutability."
+        ),
+    )
+    planner_input = _planner_input(result.native_result)
+    forbidden_roles = {"COMPLETE_DESIGN", "DESIGN_RESULT", "GOLD_REFERENCE"}
+    roles = {str(value).strip().upper() for value in planner_input.public_source_roles}
+    audit = next(
+        (item for item in result.stage_summaries if item.stage == "INPUT_AUDIT"),
+        None,
+    )
+    isolated = (
+        audit is not None
+        and str(getattr(audit.status, "value", audit.status)) == "COMPLETE"
+        and not roles.intersection(forbidden_roles)
+    )
+    isolation_fact = EngineeringConstraintFact.create(
+        code="HIDDEN_TRUTH_ISOLATION",
+        status="PASS" if isolated else "FAIL",
+        hard_constraint=True,
+        rule_refs=("SAFETY-PUBLIC-INPUT-ISOLATION-001",),
+        object_refs=("PUBLIC_PROJECTION",),
+        basis=(
+            "The completed input audit verified allowed public source roles."
+            if isolated
+            else "The public-input audit or source-role isolation check failed."
+        ),
+    )
+    return source_fact, isolation_fact
+
+
+def _missing_codes(
+    components: Iterable[object],
+    explicit: Iterable[str],
+) -> tuple[str, ...]:
+    codes = set(explicit)
+    for component in components:
+        if component is None:
+            continue
+        for finding in getattr(component, "findings", ()):
+            severity = str(getattr(getattr(finding, "severity", ""), "value", ""))
+            if severity == "UNVERIFIABLE":
+                codes.add(str(finding.code))
+    return tuple(sorted(codes))
+
+
+def freeze_candidate_engineering_snapshot(
+    result: object,
+    package: FrozenCandidatePackage,
+) -> CandidateEngineeringSnapshot:
+    """Freeze public engineering evidence for a reviewed candidate package."""
+
+    _verify_freeze_scope(result, package)
+    native = result.native_result
+    premise_demands = _demand_facts(package.project_id, native, package)
+    fibre_summary: FibreEngineeringSummary | None = None
+
+    if package.project_id == "EJA02-MRJ02":
+        boxes, routes, components, evidence_objects = _eja02_facts(native, package)
+        explicit_missing = (
+            "COST_CATALOGUE_MISSING",
+            "OPTICAL_BUDGET_RULE_MISSING",
+            "PERMIT_INPUT_MISSING",
+            "PRODUCT_CATALOGUE_MISSING",
+        )
+    elif package.project_id == "HCA02":
+        option = _select_option(native.options, package.option_key)
+        boxes, routes, evidence_objects = _hca_access_facts(
+            option, package, base_routes_unavailable=False
+        )
+        components = (native.audit, native.demand, option)
+        explicit_missing = (
+            "BPE_PRODUCT_CATALOGUE_MISSING",
+            "BPE_PORT_RULE_MISSING",
+            "COST_CATALOGUE_MISSING",
+            "OPTICAL_BUDGET_RULE_MISSING",
+            "PERMIT_INPUT_MISSING",
+            "SPARE_CAPACITY_RULE_MISSING",
+        )
+    elif package.project_id == "HCA03" and package.detail_level == "BASE":
+        option = _select_option(native.options, package.option_key)
+        boxes, routes, evidence_objects = _hca_access_facts(
+            option, package, base_routes_unavailable=True
+        )
+        components = (native.audit, native.demand, option)
+        explicit_missing = (
+            "COST_CATALOGUE_MISSING",
+            "OPTICAL_BUDGET_RULE_MISSING",
+            "PERMIT_INPUT_MISSING",
+            "ROUTING_NOT_GENERATED",
+        )
+    elif package.project_id == "HCA03" and package.detail_level == "DETAILED":
+        detailed = _select_option(native.options, package.option_key)
+        access_key = package.option_key.split(":", 1)[0]
+        access = _select_option(native.base.options, access_key)
+        boxes, _, evidence_objects = _hca_access_facts(
+            access, package, base_routes_unavailable=True
+        )
+        routes = _hca03_detailed_routes(
+            detailed, {item.box_candidate_id for item in boxes}
+        )
+        components = (
+            native.base.audit,
+            native.base.demand,
+            access,
+            detailed.corridor,
+            detailed.scheme,
+            detailed.capacity,
+            detailed.fibre_draft,
+            detailed.final_review,
+        )
+        fibre_summary = FibreEngineeringSummary.create(
+            required_service_units=sum(
+                int(item.required_service_units)
+                for item in detailed.capacity.requirements
+            ),
+            capacity_requirement_count=len(detailed.capacity.requirements),
+            selected_capacity_count=sum(
+                item.selected_capacity is not None
+                for item in detailed.capacity.requirements
+            ),
+            demand_slot_count=len(detailed.fibre_draft.demand_slots),
+            allocated_fibre_count=len(detailed.fibre_draft.fibres),
+            reserved_fibre_count=int(
+                detailed.fibre_draft.metrics.get("reserved_fibre_count", 0)
+            ),
+            upstream_occupancy_resolved=not bool(
+                detailed.final_review.metrics.get("unresolved_upstream", True)
+            ),
+            product_structure_confirmed=bool(
+                detailed.capacity.report.metrics.get("formal_product_confirmed", False)
+            ),
+            rule_refs=("SHARED-HCA03-FIBRE-DRAFT-001@1.0.0",),
+        )
+        explicit_missing = (
+            "CABLE_CATALOGUE_MISSING",
+            "COST_CATALOGUE_MISSING",
+            "OPTICAL_BUDGET_RULE_MISSING",
+            "PERMIT_INPUT_MISSING",
+            "PORT_RULE_MISSING",
+            "SPLITTER_RULE_MISSING",
+            "UPSTREAM_FIBRE_UNRESOLVED",
+        )
+    else:
+        raise StageContractError("CANDIDATE_EVIDENCE_ADAPTER_UNSUPPORTED")
+
+    constraints = (
+        *_constraint_facts(components, evidence_objects),
+        *_safety_constraints(result, evidence_objects),
+    )
+    return CandidateEngineeringSnapshot.create(
+        adapter_id=package.adapter_id,
+        project_id=package.project_id,
+        scenario_id=package.scenario_id,
+        public_digest=package.public_digest,
+        option_key=package.option_key,
+        detail_level=package.detail_level,
+        assignment_scope=package.assignment_scope,
+        candidate_package_digest=package.package_digest,
+        premise_demands=premise_demands,
+        boxes=boxes,
+        routes=routes,
+        constraints=constraints,
+        fibre_summary=fibre_summary,
+        missing_input_codes=_missing_codes(components, explicit_missing),
+    )
+
+
 __all__ = [
     "BoxEngineeringFact",
     "CandidateDeploymentRole",
@@ -899,4 +1510,5 @@ __all__ = [
     "PremiseDemandFact",
     "RouteEngineeringFact",
     "RouteEvidenceStatus",
+    "freeze_candidate_engineering_snapshot",
 ]
