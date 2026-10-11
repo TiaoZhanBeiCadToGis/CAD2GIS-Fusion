@@ -5,6 +5,8 @@ from types import MappingProxyType
 
 import geopandas as gpd
 import pandas as pd
+from shapely.geometry import Point
+
 from cad2gis.design import (
     AssistedDesignStage,
     Eja02PlannerInput,
@@ -15,7 +17,6 @@ from cad2gis.design import (
 )
 from cad2gis.survey_scenarios import ProjectedSurveyScenario
 from scripts.freeze_design_input import BUSINESS_LAYERS
-from shapely.geometry import Point
 
 NOW = datetime(2026, 9, 30, 12, 0, tzinfo=timezone.utc)
 RULE_DIGEST = "A" * 64
@@ -29,7 +30,13 @@ def _empty(crs="EPSG:4326"):
     )
 
 
-def _scenario(*, bpe_value=None, crs="EPSG:4326", extra_layer=None) -> ProjectedSurveyScenario:
+def _scenario(
+    *,
+    bpe_value=None,
+    crs="EPSG:4326",
+    extra_layer=None,
+    masked_fields=("IMB.BPE_CODE",),
+) -> ProjectedSurveyScenario:
     demands = [16] * 19 + [20] * 18 + [14] * 8 + [18, 10]
     layers = {layer: _empty(crs) for layer in BUSINESS_LAYERS}
     layers["SITE"] = gpd.GeoDataFrame(
@@ -70,7 +77,7 @@ def _scenario(*, bpe_value=None, crs="EPSG:4326", extra_layer=None) -> Projected
         hidden_layers=MappingProxyType(hidden),
         evidence=(),
         correspondences=(),
-        masked_fields=("IMB.BPE_CODE",),
+        masked_fields=masked_fields,
         source_fingerprints=MappingProxyType({"public-survey": "B" * 64}),
         semantic_digest="C" * 64,
         transformations=(),
@@ -152,6 +159,17 @@ def test_audit_blocks_answer_field_designed_layer_and_hidden_source_role() -> No
     )
     assert blocked_demand.demands == ()
     assert blocked_demand.stage_run.blocked_reason_codes == ("UPSTREAM_BLOCKED",)
+
+
+def test_audit_requires_explicit_bpe_code_mask_declaration() -> None:
+    result = audit_eja02_input(
+        _input(_scenario(masked_fields=())),
+        rule_digest=RULE_DIGEST,
+        generated_at=NOW,
+    )
+
+    assert "ANSWER_FIELD_MASK_DECLARATION_MISSING" in _codes(result)
+    assert result.stage_run.blocked_reason_codes
 
 
 def test_audit_reports_root_geometry_code_demand_and_crs_failures() -> None:

@@ -17,10 +17,10 @@ from typing import Any
 
 import geopandas as gpd
 import pandas as pd
-from scripts.freeze_design_input import BUSINESS_LAYERS
 
 from cad2gis.survey_scenarios import EvidenceRecord, ProjectedSurveyScenario
 from cad2gis.survey_scenarios.projection import _canonical_frame
+from scripts.freeze_design_input import BUSINESS_LAYERS
 
 from .rule_authority import RuleExecutionMode
 from .stage_review import StageFinding, StageFindingSeverity, build_stage_review_report
@@ -439,6 +439,16 @@ def audit_hca02_input(
                 rule_ref="MRC-BPE-CODE-MASK-001",
                 message="IMB.BPE_CODE contains designed assignment values.",
                 action="Mask BPE_CODE before cohort selection or candidate generation.",
+                field_ref="IMB.BPE_CODE",
+            )
+        )
+    if "IMB.BPE_CODE" not in planner_input.masked_fields:
+        findings.append(
+            _finding(
+                "ANSWER_FIELD_MASK_DECLARATION_MISSING",
+                rule_ref="MRC-BPE-CODE-MASK-001",
+                message="The public scenario does not declare IMB.BPE_CODE as a masked design result.",
+                action="Rebuild the scenario with an explicit IMB.BPE_CODE mask declaration.",
                 field_ref="IMB.BPE_CODE",
             )
         )
