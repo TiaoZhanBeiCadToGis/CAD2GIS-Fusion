@@ -207,3 +207,34 @@ def test_freeze_rejects_unknown_or_blocked_option() -> None:
     )
     with pytest.raises(StageContractError, match="CANDIDATE_FREEZE_BLOCKED"):
         freeze_unified_option(blocked, "BALANCED_CAPACITY")
+
+
+def test_freeze_rejects_unified_native_digest_mismatch() -> None:
+    result = run_unified_assisted_design(
+        UnifiedDesignRequest("HCA02", _synthesized("HCA02"), CONFIG, NOW)
+    )
+
+    with pytest.raises(StageContractError, match="CANDIDATE_FREEZE_SCOPE_MISMATCH"):
+        freeze_unified_option(replace(result, public_digest="B" * 64), "REUSE_FIRST")
+
+
+def test_freeze_rechecks_assignment_demand_and_serializes_no_truth_payload() -> None:
+    result = run_unified_assisted_design(
+        UnifiedDesignRequest("HCA02", _synthesized("HCA02"), CONFIG, NOW)
+    )
+    package = freeze_unified_option(result, "REUSE_FIRST")
+    serialized = json.dumps(package.to_record(), sort_keys=True, allow_nan=False)
+
+    assert "PBO-SECRET" not in serialized
+    assert "hidden_truth" not in serialized.lower()
+    assert "native_result" not in serialized
+
+    option = next(
+        item for item in result.native_result.options if item.objective.value == "REUSE_FIRST"
+    )
+    relation = next(
+        item for item in option.candidate_relations if item.relation_type == "PBO_TO_IMB"
+    )
+    relation.attributes["allocated_demand"] += 1
+    with pytest.raises(StageContractError, match="CANDIDATE_ASSIGNMENT_DEMAND_MISMATCH"):
+        freeze_unified_option(result, "REUSE_FIRST")
