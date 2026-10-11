@@ -22,6 +22,11 @@ from .cable_planning import (
     CableRequirement,
     plan_eja02_cable_capacity,
 )
+from .candidate_freeze import (
+    AssignmentScope,
+    BuildingBoxAssignment,
+    FrozenCandidatePackage,
+)
 from .constraints import evaluate_structural_constraints
 from .drop_routing import DROP_GENERATION_RULE, DropRoutingError, generate_drop_scenario
 from .eja02_planner import (
@@ -281,7 +286,9 @@ __all__ = [
     "AccessPlanningResult",
     "AggregationObjective",
     "AggregationPlanResult",
+    "AssignmentScope",
     "AssistedDesignStage",
+    "BuildingBoxAssignment",
     "CableCapacityResult",
     "CableRequirement",
     "CandidateKind",
@@ -325,6 +332,7 @@ __all__ = [
     "EvidenceObservation",
     "EvidenceSourceRole",
     "FinalReviewResult",
+    "FrozenCandidatePackage",
     "FrozenEja02CandidateSnapshot",
     "FrozenHca03CandidateSnapshot",
     "FrozenHca03Premise",
