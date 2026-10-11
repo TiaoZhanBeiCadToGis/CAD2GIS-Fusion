@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from openpyxl import load_workbook
 
 from cad2gis.eja01_reverse_engineering import (
     build_base_model,
@@ -14,6 +15,7 @@ from cad2gis.eja01_reverse_engineering import (
     extract_control_totals,
     inventory_sources,
 )
+from scripts.validate_eja01_knowledge_package import validate_package
 
 
 SOURCE_ROOT = Path(
@@ -351,3 +353,64 @@ def test_developer_docx_contains_required_sections_and_evidence() -> None:
     assert len(root.findall(".//w:tbl", namespace)) >= 3
     for index in range(1, 7):
         assert f"EJA-CONFLICT-{index:03d}" in all_text
+
+
+def test_validator_accepts_complete_package_and_rejects_five_corruptions(
+    source_root: Path,
+) -> None:
+    """Catch validators that only check file existence instead of evidence integrity."""
+    import json
+    import shutil
+    from tempfile import TemporaryDirectory
+
+    assert validate_package(source_root, OUTPUT_DIR) == []
+    temp_parent = Path(__file__).resolve().parents[1] / ".tmp"
+    temp_parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(prefix="eja01-validator-", dir=temp_parent) as temporary:
+        temp_root = Path(temporary)
+
+        def copied_case(name: str) -> Path:
+            target = temp_root / name
+            shutil.copytree(OUTPUT_DIR, target)
+            return target
+
+        def rewrite_baseline(target: Path, mutate) -> None:
+            path = target / "EJA01开发基线.json"
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            mutate(payload)
+            path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+
+        missing_conflict = copied_case("missing-conflict")
+        rewrite_baseline(missing_conflict, lambda payload: payload["known_conflicts"].pop())
+        assert any("conflict" in error.lower() for error in validate_package(source_root, missing_conflict))
+
+        duplicate_rule = copied_case("duplicate-rule")
+        rewrite_baseline(
+            duplicate_rule,
+            lambda payload: payload["reviewed_rules"].__setitem__(
+                1, {**payload["reviewed_rules"][1], "rule_id": payload["reviewed_rules"][0]["rule_id"]}
+            ),
+        )
+        assert any("rule_id" in error for error in validate_package(source_root, duplicate_rule))
+
+        invalid_source = copied_case("invalid-source")
+        rewrite_baseline(
+            invalid_source,
+            lambda payload: payload["known_conflicts"][0].__setitem__("source_references", ["relative/missing.xlsx"]),
+        )
+        assert any("source reference" in error.lower() for error in validate_package(source_root, invalid_source))
+
+        changed_control = copied_case("changed-control")
+        rewrite_baseline(
+            changed_control,
+            lambda payload: payload["control_totals"]["design"]["layers"].__setitem__("BOITE", 117),
+        )
+        assert any("control totals" in error.lower() for error in validate_package(source_root, changed_control))
+
+        missing_sheet = copied_case("missing-sheet")
+        workbook_path = missing_sheet / "EJA01字段来源与开发规则.xlsx"
+        book = load_workbook(workbook_path)
+        del book["开发规则"]
+        book.save(workbook_path)
+        book.close()
+        assert any("workbook sheets" in error.lower() for error in validate_package(source_root, missing_sheet))
