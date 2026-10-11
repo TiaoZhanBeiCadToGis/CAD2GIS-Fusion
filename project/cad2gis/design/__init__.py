@@ -249,6 +249,14 @@ from .truth_evaluation import (
     evaluate_eja02_truth,
     freeze_eja02_option,
 )
+from .unified_pipeline import (
+    UnifiedAssistedDesignResult,
+    UnifiedCapabilityStatus,
+    UnifiedDesignRequest,
+    UnifiedDetailLevel,
+    UnifiedStageSummary,
+    supported_design_projects,
+)
 from .validation import validate_design_delivery
 from .versioning import (
     DESIGN_VERSION_SCHEMA_VERSION,
@@ -413,6 +421,11 @@ __all__ = [
     "SupportedRoute",
     "TruthEvaluationHandle",
     "TruthEvaluationReport",
+    "UnifiedAssistedDesignResult",
+    "UnifiedCapabilityStatus",
+    "UnifiedDesignRequest",
+    "UnifiedDetailLevel",
+    "UnifiedStageSummary",
     "analyze_engineering_gaps",
     "analyze_evidence_coverage",
     "audit_eja02_input",
@@ -468,6 +481,7 @@ __all__ = [
     "stable_candidate_id",
     "stable_gap_id",
     "summarize_design_metrics",
+    "supported_design_projects",
     "validate_decision_history",
     "validate_design_delivery",
     "validate_engineering_rule_registry",
