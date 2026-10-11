@@ -17,7 +17,6 @@ from cad2gis.eja01_reverse_engineering import (
 )
 from scripts.validate_eja01_knowledge_package import validate_package
 
-
 SOURCE_ROOT = Path(
     r"D:\挑战杯\2026年挑战杯\人工标注\GIS组提交成果\GIS组逆向工程参考"
 )
@@ -357,6 +356,7 @@ def test_developer_docx_contains_required_sections_and_evidence() -> None:
 
 def test_validator_accepts_complete_package_and_rejects_five_corruptions(
     source_root: Path,
+    tmp_path: Path,
 ) -> None:
     """Catch validators that only check file existence instead of evidence integrity."""
     import json
@@ -364,9 +364,7 @@ def test_validator_accepts_complete_package_and_rejects_five_corruptions(
     from tempfile import TemporaryDirectory
 
     assert validate_package(source_root, OUTPUT_DIR) == []
-    temp_parent = Path(__file__).resolve().parents[1] / ".tmp"
-    temp_parent.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(prefix="eja01-validator-", dir=temp_parent) as temporary:
+    with TemporaryDirectory(prefix="eja01-validator-", dir=tmp_path) as temporary:
         temp_root = Path(temporary)
 
         def copied_case(name: str) -> Path:

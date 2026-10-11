@@ -6,9 +6,9 @@ import pytest
 from shapely.geometry import Point
 
 from cad2gis.design_checker import DesignChecker, ValidationItem
-from cad2gis.models import GISFeature
-from cad2gis.review_workbench import evaluate_labels, _json
 from cad2gis.local_models import request_json
+from cad2gis.models import GISFeature
+from cad2gis.review_workbench import _json, evaluate_labels
 
 
 def test_health_is_invariant_to_drawing_size_and_repeated_warnings():
@@ -45,9 +45,13 @@ def test_offline_endpoint_cannot_silently_send_cad_to_cloud():
         request_json("/api/chat", {}, endpoint="https://example.com")
 
 
-def test_intake_does_not_invent_epsg_from_coordinates(tmp_path):
+def test_intake_does_not_invent_epsg_from_coordinates(tmp_path, monkeypatch):
     import ezdxf
+
+    from cad2gis import config
     from cad2gis.intake import inspect_drawing
+
+    monkeypatch.setattr(config, "PROJECT_ROOT", tmp_path)
     doc = ezdxf.new()
     doc.modelspace().add_point((123456, 2345678))
     path = tmp_path / "unknown.dxf"
@@ -58,8 +62,9 @@ def test_intake_does_not_invent_epsg_from_coordinates(tmp_path):
 
 
 def test_review_map_keeps_raw_evidence_and_aligns_geodata_source():
-    from cad2gis.review_workbench import map_payload
     from shapely.geometry import mapping
+
+    from cad2gis.review_workbench import map_payload
     # Source local (0, 0) has a declared translation to Web Mercator origin.
     ctx = SimpleNamespace(source_epsg=3857, target_epsg=3857,
         stats={"geodata_transform": {"applied": True, "matrix": [1, 0, 0, 1, 111319.490793, 0]}})
