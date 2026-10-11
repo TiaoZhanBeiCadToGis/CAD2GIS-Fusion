@@ -7,6 +7,8 @@ import pytest
 from cad2gis.eja01_reverse_engineering import (
     build_base_model,
     build_example_traces,
+    build_knowledge_baseline,
+    build_test_scenarios,
     derive_relations,
     detect_known_conflicts,
     extract_control_totals,
@@ -17,6 +19,15 @@ from cad2gis.eja01_reverse_engineering import (
 SOURCE_ROOT = Path(
     r"D:\挑战杯\2026年挑战杯\人工标注\GIS组提交成果\GIS组逆向工程参考"
 )
+OUTPUT_DIR = Path(__file__).resolve().parents[1] / "docs" / "gis" / "eja01_reverse_engineering"
+EVIDENCE_STATES = {
+    "SOURCE_FACT",
+    "DETERMINISTIC_DERIVATION",
+    "REVIEWED_RULE",
+    "HYPOTHESIS",
+    "CONFLICT",
+    "UNRESOLVED",
+}
 
 
 @pytest.fixture(scope="module")
@@ -170,3 +181,73 @@ def test_three_real_object_traces_cover_complete_and_conflicted_cases(base_model
     assert by_id["JAD-MAR-BAT-0001"]["conflict_ids"] == ["EJA-CONFLICT-003"]
     assert "EJA-CONFLICT-002" in by_id["JAD-MAR-BAT-0044"]["conflict_ids"]
     assert all(item["coordinates"] and item["cable_ids"] for item in traces)
+
+
+def test_knowledge_baseline_has_stable_schema_and_evidence_states(source_root: Path) -> None:
+    """Catch schema drift and unsupported certainty labels in developer data."""
+    baseline = build_knowledge_baseline(source_root)
+
+    assert list(baseline) == [
+        "source_manifest",
+        "control_totals",
+        "entity_types",
+        "relations",
+        "field_provenance_rules",
+        "reviewed_rules",
+        "known_conflicts",
+        "example_traces",
+    ]
+    rule_ids = [item["rule_id"] for item in baseline["field_provenance_rules"]]
+    rule_ids += [item["rule_id"] for item in baseline["reviewed_rules"]]
+    assert len(rule_ids) == len(set(rule_ids))
+    states = {
+        item["status"]
+        for key in ("relations", "field_provenance_rules", "reviewed_rules", "known_conflicts")
+        for item in baseline[key]
+    }
+    assert states <= EVIDENCE_STATES
+    assert all(
+        Path(reference).is_absolute()
+        for item in baseline["known_conflicts"]
+        for reference in item["source_references"]
+    )
+
+
+def test_scenarios_cover_required_design_and_review_failures(base_model: dict) -> None:
+    """Catch omission of a required artificial test family."""
+    scenarios = build_test_scenarios(base_model)
+
+    required_types = {
+        "DEMAND_CHANGE",
+        "PBO_CAPACITY_SHORTAGE",
+        "MISSING_SECOND_PBO",
+        "BROKEN_CABLE",
+        "MISSING_ENDPOINT",
+        "WRONG_PM_REFERENCE",
+        "MISSING_INFRASTRUCTURE",
+        "DUPLICATE_FIBRE_OCCUPATION",
+        "OCCUPIED_STOCKED_CONFLICT",
+        "WORKBOOK_COUNT_CONFLICT",
+        "DUPLICATE_IDENTIFIER",
+        "DESIGN_FIELD_LEAKAGE",
+    }
+    assert {item["scenario_type"] for item in scenarios} == required_types
+    assert len({item["scenario_id"] for item in scenarios}) == len(scenarios)
+    assert all(item["status"] in EVIDENCE_STATES for item in scenarios)
+    assert all(item["expected_findings"] for item in scenarios)
+
+
+def test_generated_json_files_parse_independently_after_build() -> None:
+    """Catch truncated or incorrectly encoded machine-readable deliverables."""
+    import json
+
+    baseline_path = OUTPUT_DIR / "EJA01开发基线.json"
+    scenarios_path = OUTPUT_DIR / "EJA01测试场景.json"
+    if not baseline_path.exists() or not scenarios_path.exists():
+        pytest.fail("Run build_eja01_knowledge_json.py before artifact verification")
+    with baseline_path.open("r", encoding="utf-8") as handle:
+        baseline = json.load(handle)
+    with scenarios_path.open("r", encoding="utf-8") as handle:
+        scenarios = json.load(handle)
+    assert baseline["control_totals"]["design"]["layers"]["BOITE"] == 118
+    assert len(scenarios) == 12

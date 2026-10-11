@@ -551,3 +551,171 @@ def build_example_traces(model: dict[str, Any]) -> list[dict[str, Any]]:
             }
         )
     return result
+
+
+def _entity_types() -> list[dict[str, Any]]:
+    return [
+        {"entity_type": "SITE", "geometry": "Point", "role": "NRO/PM 等站点设备", "boundary": "GIS 图层"},
+        {"entity_type": "BOITE", "geometry": "Point", "role": "BPE/PBO 分支、接续与用户接入点", "boundary": "GIS 图层"},
+        {"entity_type": "PTECH", "geometry": "Point", "role": "杆、井、手孔等技术点", "boundary": "GIS 图层"},
+        {"entity_type": "IMB", "geometry": "Point", "role": "建筑位置、地址与住宅/商用需求", "boundary": "GIS 图层"},
+        {"entity_type": "CABLE", "geometry": "LineString", "role": "光缆空间路径和设备端点", "boundary": "GIS 图层"},
+        {"entity_type": "INFRASTRUCTURE", "geometry": "LineString", "role": "承载光缆的管道或架空段", "boundary": "GIS 图层"},
+        {"entity_type": "ZPM", "geometry": "Polygon", "role": "PM 服务区", "boundary": "GIS 图层"},
+        {"entity_type": "ZNRO", "geometry": "Polygon", "role": "NRO 服务区", "boundary": "GIS 图层"},
+        {"entity_type": "RACK_PORT", "geometry": None, "role": "机架、托盘、端口占用", "boundary": "关联表"},
+        {"entity_type": "FIBRE_ROUTE", "geometry": None, "role": "束管、纤芯、途经盒与状态链", "boundary": "关联表"},
+        {"entity_type": "SPLICE", "geometry": None, "role": "盒内纤芯接续关系", "boundary": "关联表"},
+    ]
+
+
+def _field_provenance_rules(model: dict[str, Any]) -> list[dict[str, Any]]:
+    design_records = model["records"]["design"]
+    survey_layers = {"SITE", "IMB"}
+    special: dict[tuple[str, str], tuple[str, str, str]] = {
+        ("IMB", "NB_LOC_RES"): ("场勘", "SOURCE_FACT", "住宅需求来自场勘 IMB"),
+        ("IMB", "NB_LOC_PRO"): ("场勘", "SOURCE_FACT", "商用需求来自场勘 IMB"),
+        ("IMB", "NB_LOC_TOT"): ("场勘", "SOURCE_FACT", "总需求来自场勘；同时核对住宅与商用合计"),
+        ("IMB", "BPE_CODE"): ("完整设计", "CONFLICT", "仅存一个 PBO 引用，不能代表完整 1:N 接入关系"),
+        ("BOITE", "NB_LOGEMEN"): ("设计计算", "DETERMINISTIC_DERIVATION", "PBO 承接需求，应按 IMB-PBO 关系汇总校验"),
+        ("BOITE", "CAPACITE"): ("设计计算", "REVIEWED_RULE", "依据设备规格与需求余量选型"),
+        ("BOITE", "NB_SPLICES"): ("完整设计", "CONFLICT", "不可与 Plans_de_Boite 的 EPISSURE 单元格数直接等同"),
+        ("BOITE", "NB_FIBRE_U"): ("设计计算", "CONFLICT", "与关联光缆及光纤状态的统计口径需分别保存"),
+        ("BOITE", "CABLE_AMON"): ("完整设计", "UNRESOLVED", "命名体系与 CABLE.CODE 不同，需显式映射表"),
+        ("CABLE", "ORIGINE"): ("设计计算", "SOURCE_FACT", "由完整设计拓扑端点给出"),
+        ("CABLE", "EXTREMITE"): ("设计计算", "SOURCE_FACT", "由完整设计拓扑端点给出"),
+        ("CABLE", "CODE_INFRA"): ("设计计算", "SOURCE_FACT", "引用承载该段光缆的基础设施"),
+        ("CABLE", "CAPACITE"): ("设计计算", "REVIEWED_RULE", "根据下游需求与规格选型"),
+        ("CABLE", "NB_FIBRE_U"): ("设计计算", "CONFLICT", "GIS 汇总口径需与逐纤 ABONNE 状态分别校验"),
+        ("CABLE", "NB_FIBRE_D"): ("设计计算", "DETERMINISTIC_DERIVATION", "设计余量；不等价于所有 STOCKEE/RESERVE 单元格"),
+        ("ZPM", "NB_PRISES"): ("设计计算", "DETERMINISTIC_DERIVATION", "服务区内规划需求汇总"),
+        ("ZNRO", "NB_PRISES"): ("设计计算", "DETERMINISTIC_DERIVATION", "全工程规划需求汇总"),
+    }
+    rules: list[dict[str, Any]] = []
+    index = 1
+    for layer in LAYER_NAMES:
+        if not design_records[layer]:
+            continue
+        for field_name in design_records[layer][0]:
+            if field_name in {"fid", "geometry", "_crs"}:
+                continue
+            origin, status, note = special.get(
+                (layer, field_name),
+                (
+                    "场勘" if layer in survey_layers else "完整设计",
+                    "SOURCE_FACT",
+                    "直接保留源图层字段；若用于生成设计须另附推导规则",
+                ),
+            )
+            rules.append(
+                {
+                    "rule_id": f"EJA-FIELD-{index:03d}",
+                    "layer": layer,
+                    "field": field_name,
+                    "origin_type": origin,
+                    "status": status,
+                    "derivation_or_note": note,
+                    "source_reference": str(
+                        Path(model["inventory"]["selected_paths"][
+                            "survey_shape" if layer in survey_layers else "design_shape"
+                        ])
+                        / f"{layer}.shp"
+                    ),
+                }
+            )
+            index += 1
+    for field_name, note in (
+        ("PM/Tiroir/F", "机架、托盘与上联纤芯位置"),
+        ("Cable/BPE+Long.Inter.", "逐段光缆和途经盒逻辑"),
+        ("CAS", "PASSAGE、EPISSURE、STOCKEE 等逐纤状态"),
+        ("Destination/ABONNE", "PBO 目的端与用户占纤状态"),
+    ):
+        rules.append(
+            {
+                "rule_id": f"EJA-FIELD-{index:03d}",
+                "layer": "FIBRE_ROUTE",
+                "field": field_name,
+                "origin_type": "光纤交付表",
+                "status": "SOURCE_FACT",
+                "derivation_or_note": note,
+                "source_reference": _workbook_paths(model, "Routes_Optiques")[0].resolve().as_posix(),
+            }
+        )
+        index += 1
+    return rules
+
+
+def _reviewed_rules() -> list[dict[str, Any]]:
+    definitions = [
+        ("证据优先", "字段值必须保留文件、表/图层、对象和推导步骤；冲突值并存。"),
+        ("禁止静默补全", "无法直接对应时标为 UNRESOLVED；不得按经验伪造端口、纤芯或熔接。"),
+        ("IMB-PBO 一对多", "BPE_CODE 只是一个源字段，不得覆盖由空间和容量重建的多个 PBO 关系。"),
+        ("拓扑端点完整性", "CABLE.ORIGINE/EXTREMITE 必须引用存在的设备或技术点。"),
+        ("承载引用完整性", "CABLE.CODE_INFRA 必须引用存在的 INFRASTRUCTURE.CODE。"),
+        ("容量守恒", "下游分配不得超过设备或光缆容量；已用与备用分开统计。"),
+        ("逐纤唯一占用", "同一 PM/托盘/束管/纤芯位置不得被两个 ABONNE 路由重复占用。"),
+        ("空间与逻辑分层", "八大 GIS 图层承载空间对象；端口、束管、纤芯和熔接放在关联表。"),
+        ("PM 一致性", "PBO、服务区、光缆和 Routes_Optiques 的 PM 引用需交叉校验。"),
+        ("版本差异显式化", "同名图层字段差异必须记录版本，不自动重命名后掩盖来源。"),
+    ]
+    return [
+        {
+            "rule_id": f"EJA-RULE-{index:03d}",
+            "name": name,
+            "description": description,
+            "status": "REVIEWED_RULE",
+        }
+        for index, (name, description) in enumerate(definitions, 1)
+    ]
+
+
+def build_knowledge_baseline(source_root: Path) -> dict[str, Any]:
+    """Build the ordered, machine-readable development baseline."""
+
+    model = build_base_model(source_root)
+    relations = derive_relations(model)
+    return {
+        "source_manifest": model["inventory"],
+        "control_totals": model["controls"],
+        "entity_types": _entity_types(),
+        "relations": relations,
+        "field_provenance_rules": _field_provenance_rules(model),
+        "reviewed_rules": _reviewed_rules(),
+        "known_conflicts": detect_known_conflicts(model),
+        "example_traces": build_example_traces(model),
+    }
+
+
+def build_test_scenarios(model: dict[str, Any]) -> list[dict[str, Any]]:
+    """Return reproducible mutations grounded in real EJA01 objects."""
+
+    definitions = [
+        ("DEMAND_CHANGE", "JAD-MAR-BAT-0003", "将 NB_LOC_TOT 从 20 调为 30", ["重新计算 PBO 数量/容量", "标记原纤芯方案需重算"]),
+        ("PBO_CAPACITY_SHORTAGE", "PBO-JAD-MAR-0031", "将 CAPACITE 从 24 调为 12，保留需求 14", ["报告容量不足 2", "禁止发布方案"]),
+        ("MISSING_SECOND_PBO", "JAD-MAR-BAT-0003", "删除 IMB 到 PBO-JAD-MAR-0025 的关系", ["关系需求合计 10≠20", "报告第二 PBO 缺失"]),
+        ("BROKEN_CABLE", "CDI-JAD-MAR-01-0025", "删除该光缆几何中间连接", ["报告线路断裂", "PBO-JAD-MAR-0025 不可达"]),
+        ("MISSING_ENDPOINT", "CDI-JAD-MAR-01-0031", "将 EXTREMITE 改为不存在的 PBO", ["报告端点引用不存在"]),
+        ("WRONG_PM_REFERENCE", "CDI-JAD-MAR-02-0046", "保留现有 PM2 引用并与 PBO 所属 PM1 对照", ["报告 PM 引用冲突", "不自动改为 PM1"]),
+        ("MISSING_INFRASTRUCTURE", "CDI-JAD-MAR-01-0031", "将 CODE_INFRA 改为不存在的编号", ["报告承载设施缺失"]),
+        ("DUPLICATE_FIBRE_OCCUPATION", "PBO-JAD-MAR-0025", "复制一条相同 PM/托盘/束管/纤芯的 ABONNE 路由", ["报告重复占纤"]),
+        ("OCCUPIED_STOCKED_CONFLICT", "PBO-JAD-MAR-0025", "同一纤芯同时标记 ABONNE 与 STOCKEE", ["报告状态互斥冲突"]),
+        ("WORKBOOK_COUNT_CONFLICT", "PBO-JAD-MAR-0031", "保持盒计划 14、路由 12 的真实差异", ["报告计数差 2", "保留两套源值"]),
+        ("DUPLICATE_IDENTIFIER", "PBO-JAD-MAR-0031", "复制一个相同 CODE 的 BOITE 对象", ["报告主键重复"]),
+        ("DESIGN_FIELD_LEAKAGE", "场勘 IMB", "在场勘输入中预填完整设计 BPE_CODE", ["报告设计字段泄漏", "训练/评测时剔除泄漏字段"]),
+    ]
+    source_reference = str(
+        Path(model["inventory"]["selected_paths"]["design_shape"]).resolve()
+    )
+    return [
+        {
+            "scenario_id": f"EJA-SCENARIO-{index:03d}",
+            "scenario_type": scenario_type,
+            "base_object": base_object,
+            "mutation": mutation,
+            "expected_findings": findings,
+            "status": "REVIEWED_RULE",
+            "source_reference": source_reference,
+            "auto_repair_allowed": False,
+        }
+        for index, (scenario_type, base_object, mutation, findings) in enumerate(definitions, 1)
+    ]
