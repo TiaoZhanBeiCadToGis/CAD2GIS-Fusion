@@ -155,7 +155,16 @@ class UnifiedStageSummary:
             raise StageContractError("STAGE_FIELD_INVALID", field="stage")
         if self.run_count < 0 or self.candidate_count < 0:
             raise StageContractError("STAGE_FIELD_INVALID", field="count")
+        try:
+            status = (
+                self.status
+                if isinstance(self.status, UnifiedCapabilityStatus)
+                else UnifiedCapabilityStatus(str(self.status).strip().upper())
+            )
+        except (TypeError, ValueError) as exc:
+            raise StageContractError("STAGE_ENUM_INVALID", field="status") from exc
         object.__setattr__(self, "stage", str(self.stage).strip().upper())
+        object.__setattr__(self, "status", status)
         object.__setattr__(
             self, "blocked_reason_codes", tuple(sorted(set(self.blocked_reason_codes)))
         )

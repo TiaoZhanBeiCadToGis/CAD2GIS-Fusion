@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-from dataclasses import FrozenInstanceError
+from dataclasses import FrozenInstanceError, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from types import MappingProxyType
@@ -13,6 +13,7 @@ import pytest
 from cad2gis.design import (
     AssistedDesignStage,
     StageContractError,
+    StageRun,
     UnifiedAssistedDesignResult,
     UnifiedCapabilityStatus,
     UnifiedDesignRequest,
@@ -23,6 +24,7 @@ from cad2gis.design import (
     run_hca03_assisted_design,
     run_unified_assisted_design,
     supported_design_projects,
+    unified_pipeline,
 )
 from cad2gis.survey_scenarios import (
     ProjectedSurveyScenario,
@@ -30,6 +32,7 @@ from cad2gis.survey_scenarios import (
     synthesize_survey_scenario,
 )
 from scripts.freeze_design_input import BUSINESS_LAYERS
+from tests.design.test_eja02_input_audit import _scenario as eja02_input_scenario
 from tests.design.test_hca03_corridor import _carrier_layers
 from tests.design.test_pbo_planning import CONFIG
 from tests.design.test_pbo_planning import _scenario as eja02_scenario
@@ -145,6 +148,30 @@ def test_result_record_is_json_safe_and_excludes_native_result() -> None:
     assert json.loads(json.dumps(record, allow_nan=False))["option_count"] == 2
 
 
+def test_stage_summary_normalizes_public_status_values() -> None:
+    summary = UnifiedStageSummary(
+        stage="input_audit",
+        status="COMPLETE",  # type: ignore[arg-type]
+        run_count=1,
+        candidate_count=0,
+        blocked_reason_codes=(),
+        business_digests=("A" * 64,),
+    )
+
+    assert summary.status is UnifiedCapabilityStatus.COMPLETE
+    assert summary.to_record()["status"] == "COMPLETE"
+
+    with pytest.raises(StageContractError, match="STAGE_ENUM_INVALID"):
+        UnifiedStageSummary(
+            stage="INPUT_AUDIT",
+            status="UNKNOWN",  # type: ignore[arg-type]
+            run_count=1,
+            candidate_count=0,
+            blocked_reason_codes=(),
+            business_digests=("A" * 64,),
+        )
+
+
 def _hca02_scenario() -> ProjectedSurveyScenario:
     policy = load_survey_synthesis_policy(CONFIG / "survey_scenarios" / "hca02_reuse.yaml")
     return synthesize_survey_scenario(_hca02_like_source(), policy)
@@ -230,3 +257,88 @@ def test_only_hca03_accepts_detailed_mode_and_reaches_detailed_stages() -> None:
         UnifiedCapabilityStatus.COMPLETE
     )
     assert result.to_record()["construction_grade"] is False
+
+
+@pytest.mark.parametrize(
+    ("scenario", "expected_code"),
+    [
+        (eja02_input_scenario(masked_fields=()), "ANSWER_FIELD_MASK_DECLARATION_MISSING"),
+        (eja02_input_scenario(bpe_value="PBO-SECRET"), "ANSWER_FIELD_NOT_MASKED"),
+        (eja02_input_scenario(extra_layer="BOITE"), "HIDDEN_TRUTH_LEAK_DETECTED"),
+    ],
+)
+def test_unified_summary_preserves_hidden_truth_blockers(scenario, expected_code) -> None:
+    result = run_unified_assisted_design(
+        UnifiedDesignRequest("EJA02-MRJ02", scenario, CONFIG, NOW)
+    )
+
+    assert result.option_count == 0
+    assert expected_code in result.blocked_reason_codes
+    assert result.capability_status[AssistedDesignStage.INPUT_AUDIT.value] is (
+        UnifiedCapabilityStatus.BLOCKED
+    )
+    serialized = json.dumps(result.to_record(), allow_nan=False)
+    assert "PBO-SECRET" not in serialized
+    assert "native_result" not in serialized
+
+
+def test_unified_runner_rejects_mixed_stage_input_digests(monkeypatch) -> None:
+    scenario = eja02_scenario()
+    native = run_eja02_assisted_design(
+        scenario,
+        config_root=CONFIG,
+        mvp_config_path=CONFIG / "design" / "eja02_mvp.yaml",
+        generated_at=NOW,
+    )
+    original = native.common_stage_runs[0]
+    bad_run = StageRun.create(
+        scenario_id=original.scenario_id,
+        stage=original.stage,
+        input_digest="D" * 64,
+        rule_digest=original.rule_digest,
+        execution_context=original.execution_context,
+        upstream_decision_digest=original.upstream_decision_digest,
+        candidate_ids=original.candidate_ids,
+        review_report_digest=original.review_report_digest,
+        blocked_reason_codes=original.blocked_reason_codes,
+        generated_at=original.generated_at,
+    )
+    mixed = replace(
+        native,
+        common_stage_runs=(bad_run, *native.common_stage_runs[1:]),
+    )
+    monkeypatch.setattr(unified_pipeline, "_run_native", lambda *_: mixed)
+
+    with pytest.raises(StageContractError, match="UNIFIED_STAGE_INPUT_MISMATCH"):
+        run_unified_assisted_design(
+            UnifiedDesignRequest("EJA02-MRJ02", scenario, CONFIG, NOW)
+        )
+
+
+def test_unified_summary_is_deterministic_and_option_order_independent(monkeypatch) -> None:
+    scenario = eja02_scenario()
+    request = UnifiedDesignRequest("EJA02-MRJ02", scenario, CONFIG, NOW)
+    left = run_unified_assisted_design(request)
+    reversed_native = replace(
+        left.native_result,
+        options=tuple(reversed(left.native_result.options)),
+    )
+    monkeypatch.setattr(unified_pipeline, "_run_native", lambda *_: reversed_native)
+
+    right = run_unified_assisted_design(request)
+
+    assert left.to_record() == right.to_record()
+
+
+def test_unified_runner_does_not_mutate_public_scenario_layers() -> None:
+    scenario = _hca02_scenario()
+    snapshots = {
+        name: frame.copy(deep=True) for name, frame in scenario.public_layers.items()
+    }
+
+    run_unified_assisted_design(UnifiedDesignRequest("HCA02", scenario, CONFIG, NOW))
+
+    assert all(
+        scenario.public_layers[name].equals(before)
+        for name, before in snapshots.items()
+    )
