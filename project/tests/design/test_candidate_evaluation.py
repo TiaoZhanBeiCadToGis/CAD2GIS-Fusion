@@ -22,19 +22,16 @@ from cad2gis.design.candidate_evidence import (
     EngineeringConstraintFact,
     PremiseDemandFact,
     RouteEngineeringFact,
-    freeze_candidate_engineering_snapshot,
 )
 from cad2gis.design.candidate_freeze import (
     AssignmentScope,
     BuildingBoxAssignment,
     FrozenCandidatePackage,
-    freeze_unified_option,
 )
 from cad2gis.design.stages import StageContractError
 from cad2gis.design.unified_pipeline import (
     UnifiedDesignRequest,
     UnifiedDetailLevel,
-    run_unified_assisted_design,
 )
 from tests.design.test_candidate_evidence import (
     CONFIG,
@@ -458,13 +455,23 @@ def test_soft_unavailable_route_length_is_not_numeric_zero() -> None:
 
 
 @pytest.mark.parametrize(
-    ("project_id", "scenario", "option_key", "detail_level", "demand"),
+    (
+        "project_id",
+        "scenario",
+        "option_key",
+        "detail_level",
+        "premise_count",
+        "box_count",
+        "demand",
+    ),
     [
         (
             "EJA02-MRJ02",
             eja02_reuse_scenario,
             "BALANCED_CAPACITY",
             UnifiedDetailLevel.BASE,
+            47,
+            93,
             804,
         ),
         (
@@ -472,6 +479,8 @@ def test_soft_unavailable_route_length_is_not_numeric_zero() -> None:
             lambda: _synthesized("HCA02"),
             "REUSE_FIRST",
             UnifiedDetailLevel.BASE,
+            45,
+            32,
             248,
         ),
         (
@@ -479,6 +488,8 @@ def test_soft_unavailable_route_length_is_not_numeric_zero() -> None:
             lambda: _synthesized("HCA03"),
             "DIRECT_ATTACHMENT",
             UnifiedDetailLevel.BASE,
+            39,
+            39,
             292,
         ),
         (
@@ -486,14 +497,24 @@ def test_soft_unavailable_route_length_is_not_numeric_zero() -> None:
             _carrier_layers,
             "DIRECT_ATTACHMENT:CORE_LENGTH_MIN",
             UnifiedDetailLevel.DETAILED,
+            39,
+            39,
             292,
         ),
     ],
 )
-def test_real_project_snapshots_preserve_demand_and_remain_review_gated(
-    project_id, scenario, option_key, detail_level, demand
+def test_public_api_end_to_end_project_snapshots_remain_review_gated(
+    project_id,
+    scenario,
+    option_key,
+    detail_level,
+    premise_count,
+    box_count,
+    demand,
 ) -> None:
-    result = run_unified_assisted_design(
+    import cad2gis.design as public_design
+
+    result = public_design.run_unified_assisted_design(
         UnifiedDesignRequest(
             project_id,
             scenario(),
@@ -502,18 +523,80 @@ def test_real_project_snapshots_preserve_demand_and_remain_review_gated(
             detail_level=detail_level,
         )
     )
-    package = freeze_unified_option(result, option_key)
-    snapshot = freeze_candidate_engineering_snapshot(result, package)
+    package = public_design.freeze_unified_option(result, option_key)
+    snapshot = public_design.freeze_candidate_engineering_snapshot(result, package)
 
-    scorecard = evaluate_candidate_engineering(package, snapshot)
+    scorecard = public_design.evaluate_candidate_engineering(package, snapshot)
 
     conservation = _metric(scorecard, "DEMAND_ASSIGNMENT_CONSERVATION")
+    assert len(snapshot.premise_demands) == premise_count
+    assert len(snapshot.boxes) == box_count
     assert conservation.status.value == "PASS"
     assert conservation.numerator == conservation.denominator == demand
     assert scorecard.structurally_valid is True
     assert scorecard.engineering_eligible is False
     assert scorecard.approval_ready is False
     assert scorecard.total_score is None
+    payload = json.dumps(
+        {
+            "package": package.to_record(),
+            "snapshot": snapshot.to_record(),
+            "scorecard": scorecard.to_record(),
+        },
+        sort_keys=True,
+        allow_nan=False,
+    ).upper()
+    for forbidden in ("BPE_CODE", "TRUTH_HANDLE", "NATIVE_RESULT", "WKB", "GEOMETRY"):
+        assert forbidden not in payload
+
+
+def test_candidate_engineering_public_api_exports_all_stable_contracts() -> None:
+    from cad2gis.design import (
+        BoxEngineeringFact,
+        CandidateDeploymentRole,
+        CandidateEngineeringScorecard,
+        CandidateEngineeringSnapshot,
+        CandidateMetric,
+        CandidateMetricCategory,
+        CandidateScoringPolicy,
+        CapacityEvidenceStatus,
+        EngineeringConstraintFact,
+        EngineeringFactStatus,
+        FibreEngineeringSummary,
+        MetricNormalizationRule,
+        NormalizationDirection,
+        PremiseDemandFact,
+        RouteEngineeringFact,
+        RouteEvidenceStatus,
+        evaluate_candidate_engineering,
+        freeze_candidate_engineering_snapshot,
+        rank_candidate_scorecards,
+    )
+
+    assert all(
+        value is not None
+        for value in (
+            BoxEngineeringFact,
+            CandidateDeploymentRole,
+            CandidateEngineeringScorecard,
+            CandidateEngineeringSnapshot,
+            CandidateMetric,
+            CandidateMetricCategory,
+            CandidateScoringPolicy,
+            CapacityEvidenceStatus,
+            EngineeringConstraintFact,
+            EngineeringFactStatus,
+            FibreEngineeringSummary,
+            MetricNormalizationRule,
+            NormalizationDirection,
+            PremiseDemandFact,
+            RouteEngineeringFact,
+            RouteEvidenceStatus,
+            evaluate_candidate_engineering,
+            freeze_candidate_engineering_snapshot,
+            rank_candidate_scorecards,
+        )
+    )
 
 
 def test_normalization_rules_are_explicit_clamped_and_digest_bound() -> None:

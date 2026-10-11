@@ -97,6 +97,65 @@ summary = result.to_record()
 
 冻结时会再次检查公开输入摘要、方案唯一性、关系端点、重复关系和逐建筑需求守恒。EJA02冻结全量需求；HCA02/HCA03只冻结规划增量需求，已建对象仍保持原状。存在阶段阻断、需求少配/多配或输入摘要不一致时直接拒绝。冻结包是后续隐藏真值评测和GIS候选适配的安全边界，不代表人工批准、正式编码或施工发布。
 
+### 候选工程证据、评价与多方案排名
+
+统一候选选择后，推荐按以下顺序运行。每一步都生成新的不可变工件，后一步不能回写前一步：
+
+```python
+from cad2gis.design import (
+    CandidateScoringPolicy,
+    MetricNormalizationRule,
+    evaluate_candidate_engineering,
+    freeze_candidate_engineering_snapshot,
+    freeze_unified_option,
+    rank_candidate_scorecards,
+    run_unified_assisted_design,
+)
+
+result = run_unified_assisted_design(request)
+package = freeze_unified_option(result, option_key)
+snapshot = freeze_candidate_engineering_snapshot(result, package)
+scorecard = evaluate_candidate_engineering(package, snapshot)
+```
+
+前三行评价不需要也不允许传入完整设计。`package`保存服务分配，`snapshot`保存容量、路由、约束和可选逐纤汇总，`scorecard`保存硬门槛与质量指标。三者都绑定公开输入和上游工件摘要，混用其他场景、方案或版本会被拒绝。
+
+状态含义如下：
+
+- `PASS`：现有证据足以证明该规则通过；
+- `FAIL`：现有证据已经证明违反规则；
+- `ERROR`：候选内部出现结构性错误；
+- `UNVERIFIABLE`：资料不足，既不能写成0，也不能按通过处理；
+- `NOT_APPLICABLE`：规则对该候选不适用，并从相应分母中明确排除。
+
+没有策略时，`total_score`和`rank`必定为空。需要比较同一场景内的候选时，必须显式提供版本化策略。例如：
+
+```python
+policy = CandidateScoringPolicy.create(
+    policy_id="MOROCCO-RESEARCH-COMPARE-1",
+    project_id="HCA03",
+    detail_level="DETAILED",
+    assignment_scope="INCREMENTAL_TARGET",
+    metric_weights=(("DEMAND_COVERAGE_RATIO", 2.0),),
+    required_metric_codes=("DEMAND_COVERAGE_RATIO",),
+    normalization_rules=(
+        MetricNormalizationRule.create(
+            "DEMAND_COVERAGE_RATIO",
+            "HIGHER_IS_BETTER",
+            0.0,
+            1.0,
+            ("POLICY@1",),
+        ),
+    ),
+    authority="RESEARCH_TEST_POLICY",
+    rule_refs=("POLICY@1",),
+)
+scored = evaluate_candidate_engineering(package, snapshot, policy)
+ranked = rank_candidate_scorecards((scored, other_scored))
+```
+
+只有项目、场景、公开输入版本、分配范围、详细级别、策略及必需指标集合完全相同的记分卡可以一起排名。正权重指标缺失时系统保留空总分，不会改变分母。当前EJA02、HCA02、HCA03基础和HCA03详细结果仍存在承载、产品、分光、端口、上游占纤、审批或成本资料缺口，不能标记为批准就绪或施工级。完整设计只能在工程评价完成后进入独立汇总评测，不能参与候选生成或改变工程门槛。
+
 ### EJA02研究型分阶段设计
 
 开发接口已能对EJA02三类内存场景执行十阶段研究流程：输入审计、需求标准化、服务域、PBO、BPE聚合、逻辑树、楼内接入点、承载路由、容量需求和全面审查。设计人员可以比较均衡、少聚合器和承载感知三种候选，锁定或拒绝对象，并在单栋需求变化后只重算相关分支。
