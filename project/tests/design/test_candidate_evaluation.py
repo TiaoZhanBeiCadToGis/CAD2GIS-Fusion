@@ -10,7 +10,11 @@ from cad2gis.design.candidate_evaluation import (
     CandidateEngineeringScorecard,
     CandidateMetric,
     CandidateMetricCategory,
+    CandidateScoringPolicy,
+    MetricNormalizationRule,
+    NormalizationDirection,
     evaluate_candidate_engineering,
+    rank_candidate_scorecards,
 )
 from cad2gis.design.candidate_evidence import (
     BoxEngineeringFact,
@@ -132,13 +136,15 @@ def _artifacts(
     routes: tuple[RouteEngineeringFact, ...] | None = None,
     constraints: tuple[EngineeringConstraintFact, ...] | None = None,
     missing: tuple[str, ...] = (),
+    option_key: str = "DIRECT_ATTACHMENT",
+    public_digest: str = "A" * 64,
 ) -> tuple[FrozenCandidatePackage, CandidateEngineeringSnapshot]:
     package = FrozenCandidatePackage.create(
         adapter_id="HCA03_ADAPTER_V1",
         project_id="HCA03",
         scenario_id="scenario-1",
-        public_digest="A" * 64,
-        option_key="DIRECT_ATTACHMENT",
+        public_digest=public_digest,
+        option_key=option_key,
         detail_level="BASE",
         assignment_scope=AssignmentScope.INCREMENTAL_TARGET,
         assignments=assignments or (_assignment(),),
@@ -169,6 +175,69 @@ def _artifacts(
 
 def _metric(scorecard: CandidateEngineeringScorecard, code: str) -> CandidateMetric:
     return next(item for item in scorecard.metrics if item.code == code)
+
+
+def _scorecard_clone(
+    scorecard: CandidateEngineeringScorecard, **updates
+) -> CandidateEngineeringScorecard:
+    values = {
+        "adapter_id": scorecard.adapter_id,
+        "project_id": scorecard.project_id,
+        "scenario_id": scorecard.scenario_id,
+        "public_digest": scorecard.public_digest,
+        "option_key": scorecard.option_key,
+        "detail_level": scorecard.detail_level,
+        "assignment_scope": scorecard.assignment_scope,
+        "candidate_package_digest": scorecard.candidate_package_digest,
+        "snapshot_digest": scorecard.snapshot_digest,
+        "metrics": scorecard.metrics,
+        "structurally_valid": scorecard.structurally_valid,
+        "engineering_eligible": scorecard.engineering_eligible,
+        "approval_ready": scorecard.approval_ready,
+        "hard_failure_codes": scorecard.hard_failure_codes,
+        "hard_unverifiable_codes": scorecard.hard_unverifiable_codes,
+        "warning_codes": scorecard.warning_codes,
+        "unavailable_codes": scorecard.unavailable_codes,
+        "required_metric_codes": scorecard.required_metric_codes,
+        "policy_id": scorecard.policy_id,
+        "policy_digest": scorecard.policy_digest,
+        "total_score": scorecard.total_score,
+        "rank": scorecard.rank,
+    }
+    values.update(updates)
+    return CandidateEngineeringScorecard.create(**values)
+
+
+def _policy(
+    *,
+    policy_id: str = "MOROCCO-RESEARCH-COMPARE-1",
+    codes: tuple[str, ...] = (
+        "DEMAND_COVERAGE_RATIO",
+        "ROOT_REACHABLE_BOX_RATIO",
+    ),
+    weights: tuple[tuple[str, float], ...] | None = None,
+) -> CandidateScoringPolicy:
+    resolved_weights = weights or tuple((code, 1.0) for code in codes)
+    return CandidateScoringPolicy.create(
+        policy_id=policy_id,
+        project_id="HCA03",
+        detail_level="BASE",
+        assignment_scope="INCREMENTAL_TARGET",
+        metric_weights=resolved_weights,
+        required_metric_codes=codes,
+        normalization_rules=tuple(
+            MetricNormalizationRule.create(
+                code,
+                "HIGHER_IS_BETTER",
+                0.0,
+                1.0,
+                ("POLICY@1",),
+            )
+            for code in codes
+        ),
+        authority="RESEARCH_TEST_POLICY",
+        rule_refs=("POLICY@1",),
+    )
 
 
 def test_evaluator_requires_matching_immutable_artifacts() -> None:
@@ -445,3 +514,217 @@ def test_real_project_snapshots_preserve_demand_and_remain_review_gated(
     assert scorecard.engineering_eligible is False
     assert scorecard.approval_ready is False
     assert scorecard.total_score is None
+
+
+def test_normalization_rules_are_explicit_clamped_and_digest_bound() -> None:
+    higher = MetricNormalizationRule.create(
+        "DEMAND_COVERAGE_RATIO",
+        NormalizationDirection.HIGHER_IS_BETTER,
+        0.25,
+        0.75,
+        ("POLICY@1",),
+    )
+    lower = MetricNormalizationRule.create(
+        "BOX_LOAD_DISPERSION",
+        "LOWER_IS_BETTER",
+        0.0,
+        10.0,
+        ("POLICY@1",),
+    )
+
+    assert [higher.normalize(value) for value in (0.0, 0.5, 1.0)] == [0.0, 0.5, 1.0]
+    assert [lower.normalize(value) for value in (-1.0, 5.0, 20.0)] == [1.0, 0.5, 0.0]
+    assert len(higher.rule_digest) == 64
+    with pytest.raises(StageContractError, match="CANDIDATE_NORMALIZATION_DIGEST_MISMATCH"):
+        replace(higher, upper_bound=0.8)
+    for bounds in ((1.0, 1.0), (2.0, 1.0), (0.0, math.inf)):
+        with pytest.raises(StageContractError, match="CANDIDATE_NORMALIZATION_BOUNDS_INVALID"):
+            MetricNormalizationRule.create(
+                "BAD", "HIGHER_IS_BETTER", *bounds, ("POLICY@1",)
+            )
+
+
+def test_policy_is_deterministic_and_rejects_invalid_weight_or_rule_sets() -> None:
+    policy = _policy(
+        weights=(("ROOT_REACHABLE_BOX_RATIO", 1.0), ("DEMAND_COVERAGE_RATIO", 2.0))
+    )
+    reordered = CandidateScoringPolicy.create(
+        policy_id=policy.policy_id,
+        project_id=policy.project_id,
+        detail_level=policy.detail_level,
+        assignment_scope=policy.assignment_scope,
+        metric_weights=tuple(reversed(policy.metric_weights)),
+        required_metric_codes=tuple(reversed(policy.required_metric_codes)),
+        normalization_rules=tuple(reversed(policy.normalization_rules)),
+        authority=policy.authority,
+        rule_refs=policy.rule_refs,
+    )
+    assert reordered.policy_digest == policy.policy_digest
+    assert reordered.to_record() == policy.to_record()
+    assert json.loads(json.dumps(policy.to_record(), allow_nan=False))["policy_id"] == policy.policy_id
+
+    invalid_weights = (
+        (("DEMAND_COVERAGE_RATIO", True),),
+        (("DEMAND_COVERAGE_RATIO", -1.0),),
+        (("DEMAND_COVERAGE_RATIO", math.inf),),
+        (("DEMAND_COVERAGE_RATIO", 0.0),),
+        (("DEMAND_COVERAGE_RATIO", 1.0), ("DEMAND_COVERAGE_RATIO", 2.0)),
+    )
+    for weights in invalid_weights:
+        with pytest.raises(StageContractError, match="CANDIDATE_SCORING_POLICY_INVALID"):
+            _policy(codes=("DEMAND_COVERAGE_RATIO",), weights=weights)
+
+    with pytest.raises(StageContractError, match="CANDIDATE_SCORING_POLICY_INVALID"):
+        CandidateScoringPolicy.create(
+            policy_id="BAD-MISSING-RULE",
+            project_id="HCA03",
+            detail_level="BASE",
+            assignment_scope="INCREMENTAL_TARGET",
+            metric_weights=(("DEMAND_COVERAGE_RATIO", 1.0),),
+            required_metric_codes=(
+                "DEMAND_COVERAGE_RATIO",
+                "ROOT_REACHABLE_BOX_RATIO",
+            ),
+            normalization_rules=(
+                MetricNormalizationRule.create(
+                    "DEMAND_COVERAGE_RATIO",
+                    "HIGHER_IS_BETTER",
+                    0.0,
+                    1.0,
+                    ("POLICY@1",),
+                ),
+            ),
+            authority="RESEARCH_TEST_POLICY",
+            rule_refs=("POLICY@1",),
+        )
+
+
+def test_explicit_policy_scores_only_available_eligible_metrics() -> None:
+    package, snapshot = _artifacts()
+    policy = _policy(weights=(("DEMAND_COVERAGE_RATIO", 2.0), ("ROOT_REACHABLE_BOX_RATIO", 1.0)))
+
+    scorecard = evaluate_candidate_engineering(package, snapshot, policy)
+
+    assert scorecard.policy_id == policy.policy_id
+    assert scorecard.policy_digest == policy.policy_digest
+    assert scorecard.required_metric_codes == policy.required_metric_codes
+    assert scorecard.total_score == pytest.approx(1.0)
+    assert _metric(scorecard, "DEMAND_COVERAGE_RATIO").normalized_value == 1.0
+    assert scorecard.rank is None
+
+    unavailable_package, unavailable_snapshot = _artifacts(
+        routes=(_route(route_status="UNAVAILABLE"),)
+    )
+    unavailable = evaluate_candidate_engineering(
+        unavailable_package, unavailable_snapshot, policy
+    )
+    assert unavailable.total_score is None
+    assert "WEIGHTED_METRIC_UNAVAILABLE" in unavailable.warning_codes
+
+
+def test_policy_selectors_must_match_candidate_cohort() -> None:
+    package, snapshot = _artifacts()
+    wrong_project = CandidateScoringPolicy.create(
+        policy_id="WRONG-PROJECT",
+        project_id="HCA02",
+        detail_level="BASE",
+        assignment_scope="INCREMENTAL_TARGET",
+        metric_weights=(("DEMAND_COVERAGE_RATIO", 1.0),),
+        required_metric_codes=("DEMAND_COVERAGE_RATIO",),
+        normalization_rules=(
+            MetricNormalizationRule.create(
+                "DEMAND_COVERAGE_RATIO",
+                "HIGHER_IS_BETTER",
+                0.0,
+                1.0,
+                ("POLICY@1",),
+            ),
+        ),
+        authority="RESEARCH_TEST_POLICY",
+        rule_refs=("POLICY@1",),
+    )
+    with pytest.raises(StageContractError, match="CANDIDATE_SCORING_POLICY_SCOPE_MISMATCH"):
+        evaluate_candidate_engineering(package, snapshot, wrong_project)
+
+
+def test_ranking_is_descending_deterministic_and_recomputes_digests() -> None:
+    policy = _policy(
+        codes=("CAPACITY_RESERVE_RATIO",),
+        weights=(("CAPACITY_RESERVE_RATIO", 1.0),),
+    )
+    low_package, low_snapshot = _artifacts(option_key="A-LOW")
+    high_package, high_snapshot = _artifacts(
+        option_key="B-HIGH", boxes=(_box(capacity=16),)
+    )
+    low = evaluate_candidate_engineering(low_package, low_snapshot, policy)
+    high = evaluate_candidate_engineering(high_package, high_snapshot, policy)
+
+    ranked = rank_candidate_scorecards((low, high))
+    reversed_ranked = rank_candidate_scorecards((high, low))
+
+    assert [(item.option_key, item.rank) for item in ranked] == [
+        ("B-HIGH", 1),
+        ("A-LOW", 2),
+    ]
+    assert [item.to_record() for item in ranked] == [
+        item.to_record() for item in reversed_ranked
+    ]
+    assert ranked[0].scorecard_digest != high.scorecard_digest
+
+
+def test_ranking_breaks_ties_by_option_and_keeps_ineligible_unranked() -> None:
+    policy = _policy(codes=("DEMAND_COVERAGE_RATIO",))
+    a_package, a_snapshot = _artifacts(option_key="A-TIE")
+    b_package, b_snapshot = _artifacts(option_key="B-TIE")
+    bad_package, bad_snapshot = _artifacts(
+        option_key="Z-INELIGIBLE", routes=(_route(route_status="REVIEW_GAP"),)
+    )
+    ranked = rank_candidate_scorecards(
+        (
+            evaluate_candidate_engineering(b_package, b_snapshot, policy),
+            evaluate_candidate_engineering(bad_package, bad_snapshot, policy),
+            evaluate_candidate_engineering(a_package, a_snapshot, policy),
+        )
+    )
+
+    assert [(item.option_key, item.rank) for item in ranked] == [
+        ("A-TIE", 1),
+        ("B-TIE", 2),
+        ("Z-INELIGIBLE", None),
+    ]
+
+
+def test_ranking_rejects_mixed_cohorts_and_eligible_unscored_candidates() -> None:
+    package, snapshot = _artifacts()
+    unscored = evaluate_candidate_engineering(package, snapshot)
+    with pytest.raises(StageContractError, match="CANDIDATE_SCORE_UNAVAILABLE"):
+        rank_candidate_scorecards((unscored,))
+
+    policy = _policy()
+    first = evaluate_candidate_engineering(package, snapshot, policy)
+    cohort_variants = (
+        _scorecard_clone(first, project_id="HCA02", option_key="OTHER-PROJECT"),
+        _scorecard_clone(first, scenario_id="scenario-2", option_key="OTHER-SCENARIO"),
+        _scorecard_clone(first, public_digest="B" * 64, option_key="OTHER-DIGEST"),
+        _scorecard_clone(
+            first,
+            assignment_scope=AssignmentScope.FULL_DEMAND,
+            option_key="OTHER-SCOPE",
+        ),
+        _scorecard_clone(first, detail_level="DETAILED", option_key="OTHER-DETAIL"),
+    )
+    for variant in cohort_variants:
+        with pytest.raises(
+            StageContractError, match="CANDIDATE_RANKING_COHORT_MISMATCH"
+        ):
+            rank_candidate_scorecards((first, variant))
+
+    other_policy = _policy(
+        policy_id="MOROCCO-RESEARCH-COMPARE-2",
+        codes=("DEMAND_COVERAGE_RATIO",),
+    )
+    other_policy_card = evaluate_candidate_engineering(
+        package, snapshot, other_policy
+    )
+    with pytest.raises(StageContractError, match="CANDIDATE_RANKING_COHORT_MISMATCH"):
+        rank_candidate_scorecards((first, other_policy_card))
