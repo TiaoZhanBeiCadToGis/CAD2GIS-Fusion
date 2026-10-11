@@ -596,6 +596,10 @@ class CandidateEngineeringScorecard:
         ):
             raise StageContractError("CANDIDATE_SCORECARD_POLICY_INVALID")
         total = _number(self.total_score, "total_score")
+        if total is not None and not 0.0 <= float(total) <= 1.0:
+            raise StageContractError(
+                "CANDIDATE_SCORECARD_VALUE_INVALID", field="total_score"
+            )
         object.__setattr__(self, "total_score", None if total is None else float(total))
         if self.rank is not None and (
             isinstance(self.rank, bool) or not isinstance(self.rank, int) or self.rank <= 0
@@ -1467,6 +1471,10 @@ def rank_candidate_scorecards(
     }
     if len(cohort) != 1:
         raise StageContractError("CANDIDATE_RANKING_COHORT_MISMATCH")
+    if len({item.candidate_package_digest for item in scorecards}) != len(
+        scorecards
+    ) or len({item.option_key for item in scorecards}) != len(scorecards):
+        raise StageContractError("CANDIDATE_RANKING_DUPLICATE")
     eligible = [item for item in scorecards if item.engineering_eligible]
     if any(item.total_score is None for item in eligible):
         raise StageContractError("CANDIDATE_SCORE_UNAVAILABLE")

@@ -307,6 +307,14 @@ def test_metric_and_scorecard_are_digest_bound_and_reject_nonfinite_values() -> 
     scorecard = evaluate_candidate_engineering(package, snapshot)
     with pytest.raises(StageContractError, match="CANDIDATE_SCORECARD_DIGEST_MISMATCH"):
         replace(scorecard, warning_codes=("TAMPERED",))
+    with pytest.raises(StageContractError, match="CANDIDATE_SCORECARD_VALUE_INVALID"):
+        _scorecard_clone(
+            scorecard,
+            policy_id="POLICY-1",
+            policy_digest="C" * 64,
+            required_metric_codes=("DEMAND_COVERAGE_RATIO",),
+            total_score=1.01,
+        )
 
 
 def test_demand_assignment_and_box_allocation_conservation_states() -> None:
@@ -831,3 +839,5 @@ def test_ranking_rejects_mixed_cohorts_and_eligible_unscored_candidates() -> Non
     )
     with pytest.raises(StageContractError, match="CANDIDATE_RANKING_COHORT_MISMATCH"):
         rank_candidate_scorecards((first, other_policy_card))
+    with pytest.raises(StageContractError, match="CANDIDATE_RANKING_DUPLICATE"):
+        rank_candidate_scorecards((first, first))
