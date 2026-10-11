@@ -13,10 +13,10 @@ from typing import Any
 
 import geopandas as gpd
 import pandas as pd
-from scripts.freeze_design_input import BUSINESS_LAYERS
 from shapely.geometry import Point
 
 from cad2gis.survey_scenarios.projection import _canonical_frame
+from scripts.freeze_design_input import BUSINESS_LAYERS
 
 from .rule_authority import RuleExecutionMode
 from .stages import StageContractError
@@ -245,8 +245,12 @@ def _source_geometry_support(
     elif kind == "POINT_TO_POINT":
         distance = float(source_geometry.distance(target_geometry))
     elif kind == "LINE_START":
+        if source_geometry.geom_type != "LineString":
+            return False, None
         distance = float(Point(source_geometry.coords[0]).distance(target_geometry))
     elif kind == "LINE_END":
+        if source_geometry.geom_type != "LineString":
+            return False, None
         distance = float(Point(source_geometry.coords[-1]).distance(target_geometry))
     elif kind == "LINE_TO_LINE":
         distance = float(source_geometry.hausdorff_distance(target_geometry))

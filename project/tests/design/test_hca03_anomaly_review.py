@@ -5,6 +5,8 @@ from datetime import datetime, timezone
 import geopandas as gpd
 import pandas as pd
 import pytest
+from shapely.geometry import LineString, MultiLineString, Point, Polygon
+
 from cad2gis.design import (
     Hca03AnomalyClass,
     Hca03ReviewInput,
@@ -13,7 +15,6 @@ from cad2gis.design import (
     review_hca03_existing_design,
 )
 from scripts.freeze_design_input import BUSINESS_LAYERS
-from shapely.geometry import LineString, Point, Polygon
 
 NOW = datetime(2026, 10, 10, 12, 0, tzinfo=timezone.utc)
 
@@ -277,6 +278,28 @@ def test_cable_midspan_proximity_never_supports_a_boite_upstream_repair() -> Non
 
     assert candidate.anomaly_class is Hca03AnomalyClass.UNRESOLVED
     assert candidate.proposed_value is None
+
+
+def test_multipart_line_endpoint_order_is_not_invented_for_repairs() -> None:
+    layers = _layers()
+    bpe_point = layers["BOITE"].loc[layers["BOITE"]["CODE"].eq("BPE-01")].geometry.iloc[0]
+    pbo_point = layers["BOITE"].loc[layers["BOITE"]["CODE"].eq("PBO-001")].geometry.iloc[0]
+    midpoint = Point(-7.58025, 33.27075)
+    layers["CABLE"].loc[layers["CABLE"]["CODE"].eq("CB-002"), "geometry"] = [
+        MultiLineString(
+            [
+                LineString([bpe_point, midpoint]),
+                LineString([midpoint, pbo_point]),
+            ]
+        )
+    ]
+
+    _, result = _review(layers)
+    candidate = _candidate(result, "CABLE", "CB-002", "ORIGINE")
+
+    assert candidate.anomaly_class is Hca03AnomalyClass.UNRESOLVED
+    assert candidate.proposed_value is None
+    assert candidate.evidence == ("NO_UNIQUE_INDEPENDENT_EVIDENCE",)
 
 
 def test_coordinate_conflicts_use_thresholds_without_choosing_an_authority() -> None:
