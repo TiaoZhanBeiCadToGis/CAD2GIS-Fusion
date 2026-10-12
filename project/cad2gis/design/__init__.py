@@ -90,6 +90,10 @@ from .engineering_workspace import (
     load_engineering_workspace,
     write_engineering_workspace,
 )
+from .engineering_workspace_review import (
+    EngineeringReviewPreview,
+    EngineeringReviewSession,
+)
 from .final_review import FinalReviewResult, finalize_eja02_option
 from .gap_analysis import (
     GapAnalysisError,
@@ -370,6 +374,8 @@ __all__ = [
     "EngineeringFactStatus",
     "EngineeringGap",
     "EngineeringOptionArtifacts",
+    "EngineeringReviewPreview",
+    "EngineeringReviewSession",
     "EngineeringWorkspaceError",
     "EngineeringWorkspaceOption",
     "EngineeringWorkspacePackage",
