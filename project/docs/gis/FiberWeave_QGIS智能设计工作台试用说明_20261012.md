@@ -12,7 +12,7 @@
 - EJA02 完整成果的 `Shape` 目录，仅用于生成并核验隐藏真值隔离后的测试场勘包
 - 场景规则：`project/config/survey_scenarios/eja02_reuse.yaml`
 - 评分规则：`project/config/design/eja02_candidate_scoring_v1.yaml`
-- 本地验收工作区：`project/data/output/eja02_engineering_workspace_v1_20261012/workspace`
+- 本地验收工作区：`project/data/output/eja02_engineering_workspace_v1_20261013/workspace`
 
 完整成果不会被复制进工程工作区。工作区只保存公开场勘 GPKG 的只读副本、候选方案、证据、评分、审核日志和草案版本。
 
@@ -29,14 +29,14 @@ project\.venv\Scripts\python.exe project\scripts\build_engineering_workspace.py 
   --config-root project\config `
   --scoring-policy project\config\design\eja02_candidate_scoring_v1.yaml `
   --source-gpkg project\data\output\eja02_engineering_workspace_v1_20261012\survey_package\input\survey_input.gpkg `
-  --output-dir project\data\output\eja02_engineering_workspace_v1_20261012\workspace `
-  --generated-at 2026-10-12T15:00:00+08:00 `
+  --output-dir project\data\output\eja02_engineering_workspace_v1_20261013\workspace `
+  --generated-at 2026-10-13T15:00:00+08:00 `
   --prepare-public-if-missing
 ```
 
 成功摘要应显示 47 个 IMB、804 户、至少两套方案、工作区编号、方案排序信息和源 GPKG 的 SHA-256。再次生成时请换一个新的输出目录；系统不会覆盖已有工作区。
 
-### 2026 年 10 月 12 日本机验收结果
+### 2026 年 10 月 13 日本机验收结果
 
 - 工作区：`FW-1F1D023FDE60D19309AB`
 - 场景：`eja02_reuse_v1`
@@ -45,6 +45,7 @@ project\.venv\Scripts\python.exe project\scripts\build_engineering_workspace.py 
 - 候选：`BALANCED_CAPACITY`、`CARRIER_AWARE`、`FEWER_AGGREGATORS`
 - 源场勘与工作区事实快照 SHA-256：`9A8ACEFB20BDB3C0B3F4731242B040CDBFC0AA5C6E7584CAC9EF4BDE276FA754`
 - 状态：三套方案均因根可达性和路由完整性证据不足而不具备工程资格，排名为空；系统保留方案及缺口供比较，没有补画不存在的路由。
+- 分层审核：每套方案的实体盒体和物理光缆继续被硬约束阻断；93 条 `SERVES_PREMISE` 建筑—盒体逻辑分配关系可逐条人工接受并形成非施工草案。接受逻辑关系不代表批准盒体、路由或整套方案。
 
 ## 安装插件
 
@@ -77,10 +78,10 @@ project\.venv\Scripts\python.exe project\scripts\build_engineering_workspace.py 
 
 ## 审核候选
 
-1. 选择候选并查看“证据与审查”。证据分为源数据事实、规则推导、设计假设和来源不明或待确认。
+1. 选择候选并查看“证据与审查”。证据分为源数据事实、规则推导、设计假设和来源不明或待确认。若要验证“接受—草案”闭环，请选择类型为 `SERVES_PREMISE` 的逻辑分配关系。
 2. 点击“接受”“拒绝”或“待补资料”，填写审核人和理由。
 3. 系统先显示影响预览；只有确认后才向追加式审核日志写入一条事件。
-4. 硬约束失败、不可验证或出错时，“接受”按钮会禁用。
+4. 实体盒体和物理光缆只要存在硬约束失败、不可验证或出错，“接受”按钮就会禁用；这不会阻止设计人员单独审核不宣称施工路由的逻辑分配关系。
 5. “待补资料”还需填写缺失资料和责任角色。
 6. 点击“撤销”会追加一条补偿事件，不删除原审核记录。
 
@@ -88,7 +89,7 @@ project\.venv\Scripts\python.exe project\scripts\build_engineering_workspace.py 
 
 ## 创建和重开草案
 
-1. 在当前方案中至少接受一个候选。
+1. 在当前方案中至少接受一个无候选级硬阻断的候选；当前 EJA02 样本应选择 `SERVES_PREMISE` 逻辑分配关系。
 2. 点击“创建不可变草案”。草案只包含已接受且通过证据约束的候选。
 3. 创建完成后点击“打开草案目录”。目录名由内容摘要生成，相同输入和审核状态不会被覆盖成不同内容。
 4. 关闭工作台后重新打开同一工作区，确认已应用决定、撤销历史和工作区状态仍然一致。
@@ -110,7 +111,7 @@ Get-FileHash project\data\output\eja02_engineering_workspace_v1_20261012\survey_
 1. 确认需求摘要为 47 个 IMB、804 户。
 2. 比较至少两套候选方案及其证据缺口。
 3. 从一个 IMB 定位候选服务盒体。
-4. 对一个候选执行“预览接受—确认应用”。
+4. 对一个 `SERVES_PREMISE` 逻辑分配关系执行“预览接受—确认应用”，同时确认实体盒体或物理光缆的硬阻断仍未被绕过。
 5. 对另一个候选标记“待补资料”。
 6. 撤销最后一个决定。
 7. 关闭并重开工作区，核对状态恢复。

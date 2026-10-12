@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Iterable
 
 from shapely.geometry.base import BaseGeometry
 
@@ -34,6 +34,10 @@ from .models import (
 )
 from .stages import StageContractError
 from .unified_pipeline import UnifiedAssistedDesignResult
+
+_PHYSICAL_ROUTE_GATE_CODES = frozenset(
+    {"ROOT_REACHABILITY", "ROUTE_COMPLETENESS"}
+)
 
 
 @dataclass(frozen=True)
@@ -148,9 +152,16 @@ def _source_objects(candidate: object | None, fallback: Iterable[str]) -> list[s
     return values or ["PUBLIC_INPUT:UNRESOLVED_SOURCE"]
 
 
-def _constraints(scorecard: CandidateEngineeringScorecard) -> list[ConstraintResult]:
+def _constraints(
+    scorecard: CandidateEngineeringScorecard,
+    *,
+    include_physical_route_gates: bool = True,
+) -> list[ConstraintResult]:
     failures = set(scorecard.hard_failure_codes)
     unverifiable = set(scorecard.hard_unverifiable_codes)
+    codes = failures | unverifiable
+    if not include_physical_route_gates:
+        codes -= _PHYSICAL_ROUTE_GATE_CODES
     return [
         ConstraintResult(
             rule_id=code,
@@ -170,7 +181,33 @@ def _constraints(scorecard: CandidateEngineeringScorecard) -> list[ConstraintRes
                 "option_key": scorecard.option_key,
             },
         )
-        for code in sorted(failures | unverifiable)
+        for code in sorted(codes)
+    ]
+
+
+def _logical_assignment_constraints(
+    scorecard: CandidateEngineeringScorecard,
+) -> list[ConstraintResult]:
+    return [
+        *_constraints(scorecard, include_physical_route_gates=False),
+        ConstraintResult(
+            rule_id="LOGICAL_ASSIGNMENT_SCOPE",
+            status=ConstraintStatus.PASS,
+            hard_constraint=True,
+            message=(
+                "Acceptance is limited to the logical building-to-box assignment; "
+                "it does not approve the box, route, or construction design."
+            ),
+            details={
+                "scorecard_digest": scorecard.scorecard_digest,
+                "option_key": scorecard.option_key,
+                "excluded_physical_gate_codes": sorted(
+                    _PHYSICAL_ROUTE_GATE_CODES
+                ),
+                "publication_status": "NOT_PUBLISHED",
+                "construction_grade": False,
+            },
+        ),
     ]
 
 
@@ -194,6 +231,7 @@ def _build_scenario(
     scenario_id = _scenario_id(package)
     native_candidates = _native_candidates(result, package.option_key)
     constraints = _constraints(scorecard)
+    logical_assignment_constraints = _logical_assignment_constraints(scorecard)
     assignments_by_box: dict[str, list[object]] = {}
     for assignment in package.assignments:
         assignments_by_box.setdefault(assignment.box_candidate_id, []).append(assignment)
@@ -311,7 +349,7 @@ def _build_scenario(
             input_version=package.public_digest,
             rule_version=scorecard.policy_digest or "UNSCORED",
             confidence=1.0,
-            constraint_results=list(constraints),
+            constraint_results=list(logical_assignment_constraints),
             attributes={
                 **assignment.to_record(),
                 "option_key": package.option_key,
@@ -347,6 +385,10 @@ def _build_scenario(
             "policy_digest": scorecard.policy_digest,
             "publication_status": "NOT_PUBLISHED",
             "construction_grade": False,
+            "option_hard_failure_codes": list(scorecard.hard_failure_codes),
+            "option_hard_unverifiable_codes": list(
+                scorecard.hard_unverifiable_codes
+            ),
         },
     )
 

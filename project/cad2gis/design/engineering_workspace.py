@@ -2,17 +2,19 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
+import re
+import shutil
+import sqlite3
+from collections.abc import Mapping
+from contextlib import closing
 from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum
-import hashlib
-import json
 from pathlib import Path, PurePosixPath
-import re
-import shutil
 from tempfile import TemporaryDirectory
 from types import MappingProxyType
-from typing import Mapping
 
 from .engineering_workspace_adapter import EngineeringOptionArtifacts
 from .engineering_workspace_gpkg import (
@@ -21,7 +23,6 @@ from .engineering_workspace_gpkg import (
 )
 from .models import Scenario, SpatialStatus
 from .unified_pipeline import UnifiedAssistedDesignResult
-
 
 WORKSPACE_SCHEMA_VERSION = "1.0"
 _PROGRAM_VERSION = "FiberWeave-QGIS-1.1.0-preview"
@@ -92,6 +93,56 @@ def _fingerprint(path: Path) -> dict[str, object]:
             digest.update(chunk)
             size += len(chunk)
     return {"sha256": digest.hexdigest().upper(), "size": size}
+
+
+def _validate_public_source_binding(
+    result: UnifiedAssistedDesignResult, source: Path
+) -> None:
+    scenario = result.request.scenario
+    expected = scenario.source_fingerprints.get("PUBLIC_SURVEY_GPKG")
+    if not isinstance(expected, str) or not re.fullmatch(r"[0-9A-Fa-f]{64}", expected):
+        raise EngineeringWorkspaceError("WORKSPACE_PUBLIC_SOURCE_BINDING_MISSING")
+    actual = str(_fingerprint(source)["sha256"])
+    if actual != expected.upper():
+        raise EngineeringWorkspaceError("WORKSPACE_PUBLIC_SOURCE_BINDING_MISMATCH")
+    if "IMB.BPE_CODE" not in scenario.masked_fields:
+        raise EngineeringWorkspaceError("WORKSPACE_PUBLIC_MASK_REQUIRED")
+
+    try:
+        with closing(
+            sqlite3.connect(f"file:{source.as_posix()}?mode=ro", uri=True)
+        ) as connection:
+            row = connection.execute(
+                "SELECT name FROM sqlite_master "
+                "WHERE type IN ('table', 'view') AND lower(name)=lower('IMB')"
+            ).fetchone()
+            if row is None:
+                raise EngineeringWorkspaceError("WORKSPACE_PUBLIC_IMB_MISSING")
+            table = str(row[0])
+            quoted_table = '"' + table.replace('"', '""') + '"'
+            columns = {
+                str(item[1]).upper(): str(item[1])
+                for item in connection.execute(
+                    f"PRAGMA table_info({quoted_table})"
+                ).fetchall()
+            }
+            bpe_column = columns.get("BPE_CODE")
+            if bpe_column is not None:
+                quoted_column = '"' + bpe_column.replace('"', '""') + '"'
+                leaked = connection.execute(
+                    f"SELECT 1 FROM {quoted_table} "
+                    f"WHERE {quoted_column} IS NOT NULL "
+                    f"AND TRIM(CAST({quoted_column} AS TEXT)) <> '' LIMIT 1"
+                ).fetchone()
+                if leaked is not None:
+                    raise EngineeringWorkspaceError(
+                        "WORKSPACE_PUBLIC_TRUTH_LEAKAGE",
+                        field="IMB.BPE_CODE",
+                    )
+    except EngineeringWorkspaceError:
+        raise
+    except sqlite3.Error as exc:
+        raise EngineeringWorkspaceError("WORKSPACE_SOURCE_INVALID") from exc
 
 
 def _write_json(path: Path, value: object) -> None:
@@ -236,6 +287,7 @@ def _validate_write_inputs(
         raise EngineeringWorkspaceError("WORKSPACE_SOURCE_INSIDE_OUTPUT")
     if destination.exists() or destination.is_symlink():
         raise EngineeringWorkspaceError("WORKSPACE_OUTPUT_EXISTS")
+    _validate_public_source_binding(result, source_resolved)
     option_keys = [item.candidate_package.option_key for item in options]
     if len(option_keys) != len(set(option_keys)):
         raise EngineeringWorkspaceError("WORKSPACE_OPTIONS_INVALID")
@@ -273,6 +325,7 @@ def write_engineering_workspace(
         (workspace / "versions").mkdir(parents=True)
         source_copy = workspace / "facts" / "source_facts.gpkg"
         shutil.copy2(source, source_copy)
+        _validate_public_source_binding(result, source_copy)
 
         option_manifest: list[dict[str, object]] = []
         for artifacts in options:

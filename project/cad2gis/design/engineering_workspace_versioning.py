@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from datetime import datetime, timezone
 import hashlib
 import json
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import MappingProxyType
-from typing import Mapping, Sequence
 
 from .engineering_workspace import load_engineering_workspace
 from .engineering_workspace_gpkg import (
@@ -19,7 +19,6 @@ from .engineering_workspace_gpkg import (
 from .engineering_workspace_review import EngineeringReviewSession
 from .models import ConstraintStatus, DesignStatus, Scenario
 from .review import ReviewError
-
 
 _DRAFT_SCHEMA_VERSION = "1.0"
 
@@ -375,9 +374,20 @@ def load_engineering_draft(path: str | Path) -> EngineeringDraftVersion:
         manifest.get("content_digest") != content_digest
         or manifest.get("version_id") != version_id
         or root.name != version_id
-        or manifest.get("selected_candidate_ids")
-        != approved.get("selected_candidate_ids")
-        or manifest.get("output_crs") != approved.get("output_crs")
+        or any(
+            manifest.get(field) != approved.get(field)
+            for field in (
+                "workspace_id",
+                "workspace_business_digest",
+                "option_key",
+                "review_journal_digest",
+                "actor",
+                "selected_candidate_ids",
+                "output_crs",
+                "publication_status",
+                "construction_grade",
+            )
+        )
     ):
         raise ReviewError("Draft digest mismatch", code="DRAFT_DIGEST_MISMATCH")
     try:

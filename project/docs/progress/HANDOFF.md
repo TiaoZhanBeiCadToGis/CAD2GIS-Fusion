@@ -1,16 +1,16 @@
 # 当前研发交接
 
-更新时间：2026-10-12
+更新时间：2026-10-13
 
 ## 当前可交付状态
 
 QGIS智能设计工作台1.1.0预览版已经完成代码、真实EJA02样本工作区、发布门和安装包。当前实现不是单独的后端算法：它已把既有研究算法连接到QGIS中的工程会话、方案比较、地图选择、证据审查、可恢复操作和不可变版本管理，同时保持候选方案非施工级、源数据只读和隐藏真值隔离。
 
-插件预览包位于`D:\挑战杯\2026年挑战杯\CAD2GIS\project\dist\qgis-plugin\FiberWeave-QGIS-1.1.0-preview.zip`，大小40,821,432字节，SHA-256为`F6EB38F9ED4DF65669E6D4D9F51C90C1883B505A62756237565292D9A1F0ED96`。版本元数据为`1.1.0-preview`、`experimental=True`，菜单入口为“FiberWeave 智能设计工作台（预览）”。非技术试用说明见`project/docs/gis/FiberWeave_QGIS智能设计工作台试用说明_20261012.md`。
+插件预览包位于`D:\挑战杯\2026年挑战杯\CAD2GIS\project\dist\qgis-plugin\FiberWeave-QGIS-1.1.0-preview.zip`，大小40,822,500字节，SHA-256为`C82F4951BBE5339074975EC0E5FD773A9D31052C04F412587346023207B98E2B`。版本元数据为`1.1.0-preview`、`experimental=True`，菜单入口为“FiberWeave 智能设计工作台（预览）”。非技术试用说明见`project/docs/gis/FiberWeave_QGIS智能设计工作台试用说明_20261012.md`。
 
-真实EJA02验收工作区位于`D:\挑战杯\2026年挑战杯\CAD2GIS\project\data\output\eja02_engineering_workspace_v1_20261012\workspace`，工作区编号为`FW-1F1D023FDE60D19309AB`。公开场景为`eja02_reuse_v1`，包含47栋IMB、804户和`BALANCED_CAPACITY`、`CARRIER_AWARE`、`FEWER_AGGREGATORS`三个方案。三方案均因`ROOT_REACHABILITY`和`ROUTE_COMPLETENESS`证据不可验证而不进入合格排名；缺失路由保存为`UNAVAILABLE`且长度为空，不生成假线。源GPKG及工作区事实副本SHA-256均为`9A8ACEFB20BDB3C0B3F4731242B040CDBFC0AA5C6E7584CAC9EF4BDE276FA754`。
+真实EJA02验收工作区位于`D:\挑战杯\2026年挑战杯\CAD2GIS\project\data\output\eja02_engineering_workspace_v1_20261013\workspace`，工作区编号为`FW-1F1D023FDE60D19309AB`。公开场景为`eja02_reuse_v1`，包含47栋IMB、804户和`BALANCED_CAPACITY`、`CARRIER_AWARE`、`FEWER_AGGREGATORS`三个方案。三方案均因`ROOT_REACHABILITY`和`ROUTE_COMPLETENESS`证据不可验证而不进入合格排名；实体盒体和物理光缆保持硬阻断，每套方案的93条`SERVES_PREMISE`逻辑分配关系可以逐条人工接受并写入非施工草案。接受逻辑关系不批准实体、路由或整套方案。缺失路由保存为`UNAVAILABLE`且长度为空，不生成假线。源GPKG及工作区事实副本SHA-256均为`9A8ACEFB20BDB3C0B3F4731242B040CDBFC0AA5C6E7584CAC9EF4BDE276FA754`。
 
-发布专项测试18项通过；设计与光纤、QGIS适配器等81个文件共收集1187项，逐文件退出成功；其余133个文件分17批退出成功。整个`project/tests`共214个测试文件、2642项被收集，没有失败。Windows不允许创建符号链接等外部条件仍按原规则跳过，未通过放宽校验规避。
+2026-10-13审查加固后，工作区、审核、草案、QGIS适配和命令行构建联合回归54项通过。整个`project/tests`共收集2652项：2643项通过、9项按既有外部条件跳过、0项产品失败。首次全量运行中3项Git污染门测试因本机用户级`.gitconfig`无读取权限而失败；设置项目既定的`GIT_CONFIG_GLOBAL=NUL`和`GIT_CONFIG_NOSYSTEM=1`后，3项全部通过。Windows不允许创建符号链接等外部条件仍按原规则跳过，未通过放宽产品校验规避。
 
 当前主机没有QGIS可执行文件、PyQGIS模块或OSGeo环境，所以尚未完成真实QGIS 3.44桌面冒烟测试。此项必须在装有QGIS 3.44 LTR的机器上执行：从ZIP安装插件，打开EJA02工作区，依次检查五个页签、方案切换、对象联动、预览/确认/应用/撤销、需补资料、硬阻断、草案版本和关闭取消保护。该限制只影响桌面运行证明，不影响已完成的无QGIS适配器测试、发布包结构验证和数据验收。
 

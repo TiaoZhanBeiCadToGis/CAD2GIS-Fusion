@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import importlib
-import sqlite3
 import sys
 from dataclasses import replace
 from datetime import datetime, timezone
@@ -9,14 +8,16 @@ from pathlib import Path
 from types import ModuleType, SimpleNamespace
 
 import pytest
-
 from cad2gis.design.engineering_scoring import load_candidate_scoring_policy
 from cad2gis.design.engineering_workspace import write_engineering_workspace
 from cad2gis.design.engineering_workspace_adapter import build_engineering_options
 from cad2gis.design.models import ConstraintResult, ConstraintStatus, Scenario
-from cad2gis.design.unified_pipeline import UnifiedDesignRequest, run_unified_assisted_design
+from cad2gis.design.unified_pipeline import (
+    UnifiedDesignRequest,
+    run_unified_assisted_design,
+)
 from tests.design.test_candidate_evidence import CONFIG, NOW, eja02_reuse_scenario
-
+from tests.design.workspace_source_fixture import create_bound_public_source
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 POLICY_PATH = PROJECT_ROOT / "config" / "design" / "eja02_candidate_scoring_v1.yaml"
@@ -59,11 +60,11 @@ def workspace_factory(tmp_path_factory):
 
     def build(name: str) -> Path:
         root = tmp_path_factory.mktemp(name)
-        source = root / "source.gpkg"
-        with sqlite3.connect(source) as connection:
-            connection.execute("CREATE TABLE marker (value TEXT)")
+        bound_result, source = create_bound_public_source(
+            result, root / "source.gpkg"
+        )
         return write_engineering_workspace(
-            result,
+            bound_result,
             tuple(prepared),
             source,
             root / "workspace",
@@ -556,6 +557,36 @@ def test_cancelled_navigation_preserves_pending_preview_option_and_candidate(
     assert dock.session.has_pending_preview
     assert dock.session.payload()["candidate_key"] == before
     assert dock.option_combo.currentData() == before["option_key"]
+
+
+def test_reopen_restores_persisted_selected_option_in_session_and_combo(
+    qgis_stubs, workspace_factory
+) -> None:
+    dock_module = importlib.import_module("qgis_plugin.cad2gis_design.engineering_dock")
+    workspace = workspace_factory("restore-selected-option")
+    first = dock_module.EngineeringWorkspaceDock(
+        Iface(),
+        confirm_callback=lambda *_: True,
+        review_input_callback=lambda action: {
+            "actor": "designer-a",
+            "reason": f"Persist selected option through {action}.",
+        },
+    )
+    assert first.load_workspace(workspace)
+    target_index = len(first.session.options()) - 1
+    first.option_combo.setCurrentIndex(target_index)
+    target_option = first.option_combo.currentData()
+    first.action_buttons["REJECT"].clicked.emit()
+    assert first.session.overview()["selected_option_key"] == target_option
+    assert first.request_close()
+
+    reopened = dock_module.EngineeringWorkspaceDock(
+        Iface(), confirm_callback=lambda *_: True
+    )
+    assert reopened.load_workspace(workspace)
+
+    assert reopened.session.overview()["selected_option_key"] == target_option
+    assert reopened.option_combo.currentData() == target_option
 
 
 def test_cancelled_close_preserves_dock_action_selection_and_host_resources(

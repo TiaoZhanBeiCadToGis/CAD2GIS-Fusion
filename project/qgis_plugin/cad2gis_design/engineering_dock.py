@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 
+from qgis.core import QgsProject, QgsVectorLayer
 from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtWidgets import (
     QComboBox,
@@ -18,7 +19,6 @@ from qgis.PyQt.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
-from qgis.core import QgsProject, QgsVectorLayer
 
 from .engineering_adapter import EngineeringWorkspaceSession
 
@@ -196,14 +196,21 @@ class EngineeringWorkspaceDock(QDockWidget):
         return True
 
     def _fill_options(self) -> None:
+        options = self.session.options()
+        selected = self.session.overview()["selected_option_key"]
         self.option_combo.blockSignals(True)
-        self.option_combo.clear()
-        for option in self.session.options():
-            label = f"{option['option_key']} · 排名 {option['rank'] or '—'}"
-            self.option_combo.addItem(label, option["option_key"])
-        self.option_combo.blockSignals(False)
-        if self.session.options():
-            self.option_combo.setCurrentIndex(0)
+        try:
+            self.option_combo.clear()
+            selected_index = 0
+            for index, option in enumerate(options):
+                label = f"{option['option_key']} · 排名 {option['rank'] or '—'}"
+                self.option_combo.addItem(label, option["option_key"])
+                if option["option_key"] == selected:
+                    selected_index = index
+            if options:
+                self.option_combo.setCurrentIndex(selected_index)
+        finally:
+            self.option_combo.blockSignals(False)
 
     def _fill_candidates(self) -> None:
         self.candidate_list.blockSignals(True)

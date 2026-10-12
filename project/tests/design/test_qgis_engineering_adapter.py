@@ -1,24 +1,25 @@
 from __future__ import annotations
 
 import inspect
-import sqlite3
 from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
-
 from cad2gis.design.engineering_scoring import load_candidate_scoring_policy
 from cad2gis.design.engineering_workspace import write_engineering_workspace
 from cad2gis.design.engineering_workspace_adapter import build_engineering_options
 from cad2gis.design.models import ConstraintResult, ConstraintStatus, Scenario
-from cad2gis.design.unified_pipeline import UnifiedDesignRequest, run_unified_assisted_design
+from cad2gis.design.unified_pipeline import (
+    UnifiedDesignRequest,
+    run_unified_assisted_design,
+)
 from tests.design.test_candidate_evidence import (
     CONFIG,
     NOW,
     eja02_reuse_scenario,
 )
-
+from tests.design.workspace_source_fixture import create_bound_public_source
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 POLICY_PATH = PROJECT_ROOT / "config" / "design" / "eja02_candidate_scoring_v1.yaml"
@@ -90,9 +91,9 @@ def _workspace(
         candidate.proposed_geometry = None
         candidate.attributes["geometry_status"] = "GEOMETRY_UNAVAILABLE"
         options = (replace(first, scenario=scenario), *options[1:])
-    source = tmp_path / f"{name}_source.gpkg"
-    with sqlite3.connect(source) as connection:
-        connection.execute("CREATE TABLE marker (value TEXT)")
+    result, source = create_bound_public_source(
+        result, tmp_path / f"{name}_source.gpkg"
+    )
     return write_engineering_workspace(
         result,
         options,

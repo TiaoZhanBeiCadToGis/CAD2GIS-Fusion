@@ -2,26 +2,27 @@ from __future__ import annotations
 
 import hashlib
 import json
-import sqlite3
 from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
-
 from cad2gis.design.engineering_scoring import load_candidate_scoring_policy
 from cad2gis.design.engineering_workspace import write_engineering_workspace
 from cad2gis.design.engineering_workspace_adapter import build_engineering_options
 from cad2gis.design.engineering_workspace_review import EngineeringReviewSession
 from cad2gis.design.models import ConstraintResult, ConstraintStatus, Scenario
 from cad2gis.design.review import ReviewError
-from cad2gis.design.unified_pipeline import UnifiedDesignRequest, run_unified_assisted_design
+from cad2gis.design.unified_pipeline import (
+    UnifiedDesignRequest,
+    run_unified_assisted_design,
+)
 from tests.design.test_candidate_evidence import (
     CONFIG,
     NOW,
     eja02_reuse_scenario,
 )
-
+from tests.design.workspace_source_fixture import create_bound_public_source
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 POLICY_PATH = PROJECT_ROOT / "config" / "design" / "eja02_candidate_scoring_v1.yaml"
@@ -87,9 +88,7 @@ def _workspace(tmp_path: Path, eja02_design, *, stale_score: bool = False) -> Pa
         scenario = Scenario.from_record(first.scenario.to_record())
         scenario.metadata["scorecard_digest"] = "0" * 64
         options = (replace(first, scenario=scenario), *options[1:])
-    source = tmp_path / "source.gpkg"
-    with sqlite3.connect(source) as connection:
-        connection.execute("CREATE TABLE marker (value TEXT)")
+    result, source = create_bound_public_source(result, tmp_path / "source.gpkg")
     return write_engineering_workspace(
         result,
         options,
@@ -158,6 +157,53 @@ def test_draft_rejects_stale_score_binding(tmp_path: Path, eja02_design) -> None
         create_draft(session, (candidate_id,), actor="designer-a")
 
 
+def test_real_eja_logical_assignment_can_enter_nonconstruction_draft(
+    tmp_path: Path,
+) -> None:
+    _, create_draft, _ = _versioning_api()
+    result = run_unified_assisted_design(
+        UnifiedDesignRequest("EJA02-MRJ02", eja02_reuse_scenario(), CONFIG, NOW)
+    )
+    options = build_engineering_options(
+        result, load_candidate_scoring_policy(POLICY_PATH)
+    )
+    result, source = create_bound_public_source(
+        result, tmp_path / "real_eja_public_source.gpkg"
+    )
+    workspace = write_engineering_workspace(
+        result,
+        options,
+        source,
+        tmp_path / "real_eja_workspace",
+        output_crs="EPSG:4326",
+        generated_at=datetime(2026, 10, 12, 10, 0, tzinfo=timezone.utc),
+    ).path
+    session = EngineeringReviewSession.open(workspace)
+    option_key = session.options()[0]
+    session.select_option(option_key)
+    relation = session.scenario(option_key).candidate_relations[0]
+
+    assert next(
+        item for item in session.workspace.options if item.option_key == option_key
+    ).scorecard["engineering_eligible"] is False
+    assert not any(
+        constraint.hard_constraint
+        and constraint.status
+        in {
+            ConstraintStatus.FAIL,
+            ConstraintStatus.UNVERIFIABLE,
+            ConstraintStatus.ERROR,
+        }
+        for constraint in relation.constraint_results
+    )
+    _apply(session, option_key, relation.candidate_id, "ACCEPT")
+    draft = create_draft(session, (relation.candidate_id,), actor="designer-a")
+
+    assert draft.selected_candidate_ids == (relation.candidate_id,)
+    assert draft.manifest["publication_status"] == "NOT_PUBLISHED"
+    assert draft.manifest["construction_grade"] is False
+
+
 def test_draft_is_content_addressed_immutable_and_preserves_workspace_files(
     tmp_path: Path, eja02_design
 ) -> None:
@@ -218,4 +264,38 @@ def test_draft_loader_detects_tampering(tmp_path: Path, eja02_design) -> None:
 
     with pytest.raises(ReviewError, match="DRAFT_FILE_FINGERPRINT_MISMATCH"):
         load_draft(draft.path)
+
+
+@pytest.mark.parametrize(
+    ("field", "tampered_value"),
+    [
+        ("workspace_id", "FW-TAMPERED"),
+        ("workspace_business_digest", "0" * 64),
+        ("option_key", "TAMPERED_OPTION"),
+        ("review_journal_digest", "1" * 64),
+        ("actor", "mallory"),
+    ],
+)
+def test_draft_loader_rejects_manifest_identity_spoofing(
+    tmp_path: Path, eja02_design, field: str, tampered_value: str
+) -> None:
+    _, create_draft, load_draft = _versioning_api()
+    workspace = _workspace(tmp_path, eja02_design)
+    session = EngineeringReviewSession.open(workspace)
+    option_key = session.options()[0]
+    session.select_option(option_key)
+    candidate_id = session.scenario(option_key).candidate_objects[0].candidate_id
+    _apply(session, option_key, candidate_id, "ACCEPT")
+    draft = create_draft(session, (candidate_id,), actor="designer-a")
+    manifest_path = draft.path / "version_manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest[field] = tampered_value
+    manifest_path.write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ReviewError) as exc_info:
+        load_draft(draft.path)
+    assert exc_info.value.code == "DRAFT_DIGEST_MISMATCH"
 

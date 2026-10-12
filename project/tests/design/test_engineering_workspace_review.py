@@ -1,13 +1,11 @@
 from __future__ import annotations
 
 import json
-import sqlite3
 from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
-
 from cad2gis.design.engineering_scoring import load_candidate_scoring_policy
 from cad2gis.design.engineering_workspace import write_engineering_workspace
 from cad2gis.design.engineering_workspace_adapter import (
@@ -25,7 +23,7 @@ from tests.design.test_candidate_evidence import (
     NOW,
     eja02_reuse_scenario,
 )
-
+from tests.design.workspace_source_fixture import create_bound_public_source
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 POLICY_PATH = PROJECT_ROOT / "config" / "design" / "eja02_candidate_scoring_v1.yaml"
@@ -51,13 +49,6 @@ def eja02_design():
         result, load_candidate_scoring_policy(POLICY_PATH)
     )
     return result, options
-
-
-def _source(path: Path) -> Path:
-    with sqlite3.connect(path) as connection:
-        connection.execute("CREATE TABLE marker (value TEXT)")
-        connection.execute("INSERT INTO marker VALUES ('SOURCE')")
-    return path
 
 
 def _review_ready_options(
@@ -103,10 +94,11 @@ def _workspace(
     result, options = eja02_design
     if review_ready:
         options = _review_ready_options(options)
+    result, source = create_bound_public_source(result, tmp_path / "source.gpkg")
     package = write_engineering_workspace(
         result,
         options,
-        _source(tmp_path / "source.gpkg"),
+        source,
         tmp_path / "workspace",
         output_crs="EPSG:4326",
         generated_at=datetime(2026, 10, 12, 9, 0, tzinfo=timezone.utc),

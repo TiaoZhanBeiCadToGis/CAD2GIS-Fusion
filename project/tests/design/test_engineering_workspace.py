@@ -8,7 +8,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
-
 from cad2gis.design.engineering_scoring import load_candidate_scoring_policy
 from cad2gis.design.engineering_workspace_adapter import build_engineering_options
 from cad2gis.design.unified_pipeline import (
@@ -20,7 +19,10 @@ from tests.design.test_candidate_evidence import (
     NOW,
     eja02_reuse_scenario,
 )
-
+from tests.design.workspace_source_fixture import (
+    bind_public_source,
+    create_bound_public_source,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 POLICY_PATH = PROJECT_ROOT / "config" / "design" / "eja02_candidate_scoring_v1.yaml"
@@ -69,7 +71,9 @@ def _sha256(path: Path) -> str:
 def _write(tmp_path: Path, eja02_artifacts, name: str = "workspace"):
     _, _, _, write_workspace = _workspace_api()
     result, options = eja02_artifacts
-    source = _source_gpkg(tmp_path / f"{name}_source.gpkg")
+    result, source = create_bound_public_source(
+        result, tmp_path / f"{name}_source.gpkg"
+    )
     before = _sha256(source)
     package = write_workspace(
         result,
@@ -83,12 +87,76 @@ def _write(tmp_path: Path, eja02_artifacts, name: str = "workspace"):
     return package, source
 
 
+def test_workspace_rejects_bound_source_containing_hidden_bpe_assignment(
+    tmp_path: Path, eja02_artifacts
+) -> None:
+    error_type, _, _, write_workspace = _workspace_api()
+    result, options = eja02_artifacts
+    result, source = create_bound_public_source(
+        result,
+        tmp_path / "leaked_source.gpkg",
+        bpe_code="HIDDEN-BPE-001",
+    )
+
+    with pytest.raises(error_type, match="WORKSPACE_PUBLIC_TRUTH_LEAKAGE"):
+        write_workspace(
+            result,
+            options,
+            source,
+            tmp_path / "leaked_workspace",
+            output_crs="EPSG:4326",
+            generated_at=NOW,
+        )
+
+
+def test_workspace_revalidates_frozen_source_copy_before_packaging(
+    tmp_path: Path, eja02_artifacts, monkeypatch
+) -> None:
+    import cad2gis.design.engineering_workspace as workspace_module
+
+    error_type, _, _, write_workspace = _workspace_api()
+    result, options = eja02_artifacts
+    result, source = create_bound_public_source(
+        result, tmp_path / "stable_public_source.gpkg"
+    )
+    original_copy = workspace_module.shutil.copy2
+
+    def copy_then_corrupt(source_path, destination_path):
+        copied = original_copy(source_path, destination_path)
+        if Path(destination_path).name == "source_facts.gpkg":
+            connection = sqlite3.connect(destination_path)
+            try:
+                connection.execute(
+                    'UPDATE "IMB" SET "BPE_CODE" = ?',
+                    ("HIDDEN-BPE-AFTER-CHECK",),
+                )
+                connection.commit()
+            finally:
+                connection.close()
+        return copied
+
+    monkeypatch.setattr(workspace_module.shutil, "copy2", copy_then_corrupt)
+
+    with pytest.raises(
+        error_type, match="WORKSPACE_PUBLIC_SOURCE_BINDING_MISMATCH"
+    ):
+        write_workspace(
+            result,
+            options,
+            source,
+            tmp_path / "corrupted_copy_workspace",
+            output_crs="EPSG:4326",
+            generated_at=NOW,
+        )
+
+
 def test_workspace_roundtrip_directory_manifest_and_business_digest(
     tmp_path: Path, eja02_artifacts
 ) -> None:
     _, workspace_state, load_workspace, write_workspace = _workspace_api()
     first, source = _write(tmp_path, eja02_artifacts, "first")
     result, options = eja02_artifacts
+    result = bind_public_source(result, source)
     second = write_workspace(
         result,
         options,
@@ -136,6 +204,24 @@ def test_workspace_roundtrip_directory_manifest_and_business_digest(
         item.option_key for item in first.options
     ]
     assert reopened.map_allowed is True
+
+
+def test_workspace_rejects_source_not_bound_to_design_request(
+    tmp_path: Path, eja02_artifacts
+) -> None:
+    error_type, _, _, write_workspace = _workspace_api()
+    result, options = eja02_artifacts
+    _, source = create_bound_public_source(result, tmp_path / "unbound_source.gpkg")
+
+    with pytest.raises(error_type, match="WORKSPACE_PUBLIC_SOURCE_BINDING_MISSING"):
+        write_workspace(
+            result,
+            options,
+            source,
+            tmp_path / "unbound_workspace",
+            output_crs="EPSG:4326",
+            generated_at=NOW,
+        )
 
 
 def test_workspace_refuses_existing_targets_and_source_inside_destination(

@@ -5,7 +5,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
-
+from cad2gis.design.models import ConstraintStatus
 from cad2gis.design.stages import StageContractError
 from cad2gis.design.unified_pipeline import (
     UnifiedDesignRequest,
@@ -16,7 +16,6 @@ from tests.design.test_candidate_evidence import (
     NOW,
     eja02_reuse_scenario,
 )
-
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 SCORING_POLICY = (
@@ -273,17 +272,45 @@ def test_bridge_exposes_hard_failures_and_unverifiable_constraints(
     _, build_options, _ = _workspace_api()
     item = build_options(eja02_result, _load_policy(SCORING_POLICY))[0]
 
-    candidates = [
-        *item.scenario.candidate_objects,
-        *item.scenario.candidate_relations,
-    ]
     expected = set(item.scorecard.hard_failure_codes) | set(
         item.scorecard.hard_unverifiable_codes
     )
     assert expected
+    assert item.scenario.metadata["option_hard_failure_codes"] == list(
+        item.scorecard.hard_failure_codes
+    )
+    assert item.scenario.metadata["option_hard_unverifiable_codes"] == list(
+        item.scorecard.hard_unverifiable_codes
+    )
     assert all(
         expected <= {constraint.rule_id for constraint in candidate.constraint_results}
-        for candidate in candidates
+        for candidate in item.scenario.candidate_objects
+    )
+    route_gate_codes = {"ROOT_REACHABILITY", "ROUTE_COMPLETENESS"} & expected
+    assert route_gate_codes
+    assert all(
+        route_gate_codes.isdisjoint(
+            constraint.rule_id for constraint in relation.constraint_results
+        )
+        for relation in item.scenario.candidate_relations
+    )
+    assert all(
+        "LOGICAL_ASSIGNMENT_SCOPE"
+        in {constraint.rule_id for constraint in relation.constraint_results}
+        for relation in item.scenario.candidate_relations
+    )
+    assert all(
+        not any(
+            constraint.hard_constraint
+            and constraint.status
+            in {
+                ConstraintStatus.FAIL,
+                ConstraintStatus.UNVERIFIABLE,
+                ConstraintStatus.ERROR,
+            }
+            for constraint in relation.constraint_results
+        )
+        for relation in item.scenario.candidate_relations
     )
 
 
