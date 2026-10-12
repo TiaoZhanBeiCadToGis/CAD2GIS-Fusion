@@ -76,6 +76,12 @@ from .evidence_corpus import (
     load_engineering_evidence_corpus,
 )
 from .evidence_coverage import EvidenceCoverageReport, analyze_evidence_coverage
+from .engineering_scoring import load_candidate_scoring_policy
+from .engineering_workspace_adapter import (
+    EngineeringOptionArtifacts,
+    build_engineering_options,
+    build_engineering_scenario,
+)
 from .final_review import FinalReviewResult, finalize_eja02_option
 from .gap_analysis import (
     GapAnalysisError,
@@ -355,6 +361,7 @@ __all__ = [
     "EngineeringEvidenceSource",
     "EngineeringFactStatus",
     "EngineeringGap",
+    "EngineeringOptionArtifacts",
     "EngineeringRule",
     "EngineeringRuleRegistry",
     "EvidenceConflict",
@@ -482,6 +489,8 @@ __all__ = [
     "audit_hca03_input",
     "authority_is_allowed",
     "build_eja02_logical_tree",
+    "build_engineering_options",
+    "build_engineering_scenario",
     "build_stage_review_report",
     "create_design_version",
     "draft_hca03_fibres",
@@ -503,6 +512,7 @@ __all__ = [
     "load_design_profile",
     "load_design_version",
     "load_engineering_evidence_corpus",
+    "load_candidate_scoring_policy",
     "load_engineering_rule_registry",
     "load_gap_inventory",
     "normalize_eja02_demands",
