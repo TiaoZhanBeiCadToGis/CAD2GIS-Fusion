@@ -82,6 +82,14 @@ from .engineering_workspace_adapter import (
     build_engineering_options,
     build_engineering_scenario,
 )
+from .engineering_workspace import (
+    EngineeringWorkspaceError,
+    EngineeringWorkspaceOption,
+    EngineeringWorkspacePackage,
+    WorkspaceState,
+    load_engineering_workspace,
+    write_engineering_workspace,
+)
 from .final_review import FinalReviewResult, finalize_eja02_option
 from .gap_analysis import (
     GapAnalysisError,
@@ -362,6 +370,9 @@ __all__ = [
     "EngineeringFactStatus",
     "EngineeringGap",
     "EngineeringOptionArtifacts",
+    "EngineeringWorkspaceError",
+    "EngineeringWorkspaceOption",
+    "EngineeringWorkspacePackage",
     "EngineeringRule",
     "EngineeringRuleRegistry",
     "EvidenceConflict",
@@ -482,6 +493,7 @@ __all__ = [
     "UnifiedDesignRequest",
     "UnifiedDetailLevel",
     "UnifiedStageSummary",
+    "WorkspaceState",
     "analyze_engineering_gaps",
     "analyze_evidence_coverage",
     "audit_eja02_input",
@@ -512,6 +524,7 @@ __all__ = [
     "load_design_profile",
     "load_design_version",
     "load_engineering_evidence_corpus",
+    "load_engineering_workspace",
     "load_candidate_scoring_policy",
     "load_engineering_rule_registry",
     "load_gap_inventory",
@@ -552,4 +565,5 @@ __all__ = [
     "validate_stage_dependencies",
     "write_candidate_package",
     "write_gap_inventory",
+    "write_engineering_workspace",
 ]
