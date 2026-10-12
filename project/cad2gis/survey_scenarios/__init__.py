@@ -1,3 +1,14 @@
+from .demand_synthesis import (
+    normalize_homepass_demand,
+    synthesize_building_access_demand,
+)
+from .evaluation import (
+    BenchmarkReport,
+    LayerComparison,
+    MetricDetail,
+    evaluate_completed_design,
+)
+from .full_source import load_full_design_directory, load_full_design_source
 from .models import (
     CapacityRule,
     DegradationRule,
@@ -10,28 +21,21 @@ from .models import (
     FullDesignSource,
     LayerAction,
     ObjectCorrespondence,
-    ProjectedSurveyScenario,
     PremiseModel,
+    ProjectedSurveyScenario,
     PublicLayerAction,
     ResourceSynthesisRule,
-    ScenarioVariant,
     ScenarioError,
-    SynthesisOutputRule,
-    SurveySynthesisPolicy,
+    ScenarioVariant,
     SurveyRegisterRule,
     SurveyScenarioPolicy,
+    SurveySynthesisPolicy,
+    SynthesisOutputRule,
     TransformationRecord,
 )
-from .evaluation import BenchmarkReport, LayerComparison, evaluate_completed_design
 from .policy import load_survey_scenario_policy
-from .synthesis_policy import load_survey_synthesis_policy
-from .full_source import load_full_design_source
-from .demand_synthesis import normalize_homepass_demand, synthesize_building_access_demand
-from .survey_enrichment import enrich_survey_register
-from .synthesis import synthesize_survey_scenario
-from .resource_synthesis import add_partial_resources
-from .transformations import apply_controlled_degradation
 from .projection import project_source_pair
+from .resource_synthesis import add_partial_resources
 from .sources import (
     LayerInventory,
     SourceFileFingerprint,
@@ -40,6 +44,10 @@ from .sources import (
     inventory_source_pair,
     load_source_pair,
 )
+from .survey_enrichment import enrich_survey_register
+from .synthesis import synthesize_survey_scenario
+from .synthesis_policy import load_survey_synthesis_policy
+from .transformations import apply_controlled_degradation
 from .validation import (
     ScenarioValidationReport,
     ValidationIssue,
@@ -58,13 +66,13 @@ from .writers import (
 )
 
 __all__ = [
-    "CapacityRule",
     "BenchmarkReport",
+    "CapacityRule",
     "DegradationRule",
     "DemandRule",
     "DemandSynthesisRule",
-    "EvidenceRecord",
     "EvaluationTruth",
+    "EvidenceRecord",
     "FactStatus",
     "FieldAction",
     "FieldRule",
@@ -72,42 +80,44 @@ __all__ = [
     "LayerAction",
     "LayerComparison",
     "LayerInventory",
+    "MetricDetail",
     "ObjectCorrespondence",
-    "ProjectedSurveyScenario",
     "PremiseModel",
+    "ProjectedSurveyScenario",
     "PublicLayerAction",
     "PublicSurveyInput",
     "ResourceSynthesisRule",
-    "ScenarioVariant",
     "ScenarioError",
     "ScenarioValidationReport",
+    "ScenarioVariant",
     "SourceFileFingerprint",
     "SourcePairInventory",
-    "SynthesisOutputRule",
-    "SurveySynthesisPolicy",
     "SurveyRegisterRule",
-    "SurveyScenarioPolicy",
     "SurveyScenarioPackage",
+    "SurveyScenarioPolicy",
     "SurveySourcePair",
+    "SurveySynthesisPolicy",
+    "SynthesisOutputRule",
     "TransformationRecord",
     "ValidationIssue",
-    "inventory_source_pair",
     "add_partial_resources",
     "apply_controlled_degradation",
+    "enrich_survey_register",
+    "evaluate_completed_design",
+    "inventory_source_pair",
+    "load_evaluation_truth",
+    "load_full_design_directory",
+    "load_full_design_source",
+    "load_public_survey_input",
     "load_source_pair",
     "load_survey_scenario_policy",
     "load_survey_synthesis_policy",
-    "load_evaluation_truth",
-    "load_full_design_source",
-    "load_public_survey_input",
     "normalize_homepass_demand",
     "project_source_pair",
-    "synthesize_building_access_demand",
-    "synthesize_survey_scenario",
-    "evaluate_completed_design",
-    "enrich_survey_register",
     "require_valid_scenario",
     "require_valid_synthesized_scenario",
+    "synthesize_building_access_demand",
+    "synthesize_survey_scenario",
     "validate_projected_scenario",
     "validate_synthesized_scenario",
     "write_survey_scenario_package",

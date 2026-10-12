@@ -73,8 +73,8 @@
     {
       "path": "project/config/regression_profiles.json",
       "role": "REGRESSION_PROFILE",
-      "sha256": "D7FAED45C12890E6AE547C9518B0A9003A1FBF4007F0031DFEE4F84D5787DEA6",
-      "size_bytes": 1234
+      "sha256": "B7B47C658977C40AF8D0EF7C0764E8E1973B78313D8956A2596685EF3157D72D",
+      "size_bytes": 1261
     },
     {
       "path": "project/data/cad_input/AGA-Al Baraka TR2-含坐标系.dwg",

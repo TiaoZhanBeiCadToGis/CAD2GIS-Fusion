@@ -7,7 +7,6 @@ from pathlib import Path
 from types import MappingProxyType
 
 import geopandas as gpd
-
 from scripts.freeze_design_input import BUSINESS_LAYERS
 
 from .models import LayerAction, ScenarioError, SurveyScenarioPolicy
@@ -142,11 +141,17 @@ def _non_empty_codes(frame: gpd.GeoDataFrame) -> list[str]:
     return [str(value).strip() for value in frame["CODE"] if value is not None and str(value).strip()]
 
 
-def _validate_codes(side: str, layers: Mapping[str, gpd.GeoDataFrame]) -> None:
+def _validate_codes(
+    side: str,
+    layers: Mapping[str, gpd.GeoDataFrame],
+    *,
+    allowed_duplicate_layers: set[str] | None = None,
+) -> None:
+    allowed = allowed_duplicate_layers or set()
     for layer, frame in layers.items():
         codes = _non_empty_codes(frame)
         duplicates = sorted({code for code in codes if codes.count(code) > 1})
-        if duplicates:
+        if duplicates and layer not in allowed:
             raise _fail(
                 "SOURCE_CODE_DUPLICATE",
                 "source layer contains duplicate non-empty CODE values",

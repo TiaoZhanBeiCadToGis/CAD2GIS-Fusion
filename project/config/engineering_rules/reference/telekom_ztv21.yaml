@@ -1,0 +1,65 @@
+schema_version: "1.1"
+registry_id: TELEKOM-ZTV21-REFERENCE
+registry_version: "2026-09-30"
+base_registry_ref: FIBERWEAVE-ENGINEERING-BASE@2026-09-29
+source_catalog:
+  - source_id: TASK3-TELEKOM-EVIDENCE
+    source_type: EVIDENCE_CORPUS
+    uri_or_path: project/config/engineering_evidence/task3_spec.yaml
+    locator: operator product, splitter, fibre, and construction observations
+    sha256: BDA94D6102584E09D3A8F9F058664098F77EEF1AE0F11252BD9310A33171CD22
+    authority: ORGANIZER_REFERENCE
+    license_or_confidentiality: COMPETITION_INTERNAL
+rules:
+  - rule_id: DE-TELEKOM-SPLIT-001
+    rule_version: "1.0.0"
+    title: German operator splitter configuration reference
+    domain: telekom_splitter_policy
+    evidence_class: PENDING_CONFIRM
+    authority_level: REFERENCE_ONLY
+    lifecycle_status: PROPOSED
+    scope_type: PROFILE
+    scope_ref: TELEKOM_DREIEICH
+    source_refs: [TASK3-TELEKOM-EVIDENCE]
+    applies_to: [SPLITTER.RATIO, SPLITTER.CASCADE]
+    parameters: {operator_specific: true, exact_values_pending_page_verification: true}
+    dependencies: []
+    derivation: null
+    design_gates: []
+    notes: Never supplies Morocco splitter readiness.
+    supersedes: null
+  - rule_id: DE-TELEKOM-PRODUCT-001
+    rule_version: "1.0.0"
+    title: German operator product structure reference
+    domain: telekom_product_catalog
+    evidence_class: PENDING_CONFIRM
+    authority_level: REFERENCE_ONLY
+    lifecycle_status: PROPOSED
+    scope_type: PROFILE
+    scope_ref: TELEKOM_DREIEICH
+    source_refs: [TASK3-TELEKOM-EVIDENCE]
+    applies_to: [PRODUCT.PORTS, PRODUCT.FIBRES_PER_HOME]
+    parameters: {operator_specific: true}
+    dependencies: []
+    derivation: null
+    design_gates: []
+    notes: Product values require exact page extraction and remain local.
+    supersedes: null
+  - rule_id: DE-TELEKOM-CONSTRUCTION-001
+    rule_version: "1.0.0"
+    title: German construction and approval workflow reference
+    domain: telekom_local_construction
+    evidence_class: SOURCE_FACT
+    authority_level: REFERENCE_ONLY
+    lifecycle_status: ACTIVE
+    scope_type: PROFILE
+    scope_ref: TELEKOM_DREIEICH
+    source_refs: [TASK3-TELEKOM-EVIDENCE]
+    applies_to: [CONSTRUCTION.APPROVAL, CONSTRUCTION.METHOD]
+    parameters: {local_policy: true, portable_without_validation: false}
+    dependencies: []
+    derivation: null
+    design_gates: []
+    notes: General evidence principles are represented in a separate derived pack.
+    supersedes: null
+promotion_records: []

@@ -1,5 +1,7 @@
 # 使用指南
 
+> 本指南只描述当前发行和研究入口中实际可操作的能力。完整整网规划、逐纤自动生成、正式成本和施工闭环仍处于后续路线，见[统一产品与研发路线](architecture/FiberWeave统一产品与研发路线_20260929.md)。
+
 ## 网站：新电脑首次使用
 
 1. 使用 Windows 10/11 x64，确保首次启动能够联网。无需预先安装 Python 或 Node.js。
@@ -35,14 +37,14 @@
 2. 进入“插件 → 管理并安装插件 → 从 ZIP 安装”，选择 `FiberWeave-QGIS.zip`。
 3. 升级插件后重启 QGIS，打开 FiberWeave，先运行内置 DXF 样例。
 4. 导入自己的 DWG/DXF，选择输出目录并转换。DWG 需要本机转换器。
-5. 用插件打开成果 QGZ，按报告核对属性、连通性和来源。已有网站设计候选可用候选审核入口加载；完整规划流程在网站完成。
+5. 用插件打开成果 QGZ，按报告核对属性、连通性和来源。已有网站设计候选可用候选审核入口加载；当前缺口分析和局部候选工作流在网站完成，整网规划仍处于后续路线。
 6. 若成果含 `topology/`，从 FiberWeave 菜单直接打开光纤拓扑工作台；不要通过隐藏调试入口加载。选择地图 CABLE 可定位树和纤芯，选择树中对象可缩放并闪烁地图要素。
 
-## 智能审查与辅助设计
+## 智能审查与试验性辅助设计
 
 转换完成后进入成果页。先执行智能审查，定位问题并填写人工判定；规则无法核实的问题保持 UNVERIFIABLE，不自动改为通过。
 
-在智能辅助设计中先分析缺口，再选择确需处理的对象。检查工程证据与约束后生成候选。模型规划需要已安装并启动的 Ollama 模型（默认 `qwen3:4b`）；首次下载模型可在仓库根目录执行：
+当前辅助设计适用于已经被系统识别的有限缺口和局部候选，不等于从一组IMB自动完成PM/ZPM划分、设备选址、全网路由、逐纤和BOM。在工作区中先分析缺口，再选择确需处理的对象，检查工程证据与约束后生成候选。模型规划需要已安装并启动的 Ollama 模型（默认 `qwen3:4b`）；首次下载模型可在仓库根目录执行：
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File project/scripts/start-local-model.ps1 -Model qwen3:4b -Download
@@ -51,6 +53,122 @@ powershell -NoProfile -ExecutionPolicy Bypass -File project/scripts/start-local-
 模型下载体积较大，耗时取决于网络与硬件。基础转换不要求下载模型。
 
 检查方案说明、引用和硬约束。阻断项应补充真实资料，不降低约束强行通过。人工批准所需候选后创建新设计版本，再执行复审。原始转换成果保持独立。模型成功响应、生成候选、人工批准和发布版本是不同状态。
+
+如果任务要求整网设计，应先准备可路由工程底图、需求、现网、容量、规则和禁入约束，并使用后续路线中的设计模块；当前界面不会把缺少依据的自动连线包装成可施工方案。
+
+### 摩洛哥统一辅助设计入口
+
+开发接口 `run_unified_assisted_design` 已把三套摩洛哥研究工作流收敛为同一种请求和摘要格式，设计人员可以用一致方式查看阶段是否完成、为什么阻断、生成多少候选以及使用了哪些业务摘要。统一入口只负责协议和安全边界，不抹平各项目的真实差异：
+
+| 项目 | `BASE` | `DETAILED` | 当前主要用途 |
+|---|---|---|---|
+| EJA02-MRJ02 | 支持 | 不支持 | 完整十阶段树形设计研究与三方案比较 |
+| HCA02 | 支持 | 不支持 | 45栋未分配建筑的混合增量规划 |
+| HCA03 | 支持 | 支持 | 基础接入方案；详细模式增加承载、全局方案、容量与逐纤草案 |
+
+最小调用方式如下。`scenario`必须是经过项目场景策略生成、已显式遮蔽`IMB.BPE_CODE`的公开输入；`config_root`指向项目配置目录；时间必须带时区。
+
+```python
+from cad2gis.design import UnifiedDesignRequest, run_unified_assisted_design
+
+result = run_unified_assisted_design(
+    UnifiedDesignRequest(
+        project_id="HCA03",
+        scenario=scenario,
+        config_root=config_root,
+        generated_at=generated_at,
+        detail_level="DETAILED",
+    )
+)
+summary = result.to_record()
+```
+
+`COMPLETE`表示该阶段至少有一个未阻断的确定性运行，`BLOCKED`表示已经到达但全部被证据门阻断，`NOT_REACHED`表示项目支持但本次未运行，`UNSUPPORTED`表示该适配器没有此能力。摘要不会序列化原生图层、隐藏真值句柄或真实分配编码；发现不同输入摘要混入同一运行时直接拒绝。三套项目的输出当前都固定为`construction_grade=false`，不能据此生成施工指令、正式BOM或未经人工批准的编码修复。
+
+### 赛题一隐藏真值评测
+
+候选完整设计冻结并写成八层GeoPackage后，可使用`survey_scenario.py evaluate`与隔离的赛题一完整设计比较。评测先判八层、需求、引用、容量和根可达等硬约束，再报告编码、历史服务分配、端点、空间距离、服务区重合和总容量差异等软指标。软指标低不等于工程错误，尤其替代编码、替代合法走廊和不同服务区边界不应被历史图纸一票否决。
+
+报告中`metric_details`说明每个指标属于`HARD_GATE`、`SOFT_TRUTH`还是`DIAGNOSTIC`，并记录计算依据。`unavailable_metrics`表示缺少几何、CRS或字段而无法计算，不能解释为0分或满分。评测器只输出汇总值和原因码；不得把报告用于反推、复制或自动修复候选设计。
+
+### 候选冻结与建筑—盒体关系
+
+统一辅助设计完成后，先由设计人员选定一个未阻断方案，再调用`freeze_unified_option(result, option_key)`生成不可变候选冻结包。冻结包使用独立的`assignments`列表表达服务关系：一栋高需求建筑可以由多个PBO分担，一个PBO也可以服务多栋低需求别墅，不再把单值`IMB.BPE_CODE`当作完整服务模型。
+
+冻结时会再次检查公开输入摘要、方案唯一性、关系端点、重复关系和逐建筑需求守恒。EJA02冻结全量需求；HCA02/HCA03只冻结规划增量需求，已建对象仍保持原状。存在阶段阻断、需求少配/多配或输入摘要不一致时直接拒绝。冻结包是后续隐藏真值评测和GIS候选适配的安全边界，不代表人工批准、正式编码或施工发布。
+
+### 候选工程证据、评价与多方案排名
+
+统一候选选择后，推荐按以下顺序运行。每一步都生成新的不可变工件，后一步不能回写前一步：
+
+```python
+from cad2gis.design import (
+    CandidateScoringPolicy,
+    MetricNormalizationRule,
+    evaluate_candidate_engineering,
+    freeze_candidate_engineering_snapshot,
+    freeze_unified_option,
+    rank_candidate_scorecards,
+    run_unified_assisted_design,
+)
+
+result = run_unified_assisted_design(request)
+package = freeze_unified_option(result, option_key)
+snapshot = freeze_candidate_engineering_snapshot(result, package)
+scorecard = evaluate_candidate_engineering(package, snapshot)
+```
+
+前三行评价不需要也不允许传入完整设计。`package`保存服务分配，`snapshot`保存容量、路由、约束和可选逐纤汇总，`scorecard`保存硬门槛与质量指标。三者都绑定公开输入和上游工件摘要，混用其他场景、方案或版本会被拒绝。
+
+状态含义如下：
+
+- `PASS`：现有证据足以证明该规则通过；
+- `FAIL`：现有证据已经证明违反规则；
+- `ERROR`：候选内部出现结构性错误；
+- `UNVERIFIABLE`：资料不足，既不能写成0，也不能按通过处理；
+- `NOT_APPLICABLE`：规则对该候选不适用，并从相应分母中明确排除。
+
+没有策略时，`total_score`和`rank`必定为空。需要比较同一场景内的候选时，必须显式提供版本化策略。例如：
+
+```python
+policy = CandidateScoringPolicy.create(
+    policy_id="MOROCCO-RESEARCH-COMPARE-1",
+    project_id="HCA03",
+    detail_level="DETAILED",
+    assignment_scope="INCREMENTAL_TARGET",
+    metric_weights=(("DEMAND_COVERAGE_RATIO", 2.0),),
+    required_metric_codes=("DEMAND_COVERAGE_RATIO",),
+    normalization_rules=(
+        MetricNormalizationRule.create(
+            "DEMAND_COVERAGE_RATIO",
+            "HIGHER_IS_BETTER",
+            0.0,
+            1.0,
+            ("POLICY@1",),
+        ),
+    ),
+    authority="RESEARCH_TEST_POLICY",
+    rule_refs=("POLICY@1",),
+)
+scored = evaluate_candidate_engineering(package, snapshot, policy)
+ranked = rank_candidate_scorecards((scored, other_scored))
+```
+
+只有项目、场景、公开输入版本、分配范围、详细级别、策略及必需指标集合完全相同的记分卡可以一起排名。正权重指标缺失时系统保留空总分，不会改变分母。当前EJA02、HCA02、HCA03基础和HCA03详细结果仍存在承载、产品、分光、端口、上游占纤、审批或成本资料缺口，不能标记为批准就绪或施工级。完整设计只能在工程评价完成后进入独立汇总评测，不能参与候选生成或改变工程门槛。
+
+### EJA02研究型分阶段设计
+
+开发接口已能对EJA02三类内存场景执行十阶段研究流程：输入审计、需求标准化、服务域、PBO、BPE聚合、逻辑树、楼内接入点、承载路由、容量需求和全面审查。设计人员可以比较均衡、少聚合器和承载感知三种候选，锁定或拒绝对象，并在单栋需求变化后只重算相关分支。
+
+使用时必须识别两个停止信号：最小场景没有公开承载时返回`ROUTABLE_CARRIER_MISSING`，不会生成假线路；复用场景即使形成路线，也因权属、禁入区、穿越、审批和正式产品资料不全保持`construction_grade=false`。容量阶段的804户需求可以守恒到每条逻辑边，但没有正式芯数规则时只报告`CAPACITY_RULE_MISSING`，不会自动选择产品。
+
+该入口当前是测试和工程师复核用API，尚未接入正式网站/QGIS交付流程，也不会写出GPKG、Shapefile、QGZ或逐纤工作簿。完整设计只在候选冻结后用于隔离评测，不参与方案生成。
+
+### 研究规则使用说明
+
+普通运行保持`FORMAL`。只有逆向研究、算法评测或合成场景才显式选择`RESEARCH`或`SCENARIO`。报告中的`nonformal_rule_refs`表示实际使用的研究/测试规则；只要该列表非空，结果就不是正式工程批准或施工级成果。
+
+德国规范可以为普适原理提供证据，但德国运营商产品、分光、预留、价格、施工和审批参数不会自动用于摩洛哥。PushPK照片字段、地址相似关系和八层映射先显示为候选；只有唯一、存在且受支持的显式清单链接可自动标为已接受关系。
 
 ## 故障处理
 

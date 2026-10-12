@@ -1,0 +1,401 @@
+schema_version: "1.1"
+registry_id: MOROCCO-OBSERVED-RESEARCH
+registry_version: "2026-09-30"
+base_registry_ref: FIBERWEAVE-ENGINEERING-BASE@2026-09-29
+source_catalog:
+  - source_id: MOROCCO-INVERSE-STUDY
+    source_type: EVIDENCE_CORPUS
+    uri_or_path: project/config/engineering_evidence/morocco_templates.yaml
+    locator: accepted aggregates, anomaly register, and inverse-study report
+    sha256: 1159D4F66967ED50CCDBC129C1C9BC28C039A20E1D4B3DCACEE170535B8847C7
+    authority: RESEARCH_VALIDATED
+    license_or_confidentiality: COMPETITION_INTERNAL
+rules:
+  - rule_id: MRC-BPE-CODE-MASK-001
+    rule_version: "1.0.0"
+    title: Designed BPE code is hidden from survey input
+    domain: morocco_input_leakage
+    evidence_class: SOURCE_FACT
+    authority_level: RESEARCH_VALIDATED
+    lifecycle_status: ACTIVE
+    scope_type: PROFILE
+    scope_ref: MOROCCO_OBSERVED
+    source_refs: [MOROCCO-INVERSE-STUDY]
+    applies_to: [IMB.BPE_CODE]
+    parameters: {runtime_input: MASK, hidden_truth_comparison: ALLOWED_IN_EVALUATION_ONLY}
+    dependencies: []
+    derivation: null
+    design_gates: [DEMAND_AND_PARTITION]
+    notes: Prevents answer leakage from complete designs.
+    supersedes: null
+  - rule_id: MRC-UNKNOWN-STATE-001
+    rule_version: "1.0.0"
+    title: NR and unknown do not mean zero or available
+    domain: morocco_unknown_state
+    evidence_class: SOURCE_FACT
+    authority_level: RESEARCH_VALIDATED
+    lifecycle_status: ACTIVE
+    scope_type: PROFILE
+    scope_ref: MOROCCO_OBSERVED
+    source_refs: [MOROCCO-INVERSE-STUDY]
+    applies_to: [IMB.ASSIGNMENT_STATE, CAPACITY.STATE]
+    parameters: {unknown_tokens: [NR, UNKNOWN, ""], coerce_to_zero: false}
+    dependencies: []
+    derivation: null
+    design_gates: [DEMAND_AND_PARTITION, FIBRE_DETAIL]
+    notes: NR remains a review or incremental-design state.
+    supersedes: null
+  - rule_id: MRC-CARRIER-SEPARATION-001
+    rule_version: "1.0.0"
+    title: Underground aerial wall and indoor carriers remain distinct
+    domain: morocco_carrier_semantics
+    evidence_class: SOURCE_FACT
+    authority_level: RESEARCH_VALIDATED
+    lifecycle_status: ACTIVE
+    scope_type: PROFILE
+    scope_ref: MOROCCO_OBSERVED
+    source_refs: [MOROCCO-INVERSE-STUDY]
+    applies_to: [INFRASTRUCTURE.TYPE, IMB.ACCESS_MODE]
+    parameters: {carrier_types: [UNDERGROUND, AERIAL, WALL, INDOOR], merge_by_proximity: false}
+    dependencies: []
+    derivation: null
+    design_gates: [ROUTE_CANDIDATE]
+    notes: Type changes require an explicit transition point.
+    supersedes: null
+  - rule_id: MRC-EXACT-RELATION-EVIDENCE-001
+    rule_version: "1.0.0"
+    title: Network relations require topology or exact evidence
+    domain: morocco_relation_evidence
+    evidence_class: SOURCE_FACT
+    authority_level: RESEARCH_VALIDATED
+    lifecycle_status: ACTIVE
+    scope_type: PROFILE
+    scope_ref: MOROCCO_OBSERVED
+    source_refs: [MOROCCO-INVERSE-STUDY]
+    applies_to: [RELATION.BOITE_PTECH_IMB]
+    parameters: {nearest_only_is_sufficient: false, accepted_evidence: [EXPLICIT_CODE, TOPOLOGY, MANUAL_CONFIRMATION]}
+    dependencies: []
+    derivation: null
+    design_gates: [ROUTE_CANDIDATE, FIBRE_DETAIL]
+    notes: Designed identifiers cannot become survey identities.
+    supersedes: null
+  - rule_id: MRC-EJA02-TREE-001
+    rule_version: "1.0.0"
+    title: EJA02 single-PM rooted-tree research baseline
+    domain: eja02_topology
+    evidence_class: SOURCE_FACT
+    authority_level: RESEARCH_VALIDATED
+    lifecycle_status: ACTIVE
+    scope_type: PROJECT
+    scope_ref: EJA02-MRJ02
+    source_refs: [MOROCCO-INVERSE-STUDY]
+    applies_to: [NETWORK.ROOTED_TOPOLOGY]
+    parameters: {pm_count_observed: 1, require_connected_tree_candidate: true}
+    dependencies: []
+    derivation: null
+    design_gates: [DEMAND_AND_PARTITION, ROUTE_CANDIDATE]
+    notes: Hidden truth is used only for evaluation.
+    supersedes: null
+  - rule_id: MRC-EJA02-PBO12-001
+    rule_version: "1.0.0"
+    title: EJA02 observed 12-capacity PBO family
+    domain: eja02_box_capacity
+    evidence_class: SOURCE_FACT
+    authority_level: RESEARCH_VALIDATED
+    lifecycle_status: ACTIVE
+    scope_type: PROJECT
+    scope_ref: EJA02-MRJ02
+    source_refs: [MOROCCO-INVERSE-STUDY]
+    applies_to: [BOITE.PBO.CAPACITY]
+    parameters: {observed_capacity: 12, formal_product_confirmed: false}
+    dependencies: []
+    derivation: null
+    design_gates: [DEMAND_AND_PARTITION]
+    notes: Research parameter, not a formal product catalog.
+    supersedes: null
+  - rule_id: MRC-EJA02-PBO-PER-BUILDING-001
+    rule_version: "1.0.0"
+    title: Derive per-building PBO count from demand and observed PBO capacity
+    domain: eja02_pbo_count
+    evidence_class: DERIVED_RULE
+    authority_level: RESEARCH_VALIDATED
+    lifecycle_status: ACTIVE
+    scope_type: PROJECT
+    scope_ref: EJA02-MRJ02
+    source_refs: [MOROCCO-INVERSE-STUDY]
+    applies_to: [IMB.NB_LOC_TOT, CANDIDATE.PBO.COUNT]
+    parameters:
+      capacity_rule_ref: MRC-EJA02-PBO12-001
+      demand_field: IMB.NB_LOC_TOT
+      formula: CEIL(DEMAND/CAPACITY)
+      output_unit: UNCONFIRMED_PRODUCT_SERVICE_UNITS
+    dependencies: [MRC-EJA02-PBO12-001]
+    derivation: For a positive building demand and a fixed observed box capacity, the minimum whole-box count is the ceiling of demand divided by capacity.
+    design_gates: [DEMAND_AND_PARTITION]
+    notes: Does not contain designed box codes, building assignments, or a formal product-unit claim.
+    supersedes: null
+  - rule_id: MRC-EJA02-BPE144-OBS-001
+    rule_version: "1.0.0"
+    title: EJA02 observed 144-capacity BPE family
+    domain: eja02_bpe_capacity_observation
+    evidence_class: SOURCE_FACT
+    authority_level: RESEARCH_VALIDATED
+    lifecycle_status: ACTIVE
+    scope_type: PROJECT
+    scope_ref: EJA02-MRJ02
+    source_refs: [MOROCCO-INVERSE-STUDY]
+    applies_to: [BOITE.BPE.CAPACITY]
+    parameters:
+      formal_product_confirmed: false
+      observed_capacity: 144
+      observed_count: 15
+      unit_compatibility_confirmed: false
+    dependencies: []
+    derivation: null
+    design_gates: []
+    notes: Statistical hidden-design observation only; it is not an automatic BPE count or product constraint.
+    supersedes: null
+  - rule_id: MRC-EJA02-ACCESS-LAYERS-001
+    rule_version: "1.0.0"
+    title: EJA02 separates underground distribution indoor vertical and building connection
+    domain: eja02_access_layers
+    evidence_class: SOURCE_FACT
+    authority_level: RESEARCH_VALIDATED
+    lifecycle_status: ACTIVE
+    scope_type: PROJECT
+    scope_ref: EJA02-MRJ02
+    source_refs: [MOROCCO-INVERSE-STUDY]
+    applies_to: [NETWORK.ACCESS_LAYER]
+    parameters: {ordered_layers: [UNDERGROUND_DISTRIBUTION, INDOOR_VERTICAL, BUILDING_CONNECTION]}
+    dependencies: []
+    derivation: null
+    design_gates: [ROUTE_CANDIDATE]
+    notes: Exact object paths remain hidden truth.
+    supersedes: null
+  - rule_id: MRC-HCA02-MIXED-ACCESS-001
+    rule_version: "1.0.0"
+    title: HCA02 separates collective-building and villa access
+    domain: hca02_access_strategy
+    evidence_class: SOURCE_FACT
+    authority_level: RESEARCH_VALIDATED
+    lifecycle_status: ACTIVE
+    scope_type: PROJECT
+    scope_ref: HCA02
+    source_refs: [MOROCCO-INVERSE-STUDY]
+    applies_to: [IMB.BUILDING_TYPE, IMB.ACCESS_MODE]
+    parameters: {collective: [UNDERGROUND, INDOOR_VERTICAL], villa: [UNDERGROUND, WALL, AERIAL]}
+    dependencies: []
+    derivation: null
+    design_gates: [DEMAND_AND_PARTITION, ROUTE_CANDIDATE]
+    notes: Candidate strategies still require local evidence.
+    supersedes: null
+  - rule_id: MRC-HCA02-INCREMENTAL-001
+    rule_version: "1.0.0"
+    title: HCA02 unassigned buildings form an incremental task
+    domain: hca02_incremental_design
+    evidence_class: SOURCE_FACT
+    authority_level: RESEARCH_VALIDATED
+    lifecycle_status: ACTIVE
+    scope_type: PROJECT
+    scope_ref: HCA02
+    source_refs: [MOROCCO-INVERSE-STUDY]
+    applies_to: [IMB.ASSIGNMENT_STATE]
+    parameters: {unassigned_observed: 45, auto_zero_demand: false, task_kind: INCREMENTAL_DESIGN}
+    dependencies: []
+    derivation: null
+    design_gates: [DEMAND_AND_PARTITION]
+    notes: Count is an observed research baseline.
+    supersedes: null
+  - rule_id: MRC-HCA02-PBO8-001
+    rule_version: "1.0.0"
+    title: HCA02 observed 8-capacity PBO family
+    domain: hca02_box_capacity
+    evidence_class: SOURCE_FACT
+    authority_level: RESEARCH_VALIDATED
+    lifecycle_status: ACTIVE
+    scope_type: PROJECT
+    scope_ref: HCA02
+    source_refs: [MOROCCO-INVERSE-STUDY]
+    applies_to: [BOITE.PBO.CAPACITY]
+    parameters: {observed_capacity: 8, formal_product_confirmed: false}
+    dependencies: []
+    derivation: null
+    design_gates: [DEMAND_AND_PARTITION]
+    notes: Research parameter, not a formal product catalog.
+    supersedes: null
+  - rule_id: MRC-HCA03-DIRECT-ATTACH-001
+    rule_version: "1.0.0"
+    title: HCA03 direct box-to-building attachment is a legal candidate
+    domain: hca03_attachment_pattern
+    evidence_class: SOURCE_FACT
+    authority_level: RESEARCH_VALIDATED
+    lifecycle_status: ACTIVE
+    scope_type: PROJECT
+    scope_ref: HCA03
+    source_refs: [MOROCCO-INVERSE-STUDY]
+    applies_to: [RELATION.BOITE_IMB]
+    parameters: {direct_attachment_candidate: true, exact_evidence_required: true}
+    dependencies: []
+    derivation: null
+    design_gates: [ROUTE_CANDIDATE]
+    notes: Does not reveal which buildings use the pattern.
+    supersedes: null
+  - rule_id: MRC-HCA03-ANOMALY-001
+    rule_version: "1.0.0"
+    title: HCA03 encoding anomalies produce repair candidates only
+    domain: hca03_quality_review
+    evidence_class: SOURCE_FACT
+    authority_level: RESEARCH_VALIDATED
+    lifecycle_status: ACTIVE
+    scope_type: PROJECT
+    scope_ref: HCA03
+    source_refs: [MOROCCO-INVERSE-STUDY]
+    applies_to: [CABLE.ENDPOINT_CODE, BOITE.REFERENCE, INFRASTRUCTURE.REFERENCE]
+    parameters: {auto_overwrite_source: false, unique_topology_may_propose_fix: true}
+    dependencies: []
+    derivation: null
+    design_gates: [ROUTE_CANDIDATE, FIBRE_DETAIL]
+    notes: Repair authorization remains manual.
+    supersedes: null
+  - rule_id: MRC-HCA03-PBO8-001
+    rule_version: "1.0.0"
+    title: HCA03 observed 8-capacity PBO family
+    domain: hca03_box_capacity
+    evidence_class: SOURCE_FACT
+    authority_level: RESEARCH_VALIDATED
+    lifecycle_status: ACTIVE
+    scope_type: PROJECT
+    scope_ref: HCA03
+    source_refs: [MOROCCO-INVERSE-STUDY]
+    applies_to: [BOITE.PBO.CAPACITY]
+    parameters: {observed_capacity: 8, formal_product_confirmed: false}
+    dependencies: []
+    derivation: null
+    design_gates: [DEMAND_AND_PARTITION]
+    notes: Research parameter, not a formal product catalog.
+    supersedes: null
+  - rule_id: MRC-HCA03-INCREMENTAL-001
+    rule_version: "1.0.0"
+    title: HCA03 unassigned buildings form an incremental task
+    domain: hca03_incremental_design
+    evidence_class: SOURCE_FACT
+    authority_level: RESEARCH_VALIDATED
+    lifecycle_status: ACTIVE
+    scope_type: PROJECT
+    scope_ref: HCA03
+    source_refs: [MOROCCO-INVERSE-STUDY]
+    applies_to: [IMB.ASSIGNMENT_STATE]
+    parameters: {auto_zero_demand: false, task_kind: INCREMENTAL_DESIGN}
+    dependencies: []
+    derivation: null
+    design_gates: [DEMAND_AND_PARTITION]
+    notes: Exact unassigned building identities remain hidden truth.
+    supersedes: null
+  - rule_id: MRC-HCA03-BPE-PBO16-TEST-001
+    rule_version: "1.0.0"
+    title: HCA03 scenario-only 16-core BPE-to-PBO branch catalogue
+    domain: hca03_test_branch_capacity
+    evidence_class: TEST_ASSUMPTION
+    authority_level: TEST_ONLY
+    lifecycle_status: ACTIVE
+    scope_type: SCENARIO
+    scope_ref: hca03_mvp_v1
+    source_refs: [MOROCCO-INVERSE-STUDY]
+    applies_to: [CANDIDATE.CABLE.BPE_TO_PBO.CAPACITY]
+    parameters: {standard_capacity: 16, module_size: 4, formal_product_confirmed: false}
+    dependencies: []
+    derivation: null
+    design_gates: [FIBRE_DETAIL]
+    notes: Algorithm test catalogue only; never a formal Morocco product rule.
+    supersedes: null
+  - rule_id: MRC-HCA03-FIBRE-UNIT-TEST-001
+    rule_version: "1.0.0"
+    title: HCA03 scenario-only service-unit to logical-fibre mapping
+    domain: hca03_test_fibre_unit
+    evidence_class: TEST_ASSUMPTION
+    authority_level: TEST_ONLY
+    lifecycle_status: ACTIVE
+    scope_type: SCENARIO
+    scope_ref: hca03_mvp_v1
+    source_refs: [MOROCCO-INVERSE-STUDY]
+    applies_to: [CANDIDATE.CABLE.REQUIRED_FIBRES]
+    parameters: {fibres_per_service_unit: 1, formal_product_confirmed: false}
+    dependencies: []
+    derivation: null
+    design_gates: [FIBRE_DETAIL]
+    notes: Logical test mapping only; splitter, port and upstream fibre rules remain unknown.
+    supersedes: null
+  - rule_id: MRC-EJA02-BPE-SEARCH-TEST-001
+    rule_version: "1.0.0"
+    title: EJA02 scenario-only BPE count search range
+    domain: eja02_test_bpe_search
+    evidence_class: TEST_ASSUMPTION
+    authority_level: TEST_ONLY
+    lifecycle_status: ACTIVE
+    scope_type: SCENARIO
+    scope_ref: eja02_mvp_v1
+    source_refs: [MOROCCO-INVERSE-STUDY]
+    applies_to: [CANDIDATE.BPE.COUNT]
+    parameters: {minimum: 8, maximum: 24, hidden_truth_is_objective: false}
+    dependencies: []
+    derivation: null
+    design_gates: [DEMAND_AND_PARTITION]
+    notes: Broad algorithm-exercise range; never enabled in formal or research-only execution.
+    supersedes: null
+  - rule_id: MRC-EJA02-BPE-BRANCH-TEST-001
+    rule_version: "1.0.0"
+    title: EJA02 scenario-only BPE downstream branch targets
+    domain: eja02_test_bpe_branch
+    evidence_class: TEST_ASSUMPTION
+    authority_level: TEST_ONLY
+    lifecycle_status: ACTIVE
+    scope_type: SCENARIO
+    scope_ref: eja02_mvp_v1
+    source_refs: [MOROCCO-INVERSE-STUDY]
+    applies_to: [CANDIDATE.BPE.DOWNSTREAM_PBO]
+    parameters: {target: 8, maximum: 12, capacity_unit_compatibility_assumed: true}
+    dependencies: []
+    derivation: null
+    design_gates: [DEMAND_AND_PARTITION]
+    notes: Test assumption based on observed capacity families; business units remain unconfirmed.
+    supersedes: null
+  - rule_id: MRC-EJA02-RELATIVE-COST-TEST-001
+    rule_version: "1.0.0"
+    title: EJA02 scenario-only relative aggregation cost weights
+    domain: eja02_test_relative_cost
+    evidence_class: TEST_ASSUMPTION
+    authority_level: TEST_ONLY
+    lifecycle_status: ACTIVE
+    scope_type: SCENARIO
+    scope_ref: eja02_mvp_v1
+    source_refs: [MOROCCO-INVERSE-STUDY]
+    applies_to: [OPTIMIZATION.RELATIVE_COST]
+    parameters:
+      aggregator_count: 1.0
+      load_variance: 0.25
+      carrier_length: 0.01
+      new_build: 2.0
+      monetary_interpretation_allowed: false
+    dependencies: []
+    derivation: null
+    design_gates: [DEMAND_AND_PARTITION, ROUTE_CANDIDATE]
+    notes: Dimensionless test weights; no construction price is inferred.
+    supersedes: null
+  - rule_id: MRC-HCA02-VILLA-DROP-TEST-001
+    rule_version: "1.0.0"
+    title: HCA02 scenario-only villa Drop distance bound
+    domain: hca02_test_villa_drop
+    evidence_class: TEST_ASSUMPTION
+    authority_level: TEST_ONLY
+    lifecycle_status: ACTIVE
+    scope_type: SCENARIO
+    scope_ref: hca02_mvp_v1
+    source_refs: [MOROCCO-INVERSE-STUDY]
+    applies_to: [CANDIDATE.VILLA.DROP_DISTANCE]
+    parameters: {maximum_m: 40.0, observed_p95_m: 38.2, formal_limit_confirmed: false}
+    dependencies: []
+    derivation: null
+    design_gates: [DEMAND_AND_PARTITION, ROUTE_CANDIDATE]
+    notes: Rounded research threshold derived from allocated HCA02 villa-to-PBO distances.
+    supersedes: null
+promotion_records: []

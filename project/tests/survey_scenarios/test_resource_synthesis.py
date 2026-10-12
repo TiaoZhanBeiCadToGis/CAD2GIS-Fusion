@@ -3,8 +3,7 @@ from __future__ import annotations
 from types import MappingProxyType
 
 import geopandas as gpd
-from shapely.geometry import LineString, Point, Polygon
-
+import pytest
 from cad2gis.survey_scenarios import (
     DemandSynthesisRule,
     FactStatus,
@@ -12,6 +11,7 @@ from cad2gis.survey_scenarios import (
     PremiseModel,
     PublicLayerAction,
     ResourceSynthesisRule,
+    ScenarioError,
     ScenarioVariant,
     SurveySynthesisPolicy,
     SynthesisOutputRule,
@@ -19,6 +19,7 @@ from cad2gis.survey_scenarios import (
     synthesize_survey_scenario,
 )
 from scripts.freeze_design_input import BUSINESS_LAYERS
+from shapely.geometry import LineString, Point
 
 
 def _empty(layer: str, crs: str = "EPSG:4326") -> gpd.GeoDataFrame:
@@ -75,11 +76,14 @@ def _public_base() -> dict[str, gpd.GeoDataFrame]:
 def _policy(strategy: str, *, model: PremiseModel = PremiseModel.BUILDING_ACCESS) -> SurveySynthesisPolicy:
     actions = {layer: PublicLayerAction.EMPTY_SCHEMA for layer in BUSINESS_LAYERS}
     actions.update(SITE=PublicLayerAction.COPY_SOURCE, IMB=PublicLayerAction.COPY_SOURCE)
-    actions["PTECH"] = (
-        PublicLayerAction.FILTER_SOURCE if strategy == "SOURCE_STATUS_FILTER" else PublicLayerAction.SYNTHESIZE_RESOURCE
-    )
+    source_strategy = strategy in {"SOURCE_STATUS_FILTER", "SOURCE_RESOURCE_SUBSET"}
+    actions["PTECH"] = PublicLayerAction.FILTER_SOURCE if source_strategy else PublicLayerAction.SYNTHESIZE_RESOURCE
     actions["INFRASTRUCTURE"] = (
-        PublicLayerAction.EMPTY_SCHEMA if strategy == "SOURCE_STATUS_FILTER" else PublicLayerAction.SYNTHESIZE_RESOURCE
+        PublicLayerAction.FILTER_SOURCE
+        if strategy == "SOURCE_RESOURCE_SUBSET"
+        else PublicLayerAction.EMPTY_SCHEMA
+        if strategy == "SOURCE_STATUS_FILTER"
+        else PublicLayerAction.SYNTHESIZE_RESOURCE
     )
     return SurveySynthesisPolicy(
         schema_version="1.0",
@@ -185,3 +189,71 @@ def test_status_filter_keeps_only_explicit_deployed_ptech_with_source_evidence()
     assert result["PTECH"]["CODE"].tolist() == ["PT-1", "PT-2"]
     assert result["PTECH"].geometry.to_wkb().tolist() == layers["PTECH"].iloc[:2].geometry.to_wkb().tolist()
     assert {item.status for item in evidence} == {FactStatus.SOURCE}
+
+
+def test_source_resource_subset_keeps_stable_connected_deployed_underground_network() -> None:
+    layers = _public_base()
+    layers["PTECH"] = gpd.GeoDataFrame(
+        {
+            "CODE": ["PT-4", "PT-2", "PT-1", "PT-3", "PT-X", "PT-Y"],
+            "NOM": ["PT-4", "PT-2", "PT-1", "PT-3", "PT-X", "PT-Y"],
+            "TYPE": ["CHAMBRE", "CHAMBRE", "CHAMBRE", "CHAMBRE", "APPUI", "CHAMBRE"],
+            "NATURE": ["L2T", "L2T", "L2T", "L2T", "AUTRE", "L2T"],
+            "STATUT": ["DEPLOYE", "DEPLOYE", "DEPLOYE", "DEPLOYE", "DEPLOYE", "EN PROJET"],
+            "REF_PLAQUE": ["EJA02"] * 6,
+        },
+        geometry=[Point(index, 0) for index in range(6)],
+        crs="EPSG:4326",
+    )
+    layers["INFRASTRUCTURE"] = gpd.GeoDataFrame(
+        {
+            "CODE": ["INF-04", "INF-02", "INF-01", "INF-03", "INF-X", "INF-Y"],
+            "NOM": ["INF-04", "INF-02", "INF-01", "INF-03", "INF-X", "INF-Y"],
+            "TYPE": ["SOUTERRAIN", "SOUTERRAIN", "SOUTERRAIN", "SOUTERRAIN", "AERIEN", "SOUTERRAIN"],
+            "TYPE_LOG": ["ARTERE"] * 6,
+            "STATUT": ["DEPLOYE", "DEPLOYE", "DEPLOYE", "DEPLOYE", "DEPLOYE", "EN PROJET"],
+            "ORIGINE": ["PT-3", "PT-2", "PT-1", "PT-1", "PT-1", "PT-3"],
+            "EXTREMITE": ["PT-4", "PT-3", "PT-2", "PT-4", "PT-X", "PT-Y"],
+            "REF_PLAQUE": ["EJA02"] * 6,
+        },
+        geometry=[LineString([(index, 0), (index + 1, 0)]) for index in range(6)],
+        crs="EPSG:4326",
+    )
+
+    result, evidence, transformations = add_partial_resources(
+        layers,
+        _policy("SOURCE_RESOURCE_SUBSET"),
+    )
+
+    assert result["INFRASTRUCTURE"]["CODE"].tolist() == ["INF-01", "INF-02", "INF-03"]
+    assert result["PTECH"]["CODE"].tolist() == ["PT-1", "PT-2", "PT-3", "PT-4"]
+    assert all(result["INFRASTRUCTURE"]["TYPE"] == "SOUTERRAIN")
+    assert all(result["PTECH"]["TYPE"] == "CHAMBRE")
+    selected = [item for item in evidence if item.field == "__SELECTION__"]
+    assert selected
+    assert {item.status for item in selected} == {FactStatus.SYNTHETIC}
+    assert {item.rule_id for item in selected} == {"TEST_ASSUMPTION:SOURCE_RESOURCE_SUBSET"}
+    assert {
+        item.status for item in evidence if item.field not in {"__SELECTION__"}
+    } == {FactStatus.SOURCE}
+    assert {item.operation for item in transformations} == {
+        "RETAIN_SOURCE_RESOURCE_TEST_ASSUMPTION"
+    }
+
+
+def test_source_resource_subset_rejects_missing_endpoint_fields() -> None:
+    layers = _public_base()
+    layers["PTECH"] = gpd.GeoDataFrame(
+        {
+            "CODE": ["PT-1"], "NOM": ["PT-1"], "TYPE": ["CHAMBRE"],
+            "NATURE": ["L2T"], "STATUT": ["DEPLOYE"], "REF_PLAQUE": ["EJA02"],
+        },
+        geometry=[Point(0, 0)],
+        crs="EPSG:4326",
+    )
+    layers["INFRASTRUCTURE"] = layers["INFRASTRUCTURE"].drop(columns=["EXTREMITE"])
+
+    with pytest.raises(ScenarioError) as exc_info:
+        add_partial_resources(layers, _policy("SOURCE_RESOURCE_SUBSET"))
+
+    assert exc_info.value.code == "SYNTHESIS_RESOURCE_INPUT_INVALID"

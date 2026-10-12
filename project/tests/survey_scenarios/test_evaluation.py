@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import json
 import shutil
+from dataclasses import asdict
 from pathlib import Path
 
 import geopandas as gpd
@@ -53,7 +55,38 @@ def test_full_truth_copy_scores_perfectly(package_root, truth_result_gpkg) -> No
     assert report.eligible is True
     assert report.metrics["demand_coverage"] == 1.0
     assert report.metrics["service_assignment_match"] == 1.0
+    assert report.metrics["root_reachable_demand_ratio"] == 1.0
+    assert report.metrics["root_reachable_boite_ratio"] == 1.0
+    assert report.metrics["topology_edge_f1"] == 1.0
+    assert report.metrics["topology_cycle_rank"] == 0.0
+    assert report.metrics["mean_nearest_boite_distance_m"] == 0.0
+    assert report.metrics["mean_nearest_ptech_distance_m"] == 0.0
+    assert report.metrics["mean_nearest_cable_hausdorff_m"] == 0.0
+    assert report.metrics["zpm_best_match_iou"] == 1.0
+    assert report.metrics["znro_best_match_iou"] == 1.0
+    assert report.metrics["cable_capacity_total_difference"] == 0.0
+    assert report.metrics["demand_total_difference"] == 0.0
     assert all(item.code_f1 == 1.0 for item in report.layers.values())
+
+
+def test_report_exposes_deterministic_metric_details_without_hidden_ids(
+    package_root, truth_result_gpkg
+) -> None:
+    from cad2gis.survey_scenarios import evaluate_completed_design
+
+    first = evaluate_completed_design(truth_result_gpkg, package_root)
+    second = evaluate_completed_design(truth_result_gpkg, package_root)
+
+    assert first.schema_version == "2.0"
+    assert tuple(first.metric_details) == tuple(sorted(first.metric_details))
+    assert first.metric_details["demand_coverage"].classification == "HARD_GATE"
+    assert first.metric_details["service_assignment_match"].classification == "SOFT_TRUTH"
+    assert first.metric_details["service_assignment_match"].basis == "HISTORICAL_IMB_BPE_CODE"
+    assert first.unavailable_metrics == []
+    assert asdict(first) == asdict(second)
+    serialized = json.dumps(asdict(first), sort_keys=True, allow_nan=False)
+    assert "PBO-" not in serialized
+    assert "BPE-" not in serialized
 
 
 def test_missing_business_layer_is_hard_failure(tmp_path, package_root) -> None:
@@ -117,5 +150,82 @@ def test_multiple_valid_design_can_score_nonperfect_soft_codes(tmp_path, package
 
     assert report.eligible is True
     assert report.metrics["demand_coverage"] == 1.0
+    assert report.metrics["root_reachable_demand_ratio"] == 1.0
+    assert report.metrics["topology_edge_f1"] < 1.0
+    assert report.metrics["mean_nearest_boite_distance_m"] > 0.0
+    assert report.metrics["mean_nearest_cable_hausdorff_m"] > 0.0
     assert report.layers["BOITE"].code_f1 < 1.0
     assert report.layers["CABLE"].code_f1 < 1.0
+
+
+def test_served_demand_must_be_connected_to_a_site_root(tmp_path, package_root) -> None:
+    from cad2gis.survey_scenarios import evaluate_completed_design
+
+    frames = _read_truth_frames(package_root)
+    frames["CABLE"] = frames["CABLE"].iloc[0:0].copy()
+
+    report = evaluate_completed_design(
+        _write_result(tmp_path / "disconnected.gpkg", frames), package_root
+    )
+
+    assert report.metrics["demand_coverage"] == 1.0
+    assert report.metrics["root_reachable_demand_ratio"] == 0.0
+    assert report.metrics["root_reachable_boite_ratio"] == 0.0
+    assert "SERVED_DEMAND_NOT_ROOT_REACHABLE" in report.hard_failures
+    assert report.eligible is False
+
+
+def test_unavailable_spatial_metric_is_explicit_not_invented_zero(
+    tmp_path, package_root
+) -> None:
+    from cad2gis.survey_scenarios import evaluate_completed_design
+
+    frames = _read_truth_frames(package_root)
+    frames["PTECH"] = frames["PTECH"].iloc[0:0].copy()
+
+    report = evaluate_completed_design(
+        _write_result(tmp_path / "missing-ptech.gpkg", frames), package_root
+    )
+
+    name = "mean_nearest_ptech_distance_m"
+    assert name not in report.metrics
+    assert report.metric_details[name].value is None
+    assert report.metric_details[name].unavailable_reason == "RESULT_GEOMETRY_EMPTY"
+    assert name in report.unavailable_metrics
+
+
+def test_internally_balanced_but_changed_total_demand_is_rejected(
+    tmp_path, package_root
+) -> None:
+    from cad2gis.survey_scenarios import evaluate_completed_design
+
+    frames = _read_truth_frames(package_root)
+    frames["IMB"].loc[0, "NB_LOC_RES"] += 1
+    frames["IMB"].loc[0, "NB_LOC_TOT"] += 1
+
+    report = evaluate_completed_design(
+        _write_result(tmp_path / "changed-demand.gpkg", frames), package_root
+    )
+
+    assert report.metrics["demand_total_difference"] == 1.0
+    assert "DEMAND_TOTAL_MISMATCH" in report.hard_failures
+    assert report.eligible is False
+
+
+def test_unknown_capacity_allocation_is_reported_without_inventing_failure(
+    tmp_path, package_root
+) -> None:
+    from cad2gis.survey_scenarios import evaluate_completed_design
+
+    frames = _read_truth_frames(package_root)
+    frames["CABLE"].loc[0, "NB_FIBRE_U"] = None
+
+    report = evaluate_completed_design(
+        _write_result(tmp_path / "unknown-capacity.gpkg", frames), package_root
+    )
+
+    assert "CAPACITY_VALUE_INVALID" not in report.hard_failures
+    assert "CABLE_CAPACITY_ALLOCATION_UNKNOWN" in report.warnings
+    assert report.metrics["capacity_unknown_count"] == 1.0
+    assert report.metrics["capacity_evaluable_ratio"] == 0.0
+    assert report.eligible is True

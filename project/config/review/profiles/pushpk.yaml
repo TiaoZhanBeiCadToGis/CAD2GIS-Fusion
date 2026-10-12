@@ -5,5 +5,24 @@ settings:
   attachment_manifest: attachments.json
   inventory_manifest: inventory.json
   supported_attachment_extensions: [.jpg, .jpeg, .png, .pdf]
-  object_id_fields: {}
+  object_id_fields:
+    address: KLSID
+    Pipes: RT_ID
+    PitWork: RT_ID
+    Infrastructure: RT_ID
+    Hauseinführung: RT_ID
+    Fotos: RT_ID
+  candidate_layer_mappings:
+    address: IMB
+    Pipes: INFRASTRUCTURE
+    PitWork: PTECH
+    Infrastructure: [PTECH, BOITE]
+    Hauseinführung: CABLE_DROP_CORRIDOR
+    Einmessung: AS_BUILT_EVIDENCE
+    Fotos: ATTACHMENT
+    Fremdleitung: CONSTRUCTION_CONSTRAINT
+  attachment_candidate_fields:
+    PitWork: [Foto1, Foto2, Foto3]
+    Infrastructure: [Foto1, Foto2, Foto3]
+    Fotos: [Foto1, Foto2, Foto3]
   photo_required_types: []

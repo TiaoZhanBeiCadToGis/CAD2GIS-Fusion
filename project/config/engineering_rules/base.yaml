@@ -1,0 +1,113 @@
+schema_version: "1.1"
+registry_id: FIBERWEAVE-ENGINEERING-BASE
+registry_version: "2026-09-29"
+base_registry_ref: null
+source_catalog:
+  - source_id: READINESS-SPEC
+    source_type: DOCUMENT
+    uri_or_path: project/docs/superpowers/specs/2026-09-29-engineering-rule-readiness-design.md
+    locator: sections 2, 8, 9 and 16
+    sha256: null
+    authority: PROJECT_APPROVED_SPEC
+    license_or_confidentiality: INTERNAL
+rules:
+  - rule_id: SAFETY-HIDDEN-TRUTH-001
+    rule_version: "1.0.0"
+    title: Hidden truth is forbidden in runtime design input
+    domain: safety_hidden_truth
+    evidence_class: SOURCE_FACT
+    authority_level: FORMAL_ENGINEERING
+    lifecycle_status: ACTIVE
+    scope_type: GLOBAL
+    scope_ref: "*"
+    source_refs: [READINESS-SPEC]
+    applies_to: [INPUT.RUNTIME]
+    parameters:
+      allow_hidden_truth: false
+      forbidden_fields: [IMB.BPE_CODE]
+      forbidden_file_roles: [HIDDEN_TRUTH, GROUND_TRUTH, FULL_DESIGN_TRUTH]
+    dependencies: []
+    derivation: null
+    design_gates: [DEMAND_AND_PARTITION, ROUTE_CANDIDATE, FIBRE_DETAIL]
+    notes: Does not classify every non-empty designed layer as leakage.
+    supersedes: null
+  - rule_id: SAFETY-UNKNOWN-CAPACITY-001
+    rule_version: "1.0.0"
+    title: Unknown capacity is not usable capacity
+    domain: safety_unknown_capacity
+    evidence_class: SOURCE_FACT
+    authority_level: FORMAL_ENGINEERING
+    lifecycle_status: ACTIVE
+    scope_type: GLOBAL
+    scope_ref: "*"
+    source_refs: [READINESS-SPEC]
+    applies_to: [BOITE.CAPACITE, CABLE.CAPACITE, CABLE.MODULO]
+    parameters:
+      unknown_is_usable: false
+      unknown_tokens: [UNKNOWN, NR, ""]
+    dependencies: []
+    derivation: null
+    design_gates: [FIBRE_DETAIL]
+    notes: Unknown is neither zero nor available.
+    supersedes: null
+  - rule_id: SAFETY-CRS-CONFIRMATION-001
+    rule_version: "1.0.0"
+    title: Unconfirmed coordinates cannot support metric routing
+    domain: safety_crs_confirmation
+    evidence_class: SOURCE_FACT
+    authority_level: FORMAL_ENGINEERING
+    lifecycle_status: ACTIVE
+    scope_type: GLOBAL
+    scope_ref: "*"
+    source_refs: [READINESS-SPEC]
+    applies_to: [INPUT.CRS]
+    parameters:
+      allow_unconfirmed_crs: false
+      required_spatial_status: GEOREFERENCED
+    dependencies: []
+    derivation: null
+    design_gates: [ROUTE_CANDIDATE, FIBRE_DETAIL]
+    notes: Relative coordinates remain valid for topology research only.
+    supersedes: null
+  - rule_id: SAFETY-TEST-ASSUMPTION-001
+    rule_version: "1.0.0"
+    title: Test assumptions cannot elevate real-project readiness
+    domain: safety_test_assumption
+    evidence_class: SOURCE_FACT
+    authority_level: FORMAL_ENGINEERING
+    lifecycle_status: ACTIVE
+    scope_type: GLOBAL
+    scope_ref: "*"
+    source_refs: [READINESS-SPEC]
+    applies_to: [RULES.RUNTIME]
+    parameters:
+      allow_real_project: false
+    dependencies: []
+    derivation: null
+    design_gates: [DEMAND_AND_PARTITION, ROUTE_CANDIDATE, FIBRE_DETAIL]
+    notes: Scenario assumptions remain usable for evaluation fixtures.
+    supersedes: null
+  - rule_id: FIBRE-PREREQUISITES-001
+    rule_version: "1.0.0"
+    title: Fibre detail requires six confirmed rule domains
+    domain: fibre_prerequisites
+    evidence_class: SOURCE_FACT
+    authority_level: FORMAL_ENGINEERING
+    lifecycle_status: ACTIVE
+    scope_type: GLOBAL
+    scope_ref: "*"
+    source_refs: [READINESS-SPEC]
+    applies_to: [DESIGN.FIBRE_DETAIL]
+    parameters:
+      required_domains:
+        - equipment_capacity
+        - splitter_policy
+        - cable_structure
+        - reserve_policy
+        - rack_port_policy
+        - rooted_topology
+    dependencies: []
+    derivation: null
+    design_gates: [FIBRE_DETAIL]
+    notes: Domain rules are supplied by confirmed project/profile overlays.
+    supersedes: null

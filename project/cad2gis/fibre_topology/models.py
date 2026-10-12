@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field, fields, is_dataclass
 from enum import Enum
 from math import isfinite
-from typing import Any, Mapping
+from typing import Any
 
 
 class ServiceState(str, Enum):
@@ -259,6 +260,18 @@ class TopologyDataset:
     claim_evidence: tuple[ClaimEvidence, ...] = ()
     issues: tuple[QualityIssue, ...] = ()
     node_attributes: Mapping[str, Mapping[str, Any]] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        typed_collections = (
+            ("CableTube", self.tubes, CableTube),
+            ("Fibre", self.fibres, Fibre),
+            ("FibreEndpoint", self.endpoints, FibreEndpoint),
+            ("Splice", self.splices, Splice),
+            ("Termination", self.terminations, Termination),
+        )
+        for label, values, expected_type in typed_collections:
+            if any(not isinstance(item, expected_type) for item in values):
+                raise TypeError(f"{label} records require an explicit topology adapter")
 
     def fibre(self, fibre_id: str) -> Fibre:
         for item in self.fibres:

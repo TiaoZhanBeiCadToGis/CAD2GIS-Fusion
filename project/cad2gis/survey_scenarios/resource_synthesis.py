@@ -6,9 +6,8 @@ from collections.abc import Mapping
 
 import geopandas as gpd
 import pandas as pd
-from shapely.geometry import LineString
-
 from scripts.freeze_design_input import BUSINESS_LAYERS
+from shapely.geometry import LineString
 
 from .models import (
     EvidenceRecord,
@@ -70,7 +69,7 @@ def _public_geometry_trunk(
         raise ScenarioError("SYNTHESIS_RESOURCE_INPUT_INVALID", "SITE and IMB must share a known CRS")
     rule = policy.resources
     assert rule is not None
-    site_index = sorted(sites.index, key=lambda index: str(sites.loc[index].get("CODE") or index))[0]
+    site_index = min(sites.index, key=lambda index: str(sites.loc[index].get("CODE") or index))
     site_code = str(sites.loc[site_index].get("CODE") or "SITE")
     combined = gpd.GeoDataFrame(
         {"kind": ["SITE", *(["IMB"] * len(premises))]},
@@ -197,6 +196,305 @@ def _source_status_filter(
     return result, evidence, transformations
 
 
+def _source_resource_subset(
+    layers: Mapping[str, gpd.GeoDataFrame],
+    policy: SurveySynthesisPolicy,
+) -> tuple[dict[str, gpd.GeoDataFrame], list[EvidenceRecord], list[TransformationRecord]]:
+    """Retain a small, deterministic connected underground source-resource subgraph.
+
+    Source attributes remain source facts.  The decision to expose a particular
+    source object in a reusable survey scenario is recorded separately as a
+    synthetic test assumption.
+    """
+    result = {layer: layers[layer].copy(deep=True) for layer in BUSINESS_LAYERS}
+    rule = policy.resources
+    assert rule is not None
+    if rule.anchor_count <= 0:
+        raise ScenarioError(
+            "SYNTHESIS_RESOURCE_INPUT_INVALID",
+            "source resource subset requires a positive edge limit",
+        )
+    ptech = result["PTECH"]
+    infra = result["INFRASTRUCTURE"]
+    required_ptech = {"CODE", "TYPE", "STATUT"}
+    required_infra = {"CODE", "TYPE", "STATUT", "ORIGINE", "EXTREMITE"}
+    if not required_ptech.issubset(ptech.columns) or not required_infra.issubset(infra.columns):
+        raise ScenarioError(
+            "SYNTHESIS_RESOURCE_INPUT_INVALID",
+            "source resource subset requires typed, stated resources with explicit endpoints",
+        )
+
+    accepted = {value.strip().upper() for value in rule.accepted_statuses}
+    ptech_status = ptech["STATUT"].map(
+        lambda value: str(value).strip().upper() if _present(value) else ""
+    )
+    ptech_type = ptech["TYPE"].map(
+        lambda value: str(value).strip().upper() if _present(value) else ""
+    )
+    ptech_candidates = ptech.loc[
+        ptech_status.isin(accepted) & ptech_type.eq("CHAMBRE")
+    ].copy(deep=True)
+    ptech_by_code = {
+        str(row["CODE"]).strip(): index
+        for index, row in ptech_candidates.iterrows()
+        if _present(row["CODE"]) and str(row["CODE"]).strip()
+    }
+
+    infra_status = infra["STATUT"].map(
+        lambda value: str(value).strip().upper() if _present(value) else ""
+    )
+    infra_type = infra["TYPE"].map(
+        lambda value: str(value).strip().upper() if _present(value) else ""
+    )
+    edge_candidates: list[tuple[str, object, str, str]] = []
+    for index, row in infra.loc[
+        infra_status.isin(accepted) & infra_type.eq("SOUTERRAIN")
+    ].iterrows():
+        code = str(row.get("CODE") or "").strip()
+        origin = str(row.get("ORIGINE") or "").strip()
+        extremity = str(row.get("EXTREMITE") or "").strip()
+        if code and origin in ptech_by_code and extremity in ptech_by_code:
+            edge_candidates.append((code, index, origin, extremity))
+    edge_candidates.sort(key=lambda item: item[0])
+
+    selected_edges: list[tuple[str, object, str, str]] = []
+    selected_nodes: set[str] = set()
+    remaining = list(edge_candidates)
+    if remaining:
+        first = remaining.pop(0)
+        selected_edges.append(first)
+        selected_nodes.update(first[2:])
+    while remaining and len(selected_edges) < rule.anchor_count:
+        connected_position = next(
+            (
+                position
+                for position, (_, _, origin, extremity) in enumerate(remaining)
+                if origin in selected_nodes or extremity in selected_nodes
+            ),
+            None,
+        )
+        if connected_position is None:
+            break
+        edge = remaining.pop(connected_position)
+        selected_edges.append(edge)
+        selected_nodes.update(edge[2:])
+
+    selected_infra_indices = [item[1] for item in selected_edges]
+    selected_ptech_indices = [ptech_by_code[code] for code in sorted(selected_nodes)]
+    result["PTECH"] = ptech_candidates.loc[selected_ptech_indices].copy(deep=True)
+    result["PTECH"] = result["PTECH"].sort_values("CODE", kind="stable")
+    result["INFRASTRUCTURE"] = infra.loc[selected_infra_indices].copy(deep=True)
+    result["INFRASTRUCTURE"] = result["INFRASTRUCTURE"].sort_values("CODE", kind="stable")
+
+    evidence: list[EvidenceRecord] = []
+    transformations: list[TransformationRecord] = []
+    assumption_rule = "TEST_ASSUMPTION:SOURCE_RESOURCE_SUBSET"
+    for layer in ("PTECH", "INFRASTRUCTURE"):
+        frame = result[layer]
+        evidence.extend(
+            _evidence_for_frame(layer, frame, FactStatus.SOURCE, rule.strategy, f"full-design:{layer}")
+        )
+        for index, row in frame.iterrows():
+            code = str(row.get("CODE") or f"ROW:{index}")
+            evidence.append(
+                EvidenceRecord(
+                    layer,
+                    code,
+                    "__SELECTION__",
+                    FactStatus.SYNTHETIC,
+                    f"policy:{policy.scenario_id}",
+                    assumption_rule,
+                    "PUBLIC",
+                )
+            )
+            transformations.append(
+                TransformationRecord(
+                    layer,
+                    code,
+                    "RETAIN_SOURCE_RESOURCE_TEST_ASSUMPTION",
+                    rule.strategy,
+                    (("selection_basis", "DEPLOYE+TYPE+EXPLICIT_ENDPOINT+STABLE_CODE"),),
+                )
+            )
+    return result, evidence, transformations
+
+
+def _normalized(value: object) -> str:
+    return str(value).strip() if _present(value) else ""
+
+
+def _source_deployed_network_closure(
+    layers: Mapping[str, gpd.GeoDataFrame],
+    policy: SurveySynthesisPolicy,
+) -> tuple[dict[str, gpd.GeoDataFrame], list[EvidenceRecord], list[TransformationRecord]]:
+    """Expose deployed source resources only when their explicit references resolve.
+
+    The input IMB layer remains complete for demand planning.  Only deployed IMB
+    identities are eligible as endpoints of an already-built resource, preventing
+    a deployed edge from leaking a route to a planned building.
+    """
+    result = {layer: layers[layer].copy(deep=True) for layer in BUSINESS_LAYERS}
+    rule = policy.resources
+    assert rule is not None
+    accepted = {value.strip().upper() for value in rule.accepted_statuses}
+
+    def status_subset(layer: str) -> gpd.GeoDataFrame:
+        frame = result[layer]
+        if "STATUT" not in frame.columns:
+            raise ScenarioError(
+                "SYNTHESIS_RESOURCE_INPUT_INVALID",
+                f"{layer} status field is missing",
+            )
+        status = frame["STATUT"].map(lambda value: _normalized(value).upper())
+        return frame.loc[status.isin(accepted)].copy(deep=True)
+
+    candidates = {
+        layer: status_subset(layer)
+        for layer in ("BOITE", "PTECH", "CABLE", "INFRASTRUCTURE")
+    }
+    required = {
+        "BOITE": {"CODE", "CODE_PTC"},
+        "PTECH": {"CODE"},
+        "CABLE": {"CODE", "ORIGINE", "EXTREMITE"},
+        "INFRASTRUCTURE": {"CODE", "ORIGINE", "EXTREMITE"},
+    }
+    for layer, fields in required.items():
+        if not fields.issubset(candidates[layer].columns):
+            raise ScenarioError(
+                "SYNTHESIS_RESOURCE_INPUT_INVALID",
+                f"{layer} explicit-reference fields are missing",
+            )
+
+    site_codes = {_normalized(value) for value in result["SITE"].get("CODE", ()) if _normalized(value)}
+    deployed_imb = status_subset("IMB")
+    imb_codes = {_normalized(value) for value in deployed_imb.get("CODE", ()) if _normalized(value)}
+
+    ptech = candidates["PTECH"]
+    boite = candidates["BOITE"]
+    cable = candidates["CABLE"]
+    infra = candidates["INFRASTRUCTURE"]
+
+    # Resolve the mutually dependent BOITE/CABLE set to a stable fixed point.
+    while True:
+        ptech_codes = {_normalized(value) for value in ptech["CODE"] if _normalized(value)}
+        mount_codes = boite["CODE_PTC"].map(_normalized)
+        boite_types = boite.get("TYPE", pd.Series("", index=boite.index)).map(
+            lambda value: _normalized(value).upper()
+        )
+        mount_modes = boite.get("MODE_POSE", pd.Series("", index=boite.index)).map(
+            lambda value: _normalized(value).upper()
+        )
+        ptech_mount = mount_codes.isin(ptech_codes)
+        evidenced_building_mount = (
+            boite_types.eq("PBO")
+            & mount_modes.eq("IMMEUBLE")
+            & mount_codes.isin(imb_codes)
+        )
+        boite = boite.loc[ptech_mount | evidenced_building_mount].copy(deep=True)
+        boite_codes = {_normalized(value) for value in boite["CODE"] if _normalized(value)}
+        cable_endpoints = site_codes | imb_codes | ptech_codes | boite_codes
+        cable = cable.loc[
+            cable["ORIGINE"].map(_normalized).isin(cable_endpoints)
+            & cable["EXTREMITE"].map(_normalized).isin(cable_endpoints)
+        ].copy(deep=True)
+        cable_codes = {_normalized(value) for value in cable["CODE"] if _normalized(value)}
+        if "CABLE_AMON" in boite.columns:
+            upstream_codes = boite["CABLE_AMON"].map(_normalized)
+            boite_next = boite.loc[
+                upstream_codes.eq("")
+                | upstream_codes.str.upper().eq("NR")
+                | upstream_codes.isin(cable_codes)
+            ].copy(deep=True)
+        else:
+            boite_next = boite
+        if set(boite_next.index) == set(boite.index):
+            boite = boite_next
+            break
+        boite = boite_next
+
+    boite_codes = {_normalized(value) for value in boite["CODE"] if _normalized(value)}
+    ptech_codes = {_normalized(value) for value in ptech["CODE"] if _normalized(value)}
+    cable_endpoints = site_codes | imb_codes | ptech_codes | boite_codes
+    cable = cable.loc[
+        cable["ORIGINE"].map(lambda value: _normalized(value) in cable_endpoints)
+        & cable["EXTREMITE"].map(lambda value: _normalized(value) in cable_endpoints)
+    ].copy(deep=True)
+
+    infra_endpoints = site_codes | imb_codes | boite_codes | ptech_codes
+    infra = infra.loc[
+        infra["ORIGINE"].map(lambda value: _normalized(value) in infra_endpoints)
+        & infra["EXTREMITE"].map(lambda value: _normalized(value) in infra_endpoints)
+    ].copy(deep=True)
+
+    referenced_ptech = {
+        _normalized(value) for value in boite["CODE_PTC"] if _normalized(value)
+    }
+    referenced_ptech.update(
+        _normalized(value)
+        for field in ("ORIGINE", "EXTREMITE")
+        for value in infra[field]
+        if _normalized(value) in ptech_codes
+    )
+    referenced_ptech.update(
+        _normalized(value)
+        for field in ("ORIGINE", "EXTREMITE")
+        for value in cable[field]
+        if _normalized(value) in ptech_codes
+    )
+    ptech = ptech.loc[ptech["CODE"].map(lambda value: _normalized(value) in referenced_ptech)].copy(deep=True)
+
+    retained = {
+        "BOITE": boite.sort_values("CODE", kind="stable"),
+        "PTECH": ptech.sort_values("CODE", kind="stable"),
+        "CABLE": cable.sort_values("CODE", kind="stable"),
+        "INFRASTRUCTURE": infra.sort_values("CODE", kind="stable"),
+    }
+    evidence: list[EvidenceRecord] = []
+    transformations: list[TransformationRecord] = []
+    assumption_rule = "TEST_ASSUMPTION:SOURCE_DEPLOYED_NETWORK_CLOSURE"
+    for layer, frame in retained.items():
+        result[layer] = frame
+        evidence.extend(
+            _evidence_for_frame(layer, frame, FactStatus.SOURCE, rule.strategy, f"full-design:{layer}")
+        )
+        retained_codes = {_normalized(value) for value in frame["CODE"] if _normalized(value)}
+        for index, row in frame.iterrows():
+            code = _normalized(row.get("CODE")) or f"ROW:{index}"
+            evidence.append(
+                EvidenceRecord(
+                    layer,
+                    code,
+                    "__SELECTION__",
+                    FactStatus.SYNTHETIC,
+                    f"policy:{policy.scenario_id}",
+                    assumption_rule,
+                    "PUBLIC",
+                )
+            )
+            transformations.append(
+                TransformationRecord(
+                    layer,
+                    code,
+                    "RETAIN_SOURCE_RESOURCE_TEST_ASSUMPTION",
+                    rule.strategy,
+                    (("selection_basis", "DEPLOYE+EXPLICIT_REFERENCE_CLOSURE"),),
+                )
+            )
+        for index, row in candidates[layer].iterrows():
+            code = _normalized(row.get("CODE")) or f"ROW:{index}"
+            if code not in retained_codes:
+                transformations.append(
+                    TransformationRecord(
+                        layer,
+                        code,
+                        "OMIT_UNRESOLVED_RESOURCE_REFERENCE",
+                        rule.strategy,
+                        (("selection_basis", "DEPLOYE+EXPLICIT_REFERENCE_CLOSURE"),),
+                    )
+                )
+    return result, evidence, transformations
+
+
 def add_partial_resources(
     layers: Mapping[str, gpd.GeoDataFrame],
     policy: SurveySynthesisPolicy,
@@ -211,6 +509,10 @@ def add_partial_resources(
         result, evidence, transformations = _public_geometry_trunk(layers, policy)
     elif policy.resources.strategy == "SOURCE_STATUS_FILTER":
         result, evidence, transformations = _source_status_filter(layers, policy)
+    elif policy.resources.strategy == "SOURCE_RESOURCE_SUBSET":
+        result, evidence, transformations = _source_resource_subset(layers, policy)
+    elif policy.resources.strategy == "SOURCE_DEPLOYED_NETWORK_CLOSURE":
+        result, evidence, transformations = _source_deployed_network_closure(layers, policy)
     else:
         raise ScenarioError("SYNTHESIS_RESOURCE_STRATEGY_INVALID", "unsupported resource strategy")
     return (
