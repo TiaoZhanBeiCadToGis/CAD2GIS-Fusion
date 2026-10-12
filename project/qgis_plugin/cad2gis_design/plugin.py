@@ -184,15 +184,32 @@ class DesignReviewPlugin:
         self.action = None
         self.fibre_dock = None
         self.fibre_action = None
+        self.engineering_dock = None
+        self.engineering_action = None
 
     def initGui(self):
         from qgis.PyQt.QtWidgets import QAction
-        self.action = QAction("CAD2GIS 候选审核技术预览", self.iface.mainWindow())
-        self.action.triggered.connect(self.run)
-        self.iface.addPluginToMenu("CAD2GIS", self.action)
-        self.fibre_action = QAction("CAD2GIS 光纤拓扑（只读）", self.iface.mainWindow())
-        self.fibre_action.triggered.connect(self.run_fibre)
-        self.iface.addPluginToMenu("CAD2GIS", self.fibre_action)
+        if self.engineering_action is None:
+            self.engineering_action = QAction("FiberWeave 智能设计工作台（预览）", self.iface.mainWindow())
+            self.engineering_action.triggered.connect(self.run_engineering)
+            self.iface.addPluginToMenu("CAD2GIS", self.engineering_action)
+        if self.action is None:
+            self.action = QAction("FiberWeave 候选审核（兼容入口）", self.iface.mainWindow())
+            self.action.triggered.connect(self.run)
+            self.iface.addPluginToMenu("CAD2GIS", self.action)
+        if self.fibre_action is None:
+            self.fibre_action = QAction("FiberWeave 光纤拓扑（兼容入口，只读）", self.iface.mainWindow())
+            self.fibre_action.triggered.connect(self.run_fibre)
+            self.iface.addPluginToMenu("CAD2GIS", self.fibre_action)
+
+    def run_engineering(self):
+        from qgis.PyQt.QtCore import Qt
+        from .engineering_dock import EngineeringWorkspaceDock
+        if self.engineering_dock is None:
+            self.engineering_dock = EngineeringWorkspaceDock(self.iface)
+            self.iface.addDockWidget(Qt.RightDockWidgetArea, self.engineering_dock)
+        self.engineering_dock.show()
+        self.engineering_dock.raise_()
 
     def run(self):
         from qgis.PyQt.QtCore import Qt
@@ -215,8 +232,17 @@ class DesignReviewPlugin:
     def unload(self):
         # QGIS unloadPlugin ignores return values: only an exception preserves
         # its registry entry. Never report success after a cancelled close.
+        engineering_confirmed = False
+        if self.engineering_dock is not None and not self.engineering_dock.confirm_close():
+            raise RuntimeError("已取消卸载：存在尚未确认的智能设计预览。")
+        if self.engineering_dock is not None:
+            engineering_confirmed = True
         if self.dock is not None and not self.dock.close():
             raise RuntimeError("已取消卸载：审核历史未保存，请先另存审计或明确放弃。")
+        if self.engineering_dock is not None:
+            self.engineering_dock.request_close(
+                already_confirmed=engineering_confirmed
+            )
         if self.dock is not None:
             self.iface.removeDockWidget(self.dock)
             self.dock.deleteLater()
@@ -226,6 +252,11 @@ class DesignReviewPlugin:
             self.iface.removeDockWidget(self.fibre_dock)
             self.fibre_dock.deleteLater()
             self.fibre_dock = None
+        if self.engineering_dock is not None:
+            self.iface.removeDockWidget(self.engineering_dock)
+            if hasattr(self.engineering_dock, "deleteLater"):
+                self.engineering_dock.deleteLater()
+            self.engineering_dock = None
         if self.action is not None:
             self.iface.removePluginMenu("CAD2GIS", self.action)
             self.action.deleteLater()
@@ -234,3 +265,7 @@ class DesignReviewPlugin:
             self.iface.removePluginMenu("CAD2GIS", self.fibre_action)
             self.fibre_action.deleteLater()
             self.fibre_action = None
+        if self.engineering_action is not None:
+            self.iface.removePluginMenu("CAD2GIS", self.engineering_action)
+            self.engineering_action.deleteLater()
+            self.engineering_action = None

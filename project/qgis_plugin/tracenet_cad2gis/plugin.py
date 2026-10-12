@@ -23,6 +23,9 @@ class TraceNetPlugin:
         self.review_plugin = None
         self.topology_action = None
         self.topology_plugin = None
+        self.engineering_action = None
+        self.engineering_plugin = None
+        self.design_plugin = None
 
     def initGui(self):
         self.initProcessing()
@@ -35,13 +38,17 @@ class TraceNetPlugin:
             self.iface.addPluginToMenu(self.MENU, self.action)
             self.iface.addToolBarIcon(self.action)
         if self.review_action is None:
-            self.review_action = QAction("FiberWeave 候选审核（技术预览）", self.iface.mainWindow())
+            self.review_action = QAction("FiberWeave 候选审核（兼容入口）", self.iface.mainWindow())
             self.review_action.triggered.connect(self.show_review)
             self.iface.addPluginToMenu(self.MENU, self.review_action)
         if self.topology_action is None:
-            self.topology_action = QAction("FiberWeave 光纤拓扑（只读复核）", self.iface.mainWindow())
+            self.topology_action = QAction("FiberWeave 光纤拓扑（兼容入口，只读）", self.iface.mainWindow())
             self.topology_action.triggered.connect(self.show_topology)
             self.iface.addPluginToMenu(self.MENU, self.topology_action)
+        if self.engineering_action is None:
+            self.engineering_action = QAction("FiberWeave 智能设计工作台（预览）", self.iface.mainWindow())
+            self.engineering_action.triggered.connect(self.show_engineering)
+            self.iface.addPluginToMenu(self.MENU, self.engineering_action)
 
     def initProcessing(self):
         """Register for both QGIS Desktop and headless qgis_process."""
@@ -51,16 +58,20 @@ class TraceNetPlugin:
 
     def unload(self):
         # A cancelled review close must leave all host resources registered.
-        if self.review_plugin is not None:
-            self.review_plugin.unload()
-            self.review_plugin = None
-        if self.topology_plugin is not None:
-            self.topology_plugin.unload()
-            self.topology_plugin = None
+        if self.design_plugin is not None:
+            self.design_plugin.unload()
+        self.design_plugin = None
+        self.engineering_plugin = None
+        self.review_plugin = None
+        self.topology_plugin = None
         if self.topology_action is not None and self.iface is not None:
             self.iface.removePluginMenu(self.MENU, self.topology_action)
             self.topology_action.deleteLater()
             self.topology_action = None
+        if self.engineering_action is not None and self.iface is not None:
+            self.iface.removePluginMenu(self.MENU, self.engineering_action)
+            self.engineering_action.deleteLater()
+            self.engineering_action = None
         if self.review_action is not None and self.iface is not None:
             self.iface.removePluginMenu(self.MENU, self.review_action)
             self.review_action.deleteLater()
@@ -84,17 +95,22 @@ class TraceNetPlugin:
         self.dialog.activateWindow()
 
     def show_review(self):
-        DesignReviewPlugin = self._design_plugin_class()
-
-        if self.review_plugin is None:
-            self.review_plugin = DesignReviewPlugin(self.iface)
+        self.review_plugin = self._shared_design_plugin()
         self.review_plugin.run()
 
     def show_topology(self):
-        DesignReviewPlugin = self._design_plugin_class()
-        if self.topology_plugin is None:
-            self.topology_plugin = DesignReviewPlugin(self.iface)
+        self.topology_plugin = self._shared_design_plugin()
         self.topology_plugin.run_fibre()
+
+    def show_engineering(self):
+        self.engineering_plugin = self._shared_design_plugin()
+        self.engineering_plugin.run_engineering()
+
+    def _shared_design_plugin(self):
+        if self.design_plugin is None:
+            DesignReviewPlugin = self._design_plugin_class()
+            self.design_plugin = DesignReviewPlugin(self.iface)
+        return self.design_plugin
 
     @staticmethod
     def _design_plugin_class():

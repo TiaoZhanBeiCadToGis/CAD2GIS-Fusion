@@ -181,6 +181,7 @@ def test_adapter_delegates_review_undo_and_draft_commands(
     draft = session.create_draft((candidate_id,), actor="designer-a")
     assert draft["publication_status"] == "NOT_PUBLISHED"
     assert draft["selected_candidate_ids"] == [candidate_id]
+    assert Path(draft["draft_path"]).is_dir()
 
 
 def test_bad_reload_cancel_and_close_preserve_old_session_and_pending_preview(

@@ -378,5 +378,5 @@ class EngineeringWorkspaceSession:
         draft = create_engineering_draft(
             self._required(), selected_candidate_ids, actor=actor
         )
-        return _copy(dict(draft.manifest))
+        return _copy({**dict(draft.manifest), "draft_path": str(draft.path)})
 

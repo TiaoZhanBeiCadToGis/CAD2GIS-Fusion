@@ -1,7 +1,7 @@
 [general]
-name=CAD2GIS 设计审核与光纤拓扑
-description=本地候选审核及只读光纤拓扑浏览；NOT_PUBLISHED；不修改源 GIS 或拓扑包
-version=0.2.0
+name=FiberWeave 智能设计工作台（预览）
+description=多方案比较、证据审查、追加式审核与不可变草案；NOT_PUBLISHED；非施工级；源 GIS 只读
+version=1.1.0-preview
 qgisMinimumVersion=3.44
 author=CAD2GIS team
 email=
