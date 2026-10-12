@@ -1,6 +1,8 @@
 [CmdletBinding()]
 param(
     [string]$OutputDirectory = '',
+    [string]$ProductZipName = '',
+    [string]$PythonExecutable = 'python',
     [switch]$SourceOnly
 )
 
@@ -48,8 +50,11 @@ try {
         # Windows PowerShell 5.1 may decode child-process stdout with a legacy
         # code page.  Transfer the potentially non-ASCII installation path as
         # ASCII base64, then decode it explicitly as UTF-8.
-        $ezdxfSourceBase64 = (& python -c "import base64,ezdxf,pathlib; p=str(pathlib.Path(ezdxf.__file__).resolve().parent); print(base64.b64encode(p.encode('utf-8')).decode('ascii'))").Trim()
-        if (-not $ezdxfSourceBase64) { throw 'Cannot resolve the ezdxf installation path.' }
+        $ezdxfSourceOutput = & $PythonExecutable -c "import base64,ezdxf,pathlib; p=str(pathlib.Path(ezdxf.__file__).resolve().parent); print(base64.b64encode(p.encode('utf-8')).decode('ascii'))"
+        if ($LASTEXITCODE -ne 0 -or -not $ezdxfSourceOutput) {
+            throw "Cannot resolve ezdxf with build Python: $PythonExecutable"
+        }
+        $ezdxfSourceBase64 = ([string]$ezdxfSourceOutput).Trim()
         $ezdxfSource = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($ezdxfSourceBase64))
         if (-not (Test-Path -LiteralPath $ezdxfSource -PathType Container)) {
             throw "Cannot locate ezdxf. Install it in the build Python environment first."
@@ -94,7 +99,7 @@ try {
     }
     # Python's ZIP writer keeps POSIX entry names on PowerShell 5.1 as well,
     # making the same archive installable by QGIS on Windows and Linux.
-    & python -c "import pathlib,sys,zipfile; root=pathlib.Path(sys.argv[1]); z=zipfile.ZipFile(sys.argv[2],'w',zipfile.ZIP_DEFLATED); [z.write(p,p.relative_to(root).as_posix()) for p in sorted(root.rglob('*')) if p.is_file()]; z.close()" $stageRoot $zipPath
+    & $PythonExecutable -c "import pathlib,sys,zipfile; root=pathlib.Path(sys.argv[1]); z=zipfile.ZipFile(sys.argv[2],'w',zipfile.ZIP_DEFLATED); [z.write(p,p.relative_to(root).as_posix()) for p in sorted(root.rglob('*')) if p.is_file()]; z.close()" $stageRoot $zipPath
     if ($LASTEXITCODE -ne 0) { throw 'Plugin ZIP creation failed' }
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $archive = [IO.Compression.ZipFile]::OpenRead($zipPath)
@@ -108,7 +113,14 @@ try {
                 'tracenet_cad2gis/engine/cad2gis/pipeline.py',
                 'tracenet_cad2gis/engine/cad2gis/fibre_topology/__init__.py',
                 'tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/fibre_dock.py',
-                'tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/fibre_adapter.py'
+                'tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/fibre_adapter.py',
+                'tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/engineering_dock.py',
+                'tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/engineering_adapter.py',
+                'tracenet_cad2gis/engine/cad2gis/design/engineering_workspace.py',
+                'tracenet_cad2gis/engine/cad2gis/design/engineering_workspace_gpkg.py',
+                'tracenet_cad2gis/engine/cad2gis/design/engineering_workspace_review.py',
+                'tracenet_cad2gis/engine/cad2gis/design/engineering_workspace_versioning.py',
+                'tracenet_cad2gis/engine/config/design/eja02_candidate_scoring_v1.yaml'
             )
         }
         foreach ($entry in $required) {
@@ -117,7 +129,19 @@ try {
     } finally { $archive.Dispose() }
     # Keep the established archive/module identity for existing integrations,
     # and publish a stable product-facing filename for manual installation.
-    $productZipName = if ($SourceOnly) { 'FiberWeave-QGIS-source.zip' } else { 'FiberWeave-QGIS.zip' }
+    if ($ProductZipName -and (
+        [IO.Path]::GetFileName($ProductZipName) -ne $ProductZipName -or
+        [IO.Path]::GetExtension($ProductZipName) -ne '.zip'
+    )) {
+        throw 'ProductZipName must be a plain .zip filename.'
+    }
+    $productZipName = if ($ProductZipName) {
+        $ProductZipName
+    } elseif ($SourceOnly) {
+        'FiberWeave-QGIS-source.zip'
+    } else {
+        'FiberWeave-QGIS.zip'
+    }
     $productZipPath = Join-Path $outputRoot $productZipName
     Copy-Item -LiteralPath $zipPath -Destination $productZipPath -Force
     Write-Output $productZipPath

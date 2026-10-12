@@ -1,5 +1,5 @@
 """Check staged release files without importing the GIS runtime."""
-from pathlib import Path
+
 import hashlib
 import json
 import os
@@ -7,6 +7,7 @@ import re
 import subprocess
 import sys
 import zipfile
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.build_release import web_members
@@ -19,6 +20,37 @@ PLUGIN_TOPOLOGY_MEMBERS = {
     "tracenet_cad2gis/engine/cad2gis/fibre_topology/__init__.py": "shared topology package",
 }
 
+PLUGIN_ENGINEERING_MEMBERS = {
+    "tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/engineering_dock.py": "engineering_dock.py",
+    "tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/engineering_adapter.py": "engineering_adapter.py",
+    "tracenet_cad2gis/engine/cad2gis/design/engineering_workspace.py": "engineering workspace core",
+    "tracenet_cad2gis/engine/cad2gis/design/engineering_workspace_gpkg.py": "engineering workspace GeoPackage",
+    "tracenet_cad2gis/engine/cad2gis/design/engineering_workspace_review.py": "engineering workspace review",
+    "tracenet_cad2gis/engine/cad2gis/design/engineering_workspace_versioning.py": "engineering workspace versioning",
+    "tracenet_cad2gis/engine/config/design/eja02_candidate_scoring_v1.yaml": "EJA02 scoring policy",
+}
+
+_PREVIEW_METADATA = {
+    "tracenet_cad2gis/metadata.txt": "host metadata",
+    "tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/metadata.txt": "workbench metadata",
+}
+
+
+def _preview_metadata_valid(payload: bytes) -> bool:
+    try:
+        text = payload.decode("utf-8")
+    except UnicodeDecodeError:
+        return False
+    values = {}
+    for line in text.splitlines():
+        if "=" in line:
+            key, value = line.split("=", 1)
+            values[key.strip().lower()] = value.strip()
+    return (
+        values.get("version") == "1.1.0-preview"
+        and values.get("experimental", "").lower() == "true"
+    )
+
 
 def release_capability_errors(plugin_package: Path, web_package: Path) -> list[str]:
     """Return stable release-gate errors for the topology review capability."""
@@ -26,9 +58,21 @@ def release_capability_errors(plugin_package: Path, web_package: Path) -> list[s
     try:
         with zipfile.ZipFile(plugin_package) as archive:
             names = set(archive.namelist())
-            for member, label in PLUGIN_TOPOLOGY_MEMBERS.items():
+            for member, label in {
+                **PLUGIN_TOPOLOGY_MEMBERS,
+                **PLUGIN_ENGINEERING_MEMBERS,
+            }.items():
                 if member not in names:
-                    errors.append(f"Plugin topology capability missing: {label}")
+                    errors.append(f"Plugin capability missing: {label}")
+            for member, label in _PREVIEW_METADATA.items():
+                if member not in names or not _preview_metadata_valid(
+                    archive.read(member) if member in names else b""
+                ):
+                    errors.append(f"Plugin preview identity invalid: {label}")
+            menu = "tracenet_cad2gis/plugin.py"
+            marker = "FiberWeave 智能设计工作台（预览）".encode()
+            if menu not in names or marker not in archive.read(menu):
+                errors.append("Plugin workbench menu marker is missing")
     except (FileNotFoundError, zipfile.BadZipFile):
         errors.append("Plugin topology capability cannot be inspected")
 
@@ -102,9 +146,14 @@ def main():
                 errors.append(f"Configured API secret found: {name}")
             if re.search(rb"sk-[A-Za-z0-9_-]{24,}", data):
                 errors.append(f"Possible API secret: {name}")
-            if re.search(rb"^(?:<<<<<<< |=======\r?$|>>>>>>> )", data, re.M):
+            if re.search(rb"^(?:<<<<<<< |=======\r?$|>>>>>>> )", data, re.MULTILINE):
                 errors.append(f"Unresolved conflict marker: {name}")
-    check = subprocess.run(["git", "diff", "--cached", "--check"], cwd=ROOT, capture_output=True)
+    check = subprocess.run(
+        ["git", "diff", "--cached", "--check"],
+        cwd=ROOT,
+        capture_output=True,
+        check=False,
+    )
     if check.returncode:
         errors.append("Staged whitespace/conflict check failed; run git diff --cached --check")
     staged = set(paths)
