@@ -222,6 +222,11 @@ class EngineeringWorkspaceDock(QDockWidget):
         if index < 0 or not self.session.loaded:
             return
         option_key = self.option_combo.itemData(index)
+        current = self.session.overview()["selected_option_key"]
+        if option_key != current and not self._allow_pending_navigation():
+            self._restore_option_combo(str(current))
+            self.status.setText("已取消切换；未应用的影响预览保持不变。")
+            return
         self.session.select_option(option_key)
         self._update_candidate_filters()
         self._fill_candidates()
@@ -231,12 +236,53 @@ class EngineeringWorkspaceDock(QDockWidget):
         if row < 0 or not self.session.loaded:
             return
         candidate_id = self.candidate_list.item(row).data(Qt.UserRole)
+        current_payload = self.session.payload()
+        current_id = (
+            current_payload["candidate_key"]["candidate_id"]
+            if current_payload is not None
+            else None
+        )
+        if candidate_id != current_id and not self._allow_pending_navigation():
+            self._restore_candidate_list(current_id)
+            self.status.setText("已取消切换；未应用的影响预览保持不变。")
+            return
         try:
             self.session.select_candidate(candidate_id)
         except ValueError:
             return
         self._zoom_and_flash(candidate_id)
         self._render()
+
+    def _allow_pending_navigation(self) -> bool:
+        if not self.session.has_pending_preview:
+            return True
+        if not self._confirm(
+            "discard",
+            "切换方案或对象将放弃尚未应用的影响预览，是否继续？",
+        ):
+            return False
+        self.session.discard_preview()
+        return True
+
+    def _restore_option_combo(self, option_key: str) -> None:
+        self.option_combo.blockSignals(True)
+        try:
+            for index in range(len(self.session.options())):
+                if self.option_combo.itemData(index) == option_key:
+                    self.option_combo.setCurrentIndex(index)
+                    return
+        finally:
+            self.option_combo.blockSignals(False)
+
+    def _restore_candidate_list(self, candidate_id: object) -> None:
+        self.candidate_list.blockSignals(True)
+        try:
+            for row in range(self.candidate_list.count()):
+                if self.candidate_list.item(row).data(Qt.UserRole) == candidate_id:
+                    self.candidate_list.setCurrentRow(row)
+                    return
+        finally:
+            self.candidate_list.blockSignals(False)
 
     def _render(self) -> None:
         if not self.session.loaded:
@@ -388,12 +434,16 @@ class EngineeringWorkspaceDock(QDockWidget):
         project = QgsProject.instance()
         for spec in self.session.layer_specs():
             uri = spec["path"]
-            if spec["role"] == "CANDIDATE":
+            if spec.get("layer_name"):
                 uri = f"{uri}|layername={spec['layer_name']}"
             display_name = (
                 "逻辑关系（非施工路由）"
                 if spec["key"] == "candidate_assignments"
-                else spec["key"]
+                else (
+                    "场勘建筑 IMB（只读）"
+                    if spec["role"] == "SOURCE_FACTS"
+                    else spec["key"]
+                )
             )
             layer = QgsVectorLayer(uri, display_name, "ogr")
             if not layer.isValid():
@@ -406,6 +456,11 @@ class EngineeringWorkspaceDock(QDockWidget):
             self.owned_layer_ids.append(layer.id())
             if spec["role"] == "SOURCE_FACTS":
                 self.source_layer_ids.append(layer.id())
+                callback = lambda *args, current=layer: self._source_selection_changed(
+                    current
+                )
+                layer.selectionChanged.connect(callback)
+                self._selection_callbacks.append((layer, callback))
             else:
                 self.candidate_layer_ids.append(layer.id())
                 self._candidate_layer_keys[layer.id()] = spec["key"]
@@ -512,6 +567,35 @@ class EngineeringWorkspaceDock(QDockWidget):
                     self.candidate_list.setCurrentRow(row)
                 finally:
                     self._map_selection_guard = False
+                return
+
+    def _source_selection_changed(self, layer) -> None:
+        if self._map_selection_guard:
+            return
+        selected = layer.selectedFeatures()
+        if not selected:
+            return
+        try:
+            premise_id = str(selected[0]["CODE"]).strip()
+        except (KeyError, TypeError):
+            return
+        assignments = self.session.premise_assignments(premise_id)
+        if not assignments:
+            self.status.setText(f"建筑 {premise_id} 在当前方案中没有候选服务关系。")
+            return
+        box_id = assignments[0]["box_candidate_id"]
+        for row in range(self.candidate_list.count()):
+            if self.candidate_list.item(row).data(Qt.UserRole) == box_id:
+                self.candidate_list.setCurrentRow(row)
+                payload = self.session.payload()
+                if (
+                    payload is None
+                    or payload["candidate_key"]["candidate_id"] != box_id
+                ):
+                    return
+                self.status.setText(
+                    f"已从建筑 {premise_id} 定位候选盒体 {box_id}；逻辑关系不是施工路由。"
+                )
                 return
 
     def clear_owned_layers(self) -> None:

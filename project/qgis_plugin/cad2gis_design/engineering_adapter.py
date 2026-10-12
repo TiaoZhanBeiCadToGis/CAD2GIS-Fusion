@@ -212,6 +212,39 @@ class EngineeringWorkspaceSession:
         self._pending_preview = None
         return self.payload()
 
+    def premise_assignments(
+        self, premise_id: str | None = None
+    ) -> list[dict[str, str]]:
+        """Return option-scoped logical service links without route claims."""
+
+        if self._option_key is None:
+            return []
+        requested = None if premise_id is None else str(premise_id).strip()
+        rows = []
+        for relation in self._scenario().candidate_relations:
+            target = str(relation.target_object_id)
+            normalized = target.removeprefix("IMB:")
+            if requested is not None and normalized != requested:
+                continue
+            rows.append(
+                {
+                    "premise_id": normalized,
+                    "box_candidate_id": str(relation.source_object_id),
+                    "relation_candidate_id": relation.candidate_id,
+                    "relation_type": relation.relation_type,
+                }
+            )
+        return _copy(
+            sorted(
+                rows,
+                key=lambda item: (
+                    item["premise_id"],
+                    item["box_candidate_id"],
+                    item["relation_candidate_id"],
+                ),
+            )
+        )
+
     def _workspace_option(self):
         return next(
             option
@@ -294,9 +327,10 @@ class EngineeringWorkspaceSession:
         escaped = self._option_key.replace("'", "''")
         specs = [
             {
-                "key": "source_facts",
+                "key": "source_imb",
                 "role": "SOURCE_FACTS",
                 "path": str(review.workspace.source_gpkg),
+                "layer_name": "IMB",
                 "read_only": True,
                 "map_allowed": review.workspace.map_allowed,
             }
@@ -352,6 +386,9 @@ class EngineeringWorkspaceSession:
         transaction = self._required().apply_decision(proposed)
         self._pending_preview = None
         return _copy(transaction)
+
+    def discard_preview(self) -> None:
+        self._pending_preview = None
 
     def undo(self, *, actor: str, reason: str) -> dict[str, object]:
         if self._option_key is None:

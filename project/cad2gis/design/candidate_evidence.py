@@ -1085,7 +1085,21 @@ def _eja02_facts(
         bpe_id = parent_by_pbo.get(box_id)
         route = routes_by_bpe.get(str(bpe_id))
         if bpe_id is None or route is None:
-            raise StageContractError("CANDIDATE_EVIDENCE_ROUTE_MAPPING_INVALID")
+            routes.append(
+                RouteEngineeringFact.create(
+                    route_id=f"EJA02:{box_id}:PUBLIC_ROUTE_UNAVAILABLE",
+                    box_candidate_id=box_id,
+                    route_status="UNAVAILABLE",
+                    carrier_length_m=None,
+                    access_gap_length_m=None,
+                    root_reachable=None,
+                    reuse_length_m=None,
+                    new_length_m=None,
+                    source_refs=("PUBLIC_ROUTE_INPUT:UNAVAILABLE",),
+                    rule_refs=("SHARED-ROUTE-EVIDENCE-001",),
+                )
+            )
+            continue
         attributes = route.attributes
         carrier = float(attributes["length_m"])
         access_gap = float(attributes["root_access_gap_m"]) + float(

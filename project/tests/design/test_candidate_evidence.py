@@ -445,6 +445,40 @@ def test_freeze_candidate_engineering_snapshot_normalizes_base_projects(
     }
     assert {item.deployment_role.value for item in snapshot.boxes} == {"NEW"}
 
+    if project_id == "EJA02-MRJ02":
+        native = result.native_result
+        target = next(item for item in native.options if item.objective == option_key)
+        shortened_option = replace(
+            target,
+            routing=replace(
+                target.routing,
+                candidate_objects=target.routing.candidate_objects[1:],
+            ),
+        )
+        shortened_result = replace(
+            result,
+            native_result=replace(
+                native,
+                options=tuple(
+                    shortened_option if item.objective == option_key else item
+                    for item in native.options
+                ),
+            ),
+        )
+        incomplete = freeze_candidate_engineering_snapshot(
+            shortened_result, package
+        )
+        unavailable = [
+            item
+            for item in incomplete.routes
+            if item.route_status.value == "UNAVAILABLE"
+        ]
+        assert unavailable
+        assert len(incomplete.routes) == len(incomplete.boxes)
+        assert all(item.carrier_length_m is None for item in unavailable)
+        assert all(item.access_gap_length_m is None for item in unavailable)
+        assert all(item.root_reachable is None for item in unavailable)
+
 
 def test_freeze_candidate_engineering_snapshot_normalizes_hca03_detailed() -> None:
     result = run_unified_assisted_design(

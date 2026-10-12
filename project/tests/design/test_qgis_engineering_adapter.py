@@ -55,7 +55,11 @@ def eja02_design():
         scenario.candidate_objects = [
             item for item in scenario.candidate_objects if item.candidate_id in selected
         ]
-        scenario.candidate_relations = []
+        scenario.candidate_relations = [
+            item
+            for item in scenario.candidate_relations
+            if item.source_object_id in selected
+        ]
         for index, candidate in enumerate(scenario.candidate_objects):
             candidate.source_objects = [f"QGIS-FIXTURE:{index}"]
             candidate.constraint_results = [
@@ -118,6 +122,8 @@ def test_adapter_exposes_deep_copied_workbench_views_and_stable_layer_specs(
     first_option, second_option = options[0]["option_key"], options[1]["option_key"]
     session.select_option(first_option)
     first_specs = session.layer_specs()
+    source_spec = next(item for item in first_specs if item["role"] == "SOURCE_FACTS")
+    assert source_spec["layer_name"] == "IMB"
     session.select_option(second_option)
     second_specs = session.layer_specs()
     assert [item for item in first_specs if item["role"] == "SOURCE_FACTS"] == [
@@ -147,6 +153,13 @@ def test_adapter_exposes_deep_copied_workbench_views_and_stable_layer_specs(
     assert "MODIFY" not in selected["actions"]
     selected["candidate"]["attributes"]["tamper"] = True
     assert "tamper" not in session.payload()["candidate"]["attributes"]
+
+    assignments = session.premise_assignments()
+    assert assignments
+    first_assignment = assignments[0]
+    assert session.premise_assignments(first_assignment["premise_id"]) == [
+        first_assignment
+    ]
 
 
 def test_adapter_delegates_review_undo_and_draft_commands(

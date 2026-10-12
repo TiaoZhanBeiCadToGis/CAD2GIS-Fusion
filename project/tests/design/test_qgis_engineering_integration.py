@@ -41,7 +41,11 @@ def workspace_factory(tmp_path_factory):
         scenario.candidate_objects = [
             item for item in scenario.candidate_objects if item.candidate_id in selected
         ]
-        scenario.candidate_relations = []
+        scenario.candidate_relations = [
+            item
+            for item in scenario.candidate_relations
+            if item.source_object_id in selected
+        ]
         for index, candidate in enumerate(scenario.candidate_objects):
             candidate.source_objects = [f"DOCK-FIXTURE:{index}"]
             candidate.constraint_results = [
@@ -475,6 +479,13 @@ def test_dock_has_five_tabs_readonly_banner_map_linkage_and_owned_cleanup(
     candidate_layers[0].simulate_selection(candidates[1]["candidate_id"])
     assert dock.candidate_list.currentItem().data(32) == candidates[1]["candidate_id"]
 
+    assignment = dock.session.premise_assignments()[0]
+    source_layer = qgis_stubs.mapLayer(dock.source_layer_ids[0])
+    source_layer.simulate_selection(assignment["premise_id"])
+    assert dock.session.payload()["candidate_key"]["candidate_id"] == assignment[
+        "box_candidate_id"
+    ]
+
     owned = set(dock.owned_layer_ids)
     assert dock.request_close()
     assert not (owned & set(qgis_stubs.mapLayers()))
@@ -525,6 +536,26 @@ def test_review_buttons_preview_then_confirm_and_create_openable_draft(
     assert dock.last_draft_path is not None
     assert Path(dock.last_draft_path).is_dir()
     assert dock.open_draft_button.enabled
+
+
+def test_cancelled_navigation_preserves_pending_preview_option_and_candidate(
+    qgis_stubs, workspace_factory
+) -> None:
+    dock_module = importlib.import_module("qgis_plugin.cad2gis_design.engineering_dock")
+    dock = dock_module.EngineeringWorkspaceDock(
+        Iface(), confirm_callback=lambda *_: False
+    )
+    assert dock.load_workspace(workspace_factory("navigation-guard"))
+    before = dock.session.payload()["candidate_key"]
+    dock.session.preview_action(
+        "REJECT", actor="designer-a", reason="Keep preview while navigating."
+    )
+
+    dock.option_combo.setCurrentIndex(1)
+
+    assert dock.session.has_pending_preview
+    assert dock.session.payload()["candidate_key"] == before
+    assert dock.option_combo.currentData() == before["option_key"]
 
 
 def test_cancelled_close_preserves_dock_action_selection_and_host_resources(
