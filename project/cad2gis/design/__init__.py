@@ -94,6 +94,11 @@ from .engineering_workspace_review import (
     EngineeringReviewPreview,
     EngineeringReviewSession,
 )
+from .engineering_workspace_versioning import (
+    EngineeringDraftVersion,
+    create_engineering_draft,
+    load_engineering_draft,
+)
 from .final_review import FinalReviewResult, finalize_eja02_option
 from .gap_analysis import (
     GapAnalysisError,
@@ -374,6 +379,7 @@ __all__ = [
     "EngineeringFactStatus",
     "EngineeringGap",
     "EngineeringOptionArtifacts",
+    "EngineeringDraftVersion",
     "EngineeringReviewPreview",
     "EngineeringReviewSession",
     "EngineeringWorkspaceError",
@@ -511,6 +517,7 @@ __all__ = [
     "build_engineering_scenario",
     "build_stage_review_report",
     "create_design_version",
+    "create_engineering_draft",
     "draft_hca03_fibres",
     "evaluate_candidate_engineering",
     "evaluate_design_readiness",
@@ -530,6 +537,7 @@ __all__ = [
     "load_design_profile",
     "load_design_version",
     "load_engineering_evidence_corpus",
+    "load_engineering_draft",
     "load_engineering_workspace",
     "load_candidate_scoring_policy",
     "load_engineering_rule_registry",

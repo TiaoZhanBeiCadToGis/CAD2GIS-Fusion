@@ -458,6 +458,21 @@ class EngineeringReviewSession:
     def _derived_state(self) -> WorkspaceState:
         if not self._events:
             return WorkspaceState.GENERATED
+        versions_root = self.workspace.path / "versions"
+        if versions_root.is_dir():
+            for manifest_path in versions_root.glob("*/version_manifest.json"):
+                try:
+                    version = json.loads(manifest_path.read_text(encoding="utf-8"))
+                except (OSError, UnicodeError, ValueError):
+                    continue
+                if (
+                    isinstance(version, dict)
+                    and version.get("workspace_id") == self.workspace.workspace_id
+                    and version.get("workspace_business_digest")
+                    == self.workspace.business_digest
+                    and version.get("review_journal_digest") == self._journal_digest
+                ):
+                    return WorkspaceState.DRAFT_VERSIONED
         if self._selected_option_key is None:
             return WorkspaceState.IN_REVIEW
         scenario = self.scenario(self._selected_option_key)
