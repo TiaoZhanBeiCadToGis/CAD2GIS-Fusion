@@ -520,11 +520,38 @@ class EngineeringReviewSession:
                 *scenario.candidate_relations,
             ]:
                 counts[candidate.design_status.value] += 1
+        active_by_option: dict[str, list[dict[str, object]]] = {
+            option_key: [] for option_key in self.options()
+        }
+        for event in self._events:
+            option_key = str(event["option_key"])
+            transaction = event["transaction"]
+            if not isinstance(transaction, dict):
+                continue
+            active = active_by_option[option_key]
+            undo_of = transaction.get("undo_of")
+            if undo_of:
+                if active and active[-1].get("decision_id") == undo_of:
+                    active.pop()
+            else:
+                active.append(transaction)
+        undoable = {
+            option_key: (
+                {
+                    "candidate_id": active[-1]["candidate_id"],
+                    "decision_id": active[-1]["decision_id"],
+                }
+                if active
+                else None
+            )
+            for option_key, active in active_by_option.items()
+        }
         return {
             **self._state_record(),
             "publication_status": "NOT_PUBLISHED",
             "construction_grade": False,
             "status_counts": dict(sorted(counts.items())),
+            "undoable_decisions": undoable,
             "warnings": tuple(self._warnings),
         }
 
