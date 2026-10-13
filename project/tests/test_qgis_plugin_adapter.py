@@ -192,6 +192,7 @@ def test_main_plugin_owns_topology_action_and_lifecycle_is_idempotent(monkeypatc
             self.init_gui_calls = 0
             self.review_calls = 0
             self.topology_calls = 0
+            self.engineering_calls = 0
             self.unload_calls = 0
             design_instances.append(self)
 
@@ -203,6 +204,9 @@ def test_main_plugin_owns_topology_action_and_lifecycle_is_idempotent(monkeypatc
 
         def run_fibre(self):
             self.topology_calls += 1
+
+        def run_engineering(self):
+            self.engineering_calls += 1
 
         def unload(self):
             self.unload_calls += 1
@@ -228,15 +232,18 @@ def test_main_plugin_owns_topology_action_and_lifecycle_is_idempotent(monkeypatc
     plugin.initGui()
     plugin.initGui()
     assert plugin.topology_action is not None
-    assert len(added_menu) == 3
+    assert len(added_menu) == 4
     assert len(toolbar) == 1
 
     plugin.show_review()
     plugin.show_topology()
     plugin.show_topology()
-    assert len(design_instances) == 2
+    plugin.show_engineering()
+    plugin.show_engineering()
+    assert len(design_instances) == 1
     assert design_instances[0].review_calls == 1
-    assert design_instances[1].topology_calls == 2
+    assert design_instances[0].topology_calls == 2
+    assert design_instances[0].engineering_calls == 2
     assert all(item.init_gui_calls == 0 for item in design_instances)
 
     plugin.unload()
@@ -244,4 +251,5 @@ def test_main_plugin_owns_topology_action_and_lifecycle_is_idempotent(monkeypatc
     assert plugin.action is None
     assert plugin.review_action is None
     assert plugin.topology_action is None
+    assert plugin.engineering_action is None
     assert registry.providers == []
