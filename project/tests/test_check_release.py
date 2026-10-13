@@ -46,7 +46,6 @@ def _complete_plugin_members():
         "tracenet_cad2gis/plugin.py": "FiberWeave 智能设计工作台（预览）".encode(),
         "tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/fibre_dock.py": b"dock",
         "tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/fibre_adapter.py": b"adapter",
-        "tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/metadata.txt": b"[general]\nversion=1.1.0-preview\nexperimental=True\n",
         "tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/engineering_dock.py": b"engineering dock",
         "tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/engineering_adapter.py": b"engineering adapter",
         "tracenet_cad2gis/engine/cad2gis/fibre_topology/__init__.py": b"topology",
@@ -152,11 +151,6 @@ def test_release_capability_gate_rejects_missing_engineering_workspace_members(
             "host metadata",
         ),
         (
-            "tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/metadata.txt",
-            b"[general]\nversion=1.0.0\nexperimental=False\n",
-            "workbench metadata",
-        ),
-        (
             "tracenet_cad2gis/plugin.py",
             b"no workbench menu marker",
             "workbench menu",
@@ -174,6 +168,22 @@ def test_release_capability_gate_rejects_wrong_preview_identity(
     _write_zip(web, _complete_web_members())
 
     assert any(expected in item for item in release_capability_errors(plugin, web))
+
+
+def test_release_capability_gate_rejects_nested_qgis_metadata(tmp_path):
+    plugin = tmp_path / "plugin.zip"
+    web = tmp_path / "web.zip"
+    members = _complete_plugin_members()
+    members[
+        "tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/metadata.txt"
+    ] = b"[general]\nversion=1.1.0-preview\nexperimental=True\n"
+    _write_zip(plugin, members)
+    _write_zip(web, _complete_web_members())
+
+    assert any(
+        "exactly one root metadata.txt" in item
+        for item in release_capability_errors(plugin, web)
+    )
 
 
 @pytest.mark.parametrize(

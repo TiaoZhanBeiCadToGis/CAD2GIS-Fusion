@@ -32,7 +32,6 @@ PLUGIN_ENGINEERING_MEMBERS = {
 
 _PREVIEW_METADATA = {
     "tracenet_cad2gis/metadata.txt": "host metadata",
-    "tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/metadata.txt": "workbench metadata",
 }
 
 
@@ -58,6 +57,13 @@ def release_capability_errors(plugin_package: Path, web_package: Path) -> list[s
     try:
         with zipfile.ZipFile(plugin_package) as archive:
             names = set(archive.namelist())
+            metadata_members = sorted(
+                name for name in names if name.lower().endswith("metadata.txt")
+            )
+            if metadata_members != ["tracenet_cad2gis/metadata.txt"]:
+                errors.append(
+                    "Plugin package must contain exactly one root metadata.txt"
+                )
             for member, label in {
                 **PLUGIN_TOPOLOGY_MEMBERS,
                 **PLUGIN_ENGINEERING_MEMBERS,

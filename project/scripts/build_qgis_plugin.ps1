@@ -36,6 +36,13 @@ try {
         New-Item -ItemType Directory -Force -Path $reviewUiRoot | Out-Null
         Copy-Item -LiteralPath (Join-Path $projectRoot 'qgis_plugin\cad2gis_design') `
             -Destination $reviewUiRoot -Recurse -Force
+        # cad2gis_design is bundled as an internal Python package, not as a
+        # second installable QGIS plugin.  QGIS scans every metadata.txt in the
+        # ZIP and may select this nested path as the plugin package name.
+        $nestedPluginMetadata = Join-Path $reviewUiRoot 'cad2gis_design\metadata.txt'
+        if (Test-Path -LiteralPath $nestedPluginMetadata) {
+            Remove-Item -LiteralPath $nestedPluginMetadata -Force
+        }
         $engineScripts = Join-Path $engineRoot 'scripts'
         New-Item -ItemType Directory -Force -Path $engineScripts | Out-Null
         foreach ($name in @('build_qgis_project.py', 'qgis_interactive_label_hook.py', 'freeze_design_input.py')) {
@@ -125,6 +132,16 @@ try {
         }
         foreach ($entry in $required) {
             if (-not $archive.GetEntry($entry)) { throw "Incomplete plugin archive: $entry" }
+        }
+        $metadataEntries = @(
+            $archive.Entries | Where-Object {
+                $_.FullName.EndsWith('metadata.txt', [StringComparison]::OrdinalIgnoreCase)
+            }
+        )
+        if ($metadataEntries.Count -ne 1 -or
+            $metadataEntries[0].FullName -ne 'tracenet_cad2gis/metadata.txt') {
+            $found = ($metadataEntries | ForEach-Object { $_.FullName }) -join ', '
+            throw "Invalid plugin archive metadata layout: $found"
         }
     } finally { $archive.Dispose() }
     # Keep the established archive/module identity for existing integrations,
