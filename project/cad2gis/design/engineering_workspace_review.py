@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
-from collections import Counter
-from dataclasses import dataclass
 import hashlib
 import json
 import os
-from pathlib import Path
 import tempfile
-from typing import Mapping, Sequence
+from collections import Counter
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from types import MappingProxyType
 from uuid import uuid4
 
 from .engineering_workspace import (
@@ -22,7 +23,6 @@ from .locking import InterprocessLockError, interprocess_lock
 from .models import DesignStatus, Scenario
 from .qgis_adapter import QgisReviewAction, QgisReviewRequest
 from .review import ReviewError, ReviewService
-
 
 _REVIEW_SCHEMA_VERSION = "1.0"
 _TERMINAL_REVIEW_STATUSES = {
@@ -176,6 +176,65 @@ def _write_events(path: Path, events: Sequence[Mapping[str, object]]) -> str:
     text = "".join(f"{_json(event)}\n" for event in events)
     _atomic_text(path, text)
     return _file_digest(path)
+
+
+@dataclass(frozen=True)
+class EngineeringReviewSnapshot:
+    """Detached journal projection; reading never repairs caches or writes locks."""
+
+    workspace: EngineeringWorkspacePackage
+    scenarios: tuple[Scenario, ...]
+    option_revisions: Mapping[str, int]
+    event_count: int
+    journal_digest: str
+
+
+def read_engineering_review_snapshot(path: str | Path) -> EngineeringReviewSnapshot:
+    workspace = load_engineering_workspace(Path(path), writable=False)
+    base = tuple(
+        Scenario.from_record(option.scenario.to_record()) for option in workspace.options
+    )
+    service = ReviewService(base)
+    journal = workspace.path / "review" / "review_journal.jsonl"
+    events, digest = _read_events(journal, workspace)
+    option_by_scenario = {
+        option.scenario.scenario_id: option.option_key for option in workspace.options
+    }
+    for event in events:
+        transaction = event["transaction"]
+        if not isinstance(transaction, Mapping) or option_by_scenario.get(
+            str(transaction.get("scenario_id", ""))
+        ) != event["option_key"]:
+            raise ReviewError(
+                "Review option scope mismatch", code="REVIEW_JOURNAL_INVALID"
+            )
+        try:
+            service.restore(transaction)
+        except ReviewError as exc:
+            raise ReviewError(
+                "Review journal replay failed", code="REVIEW_JOURNAL_INVALID"
+            ) from exc
+    current = load_engineering_workspace(Path(path), writable=False)
+    if (
+        current.business_digest != workspace.business_digest
+        or current.manifest != workspace.manifest
+        or _file_digest(journal) != digest
+    ):
+        raise ReviewError(
+            "Workspace changed during read", code="REVIEW_VERSION_CONFLICT"
+        )
+    return EngineeringReviewSnapshot(
+        workspace=workspace,
+        scenarios=tuple(
+            service.scenario(option.scenario.scenario_id) for option in workspace.options
+        ),
+        option_revisions=MappingProxyType({
+            option.option_key: service.revision(option.scenario.scenario_id)
+            for option in workspace.options
+        }),
+        event_count=len(events),
+        journal_digest=digest,
+    )
 
 
 @dataclass(frozen=True)
