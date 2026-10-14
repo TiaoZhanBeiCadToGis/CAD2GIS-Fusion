@@ -1,0 +1,60 @@
+{
+  "$defs": {
+    "JsonValue": {}
+  },
+  "$id": "urn:fiberweave:g0:1.0:CommandError",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "code": {
+      "enum": [
+        "INVALID_REQUEST",
+        "COMMAND_NOT_FOUND",
+        "CAPABILITY_UNAVAILABLE",
+        "AGENT_FORBIDDEN",
+        "CONTEXT_MISMATCH",
+        "REVISION_CONFLICT",
+        "VERSION_CONFLICT",
+        "CRS_REQUIRED",
+        "IMPORT_FAILED",
+        "PREVIEW_NOT_FOUND",
+        "PREVIEW_EXPIRED",
+        "PREVIEW_MISMATCH",
+        "APPROVAL_REQUIRED",
+        "PROJECT_FROZEN",
+        "IDEMPOTENCY_CONFLICT",
+        "NOT_FOUND",
+        "CANCELLED",
+        "TIMEOUT",
+        "TRANSACTION_FAILED",
+        "INTERNAL_ERROR"
+      ],
+      "title": "Code",
+      "type": "string"
+    },
+    "details": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Details",
+      "type": "object"
+    },
+    "message_key": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Message Key",
+      "type": "string"
+    },
+    "retryable": {
+      "default": false,
+      "title": "Retryable",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "code",
+    "message_key"
+  ],
+  "title": "CommandError",
+  "type": "object"
+}

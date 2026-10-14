@@ -1,0 +1,21 @@
+{
+  "$id": "urn:fiberweave:g0:1.0:ExecutionData",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "domain_write_performed": {
+      "title": "Domain Write Performed",
+      "type": "boolean"
+    },
+    "simulated": {
+      "title": "Simulated",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "simulated",
+    "domain_write_performed"
+  ],
+  "title": "ExecutionData",
+  "type": "object"
+}

@@ -1,0 +1,231 @@
+{
+  "cases": [
+    {
+      "case_id": "unsupported_format_major",
+      "model": "VersionSet",
+      "record": {
+        "evidence_model": "1.0",
+        "format": "2.0",
+        "producer": "fiberweave-g0-mock-1",
+        "ruleset": "synthetic-rules-1",
+        "schema": "1.0",
+        "source_profile": "synthetic-profile-1"
+      }
+    },
+    {
+      "case_id": "unsupported_schema_major",
+      "model": "VersionSet",
+      "record": {
+        "evidence_model": "1.0",
+        "format": "1.0",
+        "producer": "fiberweave-g0-mock-1",
+        "ruleset": "synthetic-rules-1",
+        "schema": "2.0",
+        "source_profile": "synthetic-profile-1"
+      }
+    },
+    {
+      "case_id": "unsupported_evidence_model_major",
+      "model": "VersionSet",
+      "record": {
+        "evidence_model": "2.0",
+        "format": "1.0",
+        "producer": "fiberweave-g0-mock-1",
+        "ruleset": "synthetic-rules-1",
+        "schema": "1.0",
+        "source_profile": "synthetic-profile-1"
+      }
+    },
+    {
+      "case_id": "invalid_point_3",
+      "model": "Geometry",
+      "record": {
+        "coordinates": [
+          true,
+          2
+        ],
+        "type": "Point"
+      }
+    },
+    {
+      "case_id": "invalid_point_4",
+      "model": "Geometry",
+      "record": {
+        "coordinates": [
+          "1",
+          2
+        ],
+        "type": "Point"
+      }
+    },
+    {
+      "case_id": "invalid_point_5",
+      "model": "Geometry",
+      "record": {
+        "coordinates": [
+          1
+        ],
+        "type": "Point"
+      }
+    },
+    {
+      "case_id": "successful_result_with_error",
+      "model": "CommandResult",
+      "record": {
+        "command_id": "review.apply_decision",
+        "contract_version": "1.0",
+        "data": {
+          "domain_write_performed": false,
+          "simulated": true
+        },
+        "error": {
+          "code": "INTERNAL_ERROR",
+          "details": {},
+          "message_key": "error.internal_error",
+          "retryable": false
+        },
+        "page": null,
+        "preview": null,
+        "provenance": "MOCK",
+        "receipt": {
+          "actor_id": "synthetic-reviewer",
+          "command_id": "review.apply_decision",
+          "completed_at": "2026-10-14T00:00:00Z",
+          "contract_version": "1.0",
+          "diff_sha256": "a2e9cdacc951de8eb7ef6f695e5012b8012914100daa61ce12edb7278535f277",
+          "error": null,
+          "execution_id": "ece2fbfa-bc3b-5f48-9cb4-118b3772d838",
+          "preview_id": "fd0285e6-ab61-566f-93bf-97646662c244",
+          "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+          "provenance": "MOCK",
+          "publication_status": "NOT_PUBLISHED",
+          "receipt_id": "9ea52ae8-7b32-5211-9bcd-3875cb84b8cb",
+          "request_id": "a1015d54-252f-575c-a15f-2551bb7befc9",
+          "revision_after": 1,
+          "revision_before": 0,
+          "scene_fingerprint": "403a7b1840d572975a64b4ee549637ec8024bf6fc3490dc562c40ca52b8ace4b",
+          "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+          "status": "SUCCEEDED",
+          "validation": {
+            "blocking_count": 0,
+            "issue_uuids": [],
+            "status": "UNVERIFIABLE"
+          },
+          "versions": {
+            "evidence_model": "1.0",
+            "format": "1.0",
+            "producer": "fiberweave-g0-mock-1",
+            "ruleset": "synthetic-rules-1",
+            "schema": "1.0",
+            "source_profile": "synthetic-profile-1"
+          }
+        },
+        "request_id": "a1015d54-252f-575c-a15f-2551bb7befc9",
+        "status": "SUCCEEDED"
+      }
+    },
+    {
+      "case_id": "preview_result_without_preview",
+      "model": "CommandResult",
+      "record": {
+        "command_id": "scene.define_aoi",
+        "contract_version": "1.0",
+        "data": {
+          "algorithm_status": "MOCK_ONLY",
+          "candidates": [
+            {
+              "candidate_uuid": "ec6d905b-bad3-5f49-ac0c-502ad5d899e8",
+              "constraint_status": "UNVERIFIABLE",
+              "evidence_uuids": [
+                "e62b3749-4296-5c5d-bd23-85f5ad737d1d"
+              ],
+              "metrics": {
+                "new_length_m": 120.0,
+                "reuse_length_m": 25.0
+              },
+              "object_uuids": [
+                "ec6d905b-bad3-5f49-ac0c-502ad5d899e8"
+              ],
+              "objective": "MIN_NEW_LENGTH",
+              "route_segment_uuids": [
+                "f8e9699c-7843-51e8-ae7a-69c4a0093c03"
+              ],
+              "sample_kind": "SYNTHETIC_TEST"
+            },
+            {
+              "candidate_uuid": "8f8ac109-d812-551c-a656-67ee78893188",
+              "constraint_status": "UNVERIFIABLE",
+              "evidence_uuids": [
+                "e62b3749-4296-5c5d-bd23-85f5ad737d1d"
+              ],
+              "metrics": {
+                "new_length_m": 140.0,
+                "reuse_length_m": 50.0
+              },
+              "object_uuids": [
+                "8f8ac109-d812-551c-a656-67ee78893188"
+              ],
+              "objective": "MAX_REUSE",
+              "route_segment_uuids": [
+                "bc02329f-a3c6-52df-b42f-f124fa39b21d"
+              ],
+              "sample_kind": "SYNTHETIC_TEST"
+            },
+            {
+              "candidate_uuid": "13388645-f7d8-5eb5-b80e-8ac1161171d9",
+              "constraint_status": "UNVERIFIABLE",
+              "evidence_uuids": [
+                "e62b3749-4296-5c5d-bd23-85f5ad737d1d"
+              ],
+              "metrics": {
+                "new_length_m": 160.0,
+                "reuse_length_m": 75.0
+              },
+              "object_uuids": [
+                "13388645-f7d8-5eb5-b80e-8ac1161171d9"
+              ],
+              "objective": "RISK_GROWTH_BALANCE",
+              "route_segment_uuids": [
+                "dd74566c-ce0c-532e-9578-58b271f0a018"
+              ],
+              "sample_kind": "SYNTHETIC_TEST"
+            }
+          ],
+          "parameters": {
+            "aoi": {
+              "coordinates": [
+                [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "type": "Polygon"
+            },
+            "crs": "EPSG:32631"
+          }
+        },
+        "error": null,
+        "page": null,
+        "preview": null,
+        "provenance": "MOCK",
+        "receipt": null,
+        "request_id": "0dd2ecbb-30cc-5df0-84bd-8a410f2b57ca",
+        "status": "PREVIEW"
+      }
+    }
+  ]
+}

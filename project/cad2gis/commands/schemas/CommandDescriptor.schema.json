@@ -1,0 +1,106 @@
+{
+  "$defs": {
+    "JsonValue": {}
+  },
+  "$id": "urn:fiberweave:g0:1.0:CommandDescriptor",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "agent_exposure": {
+      "enum": [
+        "READ",
+        "PREVIEW",
+        "NONE"
+      ],
+      "title": "Agent Exposure",
+      "type": "string"
+    },
+    "capability": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Capability",
+      "type": "string"
+    },
+    "command_id": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Command Id",
+      "type": "string"
+    },
+    "contract_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Contract Version",
+      "type": "string"
+    },
+    "execution_data_schema": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Execution Data Schema"
+    },
+    "implementation": {
+      "default": "MOCK_ONLY",
+      "enum": [
+        "MOCK_ONLY",
+        "REAL"
+      ],
+      "title": "Implementation",
+      "type": "string"
+    },
+    "label_key": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Label Key",
+      "type": "string"
+    },
+    "parameters_schema": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Parameters Schema",
+      "type": "object"
+    },
+    "requires_crs": {
+      "default": false,
+      "title": "Requires Crs",
+      "type": "boolean"
+    },
+    "result_data_schema": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Result Data Schema",
+      "type": "object"
+    },
+    "risk": {
+      "enum": [
+        "READ",
+        "PREVIEW",
+        "WRITE"
+      ],
+      "title": "Risk",
+      "type": "string"
+    }
+  },
+  "required": [
+    "command_id",
+    "label_key",
+    "risk",
+    "agent_exposure",
+    "capability",
+    "parameters_schema",
+    "result_data_schema"
+  ],
+  "title": "CommandDescriptor",
+  "type": "object"
+}
