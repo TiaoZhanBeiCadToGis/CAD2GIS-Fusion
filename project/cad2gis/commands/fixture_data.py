@@ -65,9 +65,14 @@ def fixture_record(name):
                                 geometry=deepcopy(objects[4 if role == "roads" else 2]["geometry"]),
                                 crs="EPSG:32631", properties={"original_value": "unknown"},
                                 normalization_rule="identity-1" if stage == "NORMALIZED" else None))
+    aoi = deepcopy(next(obj["geometry"] for obj in objects if obj["object_type"] == "ZPM"))
     package = dict(manifest=dict(scene_uuid=uid("scene"), project_uuid=uid("project"),
                    versions=versions, sample_kind="SYNTHETIC_TEST", project_crs="EPSG:32631",
-                   crs_confirmed=True, sources=[source], capabilities={
+                   crs_confirmed=True, aoi=aoi, sources=[source],
+                   admin_areas=[dict(fw_uuid=uid("admin-area"), source_uuid=uid("source"),
+                                     original_name="Synthetic demo area", localized_names={"en": "Synthetic demo area"},
+                                     official_code=None, level=None, confidence=None, confirmed=False, geometry=aoi)],
+                   capabilities={
                        "eight_layers": "READ", "relations": "READ", "unknown_extensions": "PASSTHROUGH_ONLY",
                        "echo_net": "UNSUPPORTED", "production_write": "UNSUPPORTED"},
                    artifacts={"context": "context.gpkg", "workspace": "workspace.gpkg"}),

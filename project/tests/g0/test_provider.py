@@ -322,3 +322,47 @@ def test_context_binds_engineering_snapshot_fingerprint():
     payload = req.to_record()
     payload["context"]["scene_fingerprint"] = "f" * 64
     assert provider.request(payload).error.code == "VERSION_CONFLICT"
+
+
+def test_scene_preview_exposes_typed_scene_and_admin_data_without_design_candidates():
+    provider = MockProvider()
+    result = provider.preview(request(provider, "scene.resolve_admin_area"))
+    assert result.data["candidates"] == []
+    assert result.data["scene_manifest"]["aoi"]["type"] == "Polygon"
+    area = result.data["scene_manifest"]["admin_areas"][0]
+    assert area["official_code"] is None and area["confidence"] is None
+    assert area["confirmed"] is False
+    assert {row["stage"] for row in result.data["context"]} == {"RAW", "NORMALIZED"}
+    assert provider.context().revision == 0
+
+
+def test_define_aoi_preview_reflects_request_without_changing_scene():
+    provider = MockProvider()
+    before = provider.package().model_dump_json()
+    aoi = dict(type="Polygon", coordinates=[[[0, 0], [10, 0], [10, 10], [0, 0]]])
+    result = provider.preview(request(provider, "scene.define_aoi", aoi=aoi, crs="EPSG:32631"))
+    assert result.data["scene_manifest"]["aoi"] == aoi
+    assert provider.package().model_dump_json() == before
+
+
+def test_import_failure_does_not_block_defining_aoi():
+    provider = MockProvider("import_failure")
+    aoi = dict(type="Polygon", coordinates=[[[0, 0], [10, 0], [10, 10], [0, 0]]])
+    assert provider.preview(request(provider, "scene.define_aoi", aoi=aoi, crs="EPSG:32631")).status == "PREVIEW"
+
+
+def test_scene_package_preview_carries_admin_confirmation_and_mapping_intent():
+    provider = MockProvider()
+    area = provider.package().manifest.admin_areas[0]
+    req = request(provider, "scene.build_package", admin_area_uuid=str(area.fw_uuid),
+                  confirm_admin=True, mapping_ref="synthetic-mapping-1")
+    result = provider.preview(req)
+    assert result.status == "PREVIEW"
+    assert result.data["scene_manifest"]["admin_areas"][0]["confirmed"] is True
+    assert result.data["parameters"]["mapping_ref"] == "synthetic-mapping-1"
+    assert provider.package().manifest.admin_areas[0].confirmed is False
+
+
+def test_admin_confirmation_requires_a_selected_area():
+    provider = MockProvider()
+    assert provider.preview(request(provider, "scene.build_package", confirm_admin=True)).error.code == "INVALID_REQUEST"

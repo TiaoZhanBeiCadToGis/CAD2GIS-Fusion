@@ -1,5 +1,95 @@
 {
   "$defs": {
+    "AdminAreaRecord": {
+      "additionalProperties": true,
+      "properties": {
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "confirmed": {
+          "default": false,
+          "title": "Confirmed",
+          "type": "boolean"
+        },
+        "fw_uuid": {
+          "format": "uuid",
+          "title": "Fw Uuid",
+          "type": "string"
+        },
+        "geometry": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Geometry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "level": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Level"
+        },
+        "localized_names": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Localized Names",
+          "type": "object"
+        },
+        "official_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Official Code"
+        },
+        "original_name": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Original Name",
+          "type": "string"
+        },
+        "source_uuid": {
+          "format": "uuid",
+          "title": "Source Uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fw_uuid",
+        "source_uuid",
+        "original_name"
+      ],
+      "title": "AdminAreaRecord",
+      "type": "object"
+    },
     "CarrierRelation": {
       "additionalProperties": true,
       "properties": {
@@ -803,6 +893,13 @@
     "SceneManifest": {
       "additionalProperties": true,
       "properties": {
+        "admin_areas": {
+          "items": {
+            "$ref": "#/$defs/AdminAreaRecord"
+          },
+          "title": "Admin Areas",
+          "type": "array"
+        },
         "aoi": {
           "anyOf": [
             {

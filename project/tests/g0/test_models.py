@@ -64,8 +64,20 @@ def test_versions_are_independent_and_future_minor_is_preserved():
 
 
 def test_command_envelopes_reject_extra_fields_coercion_and_empty_actor():
-    # This intentionally minimal request also checks that missing context is rejected.
-    for payload in ({"shell": "anything"}, {"actor_id": ""}, {"context": {"revision": True}}):
+    from copy import deepcopy
+    from uuid import uuid4
+    from cad2gis.commands import MockProvider
+    valid = CommandRequest(request_id=uuid4(), command_id="project.check_readiness",
+                           actor_id="reviewer", channel="QGIS", context=MockProvider().context()).to_record()
+    invalid = []
+    for field, value in (("shell", "anything"), ("actor_id", "")):
+        payload = deepcopy(valid)
+        payload[field] = value
+        invalid.append(payload)
+    payload = deepcopy(valid)
+    payload["context"]["revision"] = True
+    invalid.append(payload)
+    for payload in invalid:
         with pytest.raises(ValidationError):
             CommandRequest.model_validate(payload)
 

@@ -9,7 +9,7 @@ from uuid import UUID
 from cad2gis.scene import models as scene
 from . import models
 from .fixture_data import FIXTURE_NAMES, fixture_record, uid
-from .payloads import ExecutionData, PreviewData, READ_PAYLOADS
+from .payloads import ExecutionData, PREVIEW_PAYLOADS, PreviewData, READ_PAYLOADS
 from .registry import COMMAND_IDS, descriptors
 from .schema import portable_schema
 
@@ -39,7 +39,7 @@ def validate_result(result):
     if result.status in {"FAILED", "CANCELLED"}:
         return result
     payload = ExecutionData if result.receipt else (
-        PreviewData if result.status == "PREVIEW" else READ_PAYLOADS[result.command_id])
+        PREVIEW_PAYLOADS.get(result.command_id, PreviewData) if result.status == "PREVIEW" else READ_PAYLOADS[result.command_id])
     payload.model_validate(result.data)
     return result
 

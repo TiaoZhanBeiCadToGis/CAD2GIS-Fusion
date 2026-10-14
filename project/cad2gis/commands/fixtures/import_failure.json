@@ -244,7 +244,74 @@
     ],
     "issues": [],
     "manifest": {
-      "aoi": null,
+      "admin_areas": [
+        {
+          "confidence": null,
+          "confirmed": false,
+          "fw_uuid": "12615bc1-716a-56ae-931f-70d5940e93d2",
+          "geometry": {
+            "coordinates": [
+              [
+                [
+                  499990,
+                  2999990
+                ],
+                [
+                  500210,
+                  2999990
+                ],
+                [
+                  500210,
+                  3000100
+                ],
+                [
+                  499990,
+                  3000100
+                ],
+                [
+                  499990,
+                  2999990
+                ]
+              ]
+            ],
+            "type": "Polygon"
+          },
+          "level": null,
+          "localized_names": {
+            "en": "Synthetic demo area"
+          },
+          "official_code": null,
+          "original_name": "Synthetic demo area",
+          "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41"
+        }
+      ],
+      "aoi": {
+        "coordinates": [
+          [
+            [
+              499990,
+              2999990
+            ],
+            [
+              500210,
+              2999990
+            ],
+            [
+              500210,
+              3000100
+            ],
+            [
+              499990,
+              3000100
+            ],
+            [
+              499990,
+              2999990
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
       "artifacts": {
         "context": "context.gpkg",
         "workspace": "workspace.gpkg"

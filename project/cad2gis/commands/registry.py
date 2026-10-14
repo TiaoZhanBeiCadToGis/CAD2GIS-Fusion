@@ -4,14 +4,14 @@ from __future__ import annotations
 from typing import Literal, Protocol
 from uuid import UUID
 
-from pydantic import ConfigDict, Field, JsonValue, StrictStr, model_validator
+from pydantic import ConfigDict, Field, JsonValue, StrictBool, StrictStr, model_validator
 
 from cad2gis.scene.models import Geometry, Text
 from .models import (
     CommandDescriptor, CommandExecution, CommandRequest, CommandResult,
     SelectionContext, WireModel,
 )
-from .payloads import ExecutionData, READ_PAYLOADS, PreviewData
+from .payloads import ExecutionData, PREVIEW_PAYLOADS, READ_PAYLOADS, PreviewData
 from .schema import portable_schema
 
 
@@ -40,6 +40,23 @@ class FetchParameters(WireModel):
 class ImportParameters(WireModel):
     role: Literal["roads", "buildings", "admin"]
     source_ref: Text
+
+
+class BuildPackageParameters(WireModel):
+    admin_area_uuid: UUID | None = None
+    confirm_admin: StrictBool = False
+    mapping_ref: Text | None = None
+    source_uuids: list[UUID] = Field(default_factory=list)
+    model_config = ConfigDict(json_schema_extra={"allOf": [{
+        "if": {"required": ["confirm_admin"], "properties": {"confirm_admin": {"const": True}}},
+        "then": {"required": ["admin_area_uuid"], "properties": {"admin_area_uuid": {"type": "string"}}},
+    }]})
+
+    @model_validator(mode="after")
+    def confirmed_area(self):
+        if self.confirm_admin and self.admin_area_uuid is None:
+            raise ValueError("admin confirmation requires selected area")
+        return self
 
 
 class TraceParameters(WireModel):
@@ -108,7 +125,7 @@ _CATALOG = (
     ("scene.fetch_buildings", "WRITE", "NONE", "scene.context_import", True, FetchParameters),
     ("scene.import_context_data", "WRITE", "NONE", "scene.context_import", False, ImportParameters),
     ("scene.audit_sources", "READ", "READ", "scene.audit", False, NoParameters),
-    ("scene.build_package", "WRITE", "NONE", "scene.package", True, NoParameters),
+    ("scene.build_package", "WRITE", "NONE", "scene.package", True, BuildPackageParameters),
     ("project.check_readiness", "READ", "READ", "project.read", False, NoParameters),
     ("selection.inspect", "READ", "READ", "objects.read", False, PageParameters),
     ("cad.audit", "READ", "READ", "cad.audit", False, NoParameters),
@@ -136,7 +153,7 @@ def descriptors() -> list[CommandDescriptor]:
     return [CommandDescriptor(command_id=key, label_key=f"command.{key}", risk=risk,
                               agent_exposure=exposure, capability=capability,
                               requires_crs=crs, parameters_schema=portable_schema(model.model_json_schema()),
-                              result_data_schema=portable_schema(READ_PAYLOADS.get(key, PreviewData).model_json_schema()),
+                              result_data_schema=portable_schema(READ_PAYLOADS.get(key, PREVIEW_PAYLOADS.get(key, PreviewData)).model_json_schema()),
                               execution_data_schema=portable_schema(ExecutionData.model_json_schema()) if risk == "WRITE" else None)
             for key, risk, exposure, capability, crs, model in _CATALOG]
 

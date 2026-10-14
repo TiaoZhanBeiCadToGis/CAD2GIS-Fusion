@@ -4,7 +4,7 @@ from uuid import UUID
 
 from pydantic import Field, JsonValue, StrictBool, StrictStr
 
-from cad2gis.scene.models import EngineeringObject, IssueRecord, Revision, SourceRecord, Text
+from cad2gis.scene.models import ContextFeature, EngineeringObject, IssueRecord, Revision, SceneManifest, SourceRecord, Text
 from .models import ValidationSummary, WireModel
 
 
@@ -85,6 +85,12 @@ class PreviewData(CandidateListData):
     parameters: dict[StrictStr, JsonValue]
 
 
+class ScenePreviewData(PreviewData):
+    scene_manifest: SceneManifest
+    context: list[ContextFeature]
+    import_status: Literal["MOCK_ONLY", "READY", "FAILED"]
+
+
 class ValidationData(WireModel):
     validation: ValidationSummary
     issues: list[IssueRecord]
@@ -102,3 +108,8 @@ READ_PAYLOADS = {
     "design.check_readiness": ReadinessData, "design.compare_candidates": CandidateListData,
     "validation.run": ValidationData,
 }
+
+PREVIEW_PAYLOADS = {key: ScenePreviewData for key in (
+    "scene.define_aoi", "scene.resolve_admin_area", "scene.fetch_roads",
+    "scene.fetch_buildings", "scene.import_context_data", "scene.build_package",
+)}

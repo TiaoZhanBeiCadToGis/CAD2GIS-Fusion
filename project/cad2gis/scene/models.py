@@ -141,6 +141,18 @@ class SourceRecord(ExchangeModel):
     confirmed: StrictBool = False
 
 
+class AdminAreaRecord(ExchangeModel):
+    fw_uuid: UUID
+    source_uuid: UUID
+    official_code: StrictStr | None = None
+    level: Revision | None = None
+    original_name: Text
+    localized_names: dict[StrictStr, StrictStr] = Field(default_factory=dict)
+    confidence: Annotated[float | None, Field(ge=0, le=1)] = None
+    confirmed: StrictBool = False
+    geometry: Geometry | None = None
+
+
 class SceneManifest(ExchangeModel):
     scene_uuid: UUID
     project_uuid: UUID
@@ -152,6 +164,7 @@ class SceneManifest(ExchangeModel):
     publication_status: Literal["NOT_PUBLISHED"] = "NOT_PUBLISHED"
     frozen: StrictBool = False
     sources: list[SourceRecord] = Field(default_factory=list)
+    admin_areas: list[AdminAreaRecord] = Field(default_factory=list)
     capabilities: dict[StrictStr, Literal["READ", "WRITE", "VALIDATE", "PASSTHROUGH_ONLY", "UNSUPPORTED"]] = Field(default_factory=dict)
     missing_items: list[Text] = Field(default_factory=list)
     artifacts: dict[StrictStr, StrictStr] = Field(default_factory=dict)
@@ -163,6 +176,11 @@ class SceneManifest(ExchangeModel):
         ids = [s.source_uuid for s in self.sources]
         if len(ids) != len(set(ids)):
             raise ValueError("duplicate source UUID")
+        area_ids = [area.fw_uuid for area in self.admin_areas]
+        if len(area_ids) != len(set(area_ids)):
+            raise ValueError("duplicate administrative area UUID")
+        if any(area.source_uuid not in ids for area in self.admin_areas):
+            raise ValueError("dangling administrative area source UUID")
         return self
 
 
@@ -301,11 +319,12 @@ class EngineeringPackage(ExchangeModel):
         tables = [self.objects, self.context, self.planning, self.topology, self.carriers,
                   self.ports, self.fibres, self.splices, self.evidence, self.issues, self.reviews]
         all_ids = [row.fw_uuid for rows in tables for row in rows]
+        all_ids.extend(area.fw_uuid for area in self.manifest.admin_areas)
         if len(all_ids) != len(set(all_ids)):
             raise ValueError("duplicate fw_uuid in package")
         objects = {x.fw_uuid for x in self.objects}
         object_types = {x.fw_uuid: x.object_type for x in self.objects}
-        targets = {x.fw_uuid for rows in tables[:8] for x in rows}
+        targets = {x.fw_uuid for rows in tables[:8] for x in rows} | {a.fw_uuid for a in self.manifest.admin_areas}
         sources = {x.source_uuid for x in self.manifest.sources}
         contexts = {x.fw_uuid for x in self.context}
         evidence = {x.fw_uuid for x in self.evidence}

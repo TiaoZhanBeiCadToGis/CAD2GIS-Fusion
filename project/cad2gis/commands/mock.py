@@ -16,13 +16,13 @@ from uuid import UUID, uuid4
 
 from pydantic import ValidationError
 
-from cad2gis.scene.models import EngineeringPackage, fingerprint
+from cad2gis.scene.models import EngineeringPackage, SceneManifest, fingerprint
 from .models import (
     Change, CommandError, CommandExecution, CommandPreview, CommandReceipt,
     CommandRequest, CommandResult, ObjectRef, Page, SelectionContext, ValidationSummary,
 )
 from .registry import PARAMETER_MODELS, descriptors
-from .payloads import READ_PAYLOADS, PreviewData
+from .payloads import READ_PAYLOADS, PreviewData, ScenePreviewData
 
 
 @dataclass(frozen=True)
@@ -122,6 +122,10 @@ class MockProvider:
                     raise _Failure("NOT_FOUND", field=key)
         if "gap_uuids" in params and not set(params["gap_uuids"]) <= {str(x.fw_uuid) for x in self._package.issues}:
             raise _Failure("NOT_FOUND", field="gap_uuids")
+        if params.get("admin_area_uuid") is not None and params["admin_area_uuid"] not in {str(a.fw_uuid) for a in self._package.manifest.admin_areas}:
+            raise _Failure("NOT_FOUND", field="admin_area_uuid")
+        if "source_uuids" in params and not set(params["source_uuids"]) <= {str(s.source_uuid) for s in self._package.manifest.sources}:
+            raise _Failure("NOT_FOUND", field="source_uuids")
         return descriptor, params
 
     def _failure(self, req, failure, receipt=None):
@@ -228,7 +232,7 @@ class MockProvider:
                 self._bind_intent(req)
                 if req.request_id in self._preview_results:
                     return self._preview_results[req.request_id].model_copy(deep=True)
-                if req.command_id.startswith("scene.") and self._behavior["import_failed"]:
+                if req.command_id in {"scene.fetch_roads", "scene.fetch_buildings", "scene.import_context_data"} and self._behavior["import_failed"]:
                     raise _Failure("IMPORT_FAILED", roles=["roads", "buildings"])
                 diff = []
                 if descriptor.risk == "WRITE":
@@ -247,9 +251,21 @@ class MockProvider:
                 candidates = self._candidates
                 if "candidate_uuid" in params:
                     candidates = [c for c in candidates if c["candidate_uuid"] == params["candidate_uuid"]]
-                data = PreviewData(candidates=deepcopy(candidates), algorithm_status="MOCK_ONLY", parameters=params)
+                if req.command_id.startswith("scene."):
+                    manifest = self._package.manifest.model_copy(deep=True)
+                    if req.command_id == "scene.define_aoi":
+                        manifest = SceneManifest.model_validate({**manifest.to_record(), "aoi": params["aoi"], "project_crs": params["crs"]})
+                    if req.command_id == "scene.build_package" and params.get("confirm_admin"):
+                        for area in manifest.admin_areas:
+                            if str(area.fw_uuid) == params["admin_area_uuid"]:
+                                area.confirmed = True
+                    data = ScenePreviewData(candidates=[], algorithm_status="MOCK_ONLY", parameters=params,
+                                            scene_manifest=manifest, context=deepcopy(self._package.context),
+                                            import_status="MOCK_ONLY")
+                else:
+                    data = PreviewData(candidates=deepcopy(candidates), algorithm_status="MOCK_ONLY", parameters=params)
                 result = CommandResult(request_id=req.request_id, command_id=req.command_id, status="PREVIEW",
-                                       preview=preview, provenance="MOCK", data=data.model_dump(mode="json"))
+                                       preview=preview, provenance="MOCK", data=data.to_record())
                 self._preview_results[req.request_id] = result.model_copy(deep=True)
                 return result
             except _Failure as failure:

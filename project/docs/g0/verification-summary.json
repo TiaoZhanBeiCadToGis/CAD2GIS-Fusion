@@ -1,0 +1,45 @@
+{
+  "base_commit": "2c260a87b6d012dc27152fdeb1385c57c4a32c90",
+  "branch": "codex/g0-contracts-20261014",
+  "contract_version": "1.0",
+  "g0_acceptance": {
+    "status": "PASS",
+    "tests_passed": 73,
+    "commands": 25,
+    "synthetic_fixtures": 8,
+    "json_schemas": 13,
+    "invalid_schema_examples": 8,
+    "pydantic_versions_checked": ["2.5.3", "2.13.4"]
+  },
+  "engineering_compatibility": {"passed": 22, "failed": 0},
+  "full_run": {
+    "status": "FAIL",
+    "cases": 2719,
+    "g0_cases_at_full_run": 67,
+    "final_g0_cases_verified_separately": 73,
+    "passed": 2708,
+    "failed": 2,
+    "skipped": 9,
+    "warnings": 71,
+    "seconds": 974.42,
+    "working_directory": "project",
+    "basetemp_inside_git": true,
+    "local_loopback_permitted": true,
+    "failed_cases": [
+      "tests/test_deployment_status.py::test_multidimensional_contract_gates_status_by_profile",
+      "tests/test_submission_validation_report.py::test_collect_git_snapshot_rejects_non_repository"
+    ]
+  },
+  "corrected_invocation_retry": {
+    "status": "PASS",
+    "passed": 2,
+    "seconds": 0.43,
+    "working_directory": "repository root",
+    "basetemp_inside_git": false,
+    "business_code_changed": false
+  },
+  "single_green_full_run": false,
+  "production_provider_implemented": false,
+  "native_qgis_smoke_performed": false,
+  "publication_status": "NOT_PUBLISHED"
+}

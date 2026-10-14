@@ -252,6 +252,96 @@
       "requires_crs": false,
       "result_data_schema": {
         "$defs": {
+          "AdminAreaRecord": {
+            "additionalProperties": true,
+            "properties": {
+              "confidence": {
+                "anyOf": [
+                  {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Confidence"
+              },
+              "confirmed": {
+                "default": false,
+                "title": "Confirmed",
+                "type": "boolean"
+              },
+              "fw_uuid": {
+                "format": "uuid",
+                "title": "Fw Uuid",
+                "type": "string"
+              },
+              "geometry": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Geometry"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "level": {
+                "anyOf": [
+                  {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Level"
+              },
+              "localized_names": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "title": "Localized Names",
+                "type": "object"
+              },
+              "official_code": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Official Code"
+              },
+              "original_name": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Original Name",
+                "type": "string"
+              },
+              "source_uuid": {
+                "format": "uuid",
+                "title": "Source Uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "fw_uuid",
+              "source_uuid",
+              "original_name"
+            ],
+            "title": "AdminAreaRecord",
+            "type": "object"
+          },
           "CandidateMetrics": {
             "additionalProperties": false,
             "properties": {
@@ -345,7 +435,609 @@
             "title": "CandidateSummary",
             "type": "object"
           },
-          "JsonValue": {}
+          "ContextFeature": {
+            "additionalProperties": true,
+            "properties": {
+              "crs": {
+                "anyOf": [
+                  {
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Crs"
+              },
+              "fw_uuid": {
+                "format": "uuid",
+                "title": "Fw Uuid",
+                "type": "string"
+              },
+              "geometry": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Geometry"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "native_id": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Native Id",
+                "type": "string"
+              },
+              "normalization_rule": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Normalization Rule"
+              },
+              "properties": {
+                "additionalProperties": {
+                  "$ref": "#/$defs/JsonValue"
+                },
+                "title": "Properties",
+                "type": "object"
+              },
+              "role": {
+                "enum": [
+                  "roads",
+                  "buildings",
+                  "admin"
+                ],
+                "title": "Role",
+                "type": "string"
+              },
+              "source_uuid": {
+                "format": "uuid",
+                "title": "Source Uuid",
+                "type": "string"
+              },
+              "stage": {
+                "enum": [
+                  "RAW",
+                  "NORMALIZED"
+                ],
+                "title": "Stage",
+                "type": "string"
+              }
+            },
+            "required": [
+              "fw_uuid",
+              "source_uuid",
+              "native_id",
+              "role",
+              "stage"
+            ],
+            "title": "ContextFeature",
+            "type": "object"
+          },
+          "Geometry": {
+            "additionalProperties": true,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "Point",
+                      "type": "string"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "coordinates": {
+                      "items": {
+                        "type": "number"
+                      },
+                      "maxItems": 3,
+                      "minItems": 2,
+                      "type": "array"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "MultiPoint",
+                      "type": "string"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "coordinates": {
+                      "items": {
+                        "items": {
+                          "type": "number"
+                        },
+                        "maxItems": 3,
+                        "minItems": 2,
+                        "type": "array"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "LineString",
+                      "type": "string"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "coordinates": {
+                      "items": {
+                        "items": {
+                          "type": "number"
+                        },
+                        "maxItems": 3,
+                        "minItems": 2,
+                        "type": "array"
+                      },
+                      "minItems": 2,
+                      "type": "array"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "MultiLineString",
+                      "type": "string"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "coordinates": {
+                      "items": {
+                        "items": {
+                          "items": {
+                            "type": "number"
+                          },
+                          "maxItems": 3,
+                          "minItems": 2,
+                          "type": "array"
+                        },
+                        "minItems": 2,
+                        "type": "array"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "Polygon",
+                      "type": "string"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "coordinates": {
+                      "items": {
+                        "items": {
+                          "items": {
+                            "type": "number"
+                          },
+                          "maxItems": 3,
+                          "minItems": 2,
+                          "type": "array"
+                        },
+                        "minItems": 4,
+                        "type": "array"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "MultiPolygon",
+                      "type": "string"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "coordinates": {
+                      "items": {
+                        "items": {
+                          "items": {
+                            "items": {
+                              "type": "number"
+                            },
+                            "maxItems": 3,
+                            "minItems": 2,
+                            "type": "array"
+                          },
+                          "minItems": 4,
+                          "type": "array"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "$ref": "#/$defs/JsonValue"
+                },
+                "title": "Coordinates",
+                "type": "array"
+              },
+              "type": {
+                "enum": [
+                  "Point",
+                  "MultiPoint",
+                  "LineString",
+                  "MultiLineString",
+                  "Polygon",
+                  "MultiPolygon"
+                ],
+                "title": "Type",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "coordinates"
+            ],
+            "title": "Geometry",
+            "type": "object"
+          },
+          "JsonValue": {},
+          "SceneManifest": {
+            "additionalProperties": true,
+            "properties": {
+              "admin_areas": {
+                "items": {
+                  "$ref": "#/$defs/AdminAreaRecord"
+                },
+                "title": "Admin Areas",
+                "type": "array"
+              },
+              "aoi": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Geometry"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "artifacts": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "title": "Artifacts",
+                "type": "object"
+              },
+              "capabilities": {
+                "additionalProperties": {
+                  "enum": [
+                    "READ",
+                    "WRITE",
+                    "VALIDATE",
+                    "PASSTHROUGH_ONLY",
+                    "UNSUPPORTED"
+                  ],
+                  "type": "string"
+                },
+                "title": "Capabilities",
+                "type": "object"
+              },
+              "crs_confirmed": {
+                "default": false,
+                "title": "Crs Confirmed",
+                "type": "boolean"
+              },
+              "frozen": {
+                "default": false,
+                "title": "Frozen",
+                "type": "boolean"
+              },
+              "missing_items": {
+                "items": {
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "title": "Missing Items",
+                "type": "array"
+              },
+              "project_crs": {
+                "anyOf": [
+                  {
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Project Crs"
+              },
+              "project_uuid": {
+                "format": "uuid",
+                "title": "Project Uuid",
+                "type": "string"
+              },
+              "publication_status": {
+                "const": "NOT_PUBLISHED",
+                "default": "NOT_PUBLISHED",
+                "title": "Publication Status",
+                "type": "string"
+              },
+              "sample_kind": {
+                "enum": [
+                  "REAL",
+                  "SYNTHETIC_TEST"
+                ],
+                "title": "Sample Kind",
+                "type": "string"
+              },
+              "scene_uuid": {
+                "format": "uuid",
+                "title": "Scene Uuid",
+                "type": "string"
+              },
+              "sources": {
+                "items": {
+                  "$ref": "#/$defs/SourceRecord"
+                },
+                "title": "Sources",
+                "type": "array"
+              },
+              "versions": {
+                "$ref": "#/$defs/VersionSet"
+              }
+            },
+            "required": [
+              "scene_uuid",
+              "project_uuid",
+              "versions",
+              "sample_kind",
+              "project_crs"
+            ],
+            "title": "SceneManifest",
+            "type": "object"
+          },
+          "SourceIdentity": {
+            "additionalProperties": true,
+            "properties": {
+              "dataset_id": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Dataset Id",
+                "type": "string"
+              },
+              "native_id": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Native Id",
+                "type": "string"
+              },
+              "provider": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Provider",
+                "type": "string"
+              }
+            },
+            "required": [
+              "provider",
+              "dataset_id",
+              "native_id"
+            ],
+            "title": "SourceIdentity",
+            "type": "object"
+          },
+          "SourceRecord": {
+            "additionalProperties": true,
+            "properties": {
+              "captured_at": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Captured At",
+                "type": "string"
+              },
+              "confirmed": {
+                "default": false,
+                "title": "Confirmed",
+                "type": "boolean"
+              },
+              "identity": {
+                "$ref": "#/$defs/SourceIdentity"
+              },
+              "license": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "License",
+                "type": "string"
+              },
+              "object_count": {
+                "default": 0,
+                "minimum": 0,
+                "title": "Object Count",
+                "type": "integer"
+              },
+              "project_crs": {
+                "anyOf": [
+                  {
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Project Crs"
+              },
+              "query": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Query"
+              },
+              "server": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Server"
+              },
+              "sha256": {
+                "pattern": "^[a-f0-9]{64}$",
+                "title": "Sha256",
+                "type": "string"
+              },
+              "source_crs": {
+                "anyOf": [
+                  {
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Source Crs"
+              },
+              "source_uuid": {
+                "format": "uuid",
+                "title": "Source Uuid",
+                "type": "string"
+              },
+              "transformation": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Transformation"
+              }
+            },
+            "required": [
+              "source_uuid",
+              "identity",
+              "sha256",
+              "license",
+              "captured_at"
+            ],
+            "title": "SourceRecord",
+            "type": "object"
+          },
+          "VersionSet": {
+            "additionalProperties": true,
+            "properties": {
+              "evidence_model": {
+                "default": "1.0",
+                "pattern": "^1\\.[0-9]+(?:\\.[0-9]+)*$",
+                "title": "Evidence Model",
+                "type": "string"
+              },
+              "format": {
+                "default": "1.0",
+                "pattern": "^1\\.[0-9]+(?:\\.[0-9]+)*$",
+                "title": "Format",
+                "type": "string"
+              },
+              "producer": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Producer",
+                "type": "string"
+              },
+              "ruleset": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Ruleset",
+                "type": "string"
+              },
+              "schema": {
+                "default": "1.0",
+                "pattern": "^1\\.[0-9]+(?:\\.[0-9]+)*$",
+                "title": "Schema",
+                "type": "string"
+              },
+              "source_profile": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Source Profile",
+                "type": "string"
+              }
+            },
+            "required": [
+              "ruleset",
+              "producer",
+              "source_profile"
+            ],
+            "title": "VersionSet",
+            "type": "object"
+          }
         },
         "additionalProperties": false,
         "properties": {
@@ -364,20 +1056,42 @@
             "title": "Candidates",
             "type": "array"
           },
+          "context": {
+            "items": {
+              "$ref": "#/$defs/ContextFeature"
+            },
+            "title": "Context",
+            "type": "array"
+          },
+          "import_status": {
+            "enum": [
+              "MOCK_ONLY",
+              "READY",
+              "FAILED"
+            ],
+            "title": "Import Status",
+            "type": "string"
+          },
           "parameters": {
             "additionalProperties": {
               "$ref": "#/$defs/JsonValue"
             },
             "title": "Parameters",
             "type": "object"
+          },
+          "scene_manifest": {
+            "$ref": "#/$defs/SceneManifest"
           }
         },
         "required": [
           "candidates",
           "algorithm_status",
-          "parameters"
+          "parameters",
+          "scene_manifest",
+          "context",
+          "import_status"
         ],
-        "title": "PreviewData",
+        "title": "ScenePreviewData",
         "type": "object"
       },
       "risk": "WRITE"
@@ -414,6 +1128,96 @@
       "requires_crs": true,
       "result_data_schema": {
         "$defs": {
+          "AdminAreaRecord": {
+            "additionalProperties": true,
+            "properties": {
+              "confidence": {
+                "anyOf": [
+                  {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Confidence"
+              },
+              "confirmed": {
+                "default": false,
+                "title": "Confirmed",
+                "type": "boolean"
+              },
+              "fw_uuid": {
+                "format": "uuid",
+                "title": "Fw Uuid",
+                "type": "string"
+              },
+              "geometry": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Geometry"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "level": {
+                "anyOf": [
+                  {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Level"
+              },
+              "localized_names": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "title": "Localized Names",
+                "type": "object"
+              },
+              "official_code": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Official Code"
+              },
+              "original_name": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Original Name",
+                "type": "string"
+              },
+              "source_uuid": {
+                "format": "uuid",
+                "title": "Source Uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "fw_uuid",
+              "source_uuid",
+              "original_name"
+            ],
+            "title": "AdminAreaRecord",
+            "type": "object"
+          },
           "CandidateMetrics": {
             "additionalProperties": false,
             "properties": {
@@ -507,7 +1311,609 @@
             "title": "CandidateSummary",
             "type": "object"
           },
-          "JsonValue": {}
+          "ContextFeature": {
+            "additionalProperties": true,
+            "properties": {
+              "crs": {
+                "anyOf": [
+                  {
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Crs"
+              },
+              "fw_uuid": {
+                "format": "uuid",
+                "title": "Fw Uuid",
+                "type": "string"
+              },
+              "geometry": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Geometry"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "native_id": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Native Id",
+                "type": "string"
+              },
+              "normalization_rule": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Normalization Rule"
+              },
+              "properties": {
+                "additionalProperties": {
+                  "$ref": "#/$defs/JsonValue"
+                },
+                "title": "Properties",
+                "type": "object"
+              },
+              "role": {
+                "enum": [
+                  "roads",
+                  "buildings",
+                  "admin"
+                ],
+                "title": "Role",
+                "type": "string"
+              },
+              "source_uuid": {
+                "format": "uuid",
+                "title": "Source Uuid",
+                "type": "string"
+              },
+              "stage": {
+                "enum": [
+                  "RAW",
+                  "NORMALIZED"
+                ],
+                "title": "Stage",
+                "type": "string"
+              }
+            },
+            "required": [
+              "fw_uuid",
+              "source_uuid",
+              "native_id",
+              "role",
+              "stage"
+            ],
+            "title": "ContextFeature",
+            "type": "object"
+          },
+          "Geometry": {
+            "additionalProperties": true,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "Point",
+                      "type": "string"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "coordinates": {
+                      "items": {
+                        "type": "number"
+                      },
+                      "maxItems": 3,
+                      "minItems": 2,
+                      "type": "array"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "MultiPoint",
+                      "type": "string"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "coordinates": {
+                      "items": {
+                        "items": {
+                          "type": "number"
+                        },
+                        "maxItems": 3,
+                        "minItems": 2,
+                        "type": "array"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "LineString",
+                      "type": "string"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "coordinates": {
+                      "items": {
+                        "items": {
+                          "type": "number"
+                        },
+                        "maxItems": 3,
+                        "minItems": 2,
+                        "type": "array"
+                      },
+                      "minItems": 2,
+                      "type": "array"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "MultiLineString",
+                      "type": "string"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "coordinates": {
+                      "items": {
+                        "items": {
+                          "items": {
+                            "type": "number"
+                          },
+                          "maxItems": 3,
+                          "minItems": 2,
+                          "type": "array"
+                        },
+                        "minItems": 2,
+                        "type": "array"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "Polygon",
+                      "type": "string"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "coordinates": {
+                      "items": {
+                        "items": {
+                          "items": {
+                            "type": "number"
+                          },
+                          "maxItems": 3,
+                          "minItems": 2,
+                          "type": "array"
+                        },
+                        "minItems": 4,
+                        "type": "array"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "MultiPolygon",
+                      "type": "string"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "coordinates": {
+                      "items": {
+                        "items": {
+                          "items": {
+                            "items": {
+                              "type": "number"
+                            },
+                            "maxItems": 3,
+                            "minItems": 2,
+                            "type": "array"
+                          },
+                          "minItems": 4,
+                          "type": "array"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "$ref": "#/$defs/JsonValue"
+                },
+                "title": "Coordinates",
+                "type": "array"
+              },
+              "type": {
+                "enum": [
+                  "Point",
+                  "MultiPoint",
+                  "LineString",
+                  "MultiLineString",
+                  "Polygon",
+                  "MultiPolygon"
+                ],
+                "title": "Type",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "coordinates"
+            ],
+            "title": "Geometry",
+            "type": "object"
+          },
+          "JsonValue": {},
+          "SceneManifest": {
+            "additionalProperties": true,
+            "properties": {
+              "admin_areas": {
+                "items": {
+                  "$ref": "#/$defs/AdminAreaRecord"
+                },
+                "title": "Admin Areas",
+                "type": "array"
+              },
+              "aoi": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Geometry"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "artifacts": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "title": "Artifacts",
+                "type": "object"
+              },
+              "capabilities": {
+                "additionalProperties": {
+                  "enum": [
+                    "READ",
+                    "WRITE",
+                    "VALIDATE",
+                    "PASSTHROUGH_ONLY",
+                    "UNSUPPORTED"
+                  ],
+                  "type": "string"
+                },
+                "title": "Capabilities",
+                "type": "object"
+              },
+              "crs_confirmed": {
+                "default": false,
+                "title": "Crs Confirmed",
+                "type": "boolean"
+              },
+              "frozen": {
+                "default": false,
+                "title": "Frozen",
+                "type": "boolean"
+              },
+              "missing_items": {
+                "items": {
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "title": "Missing Items",
+                "type": "array"
+              },
+              "project_crs": {
+                "anyOf": [
+                  {
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Project Crs"
+              },
+              "project_uuid": {
+                "format": "uuid",
+                "title": "Project Uuid",
+                "type": "string"
+              },
+              "publication_status": {
+                "const": "NOT_PUBLISHED",
+                "default": "NOT_PUBLISHED",
+                "title": "Publication Status",
+                "type": "string"
+              },
+              "sample_kind": {
+                "enum": [
+                  "REAL",
+                  "SYNTHETIC_TEST"
+                ],
+                "title": "Sample Kind",
+                "type": "string"
+              },
+              "scene_uuid": {
+                "format": "uuid",
+                "title": "Scene Uuid",
+                "type": "string"
+              },
+              "sources": {
+                "items": {
+                  "$ref": "#/$defs/SourceRecord"
+                },
+                "title": "Sources",
+                "type": "array"
+              },
+              "versions": {
+                "$ref": "#/$defs/VersionSet"
+              }
+            },
+            "required": [
+              "scene_uuid",
+              "project_uuid",
+              "versions",
+              "sample_kind",
+              "project_crs"
+            ],
+            "title": "SceneManifest",
+            "type": "object"
+          },
+          "SourceIdentity": {
+            "additionalProperties": true,
+            "properties": {
+              "dataset_id": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Dataset Id",
+                "type": "string"
+              },
+              "native_id": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Native Id",
+                "type": "string"
+              },
+              "provider": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Provider",
+                "type": "string"
+              }
+            },
+            "required": [
+              "provider",
+              "dataset_id",
+              "native_id"
+            ],
+            "title": "SourceIdentity",
+            "type": "object"
+          },
+          "SourceRecord": {
+            "additionalProperties": true,
+            "properties": {
+              "captured_at": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Captured At",
+                "type": "string"
+              },
+              "confirmed": {
+                "default": false,
+                "title": "Confirmed",
+                "type": "boolean"
+              },
+              "identity": {
+                "$ref": "#/$defs/SourceIdentity"
+              },
+              "license": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "License",
+                "type": "string"
+              },
+              "object_count": {
+                "default": 0,
+                "minimum": 0,
+                "title": "Object Count",
+                "type": "integer"
+              },
+              "project_crs": {
+                "anyOf": [
+                  {
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Project Crs"
+              },
+              "query": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Query"
+              },
+              "server": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Server"
+              },
+              "sha256": {
+                "pattern": "^[a-f0-9]{64}$",
+                "title": "Sha256",
+                "type": "string"
+              },
+              "source_crs": {
+                "anyOf": [
+                  {
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Source Crs"
+              },
+              "source_uuid": {
+                "format": "uuid",
+                "title": "Source Uuid",
+                "type": "string"
+              },
+              "transformation": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Transformation"
+              }
+            },
+            "required": [
+              "source_uuid",
+              "identity",
+              "sha256",
+              "license",
+              "captured_at"
+            ],
+            "title": "SourceRecord",
+            "type": "object"
+          },
+          "VersionSet": {
+            "additionalProperties": true,
+            "properties": {
+              "evidence_model": {
+                "default": "1.0",
+                "pattern": "^1\\.[0-9]+(?:\\.[0-9]+)*$",
+                "title": "Evidence Model",
+                "type": "string"
+              },
+              "format": {
+                "default": "1.0",
+                "pattern": "^1\\.[0-9]+(?:\\.[0-9]+)*$",
+                "title": "Format",
+                "type": "string"
+              },
+              "producer": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Producer",
+                "type": "string"
+              },
+              "ruleset": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Ruleset",
+                "type": "string"
+              },
+              "schema": {
+                "default": "1.0",
+                "pattern": "^1\\.[0-9]+(?:\\.[0-9]+)*$",
+                "title": "Schema",
+                "type": "string"
+              },
+              "source_profile": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Source Profile",
+                "type": "string"
+              }
+            },
+            "required": [
+              "ruleset",
+              "producer",
+              "source_profile"
+            ],
+            "title": "VersionSet",
+            "type": "object"
+          }
         },
         "additionalProperties": false,
         "properties": {
@@ -526,20 +1932,42 @@
             "title": "Candidates",
             "type": "array"
           },
+          "context": {
+            "items": {
+              "$ref": "#/$defs/ContextFeature"
+            },
+            "title": "Context",
+            "type": "array"
+          },
+          "import_status": {
+            "enum": [
+              "MOCK_ONLY",
+              "READY",
+              "FAILED"
+            ],
+            "title": "Import Status",
+            "type": "string"
+          },
           "parameters": {
             "additionalProperties": {
               "$ref": "#/$defs/JsonValue"
             },
             "title": "Parameters",
             "type": "object"
+          },
+          "scene_manifest": {
+            "$ref": "#/$defs/SceneManifest"
           }
         },
         "required": [
           "candidates",
           "algorithm_status",
-          "parameters"
+          "parameters",
+          "scene_manifest",
+          "context",
+          "import_status"
         ],
-        "title": "PreviewData",
+        "title": "ScenePreviewData",
         "type": "object"
       },
       "risk": "PREVIEW"
@@ -589,6 +2017,96 @@
       "requires_crs": true,
       "result_data_schema": {
         "$defs": {
+          "AdminAreaRecord": {
+            "additionalProperties": true,
+            "properties": {
+              "confidence": {
+                "anyOf": [
+                  {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Confidence"
+              },
+              "confirmed": {
+                "default": false,
+                "title": "Confirmed",
+                "type": "boolean"
+              },
+              "fw_uuid": {
+                "format": "uuid",
+                "title": "Fw Uuid",
+                "type": "string"
+              },
+              "geometry": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Geometry"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "level": {
+                "anyOf": [
+                  {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Level"
+              },
+              "localized_names": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "title": "Localized Names",
+                "type": "object"
+              },
+              "official_code": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Official Code"
+              },
+              "original_name": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Original Name",
+                "type": "string"
+              },
+              "source_uuid": {
+                "format": "uuid",
+                "title": "Source Uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "fw_uuid",
+              "source_uuid",
+              "original_name"
+            ],
+            "title": "AdminAreaRecord",
+            "type": "object"
+          },
           "CandidateMetrics": {
             "additionalProperties": false,
             "properties": {
@@ -682,7 +2200,609 @@
             "title": "CandidateSummary",
             "type": "object"
           },
-          "JsonValue": {}
+          "ContextFeature": {
+            "additionalProperties": true,
+            "properties": {
+              "crs": {
+                "anyOf": [
+                  {
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Crs"
+              },
+              "fw_uuid": {
+                "format": "uuid",
+                "title": "Fw Uuid",
+                "type": "string"
+              },
+              "geometry": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Geometry"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "native_id": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Native Id",
+                "type": "string"
+              },
+              "normalization_rule": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Normalization Rule"
+              },
+              "properties": {
+                "additionalProperties": {
+                  "$ref": "#/$defs/JsonValue"
+                },
+                "title": "Properties",
+                "type": "object"
+              },
+              "role": {
+                "enum": [
+                  "roads",
+                  "buildings",
+                  "admin"
+                ],
+                "title": "Role",
+                "type": "string"
+              },
+              "source_uuid": {
+                "format": "uuid",
+                "title": "Source Uuid",
+                "type": "string"
+              },
+              "stage": {
+                "enum": [
+                  "RAW",
+                  "NORMALIZED"
+                ],
+                "title": "Stage",
+                "type": "string"
+              }
+            },
+            "required": [
+              "fw_uuid",
+              "source_uuid",
+              "native_id",
+              "role",
+              "stage"
+            ],
+            "title": "ContextFeature",
+            "type": "object"
+          },
+          "Geometry": {
+            "additionalProperties": true,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "Point",
+                      "type": "string"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "coordinates": {
+                      "items": {
+                        "type": "number"
+                      },
+                      "maxItems": 3,
+                      "minItems": 2,
+                      "type": "array"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "MultiPoint",
+                      "type": "string"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "coordinates": {
+                      "items": {
+                        "items": {
+                          "type": "number"
+                        },
+                        "maxItems": 3,
+                        "minItems": 2,
+                        "type": "array"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "LineString",
+                      "type": "string"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "coordinates": {
+                      "items": {
+                        "items": {
+                          "type": "number"
+                        },
+                        "maxItems": 3,
+                        "minItems": 2,
+                        "type": "array"
+                      },
+                      "minItems": 2,
+                      "type": "array"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "MultiLineString",
+                      "type": "string"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "coordinates": {
+                      "items": {
+                        "items": {
+                          "items": {
+                            "type": "number"
+                          },
+                          "maxItems": 3,
+                          "minItems": 2,
+                          "type": "array"
+                        },
+                        "minItems": 2,
+                        "type": "array"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "Polygon",
+                      "type": "string"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "coordinates": {
+                      "items": {
+                        "items": {
+                          "items": {
+                            "type": "number"
+                          },
+                          "maxItems": 3,
+                          "minItems": 2,
+                          "type": "array"
+                        },
+                        "minItems": 4,
+                        "type": "array"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "MultiPolygon",
+                      "type": "string"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "coordinates": {
+                      "items": {
+                        "items": {
+                          "items": {
+                            "items": {
+                              "type": "number"
+                            },
+                            "maxItems": 3,
+                            "minItems": 2,
+                            "type": "array"
+                          },
+                          "minItems": 4,
+                          "type": "array"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "$ref": "#/$defs/JsonValue"
+                },
+                "title": "Coordinates",
+                "type": "array"
+              },
+              "type": {
+                "enum": [
+                  "Point",
+                  "MultiPoint",
+                  "LineString",
+                  "MultiLineString",
+                  "Polygon",
+                  "MultiPolygon"
+                ],
+                "title": "Type",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "coordinates"
+            ],
+            "title": "Geometry",
+            "type": "object"
+          },
+          "JsonValue": {},
+          "SceneManifest": {
+            "additionalProperties": true,
+            "properties": {
+              "admin_areas": {
+                "items": {
+                  "$ref": "#/$defs/AdminAreaRecord"
+                },
+                "title": "Admin Areas",
+                "type": "array"
+              },
+              "aoi": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Geometry"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "artifacts": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "title": "Artifacts",
+                "type": "object"
+              },
+              "capabilities": {
+                "additionalProperties": {
+                  "enum": [
+                    "READ",
+                    "WRITE",
+                    "VALIDATE",
+                    "PASSTHROUGH_ONLY",
+                    "UNSUPPORTED"
+                  ],
+                  "type": "string"
+                },
+                "title": "Capabilities",
+                "type": "object"
+              },
+              "crs_confirmed": {
+                "default": false,
+                "title": "Crs Confirmed",
+                "type": "boolean"
+              },
+              "frozen": {
+                "default": false,
+                "title": "Frozen",
+                "type": "boolean"
+              },
+              "missing_items": {
+                "items": {
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "title": "Missing Items",
+                "type": "array"
+              },
+              "project_crs": {
+                "anyOf": [
+                  {
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Project Crs"
+              },
+              "project_uuid": {
+                "format": "uuid",
+                "title": "Project Uuid",
+                "type": "string"
+              },
+              "publication_status": {
+                "const": "NOT_PUBLISHED",
+                "default": "NOT_PUBLISHED",
+                "title": "Publication Status",
+                "type": "string"
+              },
+              "sample_kind": {
+                "enum": [
+                  "REAL",
+                  "SYNTHETIC_TEST"
+                ],
+                "title": "Sample Kind",
+                "type": "string"
+              },
+              "scene_uuid": {
+                "format": "uuid",
+                "title": "Scene Uuid",
+                "type": "string"
+              },
+              "sources": {
+                "items": {
+                  "$ref": "#/$defs/SourceRecord"
+                },
+                "title": "Sources",
+                "type": "array"
+              },
+              "versions": {
+                "$ref": "#/$defs/VersionSet"
+              }
+            },
+            "required": [
+              "scene_uuid",
+              "project_uuid",
+              "versions",
+              "sample_kind",
+              "project_crs"
+            ],
+            "title": "SceneManifest",
+            "type": "object"
+          },
+          "SourceIdentity": {
+            "additionalProperties": true,
+            "properties": {
+              "dataset_id": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Dataset Id",
+                "type": "string"
+              },
+              "native_id": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Native Id",
+                "type": "string"
+              },
+              "provider": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Provider",
+                "type": "string"
+              }
+            },
+            "required": [
+              "provider",
+              "dataset_id",
+              "native_id"
+            ],
+            "title": "SourceIdentity",
+            "type": "object"
+          },
+          "SourceRecord": {
+            "additionalProperties": true,
+            "properties": {
+              "captured_at": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Captured At",
+                "type": "string"
+              },
+              "confirmed": {
+                "default": false,
+                "title": "Confirmed",
+                "type": "boolean"
+              },
+              "identity": {
+                "$ref": "#/$defs/SourceIdentity"
+              },
+              "license": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "License",
+                "type": "string"
+              },
+              "object_count": {
+                "default": 0,
+                "minimum": 0,
+                "title": "Object Count",
+                "type": "integer"
+              },
+              "project_crs": {
+                "anyOf": [
+                  {
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Project Crs"
+              },
+              "query": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Query"
+              },
+              "server": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Server"
+              },
+              "sha256": {
+                "pattern": "^[a-f0-9]{64}$",
+                "title": "Sha256",
+                "type": "string"
+              },
+              "source_crs": {
+                "anyOf": [
+                  {
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Source Crs"
+              },
+              "source_uuid": {
+                "format": "uuid",
+                "title": "Source Uuid",
+                "type": "string"
+              },
+              "transformation": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Transformation"
+              }
+            },
+            "required": [
+              "source_uuid",
+              "identity",
+              "sha256",
+              "license",
+              "captured_at"
+            ],
+            "title": "SourceRecord",
+            "type": "object"
+          },
+          "VersionSet": {
+            "additionalProperties": true,
+            "properties": {
+              "evidence_model": {
+                "default": "1.0",
+                "pattern": "^1\\.[0-9]+(?:\\.[0-9]+)*$",
+                "title": "Evidence Model",
+                "type": "string"
+              },
+              "format": {
+                "default": "1.0",
+                "pattern": "^1\\.[0-9]+(?:\\.[0-9]+)*$",
+                "title": "Format",
+                "type": "string"
+              },
+              "producer": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Producer",
+                "type": "string"
+              },
+              "ruleset": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Ruleset",
+                "type": "string"
+              },
+              "schema": {
+                "default": "1.0",
+                "pattern": "^1\\.[0-9]+(?:\\.[0-9]+)*$",
+                "title": "Schema",
+                "type": "string"
+              },
+              "source_profile": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Source Profile",
+                "type": "string"
+              }
+            },
+            "required": [
+              "ruleset",
+              "producer",
+              "source_profile"
+            ],
+            "title": "VersionSet",
+            "type": "object"
+          }
         },
         "additionalProperties": false,
         "properties": {
@@ -701,20 +2821,42 @@
             "title": "Candidates",
             "type": "array"
           },
+          "context": {
+            "items": {
+              "$ref": "#/$defs/ContextFeature"
+            },
+            "title": "Context",
+            "type": "array"
+          },
+          "import_status": {
+            "enum": [
+              "MOCK_ONLY",
+              "READY",
+              "FAILED"
+            ],
+            "title": "Import Status",
+            "type": "string"
+          },
           "parameters": {
             "additionalProperties": {
               "$ref": "#/$defs/JsonValue"
             },
             "title": "Parameters",
             "type": "object"
+          },
+          "scene_manifest": {
+            "$ref": "#/$defs/SceneManifest"
           }
         },
         "required": [
           "candidates",
           "algorithm_status",
-          "parameters"
+          "parameters",
+          "scene_manifest",
+          "context",
+          "import_status"
         ],
-        "title": "PreviewData",
+        "title": "ScenePreviewData",
         "type": "object"
       },
       "risk": "WRITE"
@@ -764,6 +2906,96 @@
       "requires_crs": true,
       "result_data_schema": {
         "$defs": {
+          "AdminAreaRecord": {
+            "additionalProperties": true,
+            "properties": {
+              "confidence": {
+                "anyOf": [
+                  {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Confidence"
+              },
+              "confirmed": {
+                "default": false,
+                "title": "Confirmed",
+                "type": "boolean"
+              },
+              "fw_uuid": {
+                "format": "uuid",
+                "title": "Fw Uuid",
+                "type": "string"
+              },
+              "geometry": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Geometry"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "level": {
+                "anyOf": [
+                  {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Level"
+              },
+              "localized_names": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "title": "Localized Names",
+                "type": "object"
+              },
+              "official_code": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Official Code"
+              },
+              "original_name": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Original Name",
+                "type": "string"
+              },
+              "source_uuid": {
+                "format": "uuid",
+                "title": "Source Uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "fw_uuid",
+              "source_uuid",
+              "original_name"
+            ],
+            "title": "AdminAreaRecord",
+            "type": "object"
+          },
           "CandidateMetrics": {
             "additionalProperties": false,
             "properties": {
@@ -857,7 +3089,609 @@
             "title": "CandidateSummary",
             "type": "object"
           },
-          "JsonValue": {}
+          "ContextFeature": {
+            "additionalProperties": true,
+            "properties": {
+              "crs": {
+                "anyOf": [
+                  {
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Crs"
+              },
+              "fw_uuid": {
+                "format": "uuid",
+                "title": "Fw Uuid",
+                "type": "string"
+              },
+              "geometry": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Geometry"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "native_id": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Native Id",
+                "type": "string"
+              },
+              "normalization_rule": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Normalization Rule"
+              },
+              "properties": {
+                "additionalProperties": {
+                  "$ref": "#/$defs/JsonValue"
+                },
+                "title": "Properties",
+                "type": "object"
+              },
+              "role": {
+                "enum": [
+                  "roads",
+                  "buildings",
+                  "admin"
+                ],
+                "title": "Role",
+                "type": "string"
+              },
+              "source_uuid": {
+                "format": "uuid",
+                "title": "Source Uuid",
+                "type": "string"
+              },
+              "stage": {
+                "enum": [
+                  "RAW",
+                  "NORMALIZED"
+                ],
+                "title": "Stage",
+                "type": "string"
+              }
+            },
+            "required": [
+              "fw_uuid",
+              "source_uuid",
+              "native_id",
+              "role",
+              "stage"
+            ],
+            "title": "ContextFeature",
+            "type": "object"
+          },
+          "Geometry": {
+            "additionalProperties": true,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "Point",
+                      "type": "string"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "coordinates": {
+                      "items": {
+                        "type": "number"
+                      },
+                      "maxItems": 3,
+                      "minItems": 2,
+                      "type": "array"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "MultiPoint",
+                      "type": "string"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "coordinates": {
+                      "items": {
+                        "items": {
+                          "type": "number"
+                        },
+                        "maxItems": 3,
+                        "minItems": 2,
+                        "type": "array"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "LineString",
+                      "type": "string"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "coordinates": {
+                      "items": {
+                        "items": {
+                          "type": "number"
+                        },
+                        "maxItems": 3,
+                        "minItems": 2,
+                        "type": "array"
+                      },
+                      "minItems": 2,
+                      "type": "array"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "MultiLineString",
+                      "type": "string"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "coordinates": {
+                      "items": {
+                        "items": {
+                          "items": {
+                            "type": "number"
+                          },
+                          "maxItems": 3,
+                          "minItems": 2,
+                          "type": "array"
+                        },
+                        "minItems": 2,
+                        "type": "array"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "Polygon",
+                      "type": "string"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "coordinates": {
+                      "items": {
+                        "items": {
+                          "items": {
+                            "type": "number"
+                          },
+                          "maxItems": 3,
+                          "minItems": 2,
+                          "type": "array"
+                        },
+                        "minItems": 4,
+                        "type": "array"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "MultiPolygon",
+                      "type": "string"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "coordinates": {
+                      "items": {
+                        "items": {
+                          "items": {
+                            "items": {
+                              "type": "number"
+                            },
+                            "maxItems": 3,
+                            "minItems": 2,
+                            "type": "array"
+                          },
+                          "minItems": 4,
+                          "type": "array"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "$ref": "#/$defs/JsonValue"
+                },
+                "title": "Coordinates",
+                "type": "array"
+              },
+              "type": {
+                "enum": [
+                  "Point",
+                  "MultiPoint",
+                  "LineString",
+                  "MultiLineString",
+                  "Polygon",
+                  "MultiPolygon"
+                ],
+                "title": "Type",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "coordinates"
+            ],
+            "title": "Geometry",
+            "type": "object"
+          },
+          "JsonValue": {},
+          "SceneManifest": {
+            "additionalProperties": true,
+            "properties": {
+              "admin_areas": {
+                "items": {
+                  "$ref": "#/$defs/AdminAreaRecord"
+                },
+                "title": "Admin Areas",
+                "type": "array"
+              },
+              "aoi": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Geometry"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "artifacts": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "title": "Artifacts",
+                "type": "object"
+              },
+              "capabilities": {
+                "additionalProperties": {
+                  "enum": [
+                    "READ",
+                    "WRITE",
+                    "VALIDATE",
+                    "PASSTHROUGH_ONLY",
+                    "UNSUPPORTED"
+                  ],
+                  "type": "string"
+                },
+                "title": "Capabilities",
+                "type": "object"
+              },
+              "crs_confirmed": {
+                "default": false,
+                "title": "Crs Confirmed",
+                "type": "boolean"
+              },
+              "frozen": {
+                "default": false,
+                "title": "Frozen",
+                "type": "boolean"
+              },
+              "missing_items": {
+                "items": {
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "title": "Missing Items",
+                "type": "array"
+              },
+              "project_crs": {
+                "anyOf": [
+                  {
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Project Crs"
+              },
+              "project_uuid": {
+                "format": "uuid",
+                "title": "Project Uuid",
+                "type": "string"
+              },
+              "publication_status": {
+                "const": "NOT_PUBLISHED",
+                "default": "NOT_PUBLISHED",
+                "title": "Publication Status",
+                "type": "string"
+              },
+              "sample_kind": {
+                "enum": [
+                  "REAL",
+                  "SYNTHETIC_TEST"
+                ],
+                "title": "Sample Kind",
+                "type": "string"
+              },
+              "scene_uuid": {
+                "format": "uuid",
+                "title": "Scene Uuid",
+                "type": "string"
+              },
+              "sources": {
+                "items": {
+                  "$ref": "#/$defs/SourceRecord"
+                },
+                "title": "Sources",
+                "type": "array"
+              },
+              "versions": {
+                "$ref": "#/$defs/VersionSet"
+              }
+            },
+            "required": [
+              "scene_uuid",
+              "project_uuid",
+              "versions",
+              "sample_kind",
+              "project_crs"
+            ],
+            "title": "SceneManifest",
+            "type": "object"
+          },
+          "SourceIdentity": {
+            "additionalProperties": true,
+            "properties": {
+              "dataset_id": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Dataset Id",
+                "type": "string"
+              },
+              "native_id": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Native Id",
+                "type": "string"
+              },
+              "provider": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Provider",
+                "type": "string"
+              }
+            },
+            "required": [
+              "provider",
+              "dataset_id",
+              "native_id"
+            ],
+            "title": "SourceIdentity",
+            "type": "object"
+          },
+          "SourceRecord": {
+            "additionalProperties": true,
+            "properties": {
+              "captured_at": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Captured At",
+                "type": "string"
+              },
+              "confirmed": {
+                "default": false,
+                "title": "Confirmed",
+                "type": "boolean"
+              },
+              "identity": {
+                "$ref": "#/$defs/SourceIdentity"
+              },
+              "license": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "License",
+                "type": "string"
+              },
+              "object_count": {
+                "default": 0,
+                "minimum": 0,
+                "title": "Object Count",
+                "type": "integer"
+              },
+              "project_crs": {
+                "anyOf": [
+                  {
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Project Crs"
+              },
+              "query": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Query"
+              },
+              "server": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Server"
+              },
+              "sha256": {
+                "pattern": "^[a-f0-9]{64}$",
+                "title": "Sha256",
+                "type": "string"
+              },
+              "source_crs": {
+                "anyOf": [
+                  {
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Source Crs"
+              },
+              "source_uuid": {
+                "format": "uuid",
+                "title": "Source Uuid",
+                "type": "string"
+              },
+              "transformation": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Transformation"
+              }
+            },
+            "required": [
+              "source_uuid",
+              "identity",
+              "sha256",
+              "license",
+              "captured_at"
+            ],
+            "title": "SourceRecord",
+            "type": "object"
+          },
+          "VersionSet": {
+            "additionalProperties": true,
+            "properties": {
+              "evidence_model": {
+                "default": "1.0",
+                "pattern": "^1\\.[0-9]+(?:\\.[0-9]+)*$",
+                "title": "Evidence Model",
+                "type": "string"
+              },
+              "format": {
+                "default": "1.0",
+                "pattern": "^1\\.[0-9]+(?:\\.[0-9]+)*$",
+                "title": "Format",
+                "type": "string"
+              },
+              "producer": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Producer",
+                "type": "string"
+              },
+              "ruleset": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Ruleset",
+                "type": "string"
+              },
+              "schema": {
+                "default": "1.0",
+                "pattern": "^1\\.[0-9]+(?:\\.[0-9]+)*$",
+                "title": "Schema",
+                "type": "string"
+              },
+              "source_profile": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Source Profile",
+                "type": "string"
+              }
+            },
+            "required": [
+              "ruleset",
+              "producer",
+              "source_profile"
+            ],
+            "title": "VersionSet",
+            "type": "object"
+          }
         },
         "additionalProperties": false,
         "properties": {
@@ -876,20 +3710,42 @@
             "title": "Candidates",
             "type": "array"
           },
+          "context": {
+            "items": {
+              "$ref": "#/$defs/ContextFeature"
+            },
+            "title": "Context",
+            "type": "array"
+          },
+          "import_status": {
+            "enum": [
+              "MOCK_ONLY",
+              "READY",
+              "FAILED"
+            ],
+            "title": "Import Status",
+            "type": "string"
+          },
           "parameters": {
             "additionalProperties": {
               "$ref": "#/$defs/JsonValue"
             },
             "title": "Parameters",
             "type": "object"
+          },
+          "scene_manifest": {
+            "$ref": "#/$defs/SceneManifest"
           }
         },
         "required": [
           "candidates",
           "algorithm_status",
-          "parameters"
+          "parameters",
+          "scene_manifest",
+          "context",
+          "import_status"
         ],
-        "title": "PreviewData",
+        "title": "ScenePreviewData",
         "type": "object"
       },
       "risk": "WRITE"
@@ -949,6 +3805,96 @@
       "requires_crs": false,
       "result_data_schema": {
         "$defs": {
+          "AdminAreaRecord": {
+            "additionalProperties": true,
+            "properties": {
+              "confidence": {
+                "anyOf": [
+                  {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Confidence"
+              },
+              "confirmed": {
+                "default": false,
+                "title": "Confirmed",
+                "type": "boolean"
+              },
+              "fw_uuid": {
+                "format": "uuid",
+                "title": "Fw Uuid",
+                "type": "string"
+              },
+              "geometry": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Geometry"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "level": {
+                "anyOf": [
+                  {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Level"
+              },
+              "localized_names": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "title": "Localized Names",
+                "type": "object"
+              },
+              "official_code": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Official Code"
+              },
+              "original_name": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Original Name",
+                "type": "string"
+              },
+              "source_uuid": {
+                "format": "uuid",
+                "title": "Source Uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "fw_uuid",
+              "source_uuid",
+              "original_name"
+            ],
+            "title": "AdminAreaRecord",
+            "type": "object"
+          },
           "CandidateMetrics": {
             "additionalProperties": false,
             "properties": {
@@ -1042,7 +3988,609 @@
             "title": "CandidateSummary",
             "type": "object"
           },
-          "JsonValue": {}
+          "ContextFeature": {
+            "additionalProperties": true,
+            "properties": {
+              "crs": {
+                "anyOf": [
+                  {
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Crs"
+              },
+              "fw_uuid": {
+                "format": "uuid",
+                "title": "Fw Uuid",
+                "type": "string"
+              },
+              "geometry": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Geometry"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "native_id": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Native Id",
+                "type": "string"
+              },
+              "normalization_rule": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Normalization Rule"
+              },
+              "properties": {
+                "additionalProperties": {
+                  "$ref": "#/$defs/JsonValue"
+                },
+                "title": "Properties",
+                "type": "object"
+              },
+              "role": {
+                "enum": [
+                  "roads",
+                  "buildings",
+                  "admin"
+                ],
+                "title": "Role",
+                "type": "string"
+              },
+              "source_uuid": {
+                "format": "uuid",
+                "title": "Source Uuid",
+                "type": "string"
+              },
+              "stage": {
+                "enum": [
+                  "RAW",
+                  "NORMALIZED"
+                ],
+                "title": "Stage",
+                "type": "string"
+              }
+            },
+            "required": [
+              "fw_uuid",
+              "source_uuid",
+              "native_id",
+              "role",
+              "stage"
+            ],
+            "title": "ContextFeature",
+            "type": "object"
+          },
+          "Geometry": {
+            "additionalProperties": true,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "Point",
+                      "type": "string"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "coordinates": {
+                      "items": {
+                        "type": "number"
+                      },
+                      "maxItems": 3,
+                      "minItems": 2,
+                      "type": "array"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "MultiPoint",
+                      "type": "string"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "coordinates": {
+                      "items": {
+                        "items": {
+                          "type": "number"
+                        },
+                        "maxItems": 3,
+                        "minItems": 2,
+                        "type": "array"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "LineString",
+                      "type": "string"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "coordinates": {
+                      "items": {
+                        "items": {
+                          "type": "number"
+                        },
+                        "maxItems": 3,
+                        "minItems": 2,
+                        "type": "array"
+                      },
+                      "minItems": 2,
+                      "type": "array"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "MultiLineString",
+                      "type": "string"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "coordinates": {
+                      "items": {
+                        "items": {
+                          "items": {
+                            "type": "number"
+                          },
+                          "maxItems": 3,
+                          "minItems": 2,
+                          "type": "array"
+                        },
+                        "minItems": 2,
+                        "type": "array"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "Polygon",
+                      "type": "string"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "coordinates": {
+                      "items": {
+                        "items": {
+                          "items": {
+                            "type": "number"
+                          },
+                          "maxItems": 3,
+                          "minItems": 2,
+                          "type": "array"
+                        },
+                        "minItems": 4,
+                        "type": "array"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "MultiPolygon",
+                      "type": "string"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "coordinates": {
+                      "items": {
+                        "items": {
+                          "items": {
+                            "items": {
+                              "type": "number"
+                            },
+                            "maxItems": 3,
+                            "minItems": 2,
+                            "type": "array"
+                          },
+                          "minItems": 4,
+                          "type": "array"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "$ref": "#/$defs/JsonValue"
+                },
+                "title": "Coordinates",
+                "type": "array"
+              },
+              "type": {
+                "enum": [
+                  "Point",
+                  "MultiPoint",
+                  "LineString",
+                  "MultiLineString",
+                  "Polygon",
+                  "MultiPolygon"
+                ],
+                "title": "Type",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "coordinates"
+            ],
+            "title": "Geometry",
+            "type": "object"
+          },
+          "JsonValue": {},
+          "SceneManifest": {
+            "additionalProperties": true,
+            "properties": {
+              "admin_areas": {
+                "items": {
+                  "$ref": "#/$defs/AdminAreaRecord"
+                },
+                "title": "Admin Areas",
+                "type": "array"
+              },
+              "aoi": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Geometry"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "artifacts": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "title": "Artifacts",
+                "type": "object"
+              },
+              "capabilities": {
+                "additionalProperties": {
+                  "enum": [
+                    "READ",
+                    "WRITE",
+                    "VALIDATE",
+                    "PASSTHROUGH_ONLY",
+                    "UNSUPPORTED"
+                  ],
+                  "type": "string"
+                },
+                "title": "Capabilities",
+                "type": "object"
+              },
+              "crs_confirmed": {
+                "default": false,
+                "title": "Crs Confirmed",
+                "type": "boolean"
+              },
+              "frozen": {
+                "default": false,
+                "title": "Frozen",
+                "type": "boolean"
+              },
+              "missing_items": {
+                "items": {
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "title": "Missing Items",
+                "type": "array"
+              },
+              "project_crs": {
+                "anyOf": [
+                  {
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Project Crs"
+              },
+              "project_uuid": {
+                "format": "uuid",
+                "title": "Project Uuid",
+                "type": "string"
+              },
+              "publication_status": {
+                "const": "NOT_PUBLISHED",
+                "default": "NOT_PUBLISHED",
+                "title": "Publication Status",
+                "type": "string"
+              },
+              "sample_kind": {
+                "enum": [
+                  "REAL",
+                  "SYNTHETIC_TEST"
+                ],
+                "title": "Sample Kind",
+                "type": "string"
+              },
+              "scene_uuid": {
+                "format": "uuid",
+                "title": "Scene Uuid",
+                "type": "string"
+              },
+              "sources": {
+                "items": {
+                  "$ref": "#/$defs/SourceRecord"
+                },
+                "title": "Sources",
+                "type": "array"
+              },
+              "versions": {
+                "$ref": "#/$defs/VersionSet"
+              }
+            },
+            "required": [
+              "scene_uuid",
+              "project_uuid",
+              "versions",
+              "sample_kind",
+              "project_crs"
+            ],
+            "title": "SceneManifest",
+            "type": "object"
+          },
+          "SourceIdentity": {
+            "additionalProperties": true,
+            "properties": {
+              "dataset_id": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Dataset Id",
+                "type": "string"
+              },
+              "native_id": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Native Id",
+                "type": "string"
+              },
+              "provider": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Provider",
+                "type": "string"
+              }
+            },
+            "required": [
+              "provider",
+              "dataset_id",
+              "native_id"
+            ],
+            "title": "SourceIdentity",
+            "type": "object"
+          },
+          "SourceRecord": {
+            "additionalProperties": true,
+            "properties": {
+              "captured_at": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Captured At",
+                "type": "string"
+              },
+              "confirmed": {
+                "default": false,
+                "title": "Confirmed",
+                "type": "boolean"
+              },
+              "identity": {
+                "$ref": "#/$defs/SourceIdentity"
+              },
+              "license": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "License",
+                "type": "string"
+              },
+              "object_count": {
+                "default": 0,
+                "minimum": 0,
+                "title": "Object Count",
+                "type": "integer"
+              },
+              "project_crs": {
+                "anyOf": [
+                  {
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Project Crs"
+              },
+              "query": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Query"
+              },
+              "server": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Server"
+              },
+              "sha256": {
+                "pattern": "^[a-f0-9]{64}$",
+                "title": "Sha256",
+                "type": "string"
+              },
+              "source_crs": {
+                "anyOf": [
+                  {
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Source Crs"
+              },
+              "source_uuid": {
+                "format": "uuid",
+                "title": "Source Uuid",
+                "type": "string"
+              },
+              "transformation": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Transformation"
+              }
+            },
+            "required": [
+              "source_uuid",
+              "identity",
+              "sha256",
+              "license",
+              "captured_at"
+            ],
+            "title": "SourceRecord",
+            "type": "object"
+          },
+          "VersionSet": {
+            "additionalProperties": true,
+            "properties": {
+              "evidence_model": {
+                "default": "1.0",
+                "pattern": "^1\\.[0-9]+(?:\\.[0-9]+)*$",
+                "title": "Evidence Model",
+                "type": "string"
+              },
+              "format": {
+                "default": "1.0",
+                "pattern": "^1\\.[0-9]+(?:\\.[0-9]+)*$",
+                "title": "Format",
+                "type": "string"
+              },
+              "producer": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Producer",
+                "type": "string"
+              },
+              "ruleset": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Ruleset",
+                "type": "string"
+              },
+              "schema": {
+                "default": "1.0",
+                "pattern": "^1\\.[0-9]+(?:\\.[0-9]+)*$",
+                "title": "Schema",
+                "type": "string"
+              },
+              "source_profile": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Source Profile",
+                "type": "string"
+              }
+            },
+            "required": [
+              "ruleset",
+              "producer",
+              "source_profile"
+            ],
+            "title": "VersionSet",
+            "type": "object"
+          }
         },
         "additionalProperties": false,
         "properties": {
@@ -1061,20 +4609,42 @@
             "title": "Candidates",
             "type": "array"
           },
+          "context": {
+            "items": {
+              "$ref": "#/$defs/ContextFeature"
+            },
+            "title": "Context",
+            "type": "array"
+          },
+          "import_status": {
+            "enum": [
+              "MOCK_ONLY",
+              "READY",
+              "FAILED"
+            ],
+            "title": "Import Status",
+            "type": "string"
+          },
           "parameters": {
             "additionalProperties": {
               "$ref": "#/$defs/JsonValue"
             },
             "title": "Parameters",
             "type": "object"
+          },
+          "scene_manifest": {
+            "$ref": "#/$defs/SceneManifest"
           }
         },
         "required": [
           "candidates",
           "algorithm_status",
-          "parameters"
+          "parameters",
+          "scene_manifest",
+          "context",
+          "import_status"
         ],
-        "title": "PreviewData",
+        "title": "ScenePreviewData",
         "type": "object"
       },
       "risk": "WRITE"
@@ -1297,13 +4867,168 @@
       "label_key": "command.scene.build_package",
       "parameters_schema": {
         "additionalProperties": false,
-        "properties": {},
-        "title": "NoParameters",
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "confirm_admin": {
+                  "const": true
+                }
+              },
+              "required": [
+                "confirm_admin"
+              ]
+            },
+            "then": {
+              "properties": {
+                "admin_area_uuid": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "admin_area_uuid"
+              ]
+            }
+          }
+        ],
+        "properties": {
+          "admin_area_uuid": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Admin Area Uuid"
+          },
+          "confirm_admin": {
+            "default": false,
+            "title": "Confirm Admin",
+            "type": "boolean"
+          },
+          "mapping_ref": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Mapping Ref"
+          },
+          "source_uuids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Source Uuids",
+            "type": "array"
+          }
+        },
+        "title": "BuildPackageParameters",
         "type": "object"
       },
       "requires_crs": true,
       "result_data_schema": {
         "$defs": {
+          "AdminAreaRecord": {
+            "additionalProperties": true,
+            "properties": {
+              "confidence": {
+                "anyOf": [
+                  {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Confidence"
+              },
+              "confirmed": {
+                "default": false,
+                "title": "Confirmed",
+                "type": "boolean"
+              },
+              "fw_uuid": {
+                "format": "uuid",
+                "title": "Fw Uuid",
+                "type": "string"
+              },
+              "geometry": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Geometry"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "level": {
+                "anyOf": [
+                  {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Level"
+              },
+              "localized_names": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "title": "Localized Names",
+                "type": "object"
+              },
+              "official_code": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Official Code"
+              },
+              "original_name": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Original Name",
+                "type": "string"
+              },
+              "source_uuid": {
+                "format": "uuid",
+                "title": "Source Uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "fw_uuid",
+              "source_uuid",
+              "original_name"
+            ],
+            "title": "AdminAreaRecord",
+            "type": "object"
+          },
           "CandidateMetrics": {
             "additionalProperties": false,
             "properties": {
@@ -1397,7 +5122,609 @@
             "title": "CandidateSummary",
             "type": "object"
           },
-          "JsonValue": {}
+          "ContextFeature": {
+            "additionalProperties": true,
+            "properties": {
+              "crs": {
+                "anyOf": [
+                  {
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Crs"
+              },
+              "fw_uuid": {
+                "format": "uuid",
+                "title": "Fw Uuid",
+                "type": "string"
+              },
+              "geometry": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Geometry"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "native_id": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Native Id",
+                "type": "string"
+              },
+              "normalization_rule": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Normalization Rule"
+              },
+              "properties": {
+                "additionalProperties": {
+                  "$ref": "#/$defs/JsonValue"
+                },
+                "title": "Properties",
+                "type": "object"
+              },
+              "role": {
+                "enum": [
+                  "roads",
+                  "buildings",
+                  "admin"
+                ],
+                "title": "Role",
+                "type": "string"
+              },
+              "source_uuid": {
+                "format": "uuid",
+                "title": "Source Uuid",
+                "type": "string"
+              },
+              "stage": {
+                "enum": [
+                  "RAW",
+                  "NORMALIZED"
+                ],
+                "title": "Stage",
+                "type": "string"
+              }
+            },
+            "required": [
+              "fw_uuid",
+              "source_uuid",
+              "native_id",
+              "role",
+              "stage"
+            ],
+            "title": "ContextFeature",
+            "type": "object"
+          },
+          "Geometry": {
+            "additionalProperties": true,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "Point",
+                      "type": "string"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "coordinates": {
+                      "items": {
+                        "type": "number"
+                      },
+                      "maxItems": 3,
+                      "minItems": 2,
+                      "type": "array"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "MultiPoint",
+                      "type": "string"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "coordinates": {
+                      "items": {
+                        "items": {
+                          "type": "number"
+                        },
+                        "maxItems": 3,
+                        "minItems": 2,
+                        "type": "array"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "LineString",
+                      "type": "string"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "coordinates": {
+                      "items": {
+                        "items": {
+                          "type": "number"
+                        },
+                        "maxItems": 3,
+                        "minItems": 2,
+                        "type": "array"
+                      },
+                      "minItems": 2,
+                      "type": "array"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "MultiLineString",
+                      "type": "string"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "coordinates": {
+                      "items": {
+                        "items": {
+                          "items": {
+                            "type": "number"
+                          },
+                          "maxItems": 3,
+                          "minItems": 2,
+                          "type": "array"
+                        },
+                        "minItems": 2,
+                        "type": "array"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "Polygon",
+                      "type": "string"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "coordinates": {
+                      "items": {
+                        "items": {
+                          "items": {
+                            "type": "number"
+                          },
+                          "maxItems": 3,
+                          "minItems": 2,
+                          "type": "array"
+                        },
+                        "minItems": 4,
+                        "type": "array"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "MultiPolygon",
+                      "type": "string"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "coordinates": {
+                      "items": {
+                        "items": {
+                          "items": {
+                            "items": {
+                              "type": "number"
+                            },
+                            "maxItems": 3,
+                            "minItems": 2,
+                            "type": "array"
+                          },
+                          "minItems": 4,
+                          "type": "array"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "$ref": "#/$defs/JsonValue"
+                },
+                "title": "Coordinates",
+                "type": "array"
+              },
+              "type": {
+                "enum": [
+                  "Point",
+                  "MultiPoint",
+                  "LineString",
+                  "MultiLineString",
+                  "Polygon",
+                  "MultiPolygon"
+                ],
+                "title": "Type",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "coordinates"
+            ],
+            "title": "Geometry",
+            "type": "object"
+          },
+          "JsonValue": {},
+          "SceneManifest": {
+            "additionalProperties": true,
+            "properties": {
+              "admin_areas": {
+                "items": {
+                  "$ref": "#/$defs/AdminAreaRecord"
+                },
+                "title": "Admin Areas",
+                "type": "array"
+              },
+              "aoi": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Geometry"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "artifacts": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "title": "Artifacts",
+                "type": "object"
+              },
+              "capabilities": {
+                "additionalProperties": {
+                  "enum": [
+                    "READ",
+                    "WRITE",
+                    "VALIDATE",
+                    "PASSTHROUGH_ONLY",
+                    "UNSUPPORTED"
+                  ],
+                  "type": "string"
+                },
+                "title": "Capabilities",
+                "type": "object"
+              },
+              "crs_confirmed": {
+                "default": false,
+                "title": "Crs Confirmed",
+                "type": "boolean"
+              },
+              "frozen": {
+                "default": false,
+                "title": "Frozen",
+                "type": "boolean"
+              },
+              "missing_items": {
+                "items": {
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "title": "Missing Items",
+                "type": "array"
+              },
+              "project_crs": {
+                "anyOf": [
+                  {
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Project Crs"
+              },
+              "project_uuid": {
+                "format": "uuid",
+                "title": "Project Uuid",
+                "type": "string"
+              },
+              "publication_status": {
+                "const": "NOT_PUBLISHED",
+                "default": "NOT_PUBLISHED",
+                "title": "Publication Status",
+                "type": "string"
+              },
+              "sample_kind": {
+                "enum": [
+                  "REAL",
+                  "SYNTHETIC_TEST"
+                ],
+                "title": "Sample Kind",
+                "type": "string"
+              },
+              "scene_uuid": {
+                "format": "uuid",
+                "title": "Scene Uuid",
+                "type": "string"
+              },
+              "sources": {
+                "items": {
+                  "$ref": "#/$defs/SourceRecord"
+                },
+                "title": "Sources",
+                "type": "array"
+              },
+              "versions": {
+                "$ref": "#/$defs/VersionSet"
+              }
+            },
+            "required": [
+              "scene_uuid",
+              "project_uuid",
+              "versions",
+              "sample_kind",
+              "project_crs"
+            ],
+            "title": "SceneManifest",
+            "type": "object"
+          },
+          "SourceIdentity": {
+            "additionalProperties": true,
+            "properties": {
+              "dataset_id": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Dataset Id",
+                "type": "string"
+              },
+              "native_id": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Native Id",
+                "type": "string"
+              },
+              "provider": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Provider",
+                "type": "string"
+              }
+            },
+            "required": [
+              "provider",
+              "dataset_id",
+              "native_id"
+            ],
+            "title": "SourceIdentity",
+            "type": "object"
+          },
+          "SourceRecord": {
+            "additionalProperties": true,
+            "properties": {
+              "captured_at": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Captured At",
+                "type": "string"
+              },
+              "confirmed": {
+                "default": false,
+                "title": "Confirmed",
+                "type": "boolean"
+              },
+              "identity": {
+                "$ref": "#/$defs/SourceIdentity"
+              },
+              "license": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "License",
+                "type": "string"
+              },
+              "object_count": {
+                "default": 0,
+                "minimum": 0,
+                "title": "Object Count",
+                "type": "integer"
+              },
+              "project_crs": {
+                "anyOf": [
+                  {
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Project Crs"
+              },
+              "query": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Query"
+              },
+              "server": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Server"
+              },
+              "sha256": {
+                "pattern": "^[a-f0-9]{64}$",
+                "title": "Sha256",
+                "type": "string"
+              },
+              "source_crs": {
+                "anyOf": [
+                  {
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Source Crs"
+              },
+              "source_uuid": {
+                "format": "uuid",
+                "title": "Source Uuid",
+                "type": "string"
+              },
+              "transformation": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Transformation"
+              }
+            },
+            "required": [
+              "source_uuid",
+              "identity",
+              "sha256",
+              "license",
+              "captured_at"
+            ],
+            "title": "SourceRecord",
+            "type": "object"
+          },
+          "VersionSet": {
+            "additionalProperties": true,
+            "properties": {
+              "evidence_model": {
+                "default": "1.0",
+                "pattern": "^1\\.[0-9]+(?:\\.[0-9]+)*$",
+                "title": "Evidence Model",
+                "type": "string"
+              },
+              "format": {
+                "default": "1.0",
+                "pattern": "^1\\.[0-9]+(?:\\.[0-9]+)*$",
+                "title": "Format",
+                "type": "string"
+              },
+              "producer": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Producer",
+                "type": "string"
+              },
+              "ruleset": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Ruleset",
+                "type": "string"
+              },
+              "schema": {
+                "default": "1.0",
+                "pattern": "^1\\.[0-9]+(?:\\.[0-9]+)*$",
+                "title": "Schema",
+                "type": "string"
+              },
+              "source_profile": {
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Source Profile",
+                "type": "string"
+              }
+            },
+            "required": [
+              "ruleset",
+              "producer",
+              "source_profile"
+            ],
+            "title": "VersionSet",
+            "type": "object"
+          }
         },
         "additionalProperties": false,
         "properties": {
@@ -1416,20 +5743,42 @@
             "title": "Candidates",
             "type": "array"
           },
+          "context": {
+            "items": {
+              "$ref": "#/$defs/ContextFeature"
+            },
+            "title": "Context",
+            "type": "array"
+          },
+          "import_status": {
+            "enum": [
+              "MOCK_ONLY",
+              "READY",
+              "FAILED"
+            ],
+            "title": "Import Status",
+            "type": "string"
+          },
           "parameters": {
             "additionalProperties": {
               "$ref": "#/$defs/JsonValue"
             },
             "title": "Parameters",
             "type": "object"
+          },
+          "scene_manifest": {
+            "$ref": "#/$defs/SceneManifest"
           }
         },
         "required": [
           "candidates",
           "algorithm_status",
-          "parameters"
+          "parameters",
+          "scene_manifest",
+          "context",
+          "import_status"
         ],
-        "title": "PreviewData",
+        "title": "ScenePreviewData",
         "type": "object"
       },
       "risk": "WRITE"
