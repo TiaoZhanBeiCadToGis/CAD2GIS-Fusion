@@ -1,5 +1,8 @@
 # Local context and offline scene containers
 
+The optional [OSM acquisition API](OSM_CONTEXT.md) produces registered local
+resources for this same preview/package pipeline, retaining original responses.
+
 Task 2A provides a domain API for registered local GeoPackage/Shapefile resources.
 Native QGIS/Agent UI and engineering workspace creation remain later integration
 tasks. Contract 1.2 provides the shared read boundary described below. External

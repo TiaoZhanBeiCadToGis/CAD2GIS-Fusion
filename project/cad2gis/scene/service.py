@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Literal
 from uuid import UUID, uuid4
 
-from pydantic import Field, StrictBool
+from pydantic import Field, JsonValue, StrictBool
 
 from cad2gis.commands.adapters.survey import (
     _sha,
@@ -55,6 +55,10 @@ class ContextResource(WireModel):
     layer: Text | None = None
     license: Text = "NOT_RECORDED"
     captured_at: Text = "NOT_RECORDED"
+    attachments: list[Text] = Field(default_factory=list)
+    acquisition: dict[str, JsonValue] = Field(default_factory=dict)
+    missing_items: list[Text] = Field(default_factory=list)
+    sample_kind: Literal["REAL", "SYNTHETIC_TEST"] | None = None
 
 
 class CRSDecision(WireModel):
@@ -198,6 +202,15 @@ class SceneService:
                 if p.suffix.lower() in {".shp", ".shx", ".dbf", ".prj", ".cpg", ".qix"}
             )
         )
+        for name in resource.attachments:
+            if (
+                Path(name).name != name
+                or any(x in name for x in ("/", "\\", ":"))
+                or Path(name).suffix.lower() not in {".json", ".txt"}
+                or name in {p.name for p in files}
+            ):
+                raise SceneError("INVALID_REQUEST", reason="SOURCE_ATTACHMENT_UNSAFE")
+            files.append(path.parent / name)
         if any(p.is_symlink() or not p.is_file() for p in files):
             raise SceneError("INVALID_REQUEST", reason="PUBLIC_REFERENCE_UNSAFE")
         return resource, path, files
@@ -216,6 +229,13 @@ class SceneService:
             resource, path, files = self.source_files(source_ref)
             if resource.role != role:
                 raise SceneError("INVALID_REQUEST", reason="RESOURCE_ROLE_MISMATCH")
+            if (
+                resource.sample_kind is not None
+                and resource.sample_kind != self.sample_kind
+            ):
+                raise SceneError(
+                    "INVALID_REQUEST", reason="SOURCE_SAMPLE_KIND_MISMATCH"
+                )
             if not isinstance(mapping, dict) or "source_properties" in mapping:
                 raise SceneError("INVALID_REQUEST", reason="RESERVED_MAPPING_TARGET")
             decision = CRSDecision.model_validate(crs_decision.to_record())
@@ -259,6 +279,7 @@ class SceneService:
                 else None
             )
             missing = [] if usable else ["CRS_UNCONFIRMED"]
+            missing.extend(resource.missing_items)
             if resource.license == "NOT_RECORDED":
                 missing.append("SOURCE_LICENSE_NOT_RECORDED")
             identity = SourceIdentity(
@@ -287,6 +308,11 @@ class SceneService:
                 role=role,
                 crs_decision=decision.to_record(),
                 crs_actor_id=self.actor_id,
+                **(
+                    {"acquisition": resource.acquisition}
+                    if resource.acquisition
+                    else {}
+                ),
             )
             features, evidence, admin_areas = [], [], []
             identifiers = set()
