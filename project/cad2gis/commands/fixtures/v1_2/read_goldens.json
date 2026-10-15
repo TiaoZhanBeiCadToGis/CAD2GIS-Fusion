@@ -1,0 +1,276 @@
+{
+  "contract_version": "1.2",
+  "examples": [
+    {
+      "parameters": {},
+      "result": {
+        "command_id": "scene.inspect",
+        "contract_version": "1.2",
+        "data": {
+          "counts": {
+            "admin_candidates": 0,
+            "context_normalized": 0,
+            "context_raw": 1,
+            "engineering_objects": 0,
+            "issues": 0
+          },
+          "manifest": {
+            "admin_areas": [],
+            "aoi": null,
+            "artifacts": {},
+            "capabilities": {},
+            "crs_confirmed": true,
+            "frozen": false,
+            "input_role": "PUBLIC_CONTEXT",
+            "missing_items": [
+              "ENGINEERING_WORKSPACE_NOT_CREATED"
+            ],
+            "project_crs": "EPSG:3857",
+            "project_uuid": "00000000-0000-0000-0000-000000000051",
+            "publication_status": "NOT_PUBLISHED",
+            "sample_kind": "SYNTHETIC_TEST",
+            "scene_uuid": "00000000-0000-0000-0000-000000000052",
+            "scope": "CONTEXT_ONLY",
+            "sources": [
+              {
+                "captured_at": "NOT_RECORDED",
+                "confirmed": false,
+                "identity": {
+                  "dataset_id": "scene-golden",
+                  "native_id": "source-83",
+                  "provider": "SYNTHETIC_TEST"
+                },
+                "license": "NOT_RECORDED",
+                "object_count": 0,
+                "project_crs": null,
+                "query": null,
+                "server": null,
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "source_crs": null,
+                "source_uuid": "00000000-0000-0000-0000-000000000053",
+                "transformation": null
+              }
+            ],
+            "versions": {
+              "evidence_model": "1.0",
+              "format": "1.0",
+              "producer": "SyntheticSceneFixture",
+              "ruleset": "test-context-v1",
+              "schema": "1.0",
+              "source_profile": "synthetic"
+            }
+          },
+          "revision": 0
+        },
+        "error": null,
+        "input_role": "PUBLIC_CONTEXT",
+        "page": null,
+        "preview": null,
+        "provenance": "REAL",
+        "receipt": null,
+        "request_id": "00000000-0000-0000-0000-00000000005b",
+        "sample_kind": "SYNTHETIC_TEST",
+        "status": "SUCCEEDED"
+      }
+    },
+    {
+      "parameters": {
+        "limit": 1,
+        "role": "roads"
+      },
+      "result": {
+        "command_id": "context.inspect",
+        "contract_version": "1.2",
+        "data": {
+          "items": [
+            {
+              "crs": "EPSG:3857",
+              "fw_uuid": "00000000-0000-0000-0000-000000000054",
+              "geometry": {
+                "coordinates": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    0
+                  ]
+                ],
+                "type": "LineString"
+              },
+              "native_id": "road-1",
+              "normalization_rule": null,
+              "properties": {
+                "name": "Synthetic road",
+                "vendor": "UNKNOWN_VALUE"
+              },
+              "role": "roads",
+              "source_uuid": "00000000-0000-0000-0000-000000000053",
+              "stage": "RAW"
+            }
+          ]
+        },
+        "error": null,
+        "input_role": "PUBLIC_CONTEXT",
+        "page": {
+          "limit": 1,
+          "next_offset": null,
+          "offset": 0,
+          "total": 1
+        },
+        "preview": null,
+        "provenance": "REAL",
+        "receipt": null,
+        "request_id": "00000000-0000-0000-0000-00000000005c",
+        "sample_kind": "SYNTHETIC_TEST",
+        "status": "SUCCEEDED"
+      }
+    },
+    {
+      "parameters": {
+        "stage": "NORMALIZED"
+      },
+      "result": {
+        "command_id": "context.inspect",
+        "contract_version": "1.2",
+        "data": {
+          "items": []
+        },
+        "error": null,
+        "input_role": "PUBLIC_CONTEXT",
+        "page": {
+          "limit": 50,
+          "next_offset": null,
+          "offset": 0,
+          "total": 0
+        },
+        "preview": null,
+        "provenance": "REAL",
+        "receipt": null,
+        "request_id": "00000000-0000-0000-0000-00000000005d",
+        "sample_kind": "SYNTHETIC_TEST",
+        "status": "SUCCEEDED"
+      }
+    },
+    {
+      "parameters": {
+        "feature_uuid": "00000000-0000-0000-0000-000000000054"
+      },
+      "result": {
+        "command_id": "context.details",
+        "contract_version": "1.2",
+        "data": {
+          "admin_areas": [],
+          "evidence": [],
+          "feature": {
+            "crs": "EPSG:3857",
+            "fw_uuid": "00000000-0000-0000-0000-000000000054",
+            "geometry": {
+              "coordinates": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ]
+              ],
+              "type": "LineString"
+            },
+            "native_id": "road-1",
+            "normalization_rule": null,
+            "properties": {
+              "name": "Synthetic road",
+              "vendor": "UNKNOWN_VALUE"
+            },
+            "role": "roads",
+            "source_uuid": "00000000-0000-0000-0000-000000000053",
+            "stage": "RAW"
+          },
+          "issues": [],
+          "raw_feature": null,
+          "source": {
+            "captured_at": "NOT_RECORDED",
+            "confirmed": false,
+            "identity": {
+              "dataset_id": "scene-golden",
+              "native_id": "source-83",
+              "provider": "SYNTHETIC_TEST"
+            },
+            "license": "NOT_RECORDED",
+            "object_count": 0,
+            "project_crs": null,
+            "query": null,
+            "server": null,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "source_crs": null,
+            "source_uuid": "00000000-0000-0000-0000-000000000053",
+            "transformation": null
+          }
+        },
+        "error": null,
+        "input_role": "PUBLIC_CONTEXT",
+        "page": null,
+        "preview": null,
+        "provenance": "REAL",
+        "receipt": null,
+        "request_id": "00000000-0000-0000-0000-00000000005e",
+        "sample_kind": "SYNTHETIC_TEST",
+        "status": "SUCCEEDED"
+      }
+    },
+    {
+      "parameters": {
+        "feature_uuid": "00000000-0000-0000-0000-0000000003e7"
+      },
+      "result": {
+        "command_id": "context.details",
+        "contract_version": "1.2",
+        "data": {},
+        "error": {
+          "code": "NOT_FOUND",
+          "details": {
+            "field": "feature_uuid"
+          },
+          "message_key": "error.not_found",
+          "retryable": false
+        },
+        "input_role": null,
+        "page": null,
+        "preview": null,
+        "provenance": "REAL",
+        "receipt": null,
+        "request_id": "00000000-0000-0000-0000-00000000005f",
+        "sample_kind": null,
+        "status": "FAILED"
+      }
+    },
+    {
+      "parameters": {
+        "role": "IMB"
+      },
+      "result": {
+        "command_id": "context.inspect",
+        "contract_version": "1.2",
+        "data": {},
+        "error": {
+          "code": "INVALID_REQUEST",
+          "details": {},
+          "message_key": "error.invalid_request",
+          "retryable": false
+        },
+        "input_role": null,
+        "page": null,
+        "preview": null,
+        "provenance": "REAL",
+        "receipt": null,
+        "request_id": "00000000-0000-0000-0000-000000000060",
+        "sample_kind": null,
+        "status": "FAILED"
+      }
+    }
+  ],
+  "sample_kind": "SYNTHETIC_TEST"
+}

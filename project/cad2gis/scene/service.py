@@ -104,6 +104,7 @@ class SceneService:
         aoi: Geometry | None = None,
         ruleset_version="LOCAL_CONTEXT_V1",
         max_features=20_000,
+        scratch_root: Path | None = None,
     ):
         from pyproj import CRS
 
@@ -116,6 +117,17 @@ class SceneService:
         if self.root.is_symlink() or not self.root.is_dir():
             raise SceneError("INVALID_REQUEST", reason="RESOURCE_ROOT_UNSAFE")
         self.root = self.root.resolve(strict=True)
+        self.scratch_root = (
+            Path(scratch_root).absolute() if scratch_root is not None else None
+        )
+        if self.scratch_root is not None:
+            if (
+                self.scratch_root.is_symlink()
+                or self.scratch_root.resolve().is_relative_to(self.root)
+            ):
+                raise ValueError("scratch directory must be outside registered sources")
+            self.scratch_root.mkdir(parents=True, exist_ok=True)
+            self.scratch_root = self.scratch_root.resolve(strict=True)
         self.resources = {
             x.source_ref: ContextResource.model_validate(x.to_record())
             for x in resources
@@ -193,10 +205,11 @@ class SceneService:
     def prepare_context(
         self, source_ref, role, mapping, crs_decision, *, cancelled=None
     ):
-        import pyogrio
         from pyogrio.errors import DataLayerError, DataSourceError
         from pyproj import CRS
         from shapely.geometry import shape
+
+        from .importers import read_verified_frame
 
         try:
             check_cancelled(cancelled)
@@ -211,19 +224,15 @@ class SceneService:
             ):
                 raise SceneError("CONTEXT_MISMATCH", reason="PROJECT_CRS_MISMATCH")
             before = {p.name: _sha(p) for p in files}
-            if path.suffix.lower() == ".gpkg":
-                layers = [str(x[0]) for x in pyogrio.list_layers(path)]
-                if any(
-                    "hidden_truth" in x.casefold() or "ground_truth" in x.casefold()
-                    for x in layers
-                ):
-                    raise SceneError("INVALID_REQUEST", reason="PUBLIC_TRUTH_LEAKAGE")
-                layer = resource.layer or (layers[0] if len(layers) == 1 else None)
-                if layer is None or layer not in layers:
-                    raise SceneError("INVALID_REQUEST", reason="SOURCE_LAYER_REQUIRED")
-            else:
-                layer = None
-            frame = pyogrio.read_dataframe(path, layer=layer)
+            frame, layer = read_verified_frame(
+                resource,
+                path,
+                files,
+                before,
+                max_features=self.max_features,
+                cancelled=cancelled,
+                scratch_root=self.scratch_root,
+            )
             if frame.empty or len(frame) > self.max_features:
                 raise SceneError(
                     "IMPORT_FAILED", reason="SOURCE_FEATURE_LIMIT_OR_EMPTY"

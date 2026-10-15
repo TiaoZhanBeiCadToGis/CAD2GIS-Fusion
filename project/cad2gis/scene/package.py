@@ -111,6 +111,7 @@ def _write_context(package, path):
 def build_scene_package(
     service, previews, output_dir, *, admin_confirmation=None, cancelled=None
 ):
+    from .administration import cross_source_conflicts
     from .service import AdminConfirmation
 
     try:
@@ -204,7 +205,11 @@ def build_scene_package(
                 [x for preview in ordered for x in preview.evidence],
                 key=lambda x: str(x.fw_uuid),
             ),
-            issues=[x for preview in ordered for x in preview.issues],
+            issues=sorted(
+                [x for preview in ordered for x in preview.issues]
+                + cross_source_conflicts(areas, service.project_uuid),
+                key=lambda x: str(x.fw_uuid),
+            ),
         )
         digest = business_digest(package)
         destination = Path(output_dir).absolute()
@@ -310,6 +315,8 @@ def load_scene_package(directory):
 
     from cad2gis.commands.adapters.survey import geometry_record, json_value
 
+    from .importers import require_static_database
+
     try:
         root = Path(directory)
         if root.is_symlink() or not root.is_dir():
@@ -349,6 +356,7 @@ def load_scene_package(directory):
                 current = current.parent
             if _sha(path) != record["sha256"] or path.stat().st_size != record["size"]:
                 raise SceneError("INVALID_REQUEST", reason="SCENE_HASH_MISMATCH")
+            require_static_database(path)
         package = EngineeringPackage.model_validate(_read_json(root / "scene.json"))
         if (
             manifest.get("scope") != "CONTEXT_ONLY"

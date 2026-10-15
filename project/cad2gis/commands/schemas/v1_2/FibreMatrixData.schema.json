@@ -1,0 +1,119 @@
+{
+  "$defs": {
+    "FibreCell": {
+      "additionalProperties": false,
+      "properties": {
+        "available_for_design": {
+          "title": "Available For Design",
+          "type": "boolean"
+        },
+        "certainty": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Certainty",
+          "type": "string"
+        },
+        "connection_state": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Connection State",
+          "type": "string"
+        },
+        "fibre_no": {
+          "title": "Fibre No",
+          "type": "integer"
+        },
+        "fw_uuid": {
+          "format": "uuid",
+          "title": "Fw Uuid",
+          "type": "string"
+        },
+        "global_no": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Global No"
+        },
+        "service_state": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Service State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fw_uuid",
+        "global_no",
+        "fibre_no",
+        "service_state",
+        "connection_state",
+        "certainty",
+        "available_for_design"
+      ],
+      "title": "FibreCell",
+      "type": "object"
+    },
+    "FibreTube": {
+      "additionalProperties": false,
+      "properties": {
+        "fibres": {
+          "items": {
+            "$ref": "#/$defs/FibreCell"
+          },
+          "title": "Fibres",
+          "type": "array"
+        },
+        "tube_no": {
+          "title": "Tube No",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "tube_no",
+        "fibres"
+      ],
+      "title": "FibreTube",
+      "type": "object"
+    }
+  },
+  "$id": "urn:fiberweave:g1:1.2:FibreMatrixData",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "cable_uuid": {
+      "format": "uuid",
+      "title": "Cable Uuid",
+      "type": "string"
+    },
+    "capacity": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Capacity"
+    },
+    "tubes": {
+      "items": {
+        "$ref": "#/$defs/FibreTube"
+      },
+      "title": "Tubes",
+      "type": "array"
+    }
+  },
+  "required": [
+    "cable_uuid",
+    "capacity",
+    "tubes"
+  ],
+  "title": "FibreMatrixData",
+  "type": "object"
+}

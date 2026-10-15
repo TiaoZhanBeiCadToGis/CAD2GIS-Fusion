@@ -129,7 +129,7 @@ class RealCommandProvider:
         *,
         allowed_channel: Literal["QGIS", "SCRIPT", "AGENT"],
         actor_id: str,
-        contract_version: Literal["1.0", "1.1"] = "1.0",
+        contract_version: Literal["1.0", "1.1", "1.2"] = "1.0",
     ):
         if allowed_channel not in {"QGIS", "SCRIPT", "AGENT"}:
             raise ValueError("trusted channel required")
@@ -147,16 +147,28 @@ class RealCommandProvider:
             )
             self._parameters, self._payloads = PARAMETER_MODELS, READ_PAYLOADS
             catalog = descriptors()
-        elif contract_version == "1.1":
-            from . import v1_1
+        elif contract_version in {"1.1", "1.2"}:
+            if contract_version == "1.1":
+                from . import v1_1 as versioned
+            else:
+                from . import v1_2 as versioned
 
             self._request_type, self._result_type, self._execution_type = (
-                v1_1.CommandRequestV1_1,
-                v1_1.CommandResultV1_1,
-                v1_1.CommandExecutionV1_1,
+                getattr(
+                    versioned, "CommandRequestV" + contract_version.replace(".", "_")
+                ),
+                getattr(
+                    versioned, "CommandResultV" + contract_version.replace(".", "_")
+                ),
+                getattr(
+                    versioned, "CommandExecutionV" + contract_version.replace(".", "_")
+                ),
             )
-            self._parameters, self._payloads = v1_1.PARAMETER_MODELS, v1_1.READ_PAYLOADS
-            catalog = v1_1.descriptors()
+            self._parameters, self._payloads = (
+                versioned.PARAMETER_MODELS,
+                versioned.READ_PAYLOADS,
+            )
+            catalog = versioned.descriptors()
         else:
             raise ValueError("unsupported command contract version")
         self._catalog = {d.command_id: d for d in catalog}
@@ -186,20 +198,26 @@ class RealCommandProvider:
     def _candidate_rows(self, snapshot):
         return (
             snapshot.rich_candidates
-            if self._version == "1.1" and snapshot.rich_candidates is not None
+            if self._version != "1.0" and snapshot.rich_candidates is not None
             else snapshot.candidates
         )
 
     def _supports(self, key, snapshot):
+        if self._version == "1.2" and key in {
+            "scene.inspect",
+            "context.inspect",
+            "context.details",
+        }:
+            return True
         if key == "design.compare_candidates":
             return self._candidate_rows(snapshot) is not None
-        if self._version == "1.1" and key in {
+        if self._version != "1.0" and key in {
             "object.details",
             "evidence.inspect",
             "relation.inspect",
         }:
             return True
-        if self._version == "1.1" and key in TOPOLOGY_PARAMETERS:
+        if self._version != "1.0" and key in TOPOLOGY_PARAMETERS:
             return snapshot.native_topology is not None
         return key in self._READS
 
@@ -291,6 +309,75 @@ class RealCommandProvider:
     def _read(self, req, snapshot, params):
         package = snapshot.package
         key = req.command_id
+        if key == "scene.inspect":
+            return {
+                "manifest": package.manifest.to_record(),
+                "revision": package.revision,
+                "counts": {
+                    "context_raw": sum(x.stage == "RAW" for x in package.context),
+                    "context_normalized": sum(
+                        x.stage == "NORMALIZED" for x in package.context
+                    ),
+                    "engineering_objects": len(package.objects),
+                    "admin_candidates": len(package.manifest.admin_areas),
+                    "issues": len(package.issues),
+                },
+            }, None
+        if key == "context.inspect":
+            if params["source_uuid"] is not None and UUID(
+                params["source_uuid"]
+            ) not in {x.source_uuid for x in package.manifest.sources}:
+                raise SnapshotError("NOT_FOUND", field="source_uuid")
+            return self._page(
+                [
+                    x
+                    for x in package.context
+                    if (params["role"] is None or x.role == params["role"])
+                    and (params["stage"] is None or x.stage == params["stage"])
+                    and (
+                        params["source_uuid"] is None
+                        or str(x.source_uuid) == params["source_uuid"]
+                    )
+                ],
+                params,
+            )
+        if key == "context.details":
+            target = UUID(params["feature_uuid"])
+            feature = next((x for x in package.context if x.fw_uuid == target), None)
+            if feature is None:
+                raise SnapshotError("NOT_FOUND", field="feature_uuid")
+            raw = next(
+                (
+                    x
+                    for x in package.context
+                    if str(x.fw_uuid) == getattr(feature, "raw_feature_uuid", None)
+                ),
+                None,
+            )
+            areas = [
+                x
+                for x in package.manifest.admin_areas
+                if getattr(x, "derived_from_context_uuid", None) == str(target)
+            ]
+            targets = {target, *(x.fw_uuid for x in areas)}
+            return {
+                "feature": feature.to_record(),
+                "raw_feature": raw.to_record() if raw else None,
+                "source": next(
+                    x.to_record()
+                    for x in package.manifest.sources
+                    if x.source_uuid == feature.source_uuid
+                ),
+                "evidence": [
+                    x.to_record() for x in package.evidence if x.object_uuid == target
+                ],
+                "issues": [
+                    x.to_record()
+                    for x in package.issues
+                    if targets.intersection(x.object_uuids)
+                ],
+                "admin_areas": [x.to_record() for x in areas],
+            }, None
         if key == "relation.inspect":
             target = UUID(params["relation_uuid"])
             relation = next((x for x in package.topology if x.fw_uuid == target), None)
@@ -433,7 +520,7 @@ class RealCommandProvider:
                             snapshot.package.manifest, "input_role", "NOT_RECORDED"
                         ),
                     }
-                    if self._version == "1.1"
+                    if self._version != "1.0"
                     else {}
                 )
                 return self._result_type(

@@ -87,6 +87,7 @@ def service(
         sample_kind="SYNTHETIC_TEST",
         actor_id="test-designer",
         aoi=aoi,
+        scratch_root=root.parent / "scratch",
     )
 
 

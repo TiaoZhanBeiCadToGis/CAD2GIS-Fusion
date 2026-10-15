@@ -1,8 +1,9 @@
 # Local context and offline scene containers
 
 Task 2A provides a domain API for registered local GeoPackage/Shapefile resources.
-Native QGIS/Agent entry points, online OSM acquisition and engineering workspace
-creation remain later integration tasks. External buildings remain context.
+Native QGIS/Agent UI and engineering workspace creation remain later integration
+tasks. Contract 1.2 provides the shared read boundary described below. External
+buildings remain context.
 
 ```python
 from pathlib import Path
@@ -23,6 +24,7 @@ service = SceneService(
         license="NOT_RECORDED", captured_at="NOT_RECORDED",
     )],
     project_crs="EPSG:3857", sample_kind="REAL", actor_id="local-designer",
+    scratch_root=Path("project_scratch"),
 )
 preview = service.prepare_context(
     "local-roads-v1", "roads", {"name": "source_name"},
@@ -47,8 +49,8 @@ and properties; NORMALIZED features have separate identities, raw links and fiel
 evidence. An optional polygon AOI is in project CRS and filters normalized rows by
 intersection without clipping. All RAW rows remain, including empty AOI results.
 
-Administrative boundaries remain candidates. Overlap within one imported source
-generates warnings; cross-source overlap aggregation remains follow-up work. Pass
+Administrative boundaries remain candidates. Overlap within an imported source
+and across registered sources generates warnings. Pass
 `AdminConfirmation(admin_area_uuid=..., actor_id=..., confirmed=True, reason=...)`
 to select one with the service's trusted actor. A named boundary does not prove
 official status.
@@ -68,6 +70,46 @@ frozen input has a stable business digest.
 The synchronous API belongs in a consumer worker. Source limit defaults to 20,000
 features; large-resource indexing/caching remains integration work. This slice
 does not expose scene WRITE commands, generate designs or infer connections.
+
+Import reads a hash-verified temporary copy, bounded to the feature limit plus one
+row. Configure `scratch_root` outside registered sources when the host's default
+temporary directory is unavailable. Active SQLite WAL/SHM/journal sidecars are
+refused, including in offline containers: close/checkpoint the producing app and
+create a static input before importing. The importer never checkpoints sources.
+
+## Shared scene READ boundary, contract 1.2
+
+```python
+from cad2gis.commands.adapters.scene import open_scene_provider
+from cad2gis.commands.v1_2 import CommandRequestV1_2
+from uuid import uuid4
+
+provider = open_scene_provider(
+    result.path, expected_project_uuid=service.project_uuid,
+    expected_scene_uuid=service.scene_uuid, actor_id="local-designer",
+    allowed_channel="SCRIPT", contract_version="1.2",
+)
+response = provider.request(CommandRequestV1_2(
+    request_id=uuid4(), command_id="context.inspect", actor_id="local-designer",
+    channel="SCRIPT", context=provider.context(),
+    parameters={"stage": "NORMALIZED", "role": "roads", "limit": 50},
+))
+```
+
+The host binds the registered package path, namespace, actor and channel. Request
+JSON cannot choose paths or grant caller identity. QGIS/Agent adapters use their
+trusted channel with the same factory; this does not implement either teammate's
+UI or gateway. Native runtime acceptance remains a separate gate.
+
+- `scene.inspect`: manifest, revision and context/engineering/admin/issue counts.
+- `context.inspect`: stable UUID pages, optional role/stage/source filters.
+- `context.details`: feature, raw link, source, field evidence, admin candidates
+  and issues. Pass `feature_uuid`; engineering selection stays engineering-only.
+
+Contract 1.2 inherits 1.1 reads and source labels, with separate schemas/goldens.
+Defaults remain 1.0; 1.0/1.1 catalogs do not advertise scene/context additions.
+No real WRITE or simulated preview is enabled. Source/license/design gaps remain
+visible and cannot become engineering readiness because a READ succeeded.
 
 Tests use real GIS writers/loaders on labelled synthetic files:
 
