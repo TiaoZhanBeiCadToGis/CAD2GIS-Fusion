@@ -163,6 +163,11 @@ should not present `result()` as a persistent read history or transaction store.
 
 ## Validation
 
+Opt-in contract 1.5 adds bounded [change-set impact](NETWORK_IMPACT.md) and
+[durable logical review transactions](REVIEW_TRANSACTIONS.md). Its provider
+persists execution results and has explicit recovery; the earlier read-only
+provider's result-history limitation above still applies to that provider.
+
 ```text
 python -m pytest tests/commands tests/g0 -q --basetemp .pytest_cache/g1-check
 python scripts/check_g0_contracts.py

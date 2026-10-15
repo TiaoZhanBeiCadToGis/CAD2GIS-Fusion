@@ -20,16 +20,30 @@ from .v1_4 import (
 
 
 class NetworkCommandProvider(RealCommandProvider):
-    def __init__(self, snapshot_loader, *, service, allowed_channel, actor_id):
+    def __init__(
+        self,
+        snapshot_loader,
+        *,
+        service,
+        allowed_channel,
+        actor_id,
+        contract_version="1.4",
+    ):
         if service.actor_id != actor_id:
             raise ValueError("trusted network actor must match")
         self._network = service
         self._preview_results = {}
+        if contract_version == "1.5":
+            from .v1_5 import CommandPreviewV1_5
+
+            self._preview_type = CommandPreviewV1_5
+        else:
+            self._preview_type = CommandPreviewV1_4
         super().__init__(
             snapshot_loader,
             allowed_channel=allowed_channel,
             actor_id=actor_id,
-            contract_version="1.4",
+            contract_version=contract_version,
         )
 
     def _load(self):
@@ -192,7 +206,7 @@ class NetworkCommandProvider(RealCommandProvider):
                         set(inventory.missing_items) | {"L1_L2_L3_NOT_IMPLEMENTED"}
                     ),
                 )
-                preview = CommandPreviewV1_4(
+                preview = self._preview_type(
                     preview_id=prepared.preview_id,
                     request_id=req.request_id,
                     command_id=req.command_id,

@@ -3,8 +3,8 @@
 `cad2gis.topology.impact.preview_network_impact(before, after, policy,
 cancelled=..., max_seeds=16, max_trace_nodes=1000)` compares two detached
 ReadSnapshots with a registered NetworkPolicy. It returns an ImpactReport and
-changes neither input. This is the task4E domain API; unified change-set/impact
-commands and G3 application remain subsequent integration work.
+changes neither input. The 1.5 command below exposes the task4E domain API.
+G3 application of a general typed network change set remains subsequent work.
 
 The `after` input must explicitly declare `WORKING_DESIGN` and
 `package_scope=IMPACT_WORKING_COPY`, with frozen=False. Project/scene/sample,
@@ -13,6 +13,14 @@ Existing permanent source identity and RAW/native source attributes cannot be
 rewritten. Reviews, receipts and source validation issues cannot be edited to
 claim success. Make a working copy and change design fields; source facts remain
 available for comparison. This does not unlock or modify the original project.
+
+The opt-in 1.5 `design.preview_impact` command now accepts a registered policy and
+a bounded declarative `ChangeSet`. Its base fingerprint must match the complete
+current ReadSnapshot. It applies typed prior-value checks and a host property
+allowlist to a detached copy, runs an isolated worker, and pins input, policies,
+engine, change set and report. Original source fields, identities and audit data
+remain protected. Added objects and relations remain candidates; referenced
+object removal is rejected. This preview does not commit the change set.
 
 The report lists added/removed/changed objects and relations, stale field proof,
 known downstream premises, spatially affected premises, capacity-check changes
