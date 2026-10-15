@@ -50,6 +50,7 @@ class AssemblyRules(WireModel):
 
 class NetworkSnapshot(WireModel):
     package: EngineeringPackage
+    assembly_rules: AssemblyRules
     input_fingerprint: Text
     rules_fingerprint: Text
     topology_fingerprint: Text
@@ -404,5 +405,8 @@ def build_network_snapshot(package, rules, *, cancelled=None):
     }
     check_cancelled(cancelled)
     return NetworkSnapshot(
-        package=package, topology_fingerprint=fingerprint(record), **body
+        package=package,
+        assembly_rules=AssemblyRules.model_validate(rule_record),
+        topology_fingerprint=fingerprint(record),
+        **body,
     )
