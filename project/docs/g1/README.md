@@ -15,6 +15,10 @@ The explicit 1.2 scene/context READ extension is described in that local scene
 guide. [Frozen CAD conversion review reads](CAD_READ.md) additionally expose
 existing audit and mapping evidence without rerunning or approving conversion.
 
+[Contract1.3 real conversion previews](CONVERSION_PREVIEW.md) now run the native
+pipeline in private isolation and verify actual CAD/CSV/GIS roundtrips. This is a
+separate preview provider; the default read-only provider still cannot write.
+
 ## Public survey packages
 
 From `project/`, with an existing public survey package:
