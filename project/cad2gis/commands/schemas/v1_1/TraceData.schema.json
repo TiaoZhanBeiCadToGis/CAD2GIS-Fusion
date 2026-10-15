@@ -1,0 +1,69 @@
+{
+  "$id": "urn:fiberweave:g1:1.1:TraceData",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "inferred_connections": {
+      "items": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "title": "Inferred Connections",
+      "type": "array"
+    },
+    "level": {
+      "enum": [
+        "OBJECT",
+        "NETWORK",
+        "FIBRE"
+      ],
+      "title": "Level",
+      "type": "string"
+    },
+    "object_uuid": {
+      "format": "uuid",
+      "title": "Object Uuid",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "UNVERIFIABLE"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "stop_reason": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Stop Reason"
+    },
+    "visited_uuids": {
+      "items": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "title": "Visited Uuids",
+      "type": "array"
+    }
+  },
+  "required": [
+    "object_uuid",
+    "level",
+    "status",
+    "stop_reason",
+    "visited_uuids",
+    "inferred_connections"
+  ],
+  "title": "TraceData",
+  "type": "object"
+}

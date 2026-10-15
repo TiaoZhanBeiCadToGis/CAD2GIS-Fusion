@@ -29,6 +29,7 @@ from .models import (
 )
 from .payloads import READ_PAYLOADS, CandidateSummary
 from .registry import PARAMETER_MODELS, descriptors
+from .v1_1 import TOPOLOGY_PARAMETERS, NativeTopologyData, RichCandidateSummary
 
 
 class SnapshotError(ValueError):
@@ -44,6 +45,8 @@ class SnapshotError(ValueError):
 class ReadSnapshot(WireModel):
     package: EngineeringPackage
     candidates: list[CandidateSummary] | None = None
+    rich_candidates: list[RichCandidateSummary] | None = None
+    native_topology: NativeTopologyData | None = None
     project_validation: ValidationSummary = Field(
         default_factory=lambda: ValidationSummary(status="UNVERIFIABLE")
     )
@@ -65,8 +68,21 @@ class ReadSnapshot(WireModel):
                 raise ValueError("passing validation cannot have blockers")
             if not set(validation.issue_uuids) <= issues:
                 raise ValueError("validation references unknown issues")
+        for rows in (self.candidates, self.rich_candidates):
+            self._validate_candidates(rows or [], objects, object_states, evidence)
+        if self.native_topology is not None:
+            entries = self.native_topology.entities
+            refs = [(x.kind, x.locator) for x in entries]
+            uuids = [x.fw_uuid for x in entries]
+            if len(set(refs)) != len(refs) or len(set(uuids)) != len(uuids):
+                raise ValueError("duplicate native entity reference")
+            if not set(uuids) <= objects | evidence | issues:
+                raise ValueError("native entity references unknown record")
+        return self
+
+    def _validate_candidates(self, rows, objects, object_states, evidence):
         seen = set()
-        for row in self.candidates or []:
+        for row in rows:
             if row.candidate_uuid in seen:
                 raise ValueError("duplicate candidate summary UUID")
             seen.add(row.candidate_uuid)
@@ -81,7 +97,6 @@ class ReadSnapshot(WireModel):
                 raise ValueError("candidate sample kind differs from package")
             if not set(row.evidence_uuids) <= evidence:
                 raise ValueError("candidate summary references unknown evidence")
-        return self
 
     def context(self):
         manifest = self.package.manifest
@@ -114,6 +129,7 @@ class RealCommandProvider:
         *,
         allowed_channel: Literal["QGIS", "SCRIPT", "AGENT"],
         actor_id: str,
+        contract_version: Literal["1.0", "1.1"] = "1.0",
     ):
         if allowed_channel not in {"QGIS", "SCRIPT", "AGENT"}:
             raise ValueError("trusted channel required")
@@ -122,7 +138,28 @@ class RealCommandProvider:
         self._loader = snapshot_loader
         self._channel = allowed_channel
         self._actor = actor_id
-        self._catalog = {d.command_id: d for d in descriptors()}
+        self._version = contract_version
+        if contract_version == "1.0":
+            self._request_type, self._result_type, self._execution_type = (
+                CommandRequest,
+                CommandResult,
+                CommandExecution,
+            )
+            self._parameters, self._payloads = PARAMETER_MODELS, READ_PAYLOADS
+            catalog = descriptors()
+        elif contract_version == "1.1":
+            from . import v1_1
+
+            self._request_type, self._result_type, self._execution_type = (
+                v1_1.CommandRequestV1_1,
+                v1_1.CommandResultV1_1,
+                v1_1.CommandExecutionV1_1,
+            )
+            self._parameters, self._payloads = v1_1.PARAMETER_MODELS, v1_1.READ_PAYLOADS
+            catalog = v1_1.descriptors()
+        else:
+            raise ValueError("unsupported command contract version")
+        self._catalog = {d.command_id: d for d in catalog}
         self._intents: dict[UUID, str] = {}
         self._lock = threading.RLock()
 
@@ -143,22 +180,36 @@ class RealCommandProvider:
             return [
                 d.model_copy(update={"implementation": "REAL"}, deep=True)
                 for key, d in self._catalog.items()
-                if key in self._READS
-                and (
-                    key != "design.compare_candidates"
-                    or snapshot.candidates is not None
-                )
+                if self._supports(key, snapshot)
             ]
 
-    @staticmethod
-    def _parse(value):
-        return CommandRequest.model_validate(
+    def _candidate_rows(self, snapshot):
+        return (
+            snapshot.rich_candidates
+            if self._version == "1.1" and snapshot.rich_candidates is not None
+            else snapshot.candidates
+        )
+
+    def _supports(self, key, snapshot):
+        if key == "design.compare_candidates":
+            return self._candidate_rows(snapshot) is not None
+        if self._version == "1.1" and key in {
+            "object.details",
+            "evidence.inspect",
+            "relation.inspect",
+        }:
+            return True
+        if self._version == "1.1" and key in TOPOLOGY_PARAMETERS:
+            return snapshot.native_topology is not None
+        return key in self._READS
+
+    def _parse(self, value):
+        return self._request_type.model_validate(
             value.to_record() if isinstance(value, CommandRequest) else value
         )
 
-    @staticmethod
-    def _failure(req, error):
-        return CommandResult(
+    def _failure(self, req, error):
+        return self._result_type(
             request_id=req.request_id if req else UUID(int=0),
             command_id=req.command_id if req else "invalid.request",
             status="FAILED",
@@ -195,19 +246,12 @@ class RealCommandProvider:
             raise SnapshotError("VERSION_CONFLICT")
         if req.context.scene_fingerprint != live.scene_fingerprint:
             raise SnapshotError("VERSION_CONFLICT", field="scene_fingerprint")
-        if req.command_id not in self._READS:
+        if not self._supports(req.command_id, snapshot):
             raise SnapshotError(
                 "CAPABILITY_UNAVAILABLE", capability=descriptor.capability
             )
-        if (
-            req.command_id == "design.compare_candidates"
-            and snapshot.candidates is None
-        ):
-            raise SnapshotError(
-                "CAPABILITY_UNAVAILABLE", reason="candidate_metrics_unavailable"
-            )
         params = (
-            PARAMETER_MODELS[req.command_id]
+            self._parameters[req.command_id]
             .model_validate(req.parameters)
             .model_dump(mode="json")
         )
@@ -223,7 +267,7 @@ class RealCommandProvider:
             if len(ids) != len(set(ids)):
                 raise SnapshotError("INVALID_REQUEST", field="candidate_uuids")
             if not set(ids) <= {
-                str(x.candidate_uuid) for x in snapshot.candidates or []
+                str(x.candidate_uuid) for x in self._candidate_rows(snapshot) or []
             }:
                 raise SnapshotError("NOT_FOUND", field="candidate_uuids")
         digest = fingerprint(req)
@@ -247,6 +291,67 @@ class RealCommandProvider:
     def _read(self, req, snapshot, params):
         package = snapshot.package
         key = req.command_id
+        if key == "relation.inspect":
+            target = UUID(params["relation_uuid"])
+            relation = next((x for x in package.topology if x.fw_uuid == target), None)
+            if relation is None:
+                raise SnapshotError("NOT_FOUND", field="relation_uuid")
+            return {
+                "relation": relation.to_record(),
+                "evidence": [
+                    x.to_record()
+                    for x in package.evidence
+                    if x.fw_uuid in relation.evidence_uuids
+                ],
+                "issues": [
+                    x.to_record() for x in package.issues if target in x.object_uuids
+                ],
+            }, None
+        if key == "object.details":
+            target = UUID(params["object_uuid"])
+            obj = next((x for x in package.objects if x.fw_uuid == target), None)
+            if obj is None:
+                raise SnapshotError("NOT_FOUND", field="object_uuid")
+            relations = [
+                x
+                for x in package.topology
+                if target in {x.from_uuid, x.to_uuid}
+                or getattr(x, "owner_uuid", None) == str(target)
+            ]
+            ev_ids = set(obj.evidence_uuids) | {
+                e for x in relations for e in x.evidence_uuids
+            }
+            ids = {target, *(x.fw_uuid for x in relations)}
+            return {
+                "object": obj.to_record(),
+                "relations": [x.to_record() for x in relations],
+                "evidence": [
+                    x.to_record() for x in package.evidence if x.fw_uuid in ev_ids
+                ],
+                "issues": [
+                    x.to_record()
+                    for x in package.issues
+                    if ids.intersection(x.object_uuids)
+                ],
+            }, None
+        if key == "evidence.inspect":
+            target = UUID(params["evidence_uuid"])
+            ev = next((x for x in package.evidence if x.fw_uuid == target), None)
+            if ev is None:
+                raise SnapshotError("NOT_FOUND", field="evidence_uuid")
+            linked = {ev.object_uuid} | {
+                x.fw_uuid
+                for x in [*package.objects, *package.topology]
+                if target in x.evidence_uuids
+            }
+            return {
+                "evidence": ev.to_record(),
+                "linked_object_uuids": [str(x) for x in sorted(linked, key=str)],
+            }, None
+        if key in TOPOLOGY_PARAMETERS:
+            from .adapters.topology import run_topology_query
+
+            return run_topology_query(snapshot, key, params)
         if key in {"project.check_readiness", "design.check_readiness"}:
             design = key == "design.check_readiness"
             validation = (
@@ -303,7 +408,8 @@ class RealCommandProvider:
             "candidates": [
                 x.to_record()
                 for x in sorted(
-                    snapshot.candidates or [], key=lambda x: str(x.candidate_uuid)
+                    self._candidate_rows(snapshot) or [],
+                    key=lambda x: str(x.candidate_uuid),
                 )
                 if str(x.candidate_uuid) in ids
             ],
@@ -319,14 +425,25 @@ class RealCommandProvider:
                 snapshot = self._load()
                 params = self._guard(req, snapshot)
                 data, page = self._read(req, snapshot, params)
-                data = READ_PAYLOADS[req.command_id].model_validate(data).to_record()
-                return CommandResult(
+                data = self._payloads[req.command_id].model_validate(data).to_record()
+                labels = (
+                    {
+                        "sample_kind": snapshot.package.manifest.sample_kind,
+                        "input_role": getattr(
+                            snapshot.package.manifest, "input_role", "NOT_RECORDED"
+                        ),
+                    }
+                    if self._version == "1.1"
+                    else {}
+                )
+                return self._result_type(
                     request_id=req.request_id,
                     command_id=req.command_id,
                     status="SUCCEEDED",
                     data=data,
                     page=page,
                     provenance="REAL",
+                    **labels,
                 )
             except SnapshotError as exc:
                 return self._failure(req, exc.error)
@@ -383,7 +500,7 @@ class RealCommandProvider:
 
     def execute(self, execution):
         try:
-            parsed = CommandExecution.model_validate(
+            parsed = self._execution_type.model_validate(
                 execution.to_record()
                 if isinstance(execution, CommandExecution)
                 else execution

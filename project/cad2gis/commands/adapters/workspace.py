@@ -22,6 +22,7 @@ from cad2gis.scene.models import (
 from ..bindings import IdentityBindings
 from ..models import ValidationSummary
 from ..real import ReadSnapshot, SnapshotError
+from ..v1_1 import RichCandidateSummary
 from .survey import geometry_record, json_value, reject_hidden_assignment
 
 
@@ -122,6 +123,7 @@ def read_workspace_snapshot(
         evidence = []
         issues = []
         relations = []
+        rich_candidates = []
         unresolved = set()
         if any(x.properties.get("input_role") == "TEST_ASSUMPTION" for x in objects):
             unresolved.add("RESOURCE_ASSUMPTIONS_UNCONFIRMED")
@@ -306,6 +308,27 @@ def read_workspace_snapshot(
                             option_key=scope,
                         )
                     )
+            rich_candidates.append(
+                RichCandidateSummary(
+                    candidate_uuid=option_uuid,
+                    objective=str(option.candidate_package.get("objective", scope)),
+                    route_segment_uuids=[],
+                    object_uuids=list(native_objects.values()),
+                    evidence_uuids=[
+                        x.fw_uuid for x in evidence if x.source_uuid == source
+                    ],
+                    metrics={"new_length_m": None, "reuse_length_m": None},
+                    missing_items=[
+                        "CANDIDATE_LENGTH_METRICS_UNAVAILABLE",
+                        "ENGINEERING_RULES_NOT_EVALUATED",
+                    ],
+                    constraint_status="FAIL"
+                    if option.scorecard.get("hard_failure_codes")
+                    else "UNVERIFIABLE",
+                    native_scorecard=dict(option.scorecard),
+                    sample_kind=sample_kind,
+                )
+            )
         missing = sorted(
             unresolved
             | {
@@ -393,6 +416,7 @@ def read_workspace_snapshot(
         blocking = [x.fw_uuid for x in issues if x.blocks_publication]
         return ReadSnapshot(
             package=package,
+            rich_candidates=rich_candidates,
             project_validation=ValidationSummary(status="PASS"),
             design_validation=ValidationSummary(
                 status="FAIL"

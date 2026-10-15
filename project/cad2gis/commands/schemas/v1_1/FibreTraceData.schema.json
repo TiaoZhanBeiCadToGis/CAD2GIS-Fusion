@@ -1,0 +1,112 @@
+{
+  "$defs": {
+    "TraceMember": {
+      "additionalProperties": false,
+      "properties": {
+        "fw_uuid": {
+          "format": "uuid",
+          "title": "Fw Uuid",
+          "type": "string"
+        },
+        "kind": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "fw_uuid"
+      ],
+      "title": "TraceMember",
+      "type": "object"
+    }
+  },
+  "$id": "urn:fiberweave:g1:1.1:FibreTraceData",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "direction": {
+      "enum": [
+        "UPSTREAM",
+        "DOWNSTREAM",
+        "BOTH"
+      ],
+      "title": "Direction",
+      "type": "string"
+    },
+    "evidence_uuids": {
+      "items": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "title": "Evidence Uuids",
+      "type": "array"
+    },
+    "fibre_uuid": {
+      "format": "uuid",
+      "title": "Fibre Uuid",
+      "type": "string"
+    },
+    "inferred_connections": {
+      "items": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "title": "Inferred Connections",
+      "type": "array"
+    },
+    "members": {
+      "items": {
+        "$ref": "#/$defs/TraceMember"
+      },
+      "title": "Members",
+      "type": "array"
+    },
+    "native_route_status": {
+      "enum": [
+        "COMPLETE",
+        "PARTIAL",
+        "AMBIGUOUS",
+        "CONFLICT"
+      ],
+      "title": "Native Route Status",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "UNVERIFIABLE"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "stop_reason": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Stop Reason"
+    }
+  },
+  "required": [
+    "fibre_uuid",
+    "direction",
+    "status",
+    "native_route_status",
+    "stop_reason",
+    "members",
+    "evidence_uuids",
+    "inferred_connections"
+  ],
+  "title": "FibreTraceData",
+  "type": "object"
+}

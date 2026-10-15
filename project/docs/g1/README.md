@@ -4,6 +4,10 @@ This is the first real-service slice of G1. It adapts verified public survey
 packages and legacy engineering workspaces to the existing G0 1.0 transport.
 It does not generate designs, approve candidates, freeze drafts or write files.
 
+An explicit [contract 1.1 READ extension](READ_V1_1.md) now adds native fibre,
+capacity, corridor, relation and evidence reads, plus comparison with nullable
+metrics. The default provider remains 1.0; version selection is explicit.
+
 ## Public survey packages
 
 From `project/`, with an existing public survey package:
@@ -101,7 +105,8 @@ Both adapters expose real reads for:
 `design.compare_candidates` is available when a `ReadSnapshot` supplies complete
 G0 `CandidateSummary` records with real length metrics. Legacy workspaces with
 unavailable metrics do not fill them with zero and do not advertise this command.
-Rich comparison/trace/relationship contracts remain follow-up G1 work.
+The optional 1.1 contract provides richer comparison/trace/relationship reads;
+the legacy 1.0 trace and display commands remain unavailable in this backend.
 
 `describe()` lists only available real READ commands. Other known commands return
 `CAPABILITY_UNAVAILABLE`; Agent WRITE attempts return `AGENT_FORBIDDEN`.
