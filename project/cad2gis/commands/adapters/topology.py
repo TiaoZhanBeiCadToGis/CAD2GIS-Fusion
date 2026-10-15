@@ -660,7 +660,13 @@ def run_topology_query(snapshot, command, parameters):
 def _trace(snapshot, query, refs, fibre_id, direction):
     from dataclasses import replace
 
-    from cad2gis.fibre_topology.graph import build_fibre_graph, trace_fibre
+    from cad2gis.fibre_topology.graph import (
+        _endpoint_for_role,
+        _other_endpoint,
+        _other_side,
+        build_fibre_graph,
+        trace_fibre,
+    )
     from cad2gis.fibre_topology.models import RelationStatus
 
     dataset = query.dataset
@@ -678,7 +684,8 @@ def _trace(snapshot, query, refs, fibre_id, direction):
             x for x in dataset.terminations if x.status is RelationStatus.CONFIRMED
         ),
     )
-    result = trace_fibre(build_fibre_graph(safe), fibre_id, direction=direction)
+    graph = build_fibre_graph(safe)
+    result = trace_fibre(graph, fibre_id, direction=direction)
     status = {
         "COMPLETE": "PASS",
         "PARTIAL": "UNVERIFIABLE",
@@ -687,20 +694,30 @@ def _trace(snapshot, query, refs, fibre_id, direction):
     }[result.status.value]
     reason = result.stop_reason
     if result.status.value == "COMPLETE":
-        fibres = [x.member_id for x in result.members if x.member_kind == "FIBRE"]
-        ends = ([(fibres[0], "ORIGIN")] if direction == "BOTH" and fibres else []) + (
-            [(fibres[-1], "ORIGIN" if direction == "UPSTREAM" else "EXTREMITY")]
-            if fibres
-            else []
-        )
-        terminal_ids = {x.endpoint_id for x in safe.terminations}
-        if not ends or not all(
-            any(
-                x.fibre_id == f and x.end_role == role and x.endpoint_id in terminal_ids
-                for x in safe.endpoints
-            )
-            for f, role in ends
+        # Replay the actual splice sequence for each direction. Cable orientation
+        # may reverse at a splice, so the last fibre's end_role is insufficient.
+        ends = []
+        splices = {x.splice_id: x for x in safe.splices}
+        for travel in (
+            ("UPSTREAM", "DOWNSTREAM") if direction == "BOTH" else (direction,)
         ):
+            leg = trace_fibre(graph, fibre_id, direction=travel)
+            entry = _endpoint_for_role(
+                graph, fibre_id, "A" if travel == "DOWNSTREAM" else "B"
+            )
+            for splice_id in leg.issue_ids:
+                exit_endpoint = _other_endpoint(graph, entry) if entry else None
+                splice = splices.get(splice_id)
+                if exit_endpoint is None or splice is None:
+                    entry = None
+                    break
+                entry = graph.endpoints_by_id.get(
+                    _other_side(splice, exit_endpoint.endpoint_id)
+                )
+            exit_endpoint = _other_endpoint(graph, entry) if entry else None
+            ends.append(exit_endpoint.endpoint_id if exit_endpoint else None)
+        terminal_ids = {x.endpoint_id for x in safe.terminations}
+        if not ends or not all(x in terminal_ids for x in ends):
             status, reason = "UNVERIFIABLE", "TERMINATION_UNCONFIRMED"
     members = [
         {"kind": x.member_kind, "fw_uuid": str(refs[(x.member_kind, x.member_id)])}

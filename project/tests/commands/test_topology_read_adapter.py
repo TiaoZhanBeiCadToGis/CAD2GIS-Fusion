@@ -170,6 +170,56 @@ def test_terminal_code_alone_does_not_prove_optical_completion(tmp_path):
     assert result.data["stop_reason"] == "TERMINATION_UNCONFIRMED"
 
 
+@pytest.mark.parametrize("direction", ["DOWNSTREAM", "BOTH"])
+@pytest.mark.parametrize("terminated_exit", [True, False])
+def test_reversed_splice_requires_actual_exit_termination(
+    tmp_path, direction, terminated_exit
+):
+    from dataclasses import replace
+
+    from cad2gis.fibre_topology.package import write_topology_package
+
+    root = tmp_path / "native"
+    dataset, registry = native_case(root)
+    dataset = replace(
+        dataset,
+        cables=tuple(
+            replace(x, origin="PBO-END", extremity="BPE-MID")
+            if x.cable_code == "C-B"
+            else x
+            for x in dataset.cables
+        ),
+        endpoints=tuple(
+            replace(x, end_role="EXTREMITY" if x.endpoint_id == "EB0" else "ORIGIN")
+            if x.endpoint_id in {"EB0", "EB1"}
+            else x
+            for x in dataset.endpoints
+        ),
+        terminations=tuple(
+            replace(
+                x,
+                endpoint_id="EB1" if terminated_exit else "EB0",
+                node_code="PBO-END" if terminated_exit else "BPE-MID",
+            )
+            if x.termination_id == "T1"
+            else x
+            for x in dataset.terminations
+        ),
+    )
+    root = tmp_path / "reversed"
+    write_topology_package(dataset, root)
+    snapshot = load(root, registry)
+    result = ask(
+        provider(root, registry),
+        "fibre.trace",
+        {
+            "fibre_uuid": str(ref(snapshot, "FIBRE", "C-A:T01:F01")),
+            "direction": direction,
+        },
+    )
+    assert result.data["status"] == ("PASS" if terminated_exit else "UNVERIFIABLE")
+
+
 def test_geometric_shared_segment_is_not_confirmed_carrier(tmp_path):
     root = tmp_path / "native"
     _, registry = native_case(root)

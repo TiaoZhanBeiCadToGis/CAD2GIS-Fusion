@@ -8,6 +8,9 @@ An explicit [contract 1.1 READ extension](READ_V1_1.md) now adds native fibre,
 capacity, corridor, relation and evidence reads, plus comparison with nullable
 metrics. The default provider remains 1.0; version selection is explicit.
 
+The separate [local scene API](LOCAL_SCENE.md) adds import preview and offline
+context containers. Its native UI and command write integration remain pending.
+
 ## Public survey packages
 
 From `project/`, with an existing public survey package:
