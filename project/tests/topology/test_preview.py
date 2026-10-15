@@ -3,6 +3,7 @@ import json
 from datetime import datetime, timedelta
 
 import pytest
+
 from cad2gis.commands.real import ReadSnapshot
 from cad2gis.scene.models import fingerprint
 from cad2gis.scene.service import SceneError

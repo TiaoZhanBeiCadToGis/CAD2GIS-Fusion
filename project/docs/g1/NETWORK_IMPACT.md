@@ -26,6 +26,10 @@ relations/proof or demand invalidate affected completeness claims. Unchanged
 capacity proof survives a CODE rename. New objects/relations remain candidates
 in the assessed scenario, even if supplied with a purported FACT state. The
 report binds the original before/after input and the assessed after copy.
+Deleting or changing a conflicting claim also invalidates surviving proof for
+that field and dependent connections/completeness. Promoting an existing
+candidate or unknown object cannot enable confirmed connectivity; material
+endpoint changes invalidate adjacent connection proofs.
 
 Demand quantities are confirmed-subgraph lower bounds with explicit units and
 reviewed mapping. Unknown directions/claims and limits remain visible. `delta`

@@ -1,4 +1,5 @@
 import pytest
+
 from cad2gis.commands.real import ReadSnapshot
 from cad2gis.scene.models import EvidenceRecord
 from cad2gis.scene.service import SceneError

@@ -138,12 +138,28 @@ def _assessed_copy(
     old_evidence = _table(before.package.evidence)
     new_evidence = _table(after.package.evidence)
     evidence_changes = set().union(*_changes(old_evidence, new_evidence))
+    changed_claim_fields = {
+        (row.object_uuid, row.field_name.casefold())
+        for key in evidence_changes
+        for row in (old_evidence.get(key), new_evidence.get(key))
+        if row is not None
+    }
+    material_endpoints = {
+        key
+        for key, changed in fields.items()
+        if changed & {"state", "object_type", "source_identity", "derived_from_uuid"}
+    }
     changed_connection_anchors = {
         row.object_uuid
         for key in evidence_changes
         for row in (old_evidence.get(key), new_evidence.get(key))
         if row is not None and row.field_name != "flow_direction"
     }
+    changed_connection_anchors.update(
+        row.fw_uuid
+        for row in [*before.package.topology, *after.package.topology]
+        if {row.from_uuid, row.to_uuid} & material_endpoints
+    )
     for rule in policy.issue_rules.capacity_rules:
         for relation in [*before.package.topology, *after.package.topology]:
             if relation.relation_type not in rule.allocation_relation_types:
@@ -182,7 +198,12 @@ def _assessed_copy(
             or item != old_evidence[item.fw_uuid]
             or anchor in added_objects | added_relations
             or field in field_changes
-            or bool(field_changes & {"state", "source_identity", "derived_from_uuid"})
+            or (anchor, field) in changed_claim_fields
+            or anchor in changed_connection_anchors
+            or bool(
+                field_changes
+                & {"state", "object_type", "source_identity", "derived_from_uuid"}
+            )
             or field in relation_changes
             or bool(
                 relation_changes & {"from_uuid", "to_uuid", "relation_type", "state"}
@@ -194,6 +215,12 @@ def _assessed_copy(
             item.confirmed = False
     for key in added_objects:
         new_objects[key].state = "CANDIDATE"
+    for key in changed_objects:
+        if (
+            old_objects[key].state not in ENGINEERING_STATES
+            and new_objects[key].state in ENGINEERING_STATES
+        ):
+            new_objects[key].state = old_objects[key].state
     for key in added_relations:
         new_relations[key].state = "CANDIDATE"
     assessed.native_topology = None

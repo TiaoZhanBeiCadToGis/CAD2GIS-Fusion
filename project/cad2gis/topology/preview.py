@@ -320,7 +320,21 @@ class NetworkPreviewService:
             UUID(str(preview_id)), digest, network, inventory, expires
         )
 
-    def open(self, preview_id, snapshot):
+    def open(self, preview_id, snapshot, *, cancelled=None, timeout_seconds=120):
+        if (
+            type(timeout_seconds) not in {int, float}
+            or not math.isfinite(timeout_seconds)
+            or not 0 < timeout_seconds <= 1800
+        ):
+            raise SceneError("INVALID_REQUEST", reason="NETWORK_RUNTIME_LIMIT")
+        deadline = time.monotonic() + timeout_seconds
+
+        def check():
+            check_cancelled(cancelled)
+            if time.monotonic() >= deadline:
+                raise SceneError("TIMEOUT", reason="NETWORK_PREVIEW_TIMEOUT")
+
+        check()
         try:
             key = UUID(str(preview_id))
             root = self.scratch_root / "previews" / str(key)
@@ -330,7 +344,7 @@ class NetworkPreviewService:
                 raise SceneError("INVALID_REQUEST")
             if not root.is_dir():
                 raise SceneError("PREVIEW_NOT_FOUND")
-            return self._open(root, key, self._snapshot(snapshot))
+            return self._open(root, key, self._snapshot(snapshot), check=check)
         except SceneError:
             raise
         except (OSError, ValueError, TypeError, KeyError) as exc:

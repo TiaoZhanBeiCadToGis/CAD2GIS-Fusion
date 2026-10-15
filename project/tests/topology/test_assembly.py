@@ -1,6 +1,7 @@
 from uuid import UUID
 
 import pytest
+
 from cad2gis.scene.models import (
     EngineeringObject,
     EngineeringPackage,

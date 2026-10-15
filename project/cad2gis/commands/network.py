@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from pydantic import ValidationError
 
 from cad2gis.scene.models import fingerprint
-from cad2gis.scene.service import SceneError
+from cad2gis.scene.service import SceneError, check_cancelled
 
 from .adapters.survey import _sha
 from .models import CommandError
@@ -106,7 +106,12 @@ class NetworkCommandProvider(RealCommandProvider):
                     result = self._preview_results[req.request_id]
                     if result.preview.expires_at <= datetime.now(timezone.utc):
                         raise SnapshotError("PREVIEW_EXPIRED")
-                    self._network.open(result.preview.preview_id, snapshot)
+                    self._network.open(
+                        result.preview.preview_id,
+                        snapshot,
+                        cancelled=cancelled,
+                        timeout_seconds=params["timeout_seconds"],
+                    )
                     manifest = (
                         self._network.scratch_root
                         / "previews"
@@ -115,6 +120,10 @@ class NetworkCommandProvider(RealCommandProvider):
                     )
                     if _sha(manifest) != result.preview.artifact_binding_sha256:
                         raise SnapshotError("PREVIEW_MISMATCH")
+                    check_cancelled(cancelled)
+                    self._guard(req, self._load())
+                    if result.preview.expires_at <= datetime.now(timezone.utc):
+                        raise SnapshotError("PREVIEW_EXPIRED")
                     return result.model_copy(deep=True)
                 prepared = self._network.prepare(
                     snapshot,

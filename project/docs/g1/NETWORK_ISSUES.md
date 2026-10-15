@@ -40,6 +40,9 @@ Polygon/MultiPolygon zones and Point premise/root geometries support 2D spatial
 diagnostics. Missing/invalid geometries and absent zone inventories retain
 unknown coverage. Geographic shapes spanning the dateline or outside ordinary
 longitude/latitude bounds need a dedicated adapter and remain unknown here.
+Only horizontal 2D projected/geographic CRS are admitted; geographic axes must
+use degrees. Vertical, geocentric and 3D CRS remain UNVERIFIABLE. Explicitly
+admitted PUBLIC_RESEARCH_INPUT snapshots retain the public hidden-answer guard.
 
 `covers` includes boundaries. Multiple covering zones are ambiguous; positive
 area zone overlaps are also diagnosed without requiring a premise in that

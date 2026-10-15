@@ -3,6 +3,7 @@ import json
 from uuid import uuid4
 
 import pytest
+
 from tests.topology.test_preview import service
 
 
@@ -35,6 +36,38 @@ def request(value, **changes):
     }
     fields.update(changes)
     return CommandRequestV1_4(**fields)
+
+
+def test_cached_readback_rechecks_current_revision(tmp_path, monkeypatch):
+    value, domain, snapshot = provider(tmp_path)
+    req = request(value)
+    assert value.preview(req).status == "PREVIEW"
+    original = domain.open
+
+    def changing(*args, **kwargs):
+        result = original(*args, **kwargs)
+        snapshot.package.revision += 1
+        return result
+
+    monkeypatch.setattr(domain, "open", changing)
+    result = value.preview(req)
+    assert result.status == "FAILED" and result.error.code == "REVISION_CONFLICT"
+
+
+def test_cached_readback_obeys_cancel_during_validation(tmp_path, monkeypatch):
+    value, domain, _ = provider(tmp_path)
+    req = request(value)
+    assert value.preview(req).status == "PREVIEW"
+    state = {"cancelled": False}
+    original = domain._open
+
+    def cancelling(*args, **kwargs):
+        state["cancelled"] = True
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(domain, "_open", cancelling)
+    result = value.preview(req, cancelled=lambda: state["cancelled"])
+    assert result.status == "CANCELLED" and result.error.code == "CANCELLED"
 
 
 @pytest.mark.parametrize("channel", ["SCRIPT", "QGIS", "AGENT"])

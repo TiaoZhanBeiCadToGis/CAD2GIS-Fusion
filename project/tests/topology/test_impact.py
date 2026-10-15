@@ -1,4 +1,5 @@
 import pytest
+
 from cad2gis.scene.service import SceneError
 from tests.topology.test_assembly import uid
 from tests.topology.test_issues import rules

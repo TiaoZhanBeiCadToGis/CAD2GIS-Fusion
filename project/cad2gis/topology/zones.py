@@ -44,6 +44,16 @@ def zpm_checks(network, rules, issue, *, cancelled=None):
         crs = None
     if not package.manifest.crs_confirmed or crs is None:
         missing.add("CRS_NOT_CONFIRMED")
+    if crs is not None and (
+        not (crs.is_projected or crs.is_geographic)
+        or len(crs.axis_info) != 2
+        or not all(axis.unit_name for axis in crs.axis_info)
+        or (
+            crs.is_geographic
+            and any(axis.unit_name != "degree" for axis in crs.axis_info)
+        )
+    ):
+        missing.add("CRS_UNSUPPORTED_FOR_2D")
     if not rules.confirmed:
         missing.add("RULE_NOT_CONFIRMED")
     if not roots:

@@ -126,14 +126,13 @@ def _properties(obj, field):
     return candidates
 
 
-def _confirmed(relation, evidence):
+def _confirmed(relation, anchored_evidence):
     if relation.from_uuid == relation.to_uuid:
         return False
     expected = {"from_uuid": str(relation.from_uuid), "to_uuid": str(relation.to_uuid)}
     support = []
-    for key in relation.evidence_uuids:
-        item = evidence[key]
-        if not item.confirmed or item.grade not in STRUCTURED_GRADES:
+    for item in anchored_evidence:
+        if item.grade not in REFERENCE_GRADES:
             continue
         if item.object_uuid != relation.fw_uuid:
             continue
@@ -142,7 +141,12 @@ def _confirmed(relation, evidence):
         ):
             if item.normalized_value != expected:
                 return False
-            support.append(item)
+            if (
+                item.confirmed
+                and item.grade in STRUCTURED_GRADES
+                and item.fw_uuid in relation.evidence_uuids
+            ):
+                support.append(item)
     return relation.state in {"FACT", "CONFIRMED"} and bool(support)
 
 
@@ -160,11 +164,12 @@ def build_network_snapshot(package, rules, *, cancelled=None):
     if role not in {
         "PUBLIC_INPUT",
         "PUBLIC_SURVEY",
+        "PUBLIC_RESEARCH_INPUT",
         "EXISTING_NETWORK_REVIEW",
         "WORKING_DESIGN",
     }:
         raise SceneError("INVALID_REQUEST", reason="NETWORK_INPUT_ROLE_REQUIRED")
-    if role in {"PUBLIC_INPUT", "PUBLIC_SURVEY"}:
+    if role in {"PUBLIC_INPUT", "PUBLIC_SURVEY", "PUBLIC_RESEARCH_INPUT"}:
         from cad2gis.commands.adapters.survey import reject_hidden_assignment
         from cad2gis.commands.real import SnapshotError
 
@@ -250,7 +255,6 @@ def build_network_snapshot(package, rules, *, cancelled=None):
         for key, obj in objects.items()
         if obj.object_type in CARRIER_TYPES and obj.state in ENGINEERING_STATES
     }
-    evidence = {x.fw_uuid: x for x in package.evidence}
     evidence_by_object = defaultdict(list)
     for item in package.evidence:
         evidence_by_object[item.object_uuid].append(item)
@@ -268,7 +272,7 @@ def build_network_snapshot(package, rules, *, cancelled=None):
         if (
             relation.from_uuid in graph
             and relation.to_uuid in graph
-            and _confirmed(relation, evidence)
+            and _confirmed(relation, evidence_by_object[relation.fw_uuid])
         ):
             graph[relation.from_uuid].add(relation.to_uuid)
             graph[relation.to_uuid].add(relation.from_uuid)

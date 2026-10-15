@@ -37,6 +37,9 @@ request UUID. Cancellation, timeout, source/context changes and failed readback
 do not return a usable preview. Owner-scoped discard can clean expired previews.
 Domain API `open(preview_id, current_snapshot)` requires the same current input
 binding; it rejects changed policy/engine/source or repinned invented findings.
+`open` also accepts bounded `timeout_seconds` and cooperative `cancelled`.
+Cached command retries use these checks and reload/guard context after readback;
+cancelled retries leave the existing owned artifact available until discard/TTL.
 
 Result summaries include opaque artifact references, fingerprints, counts and
 up to100 actual issues, L0 candidates, capacity checks and ZPM checks per list.
