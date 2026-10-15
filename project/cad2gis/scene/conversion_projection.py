@@ -206,6 +206,10 @@ def project_conversion(ctx, request):
         embedded_geodata=native_json(geodata),
         geodata_transform=native_json(grid_transform),
     )
+    objects.sort(key=lambda x: str(x.fw_uuid))
+    evidence.sort(key=lambda x: str(x.fw_uuid))
+    issues.sort(key=lambda x: str(x.fw_uuid))
+    quarantined.sort(key=fingerprint)
     blocking = sum(x.blocks_publication for x in issues)
     from cad2gis.commands.models import ValidationSummary
 

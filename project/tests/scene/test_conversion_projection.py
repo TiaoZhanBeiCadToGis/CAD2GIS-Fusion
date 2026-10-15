@@ -229,3 +229,27 @@ def test_native_template_comment_is_checked_as_derived_output(tmp_path):
     )
     assert snapshot.package.objects[0].properties["native_properties"]["COMMENT"] == ""
     verify_native_projection(snapshot, tmp_path, request)
+
+
+def test_projection_business_digest_is_independent_of_native_row_order():
+    from cad2gis.scene.models import fingerprint
+
+    context, request = grid_case()
+    context.source_epsg = context.target_epsg = 3857
+    context.stats = {}
+    request = request.model_copy(update={"source_epsg": 3857, "target_epsg": 3857})
+    context.gis_features = [
+        GISFeature(
+            handle=key,
+            feature_type="SITE",
+            standard_code="4102011",
+            source_file="drawing.dxf",
+            geometry=Point(index, 0),
+            fixed_props={"CODE": key},
+        )
+        for index, key in enumerate(["SOURCE-A", "SOURCE-B"])
+    ]
+    first = project_conversion(context, request)
+    context.gis_features.reverse()
+    second = project_conversion(context, request)
+    assert fingerprint(first) == fingerprint(second)

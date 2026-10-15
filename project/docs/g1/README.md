@@ -19,6 +19,9 @@ existing audit and mapping evidence without rerunning or approving conversion.
 pipeline in private isolation and verify actual CAD/CSV/GIS roundtrips. This is a
 separate preview provider; the default read-only provider still cannot write.
 
+[Task4A UUID network assembly](NETWORK_ASSEMBLY.md) now separates confirmed
+connectivity, unverified relations and unapplied L0 candidates in a domain API.
+
 ## Public survey packages
 
 From `project/`, with an existing public survey package:

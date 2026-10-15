@@ -1,8 +1,29 @@
 import threading
+from uuid import UUID
 
 import pytest
 from cad2gis.scene.service import SceneError
 from tests.scene.test_conversion_bridge import prepare, service
+
+
+def test_shared_scratch_cannot_discard_another_projects_preview(tmp_path, small_dxf):
+    from cad2gis.scene.conversion_bridge import ConversionService
+
+    owner, _ = service(tmp_path, small_dxf)
+    result = prepare(owner)
+    other = ConversionService(
+        project_uuid=UUID(int=9001),
+        scene_uuid=UUID(int=9002),
+        resource_root=owner.resource_root,
+        resources=list(owner.resources.values()),
+        scratch_root=owner.scratch_root,
+        actor_id="other-designer",
+        sample_kind="SYNTHETIC_TEST",
+    )
+    with pytest.raises(SceneError) as exc:
+        other.discard(result.preview_id)
+    assert exc.value.code == "CONTEXT_MISMATCH"
+    assert owner.open(result.preview_id).business_digest == result.business_digest
 
 
 def test_cancel_during_readback_never_publishes(tmp_path, small_dxf, monkeypatch):

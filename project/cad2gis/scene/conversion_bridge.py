@@ -487,4 +487,16 @@ class ConversionService:
         ):
             raise SceneError("INVALID_REQUEST")
         if path.exists():
+            job = ConversionJob.model_validate(
+                _read_json(relative_file(path, "conversion_bundle.json"))["metadata"][
+                    "job"
+                ]
+            )
+            if (job.project_uuid, job.scene_uuid, job.actor_id, job.sample_kind) != (
+                self.project_uuid,
+                self.scene_uuid,
+                self.actor_id,
+                self.sample_kind,
+            ):
+                raise SceneError("CONTEXT_MISMATCH")
             shutil.rmtree(path)
