@@ -1,6 +1,7 @@
 import json
 from uuid import UUID
 
+import pytest
 from cad2gis.context import PipelineContext
 from cad2gis.models import GISFeature
 from cad2gis.scene.conversion_bridge import CADResource, ConversionJob
@@ -10,6 +11,63 @@ from cad2gis.scene.conversion_projection import (
     write_projection,
 )
 from shapely.geometry import LineString, Point
+
+
+@pytest.mark.parametrize("change", ["value", "rule", "source", "removed", "added"])
+def test_complete_native_field_ledger_is_required(tmp_path, change):
+    from cad2gis.scene.conversion_projection import verify_cad_derivation
+    from cad2gis.scene.service import SceneError
+
+    context, request = grid_case()
+    context.source_epsg = context.target_epsg = 3857
+    context.stats = {}
+    request = request.model_copy(update={"source_epsg": 3857, "target_epsg": 3857})
+    context.gis_features[0].fixed_props = {
+        "CODE": "SOURCE-CODE",
+        "FIELD_EVIDENCE_JSON": json.dumps(
+            [
+                {
+                    "field": "CODE",
+                    "value": "SOURCE-CODE",
+                    "raw_value": "SOURCE-CODE",
+                    "decision_status": "ACCEPTED",
+                    "evidence_level": "SOURCE_STRICT",
+                    "rule_id": "SOURCE_CODE",
+                    "confidence": 1.0,
+                }
+            ]
+        ),
+    }
+    snapshot = project_conversion(context, request)
+    (tmp_path / "native").mkdir()
+    (tmp_path / "native" / "drawing_report.json").write_text(
+        json.dumps(
+            {
+                "crs": {"source_epsg": 3857, "target_epsg": 3857, "detected": {}},
+                "findings": [],
+                "entity_inventory": {"unsupported": {}},
+                "coordinate_transform": {},
+            }
+        ),
+        encoding="utf-8",
+    )
+    verify_cad_derivation(snapshot, tmp_path, request)
+    item = snapshot.package.evidence[0]
+    if change == "value":
+        item.normalized_value = "INVENTED"
+    elif change == "rule":
+        item.rule_version = "INVENTED"
+    elif change == "source":
+        item.source_entity_id = "NOT-IN-SOURCE"
+    elif change == "removed":
+        snapshot.package.evidence = []
+    else:
+        snapshot.package.evidence.append(
+            item.model_copy(update={"fw_uuid": UUID(int=99999)})
+        )
+    with pytest.raises(SceneError) as exc:
+        verify_cad_derivation(snapshot, tmp_path, request)
+    assert exc.value.details["reason"] == "CONVERSION_EVIDENCE_DERIVATION_MISMATCH"
 
 
 def test_fdt_ports_evidence_and_nonphysical_geometry_survive_roundtrip(tmp_path):

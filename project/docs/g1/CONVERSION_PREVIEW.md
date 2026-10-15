@@ -110,6 +110,13 @@ artifacts; typed engineering topology remains the next domain task. Conversion,
 partition and engineering-certification gaps remain explicit. A `PREVIEW` can
 carry audit `FAIL` or `UNVERIFIABLE` and must not be displayed as approved design.
 
+Reopen reconstructs the complete detached CAD field evidence from the checked
+native ledger. Added, removed or altered evidence is refused. Native audit
+findings also determine issues, losses, missing items and readiness summaries;
+versions and source bindings must match the trusted job. Rehashing detached
+metadata cannot grant engineering certification. Bundle hashes establish
+integrity and derivation consistency, not an external signature or source audit.
+
 ## CSV/XLSX point tables
 
 Register `TableResource(kind="CSV", object_type="IMB", identity_field="id",
@@ -130,6 +137,8 @@ types, formats and formula text are retained. Formulas are not evaluated and cac
 formula values are not adopted; formula-dependent fields remain unknown. ZIP
 expansion and worksheet scanning are bounded. Legacy XLS, relational joins and
 nonspatial attachment tables are not inferred from point-table mappings.
+Formula/error cells cannot supply row identity, and boolean/formula/error cells
+cannot supply coordinates; they are refused before numeric coercion.
 
 ## Consumer lifecycle
 

@@ -219,7 +219,7 @@ def build_network_snapshot(package, rules, *, cancelled=None):
 
     issues = {x.fw_uuid: x for x in package.issues}
 
-    def issue(kind, targets=(), *, field=None, reason=None):
+    def issue(kind, targets=(), *, field=None, reason=None, support=()):
         targets = sorted(set(targets), key=str)
         key = identity("ISSUE", [kind, [str(x) for x in targets], field, reason])
         issues[key] = IssueRecord(
@@ -231,6 +231,11 @@ def build_network_snapshot(package, rules, *, cancelled=None):
             message_key="topology." + kind.lower(),
             field=field,
             reason=reason,
+            evidence_uuids=sorted((x.fw_uuid for x in support), key=str),
+            claims=[
+                {"evidence_uuid": str(x.fw_uuid), "value": x.normalized_value}
+                for x in sorted(support, key=lambda x: str(x.fw_uuid))
+            ],
         )
 
     optical = {
@@ -303,13 +308,24 @@ def build_network_snapshot(package, rules, *, cancelled=None):
                 )
                 continue
             value = next(iter(values))
-            support = [
+            applicable = [
                 x
                 for x in evidence_by_object[obj.fw_uuid]
-                if x.field_name.upper() == field.upper()
-                and x.normalized_value == value
-                and x.grade in REFERENCE_GRADES
+                if x.field_name.upper() == field.upper() and x.grade in REFERENCE_GRADES
             ]
+            if any(
+                x.normalized_value is not None and x.normalized_value != value
+                for x in applicable
+            ):
+                issue(
+                    "ENDPOINT_EVIDENCE_CONFLICT",
+                    (obj.fw_uuid,),
+                    field=field,
+                    reason="ENDPOINT_CLAIMS_DISAGREE",
+                    support=applicable,
+                )
+                continue
+            support = [x for x in applicable if x.normalized_value == value]
             if not support:
                 issue(
                     "INPUT_EVIDENCE_GAP",

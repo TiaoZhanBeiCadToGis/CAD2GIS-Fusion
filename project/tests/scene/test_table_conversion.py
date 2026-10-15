@@ -120,6 +120,10 @@ def write_xlsx(path, rows):
             coordinate = chr(65 + c_index) + str(r_index)
             if isinstance(value, dict):
                 cell = f'<c r="{coordinate}"><f>{escape(value["formula"])}</f><v>{value["cached"]}</v></c>'
+            elif type(value) is bool:
+                cell = f'<c r="{coordinate}" t="b"><v>{int(value)}</v></c>'
+            elif value == "#REF!":
+                cell = f'<c r="{coordinate}" t="e"><v>#REF!</v></c>'
             elif isinstance(value, (int, float)):
                 cell = f'<c r="{coordinate}"><v>{value}</v></c>'
             else:
@@ -177,3 +181,58 @@ def test_xlsx_formula_is_retained_without_using_cached_value(tmp_path):
     assert obj.properties["source_cells"]["units"]["cell"] == "E2"
     assert obj.properties["source_cells"]["units"]["data_type"] == "f"
     assert source.read_bytes() == before
+
+
+@pytest.mark.parametrize(
+    "column,value,reason",
+    [
+        (0, {"formula": '"row-1"', "cached": 1}, "TABLE_IDENTITY_AMBIGUOUS"),
+        (0, "#REF!", "TABLE_IDENTITY_AMBIGUOUS"),
+        (2, True, "TABLE_COORDINATES_UNKNOWN"),
+        (3, False, "TABLE_COORDINATES_UNKNOWN"),
+        (2, {"formula": "1+2", "cached": 3}, "TABLE_COORDINATES_UNKNOWN"),
+        (3, "#REF!", "TABLE_COORDINATES_UNKNOWN"),
+    ],
+)
+def test_xlsx_identity_and_coordinates_require_scalar_cells(
+    tmp_path, column, value, reason
+):
+    from cad2gis.scene.conversion_bridge import ConversionJob, TableResource
+    from cad2gis.scene.table_conversion import project_table
+
+    root = tmp_path
+    (root / "input").mkdir()
+    values = ["row-1", "001", 10, 20, 3, "source"]
+    values[column] = value
+    write_xlsx(
+        root / "input" / "survey.xlsx",
+        [["id", "code", "x", "y", "units", "vendor"], values],
+    )
+    resource = TableResource(
+        source_ref="table",
+        source_id=UUID(int=703),
+        dataset_id="test",
+        path="survey.xlsx",
+        kind="XLSX",
+        sheet_name="Survey",
+        object_type="IMB",
+        identity_field="id",
+        x_field="x",
+        y_field="y",
+        mapping={"code": "code", "households": "units"},
+    )
+    job = ConversionJob(
+        project_uuid=UUID(int=701),
+        scene_uuid=UUID(int=702),
+        actor_id="test",
+        sample_kind="SYNTHETIC_TEST",
+        resource=resource,
+        source_sha256="a" * 64,
+        config_digest="b" * 64,
+        engine_digest="c" * 64,
+        source_epsg=3857,
+        target_epsg=3857,
+    )
+    with pytest.raises(SceneError) as exc:
+        project_table(root, job, write=False)
+    assert exc.value.details["reason"] == reason

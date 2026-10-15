@@ -31,6 +31,56 @@ def native_json(value):
     return json_value(value)
 
 
+def cad_field_evidence(properties, layer, handle, bindings, job):
+    """Derive the complete detached ledger from preserved native field decisions."""
+    history = properties.get("FIELD_EVIDENCE_JSON")
+    if not history:
+        return []
+    history = json.loads(history) if isinstance(history, str) else history
+    if not isinstance(history, list) or any(not isinstance(x, dict) for x in history):
+        raise SceneError("IMPORT_FAILED", reason="CONVERSION_EVIDENCE_INVALID")
+    current = {}
+    for item in history:
+        if item.get("decision_status") == "ACCEPTED":
+            if item["field"] in current:
+                raise SceneError(
+                    "IMPORT_FAILED", reason="CONVERSION_EVIDENCE_AMBIGUOUS"
+                )
+            current[item["field"]] = item
+    return [
+        EvidenceRecord(
+            fw_uuid=bindings.resolve("EVIDENCE", json.dumps([layer, handle, field])),
+            object_uuid=bindings.resolve(layer, handle),
+            source_uuid=job.resource.source_id,
+            source_entity_id=handle,
+            field_name=field,
+            raw_value=item.get("raw_value"),
+            normalized_value=item.get("value"),
+            grade=item.get("evidence_level") or "UNKNOWN",
+            confidence=item.get("confidence"),
+            rule_id=item.get("rule_id") or "NOT_RECORDED",
+            rule_version=job.config_digest,
+            confirmed=False,
+            native_evidence=item,
+        )
+        for field, item in sorted(current.items())
+    ]
+
+
+def conversion_issue(bindings, rule, handle, *, blocking=False, detail=None):
+    return IssueRecord(
+        fw_uuid=bindings.resolve(
+            "ISSUE", json.dumps([rule, handle, detail], sort_keys=True)
+        ),
+        rule_id=rule,
+        severity="BLOCKER" if blocking else "WARNING",
+        blocks_publication=blocking,
+        object_uuids=[],
+        message_key="conversion." + rule.lower(),
+        native_detail=detail,
+    )
+
+
 def project_conversion(ctx, request):
     from cad2gis.network_postprocessor import (
         BUSINESS_LAYER_BY_CODE,
@@ -75,17 +125,7 @@ def project_conversion(ctx, request):
 
     def issue(rule, handle, *, blocking=False, detail=None):
         issues.append(
-            IssueRecord(
-                fw_uuid=bindings.resolve(
-                    "ISSUE", json.dumps([rule, handle, detail], sort_keys=True)
-                ),
-                rule_id=rule,
-                severity="BLOCKER" if blocking else "WARNING",
-                blocks_publication=blocking,
-                object_uuids=[],
-                message_key="conversion." + rule.lower(),
-                native_detail=detail,
-            )
+            conversion_issue(bindings, rule, handle, blocking=blocking, detail=detail)
         )
 
     seen = set()
@@ -100,6 +140,7 @@ def project_conversion(ctx, request):
             quarantined.append(
                 {
                     "handle": feature.handle,
+                    "role": role,
                     "properties": props,
                     "geometry": geometry_record(feature.geometry).to_record()
                     if geometry_record(feature.geometry)
@@ -122,43 +163,12 @@ def project_conversion(ctx, request):
         geom = geometry_record(feature.geometry)
         if geom is None:
             raise SceneError("IMPORT_FAILED", reason="CONVERSION_GEOMETRY_MISSING")
-        ev_ids = []
-        history = props.get("FIELD_EVIDENCE_JSON")
-        if history:
-            history = json.loads(history) if isinstance(history, str) else history
-            if not isinstance(history, list):
-                raise SceneError("IMPORT_FAILED", reason="CONVERSION_EVIDENCE_INVALID")
-            current = {}
-            for item in history:
-                if item.get("decision_status") == "ACCEPTED":
-                    if item["field"] in current:
-                        raise SceneError(
-                            "IMPORT_FAILED", reason="CONVERSION_EVIDENCE_AMBIGUOUS"
-                        )
-                    current[item["field"]] = item
-            for field, item in sorted(current.items()):
-                ev_id = bindings.resolve(
-                    "EVIDENCE", json.dumps([layer, feature.handle, field])
-                )
-                ev_ids.append(ev_id)
-                evidence.append(
-                    EvidenceRecord(
-                        fw_uuid=ev_id,
-                        object_uuid=uid,
-                        source_uuid=source_id,
-                        source_entity_id=feature.handle,
-                        field_name=field,
-                        raw_value=item.get("raw_value"),
-                        normalized_value=item.get("value"),
-                        grade=item.get("evidence_level") or "UNKNOWN",
-                        confidence=item.get("confidence"),
-                        rule_id=item.get("rule_id") or "NOT_RECORDED",
-                        rule_version=request.config_digest,
-                        confirmed=False,
-                        native_evidence=item,
-                    )
-                )
-        else:
+        field_evidence = cad_field_evidence(
+            props, layer, feature.handle, bindings, request
+        )
+        evidence.extend(field_evidence)
+        ev_ids = [x.fw_uuid for x in field_evidence]
+        if not props.get("FIELD_EVIDENCE_JSON"):
             losses.add("FIELD_EVIDENCE_NOT_RECORDED")
         if not props.get("CODE"):
             issue("BUSINESS_CODE_UNKNOWN", feature.handle)
@@ -402,6 +412,115 @@ def verify_native_projection(snapshot, root, job):
                     )
 
 
+def verify_cad_derivation(snapshot, root, job):
+    """Check detached claims against the checked native ledger and audit report."""
+    from cad2gis.commands.models import ValidationSummary
+
+    from .conversion_artifacts import relative_file
+    from .package import _read_json
+
+    bindings = IdentityBindings(
+        job.project_uuid, job.resource.dataset_id + ":" + str(job.resource.source_id)
+    )
+    report = _read_json(
+        relative_file(root, "native/" + Path(job.resource.path).stem + "_report.json")
+    )
+    if (report["crs"]["source_epsg"], report["crs"]["target_epsg"]) != (
+        job.source_epsg,
+        job.target_epsg,
+    ):
+        raise SceneError("CRS_REQUIRED")
+    expected_evidence, issues = [], []
+    losses = {
+        "DWG_DXF_FIDELITY_NOT_EVALUATED",
+        "ENGINEERING_RULES_NOT_CERTIFIED",
+        "PHYSICAL_PARTITION_NOT_HUMAN_CONFIRMED",
+        "TOPOLOGY_RELATIONS_NOT_NORMALIZED",
+    }
+    if Path(job.resource.path).suffix.casefold() == ".dwg":
+        losses.add("EXTERNAL_CONVERTER_VERSION_NOT_RECORDED")
+    for obj in snapshot.package.objects:
+        props, handle = (
+            obj.properties["native_properties"],
+            obj.properties["source_handle"],
+        )
+        derived = cad_field_evidence(props, obj.object_type, handle, bindings, job)
+        if obj.evidence_uuids != [x.fw_uuid for x in derived]:
+            raise SceneError(
+                "IMPORT_FAILED", reason="CONVERSION_EVIDENCE_DERIVATION_MISMATCH"
+            )
+        expected_evidence.extend(derived)
+        if not props.get("FIELD_EVIDENCE_JSON"):
+            losses.add("FIELD_EVIDENCE_NOT_RECORDED")
+        if not props.get("CODE"):
+            issues.append(conversion_issue(bindings, "BUSINESS_CODE_UNKNOWN", handle))
+    if sorted(expected_evidence, key=lambda x: str(x.fw_uuid)) != snapshot.package.evidence:
+        raise SceneError(
+            "IMPORT_FAILED", reason="CONVERSION_EVIDENCE_DERIVATION_MISMATCH"
+        )
+    for row in snapshot.package.manifest.quarantine:
+        losses.add("NON_PHYSICAL_BUSINESS_RECORD")
+        issues.append(
+            conversion_issue(
+                bindings,
+                "NON_PHYSICAL_BUSINESS_RECORD",
+                row["handle"],
+                blocking=True,
+                detail={"role": row["role"]},
+            )
+        )
+    for item in report["findings"]:
+        issues.append(
+            conversion_issue(
+                bindings,
+                item.get("rule_id") or "CONVERTER_FINDING",
+                item.get("handle"),
+                blocking=item.get("severity") in {"ERROR", "BLOCKER"},
+                detail=native_json(item),
+            )
+        )
+    for kind, count in report["entity_inventory"]["unsupported"].items():
+        if count:
+            losses.add(f"UNSUPPORTED_ENTITY:{kind}:{count}")
+    issues.sort(key=lambda x: str(x.fw_uuid))
+    blocking = sum(x.blocks_publication for x in issues)
+    validation = ValidationSummary(
+        status="FAIL" if blocking else "UNVERIFIABLE",
+        blocking_count=blocking,
+        issue_uuids=[x.fw_uuid for x in issues],
+    )
+    losses = sorted(losses)
+    audit = CadAuditData(
+        audit_status=validation.status,
+        losses=losses,
+        physical_partition_confirmed=False,
+    )
+    if (
+        issues != snapshot.package.issues
+        or snapshot.project_validation != validation
+        or snapshot.design_validation != validation
+        or snapshot.mapping_status != validation.status
+        or snapshot.cad_audit != audit
+        or snapshot.project_missing_items != losses
+        or snapshot.design_missing_items != losses
+        or snapshot.package.manifest.missing_items != losses
+    ):
+        raise SceneError("IMPORT_FAILED", reason="CONVERSION_AUDIT_DERIVATION_MISMATCH")
+    source = snapshot.package.manifest.sources[0]
+    geodata = (report["crs"].get("detected") or {}).get("embedded_geodata") or {}
+    local_grid = bool(geodata.get("requires_local_grid_transform"))
+    if (
+        source.source_crs != (None if local_grid else f"EPSG:{job.source_epsg}")
+        or source.declared_crs != f"EPSG:{job.source_epsg}"
+        or source.coordinate_space
+        != ("LOCAL_GRID" if local_grid else "DECLARED_SOURCE_CRS")
+        or source.embedded_geodata != geodata
+        or source.geodata_transform != (report.get("coordinate_transform") or None)
+        or source.transformation != "CAD_PIPELINE_DERIVED"
+    ):
+        raise SceneError("IMPORT_FAILED", reason="CONVERSION_SOURCE_MISMATCH")
+
+
 def validate_preview_scope(snapshot, job):
     manifest = snapshot.package.manifest
     expected_manifest = (
@@ -425,6 +544,9 @@ def validate_preview_scope(snapshot, job):
         manifest.frozen
         or not manifest.crs_confirmed
         or snapshot.package.revision != 0
+        or snapshot.candidates is not None
+        or snapshot.rich_candidates is not None
+        or snapshot.native_topology is not None
         or any(
             getattr(snapshot.package, name)
             for name in (
@@ -446,6 +568,8 @@ def validate_preview_scope(snapshot, job):
         or snapshot.cad_audit.audit_status == "PASS"
         or snapshot.cad_audit.physical_partition_confirmed
         or snapshot.mapping_status == "PASS"
+        or snapshot.project_validation.status == "PASS"
+        or snapshot.design_validation.status == "PASS"
         or any(x.confirmed for x in snapshot.package.evidence)
     ):
         raise SceneError("IMPORT_FAILED", reason="CONVERSION_APPROVAL_FORBIDDEN")
@@ -464,6 +588,26 @@ def validate_preview_scope(snapshot, job):
     bindings = IdentityBindings(
         job.project_uuid, job.resource.dataset_id + ":" + str(job.resource.source_id)
     )
+    if (
+        manifest.versions
+        != VersionSet(
+            ruleset=job.config_digest,
+            producer=job.engine_digest,
+            source_profile=job.config_digest,
+        )
+        or snapshot.source_binding
+        != {
+            "source_sha256": job.source_sha256,
+            "config_digest": job.config_digest,
+            "engine_digest": job.engine_digest,
+        }
+        or manifest.sources[0].confirmed
+        or manifest.sources[0].object_count != len(snapshot.package.objects)
+        or manifest.sources[0].project_crs != manifest.project_crs
+        or manifest.sources[0].identity
+        != bindings.identity("SOURCE", str(job.resource.source_id))
+    ):
+        raise SceneError("IMPORT_FAILED", reason="CONVERSION_SOURCE_MISMATCH")
     for obj in snapshot.package.objects:
         key = (
             obj.properties.get("source_handle")

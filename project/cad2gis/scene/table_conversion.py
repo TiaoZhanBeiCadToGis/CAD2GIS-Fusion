@@ -64,10 +64,21 @@ def project_table(root, job, *, write=True):
         if index >= 20000 or None in row:
             raise SceneError("IMPORT_FAILED", reason="TABLE_ROWS_INVALID")
         key = row[resource.identity_field]
-        if not isinstance(key, str) or not key.strip() or key in seen:
+        if (
+            cells.get(resource.identity_field, {}).get("data_type") in {"f", "e", "b"}
+            or not isinstance(key, str)
+            or not key.strip()
+            or key in seen
+        ):
             raise SceneError("IMPORT_FAILED", reason="TABLE_IDENTITY_AMBIGUOUS")
         seen.add(key)
         try:
+            if any(
+                type(row[field]) is bool
+                or cells.get(field, {}).get("data_type") in {"f", "e", "b"}
+                for field in (resource.x_field, resource.y_field)
+            ):
+                raise ValueError("coordinate cell is not a scalar number")
             sx, sy = float(row[resource.x_field]), float(row[resource.y_field])
             x, y = transform.transform(sx, sy, errcheck=True)
             if not all(math.isfinite(v) for v in (sx, sy, x, y)):

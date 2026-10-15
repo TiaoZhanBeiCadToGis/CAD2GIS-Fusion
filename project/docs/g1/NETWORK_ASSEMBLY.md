@@ -32,6 +32,9 @@ an **L0 CANDIDATE** relation. CODE locates the referenced object; stable UUIDs
 identify the proposal and endpoints. Duplicate CODEs never choose the first or
 nearest device. Candidates remain separate from confirmed components and retain
 input/rule bindings and review requirements. Missing evidence remains a gap.
+All applicable endpoint evidence is checked before proposing L0. Competing
+claims withhold the proposal and produce ENDPOINT_EVIDENCE_CONFLICT with the
+original evidence IDs and values; a stronger claim is not silently selected.
 
 The result retains the input package plus confirmed/unverified relation IDs,
 proposed relations, separate components, object count, source issues and new

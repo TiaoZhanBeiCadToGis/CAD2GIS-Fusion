@@ -400,6 +400,7 @@ class ConversionService:
     def _open(self, root, preview_id):
         from .conversion_projection import (
             validate_preview_scope,
+            verify_cad_derivation,
             verify_native_projection,
             verify_projection,
         )
@@ -439,6 +440,7 @@ class ConversionService:
         verify_projection(snapshot, relative_file(root, "engineering.gpkg"))
         if job.resource.kind == "CAD":
             verify_native_projection(snapshot, root, job)
+            verify_cad_derivation(snapshot, root, job)
         else:
             from .table_conversion import project_table
 

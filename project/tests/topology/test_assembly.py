@@ -257,6 +257,28 @@ def test_object_self_reference_is_not_a_network_connection():
     assert result.unverified_relation_uuids == [uid(20)]
 
 
+def test_conflicting_endpoint_evidence_withholds_l0_and_preserves_claims():
+    value = package()
+    value.evidence.append(
+        value.evidence[-1].model_copy(
+            update={
+                "fw_uuid": uid(99),
+                "normalized_value": "ROOT",
+                "grade": "HUMAN_CONFIRMED",
+                "confirmed": True,
+            }
+        )
+    )
+    result = assemble(value)
+    assert not result.proposed_relations
+    conflict = next(
+        x for x in result.issues if x.rule_id == "ENDPOINT_EVIDENCE_CONFLICT"
+    )
+    assert set(conflict.evidence_uuids) == {uid(31), uid(99)}
+    assert {x["value"] for x in conflict.claims} == {"ROOT", "BOX"}
+    assert result.package.evidence == value.evidence
+
+
 def test_many_isolated_records_complete_within_small_scene_budget():
     import time
 

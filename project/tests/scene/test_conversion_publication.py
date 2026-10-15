@@ -6,6 +6,80 @@ from cad2gis.scene.service import SceneError
 from tests.scene.test_conversion_bridge import prepare, service
 
 
+@pytest.mark.parametrize(
+    "change", ["evidence", "readiness", "rules", "source_binding", "losses", "issues"]
+)
+def test_repinned_snapshot_cannot_invent_source_claims(tmp_path, small_dxf, change):
+    import hashlib
+    import json
+
+    from cad2gis.commands.real import ReadSnapshot
+    from cad2gis.scene.models import fingerprint
+
+    value, _ = service(tmp_path, small_dxf)
+    result = prepare(value)
+    root = value.scratch_root / "previews" / str(result.preview_id)
+    path = root / "snapshot.json"
+    snapshot = json.loads(path.read_text(encoding="utf-8"))
+    if change == "evidence":
+        if snapshot["package"]["evidence"]:
+            snapshot["package"]["evidence"][0]["normalized_value"] = (
+                "ALTERED_SOURCE_CLAIM"
+            )
+        else:
+            snapshot["package"]["evidence"].append(
+                {
+                    "fw_uuid": str(UUID(int=999999)),
+                    "object_uuid": snapshot["package"]["objects"][0]["fw_uuid"],
+                    "source_uuid": snapshot["package"]["manifest"]["sources"][0][
+                        "source_uuid"
+                    ],
+                    "source_entity_id": "NOT_IN_SOURCE",
+                    "field_name": "households",
+                    "raw_value": "NR",
+                    "normalized_value": 999,
+                    "grade": "SOURCE_STRUCTURED",
+                    "rule_id": "FAKE_RULE",
+                    "rule_version": "1",
+                    "confirmed": False,
+                }
+            )
+    elif change == "readiness":
+        for name in ("project_validation", "design_validation"):
+            snapshot[name] = {"status": "PASS", "issue_uuids": [], "blocking_count": 0}
+        snapshot["project_missing_items"] = snapshot["design_missing_items"] = []
+    elif change == "rules":
+        snapshot["package"]["manifest"]["versions"]["ruleset"] = "FORGED_RULES"
+    elif change == "source_binding":
+        snapshot["source_binding"]["config_digest"] = "0" * 64
+    elif change == "losses":
+        for name in ("project_missing_items", "design_missing_items"):
+            snapshot[name] = []
+        snapshot["cad_audit"]["losses"] = []
+        snapshot["package"]["manifest"]["missing_items"] = []
+    else:
+        snapshot["package"]["issues"] = []
+        for name in ("project_validation", "design_validation"):
+            snapshot[name] = {
+                "status": "UNVERIFIABLE",
+                "issue_uuids": [],
+                "blocking_count": 0,
+            }
+    snapshot = ReadSnapshot.model_validate(snapshot).to_record()
+    path.write_text(json.dumps(snapshot), encoding="utf-8")
+    manifest_path = root / "conversion_bundle.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["metadata"]["business_digest"] = fingerprint(snapshot)
+    pin = next(x for x in manifest["files"] if x["path"] == "snapshot.json")
+    pin.update(
+        sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+        size_bytes=path.stat().st_size,
+    )
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(SceneError):
+        value.open(result.preview_id)
+
+
 def test_shared_scratch_cannot_discard_another_projects_preview(tmp_path, small_dxf):
     from cad2gis.scene.conversion_bridge import ConversionService
 
