@@ -13,6 +13,7 @@ from cad2gis.commands.v1_5 import (
     EXECUTION_PAYLOADS,
     PREVIEW_PAYLOADS,
     READ_PAYLOADS,
+    CommandExecutionV1_5,
     CommandResultV1_5,
 )
 
@@ -57,6 +58,7 @@ def main():
             "draft.freeze",
         }
         successful = set()
+        executions = set()
         for example in golden["examples"]:
             result = CommandResultV1_5.model_validate(example["result"])
             if result.status in {"PREVIEW", "SUCCEEDED"}:
@@ -72,9 +74,33 @@ def main():
                 or result.to_record() != example["result"]
             ):
                 raise ValueError("synthetic golden roundtrip drift")
+            if result.receipt is not None:
+                execution = CommandExecutionV1_5.model_validate(example["execution"])
+                receipt = result.receipt
+                paired = next(
+                    row["result"]["preview"]
+                    for row in golden["examples"]
+                    if (row["result"].get("preview") or {}).get("preview_id")
+                    == str(execution.preview_id)
+                )
+                if (
+                    execution.execution_id != receipt.execution_id
+                    or execution.request.request_id != receipt.request_id
+                    or execution.request.command_id != receipt.command_id
+                    or execution.diff_sha256 != receipt.diff_sha256
+                    or execution.artifact_binding_sha256
+                    != paired["artifact_binding_sha256"]
+                    or execution.to_record() != example["execution"]
+                ):
+                    raise ValueError(
+                        "execution golden lost its approved artifact binding"
+                    )
+                executions.add(result.command_id)
             count += 1
         if not required <= successful:
             raise ValueError("missing successful impact/review/draft goldens")
+        if not set(EXECUTION_PAYLOADS) <= executions:
+            raise ValueError("missing pinned execution goldens")
     forbidden = {
         "qgis",
         "PyQt5",

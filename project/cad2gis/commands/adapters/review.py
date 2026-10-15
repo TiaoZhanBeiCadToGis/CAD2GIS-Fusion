@@ -201,6 +201,7 @@ class ReviewProjectService:
             project["identity_namespace_digest"]
             != fingerprint([str(self.bindings.project_uuid), self.bindings.dataset_id])
             or project["scene_uuid"] != str(req.context.scene_uuid)
+            or project["sample_kind"] != self.sample_kind
         ):
             raise SceneError("CONTEXT_MISMATCH")
 
@@ -703,7 +704,10 @@ class ReviewProjectService:
                     record["execution_id"], result, project["journal_digest"]
                 )
                 return result
-            source = self._source()
+            try:
+                source = self._unapplied_context(record, project)
+            except SceneError as exc:
+                return self._context_failure(record, project, exc)
             native = self._native(write=True)
             proposed = self._native_preview(native, plan["params"], source)
             if proposed.transaction != plan["native_semantic"]:
@@ -713,6 +717,34 @@ class ReviewProjectService:
                 self.failure_hook("after_native_write")
         with interprocess_lock(native._journal_path):
             return self._complete_review(record, project, transaction)
+
+    def _unapplied_context(self, record, project):
+        # Ordinary READ intentionally blocks while pending. Here the reservation
+        # is excluded: its original approved context describes the prior state.
+        source = self._source()
+        audits = [
+            self._audit(CommandResultV1_5.model_validate(row["result"]), row["intent"])
+            for row in self.store.records()
+        ]
+        current = self._view(source, project, audits)
+        request = CommandRequestV1_5.model_validate(record["intent"]["request"])
+        self._guard(request, current)
+        return source
+
+    def _context_failure(self, record, project, exc):
+        result = self._result(
+            record,
+            project,
+            project["journal_digest"],
+            {},
+            error=CommandError(
+                code=exc.code,
+                message_key="error." + exc.code.lower(),
+                details=exc.details,
+            ),
+        )
+        self.store.complete(record["execution_id"], result, project["journal_digest"])
+        return result
 
     def _complete_review(self, record, project, transaction):
         plan = record["plan"]
@@ -778,7 +810,11 @@ class ReviewProjectService:
                         record["execution_id"], result, project["journal_digest"]
                     )
                     return result
-                if self._draft_plan(native, plan["params"], self._source()) != expected:
+                try:
+                    source = self._unapplied_context(record, project)
+                except SceneError as exc:
+                    return self._context_failure(record, project, exc)
+                if self._draft_plan(native, plan["params"], source) != expected:
                     raise SceneError("PREVIEW_MISMATCH")
                 native = self._native(write=True)
                 native.select_option(expected["content_basis"]["option_key"])
@@ -834,9 +870,10 @@ class ReviewProjectService:
                 snapshot = self.read_snapshot()
                 self._guard(req, snapshot)
                 params = self._params(req)
-                job, _ = self._open_job(execution.preview_id)
+                job, artifact_hash = self._open_job(execution.preview_id)
                 if (
-                    job["actual_command"] != req.command_id
+                    artifact_hash != execution.artifact_binding_sha256
+                    or job["actual_command"] != req.command_id
                     or job["params"] != params
                     or job["context"] != req.context.to_record()
                     or execution.diff_sha256 != job["diff_digest"]

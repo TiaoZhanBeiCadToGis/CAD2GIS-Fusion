@@ -25,6 +25,8 @@ this bridge does not manufacture a recalculated PASS.
 
 Execution uses `CommandExecutionV1_5`: a unique execution UUID, request,
 preview UUID, diff SHA-256, matching `approved_by` and a nonblank approval reason.
+It must also carry the preview's original `artifact_binding_sha256`; execution
+rejects a repacked bundle under that approval even if its diff is unchanged.
 The host's SCRIPT or QGIS identity is authoritative; an AGENT cannot write.
 An AGENT host may inspect `review.preview_decision` as advertised by the catalog;
 migration, apply and freeze stay forbidden. Human execution requires a preview
@@ -41,6 +43,11 @@ blocks ordinary project reads and other writes until explicit recovery. Call
 decision and finish the receipt without adding a second native event. No expired
 or changed-engine plan is applied if its native side effect has not occurred.
 An already appended exact decision can still be finalized after expiry.
+Before applying an unapplied reservation, recovery rechecks the full current
+context (including registered policy bindings). A changed context yields a
+failure receipt without advancing revision. Already-written exact effects are
+finalized without applying another effect. Replay and recovery enforce the stored
+project, dataset, scene and sample-kind bindings.
 
 `draft.freeze` selects approved proposal UUIDs from one option. The existing
 draft service checks source/evidence binding and hard blockers, and creates one

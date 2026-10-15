@@ -10,6 +10,12 @@ def test_v1_5_assets_include_actual_execution_and_receipt_models():
     from cad2gis.commands.assets_v1_5 import schema_assets
 
     assets = schema_assets()
+    assert (
+        "artifact_binding_sha256"
+        in assets["cad2gis/commands/schemas/v1_5/CommandExecutionV1_5.schema.json"][
+            "required"
+        ]
+    )
     root = ROOT / "cad2gis/commands/schemas/v1_5"
     assert {
         "CommandReceiptV1_5.schema.json",

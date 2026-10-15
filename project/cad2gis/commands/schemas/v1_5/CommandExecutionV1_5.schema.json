@@ -218,6 +218,11 @@
       "default": null,
       "title": "Approved By"
     },
+    "artifact_binding_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Artifact Binding Sha256",
+      "type": "string"
+    },
     "contract_version": {
       "const": "1.5",
       "default": "1.5",
@@ -247,7 +252,8 @@
     "execution_id",
     "request",
     "preview_id",
-    "diff_sha256"
+    "diff_sha256",
+    "artifact_binding_sha256"
   ],
   "title": "CommandExecutionV1_5",
   "type": "object"

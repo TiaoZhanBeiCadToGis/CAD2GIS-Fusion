@@ -46,6 +46,7 @@ def execution(req, preview, **kwargs):
         "request": req,
         "preview_id": preview.preview.preview_id,
         "diff_sha256": preview.preview.diff_sha256,
+        "artifact_binding_sha256": preview.preview.artifact_binding_sha256,
         "approved_by": "designer",
         "approval_reason": "human logical review",
     }
@@ -834,3 +835,195 @@ def test_agent_can_preview_review_but_cannot_apply_or_migrate(tmp_path, eja02_de
         == "AGENT_FORBIDDEN"
     )
     assert files(value.workspace_path) == original
+
+
+@pytest.mark.parametrize("kind", ["review", "draft"])
+def test_unapplied_recovery_revalidates_policy_context(tmp_path, eja02_design, kind):
+    value = service(tmp_path, eja02_design)
+    binding = {"version": "approved"}
+    value.context_bindings = lambda: {"registered_policy": binding["version"]}
+    migrate(value)
+    target = approve(value) if kind == "draft" else candidate(value)
+    command = "draft.freeze" if kind == "draft" else "review.apply_decision"
+    params = (
+        {"candidate_uuids": [str(target)], "reason": "freeze"}
+        if kind == "draft"
+        else {"candidate_uuid": str(target), "action": "ACCEPT", "reason": "review"}
+    )
+    req = request(value, command, params)
+    execute = execution(req, value.preview(req))
+    before = value.store.project()["revision"]
+    events = value._native().summary()["journal_event_count"]
+
+    def fail(stage):
+        if stage == "after_reserve":
+            raise OSError("not applied yet")
+
+    value.failure_hook = fail
+    assert value.execute(execute).data["execution_state"] == "PENDING_RECOVERY"
+    binding["version"] = "changed-policy"
+    value.failure_hook = None
+    result = value.recover(execute.execution_id)
+    assert result.status == "FAILED" and result.error.code == "VERSION_CONFLICT", (
+        result.to_record()
+    )
+    assert result.receipt.revision_before == result.receipt.revision_after == before
+    assert value._native().summary()["journal_event_count"] == events
+    assert not list((value.workspace_path / "versions").glob("DRAFT-*"))
+    assert value.read_snapshot().package.revision == before
+
+
+@pytest.mark.parametrize("kind", ["review", "draft"])
+def test_written_recovery_finishes_exact_effect_after_policy_context_changes(
+    tmp_path, eja02_design, kind
+):
+    value = service(tmp_path, eja02_design)
+    binding = {"version": "approved"}
+    value.context_bindings = lambda: {"registered_policy": binding["version"]}
+    migrate(value)
+    target = approve(value) if kind == "draft" else candidate(value)
+    command = "draft.freeze" if kind == "draft" else "review.apply_decision"
+    params = (
+        {"candidate_uuids": [str(target)], "reason": "freeze"}
+        if kind == "draft"
+        else {"candidate_uuid": str(target), "action": "ACCEPT", "reason": "review"}
+    )
+    req = request(value, command, params)
+    execute = execution(req, value.preview(req))
+
+    def fail(stage):
+        if stage == "after_native_write":
+            raise OSError("applied before interruption")
+
+    value.failure_hook = fail
+    assert value.execute(execute).data["execution_state"] == "PENDING_RECOVERY"
+    events = value._native().summary()["journal_event_count"]
+    binding["version"] = "changed-policy"
+    value.failure_hook = None
+    result = value.recover(execute.execution_id)
+    assert result.status == "SUCCEEDED", result.to_record()
+    assert value._native().summary()["journal_event_count"] == events
+    assert value.execute(execute).to_record() == result.to_record()
+
+
+@pytest.mark.parametrize("method", ["execute", "result", "recover"])
+def test_completed_receipts_cannot_cross_sample_kind(tmp_path, eja02_design, method):
+    from cad2gis.commands.adapters.review import ReviewProjectService
+
+    value = service(tmp_path, eja02_design)
+    req = request(value)
+    execute = execution(req, value.preview(req))
+    value.execute(execute)
+    foreign = ReviewProjectService(
+        value.workspace_path,
+        IdentityBindings(uid(900), "synthetic-review-project"),
+        actor_id="designer",
+        allowed_channel="SCRIPT",
+        sample_kind="REAL",
+        scratch_root=tmp_path / "foreign-sample",
+    )
+    if method == "execute":
+        assert foreign.execute(execute).error.code == "CONTEXT_MISMATCH"
+    else:
+        with pytest.raises(SceneError) as exc:
+            getattr(foreign, method)(execute.execution_id)
+        assert exc.value.code == "CONTEXT_MISMATCH"
+
+
+def test_pending_synthetic_transaction_cannot_recover_as_real(tmp_path, eja02_design):
+    from cad2gis.commands.adapters.review import ReviewProjectService
+
+    value = service(tmp_path, eja02_design)
+    migrate(value)
+    req = request(
+        value,
+        "review.apply_decision",
+        {
+            "candidate_uuid": str(candidate(value)),
+            "action": "ACCEPT",
+            "reason": "review",
+        },
+    )
+    execute = execution(req, value.preview(req))
+
+    def fail(stage):
+        if stage == "after_reserve":
+            raise OSError("reserved only")
+
+    value.failure_hook = fail
+    assert value.execute(execute).data["execution_state"] == "PENDING_RECOVERY"
+    foreign = ReviewProjectService(
+        value.workspace_path,
+        IdentityBindings(uid(900), "synthetic-review-project"),
+        actor_id="designer",
+        allowed_channel="SCRIPT",
+        sample_kind="REAL",
+        scratch_root=tmp_path / "foreign-sample",
+    )
+    with pytest.raises(SceneError) as exc:
+        foreign.recover(execute.execution_id)
+    assert exc.value.code == "CONTEXT_MISMATCH"
+    assert value._native().summary()["journal_event_count"] == 0
+    assert value.store.get(execute.execution_id)["state"] == "PENDING"
+
+
+def test_repinned_expiry_cannot_rebind_original_approved_artifact(
+    tmp_path, eja02_design, monkeypatch
+):
+    import json
+    from datetime import datetime, timedelta, timezone
+
+    import cad2gis.commands.adapters.review as module
+    from cad2gis.scene.conversion_artifacts import freeze_artifacts
+    from cad2gis.scene.models import fingerprint
+
+    value = service(tmp_path, eja02_design)
+    migrate(value)
+    req = request(
+        value,
+        "review.apply_decision",
+        {
+            "candidate_uuid": str(candidate(value)),
+            "action": "ACCEPT",
+            "reason": "review",
+        },
+    )
+    preview = value.preview(req)
+    execute = execution(req, preview)
+    root = value.previews / str(preview.preview.preview_id)
+    job = json.loads((root / "job.json").read_text(encoding="utf-8"))
+    job["expires_at"] = (datetime.now(timezone.utc) + timedelta(days=1)).isoformat()
+    (root / "job.json").write_text(json.dumps(job), encoding="utf-8")
+    (root / "conversion_bundle.json").unlink()
+    freeze_artifacts(
+        root,
+        {
+            "artifact_kind": "REVIEW_PREVIEW",
+            "preview_id": str(preview.preview.preview_id),
+            "job_digest": fingerprint(job),
+        },
+    )
+
+    class Future(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime.now(tz) + timedelta(hours=2)
+
+    monkeypatch.setattr(module, "datetime", Future)
+    result = value.execute(execute)
+    assert result.status == "FAILED" and result.error.code == "PREVIEW_MISMATCH", (
+        result.to_record()
+    )
+    assert value._native().summary()["journal_event_count"] == 0
+    assert value.store.get(execute.execution_id) is None
+
+
+def test_execution_requires_original_artifact_binding(tmp_path, eja02_design):
+    from pydantic import ValidationError
+
+    value = service(tmp_path, eja02_design)
+    req = request(value)
+    intent = execution(req, value.preview(req)).to_record()
+    intent.pop("artifact_binding_sha256", None)
+    with pytest.raises(ValidationError):
+        CommandExecutionV1_5.model_validate(intent)

@@ -40,6 +40,7 @@ class CommandDescriptorV1_5(v1_4.CommandDescriptorV1_4):
 class CommandExecutionV1_5(v1_4.CommandExecutionV1_4):
     contract_version: Literal["1.5"] = "1.5"
     request: CommandRequestV1_5
+    artifact_binding_sha256: Digest
 
 
 class ImpactParameters(WireModel):
