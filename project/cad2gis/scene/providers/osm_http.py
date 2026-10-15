@@ -2,6 +2,8 @@
 
 import http.client
 import ipaddress
+import socket
+import threading
 import time
 from urllib.parse import urlencode, urlsplit
 
@@ -47,9 +49,40 @@ class OverpassHTTPTransport:
         connection = connection_type(
             self.url.hostname, self.url.port, timeout=timeout_seconds
         )
+        stopped = threading.Event()
+        abort_error = None
+        connected_socket = None
+
+        def watch():
+            nonlocal abort_error
+            while not stopped.is_set():
+                try:
+                    check_cancelled(cancelled)
+                    if time.monotonic() >= deadline:
+                        raise SceneError("IMPORT_FAILED", reason="OSM_TIMEOUT")
+                except SceneError as exc:
+                    abort_error = exc
+                except Exception:  # noqa: BLE001 — isolate trusted host callback in watchdog
+                    # A host callback must not strand the request or expose its data.
+                    abort_error = SceneError(
+                        "IMPORT_FAILED", reason="OSM_CANCELLATION_CHECK_FAILED"
+                    )
+                if abort_error is not None:
+                    active_socket = connected_socket or connection.sock
+                    if active_socket is not None:
+                        try:
+                            # close alone may leave HTTPResponse's makefile open.
+                            active_socket.shutdown(socket.SHUT_RDWR)
+                        except OSError:
+                            pass
+                    return
+                stopped.wait(min(0.025, max(0, deadline - time.monotonic())))
+
+        watcher = threading.Thread(target=watch, name="overpass-deadline", daemon=True)
 
         def remaining():
-            check_cancelled(cancelled)
+            if abort_error is not None:
+                raise abort_error
             value = deadline - time.monotonic()
             if value <= 0:
                 raise SceneError("IMPORT_FAILED", reason="OSM_TIMEOUT")
@@ -58,7 +91,9 @@ class OverpassHTTPTransport:
             return value
 
         try:
+            watcher.start()
             connection.connect()
+            connected_socket = connection.sock
             remaining()
             connection.request(
                 "POST",
@@ -108,10 +143,18 @@ class OverpassHTTPTransport:
                 raise SceneError("IMPORT_FAILED", reason="OSM_PARTIAL_RESULT")
             return b"".join(chunks)
         except SceneError:
+            if abort_error is not None:
+                raise abort_error
             raise
         except TimeoutError as exc:
+            if abort_error is not None:
+                raise abort_error from exc
             raise SceneError("IMPORT_FAILED", reason="OSM_TIMEOUT") from exc
         except (OSError, http.client.HTTPException, ValueError) as exc:
+            if abort_error is not None:
+                raise abort_error from exc
             raise SceneError("IMPORT_FAILED", reason="OSM_NETWORK_ERROR") from exc
         finally:
+            stopped.set()
+            watcher.join(timeout=0.1)
             connection.close()

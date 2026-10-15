@@ -11,6 +11,10 @@ metrics. The default provider remains 1.0; version selection is explicit.
 The separate [local scene API](LOCAL_SCENE.md) adds import preview and offline
 context containers. Its native UI and command write integration remain pending.
 
+The explicit 1.2 scene/context READ extension is described in that local scene
+guide. [Frozen CAD conversion review reads](CAD_READ.md) additionally expose
+existing audit and mapping evidence without rerunning or approving conversion.
+
 ## Public survey packages
 
 From `project/`, with an existing public survey package:

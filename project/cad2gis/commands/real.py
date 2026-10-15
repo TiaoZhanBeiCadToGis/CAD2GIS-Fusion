@@ -27,7 +27,7 @@ from .models import (
     ValidationSummary,
     WireModel,
 )
-from .payloads import READ_PAYLOADS, CandidateSummary
+from .payloads import READ_PAYLOADS, CadAuditData, CandidateSummary
 from .registry import PARAMETER_MODELS, descriptors
 from .v1_1 import TOPOLOGY_PARAMETERS, NativeTopologyData, RichCandidateSummary
 
@@ -47,6 +47,8 @@ class ReadSnapshot(WireModel):
     candidates: list[CandidateSummary] | None = None
     rich_candidates: list[RichCandidateSummary] | None = None
     native_topology: NativeTopologyData | None = None
+    cad_audit: CadAuditData | None = None
+    mapping_status: Literal["PASS", "FAIL", "UNVERIFIABLE"] | None = None
     project_validation: ValidationSummary = Field(
         default_factory=lambda: ValidationSummary(status="UNVERIFIABLE")
     )
@@ -203,6 +205,10 @@ class RealCommandProvider:
         )
 
     def _supports(self, key, snapshot):
+        if key == "cad.audit":
+            return snapshot.cad_audit is not None
+        if key == "mapping.inspect":
+            return snapshot.mapping_status is not None
         if self._version == "1.2" and key in {
             "scene.inspect",
             "context.inspect",
@@ -309,6 +315,13 @@ class RealCommandProvider:
     def _read(self, req, snapshot, params):
         package = snapshot.package
         key = req.command_id
+        if key == "cad.audit":
+            return snapshot.cad_audit.to_record(), None
+        if key == "mapping.inspect":
+            return {
+                "items": [x.to_record() for x in package.objects],
+                "mapping_status": snapshot.mapping_status,
+            }, None
         if key == "scene.inspect":
             return {
                 "manifest": package.manifest.to_record(),

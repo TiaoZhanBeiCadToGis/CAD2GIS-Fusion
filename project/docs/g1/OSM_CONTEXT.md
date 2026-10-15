@@ -31,9 +31,12 @@ FiberWeave client limits, distinct from server quotas:
 
 - At most 25 km² and 0.5° per coordinate span, no antimeridian wrap, WGS84 ±85°.
 - Default 5,000 elements / 8 MiB; maximum 20,000 / 32 MiB.
-- Default 20 seconds / maximum 30, with socket timeouts and streamed deadline.
-  Cancellation is cooperative around I/O/chunks; run in a worker. DNS resolution
-  remains subject to the host resolver.
+- Default 20 seconds / maximum 30, with socket timeouts and a watchdog that
+  interrupts connected socket I/O, including slow headers and chunk framing.
+  Cancellation callbacks must be thread-safe, nonblocking predicates (for example,
+  `threading.Event.is_set`); never access QGIS/UI state from them. Run acquisition
+  in a worker. DNS resolution remains subject to the host resolver; connection
+  establishment also uses its socket timeout.
 - One encoded POST with JSON/identity encoding, no automatic retries/redirects.
   Endpoint is trusted host configuration, not request data. HTTPS or a local
   self-hosted HTTP endpoint is supported.

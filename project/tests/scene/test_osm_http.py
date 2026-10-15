@@ -9,7 +9,7 @@ from tests.scene.test_osm_provider import api
 
 
 @contextmanager
-def server(*, status=200, body=b"{}", delay=0):
+def server(*, status=200, body=b"{}", delay=0, drip=None):
     requests = []
 
     class Handler(BaseHTTPRequestHandler):
@@ -22,6 +22,29 @@ def server(*, status=200, body=b"{}", delay=0):
                     self.headers.get("User-Agent"),
                 )
             )
+            if drip:
+                try:
+                    self.wfile.write(b"HTTP/1.1 200 OK\r\n")
+                    if drip == "headers":
+                        for index in range(12):
+                            self.wfile.write(f"X-Slow-{index}: yes\r\n".encode())
+                            self.wfile.flush()
+                            time.sleep(0.2)
+                        self.wfile.write(
+                            b"Content-Type: application/json\r\nContent-Length: 2\r\n\r\n{}"
+                        )
+                    else:
+                        self.wfile.write(
+                            b"Content-Type: application/json\r\nTransfer-Encoding: chunked\r\n\r\n"
+                        )
+                        # A slow chunk extension keeps the framing parser blocked.
+                        for fragment in [b"2;", *([b"a"] * 12), b"\r\n{}\r\n0\r\n\r\n"]:
+                            self.wfile.write(fragment)
+                            self.wfile.flush()
+                            time.sleep(0.2)
+                except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+                    pass
+                return
             time.sleep(delay)
             self.send_response(status)
             self.send_header("Content-Type", "application/json")
@@ -86,3 +109,41 @@ def test_http_transport_enforces_size_and_timeout():
                 "query", timeout_seconds=1, max_response_bytes=1024
             )
         assert exc.value.details["reason"] == "OSM_TIMEOUT"
+
+
+@pytest.mark.parametrize("drip", ["headers", "chunks"])
+def test_deadline_interrupts_slow_http_framing(drip):
+    from cad2gis.scene.service import SceneError
+
+    with server(drip=drip) as (url, _):
+        started = time.monotonic()
+        with pytest.raises(SceneError) as exc:
+            api()[2](endpoint=url).fetch(
+                "query", timeout_seconds=1, max_response_bytes=1024
+            )
+        elapsed = time.monotonic() - started
+    assert exc.value.details["reason"] == "OSM_TIMEOUT"
+    assert elapsed < 1.8
+
+
+def test_cancellation_interrupts_response_headers():
+    from cad2gis.scene.service import SceneError
+
+    cancelled = threading.Event()
+    with server(drip="headers") as (url, _):
+        timer = threading.Timer(0.25, cancelled.set)
+        timer.start()
+        started = time.monotonic()
+        try:
+            with pytest.raises(SceneError) as exc:
+                api()[2](endpoint=url).fetch(
+                    "query",
+                    timeout_seconds=5,
+                    max_response_bytes=1024,
+                    cancelled=cancelled.is_set,
+                )
+            elapsed = time.monotonic() - started
+        finally:
+            timer.cancel()
+    assert exc.value.code == "CANCELLED"
+    assert elapsed < 1.3
