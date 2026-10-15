@@ -235,12 +235,16 @@ def test_overlapping_zones_are_reported_even_without_premise_in_overlap():
     assert row.status == "FAIL" and row.covering_zone_uuids == [uid(5), uid(6)]
 
 
-@pytest.mark.parametrize("change", ["crs", "geometry", "root", "dateline"])
+@pytest.mark.parametrize(
+    "change", ["crs", "crs_none", "crs_invalid", "geometry", "root", "dateline"]
+)
 def test_missing_spatial_inputs_do_not_invent_uncovered_or_no_root(change):
     value = input_package()
     policy = rules()
-    if change == "crs":
+    if change in {"crs", "crs_none", "crs_invalid"}:
         value.manifest.crs_confirmed = False
+        if change != "crs":
+            value.manifest.project_crs = None if change == "crs_none" else "NOT_A_CRS"
     elif change == "geometry":
         next(x for x in value.objects if x.fw_uuid == uid(5)).geometry.coordinates = [
             [[0, 0], [2, 1], [0, 1], [2, 0], [0, 0]]

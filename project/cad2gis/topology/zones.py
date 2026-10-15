@@ -8,6 +8,7 @@ from .issue_models import ZpmCheck
 
 def zpm_checks(network, rules, issue, *, cancelled=None):
     from pyproj import CRS
+    from pyproj.exceptions import CRSError
     from shapely import get_num_coordinates
     from shapely.geometry import shape
     from shapely.strtree import STRtree
@@ -39,7 +40,7 @@ def zpm_checks(network, rules, issue, *, cancelled=None):
     missing = set()
     try:
         crs = CRS(package.manifest.project_crs)
-    except (ValueError, TypeError):
+    except (CRSError, ValueError, TypeError):
         crs = None
     if not package.manifest.crs_confirmed or crs is None:
         missing.add("CRS_NOT_CONFIRMED")

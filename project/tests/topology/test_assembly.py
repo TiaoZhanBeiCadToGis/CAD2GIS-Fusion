@@ -294,3 +294,11 @@ def test_many_isolated_records_complete_within_small_scene_budget():
     elapsed = time.monotonic() - started
     assert len(result.components) == 3001
     assert elapsed < 4.0
+
+
+def test_candidate_endpoint_does_not_enter_confirmed_engineering_graph():
+    value = package()
+    value.objects[0].state = "CANDIDATE"
+    result = assemble(value)
+    assert not result.confirmed_relation_uuids
+    assert all(uid(1) not in group for group in result.components)

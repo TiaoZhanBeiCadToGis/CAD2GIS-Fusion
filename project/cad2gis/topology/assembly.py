@@ -20,6 +20,7 @@ OPTICAL_TYPES = {"SITE", "BOITE", "IMB", "CABLE"}
 CARRIER_TYPES = {"PTECH", "INFRASTRUCTURE"}
 STRUCTURED_GRADES = {"SOURCE_STRUCTURED", "SOURCE_STRICT", "HUMAN_CONFIRMED"}
 REFERENCE_GRADES = STRUCTURED_GRADES | {"OWN_TEXT"}
+ENGINEERING_STATES = {"FACT", "DERIVED", "APPROVED_DRAFT"}
 
 
 class AssemblyRules(WireModel):
@@ -240,10 +241,14 @@ def build_network_snapshot(package, rules, *, cancelled=None):
         )
 
     optical = {
-        key: set() for key, obj in objects.items() if obj.object_type in OPTICAL_TYPES
+        key: set()
+        for key, obj in objects.items()
+        if obj.object_type in OPTICAL_TYPES and obj.state in ENGINEERING_STATES
     }
     carrier = {
-        key: set() for key, obj in objects.items() if obj.object_type in CARRIER_TYPES
+        key: set()
+        for key, obj in objects.items()
+        if obj.object_type in CARRIER_TYPES and obj.state in ENGINEERING_STATES
     }
     evidence = {x.fw_uuid: x for x in package.evidence}
     evidence_by_object = defaultdict(list)
@@ -278,16 +283,24 @@ def build_network_snapshot(package, rules, *, cancelled=None):
             )
     devices_by_code = defaultdict(list)
     for obj in package.objects:
-        if obj.object_type in {"SITE", "BOITE"} and obj.code:
+        if (
+            obj.object_type in {"SITE", "BOITE"}
+            and obj.code
+            and obj.state in ENGINEERING_STATES
+        ):
             devices_by_code[obj.code].append(obj)
     proposed = []
     for obj in sorted(package.objects, key=lambda x: str(x.fw_uuid)):
         check_cancelled(cancelled)
         if obj.fw_uuid in optical and not optical[obj.fw_uuid]:
             issue("ORPHAN_NODE", (obj.fw_uuid,))
-        if obj.object_type == "IMB" and not optical[obj.fw_uuid]:
+        if (
+            obj.object_type == "IMB"
+            and obj.fw_uuid in optical
+            and not optical[obj.fw_uuid]
+        ):
             issue("UNCONNECTED_PREMISE", (obj.fw_uuid,))
-        if obj.object_type != "CABLE":
+        if obj.object_type != "CABLE" or obj.fw_uuid not in optical:
             continue
         if obj.fw_uuid not in carrier_cables:
             issue("MISSING_CARRIER_ROUTE", (obj.fw_uuid,))
@@ -365,6 +378,8 @@ def build_network_snapshot(package, rules, *, cancelled=None):
     }
     if not roots:
         missing.add("ROOT_NOT_ASSIGNED")
+    if any(objects[key].state not in ENGINEERING_STATES for key in roots):
+        missing.add("ROOT_NOT_ACTIVE")
     if not package.manifest.crs_confirmed:
         missing.add("CRS_NOT_CONFIRMED")
     ordered_issues = sorted(issues.values(), key=lambda x: str(x.fw_uuid))

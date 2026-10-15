@@ -5,10 +5,10 @@ from collections import defaultdict
 from cad2gis.scene.models import fingerprint
 from cad2gis.scene.service import check_cancelled
 
-from .assembly import REFERENCE_GRADES, STRUCTURED_GRADES
+from .assembly import ENGINEERING_STATES, REFERENCE_GRADES, STRUCTURED_GRADES
 from .issue_models import CapacityCheck
 
-ACTIVE_STATES = {"FACT", "DERIVED", "APPROVED_DRAFT"}
+ACTIVE_STATES = ENGINEERING_STATES
 
 
 def field_claim(obj, field, evidence):

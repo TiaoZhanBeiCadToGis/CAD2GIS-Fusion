@@ -22,6 +22,11 @@ separate preview provider; the default read-only provider still cannot write.
 [Task4A UUID network assembly](NETWORK_ASSEMBLY.md) now separates confirmed
 connectivity, unverified relations and unapplied L0 candidates in a domain API.
 
+[Evidence-bound capacity/ZPM diagnostics](NETWORK_ISSUES.md),
+[wire1.4 network previews and four-level tracing](NETWORK_PREVIEW.md), and
+[read-only hypothetical impact](NETWORK_IMPACT.md) extend this domain layer.
+Engineering approval/application and native consumer acceptance remain later gates.
+
 ## Public survey packages
 
 From `project/`, with an existing public survey package:
