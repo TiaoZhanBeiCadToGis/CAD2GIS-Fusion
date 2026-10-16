@@ -23,6 +23,11 @@ transactions and completed receipts retain their original wire version. A 1.5
 host refuses a workspace containing published working overlays rather than
 silently ignoring them.
 
+Adapters may be registered on the working service or explicitly supplied to the
+provider. The provider resolves all three registrations before constructing the
+shared context; conflicting instances are rejected. Previews and working writes
+therefore use the same conversion inputs, network policy and impact policy.
+
 The new commands are human-only WRITE operations:
 
 | Command | Approved input | Effect |
@@ -79,6 +84,13 @@ proposals and cannot erase their native review invalidation flags. Candidate
 regeneration must use the existing stage dependency/freeze policy and needs its
 own reviewed native persistence bridge. Bulk scheme approval and native QGIS UI
 acceptance remain separate follow-up gates.
+
+The dependency plan includes both explicitly submitted changed objects and all
+outstanding dirty objects, including removed working objects. Changes to report
+inputs, policy or engine make the saved report stale even when no dirty object
+remains. Both reads and subsequent working execution receipts report `REQUIRED`;
+the receipt also sets `requires_revalidation=true`. Locking or unlocking does not
+implicitly refresh that report.
 
 The existing native freezer is unavailable when a working layer contains added
 objects or L0 relations: it would otherwise omit them. Complete working-layer

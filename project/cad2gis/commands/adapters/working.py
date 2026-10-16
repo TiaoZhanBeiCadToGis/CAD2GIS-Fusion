@@ -169,22 +169,29 @@ class WorkingProjectService(ReviewProjectService):
         )
         state = state_of(result)
         if state.recomputation is not None:
-            report = state.recomputation
-            policy = (
-                self.network_service.policies.get(report["policy_ref"])
-                if self.network_service
-                else None
-            )
-            stale = (
-                report["input_basis"] != evaluation_basis(result.package)
-                or policy is None
-                or report["policy_digest"] != fingerprint(policy.canonical_record())
-                or report.get("engine_digest") != self._engine()
-            )
-            result.source_binding["working_recompute_status"] = (
-                "REQUIRED" if stale or state.dirty_uuids else report["status"]
+            result.source_binding["working_recompute_status"] = self._recompute_status(
+                state, result.package, result.source_binding["review_engine"]
             )
         return result
+
+    def _recompute_status(self, state, package, engine_digest):
+        if state.dirty_uuids:
+            return "REQUIRED"
+        report = state.recomputation
+        if report is None:
+            return "NOT_REQUESTED"
+        policy = (
+            self.network_service.policies.get(report["policy_ref"])
+            if self.network_service
+            else None
+        )
+        stale = (
+            report["input_basis"] != evaluation_basis(package)
+            or policy is None
+            or report["policy_digest"] != fingerprint(policy.canonical_record())
+            or report.get("engine_digest") != engine_digest
+        )
+        return "REQUIRED" if stale else report["status"]
 
     def _native_preview(self, native, params, snapshot):
         proposed = super()._native_preview(native, params, snapshot)
@@ -456,6 +463,9 @@ class WorkingProjectService(ReviewProjectService):
             state = WorkingState.model_validate(
                 plan["native_semantic"]["working_state"]
             )
+            recompute_status = self._recompute_status(
+                state, overlay(source, state).package, plan["engine_digest"]
+            )
             data = {
                 "working_digest": fingerprint(state),
                 "affected_object_count": len(state.dirty_uuids)
@@ -464,12 +474,8 @@ class WorkingProjectService(ReviewProjectService):
                 if state.recomputation
                 else 0,
                 "locked_object_count": len(state.locks),
-                "requires_revalidation": bool(state.dirty_uuids),
-                "recompute_status": "REQUIRED"
-                if state.dirty_uuids
-                else state.recomputation["status"]
-                if state.recomputation
-                else "NOT_REQUESTED",
+                "requires_revalidation": recompute_status == "REQUIRED",
+                "recompute_status": recompute_status,
                 "missing_items": sorted(
                     {
                         "ENGINEERING_GRADE_NOT_CERTIFIED",

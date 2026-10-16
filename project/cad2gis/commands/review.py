@@ -27,18 +27,27 @@ class ReviewCommandProvider:
             from .v1_6 import descriptors as working_descriptors
 
             self._descriptors = working_descriptors
-            impact_service = impact_service or getattr(service, "impact_service", None)
-            if (
-                impact_service is not None
-                and getattr(service, "impact_service", None) is None
-            ):
-                service.impact_service = impact_service
-            network_service = network_service or getattr(
-                service, "network_service", None
-            )
-            conversion_service = conversion_service or getattr(
-                service, "conversion_service", None
-            )
+            adapters = {
+                "impact_service": impact_service,
+                "network_service": network_service,
+                "conversion_service": conversion_service,
+            }
+            # Resolve every registration before reading the unified context.
+            # Never advertise an adapter different from the one executing writes.
+            for name, explicit in adapters.items():
+                registered = getattr(service, name, None)
+                if (
+                    explicit is not None
+                    and registered is not None
+                    and explicit is not registered
+                ):
+                    raise ValueError(f"conflicting {name} adapter registration")
+                adapters[name] = explicit if explicit is not None else registered
+            for name, adapter in adapters.items():
+                setattr(service, name, adapter)
+            impact_service = adapters["impact_service"]
+            network_service = adapters["network_service"]
+            conversion_service = adapters["conversion_service"]
         else:
             self._descriptors = descriptors
         if self._version != "1.6" and (network_service is None) != (

@@ -436,7 +436,8 @@ def test_provider_negotiates_new_contract_and_shares_conversion_context(
 ):
     from cad2gis.commands.review import ReviewCommandProvider
 
-    value, conversion, _, _, _ = converted(tmp_path, eja02_design)
+    value, conversion, _, _, params = converted(tmp_path, eja02_design)
+    value.conversion_service = None
     provider = ReviewCommandProvider(service=value, conversion_service=conversion)
     assert provider.context() == value.read_snapshot().context()
     rows = {x.command_id: x for x in provider.describe()}
@@ -446,6 +447,8 @@ def test_provider_negotiates_new_contract_and_shares_conversion_context(
     preview = provider.preview(r)
     assert preview.status == "PREVIEW" and preview.contract_version == "1.6"
     assert preview.preview.context == r.context
+    committed, _, _ = execute(value, "conversion.commit_working_copy", params)
+    assert committed.status == "SUCCEEDED"
 
 
 def test_working_layer_cannot_be_silently_omitted_from_native_freeze(
@@ -873,3 +876,85 @@ def test_recompute_report_is_stale_after_engine_change(
     assert (
         value.read_snapshot().source_binding["working_recompute_status"] == "REQUIRED"
     )
+
+
+@pytest.mark.parametrize("invalidation", ["engine", "policy", "native"])
+def test_lock_receipt_preserves_recompute_freshness(
+    tmp_path, eja02_design, monkeypatch, invalidation
+):
+    from tests.commands.test_review_project import candidate
+    from tests.topology.test_assembly import uid
+
+    value = network_project(tmp_path, eja02_design)
+    checked, _, _ = execute(
+        value,
+        "design.recompute_affected",
+        {
+            "policy_ref": "reviewed-network",
+            "changed_object_uuids": [str(uid(2))],
+            "reason": "baseline before changing report dependencies",
+        },
+    )
+    assert checked.status == "SUCCEEDED"
+    if invalidation == "engine":
+        monkeypatch.setattr(value, "_engine", lambda: "f" * 64)
+    elif invalidation == "policy":
+        value.network_service.policies["reviewed-network"].issue_rules.version = "new"
+    else:
+        changed, _, _ = execute(
+            value,
+            "review.apply_decision",
+            {
+                "candidate_uuid": str(candidate(value)),
+                "action": "MODIFY",
+                "reason": "new native input invalidates report",
+                "proposed_changes": {"attributes": {"design_note": "new"}},
+            },
+        )
+        assert changed.status == "SUCCEEDED"
+    for locked in (True, False):
+        result, _, _ = execute(
+            value,
+            "review.set_manual_lock",
+            {"object_uuids": [str(uid(2))], "locked": locked, "reason": "review"},
+        )
+        assert result.status == "SUCCEEDED"
+        assert result.data["recompute_status"] == "REQUIRED"
+        assert result.data["requires_revalidation"]
+        assert (
+            value.read_snapshot().source_binding["working_recompute_status"]
+            == "REQUIRED"
+        )
+
+
+def test_provider_only_network_registration_supports_recompute(tmp_path, eja02_design):
+    from cad2gis.commands.review import ReviewCommandProvider
+    from tests.topology.test_assembly import uid
+
+    value = network_project(tmp_path, eja02_design)
+    network = value.network_service
+    value.network_service = None
+    provider = ReviewCommandProvider(service=value, network_service=network)
+    assert provider.context() == value.read_snapshot().context()
+    result, _, _ = execute(
+        value,
+        "design.recompute_affected",
+        {
+            "policy_ref": "reviewed-network",
+            "changed_object_uuids": [str(uid(2))],
+            "reason": "host injected adapter through provider",
+        },
+    )
+    assert result.status == "SUCCEEDED"
+
+
+@pytest.mark.parametrize("adapter", ["conversion", "network", "impact"])
+def test_provider_rejects_conflicting_adapter_registration(
+    tmp_path, eja02_design, adapter
+):
+    from cad2gis.commands.review import ReviewCommandProvider
+
+    value = service(tmp_path, eja02_design)
+    setattr(value, adapter + "_service", object())
+    with pytest.raises(ValueError, match="conflicting.*adapter"):
+        ReviewCommandProvider(service=value, **{adapter + "_service": object()})

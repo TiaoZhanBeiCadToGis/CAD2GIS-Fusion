@@ -1,3 +1,5 @@
+import pytest
+
 from cad2gis.commands.adapters.working_state import WorkingState, overlay
 from cad2gis.commands.real import ReadSnapshot
 from cad2gis.scene.models import EngineeringObject, IssueRecord
@@ -107,4 +109,48 @@ def test_recompute_accepts_removed_dirty_object_as_an_impact_seed():
     )
     result = plan_recompute(request, snapshot, params, state, policy)
     assert target in result.recomputation["affected_object_uuids"]
+    assert not result.dirty_uuids
+
+
+@pytest.mark.parametrize("dirty_seed", [4, 901])
+def test_recompute_stage_plan_includes_outstanding_dirty_seeds(dirty_seed):
+    from uuid import uuid4
+
+    from cad2gis.commands.adapters.working_operations import plan_recompute
+    from cad2gis.commands.v1_6 import CommandRequestV1_6
+    from cad2gis.topology.assembly import AssemblyRules
+    from cad2gis.topology.issue_models import NetworkIssueRules
+    from cad2gis.topology.preview import NetworkPolicy
+
+    snapshot = ReadSnapshot(package=package())
+    state = WorkingState(dirty_uuids=[str(uid(dirty_seed))])
+    params = {
+        "policy_ref": "test",
+        "changed_object_uuids": [str(uid(3))],
+        "reason": "cable request also evaluates earlier dirty building or removed object",
+    }
+    request = CommandRequestV1_6(
+        request_id=uuid4(),
+        command_id="design.recompute_affected",
+        actor_id="designer",
+        channel="SCRIPT",
+        context=snapshot.context(),
+        parameters=params,
+    )
+    policy = NetworkPolicy(
+        policy_ref="test",
+        assembly_rules=AssemblyRules(
+            version="test", connection_types=["CABLE_ENDPOINT"]
+        ),
+        issue_rules=NetworkIssueRules(
+            version="test", provenance_ref="SYNTHETIC", confirmed=False
+        ),
+    )
+    result = plan_recompute(request, snapshot, params, state, policy)
+    stages = result.recomputation["stage_dependency_plan"]["invalidated_stages"]
+    assert "DEMAND_NORMALIZATION" in stages
+    assert "SERVICE_DOMAIN" in stages
+    assert "PBO_PLANNING" in stages
+    if dirty_seed == 901:
+        assert "INPUT_AUDIT" in stages
     assert not result.dirty_uuids

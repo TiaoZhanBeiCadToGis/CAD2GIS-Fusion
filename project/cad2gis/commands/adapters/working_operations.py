@@ -87,7 +87,8 @@ def plan_recompute(req, snapshot, params, state, policy):
         a, b = str(edge.from_uuid), str(edge.to_uuid)
         neighbors[a].add(b)
         neighbors[b].add(a)
-    affected = set(params["changed_object_uuids"]) | set(state.dirty_uuids)
+    changed_seeds = set(params["changed_object_uuids"]) | set(state.dirty_uuids)
+    affected = set(changed_seeds)
     pending = deque(affected)
     while pending:
         key = pending.popleft()
@@ -111,7 +112,7 @@ def plan_recompute(req, snapshot, params, state, policy):
         else AssistedDesignStage.CARRIER_ROUTING
         if objects[key].object_type == "CABLE"
         else AssistedDesignStage.INPUT_AUDIT
-        for key in params["changed_object_uuids"]
+        for key in changed_seeds
     }
     stage_plan = plan_stage_recompute(
         stage_runs=(),
