@@ -191,3 +191,8 @@ See [working archive semantics](WORKING_COPY_TRANSACTIONS.md#opt-in-17-identity-
 It preserves existing facts and all unresolved evidence; archive freezing is
 separate from native approved draft freezing. The standalone contract gate is
 `python scripts/check_g1_archive_contracts.py`.
+
+A13 actual staged regeneration, new native workspace publication and atomic
+native batch review are documented in [the native domain bridge](STAGED_REGENERATION.md).
+They preserve published wire contracts and require a future transaction adapter
+before direct use in command-managed projects.

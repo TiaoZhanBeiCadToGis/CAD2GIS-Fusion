@@ -20,12 +20,12 @@ no persistence, multi-user approval, revalidation API, or publication authority.
 
 from __future__ import annotations
 
+import json
 from collections import defaultdict, deque
 from collections.abc import Mapping, Sequence
 from dataclasses import fields
 from datetime import datetime, timezone
 from enum import Enum
-import json
 from threading import RLock
 from typing import Any
 from uuid import uuid4
@@ -43,7 +43,6 @@ from .models import (
     Scenario,
 )
 from .qgis_adapter import DesignQgisAdapter, QgisReviewAction, QgisReviewRequest
-
 
 Candidate = CandidateObject | CandidateRelation
 
@@ -447,6 +446,14 @@ class ReviewService:
         invalidates = intent.action in {QgisReviewAction.MODIFY, QgisReviewAction.REJECT}
         if invalidates:
             affected, source_ids, links = self._impact(scenario, after, intent.candidate_id)
+            stage_locks = scenario.metadata.get("staged_manual_locks", {})
+            if not isinstance(stage_locks, Mapping):
+                raise ReviewError("Invalid stage LOCK metadata", code="REVIEW_STATE_CONFLICT")
+            if set(stage_locks) & {intent.candidate_id, *affected}:
+                raise ReviewError(
+                    "Stage LOCK protects the candidate or affected dependencies",
+                    code="REVIEW_LOCK_CONFLICT", candidate_id=intent.candidate_id,
+                )
             protected = [cid for cid in affected if cid != intent.candidate_id and
                          candidates[cid].design_status in {
                              DesignStatus.APPROVED, DesignStatus.PUBLISHED

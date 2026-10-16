@@ -1,0 +1,98 @@
+# A13 staged generation and native review bridge
+
+This domain slice executes existing project generators, persists their results
+as new native workspaces, and supports atomic review batches. It does not change
+published command contracts 1.0–1.7. QGIS and Agent consumers continue to use the
+unified provider; a versioned command adapter for this slice remains required.
+
+## Actual staged execution
+
+`cad2gis.design.staged_generation.generate_staged(request, previous=None,
+changed_stages=(), decisions=None)` returns a `StagedCheckpoint` containing a
+`UnifiedAssistedDesignResult`, actual upstream payloads, a dependency plan,
+executed stage names, manual decisions, and a complete content digest.
+
+The first concrete adapter is EJA02 BASE. Other projects and explicitly requested
+unimplemented stages fail with `STAGED_ADAPTER_UNSUPPORTED` or
+`STAGED_STAGE_UNSUPPORTED`. Existing full-generation adapters remain available.
+
+The runner calls the existing audit, demand, service-domain, PBO, aggregation,
+logical-tree, access, routing, capacity and final-review generators. It executes
+only invalidated downstream stages; unsupported stages are never reported as
+executed. New input, rules, code or dependency versions expands invalidation to INPUT_AUDIT. The checkpoint
+detaches public frames and retains no hidden layers or correspondence handles.
+
+Native options reference candidates across several stages. A13 planning runs
+separately against each original StageRun, then merges dependency closures;
+candidate IDs are preserved. LOCK protects exact candidate payloads, REJECT
+cannot silently resurrect a candidate, and NEEDS_INFORMATION blocks the affected
+downstream chain. A rejected design that requires different choices must change
+the supported input or wait for the candidate-edit adapter.
+
+Superseded decisions retain their original actor and reason in the checkpoint
+audit, while current planning uses only valid run references. Additional supplied
+decisions append to existing history; omitting old history cannot remove a LOCK.
+An explicit unlock requires the original lock owner.
+
+Checkpoints are executable in-memory caches. Their JSON projections provide
+audit evidence; this release does not deserialize arbitrary typed stage payloads
+into executable checkpoints after a process restart. A restart can regenerate
+from the registered public input and reopen persisted native outputs.
+
+## New native workspace publication
+
+`cad2gis.design.native_regeneration.prepare_regeneration(checkpoint, parent_path,
+source_path, policy, output_root=..., output_name=..., actor=..., reason=...)`
+returns a complete preview. Preparation reads the parent without repairing its
+caches and validates the registered public-source binding.
+
+`persist_regeneration(preview, approved_digest=..., approved_by=...)` requires
+the exact preview digest and actor. It stages the existing native writer's
+GeoPackage and JSON artifacts under a dedicated existing output root, validates
+them, and publishes a new directory without overwriting an existing one.
+The parent workspace and source GeoPackage are unchanged. Parent journal and
+output locks serialize cooperating writers; context and expiry are rechecked
+before publication. An already published exact result can be reopened on retry.
+
+`load_regeneration(path, expected_digest=...)` checks native artifacts against the
+approved preview and validates `regeneration_lineage.json`. The lineage includes
+actual stage outputs, parent identity/revisions, original review events and
+manual reasons. Unchanged original proposals and impact scopes may carry their
+active decisions through ReviewService; changed proposals retain their original
+audit and require new review. Additional valid child reviews remain possible.
+
+Native-addressable stage LOCK decisions are projected into immutable scenario
+metadata and enforced by the existing ReviewService for both single and batch
+changes, including affected dependencies. Stage REJECT/NEEDS_INFORMATION choices
+whose native transition semantics have not been adapted are explicitly refused
+at publication; they cannot silently become pending proposals. Non-addressable
+stage locks likewise require a dedicated reference adapter.
+
+Published workspaces remain NOT_PUBLISHED and construction_grade=false. Native
+GeoPackage generation here establishes serialization and reopen compatibility;
+it does not establish QGIS UI acceptance or engineering/construction approval.
+
+## Atomic native batch review
+
+`cad2gis.design.engineering_batch_review.preview_batch(session, option_key,
+intents, batch_id=..., actor=..., reason=..., expires_at=None)` prepares 1–200
+unique candidate intents in caller order. Supported actions are ACCEPT, REJECT,
+MODIFY and NEEDS_INFORMATION. The existing ReviewService validates all items,
+including hard constraints, resource budgets and downstream invalidation.
+
+`apply_batch(session, preview, approved_digest=..., approved_by=...)` replays
+every exact prepared transaction before one atomic replacement of the native
+journal. Each item keeps its native option revision; this is not a single unified
+CommandReceipt. Existing native journal schema and replay remain unchanged.
+
+Stable batch identities bind each prepared decision ID. Exact retries, including
+after journal publication and before cache persistence, return original
+transactions without duplicate decisions. Changed intent with the same ID,
+stale journal, expired unpublished preview or payload tampering fails explicitly.
+`BatchReviewPreview.to_record/from_record` can retain the exact approved preview
+across a restart; it is a domain record, not a new Agent tool or wire contract.
+
+Independent native workspaces are the supported write target. Projects registered
+in `review/command_execution.sqlite` require the future unified command adapter;
+direct batch writes must not bypass their reservation, revision, receipts or
+working overlays. Agent WRITE exposure is unchanged.

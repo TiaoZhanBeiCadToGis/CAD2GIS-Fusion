@@ -1,0 +1,508 @@
+"""Actual project stage execution with sealed, detached upstream checkpoints.
+
+The EJA02 adapter reuses the existing generators. This is research assisted
+design, and neither regeneration nor checkpoint persistence grants approval.
+"""
+
+import sys
+from collections.abc import Mapping
+from dataclasses import dataclass, fields, is_dataclass, replace
+from datetime import datetime
+from enum import Enum
+from functools import partial
+from importlib.metadata import version
+from pathlib import Path
+
+import geopandas as gpd
+from shapely.geometry.base import BaseGeometry
+
+from cad2gis.engine_identity import engine_identity
+from cad2gis.scene.models import fingerprint
+from cad2gis.survey_scenarios.projection import _canonical_frame
+
+from .eja02_planner import (
+    Eja02AssistedDesignResult,
+    Eja02DesignOption,
+    Eja02PlannerInput,
+    audit_eja02_input,
+    normalize_eja02_demands,
+)
+from .rule_authority import RuleExecutionContext, RuleExecutionMode
+from .rule_registry import load_engineering_rule_registry
+from .stages import (
+    DEFAULT_STAGE_DEPENDENCIES,
+    RecomputePlan,
+    StageContractError,
+    StageDecision,
+    _digest,
+    plan_stage_recompute,
+)
+from .stages import (
+    AssistedDesignStage as S,
+)
+from .unified_pipeline import (
+    _ADAPTERS,
+    UnifiedAssistedDesignResult,
+    UnifiedDesignRequest,
+    _stage_runs,
+    _summaries,
+)
+
+SUPPORTED = frozenset(_ADAPTERS["EJA02-MRJ02"].capabilities)
+
+
+def producer_binding():
+    return fingerprint(
+        {
+            "engine": engine_identity(),
+            "python": sys.version,
+            "libraries": {
+                name: version(name)
+                for name in (
+                    "geopandas",
+                    "shapely",
+                    "pyogrio",
+                    "pyproj",
+                    "pandas",
+                    "numpy",
+                )
+            },
+        }
+    )
+
+
+def record(value):
+    """JSON projection for sealing actual payloads, including geometry and frames."""
+    if isinstance(value, gpd.GeoDataFrame):
+        return {"crs": str(value.crs), "rows": _canonical_frame(value)}
+    if isinstance(value, BaseGeometry):
+        return {"geometry_wkb": value.wkb_hex}
+    if isinstance(value, Enum):
+        return value.value
+    if isinstance(value, (datetime, Path)):
+        return str(value)
+    if hasattr(value, "to_record"):
+        return record(value.to_record())
+    if is_dataclass(value):
+        return {f.name: record(getattr(value, f.name)) for f in fields(value)}
+    if isinstance(value, Mapping):
+        return {str(k): record(v) for k, v in value.items()}
+    if isinstance(value, (tuple, list)):
+        return [record(x) for x in value]
+    return value
+
+
+def detach(value):
+    if isinstance(value, gpd.GeoDataFrame):
+        return value.copy(deep=True)
+    if is_dataclass(value):
+        return type(value)(
+            **{f.name: detach(getattr(value, f.name)) for f in fields(value) if f.init}
+        )
+    if isinstance(value, Mapping):
+        return {k: detach(v) for k, v in value.items()}
+    if isinstance(value, tuple):
+        return tuple(detach(x) for x in value)
+    if isinstance(value, list):
+        return [detach(x) for x in value]
+    return value
+
+
+@dataclass(frozen=True)
+class StagedCheckpoint:
+    result: UnifiedAssistedDesignResult
+    nodes: Mapping
+    input_binding: str
+    rule_binding: str
+    decisions: tuple
+    superseded_decisions: tuple
+    recompute_plan: object
+    executed_stages: tuple[str, ...]
+    producer_digest: str
+    content_digest: str
+
+    def basis(self):
+        scenario = self.result.request.scenario
+        return {
+            "result": self.result.to_record(),
+            "native_result": record(self.result.native_result),
+            "public_request": {
+                "layers": record(scenario.public_layers),
+                "evidence": record(scenario.evidence),
+                "profile_id": scenario.profile_id,
+                "source_fingerprints": dict(scenario.source_fingerprints),
+                "masked_fields": list(scenario.masked_fields),
+                "random_seed": scenario.random_seed,
+                "transformations": record(scenario.transformations),
+            },
+            "nodes": record(self.nodes),
+            "input_binding": self.input_binding,
+            "rule_binding": self.rule_binding,
+            "producer_digest": self.producer_digest,
+            "decisions": record(self.decisions),
+            "superseded_decisions": record(self.superseded_decisions),
+            "recompute_plan": self.recompute_plan.to_record(),
+            "executed_stages": list(self.executed_stages),
+        }
+
+    def verify(self):
+        if fingerprint(self.basis()) != self.content_digest:
+            raise StageContractError("STAGED_CHECKPOINT_CHANGED")
+
+    def verify_current(self):
+        self.verify()
+        if producer_binding() != self.producer_digest:
+            raise StageContractError("STAGED_PRODUCER_CHANGED")
+
+
+def _candidate_records(nodes):
+    result = {}
+
+    def visit(value):
+        if hasattr(value, "candidate_id") and hasattr(value, "to_record"):
+            candidate = value.to_record()
+            key = value.candidate_id
+            result.setdefault(key, []).append(candidate)
+        elif is_dataclass(value):
+            for f in fields(value):
+                visit(getattr(value, f.name))
+        elif isinstance(value, Mapping):
+            for item in value.values():
+                visit(item)
+        elif isinstance(value, (tuple, list)):
+            for item in value:
+                visit(item)
+
+    visit(nodes)
+    return {key: sorted(values, key=fingerprint) for key, values in result.items()}
+
+
+def _recompute_plan(native, changed, history):
+    # Native outputs carry the same candidate through multiple stages/options.
+    # A13 validates unique candidates per planning scope, so evaluate original
+    # runs separately and merge their dependency closures without rewriting IDs.
+    runs = _stage_runs("EJA02-MRJ02", native) if native else ()
+    groups = [(run,) for run in {x.stage_run_id: x for x in runs}.values()] or [()]
+    known = {run.stage_run_id for group in groups for run in group}
+    if any(item.stage_run_id not in known for item in history):
+        raise StageContractError("STAGE_RUN_MISSING")
+    plans = []
+    for group in groups:
+        ids = {run.stage_run_id for run in group}
+        plans.append(
+            plan_stage_recompute(
+                stage_runs=group,
+                dependencies=DEFAULT_STAGE_DEPENDENCIES,
+                changed_stages=tuple(changed),
+                decisions=tuple(x for x in history if x.stage_run_id in ids),
+            )
+        )
+    payload = {"schema_version": "1.0"}
+    for name in (
+        "invalidated_stages",
+        "invalidated_candidate_ids",
+        "preserved_locked_candidate_ids",
+        "suppressed_candidate_ids",
+        "blocked_stages",
+        "blocked_reason_codes",
+    ):
+        values = {item for plan in plans for item in getattr(plan, name)}
+        payload[name] = (
+            [x.value for x in S if x in values]
+            if name.endswith("stages")
+            else sorted(values)
+        )
+    locked = set(payload["preserved_locked_candidate_ids"])
+    if locked & set(payload["suppressed_candidate_ids"]):
+        raise StageContractError("LOCK_CONFLICT")
+    payload["invalidated_candidate_ids"] = sorted(
+        set(payload["invalidated_candidate_ids"]) - locked
+    )
+    return RecomputePlan.from_record({**payload, "business_digest": _digest(payload)})
+
+
+def _decision_history(previous, supplied):
+    archived = previous.superseded_decisions if previous else ()
+    old = previous.decisions if previous else ()
+    supplied = () if supplied is None else tuple(supplied)
+    if not all(isinstance(x, StageDecision) for x in (*old, *supplied)):
+        raise StageContractError("STAGE_DECISION_INVALID")
+    archived_ids = {x.business_digest for x in archived}
+    combined = {}
+    for decision in (*old, *supplied):
+        if decision.business_digest not in archived_ids:
+            combined.setdefault(decision.business_digest, decision)
+    history = tuple(
+        sorted(
+            combined.values(),
+            key=lambda x: (x.decided_at, x.stage_run_id, x.candidate_id),
+        )
+    )
+    latest = {}
+    for decision in history:
+        key = (decision.stage_run_id, decision.candidate_id)
+        prior = latest.get(key)
+        if prior and prior.decision.value == "LOCK" and decision.actor != prior.actor:
+            raise StageContractError(
+                "LOCK_OWNER_CONFLICT", candidate_id=decision.candidate_id
+            )
+        latest[key] = decision
+    return history
+
+
+def generate_staged(request, *, previous=None, changed_stages=(), decisions=None):
+    """Execute only invalidated EJA02 stages; never change a prior checkpoint."""
+    from .access_planning import plan_eja02_access_points, plan_eja02_carrier_routes
+    from .aggregation import generate_eja02_aggregation_plans
+    from .cable_planning import plan_eja02_cable_capacity
+    from .final_review import finalize_eja02_option
+    from .logical_tree import build_eja02_logical_tree
+    from .option_scoring import score_eja02_options
+    from .pbo_planning import plan_eja02_pbos, plan_eja02_service_domain
+
+    if (
+        not isinstance(request, UnifiedDesignRequest)
+        or request.project_id != "EJA02-MRJ02"
+        or request.detail_level.value != "BASE"
+    ):
+        raise StageContractError("STAGED_ADAPTER_UNSUPPORTED")
+    # Never retain caller-owned frames or truth handles in an executable cache.
+    request = replace(
+        request,
+        scenario=replace(
+            request.scenario,
+            public_layers=detach(request.scenario.public_layers),
+            hidden_layers={},
+            correspondences=(),
+            evidence=detach(request.scenario.evidence),
+            source_fingerprints=dict(request.scenario.source_fingerprints),
+            transformations=detach(request.scenario.transformations),
+        ),
+    )
+    try:
+        changed = {S(x) for x in changed_stages}
+    except (TypeError, ValueError) as exc:
+        raise StageContractError("STAGED_STAGE_UNSUPPORTED") from exc
+    if not changed <= SUPPORTED:
+        raise StageContractError("STAGED_STAGE_UNSUPPORTED")
+    if previous is not None:
+        if not isinstance(previous, StagedCheckpoint):
+            raise StageContractError("STAGED_CHECKPOINT_INVALID")
+        previous.verify()
+        if previous.result.request.scenario.scenario_id != request.scenario.scenario_id:
+            raise StageContractError("STAGED_SCENARIO_CONFLICT")
+    context = RuleExecutionContext(
+        mode=RuleExecutionMode.SCENARIO,
+        profile_id="MOROCCO_OBSERVED",
+        project_id="EJA02-MRJ02",
+        scenario_id="eja02_mvp_v1",
+    )
+    registry = load_engineering_rule_registry(
+        request.config_root / "engineering_rules/base.yaml",
+        request.config_root / "engineering_rules/research/morocco_observed.yaml",
+        execution_context=context,
+    )
+    config = request.config_root / "design/eja02_mvp.yaml"
+    rule_binding = fingerprint(
+        {"registry": registry.digest, "mvp": config.read_text(encoding="utf-8")}
+    )
+    planner = Eja02PlannerInput.from_scenario(
+        request.scenario,
+        project_id=request.project_id,
+        execution_mode=RuleExecutionMode.SCENARIO,
+        public_source_roles=("SURVEY_INPUT", "EXISTING_RESOURCE"),
+    )
+    input_binding = fingerprint(
+        {
+            "public_digest": planner.public_digest,
+            "evidence": record(planner.evidence),
+            "source_fingerprints": dict(request.scenario.source_fingerprints),
+            "random_seed": request.scenario.random_seed,
+            "transformations": record(request.scenario.transformations),
+        }
+    )
+    producer = producer_binding()
+    if (
+        previous is None
+        or previous.input_binding != input_binding
+        or previous.rule_binding != rule_binding
+        or previous.producer_digest != producer
+    ):
+        changed.add(S.INPUT_AUDIT)
+    history = _decision_history(previous, decisions)
+    plan = _recompute_plan(
+        previous.result.native_result if previous else None, changed, history
+    )
+    affected = set(plan.invalidated_stages)
+    if affected & set(plan.blocked_stages):
+        raise StageContractError("STAGED_RECOMPUTE_BLOCKED")
+    nodes = detach(previous.nodes) if previous else {}
+    nodes["planner"] = planner
+    executed = set()
+    now = request.generated_at
+    kwargs = {"rule_digest": registry.digest, "generated_at": now}
+
+    def run(stage, key, build):
+        if stage in affected or key not in nodes:
+            nodes[key] = build()
+            executed.add(stage)
+        return nodes[key]
+
+    audit = run(S.INPUT_AUDIT, "audit", lambda: audit_eja02_input(planner, **kwargs))
+    demand = run(
+        S.DEMAND_NORMALIZATION,
+        "demand",
+        lambda: normalize_eja02_demands(planner, audit.stage_run, **kwargs),
+    )
+    service = run(
+        S.SERVICE_DOMAIN,
+        "service",
+        lambda: plan_eja02_service_domain(planner, demand, **kwargs),
+    )
+    pbo = run(
+        S.PBO_PLANNING,
+        "pbo",
+        lambda: plan_eja02_pbos(
+            planner,
+            demand,
+            service,
+            registry=registry,
+            execution_context=context,
+            generated_at=now,
+        ),
+    )
+    common = (audit.stage_run, demand.stage_run, service.stage_run, pbo.stage_run)
+    options = []
+    if not pbo.stage_run.blocked_reason_codes:
+        aggregations = run(
+            S.BPE_AGGREGATION,
+            "aggregations",
+            lambda: generate_eja02_aggregation_plans(
+                planner,
+                pbo,
+                registry=registry,
+                execution_context=context,
+                config_path=config,
+                generated_at=now,
+            ),
+        )
+        live = {"planner", "audit", "demand", "service", "pbo", "aggregations"}
+        for aggregation in aggregations:
+            prefix = aggregation.objective.value + ":"
+
+            def branch(stage, build, prefix=prefix):
+                key = prefix + stage.value
+                live.add(key)
+                return run(stage, key, build)
+
+            tree = branch(
+                S.LOGICAL_TREE,
+                partial(build_eja02_logical_tree, planner, pbo, aggregation, **kwargs),
+            )
+            access = branch(
+                S.ACCESS_AND_PTECH,
+                partial(plan_eja02_access_points, planner, pbo, tree, **kwargs),
+            )
+            routing = branch(
+                S.CARRIER_ROUTING,
+                partial(
+                    plan_eja02_carrier_routes, planner, aggregation, access, **kwargs
+                ),
+            )
+            option_runs = [
+                aggregation.stage_run,
+                tree.stage_run,
+                access.stage_run,
+                routing.stage_run,
+            ]
+            capacity = final = None
+            if not routing.stage_run.blocked_reason_codes:
+                capacity = branch(
+                    S.CABLE_CAPACITY,
+                    partial(
+                        plan_eja02_cable_capacity,
+                        planner,
+                        aggregation,
+                        access,
+                        routing,
+                        **kwargs,
+                    ),
+                )
+                option_runs.append(capacity.stage_run)
+                if not capacity.stage_run.blocked_reason_codes:
+                    final = branch(
+                        S.FINAL_REVIEW,
+                        partial(
+                            finalize_eja02_option, planner, routing, capacity, **kwargs
+                        ),
+                    )
+                    option_runs.append(final.stage_run)
+            options.append(
+                Eja02DesignOption(
+                    aggregation.objective.value,
+                    tuple(option_runs),
+                    aggregation,
+                    tree,
+                    access,
+                    routing,
+                    capacity,
+                    final,
+                )
+            )
+        nodes = {key: value for key, value in nodes.items() if key in live}
+    else:
+        nodes = {
+            key: nodes[key] for key in ("planner", "audit", "demand", "service", "pbo")
+        }
+    if previous:
+        before, after = _candidate_records(previous.nodes), _candidate_records(nodes)
+        for locked in plan.preserved_locked_candidate_ids:
+            if locked not in before or before[locked] != after.get(locked):
+                raise StageContractError("LOCK_CONFLICT", candidate_id=locked)
+        if (
+            set(plan.suppressed_candidate_ids)
+            & set(plan.invalidated_candidate_ids)
+            & set(after)
+        ):
+            raise StageContractError("STAGED_REJECT_REQUIRES_INPUT_CHANGE")
+    native = Eja02AssistedDesignResult(planner, common, tuple(options))
+    native = replace(native, scores=score_eja02_options(native))
+    all_runs = _stage_runs(request.project_id, native)
+    current_keys = {
+        (run.stage_run_id, candidate)
+        for run in all_runs
+        for candidate in run.candidate_ids
+    }
+    active_history = tuple(
+        x for x in history if (x.stage_run_id, x.candidate_id) in current_keys
+    )
+    superseded = tuple(previous.superseded_decisions if previous else ()) + tuple(
+        x for x in history if (x.stage_run_id, x.candidate_id) not in current_keys
+    )
+    summaries, statuses = _summaries(all_runs, _ADAPTERS[request.project_id])
+    result = UnifiedAssistedDesignResult(
+        request=request,
+        adapter_id="EJA02_ADAPTER_V1",
+        public_digest=planner.public_digest,
+        stage_summaries=summaries,
+        capability_status=statuses,
+        option_count=len(options),
+        blocked_reason_codes=tuple(
+            code for item in all_runs for code in item.blocked_reason_codes
+        ),
+        construction_grade=False,
+        native_result=native,
+    )
+    checkpoint = StagedCheckpoint(
+        result,
+        nodes,
+        input_binding,
+        rule_binding,
+        active_history,
+        superseded,
+        plan,
+        tuple(x.value for x in S if x in executed),
+        producer,
+        "",
+    )
+    return replace(checkpoint, content_digest=fingerprint(checkpoint.basis()))
