@@ -1,0 +1,149 @@
+{
+  "$defs": {
+    "JsonValue": {},
+    "PartialCandidateMetrics": {
+      "additionalProperties": false,
+      "properties": {
+        "new_length_m": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "New Length M"
+        },
+        "reuse_length_m": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reuse Length M"
+        }
+      },
+      "title": "PartialCandidateMetrics",
+      "type": "object"
+    },
+    "RichCandidateSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "candidate_uuid": {
+          "format": "uuid",
+          "title": "Candidate Uuid",
+          "type": "string"
+        },
+        "constraint_status": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "UNVERIFIABLE"
+          ],
+          "title": "Constraint Status",
+          "type": "string"
+        },
+        "evidence_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Evidence Uuids",
+          "type": "array"
+        },
+        "metrics": {
+          "$ref": "#/$defs/PartialCandidateMetrics"
+        },
+        "missing_items": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Missing Items",
+          "type": "array"
+        },
+        "native_scorecard": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Native Scorecard",
+          "type": "object"
+        },
+        "object_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Object Uuids",
+          "type": "array"
+        },
+        "objective": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Objective",
+          "type": "string"
+        },
+        "route_segment_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Route Segment Uuids",
+          "type": "array"
+        },
+        "sample_kind": {
+          "enum": [
+            "REAL",
+            "SYNTHETIC_TEST"
+          ],
+          "title": "Sample Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "candidate_uuid",
+        "objective",
+        "route_segment_uuids",
+        "object_uuids",
+        "evidence_uuids",
+        "metrics",
+        "constraint_status",
+        "sample_kind"
+      ],
+      "title": "RichCandidateSummary",
+      "type": "object"
+    }
+  },
+  "$id": "urn:fiberweave:g1:1.6:RichCandidateListData",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "algorithm_status": {
+      "const": "REAL",
+      "title": "Algorithm Status",
+      "type": "string"
+    },
+    "candidates": {
+      "items": {
+        "$ref": "#/$defs/RichCandidateSummary"
+      },
+      "title": "Candidates",
+      "type": "array"
+    }
+  },
+  "required": [
+    "candidates",
+    "algorithm_status"
+  ],
+  "title": "RichCandidateListData",
+  "type": "object"
+}

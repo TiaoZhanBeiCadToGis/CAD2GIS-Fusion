@@ -27,7 +27,13 @@ from cad2gis.scene.models import fingerprint
 from cad2gis.scene.package import _read_json
 from cad2gis.scene.service import SceneError, check_cancelled
 
-from ..execution_store import ExecutionStore, ProjectState
+from ..execution_store import (
+    ExecutionStore,
+    ProjectState,
+    stored_execution,
+    stored_request,
+    stored_result,
+)
 from ..models import Change, CommandError, ValidationSummary
 from ..real import ReadSnapshot, SnapshotError
 from ..registry import FreezeParameters, NoParameters, ReviewParameters
@@ -51,6 +57,18 @@ WRITE_COMMANDS = {"project.migrate_review", "review.apply_decision", "draft.free
 
 
 class ReviewProjectService:
+    request_type = CommandRequestV1_5
+    execution_type = CommandExecutionV1_5
+    preview_type = CommandPreviewV1_5
+    receipt_type = CommandReceiptV1_5
+    result_type = CommandResultV1_5
+    supports_working_state = False
+    review_commands = REVIEW_COMMANDS
+    write_commands = WRITE_COMMANDS
+
+    def _is_extension(self, command):
+        return False
+
     def __init__(
         self,
         workspace_path,
@@ -130,6 +148,12 @@ class ReviewProjectService:
         }
 
     def _view(self, source, project, audits):
+        if not self.supports_working_state and any(
+            row["plan"].get("operation") == "WORKING"
+            and row["result"]["status"] == "SUCCEEDED"
+            for row in self.store.records()
+        ):
+            raise SceneError("CAPABILITY_UNAVAILABLE", reason="WORKING_COPY_ADAPTER_REQUIRED")
         source = source.model_copy(deep=True)
         source.package.manifest.input_role = "WORKING_DESIGN"
         source.package.revision = project["revision"] if project else 0
@@ -177,7 +201,7 @@ class ReviewProjectService:
                 raise SceneError("VERSION_CONFLICT", reason="NATIVE_PROJECT_CHANGED")
         records = self.store.records()
         audits = [
-            self._audit(CommandResultV1_5.model_validate(x["result"]), x["intent"])
+            self._audit(stored_result(x["result"]), x["intent"])
             for x in records
         ]
         result = self._view(source, project, audits)
@@ -194,7 +218,7 @@ class ReviewProjectService:
             or (req.channel == "AGENT" and req.command_id != "review.preview_decision")
         ):
             raise SceneError("AGENT_FORBIDDEN")
-        if req.command_id not in REVIEW_COMMANDS:
+        if req.command_id not in self.review_commands:
             raise SceneError("COMMAND_NOT_FOUND")
         project = self.store.project()
         if project is not None and (
@@ -374,7 +398,7 @@ class ReviewProjectService:
             error = CommandError(
                 code=code, message_key="error." + code.lower(), details=detail
             )
-        return CommandResultV1_5(
+        return self.result_type(
             request_id=req.request_id if req else UUID(int=0),
             command_id=req.command_id if req else "invalid.request",
             status="CANCELLED" if error.code == "CANCELLED" else "FAILED",
@@ -386,9 +410,9 @@ class ReviewProjectService:
     def preview(self, request, *, cancelled=None, ttl_seconds=900):
         req = None
         try:
-            req = CommandRequestV1_5.model_validate(
+            req = self.request_type.model_validate(
                 request.to_record()
-                if isinstance(request, CommandRequestV1_5)
+                if isinstance(request, self.request_type)
                 else request
             )
             self._authorize(req)
@@ -424,6 +448,11 @@ class ReviewProjectService:
                     )
                 ]
                 actual = "project.migrate_review"
+            elif self._is_extension(req.command_id):
+                if project is None:
+                    raise SceneError("CAPABILITY_UNAVAILABLE", reason="PROJECT_MIGRATION_REQUIRED")
+                semantic, diff = self._extension_plan(req, snapshot, params)
+                actual = req.command_id
             elif req.command_id == "draft.freeze":
                 if project is None:
                     raise SceneError(
@@ -507,7 +536,7 @@ class ReviewProjectService:
             check_cancelled(cancelled)
             self._guard(req, self.read_snapshot())
             validation = ValidationSummary(status="UNVERIFIABLE")
-            preview = CommandPreviewV1_5(
+            preview = self.preview_type(
                 preview_id=key,
                 request_id=req.request_id,
                 command_id=req.command_id,
@@ -535,7 +564,7 @@ class ReviewProjectService:
                 "publication_status": "NOT_PUBLISHED",
                 "construction_grade": False,
             }
-            return CommandResultV1_5(
+            return self.result_type(
                 request_id=req.request_id,
                 command_id=req.command_id,
                 status="PREVIEW",
@@ -559,10 +588,12 @@ class ReviewProjectService:
 
     def _result(self, record, project, journal, data, *, error=None, source=None):
         intent = record["intent"]
-        execution = CommandExecutionV1_5.model_validate(intent)
+        execution = stored_execution(intent)
         req = execution.request
+        receipt_type = CommandReceiptV1_5 if req.contract_version == "1.5" else self.receipt_type
+        result_type = CommandResultV1_5 if req.contract_version == "1.5" else self.result_type
         status = "FAILED" if error else "SUCCEEDED"
-        receipt = CommandReceiptV1_5(
+        receipt = receipt_type(
             receipt_id=record["plan"]["receipt_id"],
             execution_id=execution.execution_id,
             request_id=req.request_id,
@@ -582,7 +613,7 @@ class ReviewProjectService:
             error=error,
             provenance="REAL",
         )
-        result = CommandResultV1_5(
+        result = result_type(
             request_id=req.request_id,
             command_id=req.command_id,
             status=status,
@@ -600,7 +631,7 @@ class ReviewProjectService:
         )
         future = dict(project, revision=receipt.revision_after, journal_digest=journal)
         audits = [
-            self._audit(CommandResultV1_5.model_validate(x["result"]), x["intent"])
+            self._audit(stored_result(x["result"]), x["intent"])
             for x in self.store.records()
         ]
         audits.append(self._audit(result, intent))
@@ -654,6 +685,8 @@ class ReviewProjectService:
 
     def _finish(self, record):
         plan = record["plan"]
+        if plan.get("operation") == "WORKING":
+            return self._finish_extension(record)
         if plan.get("operation") == "DRAFT":
             return self._finish_draft(record)
         project = self.store.project()
@@ -723,11 +756,11 @@ class ReviewProjectService:
         # is excluded: its original approved context describes the prior state.
         source = self._source()
         audits = [
-            self._audit(CommandResultV1_5.model_validate(row["result"]), row["intent"])
+            self._audit(stored_result(row["result"]), row["intent"])
             for row in self.store.records()
         ]
         current = self._view(source, project, audits)
-        request = CommandRequestV1_5.model_validate(record["intent"]["request"])
+        request = stored_request(record["intent"]["request"])
         self._guard(request, current)
         return source
 
@@ -842,14 +875,14 @@ class ReviewProjectService:
         req = None
         reserved = False
         try:
-            execution = CommandExecutionV1_5.model_validate(
+            execution = self.execution_type.model_validate(
                 execution.to_record()
-                if isinstance(execution, CommandExecutionV1_5)
+                if isinstance(execution, self.execution_type)
                 else execution
             )
             req = execution.request
             self._authorize(req)
-            if req.command_id not in WRITE_COMMANDS:
+            if req.command_id not in self.write_commands:
                 raise SceneError("CAPABILITY_UNAVAILABLE")
             if (
                 execution.approved_by != self.actor_id
@@ -863,7 +896,7 @@ class ReviewProjectService:
                     if previous["intent_digest"] != fingerprint(execution):
                         raise SceneError("IDEMPOTENCY_CONFLICT")
                     if previous["state"] == "COMPLETED":
-                        return CommandResultV1_5.model_validate(previous["result"])
+                        return stored_result(previous["result"])
                     reserved = True
                     return self._finish(previous)
                 check_cancelled(cancelled)
@@ -887,6 +920,23 @@ class ReviewProjectService:
                     check_cancelled(cancelled)
                     return self._migrate(execution, job, snapshot)
                 native = self._native()
+                if self._is_extension(req.command_id):
+                    semantic, diff = self._extension_plan(req, snapshot, params)
+                    if semantic != job["native_semantic"] or [x.to_record() for x in diff] != job["diff"]:
+                        raise SceneError("PREVIEW_MISMATCH")
+                    check_cancelled(cancelled)
+                    plan = {
+                        "operation": "WORKING", "revision_before": snapshot.package.revision,
+                        "journal_before": native.summary()["journal_digest"].lower(),
+                        "receipt_id": str(uuid4()), "native_semantic": semantic,
+                        "params": params, "expires_at": job["expires_at"],
+                        "engine_digest": job["engine_digest"],
+                    }
+                    record = self.store.reserve(execution.execution_id, execution.to_record(), plan)
+                    reserved = True
+                    if self.failure_hook:
+                        self.failure_hook("after_reserve")
+                    return self._finish(record)
                 if req.command_id == "draft.freeze":
                     semantic = self._draft_plan(native, params, snapshot)
                     if (
@@ -969,22 +1019,22 @@ class ReviewProjectService:
         if record is None:
             return None
         request = record["intent"]["request"]
-        self._authorize(CommandRequestV1_5.model_validate(request))
+        self._authorize(stored_request(request))
         if record["state"] == "PENDING":
             return self._fail(
-                CommandRequestV1_5.model_validate(request),
+                stored_request(request),
                 SceneError("TRANSACTION_FAILED", reason="EXECUTION_RECOVERY_REQUIRED"),
                 pending=True,
             )
-        return CommandResultV1_5.model_validate(record["result"])
+        return stored_result(record["result"])
 
     def recover(self, execution_id):
         with interprocess_lock(self.store.path):
             record = self.store.get(execution_id)
             if record is None:
                 raise SceneError("NOT_FOUND")
-            request = CommandRequestV1_5.model_validate(record["intent"]["request"])
+            request = stored_request(record["intent"]["request"])
             self._authorize(request)
             if record["state"] == "COMPLETED":
-                return CommandResultV1_5.model_validate(record["result"])
+                return stored_result(record["result"])
             return self._finish(record)

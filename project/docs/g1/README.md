@@ -168,6 +168,12 @@ Opt-in contract 1.5 adds bounded [change-set impact](NETWORK_IMPACT.md) and
 persists execution results and has explicit recovery; the earlier read-only
 provider's result-history limitation above still applies to that provider.
 
+Opt-in contract 1.6 adds [working-copy transactions](WORKING_COPY_TRANSACTIONS.md):
+conversion and exact L0 publication, permitted working changes, manual locks and
+affected network rechecks through the same durable execution store. Native stage
+candidate regeneration, complete working-layer freezing and native QGIS UI
+acceptance remain separate gates.
+
 ```text
 python -m pytest tests/commands tests/g0 -q --basetemp .pytest_cache/g1-check
 python scripts/check_g0_contracts.py

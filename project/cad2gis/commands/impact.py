@@ -16,7 +16,14 @@ from .v1_5 import CapacityChangeSummary, CommandPreviewV1_5, ImpactPreviewData
 
 class ImpactCommandProvider(NetworkCommandProvider):
     def __init__(
-        self, snapshot_loader, *, service, impact_service, allowed_channel, actor_id
+        self,
+        snapshot_loader,
+        *,
+        service,
+        impact_service,
+        allowed_channel,
+        actor_id,
+        contract_version="1.5",
     ):
         if (
             service.project_uuid,
@@ -31,13 +38,19 @@ class ImpactCommandProvider(NetworkCommandProvider):
         ):
             raise ValueError("network and impact host bindings must match")
         self._impact = impact_service
+        if contract_version == "1.6":
+            from .v1_6 import CommandPreviewV1_6
+
+            self._impact_preview_type = CommandPreviewV1_6
+        else:
+            self._impact_preview_type = CommandPreviewV1_5
         self._impact_results = {}
         super().__init__(
             snapshot_loader,
             service=service,
             allowed_channel=allowed_channel,
             actor_id=actor_id,
-            contract_version="1.5",
+            contract_version=contract_version,
         )
 
     def _load(self):
@@ -187,7 +200,7 @@ class ImpactCommandProvider(NetworkCommandProvider):
                     params["changeset"]["changes"],
                     key=lambda x: (x["target"]["fw_uuid"], x["field"], x["operation"]),
                 )
-                preview = CommandPreviewV1_5(
+                preview = self._impact_preview_type(
                     preview_id=prepared.preview_id,
                     request_id=req.request_id,
                     command_id=req.command_id,

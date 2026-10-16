@@ -14,7 +14,36 @@ from cad2gis.scene.models import Digest, Revision, VersionSet, fingerprint
 from cad2gis.scene.service import SceneError
 
 from .models import WireModel
-from .v1_5 import CommandResultV1_5
+from .v1_5 import CommandExecutionV1_5, CommandRequestV1_5, CommandResultV1_5
+from .v1_6 import CommandExecutionV1_6, CommandRequestV1_6, CommandResultV1_6
+
+
+def stored_result(value):
+    record = value.to_record() if hasattr(value, "to_record") else value
+    model = (
+        CommandResultV1_6
+        if record.get("contract_version") == "1.6"
+        else CommandResultV1_5
+    )
+    return model.model_validate(record)
+
+
+def stored_execution(value):
+    model = (
+        CommandExecutionV1_6
+        if value.get("contract_version") == "1.6"
+        else CommandExecutionV1_5
+    )
+    return model.model_validate(value)
+
+
+def stored_request(value):
+    model = (
+        CommandRequestV1_6
+        if value.get("contract_version") == "1.6"
+        else CommandRequestV1_5
+    )
+    return model.model_validate(value)
 
 
 class ProjectState(WireModel):
@@ -38,7 +67,7 @@ class ExecutionRecord(WireModel):
     intent_digest: Digest
     intent: dict[str, JsonValue]
     plan: dict[str, JsonValue]
-    result: CommandResultV1_5 | None
+    result: CommandResultV1_5 | CommandResultV1_6 | None
     reserved_at: AwareDatetime
 
 
@@ -168,9 +197,7 @@ class ExecutionStore:
 
     def initialize(self, project, intent, result):
         project = ProjectState.model_validate(project).to_record()
-        result = CommandResultV1_5.model_validate(
-            result.to_record() if isinstance(result, CommandResultV1_5) else result
-        )
+        result = stored_result(result)
         receipt = result.receipt
         if (
             receipt is None
@@ -277,9 +304,7 @@ class ExecutionStore:
 
     def complete(self, execution_id, result, journal_digest):
         key = UUID(str(execution_id))
-        result = CommandResultV1_5.model_validate(
-            result.to_record() if isinstance(result, CommandResultV1_5) else result
-        )
+        result = stored_result(result)
         with self._connection(write=True) as connection:
             record = self._get(connection, key)
             project = self._project(connection)

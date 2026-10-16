@@ -12,16 +12,30 @@ from .v1_3 import CommandPreviewV1_3, ConversionPreviewData
 
 
 class ConversionCommandProvider(RealCommandProvider):
-    def __init__(self, snapshot_loader, *, service, allowed_channel, actor_id):
+    def __init__(
+        self,
+        snapshot_loader,
+        *,
+        service,
+        allowed_channel,
+        actor_id,
+        contract_version="1.3",
+    ):
         if service.actor_id != actor_id:
             raise ValueError("trusted conversion actor must match")
         self._conversion = service
+        if contract_version == "1.6":
+            from .v1_6 import CommandPreviewV1_6
+
+            self._conversion_preview_type = CommandPreviewV1_6
+        else:
+            self._conversion_preview_type = CommandPreviewV1_3
         self._preview_results = {}
         super().__init__(
             snapshot_loader,
             allowed_channel=allowed_channel,
             actor_id=actor_id,
-            contract_version="1.3",
+            contract_version=contract_version,
         )
 
     def _failure(self, req, error):
@@ -134,7 +148,7 @@ class ConversionCommandProvider(RealCommandProvider):
                     audit=converted.snapshot.cad_audit,
                     missing_items=converted.snapshot.package.manifest.missing_items,
                 )
-                preview = CommandPreviewV1_3(
+                preview = self._conversion_preview_type(
                     preview_id=converted.preview_id,
                     request_id=req.request_id,
                     command_id=req.command_id,

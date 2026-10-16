@@ -4,20 +4,52 @@ from pydantic import ValidationError
 
 from cad2gis.scene.service import SceneError
 
-from .adapters.review import REVIEW_COMMANDS
+from .conversion import ConversionCommandProvider
 from .impact import ImpactCommandProvider
+from .network import NetworkCommandProvider
 from .real import RealCommandProvider, SnapshotError
-from .v1_5 import CommandRequestV1_5, descriptors
+from .v1_5 import descriptors
 
 
 class ReviewCommandProvider:
-    def __init__(self, *, service, network_service=None, impact_service=None):
+    def __init__(
+        self,
+        *,
+        service,
+        network_service=None,
+        impact_service=None,
+        conversion_service=None,
+    ):
         self.service = service
-        if (network_service is None) != (impact_service is None):
+        self._version = service.request_type.model_fields["contract_version"].default
+        self._request_type = service.request_type
+        if self._version == "1.6":
+            from .v1_6 import descriptors as working_descriptors
+
+            self._descriptors = working_descriptors
+            impact_service = impact_service or getattr(service, "impact_service", None)
+            if (
+                impact_service is not None
+                and getattr(service, "impact_service", None) is None
+            ):
+                service.impact_service = impact_service
+            network_service = network_service or getattr(
+                service, "network_service", None
+            )
+            conversion_service = conversion_service or getattr(
+                service, "conversion_service", None
+            )
+        else:
+            self._descriptors = descriptors
+        if self._version != "1.6" and (network_service is None) != (
+            impact_service is None
+        ):
             raise ValueError("both preview services are required")
         if network_service is not None:
             native = service.read_snapshot().package.manifest
             for item in (network_service, impact_service):
+                if item is None:
+                    continue
                 if (
                     item.project_uuid,
                     item.scene_uuid,
@@ -39,26 +71,55 @@ class ReviewCommandProvider:
                         key: network_service.policy_binding(key)
                         for key in sorted(network_service.policies)
                     },
-                    "impact_policies": {
-                        key: impact_service.policy_binding(key)
-                        for key in sorted(impact_service.policies)
-                    },
+                    **(
+                        {
+                            "impact_policies": {
+                                key: impact_service.policy_binding(key)
+                                for key in sorted(impact_service.policies)
+                            }
+                        }
+                        if impact_service is not None
+                        else {}
+                    ),
                 }
 
             service.context_bindings = bindings
-            self._read = ImpactCommandProvider(
-                self._load,
-                service=network_service,
-                impact_service=impact_service,
-                allowed_channel=service.allowed_channel,
-                actor_id=service.actor_id,
-            )
+            if impact_service is not None:
+                self._read = ImpactCommandProvider(
+                    self._load,
+                    service=network_service,
+                    impact_service=impact_service,
+                    allowed_channel=service.allowed_channel,
+                    actor_id=service.actor_id,
+                    contract_version=self._version,
+                )
+            else:
+                self._read = NetworkCommandProvider(
+                    self._load,
+                    service=network_service,
+                    allowed_channel=service.allowed_channel,
+                    actor_id=service.actor_id,
+                    contract_version=self._version,
+                )
         else:
             self._read = RealCommandProvider(
                 self._load,
                 allowed_channel=service.allowed_channel,
                 actor_id=service.actor_id,
-                contract_version="1.5",
+                contract_version=self._version,
+            )
+
+        self._conversion = None
+        if conversion_service is not None:
+            if self._version != "1.6":
+                raise ValueError("conversion commits require negotiated 1.6 host")
+            service._host(conversion_service, service.read_snapshot())
+            self._conversion = ConversionCommandProvider(
+                self._load,
+                service=conversion_service,
+                allowed_channel=service.allowed_channel,
+                actor_id=service.actor_id,
+                contract_version=self._version,
             )
 
     def _load(self):
@@ -75,10 +136,18 @@ class ReviewCommandProvider:
         rows.update(
             {
                 row.command_id: row.model_copy(update={"implementation": "REAL"})
-                for row in descriptors()
-                if row.command_id in REVIEW_COMMANDS
+                for row in self._descriptors()
+                if row.command_id in self.service.review_commands
             }
         )
+        if self._conversion is not None:
+            rows.update(
+                {
+                    row.command_id: row
+                    for row in self._conversion.describe()
+                    if row.command_id == "conversion.preview"
+                }
+            )
         return list(rows.values())
 
     def request(self, request):
@@ -86,16 +155,18 @@ class ReviewCommandProvider:
 
     def preview(self, request, *, cancelled=None):
         try:
-            req = CommandRequestV1_5.model_validate(
+            req = self._request_type.model_validate(
                 request.to_record()
-                if isinstance(request, CommandRequestV1_5)
+                if isinstance(request, self._request_type)
                 else request
             )
         except (ValidationError, ValueError, TypeError):
             return self.service.preview(request, cancelled=cancelled)
-        if req.command_id in REVIEW_COMMANDS:
+        if req.command_id == "conversion.preview" and self._conversion is not None:
+            return self._conversion.preview(req, cancelled=cancelled)
+        if req.command_id in self.service.review_commands:
             return self.service.preview(req, cancelled=cancelled)
-        if isinstance(self._read, ImpactCommandProvider):
+        if isinstance(self._read, NetworkCommandProvider):
             return self._read.preview(req, cancelled=cancelled)
         return self._read.preview(req)
 
