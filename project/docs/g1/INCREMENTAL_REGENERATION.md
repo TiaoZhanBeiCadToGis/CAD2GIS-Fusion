@@ -14,9 +14,13 @@ All writes retain the existing preview → exact artifact/diff approval → mana
 
 Stage choices explicitly require `apply_to_all_occurrences=true`. A shared candidate ID across options cannot be presented as an option-only edit. Ambiguous stage references refuse. Rejection is terminal for the unchanged proposal. A physically changed proposal can be regenerated as a new unreviewed value with the old decision retained as superseded; changes to audit or rule provenance alone do not revive the rejected value.
 
+Checkpoints and native choice records seal the business values associated with a rejection. Those values remain protected after an intervening genuinely changed proposal and after reopening a checkpoint. Fresh native inheritance compares business values while retaining the original full source digest and audit. Historical records remain readable; regeneration or inheritance refuses when the rejection lacks the business-value proof needed to judge a changed proposal.
+
 NEEDS_INFORMATION records missing facts and the responsible role, blocks affected downstream execution, and prevents downstream engineering acceptance. Resolution cites existing canonical evidence UUIDs and retains their original grades. Stage ACCEPT resolves a planning barrier; it does not approve an engineering candidate or upgrade uncertain facts.
 
 Native release validates the original owner, complete origin lock digest and current candidate digest. If a working-layer protection also exists, its separate exact proof and owner are required. Native journal publication and the working overlay are coordinated by a pending managed execution; restart replays the exact prepared transaction and advances the project revision once. A protected proposal must be explicitly unlocked before review changes mutate its value.
+
+Ordinary managed review undo cannot change persisted lock metadata. Reversing a coordinated release requires its own reverse-transaction adapter; the generic preview refuses before reservation instead of restoring only the native protection with an empty diff. The current batch contract does not accept UNDO, and its shared proposal adapter also guards persisted metadata. Direct native-domain undo/replay remains available in its original scope.
 
 Checkpoint-only stage release uses the original stage-lock record digest and explicit all-occurrences scope. Native locks already materialized in a generated copy require the native scoped transaction adapter; unsupported releases refuse. A later lock is a new origin, so an older release cannot clear it.
 

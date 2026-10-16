@@ -337,6 +337,10 @@ class ReviewProjectService:
         return result
 
     def _proposal_changes(self, transaction, option, snapshot):
+        first_locks = transaction["before"].get("metadata", {}).get("staged_manual_locks", {})
+        last_locks = transaction["after"].get("metadata", {}).get("staged_manual_locks", {})
+        if first_locks != last_locks:
+            raise SceneError("CAPABILITY_UNAVAILABLE", reason="PERSISTED_LOCK_UNDO_ADAPTER_REQUIRED")
         before, after = {}, {}
         for table in ("candidate_objects", "candidate_relations"):
             for row in transaction["before"][table]:

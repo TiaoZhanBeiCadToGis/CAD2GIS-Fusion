@@ -6,7 +6,7 @@ design, and neither regeneration nor checkpoint persistence grants approval.
 
 import sys
 from collections.abc import Mapping
-from dataclasses import dataclass, fields, is_dataclass, replace
+from dataclasses import dataclass, field, fields, is_dataclass, replace
 from datetime import datetime
 from enum import Enum
 from functools import partial
@@ -120,10 +120,11 @@ class StagedCheckpoint:
     executed_stages: tuple[str, ...]
     producer_digest: str
     content_digest: str
+    rejected_proposals: Mapping = field(default_factory=dict)
 
     def basis(self):
         scenario = self.result.request.scenario
-        return {
+        basis = {
             "result": self.result.to_record(),
             "native_result": record(self.result.native_result),
             "public_request": {
@@ -144,6 +145,9 @@ class StagedCheckpoint:
             "recompute_plan": self.recompute_plan.to_record(),
             "executed_stages": list(self.executed_stages),
         }
+        if self.rejected_proposals:
+            basis["rejected_proposals"] = record(self.rejected_proposals)
+        return basis
 
     def verify(self):
         if fingerprint(self.basis()) != self.content_digest:
@@ -186,6 +190,40 @@ def _proposal_values(records):
     return {fingerprint({**{key: value for key, value in item.items() if key in fields},
                          "depends_on_candidate_ids": item.get("extensions", {}).get("depends_on_candidate_ids")})
             for item in records}
+
+
+def _rejection_memory(previous, history, *, require_archived=True):
+    memory = detach(previous.rejected_proposals) if previous else {}
+    archived = previous.superseded_decisions if previous else ()
+    rejected = {fingerprint(x.to_record()): x for x in (*archived, *history)
+                if x.decision.value == "REJECT"}
+    if not isinstance(memory, Mapping) or set(memory) - set(rejected):
+        raise StageContractError("STAGED_REJECT_PROPOSAL_HISTORY_REQUIRED")
+    archived_ids = {fingerprint(x.to_record()) for x in archived}
+    before = _candidate_records(previous.nodes) if previous else {}
+    for identity, decision in rejected.items():
+        if identity not in memory:
+            if identity in archived_ids:
+                if require_archived:
+                    raise StageContractError("STAGED_REJECT_PROPOSAL_HISTORY_REQUIRED")
+                continue
+            values = _proposal_values(before.get(decision.candidate_id, []))
+            if not values and not require_archived:
+                continue
+            memory[identity] = {"candidate_id": decision.candidate_id,
+                                "proposal_values": sorted(values)}
+        origin = memory[identity]
+        if (
+            not isinstance(origin, Mapping)
+            or set(origin) != {"candidate_id", "proposal_values"}
+            or origin["candidate_id"] != decision.candidate_id
+            or not isinstance(origin["proposal_values"], list) or not origin["proposal_values"]
+            or any(not isinstance(x, str) or len(x) != 64
+                   or any(c not in "0123456789abcdefABCDEF" for c in x)
+                   for x in origin["proposal_values"])
+        ):
+            raise StageContractError("STAGED_REJECT_PROPOSAL_HISTORY_REQUIRED")
+    return memory
 
 
 def _recompute_plan(native, changed, history):
@@ -304,8 +342,9 @@ def with_stage_decisions(checkpoint, *, decisions):
     copied = detach(checkpoint)
     history = _decision_history(copied, decisions)
     plan = _recompute_plan(copied.result.native_result, (), history)
+    memory = _rejection_memory(copied, history, require_archived=False)
     result = replace(copied, decisions=history, recompute_plan=plan,
-                     executed_stages=(), content_digest="")
+                     executed_stages=(), content_digest="", rejected_proposals=memory)
     return replace(result, content_digest=fingerprint(result.basis()))
 
 
@@ -395,6 +434,7 @@ def _generate_staged(
     plan = _recompute_plan(
         previous.result.native_result if previous else None, changed, history
     )
+    memory = _rejection_memory(previous, history)
     affected = set(plan.invalidated_stages)
     if affected & set(plan.blocked_stages):
         raise StageContractError("STAGED_RECOMPUTE_BLOCKED")
@@ -519,6 +559,12 @@ def _generate_staged(
     changed_rejected = set()
     if previous:
         before, after = _candidate_records(previous.nodes), _candidate_records(nodes)
+        archived_rejections = {fingerprint(x.to_record()) for x in previous.superseded_decisions
+                               if x.decision.value == "REJECT"}
+        for identity in archived_rejections:
+            origin = memory[identity]
+            if set(origin["proposal_values"]) & _proposal_values(after.get(origin["candidate_id"], [])):
+                raise StageContractError("STAGED_REJECT_REQUIRES_INPUT_CHANGE")
         for locked in plan.preserved_locked_candidate_ids:
             if locked not in before or before[locked] != after.get(locked):
                 raise StageContractError("LOCK_CONFLICT", candidate_id=locked)
@@ -575,5 +621,6 @@ def _generate_staged(
         tuple(x.value for x in S if x in executed),
         producer,
         "",
+        rejected_proposals=memory,
     )
     return replace(checkpoint, content_digest=fingerprint(checkpoint.basis()))

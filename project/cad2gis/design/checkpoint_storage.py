@@ -140,9 +140,16 @@ def _decode(value, budget, depth=0):
         if set(value) != {"kind", "type", "fields"} or not is_dataclass(cls):
             raise StageContractError("STAGED_CHECKPOINT_INVALID")
         model_fields = fields(cls)
-        if not isinstance(value["fields"], dict) or set(value["fields"]) != {x.name for x in model_fields}:
+        if not isinstance(value["fields"], dict):
+            raise StageContractError("STAGED_CHECKPOINT_INVALID")
+        expected = {x.name for x in model_fields}
+        missing = expected - set(value["fields"])
+        legacy_rejections = cls is StagedCheckpoint and missing == {"rejected_proposals"}
+        if set(value["fields"]) - expected or missing and not legacy_rejections:
             raise StageContractError("STAGED_CHECKPOINT_INVALID")
         data = {key: child(item) for key, item in value["fields"].items()}
+        if legacy_rejections:
+            data["rejected_proposals"] = {}
         result = cls(**{field.name: data[field.name] for field in model_fields if field.init})
         for field in model_fields:
             if not field.init and _encode(getattr(result, field.name)) != _encode(data[field.name]):
