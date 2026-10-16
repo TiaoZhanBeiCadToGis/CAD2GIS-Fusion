@@ -24,7 +24,11 @@ class ConversionCommandProvider(RealCommandProvider):
         if service.actor_id != actor_id:
             raise ValueError("trusted conversion actor must match")
         self._conversion = service
-        if contract_version == "1.7":
+        if contract_version == "1.8":
+            from .v1_8 import CommandPreviewV1_8
+
+            self._conversion_preview_type = CommandPreviewV1_8
+        elif contract_version == "1.7":
             from .v1_7 import CommandPreviewV1_7
 
             self._conversion_preview_type = CommandPreviewV1_7

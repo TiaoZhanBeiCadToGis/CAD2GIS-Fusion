@@ -5,7 +5,7 @@ import json
 import re
 import stat
 from collections.abc import Mapping
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path, PureWindowsPath
 from tempfile import TemporaryDirectory
@@ -174,6 +174,7 @@ class NativeRegenerationPreview:
     source_sha256: str
     expires_at: datetime
     content_digest: str
+    working_input_binding: dict = field(default_factory=dict)
 
     def basis(self):
         return {
@@ -192,6 +193,7 @@ class NativeRegenerationPreview:
             "expires_at": self.expires_at.isoformat(),
             "publication_status": "NOT_PUBLISHED",
             "construction_grade": False,
+            "working_input_binding": record(self.working_input_binding),
         }
 
 
@@ -209,10 +211,40 @@ def prepare_regeneration(
     expires_at=None,
 ):
     """Prepare the full native artifact and lineage without writing any files."""
+    return _prepare_regeneration(
+        checkpoint,
+        parent_path,
+        source_path,
+        policy,
+        output_root=output_root,
+        output_name=output_name,
+        actor=actor,
+        reason=reason,
+        output_crs=output_crs,
+        expires_at=expires_at,
+        guard_parent=_standalone,
+    )
+
+
+def _prepare_regeneration(
+    checkpoint,
+    parent_path,
+    source_path,
+    policy,
+    *,
+    output_root,
+    output_name,
+    actor,
+    reason,
+    output_crs=None,
+    expires_at=None,
+    working_input_binding=None,
+    guard_parent,
+):
     if not isinstance(checkpoint, StagedCheckpoint):
         raise EngineeringWorkspaceError("REGENERATION_CHECKPOINT_INVALID")
     checkpoint.verify_current()
-    _standalone(parent_path)
+    guard_parent(parent_path)
     if (
         not isinstance(actor, str)
         or not actor.strip()
@@ -265,6 +297,7 @@ def prepare_regeneration(
         _sha(source),
         expires_at,
         "",
+        working_input_binding or {},
     )
     basis = preview.basis()
     if (
@@ -310,11 +343,7 @@ def _carry_intents(basis):
     return carried, invalidated
 
 
-def load_regeneration(path, *, expected_digest):
-    """Validate a reopened native workspace against its approved lineage."""
-    package = load_engineering_workspace(Path(path), writable=True)
-    lineage_path = package.path / "regeneration_lineage.json"
-
+def _bounded_record(lineage_path):
     def pairs(items):
         result = {}
         for key, value in items:
@@ -340,12 +369,26 @@ def load_regeneration(path, *, expected_digest):
             raise TypeError("invalid lineage record")
     except (OSError, ValueError, TypeError) as exc:
         raise EngineeringWorkspaceError("REGENERATION_LINEAGE_INVALID") from exc
+    return lineage
+
+
+def load_regeneration(path, *, expected_digest):
+    """Validate a reopened native workspace against its approved lineage."""
+    package = load_engineering_workspace(Path(path), writable=True)
+    lineage = _bounded_record(package.path / "regeneration_lineage.json")
     basis = lineage["approval_basis"]
     if (
         fingerprint(basis) != expected_digest
         or lineage["approval_digest"] != expected_digest
     ):
         raise EngineeringWorkspaceError("REGENERATION_LINEAGE_CHANGED")
+    binding = basis.get("working_input_binding", {})
+    binding_path = package.path / "working_input_binding.json"
+    if binding:
+        if _bounded_record(binding_path) != binding:
+            raise EngineeringWorkspaceError("REGENERATION_WORKING_BINDING_CHANGED")
+    elif binding_path.exists():
+        raise EngineeringWorkspaceError("REGENERATION_WORKING_BINDING_CHANGED")
     actual = {x.option_key: x for x in package.options}
     if (
         set(actual) != {x["candidate_package"]["option_key"] for x in basis["options"]}
@@ -380,6 +423,24 @@ def load_regeneration(path, *, expected_digest):
 
 def persist_regeneration(preview, *, approved_digest, approved_by, failure_hook=None):
     """Build privately, preserve exact manual decisions, then publish one folder."""
+    return _persist_regeneration(
+        preview,
+        approved_digest=approved_digest,
+        approved_by=approved_by,
+        failure_hook=failure_hook,
+        guard_parent=_standalone,
+    )
+
+
+def _persist_regeneration(
+    preview,
+    *,
+    approved_digest,
+    approved_by,
+    failure_hook=None,
+    guard_parent,
+    parent_lock=interprocess_lock,
+):
     if (
         not isinstance(preview, NativeRegenerationPreview)
         or approved_digest != preview.content_digest
@@ -391,7 +452,7 @@ def persist_regeneration(preview, *, approved_digest, approved_by, failure_hook=
     target = _target(preview.output_root, preview.output_name)
     with (
         interprocess_lock(target),
-        interprocess_lock(preview.parent_path / "review/review_journal.jsonl"),
+        parent_lock(preview.parent_path / "review/review_journal.jsonl"),
     ):
         if target.exists() or target.is_symlink():
             return load_regeneration(target, expected_digest=preview.content_digest)[0]
@@ -400,7 +461,7 @@ def persist_regeneration(preview, *, approved_digest, approved_by, failure_hook=
             if fingerprint(preview.basis()) != preview.content_digest:
                 raise EngineeringWorkspaceError("REGENERATION_APPROVAL_CHANGED")
             preview.checkpoint.verify_current()
-            _standalone(preview.parent_path)
+            guard_parent(preview.parent_path)
             parent, _ = _parent(preview.parent_path)
             if (
                 dict(parent.workspace.manifest["files"])
@@ -436,6 +497,16 @@ def persist_regeneration(preview, *, approved_digest, approved_by, failure_hook=
                 generated_at=preview.checkpoint.result.request.generated_at,
             )
             basis = preview.basis()
+            if preview.working_input_binding:
+                (child.path / "working_input_binding.json").write_text(
+                    json.dumps(
+                        preview.working_input_binding,
+                        ensure_ascii=False,
+                        sort_keys=True,
+                        allow_nan=False,
+                    ),
+                    encoding="utf-8",
+                )
             carried, invalidated = _carry_intents(basis)
             session = EngineeringReviewSession.open(child.path)
             for option, request in carried:

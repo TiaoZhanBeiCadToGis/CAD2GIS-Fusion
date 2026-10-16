@@ -101,6 +101,56 @@ stale journal, expired unpublished preview or payload tampering fails explicitly
 across a restart; it is a domain record, not a new Agent tool or wire contract.
 
 Independent native workspaces are the supported write target. Projects registered
-in `review/command_execution.sqlite` require the future unified command adapter;
+in `review/command_execution.sqlite` require the managed 1.8 adapter below;
 direct batch writes must not bypass their reservation, revision, receipts or
 working overlays. Agent WRITE exposure is unchanged.
+
+## Negotiated managed commands (1.8)
+
+`StagedProjectService` extends the existing archive host. Register an immutable
+EJA02 BASE generation template and a dedicated existing `generation_root`, then
+use the normal `ReviewCommandProvider` with explicit wire version **1.8**.
+Versions 1.0–1.7 retain their published schemas and fixtures.
+
+| Command | Parameters | Result |
+| --- | --- | --- |
+| `design.regenerate_working_copy` | safe `output_name`, `reason` | new native workspace, effective-input/approval digests, mapping/lock counts |
+| `review.apply_batch` | 1–200 ordered unique candidate UUID intents, `reason` | one project revision and receipt, all native decision IDs and per-item revisions |
+
+Both commands require the exact approved preview, actor, context, diff digest
+and artifact binding. They remain WRITE commands with Agent exposure NONE.
+The host coordinates its pending ExecutionStore intent with folder or journal
+publication. Ordinary reads/writes block during `PENDING_RECOVERY`; recover the
+original execution after restart. Exact retries do not publish a second folder,
+append duplicate native decisions or advance the project revision twice.
+
+Generation projects current canonical objects and explicit normalized fields,
+rather than reloading original survey values. Mapped observations retain their
+raw/evidence audit without duplicating demand. Native proposals are excluded
+from survey input. Hidden assignments, stale locks and unsupported working
+design layers/topology fail explicitly. Source UUIDs, option-scoped generated
+candidate UUIDs, unresolved references, complete effective snapshot and lock
+ownership are retained in sealed `working_input_binding.json` and lineage.
+The derived source GeoPackage also retains source `FW_UUID` values.
+
+`generated_workspace(execution_id)` reopens an approved completed output. The
+managed parent, existing objects and dirty state are preserved. Generated
+proposals still require review. Consumer selection of the new workspace,
+canonical reattachment of its UUID map, and replacement of current-project
+candidates remain separate integration work. The managed command currently
+executes a fresh complete stage run; cross-command incremental cache reuse,
+stage REJECT/NEEDS_INFORMATION mapping and persisted-lock unlock are pending.
+
+Batch intents accept ACCEPT, REJECT, MODIFY or NEEDS_INFORMATION. MODIFY alone
+accepts proposed changes; NEEDS_INFORMATION requires missing facts and role.
+Mixed options, duplicate UUIDs, stale context, changed approved cardinality,
+manual-lock conflicts and failed hard constraints are refused. Complete batch
+effects are nested in one diff entry, preserving full detail without truncation
+at the transport's outer diff-count limit. Consumers must display these effects.
+
+Run `scripts/check_g1_staged_contracts.py` for the independent schema and actual
+synthetic preview/execution golden gate. Its import boundary excludes GIS,
+QGIS, Agent and runtime transaction/generation algorithms. Native QGIS
+interaction, network-drive/power-loss durability and engineering approval
+require their own acceptance gates; outputs retain NOT_PUBLISHED and
+construction_grade=false.

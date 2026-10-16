@@ -592,12 +592,18 @@ class ReviewProjectService:
         intent = record["intent"]
         execution = stored_execution(intent)
         req = execution.request
-        receipt_type = {"1.5": CommandReceiptV1_5, "1.6": CommandReceiptV1_6}.get(
-            req.contract_version, self.receipt_type
-        )
-        result_type = {"1.5": CommandResultV1_5, "1.6": CommandResultV1_6}.get(
-            req.contract_version, self.result_type
-        )
+        from ..v1_7 import CommandReceiptV1_7, CommandResultV1_7
+
+        receipt_type = {
+            "1.5": CommandReceiptV1_5,
+            "1.6": CommandReceiptV1_6,
+            "1.7": CommandReceiptV1_7,
+        }.get(req.contract_version, self.receipt_type)
+        result_type = {
+            "1.5": CommandResultV1_5,
+            "1.6": CommandResultV1_6,
+            "1.7": CommandResultV1_7,
+        }.get(req.contract_version, self.result_type)
         status = "FAILED" if error else "SUCCEEDED"
         receipt = receipt_type(
             receipt_id=record["plan"]["receipt_id"],

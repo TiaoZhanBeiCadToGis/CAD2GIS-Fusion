@@ -65,6 +65,11 @@ def _current(session):
             "Registered command projects require a command transaction adapter",
             code="REVIEW_COMMAND_TRANSACTION_REQUIRED",
         )
+    return _replay_current(session)
+
+
+def _replay_current(session):
+    """Internal replay kernel; command coordinators own their authorization."""
     workspace = session._assert_workspace_unchanged()
     events, digest = _read_events(session._journal_path, workspace)
     service = ReviewService(tuple(option.scenario for option in workspace.options))
@@ -83,6 +88,21 @@ def preview_batch(
     session, option_key, intents, *, batch_id, actor, reason, expires_at=None
 ):
     """Validate the whole ordered batch without writing journal or caches."""
+    return _preview_batch(
+        session,
+        option_key,
+        intents,
+        batch_id=batch_id,
+        actor=actor,
+        reason=reason,
+        expires_at=expires_at,
+        current=_current,
+    )
+
+
+def _preview_batch(
+    session, option_key, intents, *, batch_id, actor, reason, expires_at=None, current
+):
     if (
         not isinstance(actor, str)
         or not actor.strip()
@@ -109,7 +129,7 @@ def preview_batch(
         raise ReviewError(
             "Batch expiry must have timezone", code="REVIEW_PREVIEW_INVALID"
         )
-    workspace, _, digest, service = _current(session)
+    workspace, _, digest, service = current(session)
     scenario_id = session._scenario_id(option_key)
     if digest != session._journal_digest:
         raise ReviewError("Journal changed", code="REVIEW_JOURNAL_CONFLICT")
@@ -185,6 +205,26 @@ def _refresh(session, service, events, digest, option_key):
 
 def apply_batch(session, preview, *, approved_digest, approved_by, failure_hook=None):
     """Publish every prepared native event in one replacement, or publish none."""
+    return _apply_batch(
+        session,
+        preview,
+        approved_digest=approved_digest,
+        approved_by=approved_by,
+        failure_hook=failure_hook,
+        current=_current,
+    )
+
+
+def _apply_batch(
+    session,
+    preview,
+    *,
+    approved_digest,
+    approved_by,
+    failure_hook=None,
+    current,
+    journal_lock=interprocess_lock,
+):
     if (
         not isinstance(preview, BatchReviewPreview)
         or fingerprint(preview.basis()) != preview.content_digest
@@ -221,8 +261,8 @@ def apply_batch(session, preview, *, approved_digest, approved_by, failure_hook=
             )
         ids.append(expected)
     try:
-        with interprocess_lock(session._journal_path):
-            workspace, events, digest, service = _current(session)
+        with journal_lock(session._journal_path):
+            workspace, events, digest, service = current(session)
             positions = {
                 event["transaction"]["decision_id"]: i for i, event in enumerate(events)
             }

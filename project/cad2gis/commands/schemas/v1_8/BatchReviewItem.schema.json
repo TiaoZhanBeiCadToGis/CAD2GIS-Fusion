@@ -1,0 +1,61 @@
+{
+  "$defs": {
+    "JsonValue": {}
+  },
+  "$id": "urn:fiberweave:g1:1.8:BatchReviewItem",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "action": {
+      "enum": [
+        "ACCEPT",
+        "REJECT",
+        "MODIFY",
+        "NEEDS_INFORMATION"
+      ],
+      "title": "Action",
+      "type": "string"
+    },
+    "candidate_uuid": {
+      "format": "uuid",
+      "title": "Candidate Uuid",
+      "type": "string"
+    },
+    "missing_information": {
+      "items": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "title": "Missing Information",
+      "type": "array"
+    },
+    "proposed_changes": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Proposed Changes",
+      "type": "object"
+    },
+    "responsible_role": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Responsible Role"
+    }
+  },
+  "required": [
+    "candidate_uuid",
+    "action"
+  ],
+  "title": "BatchReviewItem",
+  "type": "object"
+}
