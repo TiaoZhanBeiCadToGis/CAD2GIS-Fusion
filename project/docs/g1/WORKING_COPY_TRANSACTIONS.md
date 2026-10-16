@@ -101,3 +101,82 @@ enabling interactive acceptance of large imports.
 All resulting work remains `LOGICAL_DRAFT`, `NOT_PUBLISHED`,
 `construction_grade=false`, with `ENGINEERING_GRADE_NOT_CERTIFIED`. There is no
 implicit engineering or construction certification.
+
+## Opt-in 1.7 identity references and working archives
+
+`ArchiveProjectService` extends the existing 1.6 host with three human-only WRITE
+commands. Construct it with an existing dedicated `export_root`; the directory
+must be outside the native workspace, registered conversion sources and preview
+scratch trees. Symlink/reparse ancestors are refused. The same
+`ReviewCommandProvider` composes its reads, previews and writes under wire 1.7.
+Published 1.6 and earlier assets remain unchanged.
+
+| Command | Parameters | Result |
+| --- | --- | --- |
+| `conversion.commit_mapped_working_copy` | Exact conversion artifact/SHA, one-to-one `identity_mappings`, reason | Adds reference-only import observations without duplicating canonical objects or demand |
+| `working.freeze_snapshot` | Reason | Publishes an immutable complete logical snapshot with the shared receipt/revision transaction |
+| `working.export_snapshot` | Owned `snapshot_ref`, exact `content_digest`, safe JSON `output_name`, reason | Exports the approved frozen snapshot under the registered directory without overwriting files |
+
+Each identity mapping contains `source_uuid` (the imported **object's fw_uuid**,
+not a SourceRecord UUID), `target_uuid` (an existing canonical object's fw_uuid)
+and `target_digest` (the complete existing object fingerprint). Up to 200 explicit
+pairs are allowed. The objects must share a nonempty CODE and object type, and
+the mapping must be one-to-one. Existing canonical UUIDs cannot be redirected to
+another UUID. Changed targets and manual locks invalidate the mapping. CODE
+correction and attribute merging remain separate review workflows.
+
+The mapping records both original objects for comparison, preserves the complete
+original converted package in import audit, and rewrites only typed working
+references. Raw fields and raw evidence values remain intact. Canonical geometry,
+properties, evidence lists and demand are not overwritten. Rewritten connections
+remain candidates with unconfirmed evidence; imported observations generate a
+review blocker. Mapped canonical targets become dirty even if no new object is
+added. Identity approval does not grant engineering connectivity or capacity.
+
+A frozen snapshot contains the complete detached `ReadSnapshot`: all engineering
+and context tables, planning, carriers, ports, fibres, splices, evidence, issues,
+reviews, previous receipt references, candidate summaries and unknown fields.
+It also contains working imports/mappings/locks/recomputation, exact previous
+command intents/results, and the original native JSONL review journal with its
+byte SHA. The content checksum covers metadata, context and audit as well as the
+payload. Snapshot IDs derive from the request ID. Snapshot bodies are stored in
+completed execution records rather than nested recursively inside later working
+states. Pending snapshots are unavailable through normal reads.
+
+The snapshot records the **pre-freeze revision** and excludes its own future
+receipt. Its `snapshot_validation_status`, `recompute_status`, lock counts and
+`requires_revalidation` describe that frozen view at `input_revision`; exporting
+an older snapshot does not revalidate it against a newer project. FAIL,
+UNVERIFIABLE, dirty markers, missing evidence and unreviewed candidates survive
+unchanged. The artifact is explicitly `NOT_ENGINEERING_APPROVED`, `NOT_PUBLISHED`
+and `construction_grade=false`. This is a complete logical working checkpoint;
+the original approved `draft.freeze` guard remains in place and cannot omit a
+working layer. Native approved working-draft integration, GPKG/standard delivery
+and QGIS UI acceptance remain separate follow-up work.
+
+Exports contain the frozen envelope, its completed freeze approval proof and the
+export request ID. The successful command result returns the exact
+`file_sha256`; consumers must supply that trusted digest to
+`load_export(path, expected_sha256=exported_result.data["file_sha256"])` before
+using the detached contents. Snapshot metadata integrity is checked too. JSON
+filenames may use Unicode but cannot contain paths, Windows device names,
+alternate streams or other unsafe components. Existing files are refused even
+when their contents happen to match.
+
+Publication uses a flushed same-directory temporary file and an atomic exclusive
+publication step. A file can become visible before its SQLite receipt completes;
+the durable reservation then blocks ordinary project reads. The transport result
+is `FAILED` with `data.execution_state=PENDING_RECOVERY`, while the stored record
+is `PENDING`. Explicit recovery verifies already-published exact bytes and does
+not rewrite them. Unpublished operations must still pass current context,
+registry, engine and expiry checks. A replaced or conflicting file is never
+silently repaired or overwritten. The exact file/path is checked again immediately
+before receipt completion. Completed retries return the historical receipt;
+they do not certify that a file modified or deleted afterward is still present.
+Use a new approved request/name for a new export.
+
+Snapshots are bounded to 24 MiB and exports to 32 MiB, alongside existing working
+state and approval-job limits. Original CAD binaries remain in the source archive;
+the JSON checkpoint contains their converted records and provenance, not a copy
+of every original file. Production-scale/network-share/power-loss guarantees are
+not established by the local workflow tests.

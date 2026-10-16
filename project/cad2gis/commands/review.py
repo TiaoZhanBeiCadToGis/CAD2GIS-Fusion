@@ -23,8 +23,11 @@ class ReviewCommandProvider:
         self.service = service
         self._version = service.request_type.model_fields["contract_version"].default
         self._request_type = service.request_type
-        if self._version == "1.6":
-            from .v1_6 import descriptors as working_descriptors
+        if self._version in {"1.6", "1.7"}:
+            if self._version == "1.7":
+                from .v1_7 import descriptors as working_descriptors
+            else:
+                from .v1_6 import descriptors as working_descriptors
 
             self._descriptors = working_descriptors
             adapters = {
@@ -50,7 +53,7 @@ class ReviewCommandProvider:
             conversion_service = adapters["conversion_service"]
         else:
             self._descriptors = descriptors
-        if self._version != "1.6" and (network_service is None) != (
+        if self._version not in {"1.6", "1.7"} and (network_service is None) != (
             impact_service is None
         ):
             raise ValueError("both preview services are required")
@@ -120,7 +123,7 @@ class ReviewCommandProvider:
 
         self._conversion = None
         if conversion_service is not None:
-            if self._version != "1.6":
+            if self._version not in {"1.6", "1.7"}:
                 raise ValueError("conversion commits require negotiated 1.6 host")
             service._host(conversion_service, service.read_snapshot())
             self._conversion = ConversionCommandProvider(

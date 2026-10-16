@@ -1,0 +1,117 @@
+{
+  "$defs": {
+    "ValidationSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "blocking_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Blocking Count",
+          "type": "integer"
+        },
+        "issue_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Issue Uuids",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "UNVERIFIABLE"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "ValidationSummary",
+      "type": "object"
+    }
+  },
+  "$id": "urn:fiberweave:g1:1.7:ReadinessData",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "frozen": {
+      "title": "Frozen",
+      "type": "boolean"
+    },
+    "implementation": {
+      "enum": [
+        "MOCK_ONLY",
+        "REAL"
+      ],
+      "title": "Implementation",
+      "type": "string"
+    },
+    "missing_items": {
+      "items": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "title": "Missing Items",
+      "type": "array"
+    },
+    "project_crs": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Project Crs"
+    },
+    "project_uuid": {
+      "format": "uuid",
+      "title": "Project Uuid",
+      "type": "string"
+    },
+    "publication_status": {
+      "const": "NOT_PUBLISHED",
+      "title": "Publication Status",
+      "type": "string"
+    },
+    "ready": {
+      "title": "Ready",
+      "type": "boolean"
+    },
+    "revision": {
+      "minimum": 0,
+      "title": "Revision",
+      "type": "integer"
+    },
+    "scene_uuid": {
+      "format": "uuid",
+      "title": "Scene Uuid",
+      "type": "string"
+    },
+    "validation": {
+      "$ref": "#/$defs/ValidationSummary"
+    }
+  },
+  "required": [
+    "ready",
+    "project_uuid",
+    "scene_uuid",
+    "revision",
+    "project_crs",
+    "publication_status",
+    "frozen",
+    "missing_items",
+    "validation",
+    "implementation"
+  ],
+  "title": "ReadinessData",
+  "type": "object"
+}

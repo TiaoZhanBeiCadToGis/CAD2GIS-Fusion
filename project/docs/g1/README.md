@@ -184,3 +184,10 @@ packages and exercise real loaders/journals, including CODE renames, file moves,
 stale caches, review replay, UUID scopes, channel/actor guards, invalid source
 versions and hidden assignment rejection. Native QGIS UI integration is a later
 gate. Original source files and confidential planning materials are not bundled.
+
+Opt-in contract 1.7 adds explicit same-type/CODE identity references and complete
+logical working snapshots/registered JSON exports through `ArchiveProjectService`.
+See [working archive semantics](WORKING_COPY_TRANSACTIONS.md#opt-in-17-identity-references-and-working-archives).
+It preserves existing facts and all unresolved evidence; archive freezing is
+separate from native approved draft freezing. The standalone contract gate is
+`python scripts/check_g1_archive_contracts.py`.

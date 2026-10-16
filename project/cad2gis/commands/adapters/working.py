@@ -4,7 +4,7 @@ import json
 from datetime import datetime, timezone
 from uuid import uuid5
 
-from cad2gis.commands.execution_store import stored_result
+from cad2gis.commands.execution_store import stored_request, stored_result
 from cad2gis.commands.models import Change
 from cad2gis.commands.v1_6 import (
     WORKING_PARAMETERS,
@@ -244,6 +244,10 @@ class WorkingProjectService(ReviewProjectService):
         package = converted.snapshot.package
         if package.manifest.project_crs != snapshot.package.manifest.project_crs:
             raise SceneError("CRS_REQUIRED", reason="CONVERSION_PROJECT_CRS_MISMATCH")
+        return self._conversion_state(req, snapshot, params, state, converted)
+
+    def _conversion_state(self, req, snapshot, params, state, converted):
+        package = converted.snapshot.package
         existing_codes = {
             (x.object_type, x.code): x.fw_uuid
             for x in snapshot.package.objects
@@ -451,7 +455,7 @@ class WorkingProjectService(ReviewProjectService):
                 ]
                 snapshot = self._view(source, project, audits)
                 # _unapplied_context already checked the complete audit context.
-                req = self.request_type.model_validate(record["intent"]["request"])
+                req = stored_request(record["intent"]["request"])
                 semantic, _ = self._extension_plan(req, snapshot, plan["params"])
                 if semantic != plan["native_semantic"]:
                     raise SceneError("PREVIEW_MISMATCH")
@@ -487,6 +491,7 @@ class WorkingProjectService(ReviewProjectService):
                     }
                 ),
             }
+            data = self._extension_data(record, state, source, data)
             result = self._result(
                 record, project, plan["journal_before"], data, source=source
             )
@@ -502,3 +507,6 @@ class WorkingProjectService(ReviewProjectService):
                 return self._context_failure(record, project, exc)
             self.store.complete(record["execution_id"], result, plan["journal_before"])
             return result
+
+    def _extension_data(self, record, state, source, data):
+        return data

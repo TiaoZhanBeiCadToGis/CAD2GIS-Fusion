@@ -44,6 +44,7 @@ from ..v1_5 import (
     CommandRequestV1_5,
     CommandResultV1_5,
 )
+from ..v1_6 import CommandReceiptV1_6, CommandResultV1_6
 from .survey import _sha
 from .workspace import read_workspace_snapshot
 
@@ -153,7 +154,9 @@ class ReviewProjectService:
             and row["result"]["status"] == "SUCCEEDED"
             for row in self.store.records()
         ):
-            raise SceneError("CAPABILITY_UNAVAILABLE", reason="WORKING_COPY_ADAPTER_REQUIRED")
+            raise SceneError(
+                "CAPABILITY_UNAVAILABLE", reason="WORKING_COPY_ADAPTER_REQUIRED"
+            )
         source = source.model_copy(deep=True)
         source.package.manifest.input_role = "WORKING_DESIGN"
         source.package.revision = project["revision"] if project else 0
@@ -200,10 +203,7 @@ class ReviewProjectService:
             ):
                 raise SceneError("VERSION_CONFLICT", reason="NATIVE_PROJECT_CHANGED")
         records = self.store.records()
-        audits = [
-            self._audit(stored_result(x["result"]), x["intent"])
-            for x in records
-        ]
+        audits = [self._audit(stored_result(x["result"]), x["intent"]) for x in records]
         result = self._view(source, project, audits)
         if self.store.project() != project:
             raise SceneError("VERSION_CONFLICT", reason="PROJECT_CHANGED_DURING_READ")
@@ -450,7 +450,9 @@ class ReviewProjectService:
                 actual = "project.migrate_review"
             elif self._is_extension(req.command_id):
                 if project is None:
-                    raise SceneError("CAPABILITY_UNAVAILABLE", reason="PROJECT_MIGRATION_REQUIRED")
+                    raise SceneError(
+                        "CAPABILITY_UNAVAILABLE", reason="PROJECT_MIGRATION_REQUIRED"
+                    )
                 semantic, diff = self._extension_plan(req, snapshot, params)
                 actual = req.command_id
             elif req.command_id == "draft.freeze":
@@ -590,8 +592,12 @@ class ReviewProjectService:
         intent = record["intent"]
         execution = stored_execution(intent)
         req = execution.request
-        receipt_type = CommandReceiptV1_5 if req.contract_version == "1.5" else self.receipt_type
-        result_type = CommandResultV1_5 if req.contract_version == "1.5" else self.result_type
+        receipt_type = {"1.5": CommandReceiptV1_5, "1.6": CommandReceiptV1_6}.get(
+            req.contract_version, self.receipt_type
+        )
+        result_type = {"1.5": CommandResultV1_5, "1.6": CommandResultV1_6}.get(
+            req.contract_version, self.result_type
+        )
         status = "FAILED" if error else "SUCCEEDED"
         receipt = receipt_type(
             receipt_id=record["plan"]["receipt_id"],
@@ -922,17 +928,25 @@ class ReviewProjectService:
                 native = self._native()
                 if self._is_extension(req.command_id):
                     semantic, diff = self._extension_plan(req, snapshot, params)
-                    if semantic != job["native_semantic"] or [x.to_record() for x in diff] != job["diff"]:
+                    if (
+                        semantic != job["native_semantic"]
+                        or [x.to_record() for x in diff] != job["diff"]
+                    ):
                         raise SceneError("PREVIEW_MISMATCH")
                     check_cancelled(cancelled)
                     plan = {
-                        "operation": "WORKING", "revision_before": snapshot.package.revision,
+                        "operation": "WORKING",
+                        "revision_before": snapshot.package.revision,
                         "journal_before": native.summary()["journal_digest"].lower(),
-                        "receipt_id": str(uuid4()), "native_semantic": semantic,
-                        "params": params, "expires_at": job["expires_at"],
+                        "receipt_id": str(uuid4()),
+                        "native_semantic": semantic,
+                        "params": params,
+                        "expires_at": job["expires_at"],
                         "engine_digest": job["engine_digest"],
                     }
-                    record = self.store.reserve(execution.execution_id, execution.to_record(), plan)
+                    record = self.store.reserve(
+                        execution.execution_id, execution.to_record(), plan
+                    )
                     reserved = True
                     if self.failure_hook:
                         self.failure_hook("after_reserve")

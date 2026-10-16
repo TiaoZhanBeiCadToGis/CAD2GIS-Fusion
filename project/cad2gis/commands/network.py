@@ -33,7 +33,11 @@ class NetworkCommandProvider(RealCommandProvider):
             raise ValueError("trusted network actor must match")
         self._network = service
         self._preview_results = {}
-        if contract_version == "1.6":
+        if contract_version == "1.7":
+            from .v1_7 import CommandPreviewV1_7
+
+            self._preview_type = CommandPreviewV1_7
+        elif contract_version == "1.6":
             from .v1_6 import CommandPreviewV1_6
 
             self._preview_type = CommandPreviewV1_6

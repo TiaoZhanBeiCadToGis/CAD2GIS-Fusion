@@ -16,12 +16,15 @@ from cad2gis.scene.service import SceneError
 from .models import WireModel
 from .v1_5 import CommandExecutionV1_5, CommandRequestV1_5, CommandResultV1_5
 from .v1_6 import CommandExecutionV1_6, CommandRequestV1_6, CommandResultV1_6
+from .v1_7 import CommandExecutionV1_7, CommandRequestV1_7, CommandResultV1_7
 
 
 def stored_result(value):
     record = value.to_record() if hasattr(value, "to_record") else value
     model = (
-        CommandResultV1_6
+        CommandResultV1_7
+        if record.get("contract_version") == "1.7"
+        else CommandResultV1_6
         if record.get("contract_version") == "1.6"
         else CommandResultV1_5
     )
@@ -30,7 +33,9 @@ def stored_result(value):
 
 def stored_execution(value):
     model = (
-        CommandExecutionV1_6
+        CommandExecutionV1_7
+        if value.get("contract_version") == "1.7"
+        else CommandExecutionV1_6
         if value.get("contract_version") == "1.6"
         else CommandExecutionV1_5
     )
@@ -39,7 +44,9 @@ def stored_execution(value):
 
 def stored_request(value):
     model = (
-        CommandRequestV1_6
+        CommandRequestV1_7
+        if value.get("contract_version") == "1.7"
+        else CommandRequestV1_6
         if value.get("contract_version") == "1.6"
         else CommandRequestV1_5
     )
@@ -67,7 +74,7 @@ class ExecutionRecord(WireModel):
     intent_digest: Digest
     intent: dict[str, JsonValue]
     plan: dict[str, JsonValue]
-    result: CommandResultV1_5 | CommandResultV1_6 | None
+    result: CommandResultV1_5 | CommandResultV1_6 | CommandResultV1_7 | None
     reserved_at: AwareDatetime
 
 
