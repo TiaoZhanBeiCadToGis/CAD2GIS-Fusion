@@ -227,27 +227,36 @@ def _decision_history(previous, supplied):
     supplied = () if supplied is None else tuple(supplied)
     if not all(isinstance(x, StageDecision) for x in (*old, *supplied)):
         raise StageContractError("STAGE_DECISION_INVALID")
-    archived_ids = {x.business_digest for x in archived}
-    combined = {}
-    for decision in (*old, *supplied):
-        if decision.business_digest not in archived_ids:
-            combined.setdefault(decision.business_digest, decision)
-    history = tuple(
-        sorted(
-            combined.values(),
-            key=lambda x: (x.decided_at, x.stage_run_id, x.candidate_id),
-        )
-    )
-    latest = {}
-    for decision in history:
+    archived_ids = {fingerprint(x.to_record()) for x in archived}
+    history = list(old)
+    latest = {(x.stage_run_id, x.candidate_id): x for x in old}
+    seen = {fingerprint(x.to_record()) for x in old}
+    for decision in sorted(
+        supplied, key=lambda x: (x.decided_at, x.stage_run_id, x.candidate_id)
+    ):
+        identity = fingerprint(decision.to_record())
+        if identity in archived_ids or identity in seen:
+            continue
         key = (decision.stage_run_id, decision.candidate_id)
         prior = latest.get(key)
+        # A retry of the current intent retains its original audit timestamp.
+        # The same intent after an intervening transition is a new decision.
+        if prior and decision.business_digest == prior.business_digest:
+            continue
         if prior and prior.decision.value == "LOCK" and decision.actor != prior.actor:
             raise StageContractError(
                 "LOCK_OWNER_CONFLICT", candidate_id=decision.candidate_id
             )
+        if prior and decision.decided_at < prior.decided_at:
+            raise StageContractError(
+                "STAGE_DECISION_ORDER_CONFLICT", candidate_id=decision.candidate_id
+            )
+        history.append(decision)
+        seen.add(identity)
         latest[key] = decision
-    return history
+    return tuple(
+        sorted(history, key=lambda x: (x.decided_at, x.stage_run_id, x.candidate_id))
+    )
 
 
 def generate_staged(request, *, previous=None, changed_stages=(), decisions=None):

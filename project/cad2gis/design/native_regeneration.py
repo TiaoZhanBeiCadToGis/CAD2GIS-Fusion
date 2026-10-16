@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 import stat
+from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path, PureWindowsPath
@@ -103,6 +104,60 @@ def _project_stage_locks(checkpoint, options):
         raise EngineeringWorkspaceError("REGENERATION_STAGE_LOCK_REFERENCE_UNSUPPORTED")
 
 
+def _inherit_parent_locks(parent, checkpoint, options):
+    """Fresh executable caches cannot remove persisted manual protection."""
+    generated = {x.candidate_package.option_key: x.scenario for x in options}
+    latest = {}
+    for decision in checkpoint.decisions:
+        latest[(decision.stage_run_id, decision.candidate_id)] = decision
+    for original in parent.workspace.options:
+        locks = original.scenario.metadata.get("staged_manual_locks", {})
+        if not isinstance(locks, Mapping):
+            raise EngineeringWorkspaceError("REGENERATION_PERSISTED_LOCK_CONFLICT")
+        if not locks:
+            continue
+        scenario = generated.get(original.option_key)
+        if scenario is None:
+            raise EngineeringWorkspaceError("REGENERATION_PERSISTED_LOCK_CONFLICT")
+        old = {
+            x.candidate_id: x
+            for x in (
+                *original.scenario.candidate_objects,
+                *original.scenario.candidate_relations,
+            )
+        }
+        new = {
+            x.candidate_id: x
+            for x in (*scenario.candidate_objects, *scenario.candidate_relations)
+        }
+        projected = scenario.metadata.setdefault("staged_manual_locks", {})
+        for candidate_id, lock in locks.items():
+            if (
+                not isinstance(lock, Mapping)
+                or not all(
+                    isinstance(lock.get(k), str) and lock[k].strip()
+                    for k in ("actor", "reason", "stage_run_id", "value_digest")
+                )
+                or candidate_id not in old
+                or candidate_id not in new
+                or fingerprint(old[candidate_id].to_record()) != lock["value_digest"]
+                or fingerprint(new[candidate_id].to_record()) != lock["value_digest"]
+                or (
+                    candidate_id in projected
+                    and projected[candidate_id]["actor"] != lock["actor"]
+                )
+            ):
+                raise EngineeringWorkspaceError("REGENERATION_PERSISTED_LOCK_CONFLICT")
+            if any(
+                x.candidate_id == candidate_id and x.decision.value != "LOCK"
+                for x in latest.values()
+            ):
+                raise EngineeringWorkspaceError(
+                    "REGENERATION_PERSISTED_LOCK_UNLOCK_ADAPTER_REQUIRED"
+                )
+            projected[candidate_id] = dict(lock)
+
+
 @dataclass(frozen=True)
 class NativeRegenerationPreview:
     checkpoint: StagedCheckpoint
@@ -181,6 +236,7 @@ def prepare_regeneration(
     _validate_public_source_binding(checkpoint.result, source)
     options = build_engineering_options(checkpoint.result, policy)
     _project_stage_locks(checkpoint, options)
+    _inherit_parent_locks(parent, checkpoint, options)
     expires_at = expires_at or datetime.now(timezone.utc) + timedelta(minutes=15)
     if expires_at.tzinfo is None or expires_at.utcoffset() is None:
         raise EngineeringWorkspaceError("REGENERATION_EXPIRY_INVALID")

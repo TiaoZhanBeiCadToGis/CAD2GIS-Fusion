@@ -33,6 +33,9 @@ Superseded decisions retain their original actor and reason in the checkpoint
 audit, while current planning uses only valid run references. Additional supplied
 decisions append to existing history; omitting old history cannot remove a LOCK.
 An explicit unlock requires the original lock owner.
+Repeated intent preserves its original audit time while it is still the current
+decision. A subsequent lock after an intervening unlock is a new transition,
+even when the owner reuses the same reason.
 
 Checkpoints are executable in-memory caches. Their JSON projections provide
 audit evidence; this release does not deserialize arbitrary typed stage payloads
@@ -67,6 +70,11 @@ changes, including affected dependencies. Stage REJECT/NEEDS_INFORMATION choices
 whose native transition semantics have not been adapted are explicitly refused
 at publication; they cannot silently become pending proposals. Non-addressable
 stage locks likewise require a dedicated reference adapter.
+Existing parent locks are inherited across fresh-checkpoint regeneration with
+their original owner and origin. A changed or missing locked proposal blocks
+publication. Persisted locks cannot be unlocked through this standalone bridge;
+that operation requires the future owner-authorized command adapter, including
+when an in-memory checkpoint contains an owner unlock.
 
 Published workspaces remain NOT_PUBLISHED and construction_grade=false. Native
 GeoPackage generation here establishes serialization and reopen compatibility;
