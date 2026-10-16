@@ -164,3 +164,40 @@ QGIS, Agent and runtime transaction/generation algorithms. Native QGIS
 interaction, network-drive/power-loss durability and engineering approval
 require their own acceptance gates; outputs retain NOT_PUBLISHED and
 construction_grade=false.
+
+## Explicit stage controls and durable domain checkpoints
+
+The default `prepare_regeneration` bridge retains its legacy refusal of stage
+REJECT/NEEDS_INFORMATION. `prepare_reviewed_regeneration` explicitly enables
+their validated native projection and requires `stage_decision_contexts`.
+NEEDS_INFORMATION contexts are keyed by the full original StageDecision record
+digest and contain missing facts and a responsible role. Stage ACCEPT only
+resolves a planning-stage choice; it never approves an engineering candidate.
+Shared stage candidates affect every corresponding option. Ambiguous references
+across different stage runs require another adapter.
+
+Projected choices retain the original actor, reason, time and proposal digest.
+An unchanged rejected proposal cannot become pending through a fresh executable
+cache. Missing information continues to block downstream acceptance/modification
+until explicitly resolved; a persisted parent's choices survive regeneration.
+Changed rejected proposals retain superseded choice audit and require new review.
+
+Native UNLOCK requires the original actor, complete lock digest and unchanged
+current candidate. Its journal transaction removes protection without changing
+candidate values or granting approval. Owner undo restores the protection.
+Released origins remain in derived audit; an old release cannot remove a new
+explicit lock. Public native UNLOCK preview/apply refuse a registered managed
+workspace, which requires the forthcoming coordinated command adapter.
+
+`checkpoint_storage` saves sealed EJA02 BASE checkpoints as bounded (64 MiB),
+whitelisted typed JSON, including actual upstream payloads, frames and geometry.
+It rejects unknown types, duplicate fields, changed digests, unsafe paths and
+configuration scope mismatches. No pickle or caller-selected module import is
+used. `generate_effective_staged` separates algorithm business input from audit
+source fingerprints while retaining complete provenance in the checkpoint.
+Real input, rule or producer changes invalidate reuse; audit-only changes may
+reuse upstream stages. The existing `generate_staged` behavior is unchanged.
+
+These domain extensions do not establish the forthcoming 1.9 managed commands,
+consumer installation of a new workspace, arbitrary manual-edit adapters, or
+engineering/construction approval.

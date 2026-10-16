@@ -261,6 +261,23 @@ def _decision_history(previous, supplied):
 
 def generate_staged(request, *, previous=None, changed_stages=(), decisions=None):
     """Execute only invalidated EJA02 stages; never change a prior checkpoint."""
+    return _generate_staged(
+        request, previous=previous, changed_stages=changed_stages, decisions=decisions,
+        effective_business_input=False,
+    )
+
+
+def generate_effective_staged(request, *, previous=None, changed_stages=(), decisions=None):
+    """Business-equivalent effective input may reuse sealed upstream payloads."""
+    return _generate_staged(
+        request, previous=previous, changed_stages=changed_stages, decisions=decisions,
+        effective_business_input=True,
+    )
+
+
+def _generate_staged(
+    request, *, previous, changed_stages, decisions, effective_business_input,
+):
     from .access_planning import plan_eja02_access_points, plan_eja02_carrier_routes
     from .aggregation import generate_eja02_aggregation_plans
     from .cable_planning import plan_eja02_cable_capacity
@@ -321,15 +338,17 @@ def generate_staged(request, *, previous=None, changed_stages=(), decisions=None
         execution_mode=RuleExecutionMode.SCENARIO,
         public_source_roles=("SURVEY_INPUT", "EXISTING_RESOURCE"),
     )
-    input_binding = fingerprint(
-        {
+    input_basis = {
             "public_digest": planner.public_digest,
             "evidence": record(planner.evidence),
-            "source_fingerprints": dict(request.scenario.source_fingerprints),
             "random_seed": request.scenario.random_seed,
-            "transformations": record(request.scenario.transformations),
-        }
-    )
+    }
+    if not effective_business_input:
+        input_basis.update(
+            source_fingerprints=dict(request.scenario.source_fingerprints),
+            transformations=record(request.scenario.transformations),
+        )
+    input_binding = fingerprint(input_basis)
     producer = producer_binding()
     if (
         previous is None

@@ -373,7 +373,10 @@ class EngineeringReviewSession:
         responsible_role: str | None = None,
         decision_id: str | None = None,
         proposed_changes: Mapping[str, object] | None = None,
+        lock_digest: str | None = None,
     ) -> EngineeringReviewPreview:
+        if QgisReviewAction(action) is QgisReviewAction.UNLOCK:
+            self._guard_standalone_unlock()
         scenario_id = self._scenario_id(option_key)
         scenario = self._service.scenario(scenario_id)
         revision = self._service.revision(scenario_id)
@@ -396,6 +399,7 @@ class EngineeringReviewSession:
             responsible_role=responsible_role,
             decision_id=decision_id,
             proposed_changes=_json_copy(proposed_changes or {}),
+            lock_digest=lock_digest,
         )
         transaction = self._service.preview(request)
         return EngineeringReviewPreview(
@@ -488,6 +492,24 @@ class EngineeringReviewSession:
         *,
         prepared_transaction: Mapping[str, object] | None = None,
     ) -> dict[str, object]:
+        if (
+            isinstance(preview, EngineeringReviewPreview)
+            and preview.request.get("action") == "UNLOCK"
+        ):
+            self._guard_standalone_unlock()
+        return self._apply_decision(preview, prepared_transaction=prepared_transaction)
+
+    def _guard_standalone_unlock(self):
+        marker = self.workspace.path / "review/command_execution.sqlite"
+        if marker.exists() or marker.is_symlink():
+            raise ReviewError(
+                "Managed lock release requires its coordinated command",
+                code="REVIEW_UNLOCK_COMMAND_ADAPTER_REQUIRED",
+            )
+
+    def _apply_decision(
+        self, preview, *, prepared_transaction=None, publication_guard=None,
+    ):
         if not self.workspace.writable:
             raise ReviewError(
                 "Review session is read-only", code="REVIEW_WORKSPACE_READ_ONLY"
@@ -527,6 +549,8 @@ class EngineeringReviewSession:
                 }
                 event["event_digest"] = _event_digest(event)
                 events = [*self._events, event]
+                if publication_guard is not None:
+                    publication_guard()
                 journal_digest = _write_events(self._journal_path, events)
                 self._service = service
                 self._events = events

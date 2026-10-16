@@ -110,20 +110,37 @@ def _inherit_parent_locks(parent, checkpoint, options):
     latest = {}
     for decision in checkpoint.decisions:
         latest[(decision.stage_run_id, decision.candidate_id)] = decision
+    reviewed = {x.scenario_id: x for x in parent.scenarios}
     for original in parent.workspace.options:
-        locks = original.scenario.metadata.get("staged_manual_locks", {})
+        current = reviewed[original.scenario.scenario_id]
+        locks = current.metadata.get("staged_manual_locks", {})
         if not isinstance(locks, Mapping):
             raise EngineeringWorkspaceError("REGENERATION_PERSISTED_LOCK_CONFLICT")
-        if not locks:
-            continue
         scenario = generated.get(original.option_key)
         if scenario is None:
+            if locks:
+                raise EngineeringWorkspaceError("REGENERATION_PERSISTED_LOCK_CONFLICT")
+            continue
+        releases = current.metadata.get("staged_lock_releases", [])
+        if not isinstance(releases, list):
             raise EngineeringWorkspaceError("REGENERATION_PERSISTED_LOCK_CONFLICT")
+        if releases:
+            for release in releases:
+                if (
+                    not isinstance(release, Mapping)
+                    or not isinstance(release.get("lock"), Mapping)
+                    or release.get("lock_digest") != fingerprint(release["lock"])
+                    or release.get("actor") != release["lock"].get("actor")
+                ):
+                    raise EngineeringWorkspaceError("REGENERATION_PERSISTED_LOCK_CONFLICT")
+            scenario.metadata["staged_lock_releases"] = json.loads(json.dumps(releases))
+        if not locks:
+            continue
         old = {
             x.candidate_id: x
             for x in (
-                *original.scenario.candidate_objects,
-                *original.scenario.candidate_relations,
+                *current.candidate_objects,
+                *current.candidate_relations,
             )
         }
         new = {
@@ -144,7 +161,10 @@ def _inherit_parent_locks(parent, checkpoint, options):
                 or fingerprint(new[candidate_id].to_record()) != lock["value_digest"]
                 or (
                     candidate_id in projected
-                    and projected[candidate_id]["actor"] != lock["actor"]
+                    and any(
+                        projected[candidate_id].get(key) != lock.get(key)
+                        for key in ("actor", "reason", "stage_run_id", "value_digest")
+                    )
                 )
             ):
                 raise EngineeringWorkspaceError("REGENERATION_PERSISTED_LOCK_CONFLICT")
@@ -226,6 +246,17 @@ def prepare_regeneration(
     )
 
 
+def prepare_reviewed_regeneration(
+    checkpoint, parent_path, source_path, policy, *, stage_decision_contexts, **kwargs
+):
+    """Explicitly adapt stage choices, retaining the standalone write guard."""
+    return _prepare_regeneration(
+        checkpoint, parent_path, source_path, policy,
+        stage_decision_contexts=stage_decision_contexts,
+        guard_parent=_standalone, **kwargs,
+    )
+
+
 def _prepare_regeneration(
     checkpoint,
     parent_path,
@@ -239,6 +270,7 @@ def _prepare_regeneration(
     output_crs=None,
     expires_at=None,
     working_input_binding=None,
+    stage_decision_contexts=None,
     guard_parent,
 ):
     if not isinstance(checkpoint, StagedCheckpoint):
@@ -267,7 +299,15 @@ def _prepare_regeneration(
         raise EngineeringWorkspaceError("REGENERATION_SCOPE_MISMATCH")
     _validate_public_source_binding(checkpoint.result, source)
     options = build_engineering_options(checkpoint.result, policy)
-    _project_stage_locks(checkpoint, options)
+    if stage_decision_contexts is None:
+        _project_stage_locks(checkpoint, options)
+    else:
+        from .stage_decisions import inherit_stage_decisions, project_stage_decisions
+
+        options = project_stage_decisions(
+            checkpoint, options, contexts=stage_decision_contexts
+        )
+        options = inherit_stage_decisions(parent, checkpoint, options)
     _inherit_parent_locks(parent, checkpoint, options)
     expires_at = expires_at or datetime.now(timezone.utc) + timedelta(minutes=15)
     if expires_at.tzinfo is None or expires_at.utcoffset() is None:
@@ -308,8 +348,7 @@ def _prepare_regeneration(
     return replace(preview, content_digest=fingerprint(basis))
 
 
-def _carry_intents(basis):
-    """Carry only decisions whose original proposal and impact scope are exact."""
+def _active_parent_events(basis):
     active = {}
     for event in basis["parent_review_events"]:
         stack = active.setdefault(event["option_key"], [])
@@ -317,6 +356,35 @@ def _carry_intents(basis):
             stack.pop()
         else:
             stack.append(event)
+    return sorted(
+        (x for stack in active.values() for x in stack), key=lambda x: x["sequence"]
+    )
+
+
+def _projected_control_ids(basis):
+    generated = {
+        x["candidate_package"]["option_key"]: x["scenario"] for x in basis["options"]
+    }
+    result = []
+    for event in _active_parent_events(basis):
+        transaction = event["transaction"]
+        if transaction["action"] != "UNLOCK":
+            continue
+        request = transaction["request"]
+        lock = transaction["before"]["metadata"]["staged_manual_locks"][request["candidate_id"]]
+        proof = {
+            "candidate_id": request["candidate_id"], "lock": lock,
+            "lock_digest": request["lock_digest"], "actor": request["actor"],
+            "reason": request["reason"],
+        }
+        scenario = generated.get(event["option_key"], {})
+        if proof in scenario.get("metadata", {}).get("staged_lock_releases", []):
+            result.append(transaction["decision_id"])
+    return result
+
+
+def _carry_intents(basis):
+    """Carry exact proposal decisions; releases already projected stay audit-only."""
     generated = {
         x["candidate_package"]["option_key"]: x["scenario"] for x in basis["options"]
     }
@@ -329,10 +397,11 @@ def _carry_intents(basis):
         }
 
     carried, invalidated = [], []
-    for event in sorted(
-        (x for stack in active.values() for x in stack), key=lambda x: x["sequence"]
-    ):
+    projected_controls = set(_projected_control_ids(basis))
+    for event in _active_parent_events(basis):
         option, transaction = event["option_key"], event["transaction"]
+        if transaction["decision_id"] in projected_controls:
+            continue
         old = candidates(basis["parent"]["base_scenarios"][option])
         new = candidates(generated[option]) if option in generated else {}
         affected = {transaction["candidate_id"], *transaction["affected_object_ids"]}
@@ -412,6 +481,8 @@ def load_regeneration(path, *, expected_digest):
         len(prefix) != len(carried)
         or [(x["option_key"], x["transaction"]["request"]) for x in prefix] != carried
         or lineage["invalidated_parent_decision_ids"] != invalidated
+        or lineage.get("projected_parent_control_decision_ids", [])
+        != _projected_control_ids(basis)
     ):
         raise EngineeringWorkspaceError("REGENERATION_DECISION_LINEAGE_CHANGED")
     return snapshot.workspace, {
@@ -519,6 +590,7 @@ def _persist_regeneration(
                     missing_information=request["missing_information"],
                     responsible_role=request["responsible_role"],
                     proposed_changes=request["proposed_changes"],
+                    lock_digest=request.get("lock_digest"),
                 )
                 session.apply_decision(decision)
             lineage = {
@@ -526,6 +598,9 @@ def _persist_regeneration(
                 "approval_digest": preview.content_digest,
                 "invalidated_parent_decision_ids": invalidated,
             }
+            controls = _projected_control_ids(basis)
+            if controls:
+                lineage["projected_parent_control_decision_ids"] = controls
             (child.path / "regeneration_lineage.json").write_text(
                 json.dumps(
                     lineage,
