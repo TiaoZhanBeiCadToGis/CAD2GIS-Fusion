@@ -132,6 +132,12 @@ design layers/topology fail explicitly. Source UUIDs, option-scoped generated
 candidate UUIDs, unresolved references, complete effective snapshot and lock
 ownership are retained in sealed `working_input_binding.json` and lineage.
 The derived source GeoPackage also retains source `FW_UUID` values.
+Residential/commercial demand maps to the planner's `NB_LOC_RES`/`NB_LOC_PRO`;
+converter `floors` maps to `NB_ETAGE`. Conflicting normalized aliases fail.
+Business `fid` fields survive through a distinct internal GeoPackage row ID.
+Registered YAML/JSON/CSV configuration contents are pinned, including external
+config roots, and are checked again immediately before publication. Changed
+configuration cannot be bypassed through an already cached generation preview.
 
 `generated_workspace(execution_id)` reopens an approved completed output. The
 managed parent, existing objects and dirty state are preserved. Generated
@@ -147,6 +153,10 @@ Mixed options, duplicate UUIDs, stale context, changed approved cardinality,
 manual-lock conflicts and failed hard constraints are refused. Complete batch
 effects are nested in one diff entry, preserving full detail without truncation
 at the transport's outer diff-count limit. Consumers must display these effects.
+An individual batch intent may affect more than 100 dependencies; every nested
+effect still participates in manual-lock checks. Existing single-command limits
+remain unchanged. Batch receipts preserve an existing working-layer need for
+revalidation, including dirtiness or a stale recomputation report.
 
 Run `scripts/check_g1_staged_contracts.py` for the independent schema and actual
 synthetic preview/execution golden gate. Its import boundary excludes GIS,

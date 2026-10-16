@@ -224,6 +224,7 @@ def _apply_batch(
     failure_hook=None,
     current,
     journal_lock=interprocess_lock,
+    publication_guard=None,
 ):
     if (
         not isinstance(preview, BatchReviewPreview)
@@ -319,6 +320,8 @@ def _apply_batch(
                 appended.append(event)
             if failure_hook:
                 failure_hook("before_journal")
+            if publication_guard:
+                publication_guard()
             session._assert_workspace_unchanged()
             if _file_digest(
                 session._journal_path

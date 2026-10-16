@@ -29,6 +29,23 @@ from .generation_input import project_working_input
 from .survey import _sha
 
 
+def configuration_files(template):
+    try:
+        root = Path(template.config_root).resolve(strict=True)
+        if not root.is_dir():
+            raise OSError("configuration directory unavailable")
+        return {
+            path.relative_to(root).as_posix(): _sha(path)
+            for path in sorted(root.rglob("*"))
+            if path.is_file()
+            and path.suffix.casefold() in {".yaml", ".yml", ".json", ".csv"}
+        }
+    except OSError as exc:
+        raise SceneError(
+            "VERSION_CONFLICT", reason="REGISTERED_GENERATION_CONFIG_CHANGED"
+        ) from exc
+
+
 def registration(template):
     return fingerprint(
         {
@@ -38,6 +55,7 @@ def registration(template):
             "seed": template.scenario.random_seed,
             "masked_fields": list(template.scenario.masked_fields),
             "config": str(template.config_root),
+            "configuration_files": configuration_files(template),
             "columns": {
                 k: list(v.columns) for k, v in template.scenario.public_layers.items()
             },
@@ -258,6 +276,7 @@ def _candidate_binding(host, projected, checkpoint, generation_id):
         "candidate_identity_map": mapping,
         "locks": projected.locks,
         "identity_mapping_count": projected.identity_mapping_count,
+        "configuration_files": configuration_files(host.generation_template),
         "publication_status": "NOT_PUBLISHED",
         "construction_grade": False,
     }
@@ -369,6 +388,9 @@ def prepare_job(host, req, snapshot, params):
                     "effective_input_digest": projected.content_digest,
                     "generated_at": now.isoformat(),
                     "registration": registration(host.generation_template),
+                    "configuration_files": configuration_files(
+                        host.generation_template
+                    ),
                     "engine_digest": host._engine(),
                     "params": params,
                 }

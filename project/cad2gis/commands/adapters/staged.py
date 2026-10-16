@@ -43,7 +43,7 @@ from cad2gis.scene.service import SceneError
 from .archive import ArchiveProjectService
 from .staged_artifacts import open_job, prepare_job, reconstruct, registration
 from .survey import _sha
-from .working_state import state_of
+from .working_state import WorkingState, overlay, state_of
 
 
 class StagedProjectService(ArchiveProjectService):
@@ -105,6 +105,16 @@ class StagedProjectService(ArchiveProjectService):
                 "TRANSACTION_FAILED", reason="COORDINATED_EXECUTION_REQUIRED"
             )
 
+    def _publishing_parent(self, record, project, path):
+        self._pending_parent(record, path)
+        if datetime.fromisoformat(record["plan"]["expires_at"]) <= datetime.now(
+            timezone.utc
+        ):
+            raise SceneError("PREVIEW_EXPIRED")
+        if record["plan"]["engine_digest"] != self._engine():
+            raise SceneError("VERSION_CONFLICT", reason="REVIEW_ENGINE_CHANGED")
+        self._unapplied_context(record, project)
+
     def _is_extension(self, command):
         return command in STAGED_PARAMETERS or super()._is_extension(command)
 
@@ -159,7 +169,7 @@ class StagedProjectService(ArchiveProjectService):
             if any(request.get(k) != v for k, v in expected.items()):
                 raise SceneError("PREVIEW_MISMATCH", reason="BATCH_INTENT_CHANGED")
             service.restore(transaction)
-            changes = self._diff(transaction, option, snapshot)
+            changes = self._proposal_changes(transaction, option, snapshot)
             if locks.keys() & {str(x.target.fw_uuid) for x in changes}:
                 raise SceneError("INVALID_REQUEST", reason="MANUAL_LOCK_CONFLICT")
             effects.extend(x.to_record() for x in changes)
@@ -218,9 +228,11 @@ class StagedProjectService(ArchiveProjectService):
             "batch_manifest_sha256": _sha(root / "conversion_bundle.json"),
             "native_event_count": len(native._events),
             "native_files": dict(native.workspace.manifest["files"]),
-            "requires_revalidation": any(
-                x["requires_revalidation"] for x in preview.transactions
-            ),
+            "requires_revalidation": self._recompute_status(
+                state_of(snapshot), snapshot.package, self._engine()
+            )
+            == "REQUIRED"
+            or any(x["requires_revalidation"] for x in preview.transactions),
         }
         diff = [
             Change(
@@ -344,7 +356,9 @@ class StagedProjectService(ArchiveProjectService):
                     preview,
                     approved_digest=preview.content_digest,
                     approved_by=self.actor_id,
-                    guard_parent=lambda path: self._pending_parent(record, path),
+                    guard_parent=lambda path: self._publishing_parent(
+                        record, project, path
+                    ),
                     parent_lock=lambda path: nullcontext(),
                     failure_hook=self.failure_hook,
                 )
@@ -457,6 +471,9 @@ class StagedProjectService(ArchiveProjectService):
                 current=current,
                 failure_hook=self.failure_hook,
                 journal_lock=lambda path: nullcontext(),
+                publication_guard=lambda: self._publishing_parent(
+                    record, project, self.workspace_path
+                ),
             )
             if len(native._events) != semantic["native_event_count"] + len(ids):
                 raise SceneError("TRANSACTION_FAILED", reason="BATCH_RECOVERY_CONFLICT")
@@ -485,7 +502,16 @@ class StagedProjectService(ArchiveProjectService):
             ):
                 raise SceneError("TRANSACTION_FAILED", reason="BATCH_RECOVERY_CONFLICT")
             self._pending_parent(record, self.workspace_path)
-            result = self._result(record, project, journal, data, source=self._source())
+            source = self._source()
+            state = WorkingState.model_validate(semantic["working_state"])
+            data["requires_revalidation"] = (
+                data["requires_revalidation"]
+                or self._recompute_status(
+                    state, overlay(source, state).package, self._engine()
+                )
+                == "REQUIRED"
+            )
+            result = self._result(record, project, journal, data, source=source)
             self.store.complete(record["execution_id"], result, journal)
             return result
 

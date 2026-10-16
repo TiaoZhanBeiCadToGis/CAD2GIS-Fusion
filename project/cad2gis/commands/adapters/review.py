@@ -321,6 +321,12 @@ class ReviewProjectService:
         )
 
     def _diff(self, transaction, option, snapshot):
+        result = self._proposal_changes(transaction, option, snapshot)
+        if len(result) > 100:
+            raise SceneError("INVALID_REQUEST", reason="REVIEW_DIFF_LIMIT")
+        return result
+
+    def _proposal_changes(self, transaction, option, snapshot):
         before, after = {}, {}
         for table in ("candidate_objects", "candidate_relations"):
             for row in transaction["before"][table]:
@@ -347,8 +353,6 @@ class ReviewProjectService:
                     after=last,
                 )
             )
-        if len(result) > 100:
-            raise SceneError("INVALID_REQUEST", reason="REVIEW_DIFF_LIMIT")
         return result
 
     def _path(self, key):

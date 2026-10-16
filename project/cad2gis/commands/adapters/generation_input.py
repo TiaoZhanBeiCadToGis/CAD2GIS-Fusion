@@ -32,10 +32,11 @@ _METADATA_FIELDS = {
 }
 _NORMALIZED = {
     "households": "NB_LOC_TOT",
-    "residential_demand": "NB_RESID",
-    "commercial_demand": "NB_PROF",
+    "residential_demand": "NB_LOC_RES",
+    "commercial_demand": "NB_LOC_PRO",
     "building_type": "TYPE_BATIMENT",
     "floor_count": "NB_ETAGE",
+    "floors": "NB_ETAGE",
     "access_mode": "RACCORDEMENT",
 }
 
@@ -211,8 +212,17 @@ def project_working_input(snapshot, template, *, bindings, native_workspace=None
             raise SceneError(
                 "INVALID_REQUEST", reason="WORKING_NORMALIZED_FIELDS_INVALID"
             )
+        normalized_targets = {}
         for field, target in _NORMALIZED.items():
             if field in normalized:
+                if (
+                    target in normalized_targets
+                    and normalized_targets[target] != normalized[field]
+                ):
+                    raise SceneError(
+                        "INVALID_REQUEST", reason="NORMALIZED_ALIAS_CONFLICT"
+                    )
+                normalized_targets[target] = normalized[field]
                 properties[target] = normalized[field]
         properties["CODE"] = code
         if obj.geometry is None:
