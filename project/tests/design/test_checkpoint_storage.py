@@ -127,3 +127,47 @@ def test_wrong_expected_digest_refuses_otherwise_valid_cache(checkpoint, tmp_pat
         storage.read_checkpoint(target, expected_digest="0" * 64,
                                 config_root=request().config_root)
     assert error.value.code == "STAGED_CHECKPOINT_DIGEST_MISMATCH"
+
+
+@pytest.mark.parametrize('kind', ['geometry', 'frame'])
+def test_invalid_library_payload_is_a_typed_checkpoint_error(checkpoint, kind):
+    storage = api()
+    encoded = deepcopy(storage.checkpoint_to_record(checkpoint))
+    def find(value):
+        if isinstance(value, dict):
+            if value.get('kind') == kind:
+                return value
+            for child in value.values():
+                found = find(child)
+                if found is not None:
+                    return found
+        elif isinstance(value, list):
+            for child in value:
+                found = find(child)
+                if found is not None:
+                    return found
+        return None
+    payload = find(encoded['payload'])
+    assert payload is not None
+    if kind == 'geometry':
+        payload['wkb'] = '00'
+    else:
+        payload['crs'] = 'INVALID:CRS'
+    encoded['payload_digest'] = fingerprint(encoded['payload'])
+    with pytest.raises(StageContractError) as error:
+        storage.checkpoint_from_record(encoded, config_root=request().config_root)
+    assert error.value.code == 'STAGED_CHECKPOINT_INVALID'
+
+
+@pytest.mark.parametrize('decision', ['ACCEPT', 'REJECT', 'LOCK', 'NEEDS_INFORMATION'])
+def test_typed_checkpoint_keeps_every_stage_decision_enum(checkpoint, decision):
+    from cad2gis.design.staged_generation import with_stage_decisions
+    from cad2gis.design.stages import StageDecision
+    storage = api()
+    run = next(x for x in checkpoint.result.native_result.common_stage_runs if x.candidate_ids)
+    intent = StageDecision(run.stage_run_id, run.candidate_ids[0], decision, 'owner',
+                           'Persist original decision', checkpoint.result.request.generated_at)
+    reviewed = with_stage_decisions(checkpoint, decisions=[intent])
+    restored = storage.checkpoint_from_record(storage.checkpoint_to_record(reviewed), config_root=request().config_root)
+    assert restored.decisions == (intent,)
+    assert restored.content_digest == reviewed.content_digest

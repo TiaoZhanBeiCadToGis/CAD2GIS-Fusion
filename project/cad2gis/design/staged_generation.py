@@ -177,6 +177,17 @@ def _candidate_records(nodes):
     return {key: sorted(values, key=fingerprint) for key, values in result.items()}
 
 
+def _proposal_values(records):
+    """Compare actual design values without audit versions or review telemetry."""
+    fields = {
+        "candidate_kind", "feature_type", "relation_type", "source_object_id", "target_object_id",
+        "source_objects", "original_geometry_wkb", "proposed_geometry_wkb", "code", "attributes",
+    }
+    return {fingerprint({**{key: value for key, value in item.items() if key in fields},
+                         "depends_on_candidate_ids": item.get("extensions", {}).get("depends_on_candidate_ids")})
+            for item in records}
+
+
 def _recompute_plan(native, changed, history):
     # Native outputs carry the same candidate through multiple stages/options.
     # A13 validates unique candidates per planning scope, so evaluate original
@@ -273,6 +284,29 @@ def generate_effective_staged(request, *, previous=None, changed_stages=(), deci
         request, previous=previous, changed_stages=changed_stages, decisions=decisions,
         effective_business_input=True,
     )
+
+
+def effective_input_binding(request):
+    planner = Eja02PlannerInput.from_scenario(
+        request.scenario, project_id=request.project_id,
+        execution_mode=RuleExecutionMode.SCENARIO,
+        public_source_roles=("SURVEY_INPUT", "EXISTING_RESOURCE"),
+    )
+    return fingerprint({
+        "public_digest": planner.public_digest, "evidence": record(planner.evidence),
+        "random_seed": request.scenario.random_seed,
+    })
+
+
+def with_stage_decisions(checkpoint, *, decisions):
+    """Pure detached review projection; never inspect current rules or execute stages."""
+    checkpoint.verify()
+    copied = detach(checkpoint)
+    history = _decision_history(copied, decisions)
+    plan = _recompute_plan(copied.result.native_result, (), history)
+    result = replace(copied, decisions=history, recompute_plan=plan,
+                     executed_stages=(), content_digest="")
+    return replace(result, content_digest=fingerprint(result.basis()))
 
 
 def _generate_staged(
@@ -482,17 +516,22 @@ def _generate_staged(
         nodes = {
             key: nodes[key] for key in ("planner", "audit", "demand", "service", "pbo")
         }
+    changed_rejected = set()
     if previous:
         before, after = _candidate_records(previous.nodes), _candidate_records(nodes)
         for locked in plan.preserved_locked_candidate_ids:
             if locked not in before or before[locked] != after.get(locked):
                 raise StageContractError("LOCK_CONFLICT", candidate_id=locked)
-        if (
+        rejected = (
             set(plan.suppressed_candidate_ids)
             & set(plan.invalidated_candidate_ids)
             & set(after)
-        ):
-            raise StageContractError("STAGED_REJECT_REQUIRES_INPUT_CHANGE")
+        )
+        for candidate in rejected:
+            old_values, new_values = _proposal_values(before.get(candidate, [])), _proposal_values(after[candidate])
+            if not effective_business_input or not old_values or old_values & new_values:
+                raise StageContractError("STAGED_REJECT_REQUIRES_INPUT_CHANGE")
+            changed_rejected.add(candidate)
     native = Eja02AssistedDesignResult(planner, common, tuple(options))
     native = replace(native, scores=score_eja02_options(native))
     all_runs = _stage_runs(request.project_id, native)
@@ -502,11 +541,15 @@ def _generate_staged(
         for candidate in run.candidate_ids
     }
     active_history = tuple(
-        x for x in history if (x.stage_run_id, x.candidate_id) in current_keys
+        x for x in history if (x.stage_run_id, x.candidate_id) in current_keys and x.candidate_id not in changed_rejected
     )
     superseded = tuple(previous.superseded_decisions if previous else ()) + tuple(
-        x for x in history if (x.stage_run_id, x.candidate_id) not in current_keys
+        x for x in history if (x.stage_run_id, x.candidate_id) not in current_keys or x.candidate_id in changed_rejected
     )
+    if changed_rejected:
+        basis = {key: value for key, value in plan.to_record().items() if key != "business_digest"}
+        basis["suppressed_candidate_ids"] = sorted(set(basis["suppressed_candidate_ids"]) - changed_rejected)
+        plan = RecomputePlan.from_record({**basis, "business_digest": _digest(basis)})
     summaries, statuses = _summaries(all_runs, _ADAPTERS[request.project_id])
     result = UnifiedAssistedDesignResult(
         request=request,

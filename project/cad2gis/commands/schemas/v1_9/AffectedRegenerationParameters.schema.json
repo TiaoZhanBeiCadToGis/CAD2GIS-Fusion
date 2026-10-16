@@ -1,0 +1,54 @@
+{
+  "$id": "urn:fiberweave:g1:1.9:AffectedRegenerationParameters",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "base_execution_id": {
+      "format": "uuid",
+      "title": "Base Execution Id",
+      "type": "string"
+    },
+    "changed_stages": {
+      "items": {
+        "enum": [
+          "INPUT_AUDIT",
+          "DEMAND_NORMALIZATION",
+          "SERVICE_DOMAIN",
+          "PBO_PLANNING",
+          "BPE_AGGREGATION",
+          "LOGICAL_TREE",
+          "ACCESS_AND_PTECH",
+          "CARRIER_ROUTING",
+          "CABLE_CAPACITY",
+          "FINAL_REVIEW"
+        ],
+        "type": "string"
+      },
+      "maxItems": 10,
+      "minItems": 1,
+      "title": "Changed Stages",
+      "type": "array"
+    },
+    "output_name": {
+      "maxLength": 80,
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Output Name",
+      "type": "string"
+    },
+    "reason": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Reason",
+      "type": "string"
+    }
+  },
+  "required": [
+    "output_name",
+    "reason",
+    "base_execution_id",
+    "changed_stages"
+  ],
+  "title": "AffectedRegenerationParameters",
+  "type": "object"
+}

@@ -199,3 +199,10 @@ now coordinates effective-input generation and ordered native batches in managed
 projects; direct domain writes still refuse those projects. See
 [the managed command boundary](STAGED_REGENERATION.md#negotiated-managed-commands-18)
 and run `python scripts/check_g1_staged_contracts.py` for its independent gate.
+
+Opt-in contract 1.9 adds `IncrementalProjectService`: stage rejection and missing
+information, exact owner releases and checkpoint-backed affected-stage generation.
+See [incremental regeneration](INCREMENTAL_REGENERATION.md), its supported scope,
+generated UUID/proof reader and source-journal guards. The standalone gate is
+`python scripts/check_g1_incremental_contracts.py`. All writes remain unavailable
+to agents; generated copies retain NOT_PUBLISHED/construction_grade=false.

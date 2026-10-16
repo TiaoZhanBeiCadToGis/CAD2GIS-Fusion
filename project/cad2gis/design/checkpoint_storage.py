@@ -14,7 +14,9 @@ from pathlib import Path
 import geopandas as gpd
 import numpy as np
 import pandas as pd
+from pyproj.exceptions import CRSError
 from shapely import from_wkb
+from shapely.errors import GEOSException
 from shapely.geometry.base import BaseGeometry
 
 from cad2gis.scene.models import fingerprint
@@ -41,7 +43,7 @@ _NAMES = {
     "rule_authority": "RuleExecutionMode",
     "stage_review": "StageFinding StageFindingSeverity",
     "staged_generation": "StagedCheckpoint",
-    "stages": "AssistedDesignStage RecomputePlan StageDecision StageReviewReport StageRun",
+    "stages": "AssistedDesignStage RecomputePlan StageDecision StageDecisionKind StageReviewReport StageRun",
     "unified_pipeline": (
         "UnifiedAssistedDesignResult UnifiedCapabilityStatus UnifiedDesignRequest "
         "UnifiedDetailLevel UnifiedStageSummary"
@@ -225,7 +227,7 @@ def checkpoint_from_record(value, *, config_root):
         return result
     except StageContractError:
         raise
-    except (TypeError, ValueError, KeyError, AttributeError, RecursionError) as exc:
+    except (TypeError, ValueError, KeyError, AttributeError, RecursionError, CRSError, GEOSException) as exc:
         raise StageContractError("STAGED_CHECKPOINT_INVALID") from exc
 
 

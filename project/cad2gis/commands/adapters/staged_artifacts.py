@@ -157,7 +157,7 @@ def _source(projected, path):
             ) from exc
 
 
-def _candidate_binding(host, projected, checkpoint, generation_id):
+def _candidate_binding(host, projected, checkpoint, generation_id, *, generator=generate_staged, scoped_locks=False):
     options = build_engineering_options(checkpoint.result, host.scoring_policy)
     canonical = {
         f"{x['object_type']}:{x.get('projected_code')}": key
@@ -168,9 +168,11 @@ def _candidate_binding(host, projected, checkpoint, generation_id):
         host.bindings.project_uuid,
         host.bindings.dataset_id + ":generation:" + str(generation_id),
     )
-    native_base = {x.option_key: x.scenario for x in host._native().workspace.options}
+    parent = host._generation_workspace() if scoped_locks else host._native().workspace
+    native_base = {x.option_key: x.scenario for x in parent.options}
     by_option = {x.candidate_package.option_key: x.scenario for x in options}
     locks = []
+    scoped = []
     for key, lock in projected.locks.items():
         original = projected.identity_map.get(key, {})
         candidate_id = original.get("native_candidate_id")
@@ -222,6 +224,13 @@ def _candidate_binding(host, projected, checkpoint, generation_id):
             raise SceneError(
                 "VERSION_CONFLICT", reason="MANUAL_LOCK_REGENERATION_CONFLICT"
             )
+        if scoped_locks:
+            scoped.append({
+                "option_key": option, "candidate_id": candidate_id, "object_uuid": key,
+                "stage_run_id": run.stage_run_id, "value_digest": fingerprint(new[candidate_id].to_record()),
+                "lock": lock,
+            })
+            continue
         decision = StageDecision(
             run.stage_run_id,
             candidate_id,
@@ -234,7 +243,7 @@ def _candidate_binding(host, projected, checkpoint, generation_id):
             locks.append(decision)
     if locks:
         executed = checkpoint.executed_stages
-        checkpoint = generate_staged(
+        checkpoint = generator(
             checkpoint.result.request, previous=checkpoint, decisions=locks
         )
         checkpoint = replace(checkpoint, executed_stages=executed, content_digest="")
@@ -280,10 +289,17 @@ def _candidate_binding(host, projected, checkpoint, generation_id):
         "publication_status": "NOT_PUBLISHED",
         "construction_grade": False,
     }
+    if scoped_locks:
+        binding["scoped_native_locks"] = scoped
     return checkpoint, binding
 
 
 def reconstruct(host, root, job):
+    if job.get("generator_contract") == "1.9":
+        handler = getattr(host, "_reconstruct_incremental", None)
+        if handler is None:
+            raise SceneError("CAPABILITY_UNAVAILABLE", reason="INCREMENTAL_ADAPTER_REQUIRED")
+        return handler(root, job)
     if (
         job["registration"] != registration(host.generation_template)
         or job["engine_digest"] != host._engine()
@@ -300,7 +316,7 @@ def reconstruct(host, root, job):
         snapshot,
         template,
         bindings=host.bindings,
-        native_workspace=host._native().workspace,
+        native_workspace=host._generation_workspace(),
     )
     projected.verify()
     if projected.content_digest != job["effective_input_digest"]:
@@ -372,7 +388,7 @@ def prepare_job(host, req, snapshot, params):
                     snapshot,
                     template,
                     bindings=host.bindings,
-                    native_workspace=host._native().workspace,
+                    native_workspace=host._generation_workspace(),
                 )
                 _source(projected, staging / "effective_input.gpkg")
                 (staging / "working_snapshot.json").write_text(

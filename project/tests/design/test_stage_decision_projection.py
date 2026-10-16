@@ -173,3 +173,58 @@ def test_explicit_reviewed_native_bridge_reopens_rejected_choices(tmp_path, base
                          if x.candidate_id == decision.candidate_id)
         assert candidate.design_status is DesignStatus.REJECTED
     assert not reopened._events
+
+
+def test_pure_stage_review_does_not_invoke_generation_or_read_current_rules(baseline, monkeypatch):
+    from cad2gis.design import staged_generation
+
+    assert hasattr(staged_generation, "with_stage_decisions"), "pure checkpoint review missing"
+    checkpoint, _, run, candidate = baseline
+    decision = StageDecision(run.stage_run_id, candidate, "NEEDS_INFORMATION", "surveyor",
+                             "Need site evidence", checkpoint.result.request.generated_at)
+    monkeypatch.setattr(staged_generation, "_generate_staged", lambda *a, **kw: pytest.fail("READ generated new data"))
+    reviewed = staged_generation.with_stage_decisions(checkpoint, decisions=[decision])
+    assert reviewed.executed_stages == ()
+    assert "CARRIER_ROUTING" in reviewed.recompute_plan.blocked_stages
+    assert reviewed.decisions == (decision,)
+    checkpoint.verify()
+
+
+def test_pure_stage_review_keeps_original_checkpoint_detached(baseline):
+    from cad2gis.design import staged_generation
+
+    assert hasattr(staged_generation, "with_stage_decisions"), "pure checkpoint review missing"
+    checkpoint, _, run, candidate = baseline
+    decision = StageDecision(run.stage_run_id, candidate, "REJECT", "surveyor",
+                             "Reject this proposal", checkpoint.result.request.generated_at)
+    reviewed = staged_generation.with_stage_decisions(checkpoint, decisions=[decision])
+    reviewed.nodes["pbo"].candidate_objects[0].design_reason = "caller mutation"
+    checkpoint.verify()
+    with pytest.raises(Exception, match="STAGED_CHECKPOINT_CHANGED"):
+        reviewed.verify()
+
+
+def test_information_on_a_stage_relation_blocks_routing_stage_acceptance(baseline):
+    from cad2gis.design.staged_generation import with_stage_decisions
+    checkpoint, options, run, _ = baseline
+    relation = checkpoint.nodes['pbo'].candidate_relations[0]
+    decision = StageDecision(run.stage_run_id, relation.candidate_id, 'NEEDS_INFORMATION',
+                             'surveyor', 'Confirm building connection', checkpoint.result.request.generated_at)
+    reviewed = with_stage_decisions(checkpoint, decisions=[decision])
+    projected = api()(reviewed, options, contexts={fingerprint(decision.to_record()): {
+        'missing_information': ['Confirmed building connection'], 'responsible_role': 'SITE_ENGINEER',
+    }})
+    assert projected
+    for option in projected:
+        scene = option.scenario
+        service = ReviewService([scene])
+        routing = next(x.routing for x in checkpoint.result.native_result.options
+                       if x.objective == option.candidate_package.option_key)
+        known = {x.candidate_id for x in (*scene.candidate_objects, *scene.candidate_relations)}
+        candidates = [x for x in routing.candidate_objects if x.candidate_id in known]
+        assert candidates
+        for candidate in candidates:
+            with pytest.raises(ReviewError) as error:
+                service.preview(QgisReviewRequest(scene.scenario_id, candidate.candidate_id, 'ACCEPT',
+                    'designer', 'Downstream stage remains blocked', scene.input_version, scene.rule_version))
+            assert error.value.code == 'REVIEW_STAGE_INFORMATION_REQUIRED'

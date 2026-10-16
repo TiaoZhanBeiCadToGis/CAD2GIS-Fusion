@@ -64,11 +64,15 @@ class ReviewProjectService:
     receipt_type = CommandReceiptV1_5
     result_type = CommandResultV1_5
     supports_working_state = False
+    supports_stage_reviews = False
     review_commands = REVIEW_COMMANDS
     write_commands = WRITE_COMMANDS
 
     def _is_extension(self, command):
         return False
+
+    def _prepare_extension_transaction(self, req, snapshot, params, semantic):
+        return None
 
     def __init__(
         self,
@@ -149,6 +153,12 @@ class ReviewProjectService:
         }
 
     def _view(self, source, project, audits):
+        if not self.supports_stage_reviews and any(
+            row["plan"].get("native_semantic", {}).get("working_state", {}).get("stage_reviews")
+            and row["result"]["status"] == "SUCCEEDED"
+            for row in self.store.records()
+        ):
+            raise SceneError("CAPABILITY_UNAVAILABLE", reason="STAGE_REVIEW_ADAPTER_REQUIRED")
         if not self.supports_working_state and any(
             row["plan"].get("operation") == "WORKING"
             and row["result"]["status"] == "SUCCEEDED"
@@ -597,16 +607,19 @@ class ReviewProjectService:
         execution = stored_execution(intent)
         req = execution.request
         from ..v1_7 import CommandReceiptV1_7, CommandResultV1_7
+        from ..v1_8 import CommandReceiptV1_8, CommandResultV1_8
 
         receipt_type = {
             "1.5": CommandReceiptV1_5,
             "1.6": CommandReceiptV1_6,
             "1.7": CommandReceiptV1_7,
+            "1.8": CommandReceiptV1_8,
         }.get(req.contract_version, self.receipt_type)
         result_type = {
             "1.5": CommandResultV1_5,
             "1.6": CommandResultV1_6,
             "1.7": CommandResultV1_7,
+            "1.8": CommandResultV1_8,
         }.get(req.contract_version, self.result_type)
         status = "FAILED" if error else "SUCCEEDED"
         receipt = receipt_type(
@@ -954,6 +967,9 @@ class ReviewProjectService:
                         "expires_at": job["expires_at"],
                         "engine_digest": job["engine_digest"],
                     }
+                    prepared = self._prepare_extension_transaction(req, snapshot, params, semantic)
+                    if prepared is not None:
+                        plan["prepared_extension_transaction"] = prepared
                     record = self.store.reserve(
                         execution.execution_id, execution.to_record(), plan
                     )

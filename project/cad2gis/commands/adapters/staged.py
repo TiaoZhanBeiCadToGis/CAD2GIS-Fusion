@@ -2,6 +2,7 @@
 
 import json
 from contextlib import nullcontext
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -82,6 +83,13 @@ class StagedProjectService(ArchiveProjectService):
             self.generation_template.config_root
             / "design/eja02_candidate_scoring_v1.yaml"
         )
+
+    def _generation_workspace(self):
+        native = self._native()
+        return replace(native.workspace, options=tuple(
+            replace(option, scenario=native.scenario(option.option_key))
+            for option in native.workspace.options
+        ))
 
     def _managed_parent(self, path):
         if (
@@ -377,6 +385,7 @@ class StagedProjectService(ArchiveProjectService):
             ):
                 raise SceneError("TRANSACTION_FAILED", reason="GENERATION_PARENT_DRIFT")
             self._pending_parent(record, self.workspace_path)
+            self._extension_publication_guard(record, project)
             result = self._result(
                 record,
                 project,
@@ -397,6 +406,7 @@ class StagedProjectService(ArchiveProjectService):
                 | {"requires_revalidation": True},
                 source=self._source(),
             )
+            self._extension_publication_guard(record, project)
             self.store.complete(record["execution_id"], result, plan["journal_before"])
             return result
 

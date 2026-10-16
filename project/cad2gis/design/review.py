@@ -307,7 +307,7 @@ class ReviewService:
                 if type(stored["revision_after"]) is not int or stored["revision_after"] != revision + 1:
                     raise ReviewError("Persisted transaction revision_after is out of sequence")
 
-                expected = self._prepare(intent)
+                expected = self._prepare(intent, legacy_lock_status=True)
                 transitions = expected.pop("transitions")
                 expected_keys = set(expected) | required_audit
                 if set(stored) != expected_keys:
@@ -380,7 +380,7 @@ class ReviewService:
             self._revisions[scenario.scenario_id] = revision + 1
             return _json_copy(stored)
 
-    def _prepare(self, intent: QgisReviewRequest) -> dict[str, Any]:
+    def _prepare(self, intent: QgisReviewRequest, *, legacy_lock_status=False) -> dict[str, Any]:
         scenario = self._scenario(intent.scenario_id)
         if (intent.expected_input_version, intent.expected_rule_version) != (
             scenario.input_version, scenario.rule_version
@@ -437,6 +437,14 @@ class ReviewService:
 
         if intent.action is QgisReviewAction.UNLOCK:
             return self._prepare_unlock(scenario, intent, result)
+
+        stage_locks = scenario.metadata.get("staged_manual_locks", {})
+        if not isinstance(stage_locks, Mapping):
+            raise ReviewError("Invalid stage LOCK metadata", code="REVIEW_STATE_CONFLICT")
+        if not legacy_lock_status and intent.candidate_id in stage_locks and intent.action in {
+            QgisReviewAction.ACCEPT, QgisReviewAction.NEEDS_INFORMATION,
+        }:
+            raise ReviewError("Release protection before changing the reviewed value", code="REVIEW_LOCK_CONFLICT")
 
         choices = scenario.metadata.get("staged_review_choices", {})
         if not isinstance(choices, Mapping):

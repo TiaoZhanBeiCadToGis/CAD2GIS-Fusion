@@ -34,6 +34,13 @@ class WorkingState(WireModel):
     locks: dict[str, JsonValue] = Field(default_factory=dict)
     dirty_uuids: list[str] = Field(default_factory=list)
     recomputation: dict[str, JsonValue] | None = None
+    stage_reviews: dict[str, JsonValue] = Field(default_factory=dict)
+
+    def to_record(self):
+        value = super().to_record()
+        if not self.stage_reviews:
+            value.pop("stage_reviews")
+        return value
 
 
 def state_of(snapshot):

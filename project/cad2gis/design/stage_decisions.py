@@ -11,7 +11,28 @@ from .models import Scenario
 from .qgis_adapter import QgisReviewRequest
 from .review import ReviewService
 from .staged_generation import _recompute_plan
-from .stages import StageContractError, StageDecision
+from .stages import (
+    DEFAULT_STAGE_DEPENDENCIES,
+    AssistedDesignStage,
+    StageContractError,
+    StageDecision,
+    _descendants,
+)
+
+
+def _information_scope(checkpoint, decision, candidates, stage=None):
+    native = checkpoint.result.native_result
+    runs = (*native.common_stage_runs, *(run for option in native.options for run in option.stage_runs))
+    origins = {run.stage for run in runs if run.stage_run_id == decision.stage_run_id}
+    try:
+        origin = AssistedDesignStage(stage) if stage is not None else next(iter(origins)) if len(origins) == 1 else None
+    except ValueError as exc:
+        raise EngineeringWorkspaceError("REGENERATION_STAGE_DECISION_INVALID") from exc
+    if origin is None:
+        raise EngineeringWorkspaceError("REGENERATION_STAGE_INFORMATION_REFERENCE_CHANGED")
+    downstream = _descendants(DEFAULT_STAGE_DEPENDENCIES, {origin}) - {origin}
+    blocked = {candidate for run in runs if run.stage in downstream for candidate in run.candidate_ids if candidate in candidates}
+    return origin.value, [stage.value for stage in AssistedDesignStage if stage in downstream], blocked
 
 
 def _information(decision, contexts):
@@ -89,17 +110,20 @@ def project_stage_decisions(checkpoint, options, *, contexts):
                 "missing_information": [], "responsible_role": None,
             })
             blocked = []
+            scope = {}
             if decision.decision.value in {"REJECT", "NEEDS_INFORMATION"}:
                 affected, _, _ = service._impact(current, current, candidate)
                 if decision.decision.value == "NEEDS_INFORMATION":
-                    blocked = sorted({candidate, *affected})
+                    stage, downstream, stage_candidates = _information_scope(checkpoint, decision, candidates)
+                    blocked = sorted({candidate, *affected, *stage_candidates})
+                    scope = {"stage": stage, "blocked_stages": downstream}
                 service.apply(QgisReviewRequest(
                     current.scenario_id, candidate, decision.decision.value,
                     decision.actor, decision.reason, current.input_version,
                     current.rule_version, **extra,
                 ), expected_revision=service.revision(current.scenario_id))
             records[candidate] = {
-                "decision": decision.to_record(), **extra,
+                "decision": decision.to_record(), **extra, **scope,
                 "blocked_candidate_ids": blocked,
                 "proposal_digest": fingerprint(candidates[candidate].to_record()),
             }
@@ -175,7 +199,9 @@ def inherit_stage_decisions(parent, checkpoint, options):
                 current = service.scenario(scenario.scenario_id)
                 if prior.decision.value == "NEEDS_INFORMATION":
                     affected, _, _ = service._impact(current, current, candidate)
-                    copied["blocked_candidate_ids"] = sorted({candidate, *affected})
+                    stage, downstream, stage_candidates = _information_scope(checkpoint, prior, candidates, old.get("stage"))
+                    copied.update(stage=stage, blocked_stages=downstream,
+                                  blocked_candidate_ids=sorted({candidate, *affected, *stage_candidates}))
                 service.apply(QgisReviewRequest(
                     current.scenario_id, candidate, prior.decision.value, prior.actor,
                     prior.reason, current.input_version, current.rule_version,

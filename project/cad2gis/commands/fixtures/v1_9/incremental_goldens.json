@@ -1,0 +1,1094 @@
+{
+  "contract_version": "1.9",
+  "examples": [
+    {
+      "result": {
+        "command_id": "design.regenerate_working_copy",
+        "contract_version": "1.9",
+        "data": {
+          "actual_command_id": "design.regenerate_working_copy",
+          "artifact_manifest_sha256": "e1f8d482f2a5fecf208d2ec576a747cedd31a20eea2f50cee92ffe216cd19144",
+          "artifact_ref": "7794f247-b221-53c0-be4d-e5edeba275b5",
+          "construction_grade": false,
+          "diff_count": 1,
+          "missing_items": [
+            "ENGINEERING_GRADE_NOT_CERTIFIED"
+          ],
+          "project_revision": 1,
+          "publication_status": "NOT_PUBLISHED",
+          "requires_revalidation": true,
+          "scope": "LOGICAL_DRAFT"
+        },
+        "error": null,
+        "input_role": "WORKING_DESIGN",
+        "page": null,
+        "preview": {
+          "artifact_binding_sha256": "e1f8d482f2a5fecf208d2ec576a747cedd31a20eea2f50cee92ffe216cd19144",
+          "command_id": "design.regenerate_working_copy",
+          "context": {
+            "project_crs": "EPSG:4326",
+            "project_uuid": "5bd65400-c078-4e14-b455-d1bb5fce8daa",
+            "revision": 1,
+            "scene_fingerprint": "a6a1149a916870a4dc483fa8441f986f1601e50c5f4634092cb55b7fcc6f3a66",
+            "scene_uuid": "aeff7de1-54b4-5b31-8652-5b8b66693ee8",
+            "selection": [],
+            "versions": {
+              "evidence_model": "1.0",
+              "format": "1.0",
+              "producer": "FiberWeave-G1-1.0",
+              "ruleset": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+              "schema": "1.0",
+              "source_profile": "EJA02-MRJ02"
+            }
+          },
+          "contract_version": "1.9",
+          "diff": [
+            {
+              "after": {
+                "base_execution_id": null,
+                "business_input_digest": "6dc3f0213a2da15e564bafe64f2e9c73740b45fffa89b242c73a28c98d1103ef",
+                "checkpoint_digest": "a688e1e1f81bfb95e81aaeb370f052d1561d71ebc150b8096d21c3782061cf11",
+                "construction_grade": false,
+                "effective_input_digest": "0ef7b09aa37034cdc9919426a27ef8bb933eb4c54b97fc80710f4d33812d5666",
+                "executed_stages": [
+                  "INPUT_AUDIT",
+                  "DEMAND_NORMALIZATION",
+                  "SERVICE_DOMAIN",
+                  "PBO_PLANNING",
+                  "BPE_AGGREGATION",
+                  "LOGICAL_TREE",
+                  "ACCESS_AND_PTECH",
+                  "CARRIER_ROUTING",
+                  "CABLE_CAPACITY",
+                  "FINAL_REVIEW"
+                ],
+                "generation_digest": "91d7c15ca6fec62c1c6a03ecdcfa360b4e20048dc1281fe5df0fc5ede8d853e8",
+                "generation_manifest_sha256": "a71210c14bbb92ded821994ed29942db9f8e0f6cd1cfbab4723c54bc6df72d82",
+                "generation_ref": "f7feca8f-3ba8-4885-8512-7b62bbb7810f",
+                "generator_contract": "1.9",
+                "identity_mapping_count": 0,
+                "locked_object_count": 0,
+                "option_count": 3,
+                "output_name": "first",
+                "publication_status": "NOT_PUBLISHED",
+                "registry_digest": "f66ac6331ebf3eeef3cb9a605d9b58846b1f3aad06d96ca72a16962f4cd965f9",
+                "source_object_count": 56,
+                "stage_decision_count": 0,
+                "superseded_stage_decision_count": 0
+              },
+              "before": null,
+              "field": "$record",
+              "operation": "ADD",
+              "target": {
+                "fw_uuid": "f7feca8f-3ba8-4885-8512-7b62bbb7810f",
+                "object_type": "GENERATED_DESIGN_WORKSPACE"
+              }
+            }
+          ],
+          "diff_sha256": "21ff54db16dcb69b9d9536a768b8cead1dfba94b02786244ec4ca8c1798e04e0",
+          "expires_at": "2026-10-16T20:17:13.127193Z",
+          "intent_sha256": "0258e0c13b0ce824b863d5c9c7364f01f22d33efc15a02146f746009fa5de357",
+          "map_geometries": [],
+          "preview_id": "7794f247-b221-53c0-be4d-e5edeba275b5",
+          "provenance": "REAL",
+          "request_id": "f7feca8f-3ba8-4885-8512-7b62bbb7810f",
+          "requires_approval": true,
+          "validation": {
+            "blocking_count": 0,
+            "issue_uuids": [],
+            "status": "UNVERIFIABLE"
+          }
+        },
+        "provenance": "REAL",
+        "receipt": null,
+        "request_id": "f7feca8f-3ba8-4885-8512-7b62bbb7810f",
+        "sample_kind": "SYNTHETIC_TEST",
+        "status": "PREVIEW"
+      }
+    },
+    {
+      "execution": {
+        "approval_reason": "Exact isolated research approval",
+        "approved_by": "designer",
+        "artifact_binding_sha256": "e1f8d482f2a5fecf208d2ec576a747cedd31a20eea2f50cee92ffe216cd19144",
+        "contract_version": "1.9",
+        "diff_sha256": "21ff54db16dcb69b9d9536a768b8cead1dfba94b02786244ec4ca8c1798e04e0",
+        "execution_id": "b8265bcb-1f65-42c4-b6f5-ce3a0c39cfbc",
+        "preview_id": "7794f247-b221-53c0-be4d-e5edeba275b5",
+        "request": {
+          "actor_id": "designer",
+          "channel": "SCRIPT",
+          "command_id": "design.regenerate_working_copy",
+          "context": {
+            "project_crs": "EPSG:4326",
+            "project_uuid": "5bd65400-c078-4e14-b455-d1bb5fce8daa",
+            "revision": 1,
+            "scene_fingerprint": "a6a1149a916870a4dc483fa8441f986f1601e50c5f4634092cb55b7fcc6f3a66",
+            "scene_uuid": "aeff7de1-54b4-5b31-8652-5b8b66693ee8",
+            "selection": [],
+            "versions": {
+              "evidence_model": "1.0",
+              "format": "1.0",
+              "producer": "FiberWeave-G1-1.0",
+              "ruleset": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+              "schema": "1.0",
+              "source_profile": "EJA02-MRJ02"
+            }
+          },
+          "contract_version": "1.9",
+          "parameters": {
+            "output_name": "first",
+            "reason": "Synthetic initial checkpoint"
+          },
+          "request_id": "f7feca8f-3ba8-4885-8512-7b62bbb7810f"
+        }
+      },
+      "result": {
+        "command_id": "design.regenerate_working_copy",
+        "contract_version": "1.9",
+        "data": {
+          "base_execution_id": null,
+          "business_input_digest": "6dc3f0213a2da15e564bafe64f2e9c73740b45fffa89b242c73a28c98d1103ef",
+          "checkpoint_digest": "a688e1e1f81bfb95e81aaeb370f052d1561d71ebc150b8096d21c3782061cf11",
+          "construction_grade": false,
+          "effective_input_digest": "0ef7b09aa37034cdc9919426a27ef8bb933eb4c54b97fc80710f4d33812d5666",
+          "executed_stages": [
+            "INPUT_AUDIT",
+            "DEMAND_NORMALIZATION",
+            "SERVICE_DOMAIN",
+            "PBO_PLANNING",
+            "BPE_AGGREGATION",
+            "LOGICAL_TREE",
+            "ACCESS_AND_PTECH",
+            "CARRIER_ROUTING",
+            "CABLE_CAPACITY",
+            "FINAL_REVIEW"
+          ],
+          "generation_digest": "91d7c15ca6fec62c1c6a03ecdcfa360b4e20048dc1281fe5df0fc5ede8d853e8",
+          "generation_ref": "f7feca8f-3ba8-4885-8512-7b62bbb7810f",
+          "identity_mapping_count": 0,
+          "locked_object_count": 0,
+          "option_count": 3,
+          "output_name": "first",
+          "publication_status": "NOT_PUBLISHED",
+          "requires_revalidation": true,
+          "scope": "LOGICAL_DRAFT",
+          "source_object_count": 56,
+          "stage_decision_count": 0,
+          "superseded_stage_decision_count": 0
+        },
+        "error": null,
+        "input_role": "WORKING_DESIGN",
+        "page": null,
+        "preview": null,
+        "provenance": "REAL",
+        "receipt": {
+          "actor_id": "designer",
+          "command_id": "design.regenerate_working_copy",
+          "completed_at": "2026-10-16T20:03:03.209044Z",
+          "contract_version": "1.9",
+          "diff_sha256": "21ff54db16dcb69b9d9536a768b8cead1dfba94b02786244ec4ca8c1798e04e0",
+          "error": null,
+          "execution_id": "b8265bcb-1f65-42c4-b6f5-ce3a0c39cfbc",
+          "preview_id": "7794f247-b221-53c0-be4d-e5edeba275b5",
+          "project_uuid": "5bd65400-c078-4e14-b455-d1bb5fce8daa",
+          "provenance": "REAL",
+          "publication_status": "NOT_PUBLISHED",
+          "receipt_id": "bb451ae2-6392-47be-b18e-814b2801b82a",
+          "request_id": "f7feca8f-3ba8-4885-8512-7b62bbb7810f",
+          "revision_after": 2,
+          "revision_before": 1,
+          "scene_fingerprint": "2b6e2dc40f8f01525c523d463e31a80a5be68d5ec77b3ca86a68cf5df39cdb90",
+          "scene_uuid": "aeff7de1-54b4-5b31-8652-5b8b66693ee8",
+          "status": "SUCCEEDED",
+          "validation": {
+            "blocking_count": 0,
+            "issue_uuids": [],
+            "status": "UNVERIFIABLE"
+          },
+          "versions": {
+            "evidence_model": "1.0",
+            "format": "1.0",
+            "producer": "FiberWeave-G1-1.0",
+            "ruleset": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+            "schema": "1.0",
+            "source_profile": "EJA02-MRJ02"
+          }
+        },
+        "request_id": "f7feca8f-3ba8-4885-8512-7b62bbb7810f",
+        "sample_kind": "SYNTHETIC_TEST",
+        "status": "SUCCEEDED"
+      }
+    },
+    {
+      "result": {
+        "command_id": "design.read_generation",
+        "contract_version": "1.9",
+        "data": {
+          "base_execution_id": null,
+          "business_input_digest": "6dc3f0213a2da15e564bafe64f2e9c73740b45fffa89b242c73a28c98d1103ef",
+          "checkpoint_digest": "a688e1e1f81bfb95e81aaeb370f052d1561d71ebc150b8096d21c3782061cf11",
+          "construction_grade": false,
+          "executed_stages": [
+            "INPUT_AUDIT",
+            "DEMAND_NORMALIZATION",
+            "SERVICE_DOMAIN",
+            "PBO_PLANNING",
+            "BPE_AGGREGATION",
+            "LOGICAL_TREE",
+            "ACCESS_AND_PTECH",
+            "CARRIER_ROUTING",
+            "CABLE_CAPACITY",
+            "FINAL_REVIEW"
+          ],
+          "generation_digest": "91d7c15ca6fec62c1c6a03ecdcfa360b4e20048dc1281fe5df0fc5ede8d853e8",
+          "generation_execution_id": "b8265bcb-1f65-42c4-b6f5-ce3a0c39cfbc",
+          "generation_ref": "f7feca8f-3ba8-4885-8512-7b62bbb7810f",
+          "is_current_business_input": true,
+          "items": [
+            {
+              "candidate_uuid": "00c05de8-d1de-559b-9238-f1ef03089f16",
+              "design_status": "CANDIDATE",
+              "lock_origin": null,
+              "missing_information": [],
+              "native_candidate_id": "CAND-PBO-PLANNING-161392C57712462AEC40",
+              "native_design_status": "CANDIDATE",
+              "object_type": "BOITE",
+              "option_key": "CARRIER_AWARE",
+              "persisted_lock_digest": null,
+              "responsible_role": null,
+              "source_uuids": [
+                "48b6b8c9-cae7-557c-9992-30baa3f9feea"
+              ],
+              "stage_decision": null,
+              "stage_runs": [
+                {
+                  "stage": "PBO_PLANNING",
+                  "stage_run_id": "SR-06AE17A039AB5797D408"
+                }
+              ],
+              "unresolved_source_refs": [
+                "CAND-PBO-PLANNING-161392C57712462AEC40"
+              ]
+            }
+          ],
+          "native_review_adapter_required": false,
+          "option_keys": [
+            "BALANCED_CAPACITY",
+            "CARRIER_AWARE",
+            "FEWER_AGGREGATORS"
+          ],
+          "publication_status": "NOT_PUBLISHED"
+        },
+        "error": null,
+        "input_role": "WORKING_DESIGN",
+        "page": {
+          "limit": 1,
+          "next_offset": 1,
+          "offset": 0,
+          "total": 590
+        },
+        "preview": null,
+        "provenance": "REAL",
+        "receipt": null,
+        "request_id": "7eda743b-8fe3-45f0-9c01-3c52def248a0",
+        "sample_kind": "SYNTHETIC_TEST",
+        "status": "SUCCEEDED"
+      }
+    },
+    {
+      "result": {
+        "command_id": "review.apply_stage_decision",
+        "contract_version": "1.9",
+        "data": {
+          "actual_command_id": "review.apply_stage_decision",
+          "artifact_manifest_sha256": "d766c7ed08c35f5d4b7511e782dc3421731e0bed1a8f14a0d5aec9824fea18fd",
+          "artifact_ref": "a645fbd5-a2ea-50dc-9478-133a98fb10ae",
+          "construction_grade": false,
+          "diff_count": 1,
+          "missing_items": [
+            "ENGINEERING_GRADE_NOT_CERTIFIED"
+          ],
+          "project_revision": 2,
+          "publication_status": "NOT_PUBLISHED",
+          "requires_revalidation": true,
+          "scope": "LOGICAL_DRAFT"
+        },
+        "error": null,
+        "input_role": "WORKING_DESIGN",
+        "page": null,
+        "preview": {
+          "artifact_binding_sha256": "d766c7ed08c35f5d4b7511e782dc3421731e0bed1a8f14a0d5aec9824fea18fd",
+          "command_id": "review.apply_stage_decision",
+          "context": {
+            "project_crs": "EPSG:4326",
+            "project_uuid": "5bd65400-c078-4e14-b455-d1bb5fce8daa",
+            "revision": 2,
+            "scene_fingerprint": "2b6e2dc40f8f01525c523d463e31a80a5be68d5ec77b3ca86a68cf5df39cdb90",
+            "scene_uuid": "aeff7de1-54b4-5b31-8652-5b8b66693ee8",
+            "selection": [],
+            "versions": {
+              "evidence_model": "1.0",
+              "format": "1.0",
+              "producer": "FiberWeave-G1-1.0",
+              "ruleset": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+              "schema": "1.0",
+              "source_profile": "EJA02-MRJ02"
+            }
+          },
+          "contract_version": "1.9",
+          "diff": [
+            {
+              "after": {
+                "affected_candidate_uuids": [
+                  "00c05de8-d1de-559b-9238-f1ef03089f16",
+                  "78a33d25-d313-59ac-baa3-8e12259da587",
+                  "b5853fcc-772a-5fd1-8c87-9961d0b0d0f8"
+                ],
+                "scope": "ALL_OCCURRENCES",
+                "stage_review": {
+                  "affected_candidate_uuids": [
+                    "00c05de8-d1de-559b-9238-f1ef03089f16",
+                    "78a33d25-d313-59ac-baa3-8e12259da587",
+                    "b5853fcc-772a-5fd1-8c87-9961d0b0d0f8"
+                  ],
+                  "affected_working_uuids": [
+                    "4310c104-6733-59ba-908b-9fb0495d4887",
+                    "48b6b8c9-cae7-557c-9992-30baa3f9feea",
+                    "5fec3823-9fa9-5d8a-95ef-bafe75e532b4",
+                    "b01db14b-0650-5630-8fe8-74ff35f65df2"
+                  ],
+                  "business_input_digest": "6dc3f0213a2da15e564bafe64f2e9c73740b45fffa89b242c73a28c98d1103ef",
+                  "decision": {
+                    "actor": "designer",
+                    "business_digest": "F9C8A3A1C56FB57CF4E5886FF24FCF1DC7596F2B6A0F43CF70F2F9DB6421B8AE",
+                    "candidate_id": "CAND-PBO-PLANNING-161392C57712462AEC40",
+                    "decided_at": "2026-10-16T20:04:23.496511+00:00",
+                    "decision": "ACCEPT",
+                    "reason": "Explicit original stage decision",
+                    "stage_run_id": "SR-06AE17A039AB5797D408"
+                  },
+                  "generation_execution_id": "b8265bcb-1f65-42c4-b6f5-ce3a0c39cfbc",
+                  "information": {
+                    "missing_information": [],
+                    "responsible_role": null
+                  },
+                  "proposal_digests": {
+                    "BALANCED_CAPACITY": "2922480849fd0bb3b9da9d58c1d46223f2763b6301c8cb658b73ee61f13a4a73",
+                    "CARRIER_AWARE": "25ae249bec70fe3e6176186e4acfb92e757780bcd997c83aa8a38235982793da",
+                    "FEWER_AGGREGATORS": "f0a1537ab0f86916f322634b773daedafbda88c404fb1e2f68396728d24793b7"
+                  },
+                  "request_id": "18243559-5167-4358-a47f-9658be4b6e5b",
+                  "resolution_evidence_uuids": [],
+                  "source": {
+                    "checkpoint_digest": "a688e1e1f81bfb95e81aaeb370f052d1561d71ebc150b8096d21c3782061cf11",
+                    "execution_id": "b8265bcb-1f65-42c4-b6f5-ce3a0c39cfbc",
+                    "generation_digest": "91d7c15ca6fec62c1c6a03ecdcfa360b4e20048dc1281fe5df0fc5ede8d853e8",
+                    "generation_manifest_sha256": "a71210c14bbb92ded821994ed29942db9f8e0f6cd1cfbab4723c54bc6df72d82",
+                    "generation_ref": "f7feca8f-3ba8-4885-8512-7b62bbb7810f",
+                    "native_journal_digest": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                  }
+                },
+                "working_state": {
+                  "dirty_uuids": [
+                    "4310c104-6733-59ba-908b-9fb0495d4887",
+                    "48b6b8c9-cae7-557c-9992-30baa3f9feea",
+                    "5fec3823-9fa9-5d8a-95ef-bafe75e532b4",
+                    "b01db14b-0650-5630-8fe8-74ff35f65df2"
+                  ],
+                  "evidence": [],
+                  "imports": {
+                    "generation:f7feca8f-3ba8-4885-8512-7b62bbb7810f": {
+                      "actor_id": "designer",
+                      "base_execution_id": null,
+                      "business_input_digest": "6dc3f0213a2da15e564bafe64f2e9c73740b45fffa89b242c73a28c98d1103ef",
+                      "checkpoint_digest": "a688e1e1f81bfb95e81aaeb370f052d1561d71ebc150b8096d21c3782061cf11",
+                      "effective_input_digest": "0ef7b09aa37034cdc9919426a27ef8bb933eb4c54b97fc80710f4d33812d5666",
+                      "executed_stages": [
+                        "INPUT_AUDIT",
+                        "DEMAND_NORMALIZATION",
+                        "SERVICE_DOMAIN",
+                        "PBO_PLANNING",
+                        "BPE_AGGREGATION",
+                        "LOGICAL_TREE",
+                        "ACCESS_AND_PTECH",
+                        "CARRIER_ROUTING",
+                        "CABLE_CAPACITY",
+                        "FINAL_REVIEW"
+                      ],
+                      "generation_digest": "91d7c15ca6fec62c1c6a03ecdcfa360b4e20048dc1281fe5df0fc5ede8d853e8",
+                      "generation_manifest_sha256": "a71210c14bbb92ded821994ed29942db9f8e0f6cd1cfbab4723c54bc6df72d82",
+                      "generation_ref": "f7feca8f-3ba8-4885-8512-7b62bbb7810f",
+                      "generator_contract": "1.9",
+                      "identity_mapping_count": 0,
+                      "kind": "STAGED_GENERATION",
+                      "locked_object_count": 0,
+                      "missing_items": [
+                        "GENERATED_DESIGN_REVIEW_REQUIRED"
+                      ],
+                      "option_count": 3,
+                      "output_name": "first",
+                      "reason": "Synthetic initial checkpoint",
+                      "registry_digest": "f66ac6331ebf3eeef3cb9a605d9b58846b1f3aad06d96ca72a16962f4cd965f9",
+                      "source_object_count": 56,
+                      "stage_decision_count": 0,
+                      "superseded_stage_decision_count": 0
+                    }
+                  },
+                  "issues": [],
+                  "locks": {},
+                  "objects": [],
+                  "recomputation": null,
+                  "sources": [],
+                  "stage_reviews": {
+                    "decisions": [
+                      {
+                        "affected_candidate_uuids": [
+                          "00c05de8-d1de-559b-9238-f1ef03089f16",
+                          "78a33d25-d313-59ac-baa3-8e12259da587",
+                          "b5853fcc-772a-5fd1-8c87-9961d0b0d0f8"
+                        ],
+                        "affected_working_uuids": [
+                          "4310c104-6733-59ba-908b-9fb0495d4887",
+                          "48b6b8c9-cae7-557c-9992-30baa3f9feea",
+                          "5fec3823-9fa9-5d8a-95ef-bafe75e532b4",
+                          "b01db14b-0650-5630-8fe8-74ff35f65df2"
+                        ],
+                        "business_input_digest": "6dc3f0213a2da15e564bafe64f2e9c73740b45fffa89b242c73a28c98d1103ef",
+                        "decision": {
+                          "actor": "designer",
+                          "business_digest": "F9C8A3A1C56FB57CF4E5886FF24FCF1DC7596F2B6A0F43CF70F2F9DB6421B8AE",
+                          "candidate_id": "CAND-PBO-PLANNING-161392C57712462AEC40",
+                          "decided_at": "2026-10-16T20:04:23.496511+00:00",
+                          "decision": "ACCEPT",
+                          "reason": "Explicit original stage decision",
+                          "stage_run_id": "SR-06AE17A039AB5797D408"
+                        },
+                        "generation_execution_id": "b8265bcb-1f65-42c4-b6f5-ce3a0c39cfbc",
+                        "information": {
+                          "missing_information": [],
+                          "responsible_role": null
+                        },
+                        "proposal_digests": {
+                          "BALANCED_CAPACITY": "2922480849fd0bb3b9da9d58c1d46223f2763b6301c8cb658b73ee61f13a4a73",
+                          "CARRIER_AWARE": "25ae249bec70fe3e6176186e4acfb92e757780bcd997c83aa8a38235982793da",
+                          "FEWER_AGGREGATORS": "f0a1537ab0f86916f322634b773daedafbda88c404fb1e2f68396728d24793b7"
+                        },
+                        "request_id": "18243559-5167-4358-a47f-9658be4b6e5b",
+                        "resolution_evidence_uuids": [],
+                        "source": {
+                          "checkpoint_digest": "a688e1e1f81bfb95e81aaeb370f052d1561d71ebc150b8096d21c3782061cf11",
+                          "execution_id": "b8265bcb-1f65-42c4-b6f5-ce3a0c39cfbc",
+                          "generation_digest": "91d7c15ca6fec62c1c6a03ecdcfa360b4e20048dc1281fe5df0fc5ede8d853e8",
+                          "generation_manifest_sha256": "a71210c14bbb92ded821994ed29942db9f8e0f6cd1cfbab4723c54bc6df72d82",
+                          "generation_ref": "f7feca8f-3ba8-4885-8512-7b62bbb7810f",
+                          "native_journal_digest": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+                        }
+                      }
+                    ]
+                  },
+                  "topology": []
+                }
+              },
+              "before": {
+                "dirty_uuids": [],
+                "evidence": [],
+                "imports": {
+                  "generation:f7feca8f-3ba8-4885-8512-7b62bbb7810f": {
+                    "actor_id": "designer",
+                    "base_execution_id": null,
+                    "business_input_digest": "6dc3f0213a2da15e564bafe64f2e9c73740b45fffa89b242c73a28c98d1103ef",
+                    "checkpoint_digest": "a688e1e1f81bfb95e81aaeb370f052d1561d71ebc150b8096d21c3782061cf11",
+                    "effective_input_digest": "0ef7b09aa37034cdc9919426a27ef8bb933eb4c54b97fc80710f4d33812d5666",
+                    "executed_stages": [
+                      "INPUT_AUDIT",
+                      "DEMAND_NORMALIZATION",
+                      "SERVICE_DOMAIN",
+                      "PBO_PLANNING",
+                      "BPE_AGGREGATION",
+                      "LOGICAL_TREE",
+                      "ACCESS_AND_PTECH",
+                      "CARRIER_ROUTING",
+                      "CABLE_CAPACITY",
+                      "FINAL_REVIEW"
+                    ],
+                    "generation_digest": "91d7c15ca6fec62c1c6a03ecdcfa360b4e20048dc1281fe5df0fc5ede8d853e8",
+                    "generation_manifest_sha256": "a71210c14bbb92ded821994ed29942db9f8e0f6cd1cfbab4723c54bc6df72d82",
+                    "generation_ref": "f7feca8f-3ba8-4885-8512-7b62bbb7810f",
+                    "generator_contract": "1.9",
+                    "identity_mapping_count": 0,
+                    "kind": "STAGED_GENERATION",
+                    "locked_object_count": 0,
+                    "missing_items": [
+                      "GENERATED_DESIGN_REVIEW_REQUIRED"
+                    ],
+                    "option_count": 3,
+                    "output_name": "first",
+                    "reason": "Synthetic initial checkpoint",
+                    "registry_digest": "f66ac6331ebf3eeef3cb9a605d9b58846b1f3aad06d96ca72a16962f4cd965f9",
+                    "source_object_count": 56,
+                    "stage_decision_count": 0,
+                    "superseded_stage_decision_count": 0
+                  }
+                },
+                "issues": [],
+                "locks": {},
+                "objects": [],
+                "recomputation": null,
+                "sources": [],
+                "topology": []
+              },
+              "field": "$stage_review",
+              "operation": "UPDATE",
+              "target": {
+                "fw_uuid": "5bd65400-c078-4e14-b455-d1bb5fce8daa",
+                "object_type": "PROJECT"
+              }
+            }
+          ],
+          "diff_sha256": "cede6892c2a872c68a567d22071b67f90f91a358bfc0ad4c4c567d3c597a37dd",
+          "expires_at": "2026-10-16T20:19:26.429274Z",
+          "intent_sha256": "6381d13c1e040183ed8dbc8e316ca095ff8db89bd82bd6863eb34e10b3ea3ea6",
+          "map_geometries": [],
+          "preview_id": "a645fbd5-a2ea-50dc-9478-133a98fb10ae",
+          "provenance": "REAL",
+          "request_id": "18243559-5167-4358-a47f-9658be4b6e5b",
+          "requires_approval": true,
+          "validation": {
+            "blocking_count": 0,
+            "issue_uuids": [],
+            "status": "UNVERIFIABLE"
+          }
+        },
+        "provenance": "REAL",
+        "receipt": null,
+        "request_id": "18243559-5167-4358-a47f-9658be4b6e5b",
+        "sample_kind": "SYNTHETIC_TEST",
+        "status": "PREVIEW"
+      }
+    },
+    {
+      "execution": {
+        "approval_reason": "Exact isolated research approval",
+        "approved_by": "designer",
+        "artifact_binding_sha256": "d766c7ed08c35f5d4b7511e782dc3421731e0bed1a8f14a0d5aec9824fea18fd",
+        "contract_version": "1.9",
+        "diff_sha256": "cede6892c2a872c68a567d22071b67f90f91a358bfc0ad4c4c567d3c597a37dd",
+        "execution_id": "4ba86546-db94-436a-914c-abe7ddf0cd98",
+        "preview_id": "a645fbd5-a2ea-50dc-9478-133a98fb10ae",
+        "request": {
+          "actor_id": "designer",
+          "channel": "SCRIPT",
+          "command_id": "review.apply_stage_decision",
+          "context": {
+            "project_crs": "EPSG:4326",
+            "project_uuid": "5bd65400-c078-4e14-b455-d1bb5fce8daa",
+            "revision": 2,
+            "scene_fingerprint": "2b6e2dc40f8f01525c523d463e31a80a5be68d5ec77b3ca86a68cf5df39cdb90",
+            "scene_uuid": "aeff7de1-54b4-5b31-8652-5b8b66693ee8",
+            "selection": [],
+            "versions": {
+              "evidence_model": "1.0",
+              "format": "1.0",
+              "producer": "FiberWeave-G1-1.0",
+              "ruleset": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+              "schema": "1.0",
+              "source_profile": "EJA02-MRJ02"
+            }
+          },
+          "contract_version": "1.9",
+          "parameters": {
+            "apply_to_all_occurrences": true,
+            "candidate_uuid": "00c05de8-d1de-559b-9238-f1ef03089f16",
+            "decision": "ACCEPT",
+            "generation_execution_id": "b8265bcb-1f65-42c4-b6f5-ce3a0c39cfbc",
+            "reason": "Explicit original stage decision",
+            "stage_run_id": "SR-06AE17A039AB5797D408"
+          },
+          "request_id": "18243559-5167-4358-a47f-9658be4b6e5b"
+        }
+      },
+      "result": {
+        "command_id": "review.apply_stage_decision",
+        "contract_version": "1.9",
+        "data": {
+          "affected_candidate_uuids": [
+            "00c05de8-d1de-559b-9238-f1ef03089f16",
+            "78a33d25-d313-59ac-baa3-8e12259da587",
+            "b5853fcc-772a-5fd1-8c87-9961d0b0d0f8"
+          ],
+          "affected_object_count": 4,
+          "construction_grade": false,
+          "generation_execution_id": "b8265bcb-1f65-42c4-b6f5-ce3a0c39cfbc",
+          "locked_object_count": 0,
+          "missing_items": [
+            "ENGINEERING_GRADE_NOT_CERTIFIED"
+          ],
+          "publication_status": "NOT_PUBLISHED",
+          "recompute_status": "REQUIRED",
+          "requires_revalidation": true,
+          "scope": "LOGICAL_DRAFT",
+          "stage_decision": {
+            "actor": "designer",
+            "business_digest": "F9C8A3A1C56FB57CF4E5886FF24FCF1DC7596F2B6A0F43CF70F2F9DB6421B8AE",
+            "candidate_id": "CAND-PBO-PLANNING-161392C57712462AEC40",
+            "decided_at": "2026-10-16T20:04:23.496511+00:00",
+            "decision": "ACCEPT",
+            "reason": "Explicit original stage decision",
+            "stage_run_id": "SR-06AE17A039AB5797D408"
+          },
+          "stage_decision_digest": "5a3d7493e99f6c8fc0605964dac9fce096c4635dfdfbe87e9c535faa8d1a0228",
+          "working_digest": "3393f857e7d58e118034329afce5db1a2d1bf5854699f2599b08e4c2d92908d4"
+        },
+        "error": null,
+        "input_role": "WORKING_DESIGN",
+        "page": null,
+        "preview": null,
+        "provenance": "REAL",
+        "receipt": {
+          "actor_id": "designer",
+          "command_id": "review.apply_stage_decision",
+          "completed_at": "2026-10-16T20:05:08.306189Z",
+          "contract_version": "1.9",
+          "diff_sha256": "cede6892c2a872c68a567d22071b67f90f91a358bfc0ad4c4c567d3c597a37dd",
+          "error": null,
+          "execution_id": "4ba86546-db94-436a-914c-abe7ddf0cd98",
+          "preview_id": "a645fbd5-a2ea-50dc-9478-133a98fb10ae",
+          "project_uuid": "5bd65400-c078-4e14-b455-d1bb5fce8daa",
+          "provenance": "REAL",
+          "publication_status": "NOT_PUBLISHED",
+          "receipt_id": "2cc0f356-3392-4e0d-857b-58520cbe808b",
+          "request_id": "18243559-5167-4358-a47f-9658be4b6e5b",
+          "revision_after": 3,
+          "revision_before": 2,
+          "scene_fingerprint": "97821c7960bc41624d56bb14b30d56a4734bc48c30b80204543f40eb4c82bddd",
+          "scene_uuid": "aeff7de1-54b4-5b31-8652-5b8b66693ee8",
+          "status": "SUCCEEDED",
+          "validation": {
+            "blocking_count": 0,
+            "issue_uuids": [],
+            "status": "UNVERIFIABLE"
+          },
+          "versions": {
+            "evidence_model": "1.0",
+            "format": "1.0",
+            "producer": "FiberWeave-G1-1.0",
+            "ruleset": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+            "schema": "1.0",
+            "source_profile": "EJA02-MRJ02"
+          }
+        },
+        "request_id": "18243559-5167-4358-a47f-9658be4b6e5b",
+        "sample_kind": "SYNTHETIC_TEST",
+        "status": "SUCCEEDED"
+      }
+    },
+    {
+      "result": {
+        "command_id": "design.regenerate_affected",
+        "contract_version": "1.9",
+        "data": {
+          "actual_command_id": "design.regenerate_affected",
+          "artifact_manifest_sha256": "5384ead105bdb652cb4440640d473cef061a11902db0619879c0d6fbabb91167",
+          "artifact_ref": "f021ec51-15bb-5039-86b4-7ebdc79e6599",
+          "construction_grade": false,
+          "diff_count": 1,
+          "missing_items": [
+            "ENGINEERING_GRADE_NOT_CERTIFIED"
+          ],
+          "project_revision": 3,
+          "publication_status": "NOT_PUBLISHED",
+          "requires_revalidation": true,
+          "scope": "LOGICAL_DRAFT"
+        },
+        "error": null,
+        "input_role": "WORKING_DESIGN",
+        "page": null,
+        "preview": {
+          "artifact_binding_sha256": "5384ead105bdb652cb4440640d473cef061a11902db0619879c0d6fbabb91167",
+          "command_id": "design.regenerate_affected",
+          "context": {
+            "project_crs": "EPSG:4326",
+            "project_uuid": "5bd65400-c078-4e14-b455-d1bb5fce8daa",
+            "revision": 3,
+            "scene_fingerprint": "97821c7960bc41624d56bb14b30d56a4734bc48c30b80204543f40eb4c82bddd",
+            "scene_uuid": "aeff7de1-54b4-5b31-8652-5b8b66693ee8",
+            "selection": [],
+            "versions": {
+              "evidence_model": "1.0",
+              "format": "1.0",
+              "producer": "FiberWeave-G1-1.0",
+              "ruleset": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+              "schema": "1.0",
+              "source_profile": "EJA02-MRJ02"
+            }
+          },
+          "contract_version": "1.9",
+          "diff": [
+            {
+              "after": {
+                "base_execution_id": "b8265bcb-1f65-42c4-b6f5-ce3a0c39cfbc",
+                "business_input_digest": "6dc3f0213a2da15e564bafe64f2e9c73740b45fffa89b242c73a28c98d1103ef",
+                "checkpoint_digest": "178c1609eb46ad8833eeaaa2fea62a420e3cc47c98f8ba8fd05e31e7957d52a1",
+                "construction_grade": false,
+                "effective_input_digest": "ee71796074968a50a308dbaed1b7ed5bd45f3e803f8dbc401ace492903d68305",
+                "executed_stages": [
+                  "CARRIER_ROUTING",
+                  "CABLE_CAPACITY",
+                  "FINAL_REVIEW"
+                ],
+                "generation_digest": "b2f037a215142c5a8f124ac5f3ce9d657e9fdb344d3e12d857581452e5c6a3ec",
+                "generation_manifest_sha256": "7b68a8b5e6b88aa5526d36f15864efed1319b1dd9cf0c6274086874c8a53858f",
+                "generation_ref": "a2ce2491-2024-48c3-8481-e7a37b20c37e",
+                "generator_contract": "1.9",
+                "identity_mapping_count": 0,
+                "locked_object_count": 0,
+                "option_count": 3,
+                "output_name": "partial",
+                "publication_status": "NOT_PUBLISHED",
+                "registry_digest": "f66ac6331ebf3eeef3cb9a605d9b58846b1f3aad06d96ca72a16962f4cd965f9",
+                "source_object_count": 56,
+                "stage_decision_count": 1,
+                "superseded_stage_decision_count": 0
+              },
+              "before": null,
+              "field": "$record",
+              "operation": "ADD",
+              "target": {
+                "fw_uuid": "a2ce2491-2024-48c3-8481-e7a37b20c37e",
+                "object_type": "GENERATED_DESIGN_WORKSPACE"
+              }
+            }
+          ],
+          "diff_sha256": "9b75b92a32f15040204ad82669fedcb3b2a8404e12e63f65c230cfe7276e104e",
+          "expires_at": "2026-10-16T20:21:03.572908Z",
+          "intent_sha256": "ab4563aace66dcc5e0cd43f4bf239e41f6861146f2516aa790ebef4f2eba3e65",
+          "map_geometries": [],
+          "preview_id": "f021ec51-15bb-5039-86b4-7ebdc79e6599",
+          "provenance": "REAL",
+          "request_id": "a2ce2491-2024-48c3-8481-e7a37b20c37e",
+          "requires_approval": true,
+          "validation": {
+            "blocking_count": 0,
+            "issue_uuids": [],
+            "status": "UNVERIFIABLE"
+          }
+        },
+        "provenance": "REAL",
+        "receipt": null,
+        "request_id": "a2ce2491-2024-48c3-8481-e7a37b20c37e",
+        "sample_kind": "SYNTHETIC_TEST",
+        "status": "PREVIEW"
+      }
+    },
+    {
+      "execution": {
+        "approval_reason": "Exact isolated research approval",
+        "approved_by": "designer",
+        "artifact_binding_sha256": "5384ead105bdb652cb4440640d473cef061a11902db0619879c0d6fbabb91167",
+        "contract_version": "1.9",
+        "diff_sha256": "9b75b92a32f15040204ad82669fedcb3b2a8404e12e63f65c230cfe7276e104e",
+        "execution_id": "0a1b175f-fd46-41e3-b001-a440e9e4b755",
+        "preview_id": "f021ec51-15bb-5039-86b4-7ebdc79e6599",
+        "request": {
+          "actor_id": "designer",
+          "channel": "SCRIPT",
+          "command_id": "design.regenerate_affected",
+          "context": {
+            "project_crs": "EPSG:4326",
+            "project_uuid": "5bd65400-c078-4e14-b455-d1bb5fce8daa",
+            "revision": 3,
+            "scene_fingerprint": "97821c7960bc41624d56bb14b30d56a4734bc48c30b80204543f40eb4c82bddd",
+            "scene_uuid": "aeff7de1-54b4-5b31-8652-5b8b66693ee8",
+            "selection": [],
+            "versions": {
+              "evidence_model": "1.0",
+              "format": "1.0",
+              "producer": "FiberWeave-G1-1.0",
+              "ruleset": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+              "schema": "1.0",
+              "source_profile": "EJA02-MRJ02"
+            }
+          },
+          "contract_version": "1.9",
+          "parameters": {
+            "base_execution_id": "b8265bcb-1f65-42c4-b6f5-ce3a0c39cfbc",
+            "changed_stages": [
+              "CARRIER_ROUTING"
+            ],
+            "output_name": "partial",
+            "reason": "Synthetic downstream closure"
+          },
+          "request_id": "a2ce2491-2024-48c3-8481-e7a37b20c37e"
+        }
+      },
+      "result": {
+        "command_id": "design.regenerate_affected",
+        "contract_version": "1.9",
+        "data": {
+          "base_execution_id": "b8265bcb-1f65-42c4-b6f5-ce3a0c39cfbc",
+          "business_input_digest": "6dc3f0213a2da15e564bafe64f2e9c73740b45fffa89b242c73a28c98d1103ef",
+          "checkpoint_digest": "178c1609eb46ad8833eeaaa2fea62a420e3cc47c98f8ba8fd05e31e7957d52a1",
+          "construction_grade": false,
+          "effective_input_digest": "ee71796074968a50a308dbaed1b7ed5bd45f3e803f8dbc401ace492903d68305",
+          "executed_stages": [
+            "CARRIER_ROUTING",
+            "CABLE_CAPACITY",
+            "FINAL_REVIEW"
+          ],
+          "generation_digest": "b2f037a215142c5a8f124ac5f3ce9d657e9fdb344d3e12d857581452e5c6a3ec",
+          "generation_ref": "a2ce2491-2024-48c3-8481-e7a37b20c37e",
+          "identity_mapping_count": 0,
+          "locked_object_count": 0,
+          "option_count": 3,
+          "output_name": "partial",
+          "publication_status": "NOT_PUBLISHED",
+          "requires_revalidation": true,
+          "scope": "LOGICAL_DRAFT",
+          "source_object_count": 56,
+          "stage_decision_count": 1,
+          "superseded_stage_decision_count": 0
+        },
+        "error": null,
+        "input_role": "WORKING_DESIGN",
+        "page": null,
+        "preview": null,
+        "provenance": "REAL",
+        "receipt": {
+          "actor_id": "designer",
+          "command_id": "design.regenerate_affected",
+          "completed_at": "2026-10-16T20:07:12.411886Z",
+          "contract_version": "1.9",
+          "diff_sha256": "9b75b92a32f15040204ad82669fedcb3b2a8404e12e63f65c230cfe7276e104e",
+          "error": null,
+          "execution_id": "0a1b175f-fd46-41e3-b001-a440e9e4b755",
+          "preview_id": "f021ec51-15bb-5039-86b4-7ebdc79e6599",
+          "project_uuid": "5bd65400-c078-4e14-b455-d1bb5fce8daa",
+          "provenance": "REAL",
+          "publication_status": "NOT_PUBLISHED",
+          "receipt_id": "787f98e2-6688-4ce1-84e7-b178ed6796f5",
+          "request_id": "a2ce2491-2024-48c3-8481-e7a37b20c37e",
+          "revision_after": 4,
+          "revision_before": 3,
+          "scene_fingerprint": "586ea38baf158f2b8230796bed30f4f21288bdcbedcfc8081c739a0a8b2e58e2",
+          "scene_uuid": "aeff7de1-54b4-5b31-8652-5b8b66693ee8",
+          "status": "SUCCEEDED",
+          "validation": {
+            "blocking_count": 0,
+            "issue_uuids": [],
+            "status": "UNVERIFIABLE"
+          },
+          "versions": {
+            "evidence_model": "1.0",
+            "format": "1.0",
+            "producer": "FiberWeave-G1-1.0",
+            "ruleset": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+            "schema": "1.0",
+            "source_profile": "EJA02-MRJ02"
+          }
+        },
+        "request_id": "a2ce2491-2024-48c3-8481-e7a37b20c37e",
+        "sample_kind": "SYNTHETIC_TEST",
+        "status": "SUCCEEDED"
+      }
+    },
+    {
+      "result": {
+        "command_id": "review.unlock_persisted",
+        "contract_version": "1.9",
+        "data": {
+          "actual_command_id": "review.unlock_persisted",
+          "artifact_manifest_sha256": "bfd4a8e35c97b3628757fbcedd412e19cedf81e6f18d13cb405bcfc297082350",
+          "artifact_ref": "e53a8290-7c93-58ca-973e-4d697784e10b",
+          "construction_grade": false,
+          "diff_count": 1,
+          "missing_items": [
+            "ENGINEERING_GRADE_NOT_CERTIFIED"
+          ],
+          "project_revision": 1,
+          "publication_status": "NOT_PUBLISHED",
+          "requires_revalidation": true,
+          "scope": "LOGICAL_DRAFT"
+        },
+        "error": null,
+        "input_role": "WORKING_DESIGN",
+        "page": null,
+        "preview": {
+          "artifact_binding_sha256": "bfd4a8e35c97b3628757fbcedd412e19cedf81e6f18d13cb405bcfc297082350",
+          "command_id": "review.unlock_persisted",
+          "context": {
+            "project_crs": "EPSG:4326",
+            "project_uuid": "8ad063b4-8d7f-42fc-a9c1-220e33a4eb38",
+            "revision": 1,
+            "scene_fingerprint": "d59a7f6cad286d8e70559b9298a84687ec214e262eaaac5ab38da1e26fd41b93",
+            "scene_uuid": "7578b2ac-1a43-5ab6-8058-0ab63cc96932",
+            "selection": [],
+            "versions": {
+              "evidence_model": "1.0",
+              "format": "1.0",
+              "producer": "FiberWeave-G1-1.0",
+              "ruleset": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+              "schema": "1.0",
+              "source_profile": "EJA02-MRJ02"
+            }
+          },
+          "contract_version": "1.9",
+          "diff": [
+            {
+              "after": {
+                "affected_candidate_uuids": [
+                  "5a5ae5a5-461a-56a2-ac8b-9619e64bfa21",
+                  "11346a72-72b3-549e-8a58-9b6aad18e8a0",
+                  "27d8d65b-fb1a-5860-8536-2fe0e221ff63",
+                  "c5cce830-7c0b-5836-ae84-50df2765000d"
+                ],
+                "native_lock": null,
+                "requires_revalidation": true,
+                "working_lock": null
+              },
+              "before": {
+                "native_lock": {
+                  "actor": "designer",
+                  "reason": "Verified original persisted lock",
+                  "stage_run_id": "SR-06AE17A039AB5797D408",
+                  "value_digest": "063f1680ad9e819acf59b18e03b0872de79a736fbe4c69e77b408402cae0bd3b"
+                },
+                "working_lock": null
+              },
+              "field": "$persisted_lock",
+              "operation": "UPDATE",
+              "target": {
+                "fw_uuid": "5a5ae5a5-461a-56a2-ac8b-9619e64bfa21",
+                "object_type": "BOITE"
+              }
+            }
+          ],
+          "diff_sha256": "3cc73f66ff7f51678a1ca0ebc4f71273a55d5e9a6eb10b0f280270ceac3c6494",
+          "expires_at": "2026-10-16T20:23:03.300228Z",
+          "intent_sha256": "222cffcc88a235688bbc05e650e7869b7dc3bb77835df373baa8a6dd49a36cbe",
+          "map_geometries": [],
+          "preview_id": "e53a8290-7c93-58ca-973e-4d697784e10b",
+          "provenance": "REAL",
+          "request_id": "5770a351-5a13-4324-a90c-cfb0a1be332c",
+          "requires_approval": true,
+          "validation": {
+            "blocking_count": 0,
+            "issue_uuids": [],
+            "status": "UNVERIFIABLE"
+          }
+        },
+        "provenance": "REAL",
+        "receipt": null,
+        "request_id": "5770a351-5a13-4324-a90c-cfb0a1be332c",
+        "sample_kind": "SYNTHETIC_TEST",
+        "status": "PREVIEW"
+      }
+    },
+    {
+      "execution": {
+        "approval_reason": "Exact isolated research approval",
+        "approved_by": "designer",
+        "artifact_binding_sha256": "bfd4a8e35c97b3628757fbcedd412e19cedf81e6f18d13cb405bcfc297082350",
+        "contract_version": "1.9",
+        "diff_sha256": "3cc73f66ff7f51678a1ca0ebc4f71273a55d5e9a6eb10b0f280270ceac3c6494",
+        "execution_id": "81e2bc9a-85c6-4ca0-954c-7fe5c699959e",
+        "preview_id": "e53a8290-7c93-58ca-973e-4d697784e10b",
+        "request": {
+          "actor_id": "designer",
+          "channel": "SCRIPT",
+          "command_id": "review.unlock_persisted",
+          "context": {
+            "project_crs": "EPSG:4326",
+            "project_uuid": "8ad063b4-8d7f-42fc-a9c1-220e33a4eb38",
+            "revision": 1,
+            "scene_fingerprint": "d59a7f6cad286d8e70559b9298a84687ec214e262eaaac5ab38da1e26fd41b93",
+            "scene_uuid": "7578b2ac-1a43-5ab6-8058-0ab63cc96932",
+            "selection": [],
+            "versions": {
+              "evidence_model": "1.0",
+              "format": "1.0",
+              "producer": "FiberWeave-G1-1.0",
+              "ruleset": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+              "schema": "1.0",
+              "source_profile": "EJA02-MRJ02"
+            }
+          },
+          "contract_version": "1.9",
+          "parameters": {
+            "candidate_uuid": "5a5ae5a5-461a-56a2-ac8b-9619e64bfa21",
+            "lock_digest": "0123c2b18916f3203437436a27b4f67c3c593ca5c70b3106dbca3ab483f9224a",
+            "reason": "Synthetic original owner release"
+          },
+          "request_id": "5770a351-5a13-4324-a90c-cfb0a1be332c"
+        }
+      },
+      "result": {
+        "command_id": "review.unlock_persisted",
+        "contract_version": "1.9",
+        "data": {
+          "affected_object_count": 4,
+          "candidate_uuid": "5a5ae5a5-461a-56a2-ac8b-9619e64bfa21",
+          "construction_grade": false,
+          "decision_id": "0d4f34f5-d4ce-4611-9233-4dbdd658136d",
+          "locked_object_count": 0,
+          "missing_items": [
+            "ENGINEERING_GRADE_NOT_CERTIFIED"
+          ],
+          "native_option_key": "BALANCED_CAPACITY",
+          "native_revision_after": 1,
+          "native_revision_before": 0,
+          "publication_status": "NOT_PUBLISHED",
+          "recompute_status": "REQUIRED",
+          "released_lock_digest": "0123c2b18916f3203437436a27b4f67c3c593ca5c70b3106dbca3ab483f9224a",
+          "released_scope": "REGISTERED_NATIVE",
+          "requires_revalidation": true,
+          "scope": "LOGICAL_DRAFT",
+          "working_digest": "88b380183ad43ee45faa5ca7d7b54cd621fe896334eea32ee2fba61e4bb257a1",
+          "working_lock_released": false
+        },
+        "error": null,
+        "input_role": "WORKING_DESIGN",
+        "page": null,
+        "preview": null,
+        "provenance": "REAL",
+        "receipt": {
+          "actor_id": "designer",
+          "command_id": "review.unlock_persisted",
+          "completed_at": "2026-10-16T20:08:34.345619Z",
+          "contract_version": "1.9",
+          "diff_sha256": "3cc73f66ff7f51678a1ca0ebc4f71273a55d5e9a6eb10b0f280270ceac3c6494",
+          "error": null,
+          "execution_id": "81e2bc9a-85c6-4ca0-954c-7fe5c699959e",
+          "preview_id": "e53a8290-7c93-58ca-973e-4d697784e10b",
+          "project_uuid": "8ad063b4-8d7f-42fc-a9c1-220e33a4eb38",
+          "provenance": "REAL",
+          "publication_status": "NOT_PUBLISHED",
+          "receipt_id": "722f4841-0cc1-4840-a96e-159bec11191c",
+          "request_id": "5770a351-5a13-4324-a90c-cfb0a1be332c",
+          "revision_after": 2,
+          "revision_before": 1,
+          "scene_fingerprint": "b38923380207f401d0e6f0a2000bd3e750b56aa24464a33e47b4e6cc7dd00de3",
+          "scene_uuid": "7578b2ac-1a43-5ab6-8058-0ab63cc96932",
+          "status": "SUCCEEDED",
+          "validation": {
+            "blocking_count": 0,
+            "issue_uuids": [],
+            "status": "UNVERIFIABLE"
+          },
+          "versions": {
+            "evidence_model": "1.0",
+            "format": "1.0",
+            "producer": "FiberWeave-G1-1.0",
+            "ruleset": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+            "schema": "1.0",
+            "source_profile": "EJA02-MRJ02"
+          }
+        },
+        "request_id": "5770a351-5a13-4324-a90c-cfb0a1be332c",
+        "sample_kind": "SYNTHETIC_TEST",
+        "status": "SUCCEEDED"
+      }
+    }
+  ],
+  "sample_kind": "SYNTHETIC_TEST"
+}

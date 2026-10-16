@@ -309,6 +309,10 @@ def _prepare_regeneration(
         )
         options = inherit_stage_decisions(parent, checkpoint, options)
     _inherit_parent_locks(parent, checkpoint, options)
+    if working_input_binding is not None:
+        from .scoped_locks import project_scoped_locks
+
+        options = project_scoped_locks(options, working_input_binding)
     expires_at = expires_at or datetime.now(timezone.utc) + timedelta(minutes=15)
     if expires_at.tzinfo is None or expires_at.utcoffset() is None:
         raise EngineeringWorkspaceError("REGENERATION_EXPIRY_INVALID")

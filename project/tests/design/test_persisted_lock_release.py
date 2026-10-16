@@ -142,3 +142,30 @@ def test_second_release_is_not_a_silent_noop_without_a_managed_receipt():
         service.apply(unlock(lock), expected_revision=1)
     assert error.value.code == "REVIEW_LOCK_NOT_FOUND"
     assert service.revision("synthetic") == 1
+
+
+@pytest.mark.parametrize('action', ['ACCEPT', 'NEEDS_INFORMATION'])
+def test_persisted_lock_cannot_be_made_stale_by_review_status_changes(action):
+    source, lock = locked()
+    service = ReviewService([source])
+    extras = {'missing_information': ['Field inspection'], 'responsible_role': 'ENGINEER'} if action == 'NEEDS_INFORMATION' else {}
+    with pytest.raises(ReviewError) as error:
+        service.apply(request(action, **extras), expected_revision=0)
+    assert error.value.code == 'REVIEW_LOCK_CONFLICT'
+    assert service.revision('synthetic') == 0
+    assert service.preview(unlock(lock))['after']['metadata']['staged_manual_locks'] == {}
+
+
+@pytest.mark.parametrize('index', [0, 1])
+def test_original_valid_legacy_locked_status_journal_remains_readable(index):
+    import json
+    from pathlib import Path
+
+    from cad2gis.design.models import Scenario
+    records = json.loads((Path(__file__).parent / 'fixtures/legacy_locked_status_transactions.json').read_text(encoding='utf-8'))
+    assert records['source_commit'] == '0920a1900cdca41132974dafd739a8cfd5ada553'
+    row = records['examples'][index]
+    service = ReviewService([Scenario.from_record(row['source'])])
+    assert service.restore(row['transaction']) == row['transaction']
+    assert service.scenario('synthetic').to_record() == row['transaction']['after']
+    assert service.revision('synthetic') == 1

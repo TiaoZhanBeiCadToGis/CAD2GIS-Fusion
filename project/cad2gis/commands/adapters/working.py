@@ -446,6 +446,7 @@ class WorkingProjectService(ReviewProjectService):
                     timezone.utc
                 ):
                     raise SceneError("PREVIEW_EXPIRED")
+                self._extension_publication_guard(record, project)
                 if plan["engine_digest"] != self._engine():
                     raise SceneError("VERSION_CONFLICT", reason="REVIEW_ENGINE_CHANGED")
                 source = self._unapplied_context(record, project)
@@ -503,6 +504,7 @@ class WorkingProjectService(ReviewProjectService):
                     timezone.utc
                 ):
                     raise SceneError("PREVIEW_EXPIRED")
+                self._extension_publication_guard(record, project)
             except SceneError as exc:
                 return self._context_failure(record, project, exc)
             self.store.complete(record["execution_id"], result, plan["journal_before"])
@@ -510,3 +512,6 @@ class WorkingProjectService(ReviewProjectService):
 
     def _extension_data(self, record, state, source, data):
         return data
+
+    def _extension_publication_guard(self, record, project):
+        return None

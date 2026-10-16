@@ -23,8 +23,10 @@ class ReviewCommandProvider:
         self.service = service
         self._version = service.request_type.model_fields["contract_version"].default
         self._request_type = service.request_type
-        if self._version in {"1.6", "1.7", "1.8"}:
-            if self._version == "1.8":
+        if self._version in {"1.6", "1.7", "1.8", "1.9"}:
+            if self._version == "1.9":
+                from .v1_9 import descriptors as working_descriptors
+            elif self._version == "1.8":
                 from .v1_8 import descriptors as working_descriptors
             elif self._version == "1.7":
                 from .v1_7 import descriptors as working_descriptors
@@ -55,7 +57,7 @@ class ReviewCommandProvider:
             conversion_service = adapters["conversion_service"]
         else:
             self._descriptors = descriptors
-        if self._version not in {"1.6", "1.7", "1.8"} and (network_service is None) != (
+        if self._version not in {"1.6", "1.7", "1.8", "1.9"} and (network_service is None) != (
             impact_service is None
         ):
             raise ValueError("both preview services are required")
@@ -125,7 +127,7 @@ class ReviewCommandProvider:
 
         self._conversion = None
         if conversion_service is not None:
-            if self._version not in {"1.6", "1.7", "1.8"}:
+            if self._version not in {"1.6", "1.7", "1.8", "1.9"}:
                 raise ValueError("conversion commits require negotiated 1.6 host")
             service._host(conversion_service, service.read_snapshot())
             self._conversion = ConversionCommandProvider(
@@ -152,6 +154,7 @@ class ReviewCommandProvider:
                 row.command_id: row.model_copy(update={"implementation": "REAL"})
                 for row in self._descriptors()
                 if row.command_id in self.service.review_commands
+                or row.command_id in getattr(self.service, "read_commands", ())
             }
         )
         if self._conversion is not None:
@@ -165,6 +168,10 @@ class ReviewCommandProvider:
         return list(rows.values())
 
     def request(self, request):
+        if hasattr(self.service, "read_generation"):
+            record = request.to_record() if hasattr(request, "to_record") else request
+            if isinstance(record, dict) and record.get("command_id") in self.service.read_commands:
+                return self.service.read_generation(record)
         return self._read.request(request)
 
     def preview(self, request, *, cancelled=None):

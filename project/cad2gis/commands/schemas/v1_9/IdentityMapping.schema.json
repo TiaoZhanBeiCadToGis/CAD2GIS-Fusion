@@ -1,0 +1,31 @@
+{
+  "$id": "urn:fiberweave:g1:1.9:IdentityMapping",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "source_uuid": {
+      "description": "Imported EngineeringObject.fw_uuid; not SourceRecord.source_uuid",
+      "format": "uuid",
+      "title": "Source Uuid",
+      "type": "string"
+    },
+    "target_digest": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Target Digest",
+      "type": "string"
+    },
+    "target_uuid": {
+      "description": "Existing canonical EngineeringObject.fw_uuid",
+      "format": "uuid",
+      "title": "Target Uuid",
+      "type": "string"
+    }
+  },
+  "required": [
+    "source_uuid",
+    "target_uuid",
+    "target_digest"
+  ],
+  "title": "IdentityMapping",
+  "type": "object"
+}

@@ -144,8 +144,9 @@ managed parent, existing objects and dirty state are preserved. Generated
 proposals still require review. Consumer selection of the new workspace,
 canonical reattachment of its UUID map, and replacement of current-project
 candidates remain separate integration work. The managed command currently
-executes a fresh complete stage run; cross-command incremental cache reuse,
-stage REJECT/NEEDS_INFORMATION mapping and persisted-lock unlock are pending.
+executes a fresh complete stage run. Explicit 1.9 incremental reuse, stage
+REJECT/NEEDS_INFORMATION mapping and persisted-lock release are documented in
+[incremental regeneration](INCREMENTAL_REGENERATION.md).
 
 Batch intents accept ACCEPT, REJECT, MODIFY or NEEDS_INFORMATION. MODIFY alone
 accepts proposed changes; NEEDS_INFORMATION requires missing facts and role.
@@ -187,7 +188,7 @@ current candidate. Its journal transaction removes protection without changing
 candidate values or granting approval. Owner undo restores the protection.
 Released origins remain in derived audit; an old release cannot remove a new
 explicit lock. Public native UNLOCK preview/apply refuse a registered managed
-workspace, which requires the forthcoming coordinated command adapter.
+workspace, which requires the coordinated 1.9 command adapter.
 
 `checkpoint_storage` saves sealed EJA02 BASE checkpoints as bounded (64 MiB),
 whitelisted typed JSON, including actual upstream payloads, frames and geometry.
@@ -198,6 +199,6 @@ source fingerprints while retaining complete provenance in the checkpoint.
 Real input, rule or producer changes invalidate reuse; audit-only changes may
 reuse upstream stages. The existing `generate_staged` behavior is unchanged.
 
-These domain extensions do not establish the forthcoming 1.9 managed commands,
-consumer installation of a new workspace, arbitrary manual-edit adapters, or
-engineering/construction approval.
+The explicit 1.9 `IncrementalProjectService` coordinates these domain extensions.
+Consumer installation of a new workspace, arbitrary manual-edit adapters and
+engineering/construction approval remain separate work.

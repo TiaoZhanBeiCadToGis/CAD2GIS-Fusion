@@ -1,0 +1,1508 @@
+{
+  "sample_kind": "SYNTHETIC_TEST",
+  "source_commit": "0920a1900cdca41132974dafd739a8cfd5ada553",
+  "examples": [
+    {
+      "source": {
+        "schema_version": "1.0",
+        "scenario_id": "synthetic",
+        "mode": "COMPLETION",
+        "spatial_status": "RELATIVE_SPACE",
+        "input_version": "synthetic-input-v1",
+        "rule_version": "synthetic-rule-v1",
+        "input_manifest_ref": "SYNTHETIC_TEST/manifest.json",
+        "profile": "SYNTHETIC_TEST",
+        "candidate_objects": [
+          {
+            "scenario_id": "synthetic",
+            "candidate_id": "box",
+            "candidate_kind": "DESIGN_CANDIDATE",
+            "feature_type": "BOITE",
+            "source_objects": [
+              "source-box"
+            ],
+            "generation_rule": "SYNTHETIC_TEST",
+            "design_reason": "Synthetic test evidence",
+            "input_version": "synthetic-input-v1",
+            "rule_version": "synthetic-rule-v1",
+            "confidence": 0.8,
+            "review_required": true,
+            "constraint_results": [
+              {
+                "rule_id": "SYNTHETIC_EVIDENCE",
+                "status": "PASS",
+                "hard_constraint": true,
+                "message": "",
+                "candidate_ids": [
+                  "box"
+                ],
+                "details": {
+                  "evidence_ref": "synthetic-only"
+                }
+              }
+            ],
+            "design_status": "CANDIDATE",
+            "original_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+            "proposed_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+            "code": null,
+            "attributes": {
+              "CAPACITE": null,
+              "nested": {
+                "tags": [
+                  "original"
+                ]
+              }
+            },
+            "extensions": {
+              "sample_kind": "SYNTHETIC_TEST",
+              "source_ports": [
+                "port-1"
+              ]
+            }
+          },
+          {
+            "scenario_id": "synthetic",
+            "candidate_id": "cable",
+            "candidate_kind": "DESIGN_CANDIDATE",
+            "feature_type": "BOITE",
+            "source_objects": [
+              "source-cable"
+            ],
+            "generation_rule": "SYNTHETIC_TEST",
+            "design_reason": "Synthetic test evidence",
+            "input_version": "synthetic-input-v1",
+            "rule_version": "synthetic-rule-v1",
+            "confidence": 0.8,
+            "review_required": true,
+            "constraint_results": [
+              {
+                "rule_id": "SYNTHETIC_EVIDENCE",
+                "status": "PASS",
+                "hard_constraint": true,
+                "message": "",
+                "candidate_ids": [
+                  "cable"
+                ],
+                "details": {
+                  "evidence_ref": "synthetic-only"
+                }
+              }
+            ],
+            "design_status": "CANDIDATE",
+            "original_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+            "proposed_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+            "code": null,
+            "attributes": {
+              "CAPACITE": null,
+              "nested": {
+                "tags": [
+                  "original"
+                ]
+              }
+            },
+            "extensions": {
+              "sample_kind": "SYNTHETIC_TEST",
+              "source_ports": [
+                "port-1"
+              ]
+            }
+          }
+        ],
+        "candidate_relations": [
+          {
+            "scenario_id": "synthetic",
+            "candidate_id": "link",
+            "candidate_kind": "DESIGN_CANDIDATE",
+            "relation_type": "SYNTHETIC_LINK",
+            "source_object_id": "box",
+            "target_object_id": "cable",
+            "source_objects": [
+              "source-link"
+            ],
+            "generation_rule": "SYNTHETIC_TEST",
+            "design_reason": "Synthetic test evidence",
+            "input_version": "synthetic-input-v1",
+            "rule_version": "synthetic-rule-v1",
+            "confidence": 0.8,
+            "review_required": true,
+            "constraint_results": [
+              {
+                "rule_id": "SYNTHETIC_EVIDENCE",
+                "status": "PASS",
+                "hard_constraint": true,
+                "message": "",
+                "candidate_ids": [
+                  "link"
+                ],
+                "details": {
+                  "evidence_ref": "synthetic-only"
+                }
+              }
+            ],
+            "design_status": "CANDIDATE",
+            "attributes": {
+              "CAPACITE": null,
+              "nested": {
+                "tags": [
+                  "original"
+                ]
+              }
+            },
+            "extensions": {
+              "sample_kind": "SYNTHETIC_TEST",
+              "source_ports": [
+                "port-1"
+              ]
+            }
+          }
+        ],
+        "metadata": {
+          "sample_kind": "SYNTHETIC_TEST",
+          "staged_manual_locks": {
+            "box": {
+              "actor": "original-owner",
+              "reason": "Survey-confirmed location",
+              "stage_run_id": "SR-11111111111111111111",
+              "value_digest": "8c6aba0670d49fb50ef1e90222c78b71362cb13c35f2b20622e0f46701727f22"
+            }
+          }
+        }
+      },
+      "transaction": {
+        "scenario_id": "synthetic",
+        "candidate_id": "box",
+        "action": "ACCEPT",
+        "input_version": "synthetic-input-v1",
+        "rule_version": "synthetic-rule-v1",
+        "revision": 0,
+        "before": {
+          "schema_version": "1.0",
+          "scenario_id": "synthetic",
+          "mode": "COMPLETION",
+          "spatial_status": "RELATIVE_SPACE",
+          "input_version": "synthetic-input-v1",
+          "rule_version": "synthetic-rule-v1",
+          "input_manifest_ref": "SYNTHETIC_TEST/manifest.json",
+          "profile": "SYNTHETIC_TEST",
+          "candidate_objects": [
+            {
+              "scenario_id": "synthetic",
+              "candidate_id": "box",
+              "candidate_kind": "DESIGN_CANDIDATE",
+              "feature_type": "BOITE",
+              "source_objects": [
+                "source-box"
+              ],
+              "generation_rule": "SYNTHETIC_TEST",
+              "design_reason": "Synthetic test evidence",
+              "input_version": "synthetic-input-v1",
+              "rule_version": "synthetic-rule-v1",
+              "confidence": 0.8,
+              "review_required": true,
+              "constraint_results": [
+                {
+                  "rule_id": "SYNTHETIC_EVIDENCE",
+                  "status": "PASS",
+                  "hard_constraint": true,
+                  "message": "",
+                  "candidate_ids": [
+                    "box"
+                  ],
+                  "details": {
+                    "evidence_ref": "synthetic-only"
+                  }
+                }
+              ],
+              "design_status": "CANDIDATE",
+              "original_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+              "proposed_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+              "code": null,
+              "attributes": {
+                "CAPACITE": null,
+                "nested": {
+                  "tags": [
+                    "original"
+                  ]
+                }
+              },
+              "extensions": {
+                "sample_kind": "SYNTHETIC_TEST",
+                "source_ports": [
+                  "port-1"
+                ]
+              }
+            },
+            {
+              "scenario_id": "synthetic",
+              "candidate_id": "cable",
+              "candidate_kind": "DESIGN_CANDIDATE",
+              "feature_type": "BOITE",
+              "source_objects": [
+                "source-cable"
+              ],
+              "generation_rule": "SYNTHETIC_TEST",
+              "design_reason": "Synthetic test evidence",
+              "input_version": "synthetic-input-v1",
+              "rule_version": "synthetic-rule-v1",
+              "confidence": 0.8,
+              "review_required": true,
+              "constraint_results": [
+                {
+                  "rule_id": "SYNTHETIC_EVIDENCE",
+                  "status": "PASS",
+                  "hard_constraint": true,
+                  "message": "",
+                  "candidate_ids": [
+                    "cable"
+                  ],
+                  "details": {
+                    "evidence_ref": "synthetic-only"
+                  }
+                }
+              ],
+              "design_status": "CANDIDATE",
+              "original_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+              "proposed_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+              "code": null,
+              "attributes": {
+                "CAPACITE": null,
+                "nested": {
+                  "tags": [
+                    "original"
+                  ]
+                }
+              },
+              "extensions": {
+                "sample_kind": "SYNTHETIC_TEST",
+                "source_ports": [
+                  "port-1"
+                ]
+              }
+            }
+          ],
+          "candidate_relations": [
+            {
+              "scenario_id": "synthetic",
+              "candidate_id": "link",
+              "candidate_kind": "DESIGN_CANDIDATE",
+              "relation_type": "SYNTHETIC_LINK",
+              "source_object_id": "box",
+              "target_object_id": "cable",
+              "source_objects": [
+                "source-link"
+              ],
+              "generation_rule": "SYNTHETIC_TEST",
+              "design_reason": "Synthetic test evidence",
+              "input_version": "synthetic-input-v1",
+              "rule_version": "synthetic-rule-v1",
+              "confidence": 0.8,
+              "review_required": true,
+              "constraint_results": [
+                {
+                  "rule_id": "SYNTHETIC_EVIDENCE",
+                  "status": "PASS",
+                  "hard_constraint": true,
+                  "message": "",
+                  "candidate_ids": [
+                    "link"
+                  ],
+                  "details": {
+                    "evidence_ref": "synthetic-only"
+                  }
+                }
+              ],
+              "design_status": "CANDIDATE",
+              "attributes": {
+                "CAPACITE": null,
+                "nested": {
+                  "tags": [
+                    "original"
+                  ]
+                }
+              },
+              "extensions": {
+                "sample_kind": "SYNTHETIC_TEST",
+                "source_ports": [
+                  "port-1"
+                ]
+              }
+            }
+          ],
+          "metadata": {
+            "sample_kind": "SYNTHETIC_TEST",
+            "staged_manual_locks": {
+              "box": {
+                "actor": "original-owner",
+                "reason": "Survey-confirmed location",
+                "stage_run_id": "SR-11111111111111111111",
+                "value_digest": "8c6aba0670d49fb50ef1e90222c78b71362cb13c35f2b20622e0f46701727f22"
+              }
+            }
+          }
+        },
+        "undo_of": null,
+        "after": {
+          "schema_version": "1.0",
+          "scenario_id": "synthetic",
+          "mode": "COMPLETION",
+          "spatial_status": "RELATIVE_SPACE",
+          "input_version": "synthetic-input-v1",
+          "rule_version": "synthetic-rule-v1",
+          "input_manifest_ref": "SYNTHETIC_TEST/manifest.json",
+          "profile": "SYNTHETIC_TEST",
+          "candidate_objects": [
+            {
+              "scenario_id": "synthetic",
+              "candidate_id": "box",
+              "candidate_kind": "DESIGN_CANDIDATE",
+              "feature_type": "BOITE",
+              "source_objects": [
+                "source-box"
+              ],
+              "generation_rule": "SYNTHETIC_TEST",
+              "design_reason": "Synthetic test evidence",
+              "input_version": "synthetic-input-v1",
+              "rule_version": "synthetic-rule-v1",
+              "confidence": 0.8,
+              "review_required": true,
+              "constraint_results": [
+                {
+                  "rule_id": "SYNTHETIC_EVIDENCE",
+                  "status": "PASS",
+                  "hard_constraint": true,
+                  "message": "",
+                  "candidate_ids": [
+                    "box"
+                  ],
+                  "details": {
+                    "evidence_ref": "synthetic-only"
+                  }
+                }
+              ],
+              "design_status": "APPROVED",
+              "original_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+              "proposed_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+              "code": null,
+              "attributes": {
+                "CAPACITE": null,
+                "nested": {
+                  "tags": [
+                    "original"
+                  ]
+                }
+              },
+              "extensions": {
+                "sample_kind": "SYNTHETIC_TEST",
+                "source_ports": [
+                  "port-1"
+                ]
+              }
+            },
+            {
+              "scenario_id": "synthetic",
+              "candidate_id": "cable",
+              "candidate_kind": "DESIGN_CANDIDATE",
+              "feature_type": "BOITE",
+              "source_objects": [
+                "source-cable"
+              ],
+              "generation_rule": "SYNTHETIC_TEST",
+              "design_reason": "Synthetic test evidence",
+              "input_version": "synthetic-input-v1",
+              "rule_version": "synthetic-rule-v1",
+              "confidence": 0.8,
+              "review_required": true,
+              "constraint_results": [
+                {
+                  "rule_id": "SYNTHETIC_EVIDENCE",
+                  "status": "PASS",
+                  "hard_constraint": true,
+                  "message": "",
+                  "candidate_ids": [
+                    "cable"
+                  ],
+                  "details": {
+                    "evidence_ref": "synthetic-only"
+                  }
+                }
+              ],
+              "design_status": "CANDIDATE",
+              "original_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+              "proposed_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+              "code": null,
+              "attributes": {
+                "CAPACITE": null,
+                "nested": {
+                  "tags": [
+                    "original"
+                  ]
+                }
+              },
+              "extensions": {
+                "sample_kind": "SYNTHETIC_TEST",
+                "source_ports": [
+                  "port-1"
+                ]
+              }
+            }
+          ],
+          "candidate_relations": [
+            {
+              "scenario_id": "synthetic",
+              "candidate_id": "link",
+              "candidate_kind": "DESIGN_CANDIDATE",
+              "relation_type": "SYNTHETIC_LINK",
+              "source_object_id": "box",
+              "target_object_id": "cable",
+              "source_objects": [
+                "source-link"
+              ],
+              "generation_rule": "SYNTHETIC_TEST",
+              "design_reason": "Synthetic test evidence",
+              "input_version": "synthetic-input-v1",
+              "rule_version": "synthetic-rule-v1",
+              "confidence": 0.8,
+              "review_required": true,
+              "constraint_results": [
+                {
+                  "rule_id": "SYNTHETIC_EVIDENCE",
+                  "status": "PASS",
+                  "hard_constraint": true,
+                  "message": "",
+                  "candidate_ids": [
+                    "link"
+                  ],
+                  "details": {
+                    "evidence_ref": "synthetic-only"
+                  }
+                }
+              ],
+              "design_status": "CANDIDATE",
+              "attributes": {
+                "CAPACITE": null,
+                "nested": {
+                  "tags": [
+                    "original"
+                  ]
+                }
+              },
+              "extensions": {
+                "sample_kind": "SYNTHETIC_TEST",
+                "source_ports": [
+                  "port-1"
+                ]
+              }
+            }
+          ],
+          "metadata": {
+            "sample_kind": "SYNTHETIC_TEST",
+            "staged_manual_locks": {
+              "box": {
+                "actor": "original-owner",
+                "reason": "Survey-confirmed location",
+                "stage_run_id": "SR-11111111111111111111",
+                "value_digest": "8c6aba0670d49fb50ef1e90222c78b71362cb13c35f2b20622e0f46701727f22"
+              }
+            }
+          }
+        },
+        "affected_object_ids": [
+          "box"
+        ],
+        "affected_source_object_ids": [
+          "source-box"
+        ],
+        "impact_links": [],
+        "invalidated_candidate_ids": [],
+        "requires_revalidation": false,
+        "decision_id": "679d7929-0c0b-48b0-8b9a-4b3761349beb",
+        "actor": "synthetic-reviewer",
+        "reason": "Synthetic review only",
+        "decided_at": "2026-10-16T19:38:02.902631+00:00",
+        "decisions": [
+          {
+            "decision_id": "f8a3f027-2f00-430b-a1cf-ebacc86a8efd",
+            "scenario_id": "synthetic",
+            "candidate_id": "box",
+            "from_status": "CANDIDATE",
+            "to_status": "REVIEWED",
+            "actor": "synthetic-reviewer",
+            "reason": "Synthetic review only",
+            "decided_at": "2026-10-16T19:38:02.902631+00:00",
+            "before": {
+              "scenario_id": "synthetic",
+              "candidate_id": "box",
+              "candidate_kind": "DESIGN_CANDIDATE",
+              "feature_type": "BOITE",
+              "source_objects": [
+                "source-box"
+              ],
+              "generation_rule": "SYNTHETIC_TEST",
+              "design_reason": "Synthetic test evidence",
+              "input_version": "synthetic-input-v1",
+              "rule_version": "synthetic-rule-v1",
+              "confidence": 0.8,
+              "review_required": true,
+              "constraint_results": [
+                {
+                  "rule_id": "SYNTHETIC_EVIDENCE",
+                  "status": "PASS",
+                  "hard_constraint": true,
+                  "message": "",
+                  "candidate_ids": [
+                    "box"
+                  ],
+                  "details": {
+                    "evidence_ref": "synthetic-only"
+                  }
+                }
+              ],
+              "design_status": "CANDIDATE",
+              "original_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+              "proposed_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+              "code": null,
+              "attributes": {
+                "CAPACITE": null,
+                "nested": {
+                  "tags": [
+                    "original"
+                  ]
+                }
+              },
+              "extensions": {
+                "sample_kind": "SYNTHETIC_TEST",
+                "source_ports": [
+                  "port-1"
+                ]
+              }
+            },
+            "after": {
+              "scenario_id": "synthetic",
+              "candidate_id": "box",
+              "candidate_kind": "DESIGN_CANDIDATE",
+              "feature_type": "BOITE",
+              "source_objects": [
+                "source-box"
+              ],
+              "generation_rule": "SYNTHETIC_TEST",
+              "design_reason": "Synthetic test evidence",
+              "input_version": "synthetic-input-v1",
+              "rule_version": "synthetic-rule-v1",
+              "confidence": 0.8,
+              "review_required": true,
+              "constraint_results": [
+                {
+                  "rule_id": "SYNTHETIC_EVIDENCE",
+                  "status": "PASS",
+                  "hard_constraint": true,
+                  "message": "",
+                  "candidate_ids": [
+                    "box"
+                  ],
+                  "details": {
+                    "evidence_ref": "synthetic-only"
+                  }
+                }
+              ],
+              "design_status": "REVIEWED",
+              "original_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+              "proposed_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+              "code": null,
+              "attributes": {
+                "CAPACITE": null,
+                "nested": {
+                  "tags": [
+                    "original"
+                  ]
+                }
+              },
+              "extensions": {
+                "sample_kind": "SYNTHETIC_TEST",
+                "source_ports": [
+                  "port-1"
+                ]
+              }
+            },
+            "affected_object_ids": [
+              "box"
+            ]
+          },
+          {
+            "decision_id": "679d7929-0c0b-48b0-8b9a-4b3761349beb",
+            "scenario_id": "synthetic",
+            "candidate_id": "box",
+            "from_status": "REVIEWED",
+            "to_status": "APPROVED",
+            "actor": "synthetic-reviewer",
+            "reason": "Synthetic review only",
+            "decided_at": "2026-10-16T19:38:02.902631+00:00",
+            "before": {
+              "scenario_id": "synthetic",
+              "candidate_id": "box",
+              "candidate_kind": "DESIGN_CANDIDATE",
+              "feature_type": "BOITE",
+              "source_objects": [
+                "source-box"
+              ],
+              "generation_rule": "SYNTHETIC_TEST",
+              "design_reason": "Synthetic test evidence",
+              "input_version": "synthetic-input-v1",
+              "rule_version": "synthetic-rule-v1",
+              "confidence": 0.8,
+              "review_required": true,
+              "constraint_results": [
+                {
+                  "rule_id": "SYNTHETIC_EVIDENCE",
+                  "status": "PASS",
+                  "hard_constraint": true,
+                  "message": "",
+                  "candidate_ids": [
+                    "box"
+                  ],
+                  "details": {
+                    "evidence_ref": "synthetic-only"
+                  }
+                }
+              ],
+              "design_status": "REVIEWED",
+              "original_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+              "proposed_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+              "code": null,
+              "attributes": {
+                "CAPACITE": null,
+                "nested": {
+                  "tags": [
+                    "original"
+                  ]
+                }
+              },
+              "extensions": {
+                "sample_kind": "SYNTHETIC_TEST",
+                "source_ports": [
+                  "port-1"
+                ]
+              }
+            },
+            "after": {
+              "scenario_id": "synthetic",
+              "candidate_id": "box",
+              "candidate_kind": "DESIGN_CANDIDATE",
+              "feature_type": "BOITE",
+              "source_objects": [
+                "source-box"
+              ],
+              "generation_rule": "SYNTHETIC_TEST",
+              "design_reason": "Synthetic test evidence",
+              "input_version": "synthetic-input-v1",
+              "rule_version": "synthetic-rule-v1",
+              "confidence": 0.8,
+              "review_required": true,
+              "constraint_results": [
+                {
+                  "rule_id": "SYNTHETIC_EVIDENCE",
+                  "status": "PASS",
+                  "hard_constraint": true,
+                  "message": "",
+                  "candidate_ids": [
+                    "box"
+                  ],
+                  "details": {
+                    "evidence_ref": "synthetic-only"
+                  }
+                }
+              ],
+              "design_status": "APPROVED",
+              "original_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+              "proposed_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+              "code": null,
+              "attributes": {
+                "CAPACITE": null,
+                "nested": {
+                  "tags": [
+                    "original"
+                  ]
+                }
+              },
+              "extensions": {
+                "sample_kind": "SYNTHETIC_TEST",
+                "source_ports": [
+                  "port-1"
+                ]
+              }
+            },
+            "affected_object_ids": [
+              "box"
+            ]
+          }
+        ],
+        "request": {
+          "scenario_id": "synthetic",
+          "candidate_id": "box",
+          "action": "ACCEPT",
+          "actor": "synthetic-reviewer",
+          "reason": "Synthetic review only",
+          "expected_input_version": "synthetic-input-v1",
+          "expected_rule_version": "synthetic-rule-v1",
+          "proposed_changes": {},
+          "missing_information": [],
+          "responsible_role": null,
+          "decision_id": null
+        },
+        "revision_before": 0,
+        "revision_after": 1
+      }
+    },
+    {
+      "source": {
+        "schema_version": "1.0",
+        "scenario_id": "synthetic",
+        "mode": "COMPLETION",
+        "spatial_status": "RELATIVE_SPACE",
+        "input_version": "synthetic-input-v1",
+        "rule_version": "synthetic-rule-v1",
+        "input_manifest_ref": "SYNTHETIC_TEST/manifest.json",
+        "profile": "SYNTHETIC_TEST",
+        "candidate_objects": [
+          {
+            "scenario_id": "synthetic",
+            "candidate_id": "box",
+            "candidate_kind": "DESIGN_CANDIDATE",
+            "feature_type": "BOITE",
+            "source_objects": [
+              "source-box"
+            ],
+            "generation_rule": "SYNTHETIC_TEST",
+            "design_reason": "Synthetic test evidence",
+            "input_version": "synthetic-input-v1",
+            "rule_version": "synthetic-rule-v1",
+            "confidence": 0.8,
+            "review_required": true,
+            "constraint_results": [
+              {
+                "rule_id": "SYNTHETIC_EVIDENCE",
+                "status": "PASS",
+                "hard_constraint": true,
+                "message": "",
+                "candidate_ids": [
+                  "box"
+                ],
+                "details": {
+                  "evidence_ref": "synthetic-only"
+                }
+              }
+            ],
+            "design_status": "CANDIDATE",
+            "original_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+            "proposed_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+            "code": null,
+            "attributes": {
+              "CAPACITE": null,
+              "nested": {
+                "tags": [
+                  "original"
+                ]
+              }
+            },
+            "extensions": {
+              "sample_kind": "SYNTHETIC_TEST",
+              "source_ports": [
+                "port-1"
+              ]
+            }
+          },
+          {
+            "scenario_id": "synthetic",
+            "candidate_id": "cable",
+            "candidate_kind": "DESIGN_CANDIDATE",
+            "feature_type": "BOITE",
+            "source_objects": [
+              "source-cable"
+            ],
+            "generation_rule": "SYNTHETIC_TEST",
+            "design_reason": "Synthetic test evidence",
+            "input_version": "synthetic-input-v1",
+            "rule_version": "synthetic-rule-v1",
+            "confidence": 0.8,
+            "review_required": true,
+            "constraint_results": [
+              {
+                "rule_id": "SYNTHETIC_EVIDENCE",
+                "status": "PASS",
+                "hard_constraint": true,
+                "message": "",
+                "candidate_ids": [
+                  "cable"
+                ],
+                "details": {
+                  "evidence_ref": "synthetic-only"
+                }
+              }
+            ],
+            "design_status": "CANDIDATE",
+            "original_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+            "proposed_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+            "code": null,
+            "attributes": {
+              "CAPACITE": null,
+              "nested": {
+                "tags": [
+                  "original"
+                ]
+              }
+            },
+            "extensions": {
+              "sample_kind": "SYNTHETIC_TEST",
+              "source_ports": [
+                "port-1"
+              ]
+            }
+          }
+        ],
+        "candidate_relations": [
+          {
+            "scenario_id": "synthetic",
+            "candidate_id": "link",
+            "candidate_kind": "DESIGN_CANDIDATE",
+            "relation_type": "SYNTHETIC_LINK",
+            "source_object_id": "box",
+            "target_object_id": "cable",
+            "source_objects": [
+              "source-link"
+            ],
+            "generation_rule": "SYNTHETIC_TEST",
+            "design_reason": "Synthetic test evidence",
+            "input_version": "synthetic-input-v1",
+            "rule_version": "synthetic-rule-v1",
+            "confidence": 0.8,
+            "review_required": true,
+            "constraint_results": [
+              {
+                "rule_id": "SYNTHETIC_EVIDENCE",
+                "status": "PASS",
+                "hard_constraint": true,
+                "message": "",
+                "candidate_ids": [
+                  "link"
+                ],
+                "details": {
+                  "evidence_ref": "synthetic-only"
+                }
+              }
+            ],
+            "design_status": "CANDIDATE",
+            "attributes": {
+              "CAPACITE": null,
+              "nested": {
+                "tags": [
+                  "original"
+                ]
+              }
+            },
+            "extensions": {
+              "sample_kind": "SYNTHETIC_TEST",
+              "source_ports": [
+                "port-1"
+              ]
+            }
+          }
+        ],
+        "metadata": {
+          "sample_kind": "SYNTHETIC_TEST",
+          "staged_manual_locks": {
+            "box": {
+              "actor": "original-owner",
+              "reason": "Survey-confirmed location",
+              "stage_run_id": "SR-11111111111111111111",
+              "value_digest": "8c6aba0670d49fb50ef1e90222c78b71362cb13c35f2b20622e0f46701727f22"
+            }
+          }
+        }
+      },
+      "transaction": {
+        "scenario_id": "synthetic",
+        "candidate_id": "box",
+        "action": "NEEDS_INFORMATION",
+        "input_version": "synthetic-input-v1",
+        "rule_version": "synthetic-rule-v1",
+        "revision": 0,
+        "before": {
+          "schema_version": "1.0",
+          "scenario_id": "synthetic",
+          "mode": "COMPLETION",
+          "spatial_status": "RELATIVE_SPACE",
+          "input_version": "synthetic-input-v1",
+          "rule_version": "synthetic-rule-v1",
+          "input_manifest_ref": "SYNTHETIC_TEST/manifest.json",
+          "profile": "SYNTHETIC_TEST",
+          "candidate_objects": [
+            {
+              "scenario_id": "synthetic",
+              "candidate_id": "box",
+              "candidate_kind": "DESIGN_CANDIDATE",
+              "feature_type": "BOITE",
+              "source_objects": [
+                "source-box"
+              ],
+              "generation_rule": "SYNTHETIC_TEST",
+              "design_reason": "Synthetic test evidence",
+              "input_version": "synthetic-input-v1",
+              "rule_version": "synthetic-rule-v1",
+              "confidence": 0.8,
+              "review_required": true,
+              "constraint_results": [
+                {
+                  "rule_id": "SYNTHETIC_EVIDENCE",
+                  "status": "PASS",
+                  "hard_constraint": true,
+                  "message": "",
+                  "candidate_ids": [
+                    "box"
+                  ],
+                  "details": {
+                    "evidence_ref": "synthetic-only"
+                  }
+                }
+              ],
+              "design_status": "CANDIDATE",
+              "original_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+              "proposed_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+              "code": null,
+              "attributes": {
+                "CAPACITE": null,
+                "nested": {
+                  "tags": [
+                    "original"
+                  ]
+                }
+              },
+              "extensions": {
+                "sample_kind": "SYNTHETIC_TEST",
+                "source_ports": [
+                  "port-1"
+                ]
+              }
+            },
+            {
+              "scenario_id": "synthetic",
+              "candidate_id": "cable",
+              "candidate_kind": "DESIGN_CANDIDATE",
+              "feature_type": "BOITE",
+              "source_objects": [
+                "source-cable"
+              ],
+              "generation_rule": "SYNTHETIC_TEST",
+              "design_reason": "Synthetic test evidence",
+              "input_version": "synthetic-input-v1",
+              "rule_version": "synthetic-rule-v1",
+              "confidence": 0.8,
+              "review_required": true,
+              "constraint_results": [
+                {
+                  "rule_id": "SYNTHETIC_EVIDENCE",
+                  "status": "PASS",
+                  "hard_constraint": true,
+                  "message": "",
+                  "candidate_ids": [
+                    "cable"
+                  ],
+                  "details": {
+                    "evidence_ref": "synthetic-only"
+                  }
+                }
+              ],
+              "design_status": "CANDIDATE",
+              "original_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+              "proposed_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+              "code": null,
+              "attributes": {
+                "CAPACITE": null,
+                "nested": {
+                  "tags": [
+                    "original"
+                  ]
+                }
+              },
+              "extensions": {
+                "sample_kind": "SYNTHETIC_TEST",
+                "source_ports": [
+                  "port-1"
+                ]
+              }
+            }
+          ],
+          "candidate_relations": [
+            {
+              "scenario_id": "synthetic",
+              "candidate_id": "link",
+              "candidate_kind": "DESIGN_CANDIDATE",
+              "relation_type": "SYNTHETIC_LINK",
+              "source_object_id": "box",
+              "target_object_id": "cable",
+              "source_objects": [
+                "source-link"
+              ],
+              "generation_rule": "SYNTHETIC_TEST",
+              "design_reason": "Synthetic test evidence",
+              "input_version": "synthetic-input-v1",
+              "rule_version": "synthetic-rule-v1",
+              "confidence": 0.8,
+              "review_required": true,
+              "constraint_results": [
+                {
+                  "rule_id": "SYNTHETIC_EVIDENCE",
+                  "status": "PASS",
+                  "hard_constraint": true,
+                  "message": "",
+                  "candidate_ids": [
+                    "link"
+                  ],
+                  "details": {
+                    "evidence_ref": "synthetic-only"
+                  }
+                }
+              ],
+              "design_status": "CANDIDATE",
+              "attributes": {
+                "CAPACITE": null,
+                "nested": {
+                  "tags": [
+                    "original"
+                  ]
+                }
+              },
+              "extensions": {
+                "sample_kind": "SYNTHETIC_TEST",
+                "source_ports": [
+                  "port-1"
+                ]
+              }
+            }
+          ],
+          "metadata": {
+            "sample_kind": "SYNTHETIC_TEST",
+            "staged_manual_locks": {
+              "box": {
+                "actor": "original-owner",
+                "reason": "Survey-confirmed location",
+                "stage_run_id": "SR-11111111111111111111",
+                "value_digest": "8c6aba0670d49fb50ef1e90222c78b71362cb13c35f2b20622e0f46701727f22"
+              }
+            }
+          }
+        },
+        "undo_of": null,
+        "after": {
+          "schema_version": "1.0",
+          "scenario_id": "synthetic",
+          "mode": "COMPLETION",
+          "spatial_status": "RELATIVE_SPACE",
+          "input_version": "synthetic-input-v1",
+          "rule_version": "synthetic-rule-v1",
+          "input_manifest_ref": "SYNTHETIC_TEST/manifest.json",
+          "profile": "SYNTHETIC_TEST",
+          "candidate_objects": [
+            {
+              "scenario_id": "synthetic",
+              "candidate_id": "box",
+              "candidate_kind": "DESIGN_CANDIDATE",
+              "feature_type": "BOITE",
+              "source_objects": [
+                "source-box"
+              ],
+              "generation_rule": "SYNTHETIC_TEST",
+              "design_reason": "Synthetic test evidence",
+              "input_version": "synthetic-input-v1",
+              "rule_version": "synthetic-rule-v1",
+              "confidence": 0.8,
+              "review_required": true,
+              "constraint_results": [
+                {
+                  "rule_id": "SYNTHETIC_EVIDENCE",
+                  "status": "PASS",
+                  "hard_constraint": true,
+                  "message": "",
+                  "candidate_ids": [
+                    "box"
+                  ],
+                  "details": {
+                    "evidence_ref": "synthetic-only"
+                  }
+                }
+              ],
+              "design_status": "NEEDS_INFORMATION",
+              "original_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+              "proposed_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+              "code": null,
+              "attributes": {
+                "CAPACITE": null,
+                "nested": {
+                  "tags": [
+                    "original"
+                  ]
+                }
+              },
+              "extensions": {
+                "sample_kind": "SYNTHETIC_TEST",
+                "source_ports": [
+                  "port-1"
+                ]
+              }
+            },
+            {
+              "scenario_id": "synthetic",
+              "candidate_id": "cable",
+              "candidate_kind": "DESIGN_CANDIDATE",
+              "feature_type": "BOITE",
+              "source_objects": [
+                "source-cable"
+              ],
+              "generation_rule": "SYNTHETIC_TEST",
+              "design_reason": "Synthetic test evidence",
+              "input_version": "synthetic-input-v1",
+              "rule_version": "synthetic-rule-v1",
+              "confidence": 0.8,
+              "review_required": true,
+              "constraint_results": [
+                {
+                  "rule_id": "SYNTHETIC_EVIDENCE",
+                  "status": "PASS",
+                  "hard_constraint": true,
+                  "message": "",
+                  "candidate_ids": [
+                    "cable"
+                  ],
+                  "details": {
+                    "evidence_ref": "synthetic-only"
+                  }
+                }
+              ],
+              "design_status": "CANDIDATE",
+              "original_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+              "proposed_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+              "code": null,
+              "attributes": {
+                "CAPACITE": null,
+                "nested": {
+                  "tags": [
+                    "original"
+                  ]
+                }
+              },
+              "extensions": {
+                "sample_kind": "SYNTHETIC_TEST",
+                "source_ports": [
+                  "port-1"
+                ]
+              }
+            }
+          ],
+          "candidate_relations": [
+            {
+              "scenario_id": "synthetic",
+              "candidate_id": "link",
+              "candidate_kind": "DESIGN_CANDIDATE",
+              "relation_type": "SYNTHETIC_LINK",
+              "source_object_id": "box",
+              "target_object_id": "cable",
+              "source_objects": [
+                "source-link"
+              ],
+              "generation_rule": "SYNTHETIC_TEST",
+              "design_reason": "Synthetic test evidence",
+              "input_version": "synthetic-input-v1",
+              "rule_version": "synthetic-rule-v1",
+              "confidence": 0.8,
+              "review_required": true,
+              "constraint_results": [
+                {
+                  "rule_id": "SYNTHETIC_EVIDENCE",
+                  "status": "PASS",
+                  "hard_constraint": true,
+                  "message": "",
+                  "candidate_ids": [
+                    "link"
+                  ],
+                  "details": {
+                    "evidence_ref": "synthetic-only"
+                  }
+                }
+              ],
+              "design_status": "CANDIDATE",
+              "attributes": {
+                "CAPACITE": null,
+                "nested": {
+                  "tags": [
+                    "original"
+                  ]
+                }
+              },
+              "extensions": {
+                "sample_kind": "SYNTHETIC_TEST",
+                "source_ports": [
+                  "port-1"
+                ]
+              }
+            }
+          ],
+          "metadata": {
+            "sample_kind": "SYNTHETIC_TEST",
+            "staged_manual_locks": {
+              "box": {
+                "actor": "original-owner",
+                "reason": "Survey-confirmed location",
+                "stage_run_id": "SR-11111111111111111111",
+                "value_digest": "8c6aba0670d49fb50ef1e90222c78b71362cb13c35f2b20622e0f46701727f22"
+              }
+            }
+          }
+        },
+        "affected_object_ids": [
+          "box"
+        ],
+        "affected_source_object_ids": [
+          "source-box"
+        ],
+        "impact_links": [],
+        "invalidated_candidate_ids": [],
+        "requires_revalidation": false,
+        "decision_id": "07b6eb8a-3026-484e-a73e-ffad1ee26d08",
+        "actor": "synthetic-reviewer",
+        "reason": "Synthetic review only",
+        "decided_at": "2026-10-16T19:38:02.909148+00:00",
+        "decisions": [
+          {
+            "decision_id": "53267277-25ad-49f5-bf44-6f46a6f6161d",
+            "scenario_id": "synthetic",
+            "candidate_id": "box",
+            "from_status": "CANDIDATE",
+            "to_status": "REVIEWED",
+            "actor": "synthetic-reviewer",
+            "reason": "Synthetic review only",
+            "decided_at": "2026-10-16T19:38:02.909148+00:00",
+            "before": {
+              "scenario_id": "synthetic",
+              "candidate_id": "box",
+              "candidate_kind": "DESIGN_CANDIDATE",
+              "feature_type": "BOITE",
+              "source_objects": [
+                "source-box"
+              ],
+              "generation_rule": "SYNTHETIC_TEST",
+              "design_reason": "Synthetic test evidence",
+              "input_version": "synthetic-input-v1",
+              "rule_version": "synthetic-rule-v1",
+              "confidence": 0.8,
+              "review_required": true,
+              "constraint_results": [
+                {
+                  "rule_id": "SYNTHETIC_EVIDENCE",
+                  "status": "PASS",
+                  "hard_constraint": true,
+                  "message": "",
+                  "candidate_ids": [
+                    "box"
+                  ],
+                  "details": {
+                    "evidence_ref": "synthetic-only"
+                  }
+                }
+              ],
+              "design_status": "CANDIDATE",
+              "original_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+              "proposed_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+              "code": null,
+              "attributes": {
+                "CAPACITE": null,
+                "nested": {
+                  "tags": [
+                    "original"
+                  ]
+                }
+              },
+              "extensions": {
+                "sample_kind": "SYNTHETIC_TEST",
+                "source_ports": [
+                  "port-1"
+                ]
+              }
+            },
+            "after": {
+              "scenario_id": "synthetic",
+              "candidate_id": "box",
+              "candidate_kind": "DESIGN_CANDIDATE",
+              "feature_type": "BOITE",
+              "source_objects": [
+                "source-box"
+              ],
+              "generation_rule": "SYNTHETIC_TEST",
+              "design_reason": "Synthetic test evidence",
+              "input_version": "synthetic-input-v1",
+              "rule_version": "synthetic-rule-v1",
+              "confidence": 0.8,
+              "review_required": true,
+              "constraint_results": [
+                {
+                  "rule_id": "SYNTHETIC_EVIDENCE",
+                  "status": "PASS",
+                  "hard_constraint": true,
+                  "message": "",
+                  "candidate_ids": [
+                    "box"
+                  ],
+                  "details": {
+                    "evidence_ref": "synthetic-only"
+                  }
+                }
+              ],
+              "design_status": "REVIEWED",
+              "original_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+              "proposed_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+              "code": null,
+              "attributes": {
+                "CAPACITE": null,
+                "nested": {
+                  "tags": [
+                    "original"
+                  ]
+                }
+              },
+              "extensions": {
+                "sample_kind": "SYNTHETIC_TEST",
+                "source_ports": [
+                  "port-1"
+                ]
+              }
+            },
+            "affected_object_ids": [
+              "box"
+            ]
+          },
+          {
+            "decision_id": "07b6eb8a-3026-484e-a73e-ffad1ee26d08",
+            "scenario_id": "synthetic",
+            "candidate_id": "box",
+            "from_status": "REVIEWED",
+            "to_status": "NEEDS_INFORMATION",
+            "actor": "synthetic-reviewer",
+            "reason": "Synthetic review only",
+            "decided_at": "2026-10-16T19:38:02.909148+00:00",
+            "before": {
+              "scenario_id": "synthetic",
+              "candidate_id": "box",
+              "candidate_kind": "DESIGN_CANDIDATE",
+              "feature_type": "BOITE",
+              "source_objects": [
+                "source-box"
+              ],
+              "generation_rule": "SYNTHETIC_TEST",
+              "design_reason": "Synthetic test evidence",
+              "input_version": "synthetic-input-v1",
+              "rule_version": "synthetic-rule-v1",
+              "confidence": 0.8,
+              "review_required": true,
+              "constraint_results": [
+                {
+                  "rule_id": "SYNTHETIC_EVIDENCE",
+                  "status": "PASS",
+                  "hard_constraint": true,
+                  "message": "",
+                  "candidate_ids": [
+                    "box"
+                  ],
+                  "details": {
+                    "evidence_ref": "synthetic-only"
+                  }
+                }
+              ],
+              "design_status": "REVIEWED",
+              "original_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+              "proposed_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+              "code": null,
+              "attributes": {
+                "CAPACITE": null,
+                "nested": {
+                  "tags": [
+                    "original"
+                  ]
+                }
+              },
+              "extensions": {
+                "sample_kind": "SYNTHETIC_TEST",
+                "source_ports": [
+                  "port-1"
+                ]
+              }
+            },
+            "after": {
+              "scenario_id": "synthetic",
+              "candidate_id": "box",
+              "candidate_kind": "DESIGN_CANDIDATE",
+              "feature_type": "BOITE",
+              "source_objects": [
+                "source-box"
+              ],
+              "generation_rule": "SYNTHETIC_TEST",
+              "design_reason": "Synthetic test evidence",
+              "input_version": "synthetic-input-v1",
+              "rule_version": "synthetic-rule-v1",
+              "confidence": 0.8,
+              "review_required": true,
+              "constraint_results": [
+                {
+                  "rule_id": "SYNTHETIC_EVIDENCE",
+                  "status": "PASS",
+                  "hard_constraint": true,
+                  "message": "",
+                  "candidate_ids": [
+                    "box"
+                  ],
+                  "details": {
+                    "evidence_ref": "synthetic-only"
+                  }
+                }
+              ],
+              "design_status": "NEEDS_INFORMATION",
+              "original_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+              "proposed_geometry_wkb": "0101000000000000000000F23F0000000000000240",
+              "code": null,
+              "attributes": {
+                "CAPACITE": null,
+                "nested": {
+                  "tags": [
+                    "original"
+                  ]
+                }
+              },
+              "extensions": {
+                "sample_kind": "SYNTHETIC_TEST",
+                "source_ports": [
+                  "port-1"
+                ]
+              }
+            },
+            "affected_object_ids": [
+              "box"
+            ]
+          }
+        ],
+        "request": {
+          "scenario_id": "synthetic",
+          "candidate_id": "box",
+          "action": "NEEDS_INFORMATION",
+          "actor": "synthetic-reviewer",
+          "reason": "Synthetic review only",
+          "expected_input_version": "synthetic-input-v1",
+          "expected_rule_version": "synthetic-rule-v1",
+          "proposed_changes": {},
+          "missing_information": [
+            "Legacy pending inspection"
+          ],
+          "responsible_role": "ENGINEER",
+          "decision_id": null
+        },
+        "revision_before": 0,
+        "revision_after": 1
+      }
+    }
+  ]
+}
