@@ -1,8 +1,11 @@
 """Identity migration preserves human protections without protecting new values."""
 
+from types import SimpleNamespace
+
 import pytest
 
 from cad2gis.commands.adapters.current_projection import rebind_locks
+from cad2gis.commands.adapters.stage_unlock import _unmaterialized_sources
 from cad2gis.commands.adapters.working_state import WorkingState
 from cad2gis.commands.real import ReadSnapshot
 from cad2gis.scene.models import (
@@ -117,8 +120,6 @@ def test_ambiguous_native_candidate_identity_refuses_rebinding():
 
 
 def test_stage_release_cannot_bypass_rebound_whole_option_protection():
-    from types import SimpleNamespace
-
     from cad2gis.commands.adapters.stage_working import require_unlocked_options
     from cad2gis.commands.bindings import IdentityBindings
 
@@ -146,3 +147,40 @@ def test_stage_release_cannot_bypass_rebound_whole_option_protection():
     with pytest.raises(SceneError) as exc:
         require_unlocked_options(host, after, ["reuse"])
     assert exc.value.details["reason"] == "MANUAL_OPTION_LOCK_CONFLICT"
+
+
+@pytest.mark.parametrize("version", ["1.10", "1.11", "2.0"])
+def test_legacy_stage_unlock_refuses_materialized_or_unknown_generation(version):
+    origin = {
+        "decision": {
+            "candidate_id": "PBO-X",
+            "actor": "original-designer",
+            "decision": "LOCK",
+        }
+    }
+    record = {
+        "state": "COMPLETED",
+        "result": {"status": "SUCCEEDED"},
+        "intent": {"request": {"command_id": "design.regenerate_affected"}},
+        "execution_id": "selected",
+        "plan": {"native_semantic": {"regeneration": {"generator_contract": version}}},
+    }
+    source = SimpleNamespace(
+        record=record,
+        reviewed=SimpleNamespace(
+            scenarios=[
+                SimpleNamespace(
+                    metadata={
+                        "staged_manual_locks": {
+                            "PBO-X": {
+                                "decision_digest": fingerprint(origin["decision"])
+                            }
+                        }
+                    }
+                )
+            ]
+        ),
+    )
+    host = SimpleNamespace(store=SimpleNamespace(records=lambda: [record]))
+    with pytest.raises(SceneError):
+        _unmaterialized_sources(host, source, origin, "PBO-X")

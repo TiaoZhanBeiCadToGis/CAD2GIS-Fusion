@@ -21,7 +21,7 @@ def check_install_inputs(host, source, snapshot):
     )
     if effective_input_binding(projected.request) != source.checkpoint.input_binding:
         raise SceneError("VERSION_CONFLICT", reason="INSTALLATION_INPUT_CHANGED")
-    _native_protections(active, source)
+    _native_protections(active, source, snapshot.package.manifest.project_uuid)
     locks = _stage_protections(projected, source, snapshot)
     result = replace(projected, locks=locks)
     return replace(result, content_digest=fingerprint(result.basis()))
@@ -66,7 +66,12 @@ def _stage_protections(projected, source, snapshot):
                 "value_digest": digest,
                 "decision_digest": fingerprint(decision.to_record()),
             }
-            _require_native_protection(targets.get(option), candidate, proof)
+            _require_native_protection(
+                targets.get(option),
+                candidate,
+                proof,
+                project_uuid=snapshot.package.manifest.project_uuid,
+            )
             matches = [
                 key
                 for key, value in projected.identity_map.items()
@@ -90,7 +95,7 @@ def _stage_protections(projected, source, snapshot):
     return locks
 
 
-def _native_protections(active, source):
+def _native_protections(active, source, project_uuid):
     required = {
         (option.option_key, candidate): lock
         for option in active.options
@@ -102,10 +107,52 @@ def _native_protections(active, source):
         return
     targets = _targets(source)
     for (option, candidate), lock in required.items():
-        _require_native_protection(targets.get(option), candidate, lock)
+        _require_native_protection(
+            targets.get(option), candidate, lock, project_uuid=project_uuid
+        )
 
 
-def _require_native_protection(scene, candidate, lock):
+def _protection_basis(lock, project_uuid):
+    if not isinstance(lock, dict):
+        return None
+    core = {
+        key: value
+        for key, value in lock.items()
+        if key not in {"working_lock_source", "native_origin_lock"}
+    }
+    native = lock.get("native_origin_lock")
+    if native is not None and (not isinstance(native, dict) or native != core):
+        return None
+    source = lock.get("working_lock_source")
+    if source is None:
+        return core, None
+    if not isinstance(source, dict) or set(source) != {
+        "project_uuid",
+        "object_uuid",
+        "lock",
+        "lock_digest",
+    }:
+        return None
+    manual = source.get("lock")
+    if (
+        not isinstance(manual, dict)
+        or source["project_uuid"] != str(project_uuid)
+        or source["object_uuid"] != manual.get("object_uuid")
+        or source["lock_digest"] != fingerprint(manual)
+        or manual.get("actor_id") != core.get("actor")
+    ):
+        return None
+    # UUID/value hashes change with the canonical namespace. The outer guard
+    # independently compares the actual candidate business values before rebind.
+    origin = {
+        key: value
+        for key, value in manual.items()
+        if key not in {"object_uuid", "value_digest", "rebound_from_uuid"}
+    }
+    return core, origin
+
+
+def _require_native_protection(scene, candidate, lock, *, project_uuid):
     target = (
         next(
             (
@@ -118,9 +165,20 @@ def _require_native_protection(scene, candidate, lock):
         if scene
         else None
     )
+    before = _protection_basis(lock, project_uuid)
+    after = (
+        _protection_basis(
+            scene.metadata.get("staged_manual_locks", {}).get(candidate), project_uuid
+        )
+        if scene
+        else None
+    )
     if (
         target is None
-        or scene.metadata.get("staged_manual_locks", {}).get(candidate) != lock
+        or before is None
+        or after is None
+        or before[0] != after[0]
+        or (before[1] is not None and before[1] != after[1])
         or fingerprint(target.to_record()) != lock.get("value_digest")
     ):
         raise SceneError(

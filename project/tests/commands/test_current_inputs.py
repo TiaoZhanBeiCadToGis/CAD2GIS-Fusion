@@ -44,8 +44,9 @@ def test_installation_matches_actual_current_public_fact_geometry(changed):
 
 @pytest.mark.parametrize("target_case", ["changed", "removed", "unprotected", "same"])
 @pytest.mark.parametrize("unmaterialized", [False, True])
+@pytest.mark.parametrize("wrapped", [False, True])
 def test_native_only_protection_must_survive_current_copy_installation(
-    target_case, unmaterialized
+    target_case, unmaterialized, wrapped
 ):
     from datetime import datetime, timezone
 
@@ -93,6 +94,30 @@ def test_native_only_protection_must_survive_current_copy_installation(
         properties={"legacy_candidate_id": "PBO-X", "option_key": "reuse"},
     )
     snapshot.package.objects.append(row)
+
+    def wrapper(proof, projected_row, rebound=False):
+        manual = {
+            "object_uuid": str(projected_row.fw_uuid),
+            "actor_id": proof["actor"],
+            "reason": "Separate working protection",
+            "request_id": "original-working-request",
+            "value_digest": fingerprint(projected_row),
+        }
+        if rebound:
+            manual["rebound_from_uuid"] = str(row.fw_uuid)
+        return {
+            **proof,
+            "native_origin_lock": dict(proof),
+            "working_lock_source": {
+                "project_uuid": str(bindings.project_uuid),
+                "object_uuid": manual["object_uuid"],
+                "lock": manual,
+                "lock_digest": fingerprint(manual),
+            },
+        }
+
+    if wrapped and not unmaterialized:
+        scene.metadata["staged_manual_locks"]["PBO-X"] = wrapper(lock, row)
     if unmaterialized:
         snapshot.source_binding["working_state"] = WorkingState(
             stage_reviews={
@@ -124,6 +149,12 @@ def test_native_only_protection_must_survive_current_copy_installation(
             else {"PBO-X": lock}
         },
     )
+    if wrapped and target_case != "unprotected":
+        rebound_row = row.model_copy(deep=True)
+        rebound_row.fw_uuid = bindings.resolve("candidate", "PBO-X", scope="new-reuse")
+        target_scene.metadata["staged_manual_locks"]["PBO-X"] = wrapper(
+            lock, rebound_row, True
+        )
     source = SimpleNamespace(
         checkpoint=SimpleNamespace(
             input_binding=effective_input_binding(projected.request)
@@ -155,3 +186,60 @@ def test_native_only_protection_must_survive_current_copy_installation(
     replacement.geometry.coordinates = [10, 0]
     with pytest.raises(SceneError):
         rebind_locks(snapshot, after, state, effective_locks=effective.locks)
+
+
+@pytest.mark.parametrize("changed", ["actor", "request_id", "digest", "removed"])
+def test_native_working_origin_cannot_be_replaced_during_namespace_transfer(changed):
+    from copy import deepcopy
+
+    from cad2gis.commands.adapters.current_inputs import _require_native_protection
+    from cad2gis.scene.models import fingerprint
+
+    snapshot, _, bindings = fixture()
+    row = snapshot.package.objects[0]
+    native_value = {"candidate_id": "PBO-X", "geometry": [0, 0]}
+    core = {
+        "actor": "original-designer",
+        "reason": "Native protection",
+        "value_digest": fingerprint(native_value),
+    }
+    manual = {
+        "object_uuid": str(row.fw_uuid),
+        "actor_id": core["actor"],
+        "reason": "Working protection",
+        "request_id": "original-approval",
+        "value_digest": fingerprint(row),
+    }
+    before = {
+        **core,
+        "native_origin_lock": dict(core),
+        "working_lock_source": {
+            "project_uuid": str(bindings.project_uuid),
+            "object_uuid": manual["object_uuid"],
+            "lock": manual,
+            "lock_digest": fingerprint(manual),
+        },
+    }
+    after = deepcopy(before)
+    if changed == "removed":
+        after.pop("working_lock_source")
+    elif changed == "digest":
+        after["working_lock_source"]["lock_digest"] = "0" * 64
+    else:
+        after["working_lock_source"]["lock"][
+            "actor_id" if changed == "actor" else "request_id"
+        ] = "different-origin"
+        after["working_lock_source"]["lock_digest"] = fingerprint(
+            after["working_lock_source"]["lock"]
+        )
+    scene = SimpleNamespace(
+        candidate_objects=[
+            SimpleNamespace(candidate_id="PBO-X", to_record=lambda: native_value)
+        ],
+        candidate_relations=[],
+        metadata={"staged_manual_locks": {"PBO-X": after}},
+    )
+    with pytest.raises(SceneError):
+        _require_native_protection(
+            scene, "PBO-X", before, project_uuid=bindings.project_uuid
+        )

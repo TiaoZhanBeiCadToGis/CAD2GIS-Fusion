@@ -86,10 +86,15 @@ receipt contract when an old pending context is refused. It does not rewrite
 the approved intent into the new protocol version.
 
 Installation checks effective native protection as well as WorkingState locks.
-The selected copy must retain the exact original native lock and its approved
+The selected copy must retain the original native protection and its approved
 proposal; an unmaterialized stage lock also requires its original decision proof
 in every target option. Missing proofs, changed values or missing candidates
 refuse installation. Namespace rebinding does not fabricate a second lock owner.
+Verified working-lock UUID references and their value hashes may change with the
+namespace; the original actor, approval request and native decision remain bound,
+and actual candidate business values are checked separately. A conflicting or
+missing working origin still refuses installation. The legacy stage-unlock
+inventory includes1.11 and refuses unsupported generator contracts.
 
 Confirmed contradictory permission, endpoint or carrier claims cannot prove a
 legal path or shared carrier and produce `PLANNING_EVIDENCE_CONFLICT`. Boolean

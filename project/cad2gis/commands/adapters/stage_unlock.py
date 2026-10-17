@@ -56,9 +56,10 @@ def _unmaterialized_sources(host, selected, origin, candidate):
         if (
             record['state'] != 'COMPLETED' or record['result']['status'] != 'SUCCEEDED'
             or record['intent']['request']['command_id'] not in GENERATION_COMMANDS
-            or record['plan']['native_semantic']['regeneration'].get('generator_contract') not in {'1.9', '1.10'}
         ):
             continue
+        if record['plan']['native_semantic']['regeneration'].get('generator_contract') not in {'1.9', '1.10', '1.11'}:
+            raise SceneError('CAPABILITY_UNAVAILABLE', reason='STAGE_LEGACY_GENERATION_ADAPTER_REQUIRED')
         source = selected if record['execution_id'] == selected.record['execution_id'] else host._generation_source(record['execution_id'])
         for scene in source.reviewed.scenarios:
             if scene.metadata.get('staged_manual_locks', {}).get(candidate, {}).get('decision_digest') == digest:
