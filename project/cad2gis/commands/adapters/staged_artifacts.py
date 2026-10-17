@@ -295,7 +295,7 @@ def _candidate_binding(host, projected, checkpoint, generation_id, *, generator=
 
 
 def reconstruct(host, root, job):
-    if job.get("generator_contract") == "1.9":
+    if job.get("generator_contract") in {"1.9", "1.10"}:
         handler = getattr(host, "_reconstruct_incremental", None)
         if handler is None:
             raise SceneError("CAPABILITY_UNAVAILABLE", reason="INCREMENTAL_ADAPTER_REQUIRED")

@@ -1,0 +1,36 @@
+{
+  "$id": "urn:fiberweave:g1:1.10:RecomputeParameters",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "changed_object_uuids": {
+      "items": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Changed Object Uuids",
+      "type": "array"
+    },
+    "policy_ref": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Policy Ref",
+      "type": "string"
+    },
+    "reason": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Reason",
+      "type": "string"
+    }
+  },
+  "required": [
+    "policy_ref",
+    "changed_object_uuids",
+    "reason"
+  ],
+  "title": "RecomputeParameters",
+  "type": "object"
+}

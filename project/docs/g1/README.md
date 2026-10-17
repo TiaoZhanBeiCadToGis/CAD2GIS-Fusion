@@ -27,6 +27,10 @@ connectivity, unverified relations and unapplied L0 candidates in a domain API.
 [read-only hypothetical impact](NETWORK_IMPACT.md) extend this domain layer.
 Engineering approval/application and native consumer acceptance remain later gates.
 
+[G3 1.10 planning controls](PLANNING_CONTROLS.md) add an explicitly negotiated
+service for actual shared PBO location overrides and coordinated persisted-lock
+release/inverse transactions. The default read provider keeps its original scope.
+
 ## Public survey packages
 
 From `project/`, with an existing public survey package:

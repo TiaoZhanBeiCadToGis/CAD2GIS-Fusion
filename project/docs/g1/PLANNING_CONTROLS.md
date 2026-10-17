@@ -1,0 +1,27 @@
+# G3 1.10 research planning and persisted protections
+
+Consumers explicitly negotiate `PlanningProjectService` and the 1.10 catalog. Published 1.0–1.9 schemas and goldens retain their versions. Every write uses the existing preview, exact diff/artifact approval, execution and receipt flow; Agent WRITE exposure remains NONE. Outputs remain `NOT_PUBLISHED` and `construction_grade=false`.
+
+| Command | Behavior |
+|---|---|
+| `design.read_generation` | Read algorithm proposal digest, PBO WKB/CRS and separate original stage-lock proof in addition to existing native lock proofs. Select a row with a nonempty algorithm proposal digest for a PBO object; a stage can also contain relation candidates. |
+| `review.read_lock_proofs` | Read the exact selected original stage/native proof and the complete separate working-lock digest map, bounded to100 entries, without running algorithms. |
+| `design.apply_pbo_location` | Create a new copy from an exact completed base generation and modify a shared research PBO Point before real downstream algorithms execute. |
+| `review.release_locks` | Enumerate all registered copies carrying the selected original protection and release their native locks plus explicitly proven working locks. |
+| `review.undo_lock_release` | Reverse the latest successful coordinated release, preserving the original protection values and the release/undo audit. |
+
+For manual location changes, use `base_execution_id`, an exact generated `candidate_uuid` and `stage_run_id`, the algorithm `before_proposal_digest`, matching `crs`, finite `x/y`, safe `output_name`, `reason`, and explicit `apply_to_all_occurrences=true`. Only PBO_PLANNING BOITE/PBO Point objects are adapted. Capacity, demand, service relations, code, facts and evidence grades stay unchanged. Arbitrary polylines, relations, other stages and implicit option-only edits refuse. Existing native MODIFY records are not silently broadcast to the shared node. Unadapted root-native REJECT or NEEDS_INFORMATION records block shared location changes until their original scope is explicitly resolved or adapted; regeneration must not discard them.
+
+The typed override records the original checkpoint and fact binding, original proposal digest, actor, reason and aware time. PBO constraints/report and stage identity are rebuilt. Aggregation, logical tree, access, carrier routing, cable capacity and final review consume that actual node; unchanged audit, demand and service-domain payloads are reused. No-op and later routing-only runs keep the location. Changed facts, rules or producer require an explicit rebase rather than replaying stale overrides. Rejected original business values remain rejected when a later override attempts to restore them.
+
+Approving a manual generation seals its checkpoint and complete source/working context. Execution and restart load the sealed result and do not rerun approved algorithms. The new copy has its own candidate identity namespace; installing it as the current engineering design and rebinding map consumers are separate G3 work.
+
+Coordinated release requires the original selected lock digest, explicit all-occurrences scope and a complete `working_lock_digests` map for any working protections in that scope. Stage selection uses `generation_execution_id` and the reader's `stage_lock_digest`; registered-native selection omits that generation ID and uses the original native proof. The preview shows every native lock, workspace and option, plus the complete working protection change. Different owners, independent conflicting origins, stale values and unadapted source-copy journals refuse.
+
+Use `review.read_lock_proofs` with the same candidate/generation selection to obtain these proofs. A whole-option working protection must be explicitly released before a candidate release can mutate that option. Registered copies without a supported1.9/1.10 checkpoint adapter cause an explicit legacy-adapter refusal; the command never silently omits them. Old stage-only release also checks1.10 materializations, and the old registered-native release refuses when a coordinated scope is required.
+
+The execution store reserves one prepared transaction per native target and publishes the working state once. A partially written native sequence leaves the project PENDING. Managed reads and further writes refuse until exact recovery completes; retries do not duplicate events or project revisions. Each immutable source, inspected copy and journal prefix is rechecked, including targets not chosen for mutation. The workspace manifest binds every field except the native review's mutable `workspace_state` cache; journal prefixes prove the actual review state. Direct unmanaged inspection of individual journal files is outside the project publication boundary and can observe a prepared prefix during failure.
+
+Undo references `release_execution_id`, must be the latest project change and must be performed by the original actor. It restores the complete original native and working lock records and reactivates the original stage protection without rewriting its timestamp. Release and inverse events remain in the audit. A later lock or intervening write requires a new explicit operation; ordinary managed UNDO continues to refuse persisted metadata changes.
+
+These are research planning controls for the existing EJA02 BASE adapter. They do not establish ECHO-Net, engineering acceptance, current-copy installation, arbitrary project/layer adapters or production-scale crash/network-filesystem guarantees.

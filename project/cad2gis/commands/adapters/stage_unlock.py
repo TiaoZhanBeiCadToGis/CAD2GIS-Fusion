@@ -55,7 +55,7 @@ def _unmaterialized_sources(host, selected, origin, candidate):
         if (
             record['state'] != 'COMPLETED' or record['result']['status'] != 'SUCCEEDED'
             or record['intent']['request']['command_id'] not in GENERATION_COMMANDS
-            or record['plan']['native_semantic']['regeneration'].get('generator_contract') != '1.9'
+            or record['plan']['native_semantic']['regeneration'].get('generator_contract') not in {'1.9', '1.10'}
         ):
             continue
         source = selected if record['execution_id'] == selected.record['execution_id'] else host._generation_source(record['execution_id'])

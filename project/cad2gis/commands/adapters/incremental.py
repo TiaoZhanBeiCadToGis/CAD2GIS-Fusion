@@ -129,7 +129,7 @@ class IncrementalProjectService(StagedProjectService):
             for pointer in released.get("materialization_sources", []):
                 check_source_pointer(self, pointer)
         entry = record["plan"]["native_semantic"].get("regeneration")
-        if entry is not None and entry.get("generator_contract") == "1.9":
+        if entry is not None and entry.get("generator_contract") in {"1.9", "1.10"}:
             _, job, _ = open_job(self, entry["generation_ref"], entry["generation_manifest_sha256"])
             if job["base_source"] is not None:
                 check_source_pointer(self, job["base_source"])
@@ -138,7 +138,7 @@ class IncrementalProjectService(StagedProjectService):
     def _publishing_parent(self, record, project, path):
         super()._publishing_parent(record, project, path)
         entry = record["plan"]["native_semantic"].get("regeneration")
-        if entry is not None and entry.get("generator_contract") == "1.9":
+        if entry is not None and entry.get("generator_contract") in {"1.9", "1.10"}:
             _, job, _ = open_job(self, entry["generation_ref"], entry["generation_manifest_sha256"])
             if job["base_source"] is not None:
                 check_source_pointer(self, job["base_source"])
@@ -164,7 +164,7 @@ class IncrementalProjectService(StagedProjectService):
 
     def _result(self, record, project, journal, data, *, error=None, source=None):
         entry = record["plan"].get("native_semantic", {}).get("regeneration")
-        if error is None and entry is not None and entry.get("generator_contract") == "1.9":
+        if error is None and entry is not None and entry.get("generator_contract") in {"1.9", "1.10"}:
             data = {**data, **{key: entry[key] for key in (
                 "checkpoint_digest", "business_input_digest", "base_execution_id", "executed_stages",
                 "stage_decision_count", "superseded_stage_decision_count",

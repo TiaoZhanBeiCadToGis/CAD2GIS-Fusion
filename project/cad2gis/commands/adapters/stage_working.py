@@ -49,7 +49,9 @@ def checkpoint_runs(checkpoint):
 
 
 def review_decisions(host, previous, snapshot, *, for_read=False):
-    incoming = [StageDecision.from_record(x["decision"]) for x in records(snapshot)]
+    undone = set(state_of(snapshot).stage_reviews.get('undone_release_requests', []))
+    incoming = [StageDecision.from_record(x["decision"]) for x in records(snapshot)
+                if x['request_id'] not in undone]
     if previous is None:
         if incoming:
             raise SceneError("CAPABILITY_UNAVAILABLE", reason="STAGED_REVIEW_BASE_REQUIRED")

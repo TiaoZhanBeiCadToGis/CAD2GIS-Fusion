@@ -153,6 +153,11 @@ class ReviewProjectService:
         }
 
     def _view(self, source, project, audits):
+        if not getattr(self, 'supports_planning_controls', False) and any(
+            row['plan'].get('native_semantic', {}).get('working_state', {}).get('stage_reviews', {}).get('control_contract') == '1.10'
+            and row['result']['status'] == 'SUCCEEDED' for row in self.store.records()
+        ):
+            raise SceneError('CAPABILITY_UNAVAILABLE', reason='PLANNING_CONTROL_ADAPTER_REQUIRED')
         if not self.supports_stage_reviews and any(
             row["plan"].get("native_semantic", {}).get("working_state", {}).get("stage_reviews")
             and row["result"]["status"] == "SUCCEEDED"

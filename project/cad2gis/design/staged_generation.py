@@ -121,6 +121,7 @@ class StagedCheckpoint:
     producer_digest: str
     content_digest: str
     rejected_proposals: Mapping = field(default_factory=dict)
+    pbo_overrides: tuple = ()
 
     def basis(self):
         scenario = self.result.request.scenario
@@ -147,6 +148,8 @@ class StagedCheckpoint:
         }
         if self.rejected_proposals:
             basis["rejected_proposals"] = record(self.rejected_proposals)
+        if self.pbo_overrides:
+            basis["pbo_overrides"] = record(self.pbo_overrides)
         return basis
 
     def verify(self):
@@ -324,6 +327,27 @@ def generate_effective_staged(request, *, previous=None, changed_stages=(), deci
     )
 
 
+def generate_overridden_staged(request, *, previous=None, changed_stages=(), decisions=None, overrides=()):
+    """Explicit adapter: add audited locations to the shared real PBO node."""
+    from .pbo_overrides import PboLocationOverride
+
+    history = tuple(previous.pbo_overrides) if previous else ()
+    seen = {fingerprint(x.to_record()) for x in history}
+    for value in overrides:
+        if not isinstance(value, PboLocationOverride):
+            raise StageContractError('PBO_OVERRIDE_INVALID')
+        if fingerprint(value.to_record()) in seen:
+            continue
+        if previous is None or value.source_checkpoint_digest != previous.content_digest:
+            raise StageContractError('PBO_OVERRIDE_SOURCE_CHANGED')
+        history += (value,)
+        seen.add(fingerprint(value.to_record()))
+    return _generate_staged(
+        request, previous=previous, changed_stages=changed_stages, decisions=decisions,
+        effective_business_input=True, pbo_overrides=history,
+    )
+
+
 def effective_input_binding(request):
     planner = Eja02PlannerInput.from_scenario(
         request.scenario, project_id=request.project_id,
@@ -349,7 +373,7 @@ def with_stage_decisions(checkpoint, *, decisions):
 
 
 def _generate_staged(
-    request, *, previous, changed_stages, decisions, effective_business_input,
+    request, *, previous, changed_stages, decisions, effective_business_input, pbo_overrides=None,
 ):
     from .access_planning import plan_eja02_access_points, plan_eja02_carrier_routes
     from .aggregation import generate_eja02_aggregation_plans
@@ -388,6 +412,8 @@ def _generate_staged(
         if not isinstance(previous, StagedCheckpoint):
             raise StageContractError("STAGED_CHECKPOINT_INVALID")
         previous.verify()
+        if previous.pbo_overrides and pbo_overrides is None:
+            raise StageContractError('PBO_OVERRIDE_ADAPTER_REQUIRED')
         if previous.result.request.scenario.scenario_id != request.scenario.scenario_id:
             raise StageContractError("STAGED_SCENARIO_CONFLICT")
     context = RuleExecutionContext(
@@ -423,6 +449,14 @@ def _generate_staged(
         )
     input_binding = fingerprint(input_basis)
     producer = producer_binding()
+    overrides = tuple(pbo_overrides or ())
+    if overrides and previous and (
+        previous.input_binding != input_binding or previous.rule_binding != rule_binding
+        or previous.producer_digest != producer
+    ):
+        raise StageContractError('PBO_OVERRIDE_REBASE_REQUIRED')
+    if overrides != (previous.pbo_overrides if previous else ()):
+        changed.add(S.PBO_PLANNING)
     if (
         previous is None
         or previous.input_binding != input_binding
@@ -461,17 +495,19 @@ def _generate_staged(
         "service",
         lambda: plan_eja02_service_domain(planner, demand, **kwargs),
     )
+    def build_pbo():
+        from .pbo_overrides import apply_pbo_overrides
+
+        result = plan_eja02_pbos(
+            planner, demand, service, registry=registry,
+            execution_context=context, generated_at=now,
+        )
+        return apply_pbo_overrides(result, planner, input_binding, overrides, generated_at=now)
+
     pbo = run(
         S.PBO_PLANNING,
         "pbo",
-        lambda: plan_eja02_pbos(
-            planner,
-            demand,
-            service,
-            registry=registry,
-            execution_context=context,
-            generated_at=now,
-        ),
+        build_pbo,
     )
     common = (audit.stage_run, demand.stage_run, service.stage_run, pbo.stage_run)
     options = []
@@ -622,5 +658,6 @@ def _generate_staged(
         producer,
         "",
         rejected_proposals=memory,
+        pbo_overrides=overrides,
     )
     return replace(checkpoint, content_digest=fingerprint(checkpoint.basis()))

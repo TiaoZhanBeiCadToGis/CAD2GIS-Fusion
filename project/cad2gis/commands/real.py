@@ -132,7 +132,7 @@ class RealCommandProvider:
         allowed_channel: Literal["QGIS", "SCRIPT", "AGENT"],
         actor_id: str,
         contract_version: Literal[
-            "1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9"
+            "1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9", "1.10"
         ] = "1.0",
     ):
         if allowed_channel not in {"QGIS", "SCRIPT", "AGENT"}:
@@ -161,6 +161,7 @@ class RealCommandProvider:
             "1.7",
             "1.8",
             "1.9",
+            "1.10",
         }:
             if contract_version == "1.1":
                 from . import v1_1 as versioned
@@ -178,6 +179,8 @@ class RealCommandProvider:
                 from . import v1_7 as versioned
             elif contract_version == "1.8":
                 from . import v1_8 as versioned
+            elif contract_version == '1.10':
+                from . import v1_10 as versioned
             else:
                 from . import v1_9 as versioned
 
@@ -244,6 +247,7 @@ class RealCommandProvider:
             "1.7",
             "1.8",
             "1.9",
+            "1.10",
         } and key in {
             "scene.inspect",
             "context.inspect",

@@ -40,6 +40,7 @@ _NAMES = {
     "models": "CandidateKind CandidateObject CandidateRelation ConstraintResult ConstraintStatus DesignStatus",
     "option_scoring": "Eja02OptionScore",
     "pbo_planning": "PboPlanningResult ServiceDomainResult",
+    "pbo_overrides": "PboLocationOverride",
     "rule_authority": "RuleExecutionMode",
     "stage_review": "StageFinding StageFindingSeverity",
     "staged_generation": "StagedCheckpoint",
@@ -144,12 +145,15 @@ def _decode(value, budget, depth=0):
             raise StageContractError("STAGED_CHECKPOINT_INVALID")
         expected = {x.name for x in model_fields}
         missing = expected - set(value["fields"])
-        legacy_rejections = cls is StagedCheckpoint and missing == {"rejected_proposals"}
-        if set(value["fields"]) - expected or missing and not legacy_rejections:
+        legacy_defaults = cls is StagedCheckpoint and missing <= {"rejected_proposals", "pbo_overrides"}
+        if set(value["fields"]) - expected or missing and not legacy_defaults:
             raise StageContractError("STAGED_CHECKPOINT_INVALID")
         data = {key: child(item) for key, item in value["fields"].items()}
-        if legacy_rejections:
-            data["rejected_proposals"] = {}
+        if legacy_defaults:
+            if 'rejected_proposals' in missing:
+                data['rejected_proposals'] = {}
+            if 'pbo_overrides' in missing:
+                data['pbo_overrides'] = ()
         result = cls(**{field.name: data[field.name] for field in model_fields if field.init})
         for field in model_fields:
             if not field.init and _encode(getattr(result, field.name)) != _encode(data[field.name]):

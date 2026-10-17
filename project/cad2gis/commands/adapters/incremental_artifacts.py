@@ -38,7 +38,7 @@ from .staged_artifacts import (
 )
 from .survey import _sha
 
-GENERATION_COMMANDS = {"design.regenerate_working_copy", "design.regenerate_affected"}
+GENERATION_COMMANDS = {"design.regenerate_working_copy", "design.regenerate_affected", "design.apply_pbo_location"}
 
 
 @dataclass(frozen=True)
@@ -52,6 +52,7 @@ class GenerationSource:
     binding: dict
     raw_scenarios: dict
     reviewed: object
+    coordinated_event_count: int = 0
 
 
 def open_generation(host, execution_id):
@@ -65,7 +66,8 @@ def open_generation(host, execution_id):
         raise SceneError("NOT_FOUND", reason="COMPLETED_GENERATION_REQUIRED")
     expected = record["plan"]["native_semantic"]["regeneration"]
     root, job, _ = open_job(host, expected["generation_ref"], expected["generation_manifest_sha256"])
-    if job.get("generator_contract") != "1.9":
+    supported = {'1.9', '1.10'} if getattr(host, 'supports_planning_controls', False) else {'1.9'}
+    if job.get("generator_contract") not in supported:
         raise SceneError("CAPABILITY_UNAVAILABLE", reason="INCREMENTAL_CHECKPOINT_REQUIRED")
     checkpoint = read_checkpoint(
         relative_file(root, "result_checkpoint.json"), expected_digest=expected["checkpoint_digest"],
@@ -77,8 +79,9 @@ def open_generation(host, execution_id):
     if binding["project_uuid"] != str(host.bindings.project_uuid):
         raise SceneError("CONTEXT_MISMATCH")
     raw = _read_json(relative_file(root, "review_base_scenarios.json"))
+    controlled = getattr(host, '_known_generation_events', lambda *_: 0)(execution_id, workspace)
     return GenerationSource(record, root, job, checkpoint, workspace, lineage, binding, raw,
-                            read_engineering_review_snapshot(workspace.path))
+                            read_engineering_review_snapshot(workspace.path), controlled)
 
 
 def source_pointer(source):
@@ -101,7 +104,7 @@ def check_source_pointer(host, pointer):
 
 
 def source_reviews_require_adapter(source):
-    return source.reviewed.event_count != len(_carry_intents(source.lineage)[0])
+    return source.reviewed.event_count != len(_carry_intents(source.lineage)[0]) + source.coordinated_event_count
 
 
 def ensure_source_reviews_supported(source):
@@ -113,7 +116,8 @@ def _latest_generation(host):
     rows = [x for x in host.store.records()
             if x["intent"]["request"]["command_id"] in GENERATION_COMMANDS
             and stored_result(x["result"]).status == "SUCCEEDED"
-            and x["plan"].get("native_semantic", {}).get("regeneration", {}).get("generator_contract") == "1.9"]
+            and x["plan"].get("native_semantic", {}).get("regeneration", {}).get("generator_contract") in
+            ({'1.9', '1.10'} if getattr(host, 'supports_planning_controls', False) else {'1.9'})]
     return max(rows, key=lambda x: x["result"]["receipt"]["revision_after"]) if rows else None
 
 
@@ -174,7 +178,7 @@ def prepare_incremental_job(host, req, snapshot, params):
                 raise SceneError("INVALID_REQUEST", reason="GENERATION_DESTINATION_EXISTS")
             _active_modifications(host)
             previous_source = None
-            if req.command_id == "design.regenerate_affected":
+            if req.command_id in {"design.regenerate_affected", "design.apply_pbo_location"}:
                 previous_source = open_generation(host, params["base_execution_id"])
             else:
                 latest = _latest_generation(host)
@@ -199,7 +203,12 @@ def prepare_incremental_job(host, req, snapshot, params):
                 previous = previous_source.checkpoint if previous_source else None
                 decisions = host._review_decisions(previous, snapshot)
                 changed = params["changed_stages"] if req.command_id == "design.regenerate_affected" else ["INPUT_AUDIT"]
-                checkpoint = generate_effective_staged(request, previous=previous, changed_stages=changed, decisions=decisions)
+                builder = getattr(host, '_build_incremental_checkpoint', None)
+                checkpoint = (
+                    builder(req, snapshot, previous_source, request, previous, changed, decisions, params, now)
+                    if builder else generate_effective_staged(request, previous=previous,
+                                                              changed_stages=changed, decisions=decisions)
+                )
                 if checkpoint.result.option_count == 0:
                     raise SceneError("CAPABILITY_UNAVAILABLE", reason="STAGED_GENERATION_BLOCKED",
                                      blocked_reason_codes=list(checkpoint.result.blocked_reason_codes))
@@ -220,7 +229,8 @@ def prepare_incremental_job(host, req, snapshot, params):
                 (staging / "review_base_scenarios.json").write_text(json.dumps(raw, ensure_ascii=False, allow_nan=False), encoding="utf-8")
                 write_checkpoint(staging / "result_checkpoint.json", checkpoint)
                 job = {
-                    "generator_contract": "1.9", "generation_id": str(req.request_id),
+                    "generator_contract": host.request_type.model_fields['contract_version'].default,
+                    "generation_id": str(req.request_id),
                     "request_digest": fingerprint(req), "snapshot_digest": fingerprint(snapshot),
                     "effective_input_digest": projected.content_digest, "generated_at": now.isoformat(),
                     "registration": registration(host.generation_template),
