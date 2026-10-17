@@ -15,6 +15,7 @@ from .stage_working import (
     _stage_job,
     _target,
     records,
+    require_unlocked_options,
     review_decisions,
     working_impact,
 )
@@ -84,6 +85,10 @@ def stage_unlock_plan(host, req, snapshot, params):
         raise SceneError('INVALID_REQUEST', reason='REVIEW_LOCK_OWNER_CONFLICT')
     if proposal_digests(source, candidate) != origin['proposal_digests']:
         raise SceneError('VERSION_CONFLICT', reason='STAGE_LOCK_VALUE_CHANGED')
+    require_unlocked_options(host, snapshot, (
+        option for option, entries in source.binding['candidate_identity_map'].items()
+        if candidate in entries
+    ))
     materialization_sources = _unmaterialized_sources(host, source, origin, candidate)
     stage_params = {**params, 'stage_run_id': origin['decision']['stage_run_id'], 'decision': 'ACCEPT'}
     _target(source, stage_params)

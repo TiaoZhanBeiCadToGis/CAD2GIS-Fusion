@@ -25,7 +25,12 @@ from .incremental_artifacts import (
     source_pointer,
 )
 from .stage_unlock import active_record, proposal_digests
-from .stage_working import _stage_job, review_decisions, working_impact
+from .stage_working import (
+    _stage_job,
+    require_unlocked_options,
+    review_decisions,
+    working_impact,
+)
 from .staged_artifacts import open_job
 from .survey import _sha
 from .working_state import WorkingState, overlay, state_of
@@ -183,11 +188,11 @@ def release_plan(host, req, snapshot, params):
         origin = {'native_lock': lock, 'native_option': selected_option}
     sources = _generations(host)
     native = host._native()
-    for option in native.workspace.options:
-        if (selected_option is None or option.option_key == selected_option) and any(
-            x.candidate_id == candidate for x in (*option.scenario.candidate_objects, *option.scenario.candidate_relations)
-        ) and str(host.bindings.resolve('option', option.option_key)) in state.locks:
-            raise SceneError('INVALID_REQUEST', reason='MANUAL_OPTION_LOCK_CONFLICT')
+    option_keys = {selected_option} if selected_option is not None else {
+        option for option, entries in selected.binding['candidate_identity_map'].items()
+        if candidate in entries
+    }
+    require_unlocked_options(host, snapshot, option_keys)
     targets = []
     references = {}
     workspaces = [(None, native, None)] + [

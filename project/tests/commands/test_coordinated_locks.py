@@ -207,6 +207,44 @@ def test_option_lock_cannot_be_bypassed_by_candidate_release(tmp_path, eja02_des
     assert value.read_snapshot().context() == before
 
 
+@pytest.mark.parametrize('relation', [False, True])
+def test_unmaterialized_stage_unlock_alias_preserves_all_containing_option_locks(tmp_path, eja02_design, relation):
+    value = service(tmp_path, eja02_design)
+    _, initial, _ = generated(value)
+    params = pbo_params(value, initial.execution_id)
+    source = value._generation_source(initial.execution_id)
+    if relation:
+        candidate = source.checkpoint.nodes['pbo'].candidate_relations[0].candidate_id
+        params['candidate_uuid'] = next(item['candidate_uuid'] for entries in source.binding['candidate_identity_map'].values()
+                                        for cid, item in entries.items() if cid == candidate)
+    execute(value, 'review.apply_stage_decision', {
+        'generation_execution_id': str(initial.execution_id), 'candidate_uuid': params['candidate_uuid'],
+        'stage_run_id': params['stage_run_id'], 'decision': 'LOCK',
+        'reason': 'Original unmaterialized shared protection', 'apply_to_all_occurrences': True,
+    })
+    origin = value.read_snapshot().source_binding['working_state']['stage_reviews']['decisions'][-1]
+    # Protect another containing option, not just the selected occurrence.
+    selected_option = next(option for option, entries in source.binding['candidate_identity_map'].items()
+                           if any(item['candidate_uuid'] == params['candidate_uuid'] for item in entries.values()))
+    protected_option = next(option for option in source.binding['candidate_identity_map'] if option != selected_option)
+    execute(value, 'review.set_manual_lock', {
+        'object_uuids': [str(value.bindings.resolve('option', protected_option))],
+        'locked': True, 'reason': 'Protect a different shared occurrence option',
+    })
+    before = value.read_snapshot()
+    for command in ('review.release_locks', 'review.unlock_persisted'):
+        result = ReviewCommandProvider(service=value).preview(request(value, command, {
+            'generation_execution_id': str(initial.execution_id), 'candidate_uuid': params['candidate_uuid'],
+            'lock_digest': fingerprint(origin), 'apply_to_all_occurrences': True,
+            'reason': 'Every entry point must preserve containing option protection',
+        }))
+        assert result.status == 'FAILED', (command, result.to_record())
+        assert result.error.details['reason'] == 'MANUAL_OPTION_LOCK_CONFLICT'
+        after = value.read_snapshot()
+        assert after.context() == before.context()
+        assert after.source_binding['working_state'] == before.source_binding['working_state']
+
+
 def test_partial_generated_release_refuses_unmanaged_root_journal_drift(tmp_path, eja02_design):
     from cad2gis.design.engineering_workspace_review import EngineeringReviewSession
 

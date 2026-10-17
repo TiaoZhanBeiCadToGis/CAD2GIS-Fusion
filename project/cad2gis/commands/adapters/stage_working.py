@@ -36,6 +36,12 @@ from .incremental_artifacts import (
 from .working_state import state_of
 
 
+def require_unlocked_options(host, snapshot, option_keys):
+    locks = state_of(snapshot).locks
+    if any(str(host.bindings.resolve('option', key)) in locks for key in set(option_keys)):
+        raise SceneError('INVALID_REQUEST', reason='MANUAL_OPTION_LOCK_CONFLICT')
+
+
 def records(snapshot):
     value = state_of(snapshot).stage_reviews.get("decisions", [])
     if not isinstance(value, list) or not all(isinstance(x, dict) for x in value):
