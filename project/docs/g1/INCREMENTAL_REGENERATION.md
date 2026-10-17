@@ -31,3 +31,56 @@ Business-input identity excludes changes that only affect audit context. Approva
 Supported generation input remains EJA02 BASE public survey facts and the existing evidenced resources. Unsupported working design layers, topology relations, native proposal modifications and independent source-copy native review semantics refuse rather than being silently omitted. Current engineering candidate installation, UUID remapping, map comparison, QGIS/Agent presentation and broader project adapters remain separate work.
 
 All outputs retain `NOT_PUBLISHED` and `construction_grade=false`. The three existing candidate algorithms remain research algorithms and are not ECHO-Net.
+
+## Opt-in 1.11 current-design handoff
+
+`CurrentDesignProjectService` adds human-only `design.install_generation` with
+`generation_execution_id` and `reason`. A completed registered generation is
+selected through the same exact preview, diff, artifact approval and Root SQLite
+publication as other working transactions. `workspace_path`, the project/scene
+UUIDs, original facts and Root audit stay anchored to the original project.
+Ordinary object, relation, evidence and comparison reads use the installed
+generation's candidate namespace. Consumers must refresh context and selection
+after installation; stale revisions fail.
+
+`design.read_current` returns the chosen generation and installation execution,
+generation digest, explicit previous/current identity links (including removed
+candidates), and report freshness. Facts retain their canonical UUIDs. A lock may
+follow a namespace change only when its approved business value is unchanged;
+missing, ambiguous or changed locked proposals refuse installation. Native
+Root-only candidate review remains unavailable for the installed namespace until
+its scoped adapter is supplied; stage-scoped controls remain explicit.
+
+`report_status=CURRENT` means the evaluated copy, facts, policy and producer match.
+It does not mean a failed validation passed. `REQUIRED` requires re-evaluation;
+old reports remain in history. Restart and exact retry use the persisted pointer;
+a pending publication blocks managed reads until recovery. Old hosts explicitly
+refuse a project that needs current-design projection.
+
+## Opt-in 1.11 G2 evidence-led preview
+
+The common provider exposes `topology.propose_network` only with trusted registered
+planning policies. Parameters select a policy, optional endpoint UUIDs and levels.
+The command supports Agent PREVIEW, has no execution payload and returns sealed,
+context-bound artifacts without a project receipt or geometry edits.
+
+- Shared carriers require matching confirmed carrier-use evidence. Cable geometry
+  overlap alone is returned as pending confirmation; it never merges cables.
+- L1 requires an explicit evidenced project tolerance and usable metric CRS.
+  Its proposal includes the original and proposed point, distance and evidence.
+- L2 enumerates bounded distinct paths on confirmed legal facilities with explicit
+  endpoints and matching geometries. Expansion, frontier and hop budgets report
+  truncation; queued paths retain identities rather than copied geometry. Ranking
+  does not approve a path.
+- L3 can link a registered network policy using `l3_network_policy_ref`. The
+  capacity/service/root preflight returns PASS, FAIL or UNVERIFIABLE with actual
+  capacity checks and issues. PASS covers that stated evidence scope; the design
+  oracle remains required and no device/partition design is generated.
+
+Missing permissions, unresolved endpoints, unknown units and exhausted search
+limits stay visible. No generic engineering tolerance, construction-grade
+certification or ECHO-Net completion is implied.
+
+Recovery through an upgraded host preserves the original 1.9/1.10 result and
+receipt contract when an old pending context is refused. It does not rewrite
+the approved intent into the new protocol version.

@@ -1,0 +1,18 @@
+{
+  "$id": "urn:fiberweave:g1:1.11:FreezeSnapshotParameters",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "reason": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Reason",
+      "type": "string"
+    }
+  },
+  "required": [
+    "reason"
+  ],
+  "title": "FreezeSnapshotParameters",
+  "type": "object"
+}

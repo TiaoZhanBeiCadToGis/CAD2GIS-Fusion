@@ -1,0 +1,17 @@
+{
+  "$id": "urn:fiberweave:g1:1.11:EvidenceParameters",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "evidence_uuid": {
+      "format": "uuid",
+      "title": "Evidence Uuid",
+      "type": "string"
+    }
+  },
+  "required": [
+    "evidence_uuid"
+  ],
+  "title": "EvidenceParameters",
+  "type": "object"
+}

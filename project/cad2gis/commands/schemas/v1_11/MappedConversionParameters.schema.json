@@ -1,0 +1,71 @@
+{
+  "$defs": {
+    "IdentityMapping": {
+      "additionalProperties": false,
+      "properties": {
+        "source_uuid": {
+          "description": "Imported EngineeringObject.fw_uuid; not SourceRecord.source_uuid",
+          "format": "uuid",
+          "title": "Source Uuid",
+          "type": "string"
+        },
+        "target_digest": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Target Digest",
+          "type": "string"
+        },
+        "target_uuid": {
+          "description": "Existing canonical EngineeringObject.fw_uuid",
+          "format": "uuid",
+          "title": "Target Uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_uuid",
+        "target_uuid",
+        "target_digest"
+      ],
+      "title": "IdentityMapping",
+      "type": "object"
+    }
+  },
+  "$id": "urn:fiberweave:g1:1.11:MappedConversionParameters",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "artifact_manifest_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Artifact Manifest Sha256",
+      "type": "string"
+    },
+    "artifact_ref": {
+      "format": "uuid",
+      "title": "Artifact Ref",
+      "type": "string"
+    },
+    "identity_mappings": {
+      "items": {
+        "$ref": "#/$defs/IdentityMapping"
+      },
+      "maxItems": 200,
+      "minItems": 1,
+      "title": "Identity Mappings",
+      "type": "array"
+    },
+    "reason": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Reason",
+      "type": "string"
+    }
+  },
+  "required": [
+    "artifact_ref",
+    "artifact_manifest_sha256",
+    "reason",
+    "identity_mappings"
+  ],
+  "title": "MappedConversionParameters",
+  "type": "object"
+}

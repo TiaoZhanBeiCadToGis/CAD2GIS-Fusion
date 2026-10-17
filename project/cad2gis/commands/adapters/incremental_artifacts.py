@@ -27,7 +27,7 @@ from cad2gis.scene.models import fingerprint
 from cad2gis.scene.package import _read_json
 from cad2gis.scene.service import SceneError
 
-from .generation_input import project_working_input
+from .generation_input import bindings_for, project_working_input
 from .staged_artifacts import (
     _candidate_binding,
     _path,
@@ -66,7 +66,7 @@ def open_generation(host, execution_id):
         raise SceneError("NOT_FOUND", reason="COMPLETED_GENERATION_REQUIRED")
     expected = record["plan"]["native_semantic"]["regeneration"]
     root, job, _ = open_job(host, expected["generation_ref"], expected["generation_manifest_sha256"])
-    supported = {'1.9', '1.10'} if getattr(host, 'supports_planning_controls', False) else {'1.9'}
+    supported = {'1.9', '1.10', '1.11'} if getattr(host, 'supports_planning_controls', False) else {'1.9'}
     if job.get("generator_contract") not in supported:
         raise SceneError("CAPABILITY_UNAVAILABLE", reason="INCREMENTAL_CHECKPOINT_REQUIRED")
     checkpoint = read_checkpoint(
@@ -117,7 +117,7 @@ def _latest_generation(host):
             if x["intent"]["request"]["command_id"] in GENERATION_COMMANDS
             and stored_result(x["result"]).status == "SUCCEEDED"
             and x["plan"].get("native_semantic", {}).get("regeneration", {}).get("generator_contract") in
-            ({'1.9', '1.10'} if getattr(host, 'supports_planning_controls', False) else {'1.9'})]
+            ({'1.9', '1.10', '1.11'} if getattr(host, 'supports_planning_controls', False) else {'1.9'})]
     return max(rows, key=lambda x: x["result"]["receipt"]["revision_after"]) if rows else None
 
 
@@ -144,7 +144,7 @@ def reconstruct_incremental(host, root, job):
     checkpoint.verify_current()
     snapshot = ReadSnapshot.model_validate(_read_json(relative_file(root, "working_snapshot.json")))
     template = replace(host.generation_template, generated_at=datetime.fromisoformat(job["generated_at"]))
-    projected = project_working_input(snapshot, template, bindings=host.bindings,
+    projected = project_working_input(snapshot, template, bindings=bindings_for(host),
                                      native_workspace=host._generation_workspace())
     if projected.content_digest != job["effective_input_digest"]:
         raise SceneError("PREVIEW_MISMATCH", reason="WORKING_INPUT_CHANGED")
@@ -192,7 +192,7 @@ def prepare_incremental_job(host, req, snapshot, params):
                 now = datetime.now(timezone.utc)
                 projected = project_working_input(
                     snapshot, replace(host.generation_template, generated_at=now),
-                    bindings=host.bindings, native_workspace=host._generation_workspace(),
+                    bindings=bindings_for(host), native_workspace=host._generation_workspace(),
                 )
                 _source(projected, staging / "effective_input.gpkg")
                 scenario = replace(projected.request.scenario, source_fingerprints={

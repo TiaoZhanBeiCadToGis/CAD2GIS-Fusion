@@ -23,8 +23,10 @@ class ReviewCommandProvider:
         self.service = service
         self._version = service.request_type.model_fields["contract_version"].default
         self._request_type = service.request_type
-        if self._version in {"1.6", "1.7", "1.8", "1.9", "1.10"}:
-            if self._version == '1.10':
+        if self._version in {"1.6", "1.7", "1.8", "1.9", "1.10", "1.11"}:
+            if self._version == '1.11':
+                from .v1_11 import descriptors as working_descriptors
+            elif self._version == '1.10':
                 from .v1_10 import descriptors as working_descriptors
             elif self._version == "1.9":
                 from .v1_9 import descriptors as working_descriptors
@@ -59,7 +61,7 @@ class ReviewCommandProvider:
             conversion_service = adapters["conversion_service"]
         else:
             self._descriptors = descriptors
-        if self._version not in {"1.6", "1.7", "1.8", "1.9", "1.10"} and (network_service is None) != (
+        if self._version not in {"1.6", "1.7", "1.8", "1.9", "1.10", "1.11"} and (network_service is None) != (
             impact_service is None
         ):
             raise ValueError("both preview services are required")
@@ -129,7 +131,7 @@ class ReviewCommandProvider:
 
         self._conversion = None
         if conversion_service is not None:
-            if self._version not in {"1.6", "1.7", "1.8", "1.9", "1.10"}:
+            if self._version not in {"1.6", "1.7", "1.8", "1.9", "1.10", "1.11"}:
                 raise ValueError("conversion commits require negotiated 1.6 host")
             service._host(conversion_service, service.read_snapshot())
             self._conversion = ConversionCommandProvider(
@@ -156,6 +158,7 @@ class ReviewCommandProvider:
                 row.command_id: row.model_copy(update={"implementation": "REAL"})
                 for row in self._descriptors()
                 if row.command_id in self.service.review_commands
+                or row.command_id in getattr(self.service, 'preview_commands', ())
                 or row.command_id in getattr(self.service, "read_commands", ())
             }
         )
@@ -187,6 +190,8 @@ class ReviewCommandProvider:
             return self.service.preview(request, cancelled=cancelled)
         if req.command_id == "conversion.preview" and self._conversion is not None:
             return self._conversion.preview(req, cancelled=cancelled)
+        if req.command_id in getattr(self.service, 'preview_commands', ()):
+            return self.service.preview(req, cancelled=cancelled)
         if req.command_id in self.service.review_commands:
             return self.service.preview(req, cancelled=cancelled)
         if isinstance(self._read, NetworkCommandProvider):

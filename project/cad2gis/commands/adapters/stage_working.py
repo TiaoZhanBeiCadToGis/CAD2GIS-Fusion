@@ -26,7 +26,7 @@ from cad2gis.scene.models import fingerprint
 from cad2gis.scene.package import _read_json
 from cad2gis.scene.service import SceneError
 
-from .generation_input import project_working_input
+from .generation_input import bindings_for, project_working_input
 from .incremental_artifacts import (
     check_source_pointer,
     ensure_source_reviews_supported,
@@ -38,7 +38,11 @@ from .working_state import state_of
 
 def require_unlocked_options(host, snapshot, option_keys):
     locks = state_of(snapshot).locks
-    if any(str(host.bindings.resolve('option', key)) in locks for key in set(option_keys)):
+    keys = set(option_keys)
+    identities = {str(host.bindings.resolve('option', key)) for key in keys}
+    identities.update(str(row.fw_uuid) for row in snapshot.package.objects
+        if row.object_type == 'DESIGN_OPTION' and row.properties.get('option_key') in keys)
+    if identities & locks.keys():
         raise SceneError('INVALID_REQUEST', reason='MANUAL_OPTION_LOCK_CONFLICT')
 
 
@@ -173,7 +177,7 @@ def stage_plan(host, req, snapshot, params):
             raise SceneError("INVALID_REQUEST", reason="STAGE_RESOLUTION_EVIDENCE_REQUIRED")
         if not set(params["resolution_evidence_uuids"]) <= set(evidence):
             raise SceneError("NOT_FOUND", reason="STAGE_RESOLUTION_EVIDENCE_NOT_FOUND")
-    projected = project_working_input(snapshot, host.generation_template, bindings=host.bindings,
+    projected = project_working_input(snapshot, host.generation_template, bindings=bindings_for(host),
                                      native_workspace=host._generation_workspace())
     if effective_input_binding(projected.request) != source.checkpoint.input_binding and not resolving:
         raise SceneError("VERSION_CONFLICT", reason="STAGED_CANDIDATE_STALE")

@@ -25,7 +25,7 @@ from cad2gis.scene.models import fingerprint
 from cad2gis.scene.package import _read_json
 from cad2gis.scene.service import SceneError
 
-from .generation_input import project_working_input
+from .generation_input import bindings_for, project_working_input
 from .survey import _sha
 
 
@@ -295,7 +295,7 @@ def _candidate_binding(host, projected, checkpoint, generation_id, *, generator=
 
 
 def reconstruct(host, root, job):
-    if job.get("generator_contract") in {"1.9", "1.10"}:
+    if job.get("generator_contract") in {"1.9", "1.10", "1.11"}:
         handler = getattr(host, "_reconstruct_incremental", None)
         if handler is None:
             raise SceneError("CAPABILITY_UNAVAILABLE", reason="INCREMENTAL_ADAPTER_REQUIRED")
@@ -315,7 +315,7 @@ def reconstruct(host, root, job):
     projected = project_working_input(
         snapshot,
         template,
-        bindings=host.bindings,
+        bindings=bindings_for(host),
         native_workspace=host._generation_workspace(),
     )
     projected.verify()
@@ -387,7 +387,7 @@ def prepare_job(host, req, snapshot, params):
                 projected = project_working_input(
                     snapshot,
                     template,
-                    bindings=host.bindings,
+                    bindings=bindings_for(host),
                     native_workspace=host._generation_workspace(),
                 )
                 _source(projected, staging / "effective_input.gpkg")

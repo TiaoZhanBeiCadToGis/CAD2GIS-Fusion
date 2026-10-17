@@ -1,0 +1,229 @@
+{
+  "$id": "urn:fiberweave:g1:1.11:CoordinatedLockData",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "affected_object_count": {
+      "minimum": 0,
+      "title": "Affected Object Count",
+      "type": "integer"
+    },
+    "construction_grade": {
+      "const": false,
+      "default": false,
+      "title": "Construction Grade",
+      "type": "boolean"
+    },
+    "content_digest": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Content Digest"
+    },
+    "coordinated_request_id": {
+      "format": "uuid",
+      "title": "Coordinated Request Id",
+      "type": "string"
+    },
+    "decision_id": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Decision Id"
+    },
+    "draft_version_id": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Draft Version Id"
+    },
+    "legacy_base_event_count": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Legacy Base Event Count"
+    },
+    "legacy_option_revisions": {
+      "anyOf": [
+        {
+          "patternProperties": {
+            "\\S": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "propertyNames": {
+            "minLength": 1
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Legacy Option Revisions"
+    },
+    "locked_object_count": {
+      "minimum": 0,
+      "title": "Locked Object Count",
+      "type": "integer"
+    },
+    "missing_items": {
+      "items": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "title": "Missing Items",
+      "type": "array"
+    },
+    "native_option_key": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Native Option Key"
+    },
+    "native_revision_after": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Native Revision After"
+    },
+    "native_revision_before": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Native Revision Before"
+    },
+    "operation": {
+      "enum": [
+        "RELEASE",
+        "UNDO_RELEASE"
+      ],
+      "title": "Operation",
+      "type": "string"
+    },
+    "publication_status": {
+      "const": "NOT_PUBLISHED",
+      "default": "NOT_PUBLISHED",
+      "title": "Publication Status",
+      "type": "string"
+    },
+    "recompute_status": {
+      "enum": [
+        "REQUIRED",
+        "PASS",
+        "FAIL",
+        "UNVERIFIABLE",
+        "NOT_REQUESTED"
+      ],
+      "title": "Recompute Status",
+      "type": "string"
+    },
+    "release_execution_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Release Execution Id"
+    },
+    "released_native_lock_count": {
+      "minimum": 0,
+      "title": "Released Native Lock Count",
+      "type": "integer"
+    },
+    "released_working_lock_count": {
+      "minimum": 0,
+      "title": "Released Working Lock Count",
+      "type": "integer"
+    },
+    "requires_revalidation": {
+      "default": false,
+      "title": "Requires Revalidation",
+      "type": "boolean"
+    },
+    "scope": {
+      "const": "LOGICAL_DRAFT",
+      "default": "LOGICAL_DRAFT",
+      "title": "Scope",
+      "type": "string"
+    },
+    "working_digest": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Working Digest",
+      "type": "string"
+    }
+  },
+  "required": [
+    "working_digest",
+    "affected_object_count",
+    "locked_object_count",
+    "recompute_status",
+    "missing_items",
+    "coordinated_request_id",
+    "released_native_lock_count",
+    "released_working_lock_count",
+    "operation"
+  ],
+  "title": "CoordinatedLockData",
+  "type": "object"
+}

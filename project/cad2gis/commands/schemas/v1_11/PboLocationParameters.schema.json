@@ -1,0 +1,73 @@
+{
+  "$id": "urn:fiberweave:g1:1.11:PboLocationParameters",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "apply_to_all_occurrences": {
+      "const": true,
+      "title": "Apply To All Occurrences",
+      "type": "boolean"
+    },
+    "base_execution_id": {
+      "format": "uuid",
+      "title": "Base Execution Id",
+      "type": "string"
+    },
+    "before_proposal_digest": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Before Proposal Digest",
+      "type": "string"
+    },
+    "candidate_uuid": {
+      "format": "uuid",
+      "title": "Candidate Uuid",
+      "type": "string"
+    },
+    "crs": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Crs",
+      "type": "string"
+    },
+    "output_name": {
+      "maxLength": 80,
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Output Name",
+      "type": "string"
+    },
+    "reason": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Reason",
+      "type": "string"
+    },
+    "stage_run_id": {
+      "pattern": "^SR-[0-9A-F]{20}$",
+      "title": "Stage Run Id",
+      "type": "string"
+    },
+    "x": {
+      "title": "X",
+      "type": "number"
+    },
+    "y": {
+      "title": "Y",
+      "type": "number"
+    }
+  },
+  "required": [
+    "output_name",
+    "reason",
+    "base_execution_id",
+    "candidate_uuid",
+    "stage_run_id",
+    "before_proposal_digest",
+    "crs",
+    "x",
+    "y",
+    "apply_to_all_occurrences"
+  ],
+  "title": "PboLocationParameters",
+  "type": "object"
+}

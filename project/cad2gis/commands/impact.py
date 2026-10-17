@@ -38,7 +38,11 @@ class ImpactCommandProvider(NetworkCommandProvider):
         ):
             raise ValueError("network and impact host bindings must match")
         self._impact = impact_service
-        if contract_version == '1.10':
+        if contract_version == '1.11':
+            from .v1_11 import CommandPreviewV1_11
+
+            self._impact_preview_type = CommandPreviewV1_11
+        elif contract_version == '1.10':
             from .v1_10 import CommandPreviewV1_10
 
             self._impact_preview_type = CommandPreviewV1_10

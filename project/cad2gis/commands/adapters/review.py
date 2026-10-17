@@ -153,6 +153,11 @@ class ReviewProjectService:
         }
 
     def _view(self, source, project, audits):
+        if not getattr(self, 'supports_current_design', False) and any(
+            row['plan'].get('native_semantic', {}).get('working_state', {}).get('stage_reviews', {}).get('installed_generation')
+            and row['result']['status'] == 'SUCCEEDED' for row in self.store.records()
+        ):
+            raise SceneError('CAPABILITY_UNAVAILABLE', reason='CURRENT_DESIGN_ADAPTER_REQUIRED')
         if not getattr(self, 'supports_planning_controls', False) and any(
             row['plan'].get('native_semantic', {}).get('working_state', {}).get('stage_reviews', {}).get('control_contract') == '1.10'
             and row['result']['status'] == 'SUCCEEDED' for row in self.store.records()
@@ -617,18 +622,24 @@ class ReviewProjectService:
         req = execution.request
         from ..v1_7 import CommandReceiptV1_7, CommandResultV1_7
         from ..v1_8 import CommandReceiptV1_8, CommandResultV1_8
+        from ..v1_9 import CommandReceiptV1_9, CommandResultV1_9
+        from ..v1_10 import CommandReceiptV1_10, CommandResultV1_10
 
         receipt_type = {
             "1.5": CommandReceiptV1_5,
             "1.6": CommandReceiptV1_6,
             "1.7": CommandReceiptV1_7,
             "1.8": CommandReceiptV1_8,
+            "1.9": CommandReceiptV1_9,
+            "1.10": CommandReceiptV1_10,
         }.get(req.contract_version, self.receipt_type)
         result_type = {
             "1.5": CommandResultV1_5,
             "1.6": CommandResultV1_6,
             "1.7": CommandResultV1_7,
             "1.8": CommandResultV1_8,
+            "1.9": CommandResultV1_9,
+            "1.10": CommandResultV1_10,
         }.get(req.contract_version, self.result_type)
         status = "FAILED" if error else "SUCCEEDED"
         receipt = receipt_type(

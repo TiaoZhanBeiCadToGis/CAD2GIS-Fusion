@@ -41,7 +41,7 @@ def _generations(host):
     for row in host.store.records():
         if (row['state'] == 'COMPLETED' and row['result']['status'] == 'SUCCEEDED'
                 and row['intent']['request']['command_id'] in GENERATION_COMMANDS):
-            if row['plan'].get('native_semantic', {}).get('regeneration', {}).get('generator_contract') not in {'1.9', '1.10'}:
+            if row['plan'].get('native_semantic', {}).get('regeneration', {}).get('generator_contract') not in {'1.9', '1.10', '1.11'}:
                 raise SceneError('CAPABILITY_UNAVAILABLE', reason='COORDINATED_LEGACY_GENERATION_ADAPTER_REQUIRED')
             source = host._generation_source(row['execution_id'])
             ensure_source_reviews_supported(source)

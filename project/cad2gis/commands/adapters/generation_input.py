@@ -21,6 +21,11 @@ from cad2gis.survey_scenarios.models import (
 from .survey import reject_hidden_assignment
 from .working_state import state_of
 
+
+def bindings_for(host):
+    selector = getattr(host, '_generation_bindings', None)
+    return selector() if selector else host.bindings
+
 _DESIGN_LAYERS = {"BOITE", "CABLE", "ZPM", "ZNRO"}
 _METADATA_FIELDS = {
     "raw_fields",

@@ -1,0 +1,18 @@
+{
+  "$id": "urn:fiberweave:g1:1.11:FetchParameters",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "provider": {
+      "default": "OSM",
+      "enum": [
+        "OSM",
+        "LOCAL"
+      ],
+      "title": "Provider",
+      "type": "string"
+    }
+  },
+  "title": "FetchParameters",
+  "type": "object"
+}

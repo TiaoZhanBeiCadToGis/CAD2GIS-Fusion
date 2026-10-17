@@ -1,0 +1,24 @@
+{
+  "$id": "urn:fiberweave:g1:1.11:UndoLockReleaseParameters",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "reason": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Reason",
+      "type": "string"
+    },
+    "release_execution_id": {
+      "format": "uuid",
+      "title": "Release Execution Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "release_execution_id",
+    "reason"
+  ],
+  "title": "UndoLockReleaseParameters",
+  "type": "object"
+}

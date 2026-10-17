@@ -17,7 +17,7 @@ from cad2gis.design.staged_generation import effective_input_binding, producer_b
 from cad2gis.scene.models import fingerprint
 from cad2gis.scene.service import SceneError
 
-from .generation_input import project_working_input
+from .generation_input import bindings_for, project_working_input
 from .incremental_artifacts import (
     GENERATION_COMMANDS,
     check_source_pointer,
@@ -129,7 +129,7 @@ class IncrementalProjectService(StagedProjectService):
             for pointer in released.get("materialization_sources", []):
                 check_source_pointer(self, pointer)
         entry = record["plan"]["native_semantic"].get("regeneration")
-        if entry is not None and entry.get("generator_contract") in {"1.9", "1.10"}:
+        if entry is not None and entry.get("generator_contract") in {"1.9", "1.10", "1.11"}:
             _, job, _ = open_job(self, entry["generation_ref"], entry["generation_manifest_sha256"])
             if job["base_source"] is not None:
                 check_source_pointer(self, job["base_source"])
@@ -138,7 +138,7 @@ class IncrementalProjectService(StagedProjectService):
     def _publishing_parent(self, record, project, path):
         super()._publishing_parent(record, project, path)
         entry = record["plan"]["native_semantic"].get("regeneration")
-        if entry is not None and entry.get("generator_contract") in {"1.9", "1.10"}:
+        if entry is not None and entry.get("generator_contract") in {"1.9", "1.10", "1.11"}:
             _, job, _ = open_job(self, entry["generation_ref"], entry["generation_manifest_sha256"])
             if job["base_source"] is not None:
                 check_source_pointer(self, job["base_source"])
@@ -164,7 +164,7 @@ class IncrementalProjectService(StagedProjectService):
 
     def _result(self, record, project, journal, data, *, error=None, source=None):
         entry = record["plan"].get("native_semantic", {}).get("regeneration")
-        if error is None and entry is not None and entry.get("generator_contract") in {"1.9", "1.10"}:
+        if error is None and entry is not None and entry.get("generator_contract") in {"1.9", "1.10", "1.11"}:
             data = {**data, **{key: entry[key] for key in (
                 "checkpoint_digest", "business_input_digest", "base_execution_id", "executed_stages",
                 "stage_decision_count", "superseded_stage_decision_count",
@@ -194,7 +194,7 @@ class IncrementalProjectService(StagedProjectService):
             offset, limit = params["offset"], params["limit"]
             end = offset + limit
             try:
-                projected = project_working_input(snapshot, self.generation_template, bindings=self.bindings,
+                projected = project_working_input(snapshot, self.generation_template, bindings=bindings_for(self),
                                                  native_workspace=self._generation_workspace())
                 current = (
                     effective_input_binding(projected.request) == source.checkpoint.input_binding

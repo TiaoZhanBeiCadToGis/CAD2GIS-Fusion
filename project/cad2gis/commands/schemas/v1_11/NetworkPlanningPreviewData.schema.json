@@ -1,0 +1,669 @@
+{
+  "$defs": {
+    "CapacityCheck": {
+      "additionalProperties": false,
+      "properties": {
+        "allocatable_quantity": {
+          "default": null,
+          "title": "Allocatable Quantity",
+          "type": "null"
+        },
+        "allocated": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Allocated"
+        },
+        "capacity": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Capacity"
+        },
+        "consumer_count": {
+          "minimum": 0,
+          "title": "Consumer Count",
+          "type": "integer"
+        },
+        "evidence_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Evidence Uuids",
+          "type": "array"
+        },
+        "known_demand": {
+          "minimum": 0,
+          "title": "Known Demand",
+          "type": "integer"
+        },
+        "missing_items": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Missing Items",
+          "type": "array"
+        },
+        "relation_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Relation Uuids",
+          "type": "array"
+        },
+        "resource_uuid": {
+          "format": "uuid",
+          "title": "Resource Uuid",
+          "type": "string"
+        },
+        "rule_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "UNVERIFIABLE"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "unit": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rule_id",
+        "resource_uuid",
+        "unit",
+        "status",
+        "capacity",
+        "allocated",
+        "known_demand",
+        "consumer_count",
+        "evidence_uuids",
+        "relation_uuids",
+        "missing_items"
+      ],
+      "title": "CapacityCheck",
+      "type": "object"
+    },
+    "Geometry": {
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Point",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 2,
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "MultiPoint",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "LineString",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "minItems": 2,
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "MultiLineString",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "items": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 3,
+                    "minItems": 2,
+                    "type": "array"
+                  },
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Polygon",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "items": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 3,
+                    "minItems": 2,
+                    "type": "array"
+                  },
+                  "minItems": 4,
+                  "type": "array"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "MultiPolygon",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "items": {
+                    "items": {
+                      "items": {
+                        "type": "number"
+                      },
+                      "maxItems": 3,
+                      "minItems": 2,
+                      "type": "array"
+                    },
+                    "minItems": 4,
+                    "type": "array"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            }
+          }
+        }
+      ],
+      "properties": {
+        "coordinates": {
+          "items": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Coordinates",
+          "type": "array"
+        },
+        "type": {
+          "enum": [
+            "Point",
+            "MultiPoint",
+            "LineString",
+            "MultiLineString",
+            "Polygon",
+            "MultiPolygon"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "coordinates"
+      ],
+      "title": "Geometry",
+      "type": "object"
+    },
+    "IssueRecord": {
+      "additionalProperties": true,
+      "properties": {
+        "blocks_publication": {
+          "title": "Blocks Publication",
+          "type": "boolean"
+        },
+        "evidence_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Evidence Uuids",
+          "type": "array"
+        },
+        "fw_uuid": {
+          "format": "uuid",
+          "title": "Fw Uuid",
+          "type": "string"
+        },
+        "map_geometry": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Geometry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "message_key": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Message Key",
+          "type": "string"
+        },
+        "object_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Object Uuids",
+          "type": "array"
+        },
+        "rule_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "INFO",
+            "WARNING",
+            "ERROR",
+            "BLOCKER"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "suggested_command": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Suggested Command"
+        }
+      },
+      "required": [
+        "fw_uuid",
+        "rule_id",
+        "severity",
+        "blocks_publication",
+        "message_key"
+      ],
+      "title": "IssueRecord",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "NetworkPlanningCandidate": {
+      "additionalProperties": false,
+      "properties": {
+        "before_geometry": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Geometry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "candidate_uuid": {
+          "format": "uuid",
+          "title": "Candidate Uuid",
+          "type": "string"
+        },
+        "evidence_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Evidence Uuids",
+          "type": "array"
+        },
+        "from_uuid": {
+          "format": "uuid",
+          "title": "From Uuid",
+          "type": "string"
+        },
+        "geometry": {
+          "$ref": "#/$defs/Geometry"
+        },
+        "length_m": {
+          "minimum": 0,
+          "title": "Length M",
+          "type": "number"
+        },
+        "level": {
+          "enum": [
+            "L1",
+            "L2"
+          ],
+          "title": "Level",
+          "type": "string"
+        },
+        "route_segment_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Route Segment Uuids",
+          "type": "array"
+        },
+        "rule_version": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Rule Version",
+          "type": "string"
+        },
+        "status": {
+          "const": "REVIEW_REQUIRED",
+          "default": "REVIEW_REQUIRED",
+          "title": "Status",
+          "type": "string"
+        },
+        "to_uuid": {
+          "format": "uuid",
+          "title": "To Uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "candidate_uuid",
+        "level",
+        "from_uuid",
+        "to_uuid",
+        "geometry",
+        "length_m",
+        "evidence_uuids",
+        "rule_version"
+      ],
+      "title": "NetworkPlanningCandidate",
+      "type": "object"
+    },
+    "SharedCarrier": {
+      "additionalProperties": false,
+      "properties": {
+        "cable_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Cable Uuids",
+          "type": "array"
+        },
+        "corridor_uuid": {
+          "format": "uuid",
+          "title": "Corridor Uuid",
+          "type": "string"
+        },
+        "evidence_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Evidence Uuids",
+          "type": "array"
+        },
+        "route_segment_uuid": {
+          "format": "uuid",
+          "title": "Route Segment Uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "corridor_uuid",
+        "route_segment_uuid",
+        "cable_uuids",
+        "evidence_uuids"
+      ],
+      "title": "SharedCarrier",
+      "type": "object"
+    }
+  },
+  "$id": "urn:fiberweave:g1:1.11:NetworkPlanningPreviewData",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "artifact_manifest_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Artifact Manifest Sha256",
+      "type": "string"
+    },
+    "artifact_ref": {
+      "format": "uuid",
+      "title": "Artifact Ref",
+      "type": "string"
+    },
+    "candidates": {
+      "items": {
+        "$ref": "#/$defs/NetworkPlanningCandidate"
+      },
+      "title": "Candidates",
+      "type": "array"
+    },
+    "construction_grade": {
+      "const": false,
+      "default": false,
+      "title": "Construction Grade",
+      "type": "boolean"
+    },
+    "input_digest": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Input Digest",
+      "type": "string"
+    },
+    "l3_capacity_checks": {
+      "items": {
+        "$ref": "#/$defs/CapacityCheck"
+      },
+      "title": "L3 Capacity Checks",
+      "type": "array"
+    },
+    "l3_evidence_scope": {
+      "const": "CAPACITY_SERVICE_ROOT",
+      "default": "CAPACITY_SERVICE_ROOT",
+      "title": "L3 Evidence Scope",
+      "type": "string"
+    },
+    "l3_evidence_status": {
+      "default": "UNVERIFIABLE",
+      "enum": [
+        "PASS",
+        "FAIL",
+        "UNVERIFIABLE"
+      ],
+      "title": "L3 Evidence Status",
+      "type": "string"
+    },
+    "l3_issue_records": {
+      "items": {
+        "$ref": "#/$defs/IssueRecord"
+      },
+      "title": "L3 Issue Records",
+      "type": "array"
+    },
+    "l3_network_fingerprint": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "L3 Network Fingerprint"
+    },
+    "l3_policy_digest": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "L3 Policy Digest"
+    },
+    "missing_items": {
+      "items": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "title": "Missing Items",
+      "type": "array"
+    },
+    "overlap_pending": {
+      "items": {
+        "items": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "title": "Overlap Pending",
+      "type": "array"
+    },
+    "policy_digest": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Policy Digest",
+      "type": "string"
+    },
+    "publication_status": {
+      "const": "NOT_PUBLISHED",
+      "default": "NOT_PUBLISHED",
+      "title": "Publication Status",
+      "type": "string"
+    },
+    "search_truncated": {
+      "default": false,
+      "title": "Search Truncated",
+      "type": "boolean"
+    },
+    "shared_carriers": {
+      "items": {
+        "$ref": "#/$defs/SharedCarrier"
+      },
+      "title": "Shared Carriers",
+      "type": "array"
+    }
+  },
+  "required": [
+    "input_digest",
+    "policy_digest",
+    "shared_carriers",
+    "overlap_pending",
+    "candidates",
+    "missing_items",
+    "artifact_ref",
+    "artifact_manifest_sha256"
+  ],
+  "title": "NetworkPlanningPreviewData",
+  "type": "object"
+}
