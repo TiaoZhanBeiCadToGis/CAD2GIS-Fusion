@@ -141,8 +141,13 @@ def test_new_shared_stage_lock_does_not_overwrite_an_independent_native_origin(t
     _, initial, _ = execute(value, 'design.regenerate_working_copy', {
         'output_name': 'independent_native_source', 'reason': 'Keep original single-option protection',
     })
-    output = read_generation(value, initial.execution_id, option_key=option_key, stage='PBO_PLANNING', limit=100)
-    row = next(x for x in output.data['items'] if x['native_candidate_id'] == candidate)
+    source = value._generation_source(initial.execution_id)
+    candidate_uuid = source.binding['candidate_identity_map'][option_key][candidate]['candidate_uuid']
+    output = read_generation(value, initial.execution_id, option_key=option_key,
+                             candidate_uuid=candidate_uuid, stage='PBO_PLANNING', limit=1)
+    assert output.page.total == len(output.data['items']) == 1
+    row = output.data['items'][0]
+    assert row['native_candidate_id'] == candidate
     params = {
         'generation_execution_id': str(initial.execution_id), 'candidate_uuid': row['candidate_uuid'],
         'stage_run_id': next(x['stage_run_id'] for x in row['stage_runs'] if x['stage'] == 'PBO_PLANNING'),
