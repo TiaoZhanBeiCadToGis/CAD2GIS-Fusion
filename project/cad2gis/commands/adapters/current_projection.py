@@ -137,7 +137,7 @@ def project_source(host, source, selected, generation=None):
     return ReadSnapshot.model_validate(result.to_record())
 
 
-def rebind_locks(before, after, state):
+def rebind_locks(before, after, state, *, effective_locks=None):
     old = {
         str(row.fw_uuid): row
         for row in [*before.package.objects, *before.package.topology]
@@ -157,6 +157,7 @@ def rebind_locks(before, after, state):
         for row in [*after.package.objects, *after.package.topology]
     }
     locks = dict(state.locks)
+    protected = locks if effective_locks is None else effective_locks
     links = []
     for key, row in old.items():
         match = proposal_key(row)
@@ -172,8 +173,8 @@ def rebind_locks(before, after, state):
                 "status": "REBOUND" if target else "REMOVED",
             }
         )
-        if key in locks:
-            lock = locks[key]
+        if key in protected:
+            lock = protected[key]
             if (
                 lock.get("value_digest") != fingerprint(row)
                 or target is None
@@ -182,12 +183,13 @@ def rebind_locks(before, after, state):
                 raise SceneError(
                     "VERSION_CONFLICT", reason="INSTALL_MANUAL_LOCK_VALUE_CONFLICT"
                 )
-            locks.pop(key)
-            locks[str(target.fw_uuid)] = {
-                **lock,
-                "object_uuid": str(target.fw_uuid),
-                "value_digest": fingerprint(target),
-                "rebound_from_uuid": key,
-            }
+            if key in locks:
+                locks.pop(key)
+                locks[str(target.fw_uuid)] = {
+                    **lock,
+                    "object_uuid": str(target.fw_uuid),
+                    "value_digest": fingerprint(target),
+                    "rebound_from_uuid": key,
+                }
     state.locks = locks
     return sorted(links, key=lambda x: x["previous_uuid"])

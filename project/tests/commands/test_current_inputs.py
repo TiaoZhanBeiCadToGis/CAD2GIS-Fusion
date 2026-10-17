@@ -40,3 +40,118 @@ def test_installation_matches_actual_current_public_fact_geometry(changed):
         assert exc.value.details["reason"] == "INSTALLATION_INPUT_CHANGED"
     else:
         check_install_inputs(host, source, snapshot)
+
+
+@pytest.mark.parametrize("target_case", ["changed", "removed", "unprotected", "same"])
+@pytest.mark.parametrize("unmaterialized", [False, True])
+def test_native_only_protection_must_survive_current_copy_installation(
+    target_case, unmaterialized
+):
+    from datetime import datetime, timezone
+
+    from cad2gis.commands.adapters.current_inputs import check_install_inputs
+    from cad2gis.commands.adapters.current_projection import rebind_locks
+    from cad2gis.commands.adapters.working_state import WorkingState
+    from cad2gis.design.stages import StageDecision
+    from cad2gis.scene.models import EngineeringObject, Geometry, fingerprint
+
+    snapshot, template, bindings = fixture()
+    native_value = {"candidate_id": "PBO-X", "geometry": [0, 0]}
+    native = SimpleNamespace(candidate_id="PBO-X", to_record=lambda: native_value)
+    lock = {
+        "actor": "original-designer",
+        "reason": "Keep exact location",
+        "value_digest": fingerprint(native_value),
+    }
+    decision = StageDecision(
+        "SR-" + "1" * 20,
+        "PBO-X",
+        "LOCK",
+        lock["actor"],
+        lock["reason"],
+        datetime.now(timezone.utc),
+    )
+    lock.update(
+        stage_run_id=decision.stage_run_id,
+        decision_digest=fingerprint(decision.to_record()),
+        decided_at=decision.decided_at.isoformat(),
+    )
+    scene = SimpleNamespace(
+        candidate_objects=[native],
+        candidate_relations=[],
+        metadata={"staged_manual_locks": {} if unmaterialized else {"PBO-X": lock}},
+        scenario_id="reuse",
+    )
+    active = SimpleNamespace(
+        options=[SimpleNamespace(option_key="reuse", scenario=scene)]
+    )
+    row = EngineeringObject(
+        fw_uuid=bindings.resolve("candidate", "PBO-X", scope="reuse"),
+        object_type="BOITE",
+        state="CANDIDATE",
+        geometry=Geometry(type="Point", coordinates=[0, 0]),
+        properties={"legacy_candidate_id": "PBO-X", "option_key": "reuse"},
+    )
+    snapshot.package.objects.append(row)
+    if unmaterialized:
+        snapshot.source_binding["working_state"] = WorkingState(
+            stage_reviews={
+                "decisions": [
+                    {
+                        "request_id": "original-stage-request",
+                        "decision": decision.to_record(),
+                        "proposal_digests": {"reuse": fingerprint(native_value)},
+                    }
+                ]
+            }
+        ).to_record()
+    projected = project_working_input(
+        snapshot, template, bindings=bindings, native_workspace=active
+    )
+    new_value = (
+        {**native_value, "geometry": [10, 0]}
+        if target_case == "changed"
+        else native_value
+    )
+    target_native = SimpleNamespace(candidate_id="PBO-X", to_record=lambda: new_value)
+    target_scene = SimpleNamespace(
+        scenario_id="reuse",
+        candidate_objects=[] if target_case == "removed" else [target_native],
+        candidate_relations=[],
+        metadata={
+            "staged_manual_locks": {}
+            if target_case == "unprotected"
+            else {"PBO-X": lock}
+        },
+    )
+    source = SimpleNamespace(
+        checkpoint=SimpleNamespace(
+            input_binding=effective_input_binding(projected.request)
+        ),
+        reviewed=SimpleNamespace(scenarios=[target_scene]),
+        workspace=SimpleNamespace(
+            options=[SimpleNamespace(option_key="reuse", scenario=target_scene)]
+        ),
+    )
+    host = SimpleNamespace(
+        generation_template=template,
+        bindings=bindings,
+        _generation_workspace=lambda: active,
+    )
+    if target_case != "same":
+        with pytest.raises(SceneError):
+            check_install_inputs(host, source, snapshot)
+        return
+    effective = check_install_inputs(host, source, snapshot)
+    assert effective.locks[str(row.fw_uuid)]["actor_id"] == "original-designer"
+    after = snapshot.model_copy(deep=True)
+    replacement = after.package.objects[-1]
+    replacement.fw_uuid = bindings.resolve("candidate", "PBO-X", scope="new-reuse")
+    state = WorkingState()
+    rebind_locks(snapshot, after, state, effective_locks=effective.locks)
+    assert (
+        state.locks == {}
+    )  # Native proof remains native, without inventing another lock owner.
+    replacement.geometry.coordinates = [10, 0]
+    with pytest.raises(SceneError):
+        rebind_locks(snapshot, after, state, effective_locks=effective.locks)

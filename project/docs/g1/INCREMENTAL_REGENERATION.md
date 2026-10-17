@@ -84,3 +84,15 @@ certification or ECHO-Net completion is implied.
 Recovery through an upgraded host preserves the original 1.9/1.10 result and
 receipt contract when an old pending context is refused. It does not rewrite
 the approved intent into the new protocol version.
+
+Installation checks effective native protection as well as WorkingState locks.
+The selected copy must retain the exact original native lock and its approved
+proposal; an unmaterialized stage lock also requires its original decision proof
+in every target option. Missing proofs, changed values or missing candidates
+refuse installation. Namespace rebinding does not fabricate a second lock owner.
+
+Confirmed contradictory permission, endpoint or carrier claims cannot prove a
+legal path or shared carrier and produce `PLANNING_EVIDENCE_CONFLICT`. Boolean
+values cannot supply metric tolerance evidence. L3 PASS additionally requires
+matching assembly/issue root sets and proven component reachability to a selected
+root; an existing root object alone is insufficient.

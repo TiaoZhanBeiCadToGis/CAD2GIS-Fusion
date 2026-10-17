@@ -42,20 +42,29 @@ def evaluate_l3(result, package, planning_policy, network_policy, *, cancelled=N
         if x.state in ENGINEERING_STATES and x.object_type in {"SITE", "BOITE"}
     }
     roots = policy.issue_rules.root_uuids
-    root_ready = bool(roots) and set(roots) <= known
+    root_ready = (
+        bool(roots)
+        and set(roots) <= known
+        and set(roots) == set(policy.assembly_rules.root_uuids)
+    )
+    root_reachable = root_ready and all(
+        set(component) & set(roots) for component in network.components
+    )
     capacity_statuses = {row.status for row in inventory.capacity_checks}
     service_gaps = [
         row
         for row in inventory.issues
         if row.rule_id in {"UNCONNECTED_PREMISE", "UNRESOLVED_SERVICE_RELATION"}
     ]
-    if "FAIL" in capacity_statuses:
+    if "FAIL" in capacity_statuses or (root_ready and not root_reachable):
         result.l3_evidence_status = "FAIL"
         result.missing_items.append("L3_CAPACITY_OR_SERVICE_CONSTRAINT_FAILED")
-    elif capacity_statuses == {"PASS"} and root_ready and not service_gaps:
+    elif capacity_statuses == {"PASS"} and root_reachable and not service_gaps:
         result.l3_evidence_status = "PASS"
     else:
         result.l3_evidence_status = "UNVERIFIABLE"
         result.missing_items.append("L3_CAPACITY_AND_SERVICE_EVIDENCE_REQUIRED")
     if not root_ready:
         result.missing_items.append("L3_CONFIRMED_ROOT_REQUIRED")
+    elif not root_reachable:
+        result.missing_items.append("L3_SERVICE_ROOT_UNREACHABLE")

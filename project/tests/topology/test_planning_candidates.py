@@ -324,3 +324,45 @@ def test_l2_resource_budget_reports_truncation_without_inventing_a_path(budget):
     assert result.search_truncated is True
     assert "PLANNING_SEARCH_LIMIT_REACHED" in result.missing_items
     assert all(x.status == "REVIEW_REQUIRED" for x in result.candidates)
+
+
+@pytest.mark.parametrize(
+    "field,bad",
+    [
+        ("legal_use", False),
+        ("facility_endpoints", {"from_uuid": str(uid(1)), "to_uuid": str(uid(4))}),
+    ],
+)
+def test_confirmed_conflicting_facility_evidence_cannot_prove_a_legal_path(field, bad):
+    value = inputs()
+    facility(value, 31, 1, 2)
+    evidence(value, 31, field, bad, 9999)
+    _, propose = api()
+    result = propose(
+        value,
+        policy(value),
+        {
+            "levels": ["L2"],
+            "from_uuid": str(uid(1)),
+            "to_uuid": str(uid(2)),
+        },
+    )
+    assert result.candidates == []
+    assert "PLANNING_EVIDENCE_CONFLICT" in result.missing_items
+
+
+def test_boolean_is_not_metric_tolerance_evidence():
+    value = inputs()
+    evidence(value, 1, "tolerance_m", True, 500)
+    _, propose = api()
+    result = propose(
+        value,
+        policy(value, tolerance_m=1, tolerance_evidence_uuid=uid(500)),
+        {
+            "levels": ["L1"],
+            "from_uuid": str(uid(1)),
+            "to_uuid": str(uid(5)),
+        },
+    )
+    assert result.candidates == []
+    assert "PROJECT_TOLERANCE_EVIDENCE_REQUIRED" in result.missing_items

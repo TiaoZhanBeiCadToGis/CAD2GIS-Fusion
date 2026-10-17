@@ -17,6 +17,16 @@ from .assembly import STRUCTURED_GRADES, _canonical_package
 
 
 def _proof(package, object_uuid, field, expected, *, ids=None):
+    claims = [
+        x
+        for x in package.evidence
+        if x.object_uuid == object_uuid
+        and x.field_name == field
+        and x.confirmed
+        and x.grade in STRUCTURED_GRADES
+    ]
+    if any(fingerprint(x.normalized_value) != fingerprint(expected) for x in claims):
+        return []
     return sorted(
         (
             x.fw_uuid
@@ -239,6 +249,19 @@ def propose_network(package, policy, params, *, cancelled=None, network_policy=N
         candidates=[],
         missing_items=[],
     )
+    claims = defaultdict(set)
+    for row in package.evidence:
+        if (
+            row.confirmed
+            and row.grade in STRUCTURED_GRADES
+            and row.field_name
+            in {"carrier_use", "facility_endpoints", "legal_use", "tolerance_m"}
+        ):
+            claims[row.object_uuid, row.field_name].add(
+                fingerprint(row.normalized_value)
+            )
+    if any(len(values) > 1 for values in claims.values()):
+        result.missing_items.append("PLANNING_EVIDENCE_CONFLICT")
     levels = params.get("levels", [])
     if any(x not in {"L1", "L2", "L3"} for x in levels):
         raise SceneError("INVALID_REQUEST", reason="PLANNING_LEVEL_INVALID")
@@ -297,7 +320,21 @@ def propose_network(package, policy, params, *, cancelled=None, network_policy=N
                 for x in package.evidence
                 if x.fw_uuid == policy.tolerance_evidence_uuid
                 and x.field_name == "tolerance_m"
+                and type(x.normalized_value) in {int, float}
+                and math.isfinite(x.normalized_value)
+                and x.normalized_value > 0
                 and x.normalized_value == policy.tolerance_m
+                and not any(
+                    y.object_uuid == x.object_uuid
+                    and y.field_name == x.field_name
+                    and y.confirmed
+                    and y.grade in STRUCTURED_GRADES
+                    and (
+                        type(y.normalized_value) not in {int, float}
+                        or y.normalized_value != policy.tolerance_m
+                    )
+                    for y in package.evidence
+                )
                 and x.confirmed
                 and x.grade in STRUCTURED_GRADES
             ),

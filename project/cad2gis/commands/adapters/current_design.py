@@ -168,7 +168,7 @@ class CurrentDesignProjectService(PlanningProjectService):
             return semantic, diff
         source = self._generation_source(params["generation_execution_id"])
         source.checkpoint.verify_current()
-        check_install_inputs(self, source, snapshot)
+        inputs = check_install_inputs(self, source, snapshot)
         state = state_of(snapshot).model_copy(deep=True)
         selected = {
             "generation_execution_id": params["generation_execution_id"],
@@ -179,7 +179,9 @@ class CurrentDesignProjectService(PlanningProjectService):
             "reason": params["reason"],
         }
         projected = project_source(self, snapshot, selected, generation=source)
-        selected["identity_links"] = rebind_locks(snapshot, projected, state)
+        selected["identity_links"] = rebind_locks(
+            snapshot, projected, state, effective_locks=inputs.locks
+        )
         state.stage_reviews["installed_generation"] = selected
         state.dirty_uuids = sorted(
             {
