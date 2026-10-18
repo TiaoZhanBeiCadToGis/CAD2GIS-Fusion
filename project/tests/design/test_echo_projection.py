@@ -105,12 +105,26 @@ def test_missing_units_and_unconfirmed_policy_refuse_instead_of_guessing():
         module.project_echo(value, module.EchoResearchPolicy.model_validate(record))
 
 
-def test_unresolved_public_premise_is_not_silently_dropped():
+@pytest.mark.parametrize("state", ["UNKNOWN", "CANDIDATE"])
+def test_unresolved_public_premise_is_not_silently_dropped(state):
     module = projection_api()
     value = package()
     policy = module.EchoResearchPolicy.model_validate(
         policy_record(value.objects[0].fw_uuid)
     )
-    value.objects[1].state = "UNKNOWN"
+    value.objects[1].state = state
     with pytest.raises(ValueError, match="DEMAND_EVIDENCE_REQUIRED"):
         module.project_echo(value, policy)
+
+
+@pytest.mark.parametrize("selected", ["NB_LOC_TOT", "households"])
+def test_conflicting_top_level_demand_aliases_refuse_in_both_directions(selected):
+    module = projection_api()
+    value = package()
+    for row in value.objects[1:]:
+        row.properties["households"] = 2
+    value.objects[1].properties["households"] = 99
+    record = policy_record(value.objects[0].fw_uuid)
+    record["demand_field"] = selected
+    with pytest.raises(ValueError, match="DEMAND_CONFLICT"):
+        module.project_echo(value, module.EchoResearchPolicy.model_validate(record))

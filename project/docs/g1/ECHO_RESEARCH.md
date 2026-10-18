@@ -61,6 +61,10 @@ The native solver is blocking while inside HiGHS; cancellation is checked around
 each bounded solve, not by killing a native thread. Cancelled/invalid incumbents
 cannot be returned as approved designs. A time limit can affect which feasible
 incumbent is available; an existing preview replays its exact sealed result.
+Concurrent retries wait at most10 seconds for the preview lock, observe
+cancellation during acquisition and return a typed TIMEOUT if still busy.
+All known demand aliases must agree; unconfirmed public premise candidates
+must be resolved into facts before generation, rather than silently omitted.
 
 ## Preview authority and persistence
 

@@ -1,6 +1,8 @@
 """Input/producer/policy-bound ECHO previews and independently checked replay."""
 
 import json
+import time
+from contextlib import ExitStack, contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -16,7 +18,7 @@ from cad2gis.design.echo.projection import (
     project_echo,
 )
 from cad2gis.design.echo.solver import solve_echo
-from cad2gis.design.locking import interprocess_lock
+from cad2gis.design.locking import InterprocessLockError, interprocess_lock
 from cad2gis.scene.conversion_artifacts import (
     freeze_artifacts,
     relative_file,
@@ -150,6 +152,27 @@ def open_echo(host, artifact_ref, snapshot, *, expected_sha=None, cancelled=None
     return job, projection, portfolio, sha
 
 
+@contextmanager
+def _preview_lock(root, cancelled):
+    """Bound concurrent retries while observing cancellation during acquisition."""
+    deadline = time.monotonic() + 10.0
+    with ExitStack() as stack:
+        while True:
+            check_cancelled(cancelled)
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise SceneError("TIMEOUT", reason="ECHO_PREVIEW_BUSY")
+            try:
+                stack.enter_context(
+                    interprocess_lock(root, timeout_seconds=min(0.1, remaining))
+                )
+            except InterprocessLockError:
+                continue
+            break
+        check_cancelled(cancelled)
+        yield
+
+
 def preview_echo(host, req, *, cancelled=None, ttl_seconds=900):
     if req.actor_id != host.actor_id or req.channel != host.allowed_channel:
         raise SceneError("AGENT_FORBIDDEN")
@@ -165,7 +188,7 @@ def preview_echo(host, req, *, cancelled=None, ttl_seconds=900):
         host.bindings.project_uuid, "ECHO:" + host.actor_id + ":" + str(req.request_id)
     )
     root = _root(host, artifact_ref)
-    with interprocess_lock(root):
+    with _preview_lock(root, cancelled):
         if root.exists():
             job, projection, portfolio, sha = open_echo(
                 host, artifact_ref, snapshot, cancelled=cancelled

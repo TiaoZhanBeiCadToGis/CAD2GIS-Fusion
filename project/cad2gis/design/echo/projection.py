@@ -109,7 +109,7 @@ def project_echo(package, policy):
         and not x.properties.get("echo_artifact_ref")
     ]
     if any(
-        x.object_type == "IMB" and x.state not in {"FACT", "CANDIDATE"}
+        x.object_type == "IMB" and x.state != "FACT"
         for x in observed
     ):
         raise ValueError("ECHO_DEMAND_EVIDENCE_REQUIRED")
@@ -149,12 +149,10 @@ def project_echo(package, policy):
         normalized = row.properties.get("normalized_fields", {})
         if not isinstance(normalized, dict):
             raise TypeError("ECHO_DEMAND_UNVERIFIABLE")
-        claims = (
-            [row.properties[policy.demand_field]]
-            if policy.demand_field in row.properties
-            else []
-        )
+        claims = []
         for name in ("households", "NB_LOC_TOT"):
+            if name in row.properties:
+                claims.append(row.properties[name])
             if name in normalized:
                 claims.append(normalized[name])
         claims.extend(

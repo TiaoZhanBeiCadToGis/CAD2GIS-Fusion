@@ -14,6 +14,7 @@ from cad2gis.commands.v1_12 import (
     EchoTransferParameters,
 )
 from cad2gis.design.echo.projection import EchoResearchPolicy
+from cad2gis.design.locking import InterprocessLockError
 from cad2gis.scene.models import (
     EngineeringObject,
     EvidenceRecord,
@@ -91,6 +92,9 @@ class EchoProjectService(CurrentDesignProjectService):
                     self, req, cancelled=cancelled, ttl_seconds=ttl_seconds
                 )
             return super().preview(req, cancelled=cancelled, ttl_seconds=ttl_seconds)
+        except InterprocessLockError:
+            code = "CANCELLED" if cancelled is not None and cancelled() else "TIMEOUT"
+            return self._fail(req, SceneError(code, reason="ECHO_PREVIEW_BUSY"))
         except (ValueError, TypeError, OSError, KeyError) as exc:
             if str(exc) == "CANCELLED":
                 exc = SceneError("CANCELLED")
