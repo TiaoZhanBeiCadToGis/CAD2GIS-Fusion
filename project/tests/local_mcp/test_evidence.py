@@ -97,3 +97,20 @@ def test_feature_code_ambiguity_handle_and_stable_fid(tmp_path):
     with pytest.raises(ToolError) as caught:
         feature_evidence(root, 'SITE', dict(feature_id=1))
     assert caught.value.code == 'LAYER_NOT_FOUND'
+
+
+def test_review_worker_summary_is_bounded_for_many_finding_ids(conversion, tmp_path, monkeypatch):
+    from cad2gis.review.workspace import ReviewWorkspace
+    from cad2gis.mcp.operations import run_operation
+    original = ReviewWorkspace.summary
+
+    def huge_summary(workspace, *args):
+        summary = original(workspace, *args)
+        summary['evaluations'][0]['finding_ids'] = [f'RF-{i:020d}' for i in range(40000)]
+        return summary
+
+    monkeypatch.setattr(ReviewWorkspace, 'summary', huge_summary)
+    result = run_operation('REVIEW', dict(source_output=str(conversion),
+        source_artifacts=register_artifacts(conversion)), tmp_path / 'reviewed', lambda _: None)
+    assert len(json.dumps(result)) < 65536
+    assert result['summary']['evaluations'][0]['finding_count'] == 40000

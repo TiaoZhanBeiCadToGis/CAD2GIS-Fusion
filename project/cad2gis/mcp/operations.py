@@ -79,6 +79,8 @@ def run_operation(kind: str, request: dict, output_dir: Path, progress) -> dict:
             raise ToolError('CONFIGURATION_CHANGED', 'Review configuration changed during execution', True)
         summary = workspace.summary()
         summary['finding_count'] = len(summary.pop('findings'))
+        for evaluation in summary['evaluations']:
+            evaluation['finding_count'] = len(evaluation.pop('finding_ids'))
         return dict(conversion_job_id=request.get('conversion_job_id'), summary=summary)
     _verify_source(request)
     output_dir = Path(output_dir)
