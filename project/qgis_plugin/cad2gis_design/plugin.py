@@ -238,7 +238,6 @@ class DesignReviewPlugin:
         self.fibre_dock.raise_()
 
     def unload(self):
-        self.command_client = None
         # QGIS unloadPlugin ignores return values: only an exception preserves
         # its registry entry. Never report success after a cancelled close.
         engineering_confirmed = False
@@ -278,3 +277,4 @@ class DesignReviewPlugin:
             self.iface.removePluginMenu("CAD2GIS", self.engineering_action)
             self.engineering_action.deleteLater()
             self.engineering_action = None
+        self.command_client = None

@@ -238,3 +238,22 @@ def test_context_refresh_updates_real_capabilities_and_rejects_protocol_drift():
     port.rows = [row.model_copy(update={"contract_version": "1.11"}) for row in port.rows]
     with pytest.raises(module.ClientError, match="VERSION_CONFLICT"):
         client.refresh()
+
+
+@pytest.mark.parametrize("alteration", ["empty", "changed"])
+def test_preview_displayed_diff_must_match_approved_digest(alteration):
+    module = client_module()
+    port = Port()
+    original = port.preview
+
+    def altered(request, *, cancelled=None):
+        result = original(request, cancelled=cancelled).to_record()
+        if alteration == "empty":
+            result["preview"]["diff"] = []
+        else:
+            result["preview"]["diff"][0]["after"] = "altered displayed change"
+        return result
+
+    port.preview = altered
+    with pytest.raises(module.ClientError, match="PREVIEW_MISMATCH"):
+        make_client(port).prepare("design.transfer_echo")

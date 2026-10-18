@@ -122,6 +122,10 @@ class CommandClient:
             preview.intent_sha256 != fingerprint(request) or preview.context != request.context
         ):
             raise ClientError("PREVIEW_MISMATCH", reason="PREVIEW_INTENT_CORRELATION")
+        if preview is not None and preview.diff_sha256 != fingerprint(
+            [change.to_record() for change in preview.diff]
+        ):
+            raise ClientError("PREVIEW_MISMATCH", reason="PREVIEW_DISPLAY_DIFF_CORRELATION")
         return result
 
     def prepare(self, command_id, parameters=None, *, selection=(), cancelled=None):
