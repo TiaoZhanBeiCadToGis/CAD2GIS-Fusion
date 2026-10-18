@@ -4,7 +4,7 @@
 
 ## 版本与安装
 
-本轮先恢复 Git 网络，再合入实时远端 `develop/0-basic-environment@aa0a92b198afa8bd515ce92f5e944a6177523f5f`（同步提交 `f94c83b`）。共享 `project/requirements.txt` 未修改；MCP 单列可选依赖 `mcp==2.3.0`、`mcp-types==2.3.0`，安装时约束原有依赖版本，没有升级原来的 62 个包。已安装路径、许可和实际转换可用性是不同概念，能力查询只检查运行时路径，不承诺 AutoCAD 许可有效。
+本轮先恢复 Git 网络，再合入实时远端 `develop/0-basic-environment@aa0a92b198afa8bd515ce92f5e944a6177523f5f`（同步提交 `f94c83b`）。共享 `project/requirements.txt` 未修改；MCP 单列可选依赖 `mcp==2.3.0`、`mcp-types==2.3.0`，安装时约束原有依赖版本，没有升级冻结清单中的 57 个包。已安装路径、许可和实际转换可用性是不同概念，能力查询只检查运行时路径，不承诺 AutoCAD 许可有效。
 
 本机环境已配置在 D 盘。新 PowerShell 窗口先执行：
 

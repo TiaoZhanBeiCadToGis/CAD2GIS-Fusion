@@ -129,4 +129,4 @@
 
 ### 最终验收结果
 
-最终全量回归：2753 passed / 19 skipped / 191 条预期缺 CRS 警告，360.81 秒；MCP 专项 46 passed / 1 skipped。G0 冻结契约（25 命令 / 8 fixtures）、pip check、git diff --check 通过。修正后的 Morocco / Indonesia 各自通过真实 SDK stdio 检查、转换、完整 QGIS、审查与证据读取；原生 QGIS 重开各有 8 个有效层，输出分别 125 / 971 要素。原图 SHA 不变，正式目录 144 个文件不变。最终真实 fetch 与 ls-remote 核对开发基线仍为 aa0a92b，共享 requirements 与前端依赖清单未修改，原有 62 个依赖版本未升级。详情与通用接入配置见 project/docs/MCP_LOCAL_GUIDE.md。
+最终全量回归：2753 passed / 19 skipped / 191 条预期缺 CRS 警告，360.81 秒；MCP 专项 46 passed / 1 skipped。G0 冻结契约（25 命令 / 8 fixtures）、pip check、git diff --check 通过。修正后的 Morocco / Indonesia 各自通过真实 SDK stdio 检查、转换、完整 QGIS、审查与证据读取；原生 QGIS 重开各有 8 个有效层，输出分别 125 / 971 要素。原图 SHA 不变，正式目录 144 个文件不变。最终真实 fetch 与 ls-remote 核对开发基线仍为 aa0a92b，共享 requirements 与前端依赖清单未修改，原有冻结清单的 57 个依赖版本未升级。详情与通用接入配置见 project/docs/MCP_LOCAL_GUIDE.md。
