@@ -1,8 +1,10 @@
 import zipfile
+from pathlib import Path
 
 import pytest
-
 from scripts.check_release import is_forbidden_generated_path, release_capability_errors
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_release_check_allows_tracked_canonical_deliveries():
@@ -23,6 +25,15 @@ def test_release_check_still_rejects_runtime_and_design_outputs():
     assert is_forbidden_generated_path("web/dist/index.html")
 
 
+def test_plugin_builder_allows_one_explicit_python_runtime_for_all_python_steps():
+    script = (PROJECT_ROOT / "scripts" / "build_qgis_plugin.ps1").read_text(
+        encoding="utf-8"
+    )
+    assert "[string]$PythonExecutable = 'python'" in script
+    assert script.count("& $PythonExecutable -c") == 2
+    assert "& python -c" not in script
+
+
 def _write_zip(path, members):
     with zipfile.ZipFile(path, "w") as archive:
         for name, payload in members.items():
@@ -31,9 +42,18 @@ def _write_zip(path, members):
 
 def _complete_plugin_members():
     return {
+        "tracenet_cad2gis/metadata.txt": b"[general]\nversion=1.1.0-preview\nexperimental=True\n",
+        "tracenet_cad2gis/plugin.py": "FiberWeave 智能设计工作台（预览）".encode(),
         "tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/fibre_dock.py": b"dock",
         "tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/fibre_adapter.py": b"adapter",
+        "tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/engineering_dock.py": b"engineering dock",
+        "tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/engineering_adapter.py": b"engineering adapter",
         "tracenet_cad2gis/engine/cad2gis/fibre_topology/__init__.py": b"topology",
+        "tracenet_cad2gis/engine/cad2gis/design/engineering_workspace.py": b"workspace",
+        "tracenet_cad2gis/engine/cad2gis/design/engineering_workspace_gpkg.py": b"gpkg",
+        "tracenet_cad2gis/engine/cad2gis/design/engineering_workspace_review.py": b"review",
+        "tracenet_cad2gis/engine/cad2gis/design/engineering_workspace_versioning.py": b"versioning",
+        "tracenet_cad2gis/engine/config/design/eja02_candidate_scoring_v1.yaml": b"policy",
     }
 
 
@@ -74,6 +94,96 @@ def test_release_capability_gate_rejects_missing_plugin_topology_members(
     _write_zip(web, _complete_web_members())
 
     assert any(expected in item for item in release_capability_errors(plugin, web))
+
+
+@pytest.mark.parametrize(
+    ("missing", "expected"),
+    [
+        (
+            "tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/engineering_dock.py",
+            "engineering_dock.py",
+        ),
+        (
+            "tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/engineering_adapter.py",
+            "engineering_adapter.py",
+        ),
+        (
+            "tracenet_cad2gis/engine/cad2gis/design/engineering_workspace.py",
+            "engineering workspace core",
+        ),
+        (
+            "tracenet_cad2gis/engine/cad2gis/design/engineering_workspace_gpkg.py",
+            "engineering workspace GeoPackage",
+        ),
+        (
+            "tracenet_cad2gis/engine/cad2gis/design/engineering_workspace_review.py",
+            "engineering workspace review",
+        ),
+        (
+            "tracenet_cad2gis/engine/cad2gis/design/engineering_workspace_versioning.py",
+            "engineering workspace versioning",
+        ),
+        (
+            "tracenet_cad2gis/engine/config/design/eja02_candidate_scoring_v1.yaml",
+            "EJA02 scoring policy",
+        ),
+    ],
+)
+def test_release_capability_gate_rejects_missing_engineering_workspace_members(
+    tmp_path, missing, expected
+):
+    plugin = tmp_path / "plugin.zip"
+    web = tmp_path / "web.zip"
+    members = _complete_plugin_members()
+    members.pop(missing)
+    _write_zip(plugin, members)
+    _write_zip(web, _complete_web_members())
+
+    assert any(expected in item for item in release_capability_errors(plugin, web))
+
+
+@pytest.mark.parametrize(
+    ("member", "payload", "expected"),
+    [
+        (
+            "tracenet_cad2gis/metadata.txt",
+            b"[general]\nversion=1.0.0\nexperimental=False\n",
+            "host metadata",
+        ),
+        (
+            "tracenet_cad2gis/plugin.py",
+            b"no workbench menu marker",
+            "workbench menu",
+        ),
+    ],
+)
+def test_release_capability_gate_rejects_wrong_preview_identity(
+    tmp_path, member, payload, expected
+):
+    plugin = tmp_path / "plugin.zip"
+    web = tmp_path / "web.zip"
+    members = _complete_plugin_members()
+    members[member] = payload
+    _write_zip(plugin, members)
+    _write_zip(web, _complete_web_members())
+
+    assert any(expected in item for item in release_capability_errors(plugin, web))
+
+
+def test_release_capability_gate_rejects_nested_qgis_metadata(tmp_path):
+    plugin = tmp_path / "plugin.zip"
+    web = tmp_path / "web.zip"
+    members = _complete_plugin_members()
+    members[
+        "tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/metadata.txt"
+    ] = b"[general]\nversion=1.1.0-preview\nexperimental=True\n"
+    _write_zip(plugin, members)
+    _write_zip(web, _complete_web_members())
+
+    assert any(
+        "exactly one root metadata.txt" in item
+        for item in release_capability_errors(plugin, web)
+    )
 
 
 @pytest.mark.parametrize(

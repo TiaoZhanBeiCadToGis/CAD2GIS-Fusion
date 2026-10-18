@@ -1,0 +1,50 @@
+{
+  "$id": "urn:fiberweave:g0:1.0:VersionSet",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "properties": {
+    "evidence_model": {
+      "default": "1.0",
+      "pattern": "^1\\.[0-9]+(?:\\.[0-9]+)*$",
+      "title": "Evidence Model",
+      "type": "string"
+    },
+    "format": {
+      "default": "1.0",
+      "pattern": "^1\\.[0-9]+(?:\\.[0-9]+)*$",
+      "title": "Format",
+      "type": "string"
+    },
+    "producer": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Producer",
+      "type": "string"
+    },
+    "ruleset": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Ruleset",
+      "type": "string"
+    },
+    "schema": {
+      "default": "1.0",
+      "pattern": "^1\\.[0-9]+(?:\\.[0-9]+)*$",
+      "title": "Schema",
+      "type": "string"
+    },
+    "source_profile": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Source Profile",
+      "type": "string"
+    }
+  },
+  "required": [
+    "ruleset",
+    "producer",
+    "source_profile"
+  ],
+  "title": "VersionSet",
+  "type": "object"
+}

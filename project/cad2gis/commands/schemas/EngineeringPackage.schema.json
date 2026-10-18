@@ -1,0 +1,1413 @@
+{
+  "$defs": {
+    "AdminAreaRecord": {
+      "additionalProperties": true,
+      "properties": {
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "confirmed": {
+          "default": false,
+          "title": "Confirmed",
+          "type": "boolean"
+        },
+        "fw_uuid": {
+          "format": "uuid",
+          "title": "Fw Uuid",
+          "type": "string"
+        },
+        "geometry": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Geometry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "level": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Level"
+        },
+        "localized_names": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Localized Names",
+          "type": "object"
+        },
+        "official_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Official Code"
+        },
+        "original_name": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Original Name",
+          "type": "string"
+        },
+        "source_uuid": {
+          "format": "uuid",
+          "title": "Source Uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fw_uuid",
+        "source_uuid",
+        "original_name"
+      ],
+      "title": "AdminAreaRecord",
+      "type": "object"
+    },
+    "CarrierRelation": {
+      "additionalProperties": true,
+      "properties": {
+        "cable_uuid": {
+          "format": "uuid",
+          "title": "Cable Uuid",
+          "type": "string"
+        },
+        "corridor_uuid": {
+          "format": "uuid",
+          "title": "Corridor Uuid",
+          "type": "string"
+        },
+        "evidence_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Evidence Uuids",
+          "type": "array"
+        },
+        "fw_uuid": {
+          "format": "uuid",
+          "title": "Fw Uuid",
+          "type": "string"
+        },
+        "route_segment_uuid": {
+          "format": "uuid",
+          "title": "Route Segment Uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fw_uuid",
+        "cable_uuid",
+        "route_segment_uuid",
+        "corridor_uuid"
+      ],
+      "title": "CarrierRelation",
+      "type": "object"
+    },
+    "ContextFeature": {
+      "additionalProperties": true,
+      "properties": {
+        "crs": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Crs"
+        },
+        "fw_uuid": {
+          "format": "uuid",
+          "title": "Fw Uuid",
+          "type": "string"
+        },
+        "geometry": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Geometry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "native_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Native Id",
+          "type": "string"
+        },
+        "normalization_rule": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Normalization Rule"
+        },
+        "properties": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Properties",
+          "type": "object"
+        },
+        "role": {
+          "enum": [
+            "roads",
+            "buildings",
+            "admin"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "source_uuid": {
+          "format": "uuid",
+          "title": "Source Uuid",
+          "type": "string"
+        },
+        "stage": {
+          "enum": [
+            "RAW",
+            "NORMALIZED"
+          ],
+          "title": "Stage",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fw_uuid",
+        "source_uuid",
+        "native_id",
+        "role",
+        "stage"
+      ],
+      "title": "ContextFeature",
+      "type": "object"
+    },
+    "EngineeringObject": {
+      "additionalProperties": true,
+      "properties": {
+        "code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Code"
+        },
+        "derived_from_uuid": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Derived From Uuid"
+        },
+        "display_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Display Name"
+        },
+        "evidence_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Evidence Uuids",
+          "type": "array"
+        },
+        "fw_uuid": {
+          "format": "uuid",
+          "title": "Fw Uuid",
+          "type": "string"
+        },
+        "geometry": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Geometry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "object_type": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Object Type",
+          "type": "string"
+        },
+        "properties": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Properties",
+          "type": "object"
+        },
+        "source_identity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SourceIdentity"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "state": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fw_uuid",
+        "object_type",
+        "state"
+      ],
+      "title": "EngineeringObject",
+      "type": "object"
+    },
+    "EvidenceRecord": {
+      "additionalProperties": true,
+      "properties": {
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "confirmed": {
+          "default": false,
+          "title": "Confirmed",
+          "type": "boolean"
+        },
+        "field_name": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Field Name",
+          "type": "string"
+        },
+        "fw_uuid": {
+          "format": "uuid",
+          "title": "Fw Uuid",
+          "type": "string"
+        },
+        "grade": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Grade",
+          "type": "string"
+        },
+        "normalized_value": {
+          "$ref": "#/$defs/JsonValue",
+          "default": null
+        },
+        "object_uuid": {
+          "format": "uuid",
+          "title": "Object Uuid",
+          "type": "string"
+        },
+        "raw_value": {
+          "$ref": "#/$defs/JsonValue",
+          "default": null
+        },
+        "rule_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "rule_version": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Rule Version",
+          "type": "string"
+        },
+        "source_entity_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Source Entity Id",
+          "type": "string"
+        },
+        "source_uuid": {
+          "format": "uuid",
+          "title": "Source Uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fw_uuid",
+        "object_uuid",
+        "source_uuid",
+        "source_entity_id",
+        "field_name",
+        "grade",
+        "rule_id",
+        "rule_version"
+      ],
+      "title": "EvidenceRecord",
+      "type": "object"
+    },
+    "FibreRecord": {
+      "additionalProperties": true,
+      "properties": {
+        "cable_uuid": {
+          "format": "uuid",
+          "title": "Cable Uuid",
+          "type": "string"
+        },
+        "fibre_index": {
+          "minimum": 1,
+          "title": "Fibre Index",
+          "type": "integer"
+        },
+        "fw_uuid": {
+          "format": "uuid",
+          "title": "Fw Uuid",
+          "type": "string"
+        },
+        "state": {
+          "default": "UNKNOWN",
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "State",
+          "type": "string"
+        },
+        "tube_index": {
+          "minimum": 1,
+          "title": "Tube Index",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "fw_uuid",
+        "cable_uuid",
+        "tube_index",
+        "fibre_index"
+      ],
+      "title": "FibreRecord",
+      "type": "object"
+    },
+    "Geometry": {
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Point",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 2,
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "MultiPoint",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "LineString",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "minItems": 2,
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "MultiLineString",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "items": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 3,
+                    "minItems": 2,
+                    "type": "array"
+                  },
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Polygon",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "items": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 3,
+                    "minItems": 2,
+                    "type": "array"
+                  },
+                  "minItems": 4,
+                  "type": "array"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "MultiPolygon",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "items": {
+                    "items": {
+                      "items": {
+                        "type": "number"
+                      },
+                      "maxItems": 3,
+                      "minItems": 2,
+                      "type": "array"
+                    },
+                    "minItems": 4,
+                    "type": "array"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            }
+          }
+        }
+      ],
+      "properties": {
+        "coordinates": {
+          "items": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Coordinates",
+          "type": "array"
+        },
+        "type": {
+          "enum": [
+            "Point",
+            "MultiPoint",
+            "LineString",
+            "MultiLineString",
+            "Polygon",
+            "MultiPolygon"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "coordinates"
+      ],
+      "title": "Geometry",
+      "type": "object"
+    },
+    "IssueRecord": {
+      "additionalProperties": true,
+      "properties": {
+        "blocks_publication": {
+          "title": "Blocks Publication",
+          "type": "boolean"
+        },
+        "evidence_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Evidence Uuids",
+          "type": "array"
+        },
+        "fw_uuid": {
+          "format": "uuid",
+          "title": "Fw Uuid",
+          "type": "string"
+        },
+        "map_geometry": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Geometry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "message_key": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Message Key",
+          "type": "string"
+        },
+        "object_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Object Uuids",
+          "type": "array"
+        },
+        "rule_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "INFO",
+            "WARNING",
+            "ERROR",
+            "BLOCKER"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "suggested_command": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Suggested Command"
+        }
+      },
+      "required": [
+        "fw_uuid",
+        "rule_id",
+        "severity",
+        "blocks_publication",
+        "message_key"
+      ],
+      "title": "IssueRecord",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "PlanningCandidate": {
+      "additionalProperties": true,
+      "properties": {
+        "fw_uuid": {
+          "format": "uuid",
+          "title": "Fw Uuid",
+          "type": "string"
+        },
+        "geometry": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Geometry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kind": {
+          "enum": [
+            "ROUTE",
+            "PREMISE"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "properties": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Properties",
+          "type": "object"
+        },
+        "source_context_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Source Context Uuids",
+          "type": "array"
+        },
+        "state": {
+          "const": "CANDIDATE",
+          "default": "CANDIDATE",
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fw_uuid",
+        "kind",
+        "source_context_uuids"
+      ],
+      "title": "PlanningCandidate",
+      "type": "object"
+    },
+    "PortRecord": {
+      "additionalProperties": true,
+      "properties": {
+        "fw_uuid": {
+          "format": "uuid",
+          "title": "Fw Uuid",
+          "type": "string"
+        },
+        "owner_uuid": {
+          "format": "uuid",
+          "title": "Owner Uuid",
+          "type": "string"
+        },
+        "port_index": {
+          "minimum": 1,
+          "title": "Port Index",
+          "type": "integer"
+        },
+        "state": {
+          "default": "UNKNOWN",
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fw_uuid",
+        "owner_uuid",
+        "port_index"
+      ],
+      "title": "PortRecord",
+      "type": "object"
+    },
+    "ReviewRecord": {
+      "additionalProperties": true,
+      "properties": {
+        "action": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Action",
+          "type": "string"
+        },
+        "actor_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Actor Id",
+          "type": "string"
+        },
+        "candidate_uuid": {
+          "format": "uuid",
+          "title": "Candidate Uuid",
+          "type": "string"
+        },
+        "fw_uuid": {
+          "format": "uuid",
+          "title": "Fw Uuid",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Reason",
+          "type": "string"
+        },
+        "receipt_uuid": {
+          "format": "uuid",
+          "title": "Receipt Uuid",
+          "type": "string"
+        },
+        "revision_after": {
+          "minimum": 0,
+          "title": "Revision After",
+          "type": "integer"
+        },
+        "revision_before": {
+          "minimum": 0,
+          "title": "Revision Before",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "fw_uuid",
+        "candidate_uuid",
+        "action",
+        "actor_id",
+        "reason",
+        "revision_before",
+        "revision_after",
+        "receipt_uuid"
+      ],
+      "title": "ReviewRecord",
+      "type": "object"
+    },
+    "SceneManifest": {
+      "additionalProperties": true,
+      "properties": {
+        "admin_areas": {
+          "items": {
+            "$ref": "#/$defs/AdminAreaRecord"
+          },
+          "title": "Admin Areas",
+          "type": "array"
+        },
+        "aoi": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Geometry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "artifacts": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Artifacts",
+          "type": "object"
+        },
+        "capabilities": {
+          "additionalProperties": {
+            "enum": [
+              "READ",
+              "WRITE",
+              "VALIDATE",
+              "PASSTHROUGH_ONLY",
+              "UNSUPPORTED"
+            ],
+            "type": "string"
+          },
+          "title": "Capabilities",
+          "type": "object"
+        },
+        "crs_confirmed": {
+          "default": false,
+          "title": "Crs Confirmed",
+          "type": "boolean"
+        },
+        "frozen": {
+          "default": false,
+          "title": "Frozen",
+          "type": "boolean"
+        },
+        "missing_items": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Missing Items",
+          "type": "array"
+        },
+        "project_crs": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Project Crs"
+        },
+        "project_uuid": {
+          "format": "uuid",
+          "title": "Project Uuid",
+          "type": "string"
+        },
+        "publication_status": {
+          "const": "NOT_PUBLISHED",
+          "default": "NOT_PUBLISHED",
+          "title": "Publication Status",
+          "type": "string"
+        },
+        "sample_kind": {
+          "enum": [
+            "REAL",
+            "SYNTHETIC_TEST"
+          ],
+          "title": "Sample Kind",
+          "type": "string"
+        },
+        "scene_uuid": {
+          "format": "uuid",
+          "title": "Scene Uuid",
+          "type": "string"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/SourceRecord"
+          },
+          "title": "Sources",
+          "type": "array"
+        },
+        "versions": {
+          "$ref": "#/$defs/VersionSet"
+        }
+      },
+      "required": [
+        "scene_uuid",
+        "project_uuid",
+        "versions",
+        "sample_kind",
+        "project_crs"
+      ],
+      "title": "SceneManifest",
+      "type": "object"
+    },
+    "SourceIdentity": {
+      "additionalProperties": true,
+      "properties": {
+        "dataset_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Dataset Id",
+          "type": "string"
+        },
+        "native_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Native Id",
+          "type": "string"
+        },
+        "provider": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Provider",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider",
+        "dataset_id",
+        "native_id"
+      ],
+      "title": "SourceIdentity",
+      "type": "object"
+    },
+    "SourceRecord": {
+      "additionalProperties": true,
+      "properties": {
+        "captured_at": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Captured At",
+          "type": "string"
+        },
+        "confirmed": {
+          "default": false,
+          "title": "Confirmed",
+          "type": "boolean"
+        },
+        "identity": {
+          "$ref": "#/$defs/SourceIdentity"
+        },
+        "license": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "License",
+          "type": "string"
+        },
+        "object_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Object Count",
+          "type": "integer"
+        },
+        "project_crs": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Project Crs"
+        },
+        "query": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Query"
+        },
+        "server": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Server"
+        },
+        "sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "source_crs": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Crs"
+        },
+        "source_uuid": {
+          "format": "uuid",
+          "title": "Source Uuid",
+          "type": "string"
+        },
+        "transformation": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Transformation"
+        }
+      },
+      "required": [
+        "source_uuid",
+        "identity",
+        "sha256",
+        "license",
+        "captured_at"
+      ],
+      "title": "SourceRecord",
+      "type": "object"
+    },
+    "SpliceRecord": {
+      "additionalProperties": true,
+      "properties": {
+        "at_object_uuid": {
+          "format": "uuid",
+          "title": "At Object Uuid",
+          "type": "string"
+        },
+        "evidence_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Evidence Uuids",
+          "type": "array"
+        },
+        "from_fibre_uuid": {
+          "format": "uuid",
+          "title": "From Fibre Uuid",
+          "type": "string"
+        },
+        "fw_uuid": {
+          "format": "uuid",
+          "title": "Fw Uuid",
+          "type": "string"
+        },
+        "state": {
+          "default": "UNKNOWN",
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "State",
+          "type": "string"
+        },
+        "to_fibre_uuid": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "To Fibre Uuid"
+        }
+      },
+      "required": [
+        "fw_uuid",
+        "at_object_uuid",
+        "from_fibre_uuid"
+      ],
+      "title": "SpliceRecord",
+      "type": "object"
+    },
+    "TopologyRelation": {
+      "additionalProperties": true,
+      "properties": {
+        "evidence_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Evidence Uuids",
+          "type": "array"
+        },
+        "from_uuid": {
+          "format": "uuid",
+          "title": "From Uuid",
+          "type": "string"
+        },
+        "fw_uuid": {
+          "format": "uuid",
+          "title": "Fw Uuid",
+          "type": "string"
+        },
+        "relation_type": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Relation Type",
+          "type": "string"
+        },
+        "state": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "State",
+          "type": "string"
+        },
+        "to_uuid": {
+          "format": "uuid",
+          "title": "To Uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fw_uuid",
+        "from_uuid",
+        "to_uuid",
+        "relation_type",
+        "state"
+      ],
+      "title": "TopologyRelation",
+      "type": "object"
+    },
+    "VersionSet": {
+      "additionalProperties": true,
+      "properties": {
+        "evidence_model": {
+          "default": "1.0",
+          "pattern": "^1\\.[0-9]+(?:\\.[0-9]+)*$",
+          "title": "Evidence Model",
+          "type": "string"
+        },
+        "format": {
+          "default": "1.0",
+          "pattern": "^1\\.[0-9]+(?:\\.[0-9]+)*$",
+          "title": "Format",
+          "type": "string"
+        },
+        "producer": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Producer",
+          "type": "string"
+        },
+        "ruleset": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Ruleset",
+          "type": "string"
+        },
+        "schema": {
+          "default": "1.0",
+          "pattern": "^1\\.[0-9]+(?:\\.[0-9]+)*$",
+          "title": "Schema",
+          "type": "string"
+        },
+        "source_profile": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Source Profile",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ruleset",
+        "producer",
+        "source_profile"
+      ],
+      "title": "VersionSet",
+      "type": "object"
+    }
+  },
+  "$id": "urn:fiberweave:g0:1.0:EngineeringPackage",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "properties": {
+    "carriers": {
+      "items": {
+        "$ref": "#/$defs/CarrierRelation"
+      },
+      "title": "Carriers",
+      "type": "array"
+    },
+    "context": {
+      "items": {
+        "$ref": "#/$defs/ContextFeature"
+      },
+      "title": "Context",
+      "type": "array"
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/EvidenceRecord"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "fibres": {
+      "items": {
+        "$ref": "#/$defs/FibreRecord"
+      },
+      "title": "Fibres",
+      "type": "array"
+    },
+    "issues": {
+      "items": {
+        "$ref": "#/$defs/IssueRecord"
+      },
+      "title": "Issues",
+      "type": "array"
+    },
+    "manifest": {
+      "$ref": "#/$defs/SceneManifest"
+    },
+    "objects": {
+      "items": {
+        "$ref": "#/$defs/EngineeringObject"
+      },
+      "title": "Objects",
+      "type": "array"
+    },
+    "planning": {
+      "items": {
+        "$ref": "#/$defs/PlanningCandidate"
+      },
+      "title": "Planning",
+      "type": "array"
+    },
+    "ports": {
+      "items": {
+        "$ref": "#/$defs/PortRecord"
+      },
+      "title": "Ports",
+      "type": "array"
+    },
+    "receipt_uuids": {
+      "items": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "title": "Receipt Uuids",
+      "type": "array"
+    },
+    "reviews": {
+      "items": {
+        "$ref": "#/$defs/ReviewRecord"
+      },
+      "title": "Reviews",
+      "type": "array"
+    },
+    "revision": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Revision",
+      "type": "integer"
+    },
+    "splices": {
+      "items": {
+        "$ref": "#/$defs/SpliceRecord"
+      },
+      "title": "Splices",
+      "type": "array"
+    },
+    "topology": {
+      "items": {
+        "$ref": "#/$defs/TopologyRelation"
+      },
+      "title": "Topology",
+      "type": "array"
+    }
+  },
+  "required": [
+    "manifest"
+  ],
+  "title": "EngineeringPackage",
+  "type": "object"
+}

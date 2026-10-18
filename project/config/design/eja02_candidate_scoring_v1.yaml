@@ -1,0 +1,37 @@
+schema_version: "1.0"
+policy_id: EJA02-CANDIDATE-COMPARISON-V1
+project_id: EJA02-MRJ02
+detail_level: BASE
+assignment_scope: FULL_DEMAND
+authority: RESEARCH_TEST_POLICY
+rule_refs:
+  - MRC-EJA02-CANDIDATE-COMPARISON-001@1.0.0
+metrics:
+  - code: DEMAND_COVERAGE_RATIO
+    weight: 0.35
+    direction: HIGHER_IS_BETTER
+    minimum: 0.0
+    maximum: 1.0
+    rule_refs:
+      - MRC-EJA02-DEMAND-COVERAGE-001@1.0.0
+  - code: ROOT_REACHABLE_BOX_RATIO
+    weight: 0.30
+    direction: HIGHER_IS_BETTER
+    minimum: 0.0
+    maximum: 1.0
+    rule_refs:
+      - MRC-EJA02-ROOT-REACHABILITY-001@1.0.0
+  - code: ROUTE_BOX_COVERAGE_RATIO
+    weight: 0.20
+    direction: HIGHER_IS_BETTER
+    minimum: 0.0
+    maximum: 1.0
+    rule_refs:
+      - MRC-EJA02-ROUTE-COVERAGE-001@1.0.0
+  - code: BOX_REUSE_RATIO
+    weight: 0.15
+    direction: HIGHER_IS_BETTER
+    minimum: 0.0
+    maximum: 1.0
+    rule_refs:
+      - MRC-EJA02-BOX-REUSE-001@1.0.0

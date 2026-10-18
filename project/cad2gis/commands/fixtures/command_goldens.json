@@ -1,0 +1,4814 @@
+{
+  "contract_version": "1.0",
+  "examples": [
+    {
+      "request": {
+        "actor_id": "synthetic-reviewer",
+        "channel": "QGIS",
+        "command_id": "scene.define_aoi",
+        "context": {
+          "project_crs": "EPSG:32631",
+          "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+          "revision": 0,
+          "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+          "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+          "selection": [],
+          "versions": {
+            "evidence_model": "1.0",
+            "format": "1.0",
+            "producer": "fiberweave-g0-mock-1",
+            "ruleset": "synthetic-rules-1",
+            "schema": "1.0",
+            "source_profile": "synthetic-profile-1"
+          }
+        },
+        "contract_version": "1.0",
+        "parameters": {
+          "aoi": {
+            "coordinates": [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            "type": "Polygon"
+          },
+          "crs": "EPSG:32631"
+        },
+        "request_id": "0dd2ecbb-30cc-5df0-84bd-8a410f2b57ca"
+      },
+      "result": {
+        "command_id": "scene.define_aoi",
+        "contract_version": "1.0",
+        "data": {
+          "algorithm_status": "MOCK_ONLY",
+          "candidates": [],
+          "context": [
+            {
+              "crs": "EPSG:32631",
+              "fw_uuid": "741f51bf-02eb-5879-831c-c82a1d351c67",
+              "geometry": {
+                "coordinates": [
+                  [
+                    500000,
+                    3000000
+                  ],
+                  [
+                    500100,
+                    3000020
+                  ],
+                  [
+                    500200,
+                    3000000
+                  ]
+                ],
+                "type": "LineString"
+              },
+              "native_id": "roads-1",
+              "normalization_rule": null,
+              "properties": {
+                "original_value": "unknown"
+              },
+              "role": "roads",
+              "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+              "stage": "RAW"
+            },
+            {
+              "crs": "EPSG:32631",
+              "fw_uuid": "5602f837-1371-5bdd-9c93-1ea94059c4b7",
+              "geometry": {
+                "coordinates": [
+                  [
+                    500000,
+                    3000000
+                  ],
+                  [
+                    500100,
+                    3000020
+                  ],
+                  [
+                    500200,
+                    3000000
+                  ]
+                ],
+                "type": "LineString"
+              },
+              "native_id": "roads-1",
+              "normalization_rule": "identity-1",
+              "properties": {
+                "original_value": "unknown"
+              },
+              "role": "roads",
+              "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+              "stage": "NORMALIZED"
+            },
+            {
+              "crs": "EPSG:32631",
+              "fw_uuid": "405fe5e0-abe4-53f3-a138-6f3772c3f2f3",
+              "geometry": {
+                "coordinates": [
+                  500200,
+                  3000000
+                ],
+                "type": "Point"
+              },
+              "native_id": "buildings-1",
+              "normalization_rule": null,
+              "properties": {
+                "original_value": "unknown"
+              },
+              "role": "buildings",
+              "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+              "stage": "RAW"
+            },
+            {
+              "crs": "EPSG:32631",
+              "fw_uuid": "44afea5a-edd0-5d92-a575-da7b7c69c6c7",
+              "geometry": {
+                "coordinates": [
+                  500200,
+                  3000000
+                ],
+                "type": "Point"
+              },
+              "native_id": "buildings-1",
+              "normalization_rule": "identity-1",
+              "properties": {
+                "original_value": "unknown"
+              },
+              "role": "buildings",
+              "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+              "stage": "NORMALIZED"
+            },
+            {
+              "crs": "EPSG:32631",
+              "fw_uuid": "4e89b1b2-66ac-53c7-8f4b-d5c9e2afe6ef",
+              "geometry": {
+                "coordinates": [
+                  500200,
+                  3000000
+                ],
+                "type": "Point"
+              },
+              "native_id": "admin-1",
+              "normalization_rule": null,
+              "properties": {
+                "original_value": "unknown"
+              },
+              "role": "admin",
+              "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+              "stage": "RAW"
+            },
+            {
+              "crs": "EPSG:32631",
+              "fw_uuid": "fea6c5a7-8aee-51fe-af04-673392d08820",
+              "geometry": {
+                "coordinates": [
+                  500200,
+                  3000000
+                ],
+                "type": "Point"
+              },
+              "native_id": "admin-1",
+              "normalization_rule": "identity-1",
+              "properties": {
+                "original_value": "unknown"
+              },
+              "role": "admin",
+              "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+              "stage": "NORMALIZED"
+            }
+          ],
+          "import_status": "MOCK_ONLY",
+          "parameters": {
+            "aoi": {
+              "coordinates": [
+                [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "type": "Polygon"
+            },
+            "crs": "EPSG:32631"
+          },
+          "scene_manifest": {
+            "admin_areas": [
+              {
+                "confidence": null,
+                "confirmed": false,
+                "fw_uuid": "12615bc1-716a-56ae-931f-70d5940e93d2",
+                "geometry": {
+                  "coordinates": [
+                    [
+                      [
+                        499990,
+                        2999990
+                      ],
+                      [
+                        500210,
+                        2999990
+                      ],
+                      [
+                        500210,
+                        3000100
+                      ],
+                      [
+                        499990,
+                        3000100
+                      ],
+                      [
+                        499990,
+                        2999990
+                      ]
+                    ]
+                  ],
+                  "type": "Polygon"
+                },
+                "level": null,
+                "localized_names": {
+                  "en": "Synthetic demo area"
+                },
+                "official_code": null,
+                "original_name": "Synthetic demo area",
+                "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41"
+              }
+            ],
+            "aoi": {
+              "coordinates": [
+                [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "type": "Polygon"
+            },
+            "artifacts": {
+              "context": "context.gpkg",
+              "workspace": "workspace.gpkg"
+            },
+            "capabilities": {
+              "echo_net": "UNSUPPORTED",
+              "eight_layers": "READ",
+              "production_write": "UNSUPPORTED",
+              "relations": "READ",
+              "unknown_extensions": "PASSTHROUGH_ONLY"
+            },
+            "crs_confirmed": true,
+            "frozen": false,
+            "missing_items": [],
+            "project_crs": "EPSG:32631",
+            "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+            "publication_status": "NOT_PUBLISHED",
+            "sample_kind": "SYNTHETIC_TEST",
+            "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+            "sources": [
+              {
+                "captured_at": "2026-10-14T00:00:00Z",
+                "confirmed": true,
+                "identity": {
+                  "dataset_id": "g0-fixed-input-1",
+                  "native_id": "dataset",
+                  "provider": "SYNTHETIC_TEST"
+                },
+                "license": "CC0-1.0",
+                "object_count": 14,
+                "project_crs": "EPSG:32631",
+                "query": null,
+                "server": null,
+                "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+                "source_crs": "EPSG:32631",
+                "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+                "transformation": null
+              }
+            ],
+            "versions": {
+              "evidence_model": "1.0",
+              "format": "1.0",
+              "producer": "fiberweave-g0-mock-1",
+              "ruleset": "synthetic-rules-1",
+              "schema": "1.0",
+              "source_profile": "synthetic-profile-1"
+            }
+          }
+        },
+        "error": null,
+        "page": null,
+        "preview": {
+          "command_id": "scene.define_aoi",
+          "context": {
+            "project_crs": "EPSG:32631",
+            "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+            "revision": 0,
+            "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+            "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+            "selection": [],
+            "versions": {
+              "evidence_model": "1.0",
+              "format": "1.0",
+              "producer": "fiberweave-g0-mock-1",
+              "ruleset": "synthetic-rules-1",
+              "schema": "1.0",
+              "source_profile": "synthetic-profile-1"
+            }
+          },
+          "contract_version": "1.0",
+          "diff": [
+            {
+              "after": {
+                "command_id": "scene.define_aoi",
+                "parameters": {
+                  "aoi": {
+                    "coordinates": [
+                      [
+                        [
+                          0,
+                          0
+                        ],
+                        [
+                          1,
+                          0
+                        ],
+                        [
+                          1,
+                          1
+                        ],
+                        [
+                          0,
+                          0
+                        ]
+                      ]
+                    ],
+                    "type": "Polygon"
+                  },
+                  "crs": "EPSG:32631"
+                }
+              },
+              "before": null,
+              "field": "mock_operation",
+              "operation": "UPDATE",
+              "target": {
+                "fw_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+                "object_type": "PROJECT"
+              }
+            }
+          ],
+          "diff_sha256": "15a00ddfa98194f80705bba22a683893989875f359b47334f4917a3fb45bacd1",
+          "expires_at": "2026-10-14T00:05:00Z",
+          "intent_sha256": "8cb5f18492ace1546d1caacc7baa8a42428c9c0c7edce09972ba52cea66e91e2",
+          "map_geometries": [],
+          "preview_id": "53ca9d51-c1e8-591b-9465-4e82ac814d68",
+          "provenance": "MOCK",
+          "request_id": "0dd2ecbb-30cc-5df0-84bd-8a410f2b57ca",
+          "requires_approval": true,
+          "validation": {
+            "blocking_count": 0,
+            "issue_uuids": [],
+            "status": "UNVERIFIABLE"
+          }
+        },
+        "provenance": "MOCK",
+        "receipt": null,
+        "request_id": "0dd2ecbb-30cc-5df0-84bd-8a410f2b57ca",
+        "status": "PREVIEW"
+      }
+    },
+    {
+      "request": {
+        "actor_id": "synthetic-reviewer",
+        "channel": "QGIS",
+        "command_id": "scene.resolve_admin_area",
+        "context": {
+          "project_crs": "EPSG:32631",
+          "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+          "revision": 0,
+          "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+          "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+          "selection": [],
+          "versions": {
+            "evidence_model": "1.0",
+            "format": "1.0",
+            "producer": "fiberweave-g0-mock-1",
+            "ruleset": "synthetic-rules-1",
+            "schema": "1.0",
+            "source_profile": "synthetic-profile-1"
+          }
+        },
+        "contract_version": "1.0",
+        "parameters": {},
+        "request_id": "ef871fb2-ccfd-51af-b935-18daa6a6b1b4"
+      },
+      "result": {
+        "command_id": "scene.resolve_admin_area",
+        "contract_version": "1.0",
+        "data": {
+          "algorithm_status": "MOCK_ONLY",
+          "candidates": [],
+          "context": [
+            {
+              "crs": "EPSG:32631",
+              "fw_uuid": "741f51bf-02eb-5879-831c-c82a1d351c67",
+              "geometry": {
+                "coordinates": [
+                  [
+                    500000,
+                    3000000
+                  ],
+                  [
+                    500100,
+                    3000020
+                  ],
+                  [
+                    500200,
+                    3000000
+                  ]
+                ],
+                "type": "LineString"
+              },
+              "native_id": "roads-1",
+              "normalization_rule": null,
+              "properties": {
+                "original_value": "unknown"
+              },
+              "role": "roads",
+              "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+              "stage": "RAW"
+            },
+            {
+              "crs": "EPSG:32631",
+              "fw_uuid": "5602f837-1371-5bdd-9c93-1ea94059c4b7",
+              "geometry": {
+                "coordinates": [
+                  [
+                    500000,
+                    3000000
+                  ],
+                  [
+                    500100,
+                    3000020
+                  ],
+                  [
+                    500200,
+                    3000000
+                  ]
+                ],
+                "type": "LineString"
+              },
+              "native_id": "roads-1",
+              "normalization_rule": "identity-1",
+              "properties": {
+                "original_value": "unknown"
+              },
+              "role": "roads",
+              "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+              "stage": "NORMALIZED"
+            },
+            {
+              "crs": "EPSG:32631",
+              "fw_uuid": "405fe5e0-abe4-53f3-a138-6f3772c3f2f3",
+              "geometry": {
+                "coordinates": [
+                  500200,
+                  3000000
+                ],
+                "type": "Point"
+              },
+              "native_id": "buildings-1",
+              "normalization_rule": null,
+              "properties": {
+                "original_value": "unknown"
+              },
+              "role": "buildings",
+              "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+              "stage": "RAW"
+            },
+            {
+              "crs": "EPSG:32631",
+              "fw_uuid": "44afea5a-edd0-5d92-a575-da7b7c69c6c7",
+              "geometry": {
+                "coordinates": [
+                  500200,
+                  3000000
+                ],
+                "type": "Point"
+              },
+              "native_id": "buildings-1",
+              "normalization_rule": "identity-1",
+              "properties": {
+                "original_value": "unknown"
+              },
+              "role": "buildings",
+              "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+              "stage": "NORMALIZED"
+            },
+            {
+              "crs": "EPSG:32631",
+              "fw_uuid": "4e89b1b2-66ac-53c7-8f4b-d5c9e2afe6ef",
+              "geometry": {
+                "coordinates": [
+                  500200,
+                  3000000
+                ],
+                "type": "Point"
+              },
+              "native_id": "admin-1",
+              "normalization_rule": null,
+              "properties": {
+                "original_value": "unknown"
+              },
+              "role": "admin",
+              "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+              "stage": "RAW"
+            },
+            {
+              "crs": "EPSG:32631",
+              "fw_uuid": "fea6c5a7-8aee-51fe-af04-673392d08820",
+              "geometry": {
+                "coordinates": [
+                  500200,
+                  3000000
+                ],
+                "type": "Point"
+              },
+              "native_id": "admin-1",
+              "normalization_rule": "identity-1",
+              "properties": {
+                "original_value": "unknown"
+              },
+              "role": "admin",
+              "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+              "stage": "NORMALIZED"
+            }
+          ],
+          "import_status": "MOCK_ONLY",
+          "parameters": {
+            "query": null
+          },
+          "scene_manifest": {
+            "admin_areas": [
+              {
+                "confidence": null,
+                "confirmed": false,
+                "fw_uuid": "12615bc1-716a-56ae-931f-70d5940e93d2",
+                "geometry": {
+                  "coordinates": [
+                    [
+                      [
+                        499990,
+                        2999990
+                      ],
+                      [
+                        500210,
+                        2999990
+                      ],
+                      [
+                        500210,
+                        3000100
+                      ],
+                      [
+                        499990,
+                        3000100
+                      ],
+                      [
+                        499990,
+                        2999990
+                      ]
+                    ]
+                  ],
+                  "type": "Polygon"
+                },
+                "level": null,
+                "localized_names": {
+                  "en": "Synthetic demo area"
+                },
+                "official_code": null,
+                "original_name": "Synthetic demo area",
+                "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41"
+              }
+            ],
+            "aoi": {
+              "coordinates": [
+                [
+                  [
+                    499990,
+                    2999990
+                  ],
+                  [
+                    500210,
+                    2999990
+                  ],
+                  [
+                    500210,
+                    3000100
+                  ],
+                  [
+                    499990,
+                    3000100
+                  ],
+                  [
+                    499990,
+                    2999990
+                  ]
+                ]
+              ],
+              "type": "Polygon"
+            },
+            "artifacts": {
+              "context": "context.gpkg",
+              "workspace": "workspace.gpkg"
+            },
+            "capabilities": {
+              "echo_net": "UNSUPPORTED",
+              "eight_layers": "READ",
+              "production_write": "UNSUPPORTED",
+              "relations": "READ",
+              "unknown_extensions": "PASSTHROUGH_ONLY"
+            },
+            "crs_confirmed": true,
+            "frozen": false,
+            "missing_items": [],
+            "project_crs": "EPSG:32631",
+            "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+            "publication_status": "NOT_PUBLISHED",
+            "sample_kind": "SYNTHETIC_TEST",
+            "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+            "sources": [
+              {
+                "captured_at": "2026-10-14T00:00:00Z",
+                "confirmed": true,
+                "identity": {
+                  "dataset_id": "g0-fixed-input-1",
+                  "native_id": "dataset",
+                  "provider": "SYNTHETIC_TEST"
+                },
+                "license": "CC0-1.0",
+                "object_count": 14,
+                "project_crs": "EPSG:32631",
+                "query": null,
+                "server": null,
+                "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+                "source_crs": "EPSG:32631",
+                "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+                "transformation": null
+              }
+            ],
+            "versions": {
+              "evidence_model": "1.0",
+              "format": "1.0",
+              "producer": "fiberweave-g0-mock-1",
+              "ruleset": "synthetic-rules-1",
+              "schema": "1.0",
+              "source_profile": "synthetic-profile-1"
+            }
+          }
+        },
+        "error": null,
+        "page": null,
+        "preview": {
+          "command_id": "scene.resolve_admin_area",
+          "context": {
+            "project_crs": "EPSG:32631",
+            "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+            "revision": 0,
+            "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+            "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+            "selection": [],
+            "versions": {
+              "evidence_model": "1.0",
+              "format": "1.0",
+              "producer": "fiberweave-g0-mock-1",
+              "ruleset": "synthetic-rules-1",
+              "schema": "1.0",
+              "source_profile": "synthetic-profile-1"
+            }
+          },
+          "contract_version": "1.0",
+          "diff": [],
+          "diff_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "expires_at": "2026-10-14T00:05:00Z",
+          "intent_sha256": "4a6ba88bd37c42d1426d72c1da5bfc897d36fc267e26ae510d1ddb76edbb474e",
+          "map_geometries": [],
+          "preview_id": "b832897e-d7bf-5dc3-9f03-bf986294574f",
+          "provenance": "MOCK",
+          "request_id": "ef871fb2-ccfd-51af-b935-18daa6a6b1b4",
+          "requires_approval": false,
+          "validation": {
+            "blocking_count": 0,
+            "issue_uuids": [],
+            "status": "UNVERIFIABLE"
+          }
+        },
+        "provenance": "MOCK",
+        "receipt": null,
+        "request_id": "ef871fb2-ccfd-51af-b935-18daa6a6b1b4",
+        "status": "PREVIEW"
+      }
+    },
+    {
+      "request": {
+        "actor_id": "synthetic-reviewer",
+        "channel": "QGIS",
+        "command_id": "scene.fetch_roads",
+        "context": {
+          "project_crs": "EPSG:32631",
+          "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+          "revision": 0,
+          "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+          "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+          "selection": [],
+          "versions": {
+            "evidence_model": "1.0",
+            "format": "1.0",
+            "producer": "fiberweave-g0-mock-1",
+            "ruleset": "synthetic-rules-1",
+            "schema": "1.0",
+            "source_profile": "synthetic-profile-1"
+          }
+        },
+        "contract_version": "1.0",
+        "parameters": {},
+        "request_id": "7e60272e-ded4-526a-9bcd-0d81779866f8"
+      },
+      "result": {
+        "command_id": "scene.fetch_roads",
+        "contract_version": "1.0",
+        "data": {
+          "algorithm_status": "MOCK_ONLY",
+          "candidates": [],
+          "context": [
+            {
+              "crs": "EPSG:32631",
+              "fw_uuid": "741f51bf-02eb-5879-831c-c82a1d351c67",
+              "geometry": {
+                "coordinates": [
+                  [
+                    500000,
+                    3000000
+                  ],
+                  [
+                    500100,
+                    3000020
+                  ],
+                  [
+                    500200,
+                    3000000
+                  ]
+                ],
+                "type": "LineString"
+              },
+              "native_id": "roads-1",
+              "normalization_rule": null,
+              "properties": {
+                "original_value": "unknown"
+              },
+              "role": "roads",
+              "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+              "stage": "RAW"
+            },
+            {
+              "crs": "EPSG:32631",
+              "fw_uuid": "5602f837-1371-5bdd-9c93-1ea94059c4b7",
+              "geometry": {
+                "coordinates": [
+                  [
+                    500000,
+                    3000000
+                  ],
+                  [
+                    500100,
+                    3000020
+                  ],
+                  [
+                    500200,
+                    3000000
+                  ]
+                ],
+                "type": "LineString"
+              },
+              "native_id": "roads-1",
+              "normalization_rule": "identity-1",
+              "properties": {
+                "original_value": "unknown"
+              },
+              "role": "roads",
+              "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+              "stage": "NORMALIZED"
+            },
+            {
+              "crs": "EPSG:32631",
+              "fw_uuid": "405fe5e0-abe4-53f3-a138-6f3772c3f2f3",
+              "geometry": {
+                "coordinates": [
+                  500200,
+                  3000000
+                ],
+                "type": "Point"
+              },
+              "native_id": "buildings-1",
+              "normalization_rule": null,
+              "properties": {
+                "original_value": "unknown"
+              },
+              "role": "buildings",
+              "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+              "stage": "RAW"
+            },
+            {
+              "crs": "EPSG:32631",
+              "fw_uuid": "44afea5a-edd0-5d92-a575-da7b7c69c6c7",
+              "geometry": {
+                "coordinates": [
+                  500200,
+                  3000000
+                ],
+                "type": "Point"
+              },
+              "native_id": "buildings-1",
+              "normalization_rule": "identity-1",
+              "properties": {
+                "original_value": "unknown"
+              },
+              "role": "buildings",
+              "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+              "stage": "NORMALIZED"
+            },
+            {
+              "crs": "EPSG:32631",
+              "fw_uuid": "4e89b1b2-66ac-53c7-8f4b-d5c9e2afe6ef",
+              "geometry": {
+                "coordinates": [
+                  500200,
+                  3000000
+                ],
+                "type": "Point"
+              },
+              "native_id": "admin-1",
+              "normalization_rule": null,
+              "properties": {
+                "original_value": "unknown"
+              },
+              "role": "admin",
+              "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+              "stage": "RAW"
+            },
+            {
+              "crs": "EPSG:32631",
+              "fw_uuid": "fea6c5a7-8aee-51fe-af04-673392d08820",
+              "geometry": {
+                "coordinates": [
+                  500200,
+                  3000000
+                ],
+                "type": "Point"
+              },
+              "native_id": "admin-1",
+              "normalization_rule": "identity-1",
+              "properties": {
+                "original_value": "unknown"
+              },
+              "role": "admin",
+              "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+              "stage": "NORMALIZED"
+            }
+          ],
+          "import_status": "MOCK_ONLY",
+          "parameters": {
+            "provider": "OSM"
+          },
+          "scene_manifest": {
+            "admin_areas": [
+              {
+                "confidence": null,
+                "confirmed": false,
+                "fw_uuid": "12615bc1-716a-56ae-931f-70d5940e93d2",
+                "geometry": {
+                  "coordinates": [
+                    [
+                      [
+                        499990,
+                        2999990
+                      ],
+                      [
+                        500210,
+                        2999990
+                      ],
+                      [
+                        500210,
+                        3000100
+                      ],
+                      [
+                        499990,
+                        3000100
+                      ],
+                      [
+                        499990,
+                        2999990
+                      ]
+                    ]
+                  ],
+                  "type": "Polygon"
+                },
+                "level": null,
+                "localized_names": {
+                  "en": "Synthetic demo area"
+                },
+                "official_code": null,
+                "original_name": "Synthetic demo area",
+                "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41"
+              }
+            ],
+            "aoi": {
+              "coordinates": [
+                [
+                  [
+                    499990,
+                    2999990
+                  ],
+                  [
+                    500210,
+                    2999990
+                  ],
+                  [
+                    500210,
+                    3000100
+                  ],
+                  [
+                    499990,
+                    3000100
+                  ],
+                  [
+                    499990,
+                    2999990
+                  ]
+                ]
+              ],
+              "type": "Polygon"
+            },
+            "artifacts": {
+              "context": "context.gpkg",
+              "workspace": "workspace.gpkg"
+            },
+            "capabilities": {
+              "echo_net": "UNSUPPORTED",
+              "eight_layers": "READ",
+              "production_write": "UNSUPPORTED",
+              "relations": "READ",
+              "unknown_extensions": "PASSTHROUGH_ONLY"
+            },
+            "crs_confirmed": true,
+            "frozen": false,
+            "missing_items": [],
+            "project_crs": "EPSG:32631",
+            "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+            "publication_status": "NOT_PUBLISHED",
+            "sample_kind": "SYNTHETIC_TEST",
+            "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+            "sources": [
+              {
+                "captured_at": "2026-10-14T00:00:00Z",
+                "confirmed": true,
+                "identity": {
+                  "dataset_id": "g0-fixed-input-1",
+                  "native_id": "dataset",
+                  "provider": "SYNTHETIC_TEST"
+                },
+                "license": "CC0-1.0",
+                "object_count": 14,
+                "project_crs": "EPSG:32631",
+                "query": null,
+                "server": null,
+                "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+                "source_crs": "EPSG:32631",
+                "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+                "transformation": null
+              }
+            ],
+            "versions": {
+              "evidence_model": "1.0",
+              "format": "1.0",
+              "producer": "fiberweave-g0-mock-1",
+              "ruleset": "synthetic-rules-1",
+              "schema": "1.0",
+              "source_profile": "synthetic-profile-1"
+            }
+          }
+        },
+        "error": null,
+        "page": null,
+        "preview": {
+          "command_id": "scene.fetch_roads",
+          "context": {
+            "project_crs": "EPSG:32631",
+            "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+            "revision": 0,
+            "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+            "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+            "selection": [],
+            "versions": {
+              "evidence_model": "1.0",
+              "format": "1.0",
+              "producer": "fiberweave-g0-mock-1",
+              "ruleset": "synthetic-rules-1",
+              "schema": "1.0",
+              "source_profile": "synthetic-profile-1"
+            }
+          },
+          "contract_version": "1.0",
+          "diff": [
+            {
+              "after": {
+                "command_id": "scene.fetch_roads",
+                "parameters": {
+                  "provider": "OSM"
+                }
+              },
+              "before": null,
+              "field": "mock_operation",
+              "operation": "UPDATE",
+              "target": {
+                "fw_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+                "object_type": "PROJECT"
+              }
+            }
+          ],
+          "diff_sha256": "c467be2d122e0c9a026ca58b5b76ad47b63abf07aa9f67a780e3d62956ece130",
+          "expires_at": "2026-10-14T00:05:00Z",
+          "intent_sha256": "4715feac14d31e858cbc0a12542586233698702a1ba7d711043a0fc89b4b2fb5",
+          "map_geometries": [],
+          "preview_id": "30d20bc9-884c-55fa-80c5-e05d845098cb",
+          "provenance": "MOCK",
+          "request_id": "7e60272e-ded4-526a-9bcd-0d81779866f8",
+          "requires_approval": true,
+          "validation": {
+            "blocking_count": 0,
+            "issue_uuids": [],
+            "status": "UNVERIFIABLE"
+          }
+        },
+        "provenance": "MOCK",
+        "receipt": null,
+        "request_id": "7e60272e-ded4-526a-9bcd-0d81779866f8",
+        "status": "PREVIEW"
+      }
+    },
+    {
+      "request": {
+        "actor_id": "synthetic-reviewer",
+        "channel": "QGIS",
+        "command_id": "scene.fetch_buildings",
+        "context": {
+          "project_crs": "EPSG:32631",
+          "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+          "revision": 0,
+          "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+          "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+          "selection": [],
+          "versions": {
+            "evidence_model": "1.0",
+            "format": "1.0",
+            "producer": "fiberweave-g0-mock-1",
+            "ruleset": "synthetic-rules-1",
+            "schema": "1.0",
+            "source_profile": "synthetic-profile-1"
+          }
+        },
+        "contract_version": "1.0",
+        "parameters": {},
+        "request_id": "299ea5be-b2ca-5987-8db5-b7f23201506c"
+      },
+      "result": {
+        "command_id": "scene.fetch_buildings",
+        "contract_version": "1.0",
+        "data": {
+          "algorithm_status": "MOCK_ONLY",
+          "candidates": [],
+          "context": [
+            {
+              "crs": "EPSG:32631",
+              "fw_uuid": "741f51bf-02eb-5879-831c-c82a1d351c67",
+              "geometry": {
+                "coordinates": [
+                  [
+                    500000,
+                    3000000
+                  ],
+                  [
+                    500100,
+                    3000020
+                  ],
+                  [
+                    500200,
+                    3000000
+                  ]
+                ],
+                "type": "LineString"
+              },
+              "native_id": "roads-1",
+              "normalization_rule": null,
+              "properties": {
+                "original_value": "unknown"
+              },
+              "role": "roads",
+              "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+              "stage": "RAW"
+            },
+            {
+              "crs": "EPSG:32631",
+              "fw_uuid": "5602f837-1371-5bdd-9c93-1ea94059c4b7",
+              "geometry": {
+                "coordinates": [
+                  [
+                    500000,
+                    3000000
+                  ],
+                  [
+                    500100,
+                    3000020
+                  ],
+                  [
+                    500200,
+                    3000000
+                  ]
+                ],
+                "type": "LineString"
+              },
+              "native_id": "roads-1",
+              "normalization_rule": "identity-1",
+              "properties": {
+                "original_value": "unknown"
+              },
+              "role": "roads",
+              "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+              "stage": "NORMALIZED"
+            },
+            {
+              "crs": "EPSG:32631",
+              "fw_uuid": "405fe5e0-abe4-53f3-a138-6f3772c3f2f3",
+              "geometry": {
+                "coordinates": [
+                  500200,
+                  3000000
+                ],
+                "type": "Point"
+              },
+              "native_id": "buildings-1",
+              "normalization_rule": null,
+              "properties": {
+                "original_value": "unknown"
+              },
+              "role": "buildings",
+              "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+              "stage": "RAW"
+            },
+            {
+              "crs": "EPSG:32631",
+              "fw_uuid": "44afea5a-edd0-5d92-a575-da7b7c69c6c7",
+              "geometry": {
+                "coordinates": [
+                  500200,
+                  3000000
+                ],
+                "type": "Point"
+              },
+              "native_id": "buildings-1",
+              "normalization_rule": "identity-1",
+              "properties": {
+                "original_value": "unknown"
+              },
+              "role": "buildings",
+              "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+              "stage": "NORMALIZED"
+            },
+            {
+              "crs": "EPSG:32631",
+              "fw_uuid": "4e89b1b2-66ac-53c7-8f4b-d5c9e2afe6ef",
+              "geometry": {
+                "coordinates": [
+                  500200,
+                  3000000
+                ],
+                "type": "Point"
+              },
+              "native_id": "admin-1",
+              "normalization_rule": null,
+              "properties": {
+                "original_value": "unknown"
+              },
+              "role": "admin",
+              "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+              "stage": "RAW"
+            },
+            {
+              "crs": "EPSG:32631",
+              "fw_uuid": "fea6c5a7-8aee-51fe-af04-673392d08820",
+              "geometry": {
+                "coordinates": [
+                  500200,
+                  3000000
+                ],
+                "type": "Point"
+              },
+              "native_id": "admin-1",
+              "normalization_rule": "identity-1",
+              "properties": {
+                "original_value": "unknown"
+              },
+              "role": "admin",
+              "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+              "stage": "NORMALIZED"
+            }
+          ],
+          "import_status": "MOCK_ONLY",
+          "parameters": {
+            "provider": "OSM"
+          },
+          "scene_manifest": {
+            "admin_areas": [
+              {
+                "confidence": null,
+                "confirmed": false,
+                "fw_uuid": "12615bc1-716a-56ae-931f-70d5940e93d2",
+                "geometry": {
+                  "coordinates": [
+                    [
+                      [
+                        499990,
+                        2999990
+                      ],
+                      [
+                        500210,
+                        2999990
+                      ],
+                      [
+                        500210,
+                        3000100
+                      ],
+                      [
+                        499990,
+                        3000100
+                      ],
+                      [
+                        499990,
+                        2999990
+                      ]
+                    ]
+                  ],
+                  "type": "Polygon"
+                },
+                "level": null,
+                "localized_names": {
+                  "en": "Synthetic demo area"
+                },
+                "official_code": null,
+                "original_name": "Synthetic demo area",
+                "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41"
+              }
+            ],
+            "aoi": {
+              "coordinates": [
+                [
+                  [
+                    499990,
+                    2999990
+                  ],
+                  [
+                    500210,
+                    2999990
+                  ],
+                  [
+                    500210,
+                    3000100
+                  ],
+                  [
+                    499990,
+                    3000100
+                  ],
+                  [
+                    499990,
+                    2999990
+                  ]
+                ]
+              ],
+              "type": "Polygon"
+            },
+            "artifacts": {
+              "context": "context.gpkg",
+              "workspace": "workspace.gpkg"
+            },
+            "capabilities": {
+              "echo_net": "UNSUPPORTED",
+              "eight_layers": "READ",
+              "production_write": "UNSUPPORTED",
+              "relations": "READ",
+              "unknown_extensions": "PASSTHROUGH_ONLY"
+            },
+            "crs_confirmed": true,
+            "frozen": false,
+            "missing_items": [],
+            "project_crs": "EPSG:32631",
+            "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+            "publication_status": "NOT_PUBLISHED",
+            "sample_kind": "SYNTHETIC_TEST",
+            "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+            "sources": [
+              {
+                "captured_at": "2026-10-14T00:00:00Z",
+                "confirmed": true,
+                "identity": {
+                  "dataset_id": "g0-fixed-input-1",
+                  "native_id": "dataset",
+                  "provider": "SYNTHETIC_TEST"
+                },
+                "license": "CC0-1.0",
+                "object_count": 14,
+                "project_crs": "EPSG:32631",
+                "query": null,
+                "server": null,
+                "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+                "source_crs": "EPSG:32631",
+                "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+                "transformation": null
+              }
+            ],
+            "versions": {
+              "evidence_model": "1.0",
+              "format": "1.0",
+              "producer": "fiberweave-g0-mock-1",
+              "ruleset": "synthetic-rules-1",
+              "schema": "1.0",
+              "source_profile": "synthetic-profile-1"
+            }
+          }
+        },
+        "error": null,
+        "page": null,
+        "preview": {
+          "command_id": "scene.fetch_buildings",
+          "context": {
+            "project_crs": "EPSG:32631",
+            "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+            "revision": 0,
+            "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+            "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+            "selection": [],
+            "versions": {
+              "evidence_model": "1.0",
+              "format": "1.0",
+              "producer": "fiberweave-g0-mock-1",
+              "ruleset": "synthetic-rules-1",
+              "schema": "1.0",
+              "source_profile": "synthetic-profile-1"
+            }
+          },
+          "contract_version": "1.0",
+          "diff": [
+            {
+              "after": {
+                "command_id": "scene.fetch_buildings",
+                "parameters": {
+                  "provider": "OSM"
+                }
+              },
+              "before": null,
+              "field": "mock_operation",
+              "operation": "UPDATE",
+              "target": {
+                "fw_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+                "object_type": "PROJECT"
+              }
+            }
+          ],
+          "diff_sha256": "ef3db8d5857df04b61bd303ea2ae1d64aa9ca69a652565967af49ea6048b0f00",
+          "expires_at": "2026-10-14T00:05:00Z",
+          "intent_sha256": "56e4abef30ca4c17edf257177d437597e9342ec661493b4415fc78eb3a2c2efd",
+          "map_geometries": [],
+          "preview_id": "dcd139ef-98cb-51e8-beb1-8ad3b7dfc868",
+          "provenance": "MOCK",
+          "request_id": "299ea5be-b2ca-5987-8db5-b7f23201506c",
+          "requires_approval": true,
+          "validation": {
+            "blocking_count": 0,
+            "issue_uuids": [],
+            "status": "UNVERIFIABLE"
+          }
+        },
+        "provenance": "MOCK",
+        "receipt": null,
+        "request_id": "299ea5be-b2ca-5987-8db5-b7f23201506c",
+        "status": "PREVIEW"
+      }
+    },
+    {
+      "request": {
+        "actor_id": "synthetic-reviewer",
+        "channel": "QGIS",
+        "command_id": "scene.import_context_data",
+        "context": {
+          "project_crs": "EPSG:32631",
+          "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+          "revision": 0,
+          "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+          "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+          "selection": [],
+          "versions": {
+            "evidence_model": "1.0",
+            "format": "1.0",
+            "producer": "fiberweave-g0-mock-1",
+            "ruleset": "synthetic-rules-1",
+            "schema": "1.0",
+            "source_profile": "synthetic-profile-1"
+          }
+        },
+        "contract_version": "1.0",
+        "parameters": {
+          "role": "roads",
+          "source_ref": "synthetic-local-roads"
+        },
+        "request_id": "e4c62fc9-a170-5e9c-a94a-d8105422a751"
+      },
+      "result": {
+        "command_id": "scene.import_context_data",
+        "contract_version": "1.0",
+        "data": {
+          "algorithm_status": "MOCK_ONLY",
+          "candidates": [],
+          "context": [
+            {
+              "crs": "EPSG:32631",
+              "fw_uuid": "741f51bf-02eb-5879-831c-c82a1d351c67",
+              "geometry": {
+                "coordinates": [
+                  [
+                    500000,
+                    3000000
+                  ],
+                  [
+                    500100,
+                    3000020
+                  ],
+                  [
+                    500200,
+                    3000000
+                  ]
+                ],
+                "type": "LineString"
+              },
+              "native_id": "roads-1",
+              "normalization_rule": null,
+              "properties": {
+                "original_value": "unknown"
+              },
+              "role": "roads",
+              "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+              "stage": "RAW"
+            },
+            {
+              "crs": "EPSG:32631",
+              "fw_uuid": "5602f837-1371-5bdd-9c93-1ea94059c4b7",
+              "geometry": {
+                "coordinates": [
+                  [
+                    500000,
+                    3000000
+                  ],
+                  [
+                    500100,
+                    3000020
+                  ],
+                  [
+                    500200,
+                    3000000
+                  ]
+                ],
+                "type": "LineString"
+              },
+              "native_id": "roads-1",
+              "normalization_rule": "identity-1",
+              "properties": {
+                "original_value": "unknown"
+              },
+              "role": "roads",
+              "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+              "stage": "NORMALIZED"
+            },
+            {
+              "crs": "EPSG:32631",
+              "fw_uuid": "405fe5e0-abe4-53f3-a138-6f3772c3f2f3",
+              "geometry": {
+                "coordinates": [
+                  500200,
+                  3000000
+                ],
+                "type": "Point"
+              },
+              "native_id": "buildings-1",
+              "normalization_rule": null,
+              "properties": {
+                "original_value": "unknown"
+              },
+              "role": "buildings",
+              "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+              "stage": "RAW"
+            },
+            {
+              "crs": "EPSG:32631",
+              "fw_uuid": "44afea5a-edd0-5d92-a575-da7b7c69c6c7",
+              "geometry": {
+                "coordinates": [
+                  500200,
+                  3000000
+                ],
+                "type": "Point"
+              },
+              "native_id": "buildings-1",
+              "normalization_rule": "identity-1",
+              "properties": {
+                "original_value": "unknown"
+              },
+              "role": "buildings",
+              "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+              "stage": "NORMALIZED"
+            },
+            {
+              "crs": "EPSG:32631",
+              "fw_uuid": "4e89b1b2-66ac-53c7-8f4b-d5c9e2afe6ef",
+              "geometry": {
+                "coordinates": [
+                  500200,
+                  3000000
+                ],
+                "type": "Point"
+              },
+              "native_id": "admin-1",
+              "normalization_rule": null,
+              "properties": {
+                "original_value": "unknown"
+              },
+              "role": "admin",
+              "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+              "stage": "RAW"
+            },
+            {
+              "crs": "EPSG:32631",
+              "fw_uuid": "fea6c5a7-8aee-51fe-af04-673392d08820",
+              "geometry": {
+                "coordinates": [
+                  500200,
+                  3000000
+                ],
+                "type": "Point"
+              },
+              "native_id": "admin-1",
+              "normalization_rule": "identity-1",
+              "properties": {
+                "original_value": "unknown"
+              },
+              "role": "admin",
+              "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+              "stage": "NORMALIZED"
+            }
+          ],
+          "import_status": "MOCK_ONLY",
+          "parameters": {
+            "role": "roads",
+            "source_ref": "synthetic-local-roads"
+          },
+          "scene_manifest": {
+            "admin_areas": [
+              {
+                "confidence": null,
+                "confirmed": false,
+                "fw_uuid": "12615bc1-716a-56ae-931f-70d5940e93d2",
+                "geometry": {
+                  "coordinates": [
+                    [
+                      [
+                        499990,
+                        2999990
+                      ],
+                      [
+                        500210,
+                        2999990
+                      ],
+                      [
+                        500210,
+                        3000100
+                      ],
+                      [
+                        499990,
+                        3000100
+                      ],
+                      [
+                        499990,
+                        2999990
+                      ]
+                    ]
+                  ],
+                  "type": "Polygon"
+                },
+                "level": null,
+                "localized_names": {
+                  "en": "Synthetic demo area"
+                },
+                "official_code": null,
+                "original_name": "Synthetic demo area",
+                "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41"
+              }
+            ],
+            "aoi": {
+              "coordinates": [
+                [
+                  [
+                    499990,
+                    2999990
+                  ],
+                  [
+                    500210,
+                    2999990
+                  ],
+                  [
+                    500210,
+                    3000100
+                  ],
+                  [
+                    499990,
+                    3000100
+                  ],
+                  [
+                    499990,
+                    2999990
+                  ]
+                ]
+              ],
+              "type": "Polygon"
+            },
+            "artifacts": {
+              "context": "context.gpkg",
+              "workspace": "workspace.gpkg"
+            },
+            "capabilities": {
+              "echo_net": "UNSUPPORTED",
+              "eight_layers": "READ",
+              "production_write": "UNSUPPORTED",
+              "relations": "READ",
+              "unknown_extensions": "PASSTHROUGH_ONLY"
+            },
+            "crs_confirmed": true,
+            "frozen": false,
+            "missing_items": [],
+            "project_crs": "EPSG:32631",
+            "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+            "publication_status": "NOT_PUBLISHED",
+            "sample_kind": "SYNTHETIC_TEST",
+            "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+            "sources": [
+              {
+                "captured_at": "2026-10-14T00:00:00Z",
+                "confirmed": true,
+                "identity": {
+                  "dataset_id": "g0-fixed-input-1",
+                  "native_id": "dataset",
+                  "provider": "SYNTHETIC_TEST"
+                },
+                "license": "CC0-1.0",
+                "object_count": 14,
+                "project_crs": "EPSG:32631",
+                "query": null,
+                "server": null,
+                "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+                "source_crs": "EPSG:32631",
+                "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+                "transformation": null
+              }
+            ],
+            "versions": {
+              "evidence_model": "1.0",
+              "format": "1.0",
+              "producer": "fiberweave-g0-mock-1",
+              "ruleset": "synthetic-rules-1",
+              "schema": "1.0",
+              "source_profile": "synthetic-profile-1"
+            }
+          }
+        },
+        "error": null,
+        "page": null,
+        "preview": {
+          "command_id": "scene.import_context_data",
+          "context": {
+            "project_crs": "EPSG:32631",
+            "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+            "revision": 0,
+            "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+            "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+            "selection": [],
+            "versions": {
+              "evidence_model": "1.0",
+              "format": "1.0",
+              "producer": "fiberweave-g0-mock-1",
+              "ruleset": "synthetic-rules-1",
+              "schema": "1.0",
+              "source_profile": "synthetic-profile-1"
+            }
+          },
+          "contract_version": "1.0",
+          "diff": [
+            {
+              "after": {
+                "command_id": "scene.import_context_data",
+                "parameters": {
+                  "role": "roads",
+                  "source_ref": "synthetic-local-roads"
+                }
+              },
+              "before": null,
+              "field": "mock_operation",
+              "operation": "UPDATE",
+              "target": {
+                "fw_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+                "object_type": "PROJECT"
+              }
+            }
+          ],
+          "diff_sha256": "c8229bb1c01739f4a2772189f08202eb39bbd7e65133cf2646401e085d2219ed",
+          "expires_at": "2026-10-14T00:05:00Z",
+          "intent_sha256": "e6285f8ea6327dd84b641fc9250883fa9ac3b906c25768c361778eddf844a98b",
+          "map_geometries": [],
+          "preview_id": "736305a8-7115-53ab-8dd0-cef58bc61ce2",
+          "provenance": "MOCK",
+          "request_id": "e4c62fc9-a170-5e9c-a94a-d8105422a751",
+          "requires_approval": true,
+          "validation": {
+            "blocking_count": 0,
+            "issue_uuids": [],
+            "status": "UNVERIFIABLE"
+          }
+        },
+        "provenance": "MOCK",
+        "receipt": null,
+        "request_id": "e4c62fc9-a170-5e9c-a94a-d8105422a751",
+        "status": "PREVIEW"
+      }
+    },
+    {
+      "request": {
+        "actor_id": "synthetic-reviewer",
+        "channel": "QGIS",
+        "command_id": "scene.audit_sources",
+        "context": {
+          "project_crs": "EPSG:32631",
+          "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+          "revision": 0,
+          "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+          "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+          "selection": [],
+          "versions": {
+            "evidence_model": "1.0",
+            "format": "1.0",
+            "producer": "fiberweave-g0-mock-1",
+            "ruleset": "synthetic-rules-1",
+            "schema": "1.0",
+            "source_profile": "synthetic-profile-1"
+          }
+        },
+        "contract_version": "1.0",
+        "parameters": {},
+        "request_id": "3836233f-6152-5655-8392-da31107db93a"
+      },
+      "result": {
+        "command_id": "scene.audit_sources",
+        "contract_version": "1.0",
+        "data": {
+          "audit_status": "UNVERIFIABLE",
+          "sources": [
+            {
+              "captured_at": "2026-10-14T00:00:00Z",
+              "confirmed": true,
+              "identity": {
+                "dataset_id": "g0-fixed-input-1",
+                "native_id": "dataset",
+                "provider": "SYNTHETIC_TEST"
+              },
+              "license": "CC0-1.0",
+              "object_count": 14,
+              "project_crs": "EPSG:32631",
+              "query": null,
+              "server": null,
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+              "source_crs": "EPSG:32631",
+              "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+              "transformation": null
+            }
+          ]
+        },
+        "error": null,
+        "page": null,
+        "preview": null,
+        "provenance": "MOCK",
+        "receipt": null,
+        "request_id": "3836233f-6152-5655-8392-da31107db93a",
+        "status": "SUCCEEDED"
+      }
+    },
+    {
+      "request": {
+        "actor_id": "synthetic-reviewer",
+        "channel": "QGIS",
+        "command_id": "scene.build_package",
+        "context": {
+          "project_crs": "EPSG:32631",
+          "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+          "revision": 0,
+          "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+          "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+          "selection": [],
+          "versions": {
+            "evidence_model": "1.0",
+            "format": "1.0",
+            "producer": "fiberweave-g0-mock-1",
+            "ruleset": "synthetic-rules-1",
+            "schema": "1.0",
+            "source_profile": "synthetic-profile-1"
+          }
+        },
+        "contract_version": "1.0",
+        "parameters": {},
+        "request_id": "12865c08-87e5-55eb-989f-40ecc0845069"
+      },
+      "result": {
+        "command_id": "scene.build_package",
+        "contract_version": "1.0",
+        "data": {
+          "algorithm_status": "MOCK_ONLY",
+          "candidates": [],
+          "context": [
+            {
+              "crs": "EPSG:32631",
+              "fw_uuid": "741f51bf-02eb-5879-831c-c82a1d351c67",
+              "geometry": {
+                "coordinates": [
+                  [
+                    500000,
+                    3000000
+                  ],
+                  [
+                    500100,
+                    3000020
+                  ],
+                  [
+                    500200,
+                    3000000
+                  ]
+                ],
+                "type": "LineString"
+              },
+              "native_id": "roads-1",
+              "normalization_rule": null,
+              "properties": {
+                "original_value": "unknown"
+              },
+              "role": "roads",
+              "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+              "stage": "RAW"
+            },
+            {
+              "crs": "EPSG:32631",
+              "fw_uuid": "5602f837-1371-5bdd-9c93-1ea94059c4b7",
+              "geometry": {
+                "coordinates": [
+                  [
+                    500000,
+                    3000000
+                  ],
+                  [
+                    500100,
+                    3000020
+                  ],
+                  [
+                    500200,
+                    3000000
+                  ]
+                ],
+                "type": "LineString"
+              },
+              "native_id": "roads-1",
+              "normalization_rule": "identity-1",
+              "properties": {
+                "original_value": "unknown"
+              },
+              "role": "roads",
+              "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+              "stage": "NORMALIZED"
+            },
+            {
+              "crs": "EPSG:32631",
+              "fw_uuid": "405fe5e0-abe4-53f3-a138-6f3772c3f2f3",
+              "geometry": {
+                "coordinates": [
+                  500200,
+                  3000000
+                ],
+                "type": "Point"
+              },
+              "native_id": "buildings-1",
+              "normalization_rule": null,
+              "properties": {
+                "original_value": "unknown"
+              },
+              "role": "buildings",
+              "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+              "stage": "RAW"
+            },
+            {
+              "crs": "EPSG:32631",
+              "fw_uuid": "44afea5a-edd0-5d92-a575-da7b7c69c6c7",
+              "geometry": {
+                "coordinates": [
+                  500200,
+                  3000000
+                ],
+                "type": "Point"
+              },
+              "native_id": "buildings-1",
+              "normalization_rule": "identity-1",
+              "properties": {
+                "original_value": "unknown"
+              },
+              "role": "buildings",
+              "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+              "stage": "NORMALIZED"
+            },
+            {
+              "crs": "EPSG:32631",
+              "fw_uuid": "4e89b1b2-66ac-53c7-8f4b-d5c9e2afe6ef",
+              "geometry": {
+                "coordinates": [
+                  500200,
+                  3000000
+                ],
+                "type": "Point"
+              },
+              "native_id": "admin-1",
+              "normalization_rule": null,
+              "properties": {
+                "original_value": "unknown"
+              },
+              "role": "admin",
+              "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+              "stage": "RAW"
+            },
+            {
+              "crs": "EPSG:32631",
+              "fw_uuid": "fea6c5a7-8aee-51fe-af04-673392d08820",
+              "geometry": {
+                "coordinates": [
+                  500200,
+                  3000000
+                ],
+                "type": "Point"
+              },
+              "native_id": "admin-1",
+              "normalization_rule": "identity-1",
+              "properties": {
+                "original_value": "unknown"
+              },
+              "role": "admin",
+              "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+              "stage": "NORMALIZED"
+            }
+          ],
+          "import_status": "MOCK_ONLY",
+          "parameters": {
+            "admin_area_uuid": null,
+            "confirm_admin": false,
+            "mapping_ref": null,
+            "source_uuids": []
+          },
+          "scene_manifest": {
+            "admin_areas": [
+              {
+                "confidence": null,
+                "confirmed": false,
+                "fw_uuid": "12615bc1-716a-56ae-931f-70d5940e93d2",
+                "geometry": {
+                  "coordinates": [
+                    [
+                      [
+                        499990,
+                        2999990
+                      ],
+                      [
+                        500210,
+                        2999990
+                      ],
+                      [
+                        500210,
+                        3000100
+                      ],
+                      [
+                        499990,
+                        3000100
+                      ],
+                      [
+                        499990,
+                        2999990
+                      ]
+                    ]
+                  ],
+                  "type": "Polygon"
+                },
+                "level": null,
+                "localized_names": {
+                  "en": "Synthetic demo area"
+                },
+                "official_code": null,
+                "original_name": "Synthetic demo area",
+                "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41"
+              }
+            ],
+            "aoi": {
+              "coordinates": [
+                [
+                  [
+                    499990,
+                    2999990
+                  ],
+                  [
+                    500210,
+                    2999990
+                  ],
+                  [
+                    500210,
+                    3000100
+                  ],
+                  [
+                    499990,
+                    3000100
+                  ],
+                  [
+                    499990,
+                    2999990
+                  ]
+                ]
+              ],
+              "type": "Polygon"
+            },
+            "artifacts": {
+              "context": "context.gpkg",
+              "workspace": "workspace.gpkg"
+            },
+            "capabilities": {
+              "echo_net": "UNSUPPORTED",
+              "eight_layers": "READ",
+              "production_write": "UNSUPPORTED",
+              "relations": "READ",
+              "unknown_extensions": "PASSTHROUGH_ONLY"
+            },
+            "crs_confirmed": true,
+            "frozen": false,
+            "missing_items": [],
+            "project_crs": "EPSG:32631",
+            "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+            "publication_status": "NOT_PUBLISHED",
+            "sample_kind": "SYNTHETIC_TEST",
+            "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+            "sources": [
+              {
+                "captured_at": "2026-10-14T00:00:00Z",
+                "confirmed": true,
+                "identity": {
+                  "dataset_id": "g0-fixed-input-1",
+                  "native_id": "dataset",
+                  "provider": "SYNTHETIC_TEST"
+                },
+                "license": "CC0-1.0",
+                "object_count": 14,
+                "project_crs": "EPSG:32631",
+                "query": null,
+                "server": null,
+                "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+                "source_crs": "EPSG:32631",
+                "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+                "transformation": null
+              }
+            ],
+            "versions": {
+              "evidence_model": "1.0",
+              "format": "1.0",
+              "producer": "fiberweave-g0-mock-1",
+              "ruleset": "synthetic-rules-1",
+              "schema": "1.0",
+              "source_profile": "synthetic-profile-1"
+            }
+          }
+        },
+        "error": null,
+        "page": null,
+        "preview": {
+          "command_id": "scene.build_package",
+          "context": {
+            "project_crs": "EPSG:32631",
+            "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+            "revision": 0,
+            "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+            "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+            "selection": [],
+            "versions": {
+              "evidence_model": "1.0",
+              "format": "1.0",
+              "producer": "fiberweave-g0-mock-1",
+              "ruleset": "synthetic-rules-1",
+              "schema": "1.0",
+              "source_profile": "synthetic-profile-1"
+            }
+          },
+          "contract_version": "1.0",
+          "diff": [
+            {
+              "after": {
+                "command_id": "scene.build_package",
+                "parameters": {
+                  "admin_area_uuid": null,
+                  "confirm_admin": false,
+                  "mapping_ref": null,
+                  "source_uuids": []
+                }
+              },
+              "before": null,
+              "field": "mock_operation",
+              "operation": "UPDATE",
+              "target": {
+                "fw_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+                "object_type": "PROJECT"
+              }
+            }
+          ],
+          "diff_sha256": "56149b661241d601356f8f5ac9c544a9c557c2ede7280dd38ded5fe49ac47788",
+          "expires_at": "2026-10-14T00:05:00Z",
+          "intent_sha256": "55883e6b438ca364d3e9364de7d52de89a9f424876e511c0f7f5cdd931c90930",
+          "map_geometries": [],
+          "preview_id": "5ad60dd6-d9a6-5131-9477-fca41623c39d",
+          "provenance": "MOCK",
+          "request_id": "12865c08-87e5-55eb-989f-40ecc0845069",
+          "requires_approval": true,
+          "validation": {
+            "blocking_count": 0,
+            "issue_uuids": [],
+            "status": "UNVERIFIABLE"
+          }
+        },
+        "provenance": "MOCK",
+        "receipt": null,
+        "request_id": "12865c08-87e5-55eb-989f-40ecc0845069",
+        "status": "PREVIEW"
+      }
+    },
+    {
+      "request": {
+        "actor_id": "synthetic-reviewer",
+        "channel": "QGIS",
+        "command_id": "project.check_readiness",
+        "context": {
+          "project_crs": "EPSG:32631",
+          "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+          "revision": 0,
+          "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+          "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+          "selection": [],
+          "versions": {
+            "evidence_model": "1.0",
+            "format": "1.0",
+            "producer": "fiberweave-g0-mock-1",
+            "ruleset": "synthetic-rules-1",
+            "schema": "1.0",
+            "source_profile": "synthetic-profile-1"
+          }
+        },
+        "contract_version": "1.0",
+        "parameters": {},
+        "request_id": "b1118f80-cf8c-5e61-8b1b-8301382dd688"
+      },
+      "result": {
+        "command_id": "project.check_readiness",
+        "contract_version": "1.0",
+        "data": {
+          "frozen": false,
+          "implementation": "MOCK_ONLY",
+          "missing_items": [],
+          "project_crs": "EPSG:32631",
+          "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+          "publication_status": "NOT_PUBLISHED",
+          "ready": true,
+          "revision": 0,
+          "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+          "validation": {
+            "blocking_count": 0,
+            "issue_uuids": [],
+            "status": "UNVERIFIABLE"
+          }
+        },
+        "error": null,
+        "page": null,
+        "preview": null,
+        "provenance": "MOCK",
+        "receipt": null,
+        "request_id": "b1118f80-cf8c-5e61-8b1b-8301382dd688",
+        "status": "SUCCEEDED"
+      }
+    },
+    {
+      "request": {
+        "actor_id": "synthetic-reviewer",
+        "channel": "QGIS",
+        "command_id": "selection.inspect",
+        "context": {
+          "project_crs": "EPSG:32631",
+          "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+          "revision": 0,
+          "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+          "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+          "selection": [],
+          "versions": {
+            "evidence_model": "1.0",
+            "format": "1.0",
+            "producer": "fiberweave-g0-mock-1",
+            "ruleset": "synthetic-rules-1",
+            "schema": "1.0",
+            "source_profile": "synthetic-profile-1"
+          }
+        },
+        "contract_version": "1.0",
+        "parameters": {},
+        "request_id": "7d2f7e36-92c3-5127-b50c-2e66057cf0d9"
+      },
+      "result": {
+        "command_id": "selection.inspect",
+        "contract_version": "1.0",
+        "data": {
+          "items": [
+            {
+              "code": "SITE",
+              "derived_from_uuid": null,
+              "display_name": "site",
+              "evidence_uuids": [],
+              "fw_uuid": "d14d092b-9563-59db-9509-8f4b8d3471e9",
+              "geometry": {
+                "coordinates": [
+                  500000,
+                  3000000
+                ],
+                "type": "Point"
+              },
+              "object_type": "SITE",
+              "properties": {
+                "capacity": null
+              },
+              "source_identity": {
+                "dataset_id": "g0-fixed-input-1",
+                "native_id": "site",
+                "provider": "SYNTHETIC_TEST"
+              },
+              "state": "FACT"
+            },
+            {
+              "code": "BOITE",
+              "derived_from_uuid": null,
+              "display_name": "boite",
+              "evidence_uuids": [],
+              "fw_uuid": "bf869054-8958-578d-840a-56d8fcc49b58",
+              "geometry": {
+                "coordinates": [
+                  500100,
+                  3000000
+                ],
+                "type": "Point"
+              },
+              "object_type": "BOITE",
+              "properties": {
+                "capacity": null
+              },
+              "source_identity": {
+                "dataset_id": "g0-fixed-input-1",
+                "native_id": "boite",
+                "provider": "SYNTHETIC_TEST"
+              },
+              "state": "FACT"
+            },
+            {
+              "code": "PREMISE",
+              "derived_from_uuid": null,
+              "display_name": "premise",
+              "evidence_uuids": [],
+              "fw_uuid": "3e440e1a-f167-52a8-86ac-4b3cd943dbcd",
+              "geometry": {
+                "coordinates": [
+                  500200,
+                  3000000
+                ],
+                "type": "Point"
+              },
+              "object_type": "IMB",
+              "properties": {
+                "capacity": null
+              },
+              "source_identity": {
+                "dataset_id": "g0-fixed-input-1",
+                "native_id": "premise",
+                "provider": "SYNTHETIC_TEST"
+              },
+              "state": "FACT"
+            },
+            {
+              "code": "PTECH",
+              "derived_from_uuid": null,
+              "display_name": "ptech",
+              "evidence_uuids": [],
+              "fw_uuid": "3e3c9799-7ad1-5372-b987-87ad8514c712",
+              "geometry": {
+                "coordinates": [
+                  500050,
+                  3000000
+                ],
+                "type": "Point"
+              },
+              "object_type": "PTECH",
+              "properties": {
+                "capacity": null
+              },
+              "source_identity": {
+                "dataset_id": "g0-fixed-input-1",
+                "native_id": "ptech",
+                "provider": "SYNTHETIC_TEST"
+              },
+              "state": "FACT"
+            },
+            {
+              "code": "ROUTE-1",
+              "derived_from_uuid": null,
+              "display_name": "route-1",
+              "evidence_uuids": [],
+              "fw_uuid": "f8e9699c-7843-51e8-ae7a-69c4a0093c03",
+              "geometry": {
+                "coordinates": [
+                  [
+                    500000,
+                    3000000
+                  ],
+                  [
+                    500100,
+                    3000020
+                  ],
+                  [
+                    500200,
+                    3000000
+                  ]
+                ],
+                "type": "LineString"
+              },
+              "object_type": "INFRASTRUCTURE",
+              "properties": {
+                "capacity": null
+              },
+              "source_identity": {
+                "dataset_id": "g0-fixed-input-1",
+                "native_id": "route-1",
+                "provider": "SYNTHETIC_TEST"
+              },
+              "state": "FACT"
+            },
+            {
+              "code": "ROUTE-2",
+              "derived_from_uuid": null,
+              "display_name": "route-2",
+              "evidence_uuids": [],
+              "fw_uuid": "bc02329f-a3c6-52df-b42f-f124fa39b21d",
+              "geometry": {
+                "coordinates": [
+                  [
+                    500000,
+                    3000000
+                  ],
+                  [
+                    500100,
+                    3000040
+                  ],
+                  [
+                    500200,
+                    3000000
+                  ]
+                ],
+                "type": "LineString"
+              },
+              "object_type": "INFRASTRUCTURE",
+              "properties": {
+                "capacity": null
+              },
+              "source_identity": {
+                "dataset_id": "g0-fixed-input-1",
+                "native_id": "route-2",
+                "provider": "SYNTHETIC_TEST"
+              },
+              "state": "FACT"
+            },
+            {
+              "code": "ROUTE-3",
+              "derived_from_uuid": null,
+              "display_name": "route-3",
+              "evidence_uuids": [],
+              "fw_uuid": "dd74566c-ce0c-532e-9578-58b271f0a018",
+              "geometry": {
+                "coordinates": [
+                  [
+                    500000,
+                    3000000
+                  ],
+                  [
+                    500100,
+                    3000060
+                  ],
+                  [
+                    500200,
+                    3000000
+                  ]
+                ],
+                "type": "LineString"
+              },
+              "object_type": "INFRASTRUCTURE",
+              "properties": {
+                "capacity": null
+              },
+              "source_identity": {
+                "dataset_id": "g0-fixed-input-1",
+                "native_id": "route-3",
+                "provider": "SYNTHETIC_TEST"
+              },
+              "state": "FACT"
+            },
+            {
+              "code": "CORRIDOR",
+              "derived_from_uuid": null,
+              "display_name": "corridor",
+              "evidence_uuids": [],
+              "fw_uuid": "ff54d946-9a84-58b5-b912-f9fb0bf33d4f",
+              "geometry": {
+                "coordinates": [
+                  [
+                    500000,
+                    3000000
+                  ],
+                  [
+                    500100,
+                    3000020
+                  ],
+                  [
+                    500200,
+                    3000000
+                  ]
+                ],
+                "type": "LineString"
+              },
+              "object_type": "INFRASTRUCTURE",
+              "properties": {
+                "capacity": null
+              },
+              "source_identity": {
+                "dataset_id": "g0-fixed-input-1",
+                "native_id": "corridor",
+                "provider": "SYNTHETIC_TEST"
+              },
+              "state": "FACT"
+            },
+            {
+              "code": "CABLE-1",
+              "derived_from_uuid": null,
+              "display_name": "cable-1",
+              "evidence_uuids": [],
+              "fw_uuid": "c8a2437b-ec2f-582a-aec2-233c9169c346",
+              "geometry": {
+                "coordinates": [
+                  [
+                    500000,
+                    3000000
+                  ],
+                  [
+                    500100,
+                    3000020
+                  ],
+                  [
+                    500200,
+                    3000000
+                  ]
+                ],
+                "type": "LineString"
+              },
+              "object_type": "CABLE",
+              "properties": {
+                "capacity": null
+              },
+              "source_identity": {
+                "dataset_id": "g0-fixed-input-1",
+                "native_id": "cable-1",
+                "provider": "SYNTHETIC_TEST"
+              },
+              "state": "FACT"
+            },
+            {
+              "code": "CABLE-2",
+              "derived_from_uuid": null,
+              "display_name": "cable-2",
+              "evidence_uuids": [],
+              "fw_uuid": "7eb37cad-379c-5c33-b528-c29a35bf933d",
+              "geometry": {
+                "coordinates": [
+                  [
+                    500000,
+                    3000000
+                  ],
+                  [
+                    500100,
+                    3000020
+                  ],
+                  [
+                    500200,
+                    3000000
+                  ]
+                ],
+                "type": "LineString"
+              },
+              "object_type": "CABLE",
+              "properties": {
+                "capacity": null
+              },
+              "source_identity": {
+                "dataset_id": "g0-fixed-input-1",
+                "native_id": "cable-2",
+                "provider": "SYNTHETIC_TEST"
+              },
+              "state": "FACT"
+            },
+            {
+              "code": "ZPM",
+              "derived_from_uuid": null,
+              "display_name": "zpm",
+              "evidence_uuids": [],
+              "fw_uuid": "f1a5c8af-541a-50cc-aa21-e14168e46194",
+              "geometry": {
+                "coordinates": [
+                  [
+                    [
+                      499990,
+                      2999990
+                    ],
+                    [
+                      500210,
+                      2999990
+                    ],
+                    [
+                      500210,
+                      3000100
+                    ],
+                    [
+                      499990,
+                      3000100
+                    ],
+                    [
+                      499990,
+                      2999990
+                    ]
+                  ]
+                ],
+                "type": "Polygon"
+              },
+              "object_type": "ZPM",
+              "properties": {
+                "capacity": null
+              },
+              "source_identity": {
+                "dataset_id": "g0-fixed-input-1",
+                "native_id": "zpm",
+                "provider": "SYNTHETIC_TEST"
+              },
+              "state": "FACT"
+            },
+            {
+              "code": "ZNRO",
+              "derived_from_uuid": null,
+              "display_name": "znro",
+              "evidence_uuids": [],
+              "fw_uuid": "1f898eda-a37d-5405-aae6-af2bb609ae89",
+              "geometry": {
+                "coordinates": [
+                  [
+                    [
+                      499990,
+                      2999990
+                    ],
+                    [
+                      500210,
+                      2999990
+                    ],
+                    [
+                      500210,
+                      3000100
+                    ],
+                    [
+                      499990,
+                      3000100
+                    ],
+                    [
+                      499990,
+                      2999990
+                    ]
+                  ]
+                ],
+                "type": "Polygon"
+              },
+              "object_type": "ZNRO",
+              "properties": {
+                "capacity": null
+              },
+              "source_identity": {
+                "dataset_id": "g0-fixed-input-1",
+                "native_id": "znro",
+                "provider": "SYNTHETIC_TEST"
+              },
+              "state": "FACT"
+            },
+            {
+              "code": "CANDIDATE-1",
+              "derived_from_uuid": null,
+              "display_name": "candidate-1",
+              "evidence_uuids": [],
+              "fw_uuid": "ec6d905b-bad3-5f49-ac0c-502ad5d899e8",
+              "geometry": {
+                "coordinates": [
+                  [
+                    500000,
+                    3000000
+                  ],
+                  [
+                    500100,
+                    3000020
+                  ],
+                  [
+                    500200,
+                    3000000
+                  ]
+                ],
+                "type": "LineString"
+              },
+              "object_type": "CABLE",
+              "properties": {
+                "capacity": null
+              },
+              "source_identity": {
+                "dataset_id": "g0-fixed-input-1",
+                "native_id": "candidate-1",
+                "provider": "SYNTHETIC_TEST"
+              },
+              "state": "CANDIDATE"
+            },
+            {
+              "code": "CANDIDATE-2",
+              "derived_from_uuid": null,
+              "display_name": "candidate-2",
+              "evidence_uuids": [],
+              "fw_uuid": "8f8ac109-d812-551c-a656-67ee78893188",
+              "geometry": {
+                "coordinates": [
+                  [
+                    500000,
+                    3000000
+                  ],
+                  [
+                    500100,
+                    3000040
+                  ],
+                  [
+                    500200,
+                    3000000
+                  ]
+                ],
+                "type": "LineString"
+              },
+              "object_type": "CABLE",
+              "properties": {
+                "capacity": null
+              },
+              "source_identity": {
+                "dataset_id": "g0-fixed-input-1",
+                "native_id": "candidate-2",
+                "provider": "SYNTHETIC_TEST"
+              },
+              "state": "CANDIDATE"
+            },
+            {
+              "code": "CANDIDATE-3",
+              "derived_from_uuid": null,
+              "display_name": "candidate-3",
+              "evidence_uuids": [],
+              "fw_uuid": "13388645-f7d8-5eb5-b80e-8ac1161171d9",
+              "geometry": {
+                "coordinates": [
+                  [
+                    500000,
+                    3000000
+                  ],
+                  [
+                    500100,
+                    3000060
+                  ],
+                  [
+                    500200,
+                    3000000
+                  ]
+                ],
+                "type": "LineString"
+              },
+              "object_type": "CABLE",
+              "properties": {
+                "capacity": null
+              },
+              "source_identity": {
+                "dataset_id": "g0-fixed-input-1",
+                "native_id": "candidate-3",
+                "provider": "SYNTHETIC_TEST"
+              },
+              "state": "CANDIDATE"
+            }
+          ]
+        },
+        "error": null,
+        "page": {
+          "limit": 50,
+          "next_offset": null,
+          "offset": 0,
+          "total": 15
+        },
+        "preview": null,
+        "provenance": "MOCK",
+        "receipt": null,
+        "request_id": "7d2f7e36-92c3-5127-b50c-2e66057cf0d9",
+        "status": "SUCCEEDED"
+      }
+    },
+    {
+      "request": {
+        "actor_id": "synthetic-reviewer",
+        "channel": "QGIS",
+        "command_id": "cad.audit",
+        "context": {
+          "project_crs": "EPSG:32631",
+          "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+          "revision": 0,
+          "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+          "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+          "selection": [],
+          "versions": {
+            "evidence_model": "1.0",
+            "format": "1.0",
+            "producer": "fiberweave-g0-mock-1",
+            "ruleset": "synthetic-rules-1",
+            "schema": "1.0",
+            "source_profile": "synthetic-profile-1"
+          }
+        },
+        "contract_version": "1.0",
+        "parameters": {},
+        "request_id": "d8655582-16ab-5ffc-8136-bf0beb4dc3c8"
+      },
+      "result": {
+        "command_id": "cad.audit",
+        "contract_version": "1.0",
+        "data": {
+          "audit_status": "UNVERIFIABLE",
+          "losses": [],
+          "physical_partition_confirmed": false
+        },
+        "error": null,
+        "page": null,
+        "preview": null,
+        "provenance": "MOCK",
+        "receipt": null,
+        "request_id": "d8655582-16ab-5ffc-8136-bf0beb4dc3c8",
+        "status": "SUCCEEDED"
+      }
+    },
+    {
+      "request": {
+        "actor_id": "synthetic-reviewer",
+        "channel": "QGIS",
+        "command_id": "mapping.inspect",
+        "context": {
+          "project_crs": "EPSG:32631",
+          "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+          "revision": 0,
+          "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+          "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+          "selection": [],
+          "versions": {
+            "evidence_model": "1.0",
+            "format": "1.0",
+            "producer": "fiberweave-g0-mock-1",
+            "ruleset": "synthetic-rules-1",
+            "schema": "1.0",
+            "source_profile": "synthetic-profile-1"
+          }
+        },
+        "contract_version": "1.0",
+        "parameters": {},
+        "request_id": "bb43318f-005f-5e42-ae63-db11aa37f673"
+      },
+      "result": {
+        "command_id": "mapping.inspect",
+        "contract_version": "1.0",
+        "data": {
+          "items": [
+            {
+              "code": "SITE",
+              "derived_from_uuid": null,
+              "display_name": "site",
+              "evidence_uuids": [],
+              "fw_uuid": "d14d092b-9563-59db-9509-8f4b8d3471e9",
+              "geometry": {
+                "coordinates": [
+                  500000,
+                  3000000
+                ],
+                "type": "Point"
+              },
+              "object_type": "SITE",
+              "properties": {
+                "capacity": null
+              },
+              "source_identity": {
+                "dataset_id": "g0-fixed-input-1",
+                "native_id": "site",
+                "provider": "SYNTHETIC_TEST"
+              },
+              "state": "FACT"
+            },
+            {
+              "code": "BOITE",
+              "derived_from_uuid": null,
+              "display_name": "boite",
+              "evidence_uuids": [],
+              "fw_uuid": "bf869054-8958-578d-840a-56d8fcc49b58",
+              "geometry": {
+                "coordinates": [
+                  500100,
+                  3000000
+                ],
+                "type": "Point"
+              },
+              "object_type": "BOITE",
+              "properties": {
+                "capacity": null
+              },
+              "source_identity": {
+                "dataset_id": "g0-fixed-input-1",
+                "native_id": "boite",
+                "provider": "SYNTHETIC_TEST"
+              },
+              "state": "FACT"
+            },
+            {
+              "code": "PREMISE",
+              "derived_from_uuid": null,
+              "display_name": "premise",
+              "evidence_uuids": [],
+              "fw_uuid": "3e440e1a-f167-52a8-86ac-4b3cd943dbcd",
+              "geometry": {
+                "coordinates": [
+                  500200,
+                  3000000
+                ],
+                "type": "Point"
+              },
+              "object_type": "IMB",
+              "properties": {
+                "capacity": null
+              },
+              "source_identity": {
+                "dataset_id": "g0-fixed-input-1",
+                "native_id": "premise",
+                "provider": "SYNTHETIC_TEST"
+              },
+              "state": "FACT"
+            },
+            {
+              "code": "PTECH",
+              "derived_from_uuid": null,
+              "display_name": "ptech",
+              "evidence_uuids": [],
+              "fw_uuid": "3e3c9799-7ad1-5372-b987-87ad8514c712",
+              "geometry": {
+                "coordinates": [
+                  500050,
+                  3000000
+                ],
+                "type": "Point"
+              },
+              "object_type": "PTECH",
+              "properties": {
+                "capacity": null
+              },
+              "source_identity": {
+                "dataset_id": "g0-fixed-input-1",
+                "native_id": "ptech",
+                "provider": "SYNTHETIC_TEST"
+              },
+              "state": "FACT"
+            },
+            {
+              "code": "ROUTE-1",
+              "derived_from_uuid": null,
+              "display_name": "route-1",
+              "evidence_uuids": [],
+              "fw_uuid": "f8e9699c-7843-51e8-ae7a-69c4a0093c03",
+              "geometry": {
+                "coordinates": [
+                  [
+                    500000,
+                    3000000
+                  ],
+                  [
+                    500100,
+                    3000020
+                  ],
+                  [
+                    500200,
+                    3000000
+                  ]
+                ],
+                "type": "LineString"
+              },
+              "object_type": "INFRASTRUCTURE",
+              "properties": {
+                "capacity": null
+              },
+              "source_identity": {
+                "dataset_id": "g0-fixed-input-1",
+                "native_id": "route-1",
+                "provider": "SYNTHETIC_TEST"
+              },
+              "state": "FACT"
+            },
+            {
+              "code": "ROUTE-2",
+              "derived_from_uuid": null,
+              "display_name": "route-2",
+              "evidence_uuids": [],
+              "fw_uuid": "bc02329f-a3c6-52df-b42f-f124fa39b21d",
+              "geometry": {
+                "coordinates": [
+                  [
+                    500000,
+                    3000000
+                  ],
+                  [
+                    500100,
+                    3000040
+                  ],
+                  [
+                    500200,
+                    3000000
+                  ]
+                ],
+                "type": "LineString"
+              },
+              "object_type": "INFRASTRUCTURE",
+              "properties": {
+                "capacity": null
+              },
+              "source_identity": {
+                "dataset_id": "g0-fixed-input-1",
+                "native_id": "route-2",
+                "provider": "SYNTHETIC_TEST"
+              },
+              "state": "FACT"
+            },
+            {
+              "code": "ROUTE-3",
+              "derived_from_uuid": null,
+              "display_name": "route-3",
+              "evidence_uuids": [],
+              "fw_uuid": "dd74566c-ce0c-532e-9578-58b271f0a018",
+              "geometry": {
+                "coordinates": [
+                  [
+                    500000,
+                    3000000
+                  ],
+                  [
+                    500100,
+                    3000060
+                  ],
+                  [
+                    500200,
+                    3000000
+                  ]
+                ],
+                "type": "LineString"
+              },
+              "object_type": "INFRASTRUCTURE",
+              "properties": {
+                "capacity": null
+              },
+              "source_identity": {
+                "dataset_id": "g0-fixed-input-1",
+                "native_id": "route-3",
+                "provider": "SYNTHETIC_TEST"
+              },
+              "state": "FACT"
+            },
+            {
+              "code": "CORRIDOR",
+              "derived_from_uuid": null,
+              "display_name": "corridor",
+              "evidence_uuids": [],
+              "fw_uuid": "ff54d946-9a84-58b5-b912-f9fb0bf33d4f",
+              "geometry": {
+                "coordinates": [
+                  [
+                    500000,
+                    3000000
+                  ],
+                  [
+                    500100,
+                    3000020
+                  ],
+                  [
+                    500200,
+                    3000000
+                  ]
+                ],
+                "type": "LineString"
+              },
+              "object_type": "INFRASTRUCTURE",
+              "properties": {
+                "capacity": null
+              },
+              "source_identity": {
+                "dataset_id": "g0-fixed-input-1",
+                "native_id": "corridor",
+                "provider": "SYNTHETIC_TEST"
+              },
+              "state": "FACT"
+            },
+            {
+              "code": "CABLE-1",
+              "derived_from_uuid": null,
+              "display_name": "cable-1",
+              "evidence_uuids": [],
+              "fw_uuid": "c8a2437b-ec2f-582a-aec2-233c9169c346",
+              "geometry": {
+                "coordinates": [
+                  [
+                    500000,
+                    3000000
+                  ],
+                  [
+                    500100,
+                    3000020
+                  ],
+                  [
+                    500200,
+                    3000000
+                  ]
+                ],
+                "type": "LineString"
+              },
+              "object_type": "CABLE",
+              "properties": {
+                "capacity": null
+              },
+              "source_identity": {
+                "dataset_id": "g0-fixed-input-1",
+                "native_id": "cable-1",
+                "provider": "SYNTHETIC_TEST"
+              },
+              "state": "FACT"
+            },
+            {
+              "code": "CABLE-2",
+              "derived_from_uuid": null,
+              "display_name": "cable-2",
+              "evidence_uuids": [],
+              "fw_uuid": "7eb37cad-379c-5c33-b528-c29a35bf933d",
+              "geometry": {
+                "coordinates": [
+                  [
+                    500000,
+                    3000000
+                  ],
+                  [
+                    500100,
+                    3000020
+                  ],
+                  [
+                    500200,
+                    3000000
+                  ]
+                ],
+                "type": "LineString"
+              },
+              "object_type": "CABLE",
+              "properties": {
+                "capacity": null
+              },
+              "source_identity": {
+                "dataset_id": "g0-fixed-input-1",
+                "native_id": "cable-2",
+                "provider": "SYNTHETIC_TEST"
+              },
+              "state": "FACT"
+            },
+            {
+              "code": "ZPM",
+              "derived_from_uuid": null,
+              "display_name": "zpm",
+              "evidence_uuids": [],
+              "fw_uuid": "f1a5c8af-541a-50cc-aa21-e14168e46194",
+              "geometry": {
+                "coordinates": [
+                  [
+                    [
+                      499990,
+                      2999990
+                    ],
+                    [
+                      500210,
+                      2999990
+                    ],
+                    [
+                      500210,
+                      3000100
+                    ],
+                    [
+                      499990,
+                      3000100
+                    ],
+                    [
+                      499990,
+                      2999990
+                    ]
+                  ]
+                ],
+                "type": "Polygon"
+              },
+              "object_type": "ZPM",
+              "properties": {
+                "capacity": null
+              },
+              "source_identity": {
+                "dataset_id": "g0-fixed-input-1",
+                "native_id": "zpm",
+                "provider": "SYNTHETIC_TEST"
+              },
+              "state": "FACT"
+            },
+            {
+              "code": "ZNRO",
+              "derived_from_uuid": null,
+              "display_name": "znro",
+              "evidence_uuids": [],
+              "fw_uuid": "1f898eda-a37d-5405-aae6-af2bb609ae89",
+              "geometry": {
+                "coordinates": [
+                  [
+                    [
+                      499990,
+                      2999990
+                    ],
+                    [
+                      500210,
+                      2999990
+                    ],
+                    [
+                      500210,
+                      3000100
+                    ],
+                    [
+                      499990,
+                      3000100
+                    ],
+                    [
+                      499990,
+                      2999990
+                    ]
+                  ]
+                ],
+                "type": "Polygon"
+              },
+              "object_type": "ZNRO",
+              "properties": {
+                "capacity": null
+              },
+              "source_identity": {
+                "dataset_id": "g0-fixed-input-1",
+                "native_id": "znro",
+                "provider": "SYNTHETIC_TEST"
+              },
+              "state": "FACT"
+            },
+            {
+              "code": "CANDIDATE-1",
+              "derived_from_uuid": null,
+              "display_name": "candidate-1",
+              "evidence_uuids": [],
+              "fw_uuid": "ec6d905b-bad3-5f49-ac0c-502ad5d899e8",
+              "geometry": {
+                "coordinates": [
+                  [
+                    500000,
+                    3000000
+                  ],
+                  [
+                    500100,
+                    3000020
+                  ],
+                  [
+                    500200,
+                    3000000
+                  ]
+                ],
+                "type": "LineString"
+              },
+              "object_type": "CABLE",
+              "properties": {
+                "capacity": null
+              },
+              "source_identity": {
+                "dataset_id": "g0-fixed-input-1",
+                "native_id": "candidate-1",
+                "provider": "SYNTHETIC_TEST"
+              },
+              "state": "CANDIDATE"
+            },
+            {
+              "code": "CANDIDATE-2",
+              "derived_from_uuid": null,
+              "display_name": "candidate-2",
+              "evidence_uuids": [],
+              "fw_uuid": "8f8ac109-d812-551c-a656-67ee78893188",
+              "geometry": {
+                "coordinates": [
+                  [
+                    500000,
+                    3000000
+                  ],
+                  [
+                    500100,
+                    3000040
+                  ],
+                  [
+                    500200,
+                    3000000
+                  ]
+                ],
+                "type": "LineString"
+              },
+              "object_type": "CABLE",
+              "properties": {
+                "capacity": null
+              },
+              "source_identity": {
+                "dataset_id": "g0-fixed-input-1",
+                "native_id": "candidate-2",
+                "provider": "SYNTHETIC_TEST"
+              },
+              "state": "CANDIDATE"
+            },
+            {
+              "code": "CANDIDATE-3",
+              "derived_from_uuid": null,
+              "display_name": "candidate-3",
+              "evidence_uuids": [],
+              "fw_uuid": "13388645-f7d8-5eb5-b80e-8ac1161171d9",
+              "geometry": {
+                "coordinates": [
+                  [
+                    500000,
+                    3000000
+                  ],
+                  [
+                    500100,
+                    3000060
+                  ],
+                  [
+                    500200,
+                    3000000
+                  ]
+                ],
+                "type": "LineString"
+              },
+              "object_type": "CABLE",
+              "properties": {
+                "capacity": null
+              },
+              "source_identity": {
+                "dataset_id": "g0-fixed-input-1",
+                "native_id": "candidate-3",
+                "provider": "SYNTHETIC_TEST"
+              },
+              "state": "CANDIDATE"
+            }
+          ],
+          "mapping_status": "UNVERIFIABLE"
+        },
+        "error": null,
+        "page": null,
+        "preview": null,
+        "provenance": "MOCK",
+        "receipt": null,
+        "request_id": "bb43318f-005f-5e42-ae63-db11aa37f673",
+        "status": "SUCCEEDED"
+      }
+    },
+    {
+      "request": {
+        "actor_id": "synthetic-reviewer",
+        "channel": "QGIS",
+        "command_id": "conversion.preview",
+        "context": {
+          "project_crs": "EPSG:32631",
+          "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+          "revision": 0,
+          "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+          "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+          "selection": [],
+          "versions": {
+            "evidence_model": "1.0",
+            "format": "1.0",
+            "producer": "fiberweave-g0-mock-1",
+            "ruleset": "synthetic-rules-1",
+            "schema": "1.0",
+            "source_profile": "synthetic-profile-1"
+          }
+        },
+        "contract_version": "1.0",
+        "parameters": {},
+        "request_id": "9d72be90-2fe5-5333-bcb2-b889859bf442"
+      },
+      "result": {
+        "command_id": "conversion.preview",
+        "contract_version": "1.0",
+        "data": {
+          "algorithm_status": "MOCK_ONLY",
+          "candidates": [
+            {
+              "candidate_uuid": "ec6d905b-bad3-5f49-ac0c-502ad5d899e8",
+              "constraint_status": "UNVERIFIABLE",
+              "evidence_uuids": [
+                "e62b3749-4296-5c5d-bd23-85f5ad737d1d"
+              ],
+              "metrics": {
+                "new_length_m": 120.0,
+                "reuse_length_m": 25.0
+              },
+              "object_uuids": [
+                "ec6d905b-bad3-5f49-ac0c-502ad5d899e8"
+              ],
+              "objective": "MIN_NEW_LENGTH",
+              "route_segment_uuids": [
+                "f8e9699c-7843-51e8-ae7a-69c4a0093c03"
+              ],
+              "sample_kind": "SYNTHETIC_TEST"
+            },
+            {
+              "candidate_uuid": "8f8ac109-d812-551c-a656-67ee78893188",
+              "constraint_status": "UNVERIFIABLE",
+              "evidence_uuids": [
+                "e62b3749-4296-5c5d-bd23-85f5ad737d1d"
+              ],
+              "metrics": {
+                "new_length_m": 140.0,
+                "reuse_length_m": 50.0
+              },
+              "object_uuids": [
+                "8f8ac109-d812-551c-a656-67ee78893188"
+              ],
+              "objective": "MAX_REUSE",
+              "route_segment_uuids": [
+                "bc02329f-a3c6-52df-b42f-f124fa39b21d"
+              ],
+              "sample_kind": "SYNTHETIC_TEST"
+            },
+            {
+              "candidate_uuid": "13388645-f7d8-5eb5-b80e-8ac1161171d9",
+              "constraint_status": "UNVERIFIABLE",
+              "evidence_uuids": [
+                "e62b3749-4296-5c5d-bd23-85f5ad737d1d"
+              ],
+              "metrics": {
+                "new_length_m": 160.0,
+                "reuse_length_m": 75.0
+              },
+              "object_uuids": [
+                "13388645-f7d8-5eb5-b80e-8ac1161171d9"
+              ],
+              "objective": "RISK_GROWTH_BALANCE",
+              "route_segment_uuids": [
+                "dd74566c-ce0c-532e-9578-58b271f0a018"
+              ],
+              "sample_kind": "SYNTHETIC_TEST"
+            }
+          ],
+          "parameters": {}
+        },
+        "error": null,
+        "page": null,
+        "preview": {
+          "command_id": "conversion.preview",
+          "context": {
+            "project_crs": "EPSG:32631",
+            "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+            "revision": 0,
+            "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+            "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+            "selection": [],
+            "versions": {
+              "evidence_model": "1.0",
+              "format": "1.0",
+              "producer": "fiberweave-g0-mock-1",
+              "ruleset": "synthetic-rules-1",
+              "schema": "1.0",
+              "source_profile": "synthetic-profile-1"
+            }
+          },
+          "contract_version": "1.0",
+          "diff": [],
+          "diff_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "expires_at": "2026-10-14T00:05:00Z",
+          "intent_sha256": "3e45fe3b608da57ee7dfce190c900edad1ae722ecbda1c759a8a500c13d08f5b",
+          "map_geometries": [],
+          "preview_id": "ab27bcb1-4009-5257-bd0b-80a31c31223a",
+          "provenance": "MOCK",
+          "request_id": "9d72be90-2fe5-5333-bcb2-b889859bf442",
+          "requires_approval": false,
+          "validation": {
+            "blocking_count": 0,
+            "issue_uuids": [],
+            "status": "UNVERIFIABLE"
+          }
+        },
+        "provenance": "MOCK",
+        "receipt": null,
+        "request_id": "9d72be90-2fe5-5333-bcb2-b889859bf442",
+        "status": "PREVIEW"
+      }
+    },
+    {
+      "request": {
+        "actor_id": "synthetic-reviewer",
+        "channel": "QGIS",
+        "command_id": "topology.assemble_preview",
+        "context": {
+          "project_crs": "EPSG:32631",
+          "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+          "revision": 0,
+          "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+          "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+          "selection": [],
+          "versions": {
+            "evidence_model": "1.0",
+            "format": "1.0",
+            "producer": "fiberweave-g0-mock-1",
+            "ruleset": "synthetic-rules-1",
+            "schema": "1.0",
+            "source_profile": "synthetic-profile-1"
+          }
+        },
+        "contract_version": "1.0",
+        "parameters": {},
+        "request_id": "af4918f7-bc62-587e-b32f-0664c9a84470"
+      },
+      "result": {
+        "command_id": "topology.assemble_preview",
+        "contract_version": "1.0",
+        "data": {
+          "algorithm_status": "MOCK_ONLY",
+          "candidates": [
+            {
+              "candidate_uuid": "ec6d905b-bad3-5f49-ac0c-502ad5d899e8",
+              "constraint_status": "UNVERIFIABLE",
+              "evidence_uuids": [
+                "e62b3749-4296-5c5d-bd23-85f5ad737d1d"
+              ],
+              "metrics": {
+                "new_length_m": 120.0,
+                "reuse_length_m": 25.0
+              },
+              "object_uuids": [
+                "ec6d905b-bad3-5f49-ac0c-502ad5d899e8"
+              ],
+              "objective": "MIN_NEW_LENGTH",
+              "route_segment_uuids": [
+                "f8e9699c-7843-51e8-ae7a-69c4a0093c03"
+              ],
+              "sample_kind": "SYNTHETIC_TEST"
+            },
+            {
+              "candidate_uuid": "8f8ac109-d812-551c-a656-67ee78893188",
+              "constraint_status": "UNVERIFIABLE",
+              "evidence_uuids": [
+                "e62b3749-4296-5c5d-bd23-85f5ad737d1d"
+              ],
+              "metrics": {
+                "new_length_m": 140.0,
+                "reuse_length_m": 50.0
+              },
+              "object_uuids": [
+                "8f8ac109-d812-551c-a656-67ee78893188"
+              ],
+              "objective": "MAX_REUSE",
+              "route_segment_uuids": [
+                "bc02329f-a3c6-52df-b42f-f124fa39b21d"
+              ],
+              "sample_kind": "SYNTHETIC_TEST"
+            },
+            {
+              "candidate_uuid": "13388645-f7d8-5eb5-b80e-8ac1161171d9",
+              "constraint_status": "UNVERIFIABLE",
+              "evidence_uuids": [
+                "e62b3749-4296-5c5d-bd23-85f5ad737d1d"
+              ],
+              "metrics": {
+                "new_length_m": 160.0,
+                "reuse_length_m": 75.0
+              },
+              "object_uuids": [
+                "13388645-f7d8-5eb5-b80e-8ac1161171d9"
+              ],
+              "objective": "RISK_GROWTH_BALANCE",
+              "route_segment_uuids": [
+                "dd74566c-ce0c-532e-9578-58b271f0a018"
+              ],
+              "sample_kind": "SYNTHETIC_TEST"
+            }
+          ],
+          "parameters": {}
+        },
+        "error": null,
+        "page": null,
+        "preview": {
+          "command_id": "topology.assemble_preview",
+          "context": {
+            "project_crs": "EPSG:32631",
+            "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+            "revision": 0,
+            "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+            "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+            "selection": [],
+            "versions": {
+              "evidence_model": "1.0",
+              "format": "1.0",
+              "producer": "fiberweave-g0-mock-1",
+              "ruleset": "synthetic-rules-1",
+              "schema": "1.0",
+              "source_profile": "synthetic-profile-1"
+            }
+          },
+          "contract_version": "1.0",
+          "diff": [],
+          "diff_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "expires_at": "2026-10-14T00:05:00Z",
+          "intent_sha256": "195f7cd0803ca0e277f2bf7cbe451dfe4a8bfb8ce32033a45dde1b9015fb1496",
+          "map_geometries": [],
+          "preview_id": "1d3f414f-8dcc-573c-8eaf-f9a7e3542f22",
+          "provenance": "MOCK",
+          "request_id": "af4918f7-bc62-587e-b32f-0664c9a84470",
+          "requires_approval": false,
+          "validation": {
+            "blocking_count": 0,
+            "issue_uuids": [],
+            "status": "UNVERIFIABLE"
+          }
+        },
+        "provenance": "MOCK",
+        "receipt": null,
+        "request_id": "af4918f7-bc62-587e-b32f-0664c9a84470",
+        "status": "PREVIEW"
+      }
+    },
+    {
+      "request": {
+        "actor_id": "synthetic-reviewer",
+        "channel": "QGIS",
+        "command_id": "gap.list",
+        "context": {
+          "project_crs": "EPSG:32631",
+          "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+          "revision": 0,
+          "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+          "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+          "selection": [],
+          "versions": {
+            "evidence_model": "1.0",
+            "format": "1.0",
+            "producer": "fiberweave-g0-mock-1",
+            "ruleset": "synthetic-rules-1",
+            "schema": "1.0",
+            "source_profile": "synthetic-profile-1"
+          }
+        },
+        "contract_version": "1.0",
+        "parameters": {},
+        "request_id": "9788332c-41ee-5f5b-9bde-8ca574d4de7f"
+      },
+      "result": {
+        "command_id": "gap.list",
+        "contract_version": "1.0",
+        "data": {
+          "items": []
+        },
+        "error": null,
+        "page": {
+          "limit": 50,
+          "next_offset": null,
+          "offset": 0,
+          "total": 0
+        },
+        "preview": null,
+        "provenance": "MOCK",
+        "receipt": null,
+        "request_id": "9788332c-41ee-5f5b-9bde-8ca574d4de7f",
+        "status": "SUCCEEDED"
+      }
+    },
+    {
+      "request": {
+        "actor_id": "synthetic-reviewer",
+        "channel": "QGIS",
+        "command_id": "gap.generate_candidates",
+        "context": {
+          "project_crs": "EPSG:32631",
+          "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+          "revision": 0,
+          "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+          "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+          "selection": [],
+          "versions": {
+            "evidence_model": "1.0",
+            "format": "1.0",
+            "producer": "fiberweave-g0-mock-1",
+            "ruleset": "synthetic-rules-1",
+            "schema": "1.0",
+            "source_profile": "synthetic-profile-1"
+          }
+        },
+        "contract_version": "1.0",
+        "parameters": {},
+        "request_id": "a6b49a0f-93bd-514a-b519-8988b4a47fa0"
+      },
+      "result": {
+        "command_id": "gap.generate_candidates",
+        "contract_version": "1.0",
+        "data": {
+          "algorithm_status": "MOCK_ONLY",
+          "candidates": [
+            {
+              "candidate_uuid": "ec6d905b-bad3-5f49-ac0c-502ad5d899e8",
+              "constraint_status": "UNVERIFIABLE",
+              "evidence_uuids": [
+                "e62b3749-4296-5c5d-bd23-85f5ad737d1d"
+              ],
+              "metrics": {
+                "new_length_m": 120.0,
+                "reuse_length_m": 25.0
+              },
+              "object_uuids": [
+                "ec6d905b-bad3-5f49-ac0c-502ad5d899e8"
+              ],
+              "objective": "MIN_NEW_LENGTH",
+              "route_segment_uuids": [
+                "f8e9699c-7843-51e8-ae7a-69c4a0093c03"
+              ],
+              "sample_kind": "SYNTHETIC_TEST"
+            },
+            {
+              "candidate_uuid": "8f8ac109-d812-551c-a656-67ee78893188",
+              "constraint_status": "UNVERIFIABLE",
+              "evidence_uuids": [
+                "e62b3749-4296-5c5d-bd23-85f5ad737d1d"
+              ],
+              "metrics": {
+                "new_length_m": 140.0,
+                "reuse_length_m": 50.0
+              },
+              "object_uuids": [
+                "8f8ac109-d812-551c-a656-67ee78893188"
+              ],
+              "objective": "MAX_REUSE",
+              "route_segment_uuids": [
+                "bc02329f-a3c6-52df-b42f-f124fa39b21d"
+              ],
+              "sample_kind": "SYNTHETIC_TEST"
+            },
+            {
+              "candidate_uuid": "13388645-f7d8-5eb5-b80e-8ac1161171d9",
+              "constraint_status": "UNVERIFIABLE",
+              "evidence_uuids": [
+                "e62b3749-4296-5c5d-bd23-85f5ad737d1d"
+              ],
+              "metrics": {
+                "new_length_m": 160.0,
+                "reuse_length_m": 75.0
+              },
+              "object_uuids": [
+                "13388645-f7d8-5eb5-b80e-8ac1161171d9"
+              ],
+              "objective": "RISK_GROWTH_BALANCE",
+              "route_segment_uuids": [
+                "dd74566c-ce0c-532e-9578-58b271f0a018"
+              ],
+              "sample_kind": "SYNTHETIC_TEST"
+            }
+          ],
+          "parameters": {
+            "gap_uuids": []
+          }
+        },
+        "error": null,
+        "page": null,
+        "preview": {
+          "command_id": "gap.generate_candidates",
+          "context": {
+            "project_crs": "EPSG:32631",
+            "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+            "revision": 0,
+            "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+            "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+            "selection": [],
+            "versions": {
+              "evidence_model": "1.0",
+              "format": "1.0",
+              "producer": "fiberweave-g0-mock-1",
+              "ruleset": "synthetic-rules-1",
+              "schema": "1.0",
+              "source_profile": "synthetic-profile-1"
+            }
+          },
+          "contract_version": "1.0",
+          "diff": [],
+          "diff_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "expires_at": "2026-10-14T00:05:00Z",
+          "intent_sha256": "19a64259cac8730636fd498664acdce2c7024d7d1ed7b23fce3eb0b8785666d5",
+          "map_geometries": [],
+          "preview_id": "7f3aa842-21e7-5dee-8817-a549a0812bdf",
+          "provenance": "MOCK",
+          "request_id": "a6b49a0f-93bd-514a-b519-8988b4a47fa0",
+          "requires_approval": false,
+          "validation": {
+            "blocking_count": 0,
+            "issue_uuids": [],
+            "status": "UNVERIFIABLE"
+          }
+        },
+        "provenance": "MOCK",
+        "receipt": null,
+        "request_id": "a6b49a0f-93bd-514a-b519-8988b4a47fa0",
+        "status": "PREVIEW"
+      }
+    },
+    {
+      "request": {
+        "actor_id": "synthetic-reviewer",
+        "channel": "QGIS",
+        "command_id": "trace.run",
+        "context": {
+          "project_crs": "EPSG:32631",
+          "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+          "revision": 0,
+          "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+          "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+          "selection": [],
+          "versions": {
+            "evidence_model": "1.0",
+            "format": "1.0",
+            "producer": "fiberweave-g0-mock-1",
+            "ruleset": "synthetic-rules-1",
+            "schema": "1.0",
+            "source_profile": "synthetic-profile-1"
+          }
+        },
+        "contract_version": "1.0",
+        "parameters": {
+          "level": "FIBRE",
+          "object_uuid": "d14d092b-9563-59db-9509-8f4b8d3471e9"
+        },
+        "request_id": "ffa2609d-259d-5c38-b654-01ddc2913376"
+      },
+      "result": {
+        "command_id": "trace.run",
+        "contract_version": "1.0",
+        "data": {
+          "inferred_connections": [],
+          "level": "FIBRE",
+          "object_uuid": "d14d092b-9563-59db-9509-8f4b8d3471e9",
+          "status": "UNVERIFIABLE",
+          "stop_reason": "UNKNOWN_SPLICE",
+          "visited_uuids": [
+            "d14d092b-9563-59db-9509-8f4b8d3471e9"
+          ]
+        },
+        "error": null,
+        "page": null,
+        "preview": null,
+        "provenance": "MOCK",
+        "receipt": null,
+        "request_id": "ffa2609d-259d-5c38-b654-01ddc2913376",
+        "status": "SUCCEEDED"
+      }
+    },
+    {
+      "request": {
+        "actor_id": "synthetic-reviewer",
+        "channel": "QGIS",
+        "command_id": "corridor.expand_display",
+        "context": {
+          "project_crs": "EPSG:32631",
+          "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+          "revision": 0,
+          "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+          "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+          "selection": [],
+          "versions": {
+            "evidence_model": "1.0",
+            "format": "1.0",
+            "producer": "fiberweave-g0-mock-1",
+            "ruleset": "synthetic-rules-1",
+            "schema": "1.0",
+            "source_profile": "synthetic-profile-1"
+          }
+        },
+        "contract_version": "1.0",
+        "parameters": {
+          "corridor_uuid": "ff54d946-9a84-58b5-b912-f9fb0bf33d4f"
+        },
+        "request_id": "8e479964-1814-53be-92c6-3dc8b1f27a9c"
+      },
+      "result": {
+        "command_id": "corridor.expand_display",
+        "contract_version": "1.0",
+        "data": {
+          "cable_uuids": [
+            "c8a2437b-ec2f-582a-aec2-233c9169c346",
+            "7eb37cad-379c-5c33-b528-c29a35bf933d"
+          ],
+          "cleanup_required": true,
+          "corridor_uuid": "ff54d946-9a84-58b5-b912-f9fb0bf33d4f",
+          "temporary": true
+        },
+        "error": null,
+        "page": null,
+        "preview": null,
+        "provenance": "MOCK",
+        "receipt": null,
+        "request_id": "8e479964-1814-53be-92c6-3dc8b1f27a9c",
+        "status": "SUCCEEDED"
+      }
+    },
+    {
+      "request": {
+        "actor_id": "synthetic-reviewer",
+        "channel": "QGIS",
+        "command_id": "design.check_readiness",
+        "context": {
+          "project_crs": "EPSG:32631",
+          "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+          "revision": 0,
+          "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+          "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+          "selection": [],
+          "versions": {
+            "evidence_model": "1.0",
+            "format": "1.0",
+            "producer": "fiberweave-g0-mock-1",
+            "ruleset": "synthetic-rules-1",
+            "schema": "1.0",
+            "source_profile": "synthetic-profile-1"
+          }
+        },
+        "contract_version": "1.0",
+        "parameters": {},
+        "request_id": "82272d80-41c9-5c46-a3c4-149893794702"
+      },
+      "result": {
+        "command_id": "design.check_readiness",
+        "contract_version": "1.0",
+        "data": {
+          "frozen": false,
+          "implementation": "MOCK_ONLY",
+          "missing_items": [],
+          "project_crs": "EPSG:32631",
+          "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+          "publication_status": "NOT_PUBLISHED",
+          "ready": true,
+          "revision": 0,
+          "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+          "validation": {
+            "blocking_count": 0,
+            "issue_uuids": [],
+            "status": "UNVERIFIABLE"
+          }
+        },
+        "error": null,
+        "page": null,
+        "preview": null,
+        "provenance": "MOCK",
+        "receipt": null,
+        "request_id": "82272d80-41c9-5c46-a3c4-149893794702",
+        "status": "SUCCEEDED"
+      }
+    },
+    {
+      "request": {
+        "actor_id": "synthetic-reviewer",
+        "channel": "QGIS",
+        "command_id": "design.generate_portfolio",
+        "context": {
+          "project_crs": "EPSG:32631",
+          "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+          "revision": 0,
+          "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+          "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+          "selection": [],
+          "versions": {
+            "evidence_model": "1.0",
+            "format": "1.0",
+            "producer": "fiberweave-g0-mock-1",
+            "ruleset": "synthetic-rules-1",
+            "schema": "1.0",
+            "source_profile": "synthetic-profile-1"
+          }
+        },
+        "contract_version": "1.0",
+        "parameters": {},
+        "request_id": "899c9aca-fedd-54e5-8170-0b030e13be45"
+      },
+      "result": {
+        "command_id": "design.generate_portfolio",
+        "contract_version": "1.0",
+        "data": {
+          "algorithm_status": "MOCK_ONLY",
+          "candidates": [
+            {
+              "candidate_uuid": "ec6d905b-bad3-5f49-ac0c-502ad5d899e8",
+              "constraint_status": "UNVERIFIABLE",
+              "evidence_uuids": [
+                "e62b3749-4296-5c5d-bd23-85f5ad737d1d"
+              ],
+              "metrics": {
+                "new_length_m": 120.0,
+                "reuse_length_m": 25.0
+              },
+              "object_uuids": [
+                "ec6d905b-bad3-5f49-ac0c-502ad5d899e8"
+              ],
+              "objective": "MIN_NEW_LENGTH",
+              "route_segment_uuids": [
+                "f8e9699c-7843-51e8-ae7a-69c4a0093c03"
+              ],
+              "sample_kind": "SYNTHETIC_TEST"
+            },
+            {
+              "candidate_uuid": "8f8ac109-d812-551c-a656-67ee78893188",
+              "constraint_status": "UNVERIFIABLE",
+              "evidence_uuids": [
+                "e62b3749-4296-5c5d-bd23-85f5ad737d1d"
+              ],
+              "metrics": {
+                "new_length_m": 140.0,
+                "reuse_length_m": 50.0
+              },
+              "object_uuids": [
+                "8f8ac109-d812-551c-a656-67ee78893188"
+              ],
+              "objective": "MAX_REUSE",
+              "route_segment_uuids": [
+                "bc02329f-a3c6-52df-b42f-f124fa39b21d"
+              ],
+              "sample_kind": "SYNTHETIC_TEST"
+            },
+            {
+              "candidate_uuid": "13388645-f7d8-5eb5-b80e-8ac1161171d9",
+              "constraint_status": "UNVERIFIABLE",
+              "evidence_uuids": [
+                "e62b3749-4296-5c5d-bd23-85f5ad737d1d"
+              ],
+              "metrics": {
+                "new_length_m": 160.0,
+                "reuse_length_m": 75.0
+              },
+              "object_uuids": [
+                "13388645-f7d8-5eb5-b80e-8ac1161171d9"
+              ],
+              "objective": "RISK_GROWTH_BALANCE",
+              "route_segment_uuids": [
+                "dd74566c-ce0c-532e-9578-58b271f0a018"
+              ],
+              "sample_kind": "SYNTHETIC_TEST"
+            }
+          ],
+          "parameters": {
+            "gap_uuids": []
+          }
+        },
+        "error": null,
+        "page": null,
+        "preview": {
+          "command_id": "design.generate_portfolio",
+          "context": {
+            "project_crs": "EPSG:32631",
+            "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+            "revision": 0,
+            "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+            "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+            "selection": [],
+            "versions": {
+              "evidence_model": "1.0",
+              "format": "1.0",
+              "producer": "fiberweave-g0-mock-1",
+              "ruleset": "synthetic-rules-1",
+              "schema": "1.0",
+              "source_profile": "synthetic-profile-1"
+            }
+          },
+          "contract_version": "1.0",
+          "diff": [],
+          "diff_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "expires_at": "2026-10-14T00:05:00Z",
+          "intent_sha256": "be1b815cf57c5810e5c016fa1748361869a4829742a25e29450913df99671674",
+          "map_geometries": [],
+          "preview_id": "91b833f8-17fb-58e6-b476-534fd0094c75",
+          "provenance": "MOCK",
+          "request_id": "899c9aca-fedd-54e5-8170-0b030e13be45",
+          "requires_approval": false,
+          "validation": {
+            "blocking_count": 0,
+            "issue_uuids": [],
+            "status": "UNVERIFIABLE"
+          }
+        },
+        "provenance": "MOCK",
+        "receipt": null,
+        "request_id": "899c9aca-fedd-54e5-8170-0b030e13be45",
+        "status": "PREVIEW"
+      }
+    },
+    {
+      "request": {
+        "actor_id": "synthetic-reviewer",
+        "channel": "QGIS",
+        "command_id": "design.compare_candidates",
+        "context": {
+          "project_crs": "EPSG:32631",
+          "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+          "revision": 0,
+          "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+          "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+          "selection": [],
+          "versions": {
+            "evidence_model": "1.0",
+            "format": "1.0",
+            "producer": "fiberweave-g0-mock-1",
+            "ruleset": "synthetic-rules-1",
+            "schema": "1.0",
+            "source_profile": "synthetic-profile-1"
+          }
+        },
+        "contract_version": "1.0",
+        "parameters": {
+          "candidate_uuids": [
+            "ec6d905b-bad3-5f49-ac0c-502ad5d899e8",
+            "8f8ac109-d812-551c-a656-67ee78893188"
+          ]
+        },
+        "request_id": "38e27b88-9555-5443-b7ef-35d96407f0c2"
+      },
+      "result": {
+        "command_id": "design.compare_candidates",
+        "contract_version": "1.0",
+        "data": {
+          "algorithm_status": "MOCK_ONLY",
+          "candidates": [
+            {
+              "candidate_uuid": "ec6d905b-bad3-5f49-ac0c-502ad5d899e8",
+              "constraint_status": "UNVERIFIABLE",
+              "evidence_uuids": [
+                "e62b3749-4296-5c5d-bd23-85f5ad737d1d"
+              ],
+              "metrics": {
+                "new_length_m": 120.0,
+                "reuse_length_m": 25.0
+              },
+              "object_uuids": [
+                "ec6d905b-bad3-5f49-ac0c-502ad5d899e8"
+              ],
+              "objective": "MIN_NEW_LENGTH",
+              "route_segment_uuids": [
+                "f8e9699c-7843-51e8-ae7a-69c4a0093c03"
+              ],
+              "sample_kind": "SYNTHETIC_TEST"
+            },
+            {
+              "candidate_uuid": "8f8ac109-d812-551c-a656-67ee78893188",
+              "constraint_status": "UNVERIFIABLE",
+              "evidence_uuids": [
+                "e62b3749-4296-5c5d-bd23-85f5ad737d1d"
+              ],
+              "metrics": {
+                "new_length_m": 140.0,
+                "reuse_length_m": 50.0
+              },
+              "object_uuids": [
+                "8f8ac109-d812-551c-a656-67ee78893188"
+              ],
+              "objective": "MAX_REUSE",
+              "route_segment_uuids": [
+                "bc02329f-a3c6-52df-b42f-f124fa39b21d"
+              ],
+              "sample_kind": "SYNTHETIC_TEST"
+            }
+          ]
+        },
+        "error": null,
+        "page": null,
+        "preview": null,
+        "provenance": "MOCK",
+        "receipt": null,
+        "request_id": "38e27b88-9555-5443-b7ef-35d96407f0c2",
+        "status": "SUCCEEDED"
+      }
+    },
+    {
+      "request": {
+        "actor_id": "synthetic-reviewer",
+        "channel": "QGIS",
+        "command_id": "design.preview_impact",
+        "context": {
+          "project_crs": "EPSG:32631",
+          "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+          "revision": 0,
+          "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+          "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+          "selection": [],
+          "versions": {
+            "evidence_model": "1.0",
+            "format": "1.0",
+            "producer": "fiberweave-g0-mock-1",
+            "ruleset": "synthetic-rules-1",
+            "schema": "1.0",
+            "source_profile": "synthetic-profile-1"
+          }
+        },
+        "contract_version": "1.0",
+        "parameters": {
+          "candidate_uuid": "ec6d905b-bad3-5f49-ac0c-502ad5d899e8"
+        },
+        "request_id": "4f50ad06-e81e-587a-87f6-0b88ab72c9f1"
+      },
+      "result": {
+        "command_id": "design.preview_impact",
+        "contract_version": "1.0",
+        "data": {
+          "algorithm_status": "MOCK_ONLY",
+          "candidates": [
+            {
+              "candidate_uuid": "ec6d905b-bad3-5f49-ac0c-502ad5d899e8",
+              "constraint_status": "UNVERIFIABLE",
+              "evidence_uuids": [
+                "e62b3749-4296-5c5d-bd23-85f5ad737d1d"
+              ],
+              "metrics": {
+                "new_length_m": 120.0,
+                "reuse_length_m": 25.0
+              },
+              "object_uuids": [
+                "ec6d905b-bad3-5f49-ac0c-502ad5d899e8"
+              ],
+              "objective": "MIN_NEW_LENGTH",
+              "route_segment_uuids": [
+                "f8e9699c-7843-51e8-ae7a-69c4a0093c03"
+              ],
+              "sample_kind": "SYNTHETIC_TEST"
+            }
+          ],
+          "parameters": {
+            "candidate_uuid": "ec6d905b-bad3-5f49-ac0c-502ad5d899e8"
+          }
+        },
+        "error": null,
+        "page": null,
+        "preview": {
+          "command_id": "design.preview_impact",
+          "context": {
+            "project_crs": "EPSG:32631",
+            "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+            "revision": 0,
+            "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+            "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+            "selection": [],
+            "versions": {
+              "evidence_model": "1.0",
+              "format": "1.0",
+              "producer": "fiberweave-g0-mock-1",
+              "ruleset": "synthetic-rules-1",
+              "schema": "1.0",
+              "source_profile": "synthetic-profile-1"
+            }
+          },
+          "contract_version": "1.0",
+          "diff": [],
+          "diff_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "expires_at": "2026-10-14T00:05:00Z",
+          "intent_sha256": "db8c1b004709f96fccea8bcfd4c1cf312463f4454cba237b8b979ce004b76b84",
+          "map_geometries": [],
+          "preview_id": "1c18230b-0c3d-50e6-b090-bc002dbead8e",
+          "provenance": "MOCK",
+          "request_id": "4f50ad06-e81e-587a-87f6-0b88ab72c9f1",
+          "requires_approval": false,
+          "validation": {
+            "blocking_count": 0,
+            "issue_uuids": [],
+            "status": "UNVERIFIABLE"
+          }
+        },
+        "provenance": "MOCK",
+        "receipt": null,
+        "request_id": "4f50ad06-e81e-587a-87f6-0b88ab72c9f1",
+        "status": "PREVIEW"
+      }
+    },
+    {
+      "request": {
+        "actor_id": "synthetic-reviewer",
+        "channel": "QGIS",
+        "command_id": "review.preview_decision",
+        "context": {
+          "project_crs": "EPSG:32631",
+          "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+          "revision": 0,
+          "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+          "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+          "selection": [],
+          "versions": {
+            "evidence_model": "1.0",
+            "format": "1.0",
+            "producer": "fiberweave-g0-mock-1",
+            "ruleset": "synthetic-rules-1",
+            "schema": "1.0",
+            "source_profile": "synthetic-profile-1"
+          }
+        },
+        "contract_version": "1.0",
+        "parameters": {
+          "action": "ACCEPT",
+          "candidate_uuid": "ec6d905b-bad3-5f49-ac0c-502ad5d899e8",
+          "reason": "Reviewed synthetic evidence"
+        },
+        "request_id": "14610dc0-bb7b-58fd-a49f-36d682ae6881"
+      },
+      "result": {
+        "command_id": "review.preview_decision",
+        "contract_version": "1.0",
+        "data": {
+          "algorithm_status": "MOCK_ONLY",
+          "candidates": [
+            {
+              "candidate_uuid": "ec6d905b-bad3-5f49-ac0c-502ad5d899e8",
+              "constraint_status": "UNVERIFIABLE",
+              "evidence_uuids": [
+                "e62b3749-4296-5c5d-bd23-85f5ad737d1d"
+              ],
+              "metrics": {
+                "new_length_m": 120.0,
+                "reuse_length_m": 25.0
+              },
+              "object_uuids": [
+                "ec6d905b-bad3-5f49-ac0c-502ad5d899e8"
+              ],
+              "objective": "MIN_NEW_LENGTH",
+              "route_segment_uuids": [
+                "f8e9699c-7843-51e8-ae7a-69c4a0093c03"
+              ],
+              "sample_kind": "SYNTHETIC_TEST"
+            }
+          ],
+          "parameters": {
+            "action": "ACCEPT",
+            "candidate_uuid": "ec6d905b-bad3-5f49-ac0c-502ad5d899e8",
+            "decision_id": null,
+            "missing_information": [],
+            "proposed_changes": {},
+            "reason": "Reviewed synthetic evidence",
+            "responsible_role": null
+          }
+        },
+        "error": null,
+        "page": null,
+        "preview": {
+          "command_id": "review.preview_decision",
+          "context": {
+            "project_crs": "EPSG:32631",
+            "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+            "revision": 0,
+            "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+            "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+            "selection": [],
+            "versions": {
+              "evidence_model": "1.0",
+              "format": "1.0",
+              "producer": "fiberweave-g0-mock-1",
+              "ruleset": "synthetic-rules-1",
+              "schema": "1.0",
+              "source_profile": "synthetic-profile-1"
+            }
+          },
+          "contract_version": "1.0",
+          "diff": [],
+          "diff_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "expires_at": "2026-10-14T00:05:00Z",
+          "intent_sha256": "55ee81822e32582ca938352e054bd971e7e04d4cd6cccef7291ac8a9934e2e13",
+          "map_geometries": [],
+          "preview_id": "ec927fb5-ab57-56c0-8f4f-2ca16dabe9f9",
+          "provenance": "MOCK",
+          "request_id": "14610dc0-bb7b-58fd-a49f-36d682ae6881",
+          "requires_approval": false,
+          "validation": {
+            "blocking_count": 0,
+            "issue_uuids": [],
+            "status": "UNVERIFIABLE"
+          }
+        },
+        "provenance": "MOCK",
+        "receipt": null,
+        "request_id": "14610dc0-bb7b-58fd-a49f-36d682ae6881",
+        "status": "PREVIEW"
+      }
+    },
+    {
+      "request": {
+        "actor_id": "synthetic-reviewer",
+        "channel": "QGIS",
+        "command_id": "review.apply_decision",
+        "context": {
+          "project_crs": "EPSG:32631",
+          "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+          "revision": 0,
+          "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+          "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+          "selection": [],
+          "versions": {
+            "evidence_model": "1.0",
+            "format": "1.0",
+            "producer": "fiberweave-g0-mock-1",
+            "ruleset": "synthetic-rules-1",
+            "schema": "1.0",
+            "source_profile": "synthetic-profile-1"
+          }
+        },
+        "contract_version": "1.0",
+        "parameters": {
+          "action": "ACCEPT",
+          "candidate_uuid": "ec6d905b-bad3-5f49-ac0c-502ad5d899e8",
+          "reason": "Reviewed synthetic evidence"
+        },
+        "request_id": "a1015d54-252f-575c-a15f-2551bb7befc9"
+      },
+      "result": {
+        "command_id": "review.apply_decision",
+        "contract_version": "1.0",
+        "data": {
+          "algorithm_status": "MOCK_ONLY",
+          "candidates": [
+            {
+              "candidate_uuid": "ec6d905b-bad3-5f49-ac0c-502ad5d899e8",
+              "constraint_status": "UNVERIFIABLE",
+              "evidence_uuids": [
+                "e62b3749-4296-5c5d-bd23-85f5ad737d1d"
+              ],
+              "metrics": {
+                "new_length_m": 120.0,
+                "reuse_length_m": 25.0
+              },
+              "object_uuids": [
+                "ec6d905b-bad3-5f49-ac0c-502ad5d899e8"
+              ],
+              "objective": "MIN_NEW_LENGTH",
+              "route_segment_uuids": [
+                "f8e9699c-7843-51e8-ae7a-69c4a0093c03"
+              ],
+              "sample_kind": "SYNTHETIC_TEST"
+            }
+          ],
+          "parameters": {
+            "action": "ACCEPT",
+            "candidate_uuid": "ec6d905b-bad3-5f49-ac0c-502ad5d899e8",
+            "decision_id": null,
+            "missing_information": [],
+            "proposed_changes": {},
+            "reason": "Reviewed synthetic evidence",
+            "responsible_role": null
+          }
+        },
+        "error": null,
+        "page": null,
+        "preview": {
+          "command_id": "review.apply_decision",
+          "context": {
+            "project_crs": "EPSG:32631",
+            "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+            "revision": 0,
+            "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+            "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+            "selection": [],
+            "versions": {
+              "evidence_model": "1.0",
+              "format": "1.0",
+              "producer": "fiberweave-g0-mock-1",
+              "ruleset": "synthetic-rules-1",
+              "schema": "1.0",
+              "source_profile": "synthetic-profile-1"
+            }
+          },
+          "contract_version": "1.0",
+          "diff": [
+            {
+              "after": {
+                "command_id": "review.apply_decision",
+                "parameters": {
+                  "action": "ACCEPT",
+                  "candidate_uuid": "ec6d905b-bad3-5f49-ac0c-502ad5d899e8",
+                  "decision_id": null,
+                  "missing_information": [],
+                  "proposed_changes": {},
+                  "reason": "Reviewed synthetic evidence",
+                  "responsible_role": null
+                }
+              },
+              "before": null,
+              "field": "mock_operation",
+              "operation": "UPDATE",
+              "target": {
+                "fw_uuid": "ec6d905b-bad3-5f49-ac0c-502ad5d899e8",
+                "object_type": "CABLE"
+              }
+            }
+          ],
+          "diff_sha256": "a2e9cdacc951de8eb7ef6f695e5012b8012914100daa61ce12edb7278535f277",
+          "expires_at": "2026-10-14T00:05:00Z",
+          "intent_sha256": "732bd1d075e014b42124ebd94bb2af22adb9b6b22f90826d8c57375630cd1e68",
+          "map_geometries": [],
+          "preview_id": "fd0285e6-ab61-566f-93bf-97646662c244",
+          "provenance": "MOCK",
+          "request_id": "a1015d54-252f-575c-a15f-2551bb7befc9",
+          "requires_approval": true,
+          "validation": {
+            "blocking_count": 0,
+            "issue_uuids": [],
+            "status": "UNVERIFIABLE"
+          }
+        },
+        "provenance": "MOCK",
+        "receipt": null,
+        "request_id": "a1015d54-252f-575c-a15f-2551bb7befc9",
+        "status": "PREVIEW"
+      }
+    },
+    {
+      "request": {
+        "actor_id": "synthetic-reviewer",
+        "channel": "QGIS",
+        "command_id": "validation.run",
+        "context": {
+          "project_crs": "EPSG:32631",
+          "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+          "revision": 0,
+          "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+          "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+          "selection": [],
+          "versions": {
+            "evidence_model": "1.0",
+            "format": "1.0",
+            "producer": "fiberweave-g0-mock-1",
+            "ruleset": "synthetic-rules-1",
+            "schema": "1.0",
+            "source_profile": "synthetic-profile-1"
+          }
+        },
+        "contract_version": "1.0",
+        "parameters": {},
+        "request_id": "725fb005-a388-5865-bc2d-cac9b250d07f"
+      },
+      "result": {
+        "command_id": "validation.run",
+        "contract_version": "1.0",
+        "data": {
+          "issues": [],
+          "validation": {
+            "blocking_count": 0,
+            "issue_uuids": [],
+            "status": "UNVERIFIABLE"
+          }
+        },
+        "error": null,
+        "page": null,
+        "preview": null,
+        "provenance": "MOCK",
+        "receipt": null,
+        "request_id": "725fb005-a388-5865-bc2d-cac9b250d07f",
+        "status": "SUCCEEDED"
+      }
+    },
+    {
+      "request": {
+        "actor_id": "synthetic-reviewer",
+        "channel": "QGIS",
+        "command_id": "draft.freeze",
+        "context": {
+          "project_crs": "EPSG:32631",
+          "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+          "revision": 0,
+          "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+          "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+          "selection": [],
+          "versions": {
+            "evidence_model": "1.0",
+            "format": "1.0",
+            "producer": "fiberweave-g0-mock-1",
+            "ruleset": "synthetic-rules-1",
+            "schema": "1.0",
+            "source_profile": "synthetic-profile-1"
+          }
+        },
+        "contract_version": "1.0",
+        "parameters": {
+          "candidate_uuids": [
+            "ec6d905b-bad3-5f49-ac0c-502ad5d899e8"
+          ],
+          "reason": "Freeze synthetic draft"
+        },
+        "request_id": "50e91989-b3c4-5a51-98f3-f54d9f1eb93a"
+      },
+      "result": {
+        "command_id": "draft.freeze",
+        "contract_version": "1.0",
+        "data": {
+          "algorithm_status": "MOCK_ONLY",
+          "candidates": [
+            {
+              "candidate_uuid": "ec6d905b-bad3-5f49-ac0c-502ad5d899e8",
+              "constraint_status": "UNVERIFIABLE",
+              "evidence_uuids": [
+                "e62b3749-4296-5c5d-bd23-85f5ad737d1d"
+              ],
+              "metrics": {
+                "new_length_m": 120.0,
+                "reuse_length_m": 25.0
+              },
+              "object_uuids": [
+                "ec6d905b-bad3-5f49-ac0c-502ad5d899e8"
+              ],
+              "objective": "MIN_NEW_LENGTH",
+              "route_segment_uuids": [
+                "f8e9699c-7843-51e8-ae7a-69c4a0093c03"
+              ],
+              "sample_kind": "SYNTHETIC_TEST"
+            },
+            {
+              "candidate_uuid": "8f8ac109-d812-551c-a656-67ee78893188",
+              "constraint_status": "UNVERIFIABLE",
+              "evidence_uuids": [
+                "e62b3749-4296-5c5d-bd23-85f5ad737d1d"
+              ],
+              "metrics": {
+                "new_length_m": 140.0,
+                "reuse_length_m": 50.0
+              },
+              "object_uuids": [
+                "8f8ac109-d812-551c-a656-67ee78893188"
+              ],
+              "objective": "MAX_REUSE",
+              "route_segment_uuids": [
+                "bc02329f-a3c6-52df-b42f-f124fa39b21d"
+              ],
+              "sample_kind": "SYNTHETIC_TEST"
+            },
+            {
+              "candidate_uuid": "13388645-f7d8-5eb5-b80e-8ac1161171d9",
+              "constraint_status": "UNVERIFIABLE",
+              "evidence_uuids": [
+                "e62b3749-4296-5c5d-bd23-85f5ad737d1d"
+              ],
+              "metrics": {
+                "new_length_m": 160.0,
+                "reuse_length_m": 75.0
+              },
+              "object_uuids": [
+                "13388645-f7d8-5eb5-b80e-8ac1161171d9"
+              ],
+              "objective": "RISK_GROWTH_BALANCE",
+              "route_segment_uuids": [
+                "dd74566c-ce0c-532e-9578-58b271f0a018"
+              ],
+              "sample_kind": "SYNTHETIC_TEST"
+            }
+          ],
+          "parameters": {
+            "candidate_uuids": [
+              "ec6d905b-bad3-5f49-ac0c-502ad5d899e8"
+            ],
+            "reason": "Freeze synthetic draft"
+          }
+        },
+        "error": null,
+        "page": null,
+        "preview": {
+          "command_id": "draft.freeze",
+          "context": {
+            "project_crs": "EPSG:32631",
+            "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+            "revision": 0,
+            "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+            "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+            "selection": [],
+            "versions": {
+              "evidence_model": "1.0",
+              "format": "1.0",
+              "producer": "fiberweave-g0-mock-1",
+              "ruleset": "synthetic-rules-1",
+              "schema": "1.0",
+              "source_profile": "synthetic-profile-1"
+            }
+          },
+          "contract_version": "1.0",
+          "diff": [
+            {
+              "after": {
+                "command_id": "draft.freeze",
+                "parameters": {
+                  "candidate_uuids": [
+                    "ec6d905b-bad3-5f49-ac0c-502ad5d899e8"
+                  ],
+                  "reason": "Freeze synthetic draft"
+                }
+              },
+              "before": null,
+              "field": "mock_operation",
+              "operation": "UPDATE",
+              "target": {
+                "fw_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+                "object_type": "PROJECT"
+              }
+            }
+          ],
+          "diff_sha256": "0789fe2041239d8fe2e4d3af63ab5342c4d4d891fbf058e8ea7116421b643e6a",
+          "expires_at": "2026-10-14T00:05:00Z",
+          "intent_sha256": "ab7f7ff33a1a6788e1e3c212fae2ee6f99077aa26eb7f24d80fa1df3516c085c",
+          "map_geometries": [],
+          "preview_id": "41b20f27-eb9d-5e68-9174-c43a490f6bca",
+          "provenance": "MOCK",
+          "request_id": "50e91989-b3c4-5a51-98f3-f54d9f1eb93a",
+          "requires_approval": true,
+          "validation": {
+            "blocking_count": 0,
+            "issue_uuids": [],
+            "status": "UNVERIFIABLE"
+          }
+        },
+        "provenance": "MOCK",
+        "receipt": null,
+        "request_id": "50e91989-b3c4-5a51-98f3-f54d9f1eb93a",
+        "status": "PREVIEW"
+      }
+    }
+  ],
+  "execution": {
+    "approval_reason": "Reviewed mock impact",
+    "approved_by": "synthetic-reviewer",
+    "contract_version": "1.0",
+    "diff_sha256": "a2e9cdacc951de8eb7ef6f695e5012b8012914100daa61ce12edb7278535f277",
+    "execution_id": "ece2fbfa-bc3b-5f48-9cb4-118b3772d838",
+    "preview_id": "fd0285e6-ab61-566f-93bf-97646662c244",
+    "request": {
+      "actor_id": "synthetic-reviewer",
+      "channel": "QGIS",
+      "command_id": "review.apply_decision",
+      "context": {
+        "project_crs": "EPSG:32631",
+        "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+        "revision": 0,
+        "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+        "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+        "selection": [],
+        "versions": {
+          "evidence_model": "1.0",
+          "format": "1.0",
+          "producer": "fiberweave-g0-mock-1",
+          "ruleset": "synthetic-rules-1",
+          "schema": "1.0",
+          "source_profile": "synthetic-profile-1"
+        }
+      },
+      "contract_version": "1.0",
+      "parameters": {
+        "action": "ACCEPT",
+        "candidate_uuid": "ec6d905b-bad3-5f49-ac0c-502ad5d899e8",
+        "reason": "Reviewed synthetic evidence"
+      },
+      "request_id": "a1015d54-252f-575c-a15f-2551bb7befc9"
+    }
+  },
+  "execution_result": {
+    "command_id": "review.apply_decision",
+    "contract_version": "1.0",
+    "data": {
+      "domain_write_performed": false,
+      "simulated": true
+    },
+    "error": null,
+    "page": null,
+    "preview": null,
+    "provenance": "MOCK",
+    "receipt": {
+      "actor_id": "synthetic-reviewer",
+      "command_id": "review.apply_decision",
+      "completed_at": "2026-10-14T00:00:00Z",
+      "contract_version": "1.0",
+      "diff_sha256": "a2e9cdacc951de8eb7ef6f695e5012b8012914100daa61ce12edb7278535f277",
+      "error": null,
+      "execution_id": "ece2fbfa-bc3b-5f48-9cb4-118b3772d838",
+      "preview_id": "fd0285e6-ab61-566f-93bf-97646662c244",
+      "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+      "provenance": "MOCK",
+      "publication_status": "NOT_PUBLISHED",
+      "receipt_id": "9ea52ae8-7b32-5211-9bcd-3875cb84b8cb",
+      "request_id": "a1015d54-252f-575c-a15f-2551bb7befc9",
+      "revision_after": 1,
+      "revision_before": 0,
+      "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+      "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+      "status": "SUCCEEDED",
+      "validation": {
+        "blocking_count": 0,
+        "issue_uuids": [],
+        "status": "UNVERIFIABLE"
+      },
+      "versions": {
+        "evidence_model": "1.0",
+        "format": "1.0",
+        "producer": "fiberweave-g0-mock-1",
+        "ruleset": "synthetic-rules-1",
+        "schema": "1.0",
+        "source_profile": "synthetic-profile-1"
+      }
+    },
+    "request_id": "a1015d54-252f-575c-a15f-2551bb7befc9",
+    "status": "SUCCEEDED"
+  }
+}

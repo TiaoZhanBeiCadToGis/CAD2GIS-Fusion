@@ -1,0 +1,492 @@
+{
+  "$defs": {
+    "Change": {
+      "additionalProperties": false,
+      "properties": {
+        "after": {
+          "$ref": "#/$defs/JsonValue",
+          "default": null
+        },
+        "before": {
+          "$ref": "#/$defs/JsonValue",
+          "default": null
+        },
+        "field": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Field",
+          "type": "string"
+        },
+        "operation": {
+          "enum": [
+            "ADD",
+            "UPDATE",
+            "REMOVE"
+          ],
+          "title": "Operation",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/ObjectRef"
+        }
+      },
+      "required": [
+        "operation",
+        "target",
+        "field"
+      ],
+      "title": "Change",
+      "type": "object"
+    },
+    "Geometry": {
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Point",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 2,
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "MultiPoint",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "LineString",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "minItems": 2,
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "MultiLineString",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "items": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 3,
+                    "minItems": 2,
+                    "type": "array"
+                  },
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Polygon",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "items": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 3,
+                    "minItems": 2,
+                    "type": "array"
+                  },
+                  "minItems": 4,
+                  "type": "array"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "MultiPolygon",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "items": {
+                    "items": {
+                      "items": {
+                        "type": "number"
+                      },
+                      "maxItems": 3,
+                      "minItems": 2,
+                      "type": "array"
+                    },
+                    "minItems": 4,
+                    "type": "array"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            }
+          }
+        }
+      ],
+      "properties": {
+        "coordinates": {
+          "items": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Coordinates",
+          "type": "array"
+        },
+        "type": {
+          "enum": [
+            "Point",
+            "MultiPoint",
+            "LineString",
+            "MultiLineString",
+            "Polygon",
+            "MultiPolygon"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "coordinates"
+      ],
+      "title": "Geometry",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "ObjectRef": {
+      "additionalProperties": false,
+      "properties": {
+        "fw_uuid": {
+          "format": "uuid",
+          "title": "Fw Uuid",
+          "type": "string"
+        },
+        "object_type": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Object Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fw_uuid",
+        "object_type"
+      ],
+      "title": "ObjectRef",
+      "type": "object"
+    },
+    "SelectionContext": {
+      "additionalProperties": false,
+      "properties": {
+        "project_crs": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Project Crs"
+        },
+        "project_uuid": {
+          "format": "uuid",
+          "title": "Project Uuid",
+          "type": "string"
+        },
+        "revision": {
+          "minimum": 0,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "scene_fingerprint": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Scene Fingerprint",
+          "type": "string"
+        },
+        "scene_uuid": {
+          "format": "uuid",
+          "title": "Scene Uuid",
+          "type": "string"
+        },
+        "selection": {
+          "items": {
+            "$ref": "#/$defs/ObjectRef"
+          },
+          "title": "Selection",
+          "type": "array"
+        },
+        "versions": {
+          "$ref": "#/$defs/VersionSet"
+        }
+      },
+      "required": [
+        "project_uuid",
+        "scene_uuid",
+        "revision",
+        "versions",
+        "scene_fingerprint"
+      ],
+      "title": "SelectionContext",
+      "type": "object"
+    },
+    "ValidationSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "blocking_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Blocking Count",
+          "type": "integer"
+        },
+        "issue_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Issue Uuids",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "UNVERIFIABLE"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "ValidationSummary",
+      "type": "object"
+    },
+    "VersionSet": {
+      "additionalProperties": true,
+      "properties": {
+        "evidence_model": {
+          "default": "1.0",
+          "pattern": "^1\\.[0-9]+(?:\\.[0-9]+)*$",
+          "title": "Evidence Model",
+          "type": "string"
+        },
+        "format": {
+          "default": "1.0",
+          "pattern": "^1\\.[0-9]+(?:\\.[0-9]+)*$",
+          "title": "Format",
+          "type": "string"
+        },
+        "producer": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Producer",
+          "type": "string"
+        },
+        "ruleset": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Ruleset",
+          "type": "string"
+        },
+        "schema": {
+          "default": "1.0",
+          "pattern": "^1\\.[0-9]+(?:\\.[0-9]+)*$",
+          "title": "Schema",
+          "type": "string"
+        },
+        "source_profile": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Source Profile",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ruleset",
+        "producer",
+        "source_profile"
+      ],
+      "title": "VersionSet",
+      "type": "object"
+    }
+  },
+  "$id": "urn:fiberweave:g0:1.0:CommandPreview",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "command_id": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Command Id",
+      "type": "string"
+    },
+    "context": {
+      "$ref": "#/$defs/SelectionContext"
+    },
+    "contract_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Contract Version",
+      "type": "string"
+    },
+    "diff": {
+      "items": {
+        "$ref": "#/$defs/Change"
+      },
+      "title": "Diff",
+      "type": "array"
+    },
+    "diff_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Diff Sha256",
+      "type": "string"
+    },
+    "expires_at": {
+      "format": "date-time",
+      "title": "Expires At",
+      "type": "string"
+    },
+    "intent_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Intent Sha256",
+      "type": "string"
+    },
+    "map_geometries": {
+      "items": {
+        "$ref": "#/$defs/Geometry"
+      },
+      "title": "Map Geometries",
+      "type": "array"
+    },
+    "preview_id": {
+      "format": "uuid",
+      "title": "Preview Id",
+      "type": "string"
+    },
+    "provenance": {
+      "enum": [
+        "MOCK",
+        "REAL"
+      ],
+      "title": "Provenance",
+      "type": "string"
+    },
+    "request_id": {
+      "format": "uuid",
+      "title": "Request Id",
+      "type": "string"
+    },
+    "requires_approval": {
+      "title": "Requires Approval",
+      "type": "boolean"
+    },
+    "validation": {
+      "$ref": "#/$defs/ValidationSummary"
+    }
+  },
+  "required": [
+    "preview_id",
+    "request_id",
+    "command_id",
+    "context",
+    "intent_sha256",
+    "diff_sha256",
+    "expires_at",
+    "requires_approval",
+    "validation",
+    "provenance"
+  ],
+  "title": "CommandPreview",
+  "type": "object"
+}

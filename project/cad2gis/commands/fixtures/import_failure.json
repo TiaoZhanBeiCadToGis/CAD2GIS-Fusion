@@ -1,0 +1,906 @@
+{
+  "behavior": {
+    "import_failed": true,
+    "trace_stop": "UNKNOWN_SPLICE",
+    "transaction_failed": false
+  },
+  "candidates": [
+    {
+      "candidate_uuid": "ec6d905b-bad3-5f49-ac0c-502ad5d899e8",
+      "constraint_status": "UNVERIFIABLE",
+      "evidence_uuids": [
+        "e62b3749-4296-5c5d-bd23-85f5ad737d1d"
+      ],
+      "metrics": {
+        "new_length_m": 120,
+        "reuse_length_m": 25
+      },
+      "object_uuids": [
+        "ec6d905b-bad3-5f49-ac0c-502ad5d899e8"
+      ],
+      "objective": "MIN_NEW_LENGTH",
+      "route_segment_uuids": [
+        "f8e9699c-7843-51e8-ae7a-69c4a0093c03"
+      ],
+      "sample_kind": "SYNTHETIC_TEST"
+    },
+    {
+      "candidate_uuid": "8f8ac109-d812-551c-a656-67ee78893188",
+      "constraint_status": "UNVERIFIABLE",
+      "evidence_uuids": [
+        "e62b3749-4296-5c5d-bd23-85f5ad737d1d"
+      ],
+      "metrics": {
+        "new_length_m": 140,
+        "reuse_length_m": 50
+      },
+      "object_uuids": [
+        "8f8ac109-d812-551c-a656-67ee78893188"
+      ],
+      "objective": "MAX_REUSE",
+      "route_segment_uuids": [
+        "bc02329f-a3c6-52df-b42f-f124fa39b21d"
+      ],
+      "sample_kind": "SYNTHETIC_TEST"
+    },
+    {
+      "candidate_uuid": "13388645-f7d8-5eb5-b80e-8ac1161171d9",
+      "constraint_status": "UNVERIFIABLE",
+      "evidence_uuids": [
+        "e62b3749-4296-5c5d-bd23-85f5ad737d1d"
+      ],
+      "metrics": {
+        "new_length_m": 160,
+        "reuse_length_m": 75
+      },
+      "object_uuids": [
+        "13388645-f7d8-5eb5-b80e-8ac1161171d9"
+      ],
+      "objective": "RISK_GROWTH_BALANCE",
+      "route_segment_uuids": [
+        "dd74566c-ce0c-532e-9578-58b271f0a018"
+      ],
+      "sample_kind": "SYNTHETIC_TEST"
+    }
+  ],
+  "fixture_id": "import_failure",
+  "package": {
+    "carriers": [
+      {
+        "cable_uuid": "c8a2437b-ec2f-582a-aec2-233c9169c346",
+        "corridor_uuid": "ff54d946-9a84-58b5-b912-f9fb0bf33d4f",
+        "evidence_uuids": [],
+        "fw_uuid": "cc8a015a-2406-5c5a-8bfb-19aadc8c5dc3",
+        "route_segment_uuid": "f8e9699c-7843-51e8-ae7a-69c4a0093c03"
+      },
+      {
+        "cable_uuid": "7eb37cad-379c-5c33-b528-c29a35bf933d",
+        "corridor_uuid": "ff54d946-9a84-58b5-b912-f9fb0bf33d4f",
+        "evidence_uuids": [],
+        "fw_uuid": "05a285d9-ef05-5418-a7d1-ebb53fb513c1",
+        "route_segment_uuid": "f8e9699c-7843-51e8-ae7a-69c4a0093c03"
+      }
+    ],
+    "context": [
+      {
+        "crs": "EPSG:32631",
+        "fw_uuid": "741f51bf-02eb-5879-831c-c82a1d351c67",
+        "geometry": {
+          "coordinates": [
+            [
+              500000,
+              3000000
+            ],
+            [
+              500100,
+              3000020
+            ],
+            [
+              500200,
+              3000000
+            ]
+          ],
+          "type": "LineString"
+        },
+        "native_id": "roads-1",
+        "normalization_rule": null,
+        "properties": {
+          "original_value": "unknown"
+        },
+        "role": "roads",
+        "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+        "stage": "RAW"
+      },
+      {
+        "crs": "EPSG:32631",
+        "fw_uuid": "5602f837-1371-5bdd-9c93-1ea94059c4b7",
+        "geometry": {
+          "coordinates": [
+            [
+              500000,
+              3000000
+            ],
+            [
+              500100,
+              3000020
+            ],
+            [
+              500200,
+              3000000
+            ]
+          ],
+          "type": "LineString"
+        },
+        "native_id": "roads-1",
+        "normalization_rule": "identity-1",
+        "properties": {
+          "original_value": "unknown"
+        },
+        "role": "roads",
+        "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+        "stage": "NORMALIZED"
+      },
+      {
+        "crs": "EPSG:32631",
+        "fw_uuid": "405fe5e0-abe4-53f3-a138-6f3772c3f2f3",
+        "geometry": {
+          "coordinates": [
+            500200,
+            3000000
+          ],
+          "type": "Point"
+        },
+        "native_id": "buildings-1",
+        "normalization_rule": null,
+        "properties": {
+          "original_value": "unknown"
+        },
+        "role": "buildings",
+        "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+        "stage": "RAW"
+      },
+      {
+        "crs": "EPSG:32631",
+        "fw_uuid": "44afea5a-edd0-5d92-a575-da7b7c69c6c7",
+        "geometry": {
+          "coordinates": [
+            500200,
+            3000000
+          ],
+          "type": "Point"
+        },
+        "native_id": "buildings-1",
+        "normalization_rule": "identity-1",
+        "properties": {
+          "original_value": "unknown"
+        },
+        "role": "buildings",
+        "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+        "stage": "NORMALIZED"
+      },
+      {
+        "crs": "EPSG:32631",
+        "fw_uuid": "4e89b1b2-66ac-53c7-8f4b-d5c9e2afe6ef",
+        "geometry": {
+          "coordinates": [
+            500200,
+            3000000
+          ],
+          "type": "Point"
+        },
+        "native_id": "admin-1",
+        "normalization_rule": null,
+        "properties": {
+          "original_value": "unknown"
+        },
+        "role": "admin",
+        "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+        "stage": "RAW"
+      },
+      {
+        "crs": "EPSG:32631",
+        "fw_uuid": "fea6c5a7-8aee-51fe-af04-673392d08820",
+        "geometry": {
+          "coordinates": [
+            500200,
+            3000000
+          ],
+          "type": "Point"
+        },
+        "native_id": "admin-1",
+        "normalization_rule": "identity-1",
+        "properties": {
+          "original_value": "unknown"
+        },
+        "role": "admin",
+        "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+        "stage": "NORMALIZED"
+      }
+    ],
+    "evidence": [
+      {
+        "confidence": null,
+        "confirmed": false,
+        "field_name": "capacity",
+        "fw_uuid": "e62b3749-4296-5c5d-bd23-85f5ad737d1d",
+        "grade": "UNKNOWN",
+        "normalized_value": null,
+        "object_uuid": "bf869054-8958-578d-840a-56d8fcc49b58",
+        "raw_value": null,
+        "rule_id": "evidence.keep_unknown",
+        "rule_version": "1.0",
+        "source_entity_id": "synthetic-boite",
+        "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41"
+      }
+    ],
+    "fibres": [
+      {
+        "cable_uuid": "c8a2437b-ec2f-582a-aec2-233c9169c346",
+        "fibre_index": 1,
+        "fw_uuid": "5ed08f7f-a821-5dd7-abe7-ed578462d34a",
+        "state": "UNKNOWN",
+        "tube_index": 1
+      }
+    ],
+    "issues": [],
+    "manifest": {
+      "admin_areas": [
+        {
+          "confidence": null,
+          "confirmed": false,
+          "fw_uuid": "12615bc1-716a-56ae-931f-70d5940e93d2",
+          "geometry": {
+            "coordinates": [
+              [
+                [
+                  499990,
+                  2999990
+                ],
+                [
+                  500210,
+                  2999990
+                ],
+                [
+                  500210,
+                  3000100
+                ],
+                [
+                  499990,
+                  3000100
+                ],
+                [
+                  499990,
+                  2999990
+                ]
+              ]
+            ],
+            "type": "Polygon"
+          },
+          "level": null,
+          "localized_names": {
+            "en": "Synthetic demo area"
+          },
+          "official_code": null,
+          "original_name": "Synthetic demo area",
+          "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41"
+        }
+      ],
+      "aoi": {
+        "coordinates": [
+          [
+            [
+              499990,
+              2999990
+            ],
+            [
+              500210,
+              2999990
+            ],
+            [
+              500210,
+              3000100
+            ],
+            [
+              499990,
+              3000100
+            ],
+            [
+              499990,
+              2999990
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "artifacts": {
+        "context": "context.gpkg",
+        "workspace": "workspace.gpkg"
+      },
+      "capabilities": {
+        "echo_net": "UNSUPPORTED",
+        "eight_layers": "READ",
+        "production_write": "UNSUPPORTED",
+        "relations": "READ",
+        "unknown_extensions": "PASSTHROUGH_ONLY"
+      },
+      "crs_confirmed": true,
+      "frozen": false,
+      "missing_items": [],
+      "project_crs": "EPSG:32631",
+      "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+      "publication_status": "NOT_PUBLISHED",
+      "sample_kind": "SYNTHETIC_TEST",
+      "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+      "sources": [
+        {
+          "captured_at": "2026-10-14T00:00:00Z",
+          "confirmed": true,
+          "identity": {
+            "dataset_id": "g0-fixed-input-1",
+            "native_id": "dataset",
+            "provider": "SYNTHETIC_TEST"
+          },
+          "license": "CC0-1.0",
+          "object_count": 14,
+          "project_crs": "EPSG:32631",
+          "query": null,
+          "server": null,
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "source_crs": "EPSG:32631",
+          "source_uuid": "f971205e-974e-526d-88cf-f61f4b7f7b41",
+          "transformation": null
+        }
+      ],
+      "versions": {
+        "evidence_model": "1.0",
+        "format": "1.0",
+        "producer": "fiberweave-g0-mock-1",
+        "ruleset": "synthetic-rules-1",
+        "schema": "1.0",
+        "source_profile": "synthetic-profile-1"
+      }
+    },
+    "objects": [
+      {
+        "code": "SITE",
+        "derived_from_uuid": null,
+        "display_name": "site",
+        "evidence_uuids": [],
+        "fw_uuid": "d14d092b-9563-59db-9509-8f4b8d3471e9",
+        "geometry": {
+          "coordinates": [
+            500000,
+            3000000
+          ],
+          "type": "Point"
+        },
+        "object_type": "SITE",
+        "properties": {
+          "capacity": null
+        },
+        "source_identity": {
+          "dataset_id": "g0-fixed-input-1",
+          "native_id": "site",
+          "provider": "SYNTHETIC_TEST"
+        },
+        "state": "FACT"
+      },
+      {
+        "code": "BOITE",
+        "derived_from_uuid": null,
+        "display_name": "boite",
+        "evidence_uuids": [],
+        "fw_uuid": "bf869054-8958-578d-840a-56d8fcc49b58",
+        "geometry": {
+          "coordinates": [
+            500100,
+            3000000
+          ],
+          "type": "Point"
+        },
+        "object_type": "BOITE",
+        "properties": {
+          "capacity": null
+        },
+        "source_identity": {
+          "dataset_id": "g0-fixed-input-1",
+          "native_id": "boite",
+          "provider": "SYNTHETIC_TEST"
+        },
+        "state": "FACT"
+      },
+      {
+        "code": "PREMISE",
+        "derived_from_uuid": null,
+        "display_name": "premise",
+        "evidence_uuids": [],
+        "fw_uuid": "3e440e1a-f167-52a8-86ac-4b3cd943dbcd",
+        "geometry": {
+          "coordinates": [
+            500200,
+            3000000
+          ],
+          "type": "Point"
+        },
+        "object_type": "IMB",
+        "properties": {
+          "capacity": null
+        },
+        "source_identity": {
+          "dataset_id": "g0-fixed-input-1",
+          "native_id": "premise",
+          "provider": "SYNTHETIC_TEST"
+        },
+        "state": "FACT"
+      },
+      {
+        "code": "PTECH",
+        "derived_from_uuid": null,
+        "display_name": "ptech",
+        "evidence_uuids": [],
+        "fw_uuid": "3e3c9799-7ad1-5372-b987-87ad8514c712",
+        "geometry": {
+          "coordinates": [
+            500050,
+            3000000
+          ],
+          "type": "Point"
+        },
+        "object_type": "PTECH",
+        "properties": {
+          "capacity": null
+        },
+        "source_identity": {
+          "dataset_id": "g0-fixed-input-1",
+          "native_id": "ptech",
+          "provider": "SYNTHETIC_TEST"
+        },
+        "state": "FACT"
+      },
+      {
+        "code": "ROUTE-1",
+        "derived_from_uuid": null,
+        "display_name": "route-1",
+        "evidence_uuids": [],
+        "fw_uuid": "f8e9699c-7843-51e8-ae7a-69c4a0093c03",
+        "geometry": {
+          "coordinates": [
+            [
+              500000,
+              3000000
+            ],
+            [
+              500100,
+              3000020
+            ],
+            [
+              500200,
+              3000000
+            ]
+          ],
+          "type": "LineString"
+        },
+        "object_type": "INFRASTRUCTURE",
+        "properties": {
+          "capacity": null
+        },
+        "source_identity": {
+          "dataset_id": "g0-fixed-input-1",
+          "native_id": "route-1",
+          "provider": "SYNTHETIC_TEST"
+        },
+        "state": "FACT"
+      },
+      {
+        "code": "ROUTE-2",
+        "derived_from_uuid": null,
+        "display_name": "route-2",
+        "evidence_uuids": [],
+        "fw_uuid": "bc02329f-a3c6-52df-b42f-f124fa39b21d",
+        "geometry": {
+          "coordinates": [
+            [
+              500000,
+              3000000
+            ],
+            [
+              500100,
+              3000040
+            ],
+            [
+              500200,
+              3000000
+            ]
+          ],
+          "type": "LineString"
+        },
+        "object_type": "INFRASTRUCTURE",
+        "properties": {
+          "capacity": null
+        },
+        "source_identity": {
+          "dataset_id": "g0-fixed-input-1",
+          "native_id": "route-2",
+          "provider": "SYNTHETIC_TEST"
+        },
+        "state": "FACT"
+      },
+      {
+        "code": "ROUTE-3",
+        "derived_from_uuid": null,
+        "display_name": "route-3",
+        "evidence_uuids": [],
+        "fw_uuid": "dd74566c-ce0c-532e-9578-58b271f0a018",
+        "geometry": {
+          "coordinates": [
+            [
+              500000,
+              3000000
+            ],
+            [
+              500100,
+              3000060
+            ],
+            [
+              500200,
+              3000000
+            ]
+          ],
+          "type": "LineString"
+        },
+        "object_type": "INFRASTRUCTURE",
+        "properties": {
+          "capacity": null
+        },
+        "source_identity": {
+          "dataset_id": "g0-fixed-input-1",
+          "native_id": "route-3",
+          "provider": "SYNTHETIC_TEST"
+        },
+        "state": "FACT"
+      },
+      {
+        "code": "CORRIDOR",
+        "derived_from_uuid": null,
+        "display_name": "corridor",
+        "evidence_uuids": [],
+        "fw_uuid": "ff54d946-9a84-58b5-b912-f9fb0bf33d4f",
+        "geometry": {
+          "coordinates": [
+            [
+              500000,
+              3000000
+            ],
+            [
+              500100,
+              3000020
+            ],
+            [
+              500200,
+              3000000
+            ]
+          ],
+          "type": "LineString"
+        },
+        "object_type": "INFRASTRUCTURE",
+        "properties": {
+          "capacity": null
+        },
+        "source_identity": {
+          "dataset_id": "g0-fixed-input-1",
+          "native_id": "corridor",
+          "provider": "SYNTHETIC_TEST"
+        },
+        "state": "FACT"
+      },
+      {
+        "code": "CABLE-1",
+        "derived_from_uuid": null,
+        "display_name": "cable-1",
+        "evidence_uuids": [],
+        "fw_uuid": "c8a2437b-ec2f-582a-aec2-233c9169c346",
+        "geometry": {
+          "coordinates": [
+            [
+              500000,
+              3000000
+            ],
+            [
+              500100,
+              3000020
+            ],
+            [
+              500200,
+              3000000
+            ]
+          ],
+          "type": "LineString"
+        },
+        "object_type": "CABLE",
+        "properties": {
+          "capacity": null
+        },
+        "source_identity": {
+          "dataset_id": "g0-fixed-input-1",
+          "native_id": "cable-1",
+          "provider": "SYNTHETIC_TEST"
+        },
+        "state": "FACT"
+      },
+      {
+        "code": "CABLE-2",
+        "derived_from_uuid": null,
+        "display_name": "cable-2",
+        "evidence_uuids": [],
+        "fw_uuid": "7eb37cad-379c-5c33-b528-c29a35bf933d",
+        "geometry": {
+          "coordinates": [
+            [
+              500000,
+              3000000
+            ],
+            [
+              500100,
+              3000020
+            ],
+            [
+              500200,
+              3000000
+            ]
+          ],
+          "type": "LineString"
+        },
+        "object_type": "CABLE",
+        "properties": {
+          "capacity": null
+        },
+        "source_identity": {
+          "dataset_id": "g0-fixed-input-1",
+          "native_id": "cable-2",
+          "provider": "SYNTHETIC_TEST"
+        },
+        "state": "FACT"
+      },
+      {
+        "code": "ZPM",
+        "derived_from_uuid": null,
+        "display_name": "zpm",
+        "evidence_uuids": [],
+        "fw_uuid": "f1a5c8af-541a-50cc-aa21-e14168e46194",
+        "geometry": {
+          "coordinates": [
+            [
+              [
+                499990,
+                2999990
+              ],
+              [
+                500210,
+                2999990
+              ],
+              [
+                500210,
+                3000100
+              ],
+              [
+                499990,
+                3000100
+              ],
+              [
+                499990,
+                2999990
+              ]
+            ]
+          ],
+          "type": "Polygon"
+        },
+        "object_type": "ZPM",
+        "properties": {
+          "capacity": null
+        },
+        "source_identity": {
+          "dataset_id": "g0-fixed-input-1",
+          "native_id": "zpm",
+          "provider": "SYNTHETIC_TEST"
+        },
+        "state": "FACT"
+      },
+      {
+        "code": "ZNRO",
+        "derived_from_uuid": null,
+        "display_name": "znro",
+        "evidence_uuids": [],
+        "fw_uuid": "1f898eda-a37d-5405-aae6-af2bb609ae89",
+        "geometry": {
+          "coordinates": [
+            [
+              [
+                499990,
+                2999990
+              ],
+              [
+                500210,
+                2999990
+              ],
+              [
+                500210,
+                3000100
+              ],
+              [
+                499990,
+                3000100
+              ],
+              [
+                499990,
+                2999990
+              ]
+            ]
+          ],
+          "type": "Polygon"
+        },
+        "object_type": "ZNRO",
+        "properties": {
+          "capacity": null
+        },
+        "source_identity": {
+          "dataset_id": "g0-fixed-input-1",
+          "native_id": "znro",
+          "provider": "SYNTHETIC_TEST"
+        },
+        "state": "FACT"
+      },
+      {
+        "code": "CANDIDATE-1",
+        "derived_from_uuid": null,
+        "display_name": "candidate-1",
+        "evidence_uuids": [],
+        "fw_uuid": "ec6d905b-bad3-5f49-ac0c-502ad5d899e8",
+        "geometry": {
+          "coordinates": [
+            [
+              500000,
+              3000000
+            ],
+            [
+              500100,
+              3000020
+            ],
+            [
+              500200,
+              3000000
+            ]
+          ],
+          "type": "LineString"
+        },
+        "object_type": "CABLE",
+        "properties": {
+          "capacity": null
+        },
+        "source_identity": {
+          "dataset_id": "g0-fixed-input-1",
+          "native_id": "candidate-1",
+          "provider": "SYNTHETIC_TEST"
+        },
+        "state": "CANDIDATE"
+      },
+      {
+        "code": "CANDIDATE-2",
+        "derived_from_uuid": null,
+        "display_name": "candidate-2",
+        "evidence_uuids": [],
+        "fw_uuid": "8f8ac109-d812-551c-a656-67ee78893188",
+        "geometry": {
+          "coordinates": [
+            [
+              500000,
+              3000000
+            ],
+            [
+              500100,
+              3000040
+            ],
+            [
+              500200,
+              3000000
+            ]
+          ],
+          "type": "LineString"
+        },
+        "object_type": "CABLE",
+        "properties": {
+          "capacity": null
+        },
+        "source_identity": {
+          "dataset_id": "g0-fixed-input-1",
+          "native_id": "candidate-2",
+          "provider": "SYNTHETIC_TEST"
+        },
+        "state": "CANDIDATE"
+      },
+      {
+        "code": "CANDIDATE-3",
+        "derived_from_uuid": null,
+        "display_name": "candidate-3",
+        "evidence_uuids": [],
+        "fw_uuid": "13388645-f7d8-5eb5-b80e-8ac1161171d9",
+        "geometry": {
+          "coordinates": [
+            [
+              500000,
+              3000000
+            ],
+            [
+              500100,
+              3000060
+            ],
+            [
+              500200,
+              3000000
+            ]
+          ],
+          "type": "LineString"
+        },
+        "object_type": "CABLE",
+        "properties": {
+          "capacity": null
+        },
+        "source_identity": {
+          "dataset_id": "g0-fixed-input-1",
+          "native_id": "candidate-3",
+          "provider": "SYNTHETIC_TEST"
+        },
+        "state": "CANDIDATE"
+      }
+    ],
+    "planning": [
+      {
+        "fw_uuid": "9c171f5b-d728-5f36-976a-11e0b61f2ce8",
+        "geometry": null,
+        "kind": "ROUTE",
+        "properties": {},
+        "source_context_uuids": [
+          "5602f837-1371-5bdd-9c93-1ea94059c4b7"
+        ],
+        "state": "CANDIDATE"
+      }
+    ],
+    "ports": [
+      {
+        "fw_uuid": "6a1c4d8e-e4df-5722-91d6-a106ed38664c",
+        "owner_uuid": "bf869054-8958-578d-840a-56d8fcc49b58",
+        "port_index": 1,
+        "state": "UNKNOWN"
+      }
+    ],
+    "receipt_uuids": [],
+    "reviews": [],
+    "revision": 0,
+    "splices": [
+      {
+        "at_object_uuid": "bf869054-8958-578d-840a-56d8fcc49b58",
+        "evidence_uuids": [],
+        "from_fibre_uuid": "5ed08f7f-a821-5dd7-abe7-ed578462d34a",
+        "fw_uuid": "f99930d7-bfca-510c-a919-7c9033adf787",
+        "state": "UNKNOWN",
+        "to_fibre_uuid": null
+      }
+    ],
+    "topology": [
+      {
+        "evidence_uuids": [
+          "e62b3749-4296-5c5d-bd23-85f5ad737d1d"
+        ],
+        "from_uuid": "d14d092b-9563-59db-9509-8f4b8d3471e9",
+        "fw_uuid": "3c7a7041-63d5-5e4b-8db3-dc508aac8534",
+        "relation_type": "UPSTREAM",
+        "state": "FACT",
+        "to_uuid": "bf869054-8958-578d-840a-56d8fcc49b58"
+      }
+    ],
+    "vendor_extension": {
+      "keep": null,
+      "unknown_enum": "VENDOR_FUTURE"
+    }
+  },
+  "sample_kind": "SYNTHETIC_TEST"
+}
