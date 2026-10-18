@@ -25,7 +25,8 @@ def main():
     except Exception as exc:
         traceback.print_exc(file=sys.stderr)
         from cad2gis.mcp.contracts import ToolError
-        error = exc if isinstance(exc, ToolError) else ToolError('CONVERSION_FAILED', str(exc))
+        code = 'REVIEW_FAILED' if locals().get('packet', {}).get('kind') == 'REVIEW' else 'CONVERSION_FAILED'
+        error = exc if isinstance(exc, ToolError) else ToolError(code, str(exc))
         emit('error', error=error.record())
         return 1
 

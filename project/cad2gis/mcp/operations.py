@@ -64,6 +64,17 @@ def _verify_source(request):
 
 
 def run_operation(kind: str, request: dict, output_dir: Path, progress) -> dict:
+    if kind == 'REVIEW':
+        from cad2gis.review.workspace import ReviewWorkspace
+        from .evidence import snapshot_conversion
+        progress('Copying verified conversion snapshot')
+        snapshot_conversion(request['source_output'], request['source_artifacts'], output_dir)
+        workspace = ReviewWorkspace.open(output_dir, profile_name=request.get('review_profile_id'))
+        progress('Running deterministic rules; no human decisions are recorded')
+        workspace.analyze('CONVERSION')
+        summary = workspace.summary()
+        summary['finding_count'] = len(summary.pop('findings'))
+        return dict(conversion_job_id=request.get('conversion_job_id'), summary=summary)
     _verify_source(request)
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
