@@ -157,3 +157,46 @@ def test_worker_encoding_is_independent_of_agent_environment(tmp_path, monkeypat
         done = wait_for(jobs, job['job_id'])
         assert done['status'] == 'SUCCEEDED', done
         assert done['events'][0]['message'] == '中文进度'
+
+
+@pytest.mark.parametrize('phase', ['mkdir', 'final_save', 'cleanup'])
+def test_storage_or_cleanup_failure_does_not_silently_abandon_queue(tmp_path, monkeypatch, phase):
+    from cad2gis.mcp import jobs as module
+    original_mkdir, original_save, original_close = Path.mkdir, module.JobManager._save, module.OwnedProcess.close
+    triggered = []
+
+    def fail_mkdir(path, *args, **kwargs):
+        if path.name == 'output' and not triggered:
+            triggered.append(True)
+            raise OSError(28, 'controlled disk full')
+        return original_mkdir(path, *args, **kwargs)
+
+    def fail_save(manager, state):
+        if state['status'] == 'SUCCEEDED' and not triggered:
+            triggered.append(True)
+            raise OSError(28, 'controlled disk full')
+        return original_save(manager, state)
+
+    def fail_close(process):
+        original_close(process)
+        if not triggered:
+            triggered.append(True)
+            raise OSError(5, 'controlled cleanup failure')
+
+    if phase == 'mkdir':
+        monkeypatch.setattr(Path, 'mkdir', fail_mkdir)
+    elif phase == 'final_save':
+        monkeypatch.setattr(module.JobManager, '_save', fail_save)
+    else:
+        monkeypatch.setattr(module.OwnedProcess, 'close', fail_close)
+    with manager(tmp_path) as jobs:
+        first = jobs.submit('INSPECT', {})
+        done = wait_for(jobs, first['job_id'])
+        assert triggered
+        assert done['status'] == 'FAILED', done
+        assert done['error']['code'] in {'STORAGE_UNAVAILABLE', 'WORKER_CLEANUP_FAILED'}
+        assert jobs.thread.is_alive()
+        if phase != 'cleanup':
+            with pytest.raises(ToolError) as caught:
+                jobs.submit('INSPECT', {})
+            assert caught.value.code == 'STORAGE_UNAVAILABLE'

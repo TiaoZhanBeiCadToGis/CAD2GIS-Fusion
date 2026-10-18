@@ -4,6 +4,7 @@ from copy import deepcopy
 from datetime import datetime, timezone
 import hashlib
 import json
+import logging
 from pathlib import Path
 from queue import Empty, Queue
 import re
@@ -36,6 +37,7 @@ class JobManager:
         self.states = {}
         self.stopping = False
         self.closed = False
+        self.unavailable = None
         try:
             for path in (self.root / 'jobs').glob('J-*/state.json'):
                 if not JOB_ID.fullmatch(path.parent.name) or path.parent.is_symlink():
@@ -67,12 +69,29 @@ class JobManager:
         state['updated_at'] = now()
         atomic_json(self.root / 'jobs' / state['job_id'] / 'state.json', state)
 
+    def _degrade(self, exc, active=None):
+        """Keep reads alive but never accept jobs after losing durable operation."""
+        error = exc if isinstance(exc, ToolError) else ToolError('STORAGE_UNAVAILABLE', str(exc), True)
+        with self.condition:
+            self.unavailable = error
+            for state in self.states.values():
+                if state['status'] not in TERMINAL or state is active:
+                    state.update(status='FAILED', result=None, error=error.record())
+                    try:
+                        self._save(state)
+                    except Exception:
+                        logging.exception('Cannot persist failed job %s; recovery will mark it interrupted', state['job_id'])
+            self.queue.clear()
+            self.condition.notify_all()
+
     def submit(self, kind, request, request_key=None):
         if kind not in self.settings.timeouts:
             raise ToolError('INVALID_REQUEST', 'Unsupported operation')
         request = deepcopy(request)
         digest = hashlib.sha256(json.dumps([kind, request], sort_keys=True, ensure_ascii=False).encode()).hexdigest()
         with self.condition:
+            if self.unavailable:
+                raise self.unavailable
             if self.stopping:
                 raise ToolError('SERVER_STOPPING', 'Server is shutting down')
             key_path = None
@@ -90,11 +109,15 @@ class JobManager:
             state = dict(job_id=job_id, kind=kind, status='QUEUED', created_at=now(),
                          updated_at=now(), result=None, error=None, artifacts=[],
                          output_dir=str(directory / 'output'), event_count=0)
-            atomic_json(directory / 'request.json', request)
-            self.states[job_id] = state
-            self._save(state)
-            if key_path is not None:
-                atomic_json(key_path, dict(job_id=job_id, digest=digest))
+            try:
+                atomic_json(directory / 'request.json', request)
+                self.states[job_id] = state
+                self._save(state)
+                if key_path is not None:
+                    atomic_json(key_path, dict(job_id=job_id, digest=digest))
+            except OSError as exc:
+                self._degrade(exc, state)
+                raise self.unavailable from exc
             self.queue.append(job_id)
             self.condition.notify_all()
             return self.get(job_id)
@@ -124,7 +147,11 @@ class JobManager:
             state = self.states[job_id]
             if state['status'] not in TERMINAL:
                 state['status'] = 'CANCELLED' if state['status'] == 'QUEUED' else 'CANCEL_REQUESTED'
-                self._save(state)
+                try:
+                    self._save(state)
+                except OSError as exc:
+                    self._degrade(exc, state)
+                    raise self.unavailable from exc
                 self.condition.notify_all()
             return self.get(job_id)
 
@@ -141,28 +168,32 @@ class JobManager:
 
     def _dispatch(self):
         while True:
-            with self.condition:
-                while not self.queue and not self.stopping:
-                    self.condition.wait()
-                if self.stopping:
-                    return
-                job_id = self.queue.popleft()
-                state = self.states[job_id]
-                if state['status'] in TERMINAL:
-                    continue
-                state.update(status='RUNNING', started_at=now())
-                self._save(state)
-            self._execute(state)
+            state = None
+            try:
+                with self.condition:
+                    while not self.queue and not self.stopping:
+                        self.condition.wait()
+                    if self.stopping:
+                        return
+                    job_id = self.queue.popleft()
+                    state = self.states[job_id]
+                    if state['status'] in TERMINAL:
+                        continue
+                    state.update(status='RUNNING', started_at=now())
+                    self._save(state)
+                self._execute(state)
+            except Exception as exc:
+                self._degrade(exc, state)
 
     def _execute(self, state):
         directory = self._path(state['job_id'])
         output = Path(state['output_dir'])
-        output.mkdir(parents=True, exist_ok=True)
-        (directory / 'logs').mkdir(exist_ok=True)
         started = time.monotonic()
         error, result, group = None, None, None
         cancelled = False
         try:
+            output.mkdir(parents=True, exist_ok=True)
+            (directory / 'logs').mkdir(exist_ok=True)
             with (directory / 'logs/worker.log').open('w', encoding='utf-8') as log:
                 group = OwnedProcess(self.command, stderr=log, cwd=PROJECT_ROOT)
                 process = group.process
@@ -218,11 +249,16 @@ class JobManager:
                                           raw.get('retryable', False), raw.get('required_information')).record()
                 if not cancelled and (process.wait(timeout=5) != 0 or not isinstance(result, dict)) and error is None:
                     error = ToolError('WORKER_FAILED', 'Worker exited without a successful result').record()
+        except OSError:
+            raise
         except Exception as exc:
             error = (exc if isinstance(exc, ToolError) else ToolError('WORKER_FAILED', str(exc))).record()
         finally:
             if group is not None:
-                group.close()
+                try:
+                    group.close()
+                except Exception as exc:
+                    raise ToolError('WORKER_CLEANUP_FAILED', str(exc), True) from exc
         try:
             artifacts = register_artifacts(output)
         except Exception as exc:
@@ -230,11 +266,12 @@ class JobManager:
             error = (exc if isinstance(exc, ToolError) else ToolError('ARTIFACT_INVALID', str(exc))).record()
         with self.condition:
             cancelled = cancelled or state['status'] == 'CANCEL_REQUESTED'
-            state.update(status='CANCELLED' if cancelled else 'FAILED' if error else 'SUCCEEDED',
+            final = dict(state, status='CANCELLED' if cancelled else 'FAILED' if error else 'SUCCEEDED',
                          error=None if cancelled else error, result=None if cancelled or error else result,
                          artifacts=artifacts, elapsed_seconds=round(time.monotonic() - started, 3))
             atomic_json(directory / 'artifacts.json', artifacts)
-            self._save(state)
+            self._save(final)
+            state.update(final)
 
     def close(self):
         with self.condition:
