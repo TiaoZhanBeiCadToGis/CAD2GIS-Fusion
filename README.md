@@ -61,6 +61,8 @@ DWG 读取需要另装 ODA File Converter 或其他受支持转换器；完整 Q
 
 ## 开发与复现
 
+本机 agent 工具链接入正在 `codex/feat-mcp-toolchain` 分支提供：九个 MCP 工具复用现有转换、QGIS 和规则审查核心，不要求本地模型。安装、客户端配置与验收见[本机 MCP 指南](project/docs/MCP_LOCAL_GUIDE.md)；该功能未重建进现有发行 ZIP，亦未开放人工审批或正式成果改写。
+
 修改网站源码后，使用 Node.js 22.12+、pnpm 10 重新构建，或给根目录启动脚本传入 `-Rebuild`。
 
 ```powershell
