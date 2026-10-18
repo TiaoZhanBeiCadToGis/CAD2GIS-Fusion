@@ -100,9 +100,11 @@ class LocalToolchain:
                 state = self.completed(args.pop('review_job_id'), 'REVIEW')
                 data = review_findings(state['output_dir'], args)
                 data['metrics'] = state['result']['summary']['metrics']
+                self.completed(state['job_id'], 'REVIEW')
             else:
                 state = self.completed(args.pop('conversion_job_id'), 'CONVERT')
                 data = feature_evidence(state['output_dir'], args.pop('layer'), args)
+                self.completed(state['job_id'], 'CONVERT')
                 data['conversion_job_id'] = state['job_id']
                 with self.jobs.condition:
                     reviews = [deepcopy(s) for s in self.jobs.states.values()
@@ -126,4 +128,6 @@ class LocalToolchain:
 
     def summary(self, review_job_id):
         state = self.completed(review_job_id, 'REVIEW')
-        return c.envelope(state['result']['summary'], job_id=review_job_id)
+        result = c.envelope(state['result']['summary'], job_id=review_job_id)
+        self.completed(review_job_id, 'REVIEW')
+        return result

@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import sys
 import time
+import subprocess
 
 import pytest
 
@@ -48,6 +49,35 @@ def test_service_dispatch_and_strict_validation(tmp_path):
         assert service.call('cad2gis_get_capabilities', dict(extra=True))['ok'] is False
         assert service.call('cad2gis_get_job', dict(job_id='absent'))['error']['code'] == 'JOB_NOT_FOUND'
         assert service.call('cad2gis_get_review_findings', dict(review_job_id='absent', status='UNKNOWN'))['error']['code'] == 'INVALID_ARGUMENTS'
+
+
+def test_feature_mutation_during_query_does_not_return_unregistered_evidence(small_dxf, tmp_path, monkeypatch):
+    from cad2gis.mcp import service as module
+    with module.LocalToolchain(McpSettings((tmp_path,), tmp_path / 'state')) as service:
+        submitted = service.call('cad2gis_start_conversion', dict(input_path=small_dxf))
+        deadline = time.monotonic() + 30
+        while time.monotonic() < deadline:
+            state = service.jobs.get(submitted['job_id'])
+            if state['status'] == 'SUCCEEDED':
+                break
+            time.sleep(.05)
+        original = module.feature_evidence
+
+        def change_during_query(root, layer, selectors):
+            result = original(root, layer, selectors)
+            gpkg = next((Path(root) / 'gpkg').glob('*.gpkg'))
+            with gpkg.open('ab') as stream:
+                stream.write(b'changed-during-query')
+            return result
+
+        monkeypatch.setattr(module, 'feature_evidence', change_during_query)
+        layer = next(name for name, count in state['result']['summary']['layer_counts'].items() if count and name in module.LAYERS)
+        import pyogrio
+        gpkg = next((Path(state['output_dir']) / 'gpkg').glob('*.gpkg'))
+        fid = int(pyogrio.read_dataframe(gpkg, layer=layer, fid_as_index=True).index[0])
+        result = service.call('cad2gis_get_feature_evidence', dict(conversion_job_id=state['job_id'], layer=layer, feature_id=fid))
+        assert result['ok'] is False, result
+        assert result['error']['code'] == 'ARTIFACT_CHANGED'
 
 
 def test_real_sdk_stdio_full_dxf_workflow(small_dxf, tmp_path):
@@ -136,3 +166,21 @@ def test_sdk_cancellation_is_idempotent(small_dxf, tmp_path):
             assert (await call(client, 'cancel_job', job_id=second['job_id']))['data']['status'] == 'CANCELLED'
             await call(client, 'cancel_job', job_id=first['job_id'])
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize('valid', [True, False])
+def test_smoke_runner_exit_contract(small_dxf, tmp_path, valid):
+    report = tmp_path / 'smoke.json'
+    process = subprocess.run([sys.executable, str(PROJECT_ROOT / 'scripts/smoke_local_mcp.py'),
+        '--input', small_dxf if valid else str(tmp_path / 'missing.dxf'),
+        '--state-root', str(tmp_path / 'smoke-state'), '--report', str(report)],
+        cwd=PROJECT_ROOT, capture_output=True, encoding='utf-8', errors='replace', timeout=90)
+    assert process.returncode == (0 if valid else 1), process.stderr
+    payload = json.loads(report.read_text(encoding='utf-8'))
+    assert payload['ok'] is valid
+    if valid:
+        assert payload['source_unchanged'] is True
+        assert payload['conversion']['status'] == 'SUCCEEDED'
+        assert payload['review']['status'] == 'SUCCEEDED'
+    else:
+        assert 'INPUT_NOT_FOUND' in payload['error']

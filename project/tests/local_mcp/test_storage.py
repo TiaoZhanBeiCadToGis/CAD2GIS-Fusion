@@ -4,6 +4,28 @@ import pytest
 from pydantic import ValidationError
 
 
+def test_mutation_after_verification_cannot_return_old_digest_with_new_text(tmp_path, monkeypatch):
+    from cad2gis.mcp import storage
+    from cad2gis.mcp.contracts import ToolError
+    path = tmp_path / 'report.txt'
+    path.write_text('old', encoding='utf-8')
+    record = storage.register_artifacts(tmp_path)[0]
+    original = storage.verified_artifact
+    changed = []
+
+    def change_after_verification(root, artifact):
+        result = original(root, artifact)
+        if not changed:
+            path.write_text('new', encoding='utf-8')
+            changed.append(True)
+        return result
+
+    monkeypatch.setattr(storage, 'verified_artifact', change_after_verification)
+    with pytest.raises(ToolError) as caught:
+        storage.read_artifact(tmp_path, record)
+    assert caught.value.code == 'ARTIFACT_CHANGED'
+
+
 def components():
     from cad2gis.mcp.contracts import ConvertArguments, ToolError
     from cad2gis.mcp.storage import (

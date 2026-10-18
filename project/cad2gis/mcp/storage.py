@@ -119,12 +119,14 @@ def read_artifact(output_dir: Path, record: dict, offset: int = 0, limit: int = 
     text_suffixes = {'.json', '.jsonl', '.csv', '.txt', '.log', '.md', '.yaml', '.yml',
                      '.xml', '.qml', '.qmd', '.html', '.geojson', '.prj', '.cpg'}
     if path.suffix.lower() not in text_suffixes:
+        verified_artifact(output_dir, record)
         return result
     if offset > record['size']:
         raise ToolError('INVALID_PAGE', 'Offset exceeds artifact size')
     with path.open('rb') as stream:
         stream.seek(offset)
         raw = stream.read(limit)
+    verified_artifact(output_dir, record)
     for cut in range(min(3, len(raw)) + 1):
         candidate = raw if cut == 0 else raw[:-cut]
         try:
