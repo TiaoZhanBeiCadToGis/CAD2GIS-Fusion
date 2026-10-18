@@ -180,12 +180,20 @@ class ReviewSession:
 class DesignReviewPlugin:
     def __init__(self, iface):
         self.iface = iface
+        self.command_client = None
         self.dock = None
         self.action = None
         self.fibre_dock = None
         self.fibre_action = None
         self.engineering_dock = None
         self.engineering_action = None
+
+    def register_command_host(self, registration, *, actor_id, contract_version="1.12"):
+        """Owner injection point; the workbench consumes this bound QGIS client."""
+        client = registration.open(actor_id=actor_id, channel="QGIS",
+                                   contract_version=contract_version)
+        self.command_client = client
+        return client
 
     def initGui(self):
         from qgis.PyQt.QtWidgets import QAction
@@ -230,6 +238,7 @@ class DesignReviewPlugin:
         self.fibre_dock.raise_()
 
     def unload(self):
+        self.command_client = None
         # QGIS unloadPlugin ignores return values: only an exception preserves
         # its registry entry. Never report success after a cancelled close.
         engineering_confirmed = False
