@@ -90,6 +90,11 @@ def test_real_sdk_stdio_full_dxf_workflow(small_dxf, tmp_path):
                 'cad2gis_' + name for name in ('get_capabilities', 'inspect_drawing', 'start_conversion',
                     'get_job', 'cancel_job', 'read_artifact', 'run_review', 'get_review_findings', 'get_feature_evidence')}
             assert all(tool.input_schema['additionalProperties'] is False for tool in catalog)
+            for tool in catalog:
+                schema = tool.output_schema
+                assert schema['properties']['data'] != {}
+                assert 'ErrorRecord' in schema.get('$defs', {})
+                assert set(schema['$defs']['ErrorRecord']['required']) >= {'code', 'message', 'retryable', 'required_information'}
             assert next(tool for tool in catalog if tool.name.endswith('run_review')).annotations.read_only_hint is False
             assert len((await client.list_resources()).resources) == 1
             assert len((await client.list_resource_templates()).resource_templates) == 2

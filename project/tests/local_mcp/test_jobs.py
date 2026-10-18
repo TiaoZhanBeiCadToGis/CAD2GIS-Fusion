@@ -3,6 +3,8 @@ import os
 from pathlib import Path
 import sys
 import time
+import subprocess
+import threading
 
 import pytest
 
@@ -200,3 +202,58 @@ def test_storage_or_cleanup_failure_does_not_silently_abandon_queue(tmp_path, mo
             with pytest.raises(ToolError) as caught:
                 jobs.submit('INSPECT', {})
             assert caught.value.code == 'STORAGE_UNAVAILABLE'
+
+
+def test_cancel_between_worker_result_and_terminal_commit_wins(tmp_path, monkeypatch):
+    from cad2gis.mcp import jobs as module
+    reached, release = threading.Event(), threading.Event()
+    original = module.register_artifacts
+
+    def barrier(root):
+        reached.set()
+        assert release.wait(timeout=5)
+        return original(root)
+
+    monkeypatch.setattr(module, 'register_artifacts', barrier)
+    with manager(tmp_path) as jobs:
+        job = jobs.submit('INSPECT', {})
+        try:
+            assert reached.wait(timeout=5)
+            assert jobs.cancel(job['job_id'])['status'] == 'CANCEL_REQUESTED'
+        finally:
+            release.set()
+        done = wait_for(jobs, job['job_id'])
+        assert done['status'] == 'CANCELLED'
+        assert done['result'] is None
+        assert jobs.cancel(job['job_id'])['status'] == 'CANCELLED'
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='Windows kernel Job Object crash guarantee')
+def test_abrupt_host_death_kills_owned_descendants_but_not_unrelated_process(tmp_path):
+    host = subprocess.Popen([sys.executable, str(Path(__file__).with_name('fixture_host.py')), str(tmp_path)],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    sentinel = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        deadline = time.monotonic() + 10
+        while not (tmp_path / 'ready.json').is_file() and time.monotonic() < deadline:
+            time.sleep(.03)
+        state = json.loads((tmp_path / 'ready.json').read_text(encoding='utf-8'))
+        child = state['events'][0]['child_pid']
+        assert child_alive(child)
+        host.kill()
+        host.wait(timeout=5)
+        deadline = time.monotonic() + 5
+        while child_alive(child) and time.monotonic() < deadline:
+            time.sleep(.03)
+        assert not child_alive(child)
+        assert sentinel.poll() is None
+        from cad2gis.mcp.jobs import JobManager
+        with JobManager(McpSettings((tmp_path,), tmp_path / 'state')) as recovered:
+            assert recovered.get(state['job_id'])['status'] == 'INTERRUPTED'
+        assert sentinel.poll() is None
+    finally:
+        for owned in (host, sentinel):
+            if owned.poll() is None:
+                owned.kill()
+            owned.wait(timeout=5)
