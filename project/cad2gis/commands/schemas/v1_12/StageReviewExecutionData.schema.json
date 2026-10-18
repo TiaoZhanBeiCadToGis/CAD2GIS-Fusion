@@ -1,0 +1,277 @@
+{
+  "$defs": {
+    "StageDecisionRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "actor": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Actor",
+          "type": "string"
+        },
+        "business_digest": {
+          "pattern": "^[0-9A-F]{64}$",
+          "title": "Business Digest",
+          "type": "string"
+        },
+        "candidate_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Candidate Id",
+          "type": "string"
+        },
+        "decided_at": {
+          "format": "date-time",
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Decided At",
+          "type": "string"
+        },
+        "decision": {
+          "enum": [
+            "ACCEPT",
+            "REJECT",
+            "LOCK",
+            "NEEDS_INFORMATION"
+          ],
+          "title": "Decision",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Reason",
+          "type": "string"
+        },
+        "stage_run_id": {
+          "pattern": "^SR-[0-9A-F]{20}$",
+          "title": "Stage Run Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "stage_run_id",
+        "candidate_id",
+        "decision",
+        "actor",
+        "reason",
+        "decided_at",
+        "business_digest"
+      ],
+      "title": "StageDecisionRecord",
+      "type": "object"
+    }
+  },
+  "$id": "urn:fiberweave:g1:1.12:StageReviewExecutionData",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "affected_candidate_uuids": {
+      "items": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "title": "Affected Candidate Uuids",
+      "type": "array"
+    },
+    "affected_object_count": {
+      "minimum": 0,
+      "title": "Affected Object Count",
+      "type": "integer"
+    },
+    "construction_grade": {
+      "const": false,
+      "default": false,
+      "title": "Construction Grade",
+      "type": "boolean"
+    },
+    "content_digest": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Content Digest"
+    },
+    "decision_id": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Decision Id"
+    },
+    "draft_version_id": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Draft Version Id"
+    },
+    "generation_execution_id": {
+      "format": "uuid",
+      "title": "Generation Execution Id",
+      "type": "string"
+    },
+    "legacy_base_event_count": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Legacy Base Event Count"
+    },
+    "legacy_option_revisions": {
+      "anyOf": [
+        {
+          "patternProperties": {
+            "\\S": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "propertyNames": {
+            "minLength": 1
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Legacy Option Revisions"
+    },
+    "locked_object_count": {
+      "minimum": 0,
+      "title": "Locked Object Count",
+      "type": "integer"
+    },
+    "missing_items": {
+      "items": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "title": "Missing Items",
+      "type": "array"
+    },
+    "native_option_key": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Native Option Key"
+    },
+    "native_revision_after": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Native Revision After"
+    },
+    "native_revision_before": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Native Revision Before"
+    },
+    "publication_status": {
+      "const": "NOT_PUBLISHED",
+      "default": "NOT_PUBLISHED",
+      "title": "Publication Status",
+      "type": "string"
+    },
+    "recompute_status": {
+      "enum": [
+        "REQUIRED",
+        "PASS",
+        "FAIL",
+        "UNVERIFIABLE",
+        "NOT_REQUESTED"
+      ],
+      "title": "Recompute Status",
+      "type": "string"
+    },
+    "requires_revalidation": {
+      "default": false,
+      "title": "Requires Revalidation",
+      "type": "boolean"
+    },
+    "scope": {
+      "const": "LOGICAL_DRAFT",
+      "default": "LOGICAL_DRAFT",
+      "title": "Scope",
+      "type": "string"
+    },
+    "stage_decision": {
+      "$ref": "#/$defs/StageDecisionRecord"
+    },
+    "stage_decision_digest": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Stage Decision Digest",
+      "type": "string"
+    },
+    "working_digest": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Working Digest",
+      "type": "string"
+    }
+  },
+  "required": [
+    "working_digest",
+    "affected_object_count",
+    "locked_object_count",
+    "recompute_status",
+    "missing_items",
+    "generation_execution_id",
+    "stage_decision",
+    "stage_decision_digest",
+    "affected_candidate_uuids"
+  ],
+  "title": "StageReviewExecutionData",
+  "type": "object"
+}

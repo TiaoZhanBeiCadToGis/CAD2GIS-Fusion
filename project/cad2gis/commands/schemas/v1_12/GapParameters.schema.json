@@ -1,0 +1,17 @@
+{
+  "$id": "urn:fiberweave:g1:1.12:GapParameters",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "gap_uuids": {
+      "items": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "title": "Gap Uuids",
+      "type": "array"
+    }
+  },
+  "title": "GapParameters",
+  "type": "object"
+}

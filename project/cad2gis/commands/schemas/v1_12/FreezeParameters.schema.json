@@ -1,0 +1,29 @@
+{
+  "$id": "urn:fiberweave:g1:1.12:FreezeParameters",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "candidate_uuids": {
+      "items": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Candidate Uuids",
+      "type": "array"
+    },
+    "reason": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Reason",
+      "type": "string"
+    }
+  },
+  "required": [
+    "candidate_uuids",
+    "reason"
+  ],
+  "title": "FreezeParameters",
+  "type": "object"
+}

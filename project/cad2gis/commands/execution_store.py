@@ -21,12 +21,15 @@ from .v1_8 import CommandExecutionV1_8, CommandRequestV1_8, CommandResultV1_8
 from .v1_9 import CommandExecutionV1_9, CommandRequestV1_9, CommandResultV1_9
 from .v1_10 import CommandExecutionV1_10, CommandRequestV1_10, CommandResultV1_10
 from .v1_11 import CommandExecutionV1_11, CommandRequestV1_11, CommandResultV1_11
+from .v1_12 import CommandExecutionV1_12, CommandRequestV1_12, CommandResultV1_12
 
 
 def stored_result(value):
     record = value.to_record() if hasattr(value, "to_record") else value
     model = (
-        CommandResultV1_11
+        CommandResultV1_12
+        if record.get('contract_version') == '1.12'
+        else CommandResultV1_11
         if record.get('contract_version') == '1.11'
         else CommandResultV1_10
         if record.get('contract_version') == '1.10'
@@ -45,7 +48,9 @@ def stored_result(value):
 
 def stored_execution(value):
     model = (
-        CommandExecutionV1_11
+        CommandExecutionV1_12
+        if value.get('contract_version') == '1.12'
+        else CommandExecutionV1_11
         if value.get('contract_version') == '1.11'
         else CommandExecutionV1_10
         if value.get('contract_version') == '1.10'
@@ -64,7 +69,9 @@ def stored_execution(value):
 
 def stored_request(value):
     model = (
-        CommandRequestV1_11
+        CommandRequestV1_12
+        if value.get('contract_version') == '1.12'
+        else CommandRequestV1_11
         if value.get('contract_version') == '1.11'
         else CommandRequestV1_10
         if value.get('contract_version') == '1.10'
@@ -110,6 +117,7 @@ class ExecutionRecord(WireModel):
         | CommandResultV1_9
         | CommandResultV1_10
         | CommandResultV1_11
+        | CommandResultV1_12
         | None
     )
     reserved_at: AwareDatetime

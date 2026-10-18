@@ -229,7 +229,7 @@ def prepare_incremental_job(host, req, snapshot, params):
                 (staging / "review_base_scenarios.json").write_text(json.dumps(raw, ensure_ascii=False, allow_nan=False), encoding="utf-8")
                 write_checkpoint(staging / "result_checkpoint.json", checkpoint)
                 job = {
-                    "generator_contract": host.request_type.model_fields['contract_version'].default,
+                    "generator_contract": getattr(host, "native_generator_contract", host.request_type.model_fields['contract_version'].default),
                     "generation_id": str(req.request_id),
                     "request_digest": fingerprint(req), "snapshot_digest": fingerprint(snapshot),
                     "effective_input_digest": projected.content_digest, "generated_at": now.isoformat(),

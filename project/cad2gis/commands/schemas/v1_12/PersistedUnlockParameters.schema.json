@@ -1,0 +1,69 @@
+{
+  "$id": "urn:fiberweave:g1:1.12:PersistedUnlockParameters",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "apply_to_all_occurrences": {
+      "anyOf": [
+        {
+          "const": true,
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Apply To All Occurrences"
+    },
+    "candidate_uuid": {
+      "format": "uuid",
+      "title": "Candidate Uuid",
+      "type": "string"
+    },
+    "generation_execution_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Generation Execution Id"
+    },
+    "lock_digest": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Lock Digest",
+      "type": "string"
+    },
+    "reason": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Reason",
+      "type": "string"
+    },
+    "working_lock_digest": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Working Lock Digest"
+    }
+  },
+  "required": [
+    "candidate_uuid",
+    "lock_digest",
+    "reason"
+  ],
+  "title": "PersistedUnlockParameters",
+  "type": "object"
+}
