@@ -6,7 +6,7 @@ the provider still verifies exact approval, current context and durable intent.
 
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from cad2gis.scene.models import fingerprint
 
@@ -47,23 +47,38 @@ class PreparedCommand:
 
 
 class CommandClient:
-    def __init__(self, provider, *, actor_id, channel, contract_version="1.12"):
+    def __init__(self, provider, *, actor_id, channel, contract_version="1.12", recovery_only=False):
         if contract_version != "1.12":
             raise ClientError("VERSION_CONFLICT", supported=["1.12"])
         if not isinstance(actor_id, str) or not actor_id.strip() or channel not in {
             "QGIS", "SCRIPT", "AGENT"
         }:
             raise ClientError("INVALID_REQUEST", reason="TRUSTED_CLIENT_IDENTITY_REQUIRED")
+        if type(recovery_only) is not bool:
+            raise ClientError("INVALID_REQUEST", reason="RECOVERY_MODE_REQUIRED")
+        if recovery_only and channel == "AGENT":
+            raise ClientError("AGENT_FORBIDDEN")
+        if recovery_only:
+            for name in ("request_type", "result_type", "execution_type"):
+                model = getattr(provider, name, None)
+                field = getattr(model, "model_fields", {}).get("contract_version")
+                if field is None or field.default != contract_version:
+                    raise ClientError("VERSION_CONFLICT", reason="RECOVERY_HOST_CONTRACT_MISMATCH")
+        self._provider = provider
+        self._actor_id, self._channel = actor_id, channel
+        self._client_id = str(uuid4())
+        self._recovery_only = recovery_only
+        self._catalog = {} if recovery_only else self._load_catalog(provider)
+
+    @staticmethod
+    def _load_catalog(provider):
         rows = [_record(row) for row in provider.describe()]
-        if any(row.get("contract_version") != contract_version for row in rows):
+        if any(row.get("contract_version") != "1.12" for row in rows):
             raise ClientError("VERSION_CONFLICT", reason="HOST_CONTRACT_MISMATCH")
         catalog = [CommandDescriptorV1_12.model_validate(row) for row in rows]
         if len({row.command_id for row in catalog}) != len(catalog):
             raise ClientError("INVALID_REQUEST", reason="DUPLICATE_COMMAND_DESCRIPTOR")
-        self._provider = provider
-        self._actor_id, self._channel = actor_id, channel
-        self._client_id = str(uuid4())
-        self._catalog = {row.command_id: row for row in catalog if row.implementation == "REAL"}
+        return {row.command_id: row for row in catalog if row.implementation == "REAL"}
 
     @property
     def actor_id(self):
@@ -90,7 +105,11 @@ class CommandClient:
         return row
 
     def refresh(self):
-        return SelectionContext.model_validate(_record(self._provider.context()))
+        if self._recovery_only:
+            raise ClientError("CAPABILITY_UNAVAILABLE", reason="REOPEN_NORMAL_CLIENT_AFTER_RECOVERY")
+        context = SelectionContext.model_validate(_record(self._provider.context()))
+        self._catalog = self._load_catalog(self._provider)
+        return context
 
     def _reply(self, value, request=None):
         result = CommandResultV1_12.model_validate(_record(value))
@@ -106,8 +125,10 @@ class CommandClient:
         return result
 
     def prepare(self, command_id, parameters=None, *, selection=(), cancelled=None):
-        row = self._command(command_id)
+        if self.channel == "AGENT" and command_id in self._catalog:
+            self._command(command_id)
         context = self.refresh()
+        row = self._command(command_id)
         context.selection = list(selection)
         request = CommandRequestV1_12(
             request_id=uuid4(), command_id=command_id, actor_id=self.actor_id,
@@ -152,14 +173,33 @@ class CommandClient:
             raise ClientError("CONTEXT_MISMATCH")
         if self._command(request.command_id).risk != "WRITE":
             raise ClientError("APPROVAL_REQUIRED")
-        return self._reply(self._provider.execute(execution, cancelled=cancelled), request)
+        result = self._reply(self._provider.execute(execution, cancelled=cancelled), request)
+        return self._execution_reply(result, execution.execution_id, execution)
+
+    def _execution_reply(self, result, execution_id, execution=None):
+        receipt = result.receipt
+        if result.status == "SUCCEEDED" and receipt is None:
+            raise ClientError("PREVIEW_MISMATCH", reason="WRITE_RECEIPT_REQUIRED")
+        if receipt is not None:
+            if receipt.execution_id != execution_id or receipt.actor_id != self.actor_id:
+                raise ClientError("PREVIEW_MISMATCH", reason="RECEIPT_EXECUTION_CORRELATION")
+            if execution is not None and (
+                receipt.preview_id != execution.preview_id
+                or receipt.diff_sha256 != execution.diff_sha256
+                or receipt.project_uuid != execution.request.context.project_uuid
+                or receipt.scene_uuid != execution.request.context.scene_uuid
+            ):
+                raise ClientError("PREVIEW_MISMATCH", reason="RECEIPT_APPROVAL_CORRELATION")
+        return result
 
     def result(self, execution_id):
         self._human_only()
+        execution_id = UUID(str(execution_id))
         result = self._provider.result(execution_id)
-        return None if result is None else self._reply(result)
+        return None if result is None else self._execution_reply(self._reply(result), execution_id)
 
     def recover(self, execution_id):
         self._human_only()
+        execution_id = UUID(str(execution_id))
         result = self._provider.recover(execution_id)
-        return None if result is None else self._reply(result)
+        return None if result is None else self._execution_reply(self._reply(result), execution_id)

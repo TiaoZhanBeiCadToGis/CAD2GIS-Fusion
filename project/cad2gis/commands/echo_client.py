@@ -29,6 +29,9 @@ class EchoPortfolioView:
         if not request.context.project_crs:
             raise ValueError("ECHO_CLIENT_CRS_REQUIRED")
         data = EchoPreviewData.model_validate(result.data)
+        if (data.artifact_ref != preview.preview_id
+            or data.artifact_manifest_sha256 != preview.artifact_binding_sha256):
+            raise ValueError("ECHO_CLIENT_ARTIFACT_BINDING")
         solutions, layers = data.portfolio.solutions, data.layers
         digests = [row.structure_digest for row in solutions]
         layer_digests = [row.structure_digest for row in layers]

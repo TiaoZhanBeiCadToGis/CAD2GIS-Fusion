@@ -82,7 +82,8 @@ def test_uuid_namespace_or_capacity_label_alone_cannot_fill_portfolio():
         module.EchoPortfolioView.from_prepared(portfolio_prepared(clone))
 
 
-@pytest.mark.parametrize("problem", ["missing_layer", "forged_digest", "unverified", "published_object", "wrong_artifact"])
+@pytest.mark.parametrize("problem", ["missing_layer", "forged_digest", "unverified", "published_object", "wrong_artifact",
+                                    "wrong_manifest", "wrong_preview_id"])
 def test_invalid_map_or_solution_binding_is_rejected(problem):
     module = view_module()
 
@@ -96,6 +97,10 @@ def test_invalid_map_or_solution_binding_is_rejected(problem):
             data["portfolio"]["solutions"][0]["verification"]["status"] = "FAIL"
         elif problem == "published_object":
             data["layers"][0]["objects"][0]["state"] = "FACT"
+        elif problem == "wrong_manifest":
+            data["artifact_manifest_sha256"] = "0" * 64
+        elif problem == "wrong_preview_id":
+            result["preview"]["preview_id"] = str(uuid4())
         else:
             data["layers"][0]["objects"][0]["properties"]["echo_artifact_ref"] = str(uuid4())
 

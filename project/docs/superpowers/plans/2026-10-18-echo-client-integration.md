@@ -35,10 +35,10 @@
 
 **Interfaces:** Consumes ReviewCommandProvider and v1_12 envelopes. Produces ProjectHostRegistration.open(actor_id, channel, contract_version='1.12') and CommandClient(provider, actor_id, channel, contract_version='1.12'); PreparedCommand contains a detached exact request/result. Client prepare returns typed results, approval creates only a versioned execution, execute/result/recover use existing provider routes.
 
-- [ ] Write RED tests for strict negotiation, trusted host registration, Agent allowlist, read/preview dispatch, approval correlation, caller mutation isolation, failure handling and explicit recovery. Expected missing client/host assertion.
-- [ ] Implement a minimal portable client with immutable serialized prepared handles, frozen actor/channel/version, explicit approvals and no filesystem/Qt/solver import. Implement trusted host factory with lazy domain imports and no request-driven registration.
-- [ ] Run task tests GREEN; verify actual registered1.12 service and QGIS/Agent channels on a synthetic workspace. Expected no domain state changes for reads/previews.
-- [ ] Commit with existing repository-local author and record command/result.
+- [x] Write RED tests for strict negotiation, trusted host registration, Agent allowlist, read/preview dispatch, approval correlation, caller mutation isolation, failure handling and explicit recovery. Expected missing client/host assertion.
+- [x] Implement a minimal portable client with immutable serialized prepared handles, frozen actor/channel/version, explicit approvals and no filesystem/Qt/solver import. Implement trusted host factory with lazy domain imports and no request-driven registration.
+- [x] Run task tests GREEN; verify actual registered1.12 service and QGIS/Agent channels on a synthetic workspace. Expected no domain state changes for reads/previews.
+- [x] Commit with existing repository-local author and record command/result.
 
 ## Task 2: Typed ECHO consumption and plugin registration
 
@@ -46,10 +46,10 @@
 
 **Interfaces:** Consumes Task1 PreparedCommand and v1_12 EchoPreviewData. Produces EchoPortfolioView.from_prepared(), layer(structure_digest), differences(left,right), transfer_parameters(structure_digest,reason); plugin register_command_host supplies a human QGIS CommandClient, unload releases reference.
 
-- [ ] Write RED tests for exact successful preview consumption, assignment/site/corridor differences, cloned UUID/spec labels, invalid layer correlation/selection, retained gaps and CRS, and plugin lifecycle without Qt initialization.
-- [ ] Implement detached typed views and owner registration hook; no teammate UI/map/gateway files changed.
-- [ ] Run consumer and plugin tests GREEN. Expected exact digest selection, real assignment differences, no implicit approval/publication.
-- [ ] Commit verified changes and record results.
+- [x] Write RED tests for exact successful preview consumption, assignment/site/corridor differences, cloned UUID/spec labels, invalid layer correlation/selection, retained gaps and CRS, and plugin lifecycle without Qt initialization.
+- [x] Implement detached typed views and owner registration hook; no teammate UI/map/gateway files changed.
+- [x] Run consumer and plugin tests GREEN. Expected exact digest selection, real assignment differences, no implicit approval/publication.
+- [x] Commit verified changes and record results.
 
 ## Task 3: G3 client acceptance, independent review and release evidence
 

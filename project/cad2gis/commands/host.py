@@ -26,12 +26,16 @@ class ProjectHostRegistration:
     planning_policies: tuple = ()
     adapter_factory: Callable | None = None
 
-    def open(self, *, actor_id, channel, contract_version="1.12"):
+    def open(self, *, actor_id, channel, contract_version="1.12", recovery_only=False):
         if contract_version != "1.12":
             raise ClientError("VERSION_CONFLICT", supported=["1.12"])
         if (not isinstance(actor_id, str) or not actor_id.strip()
             or channel not in {"QGIS", "SCRIPT", "AGENT"}):
             raise ClientError("INVALID_REQUEST", reason="TRUSTED_CLIENT_IDENTITY_REQUIRED")
+        if type(recovery_only) is not bool:
+            raise ClientError("INVALID_REQUEST", reason="RECOVERY_MODE_REQUIRED")
+        if recovery_only and channel == "AGENT":
+            raise ClientError("AGENT_FORBIDDEN")
         # Adapters must be registered for this same actor/channel, rather than
         # sharing a QGIS-authorized network service with an Agent session.
         adapters = {} if self.adapter_factory is None else self.adapter_factory(
@@ -54,5 +58,9 @@ class ProjectHostRegistration:
             echo_policies=self.echo_policies, planning_policies=self.planning_policies,
             **adapters,
         )
-        return CommandClient(ReviewCommandProvider(service=service), actor_id=actor_id,
-                             channel=channel, contract_version=contract_version)
+        # Capability discovery reads the managed snapshot, which deliberately
+        # blocks while a transaction is pending. Recovery uses the same trusted
+        # service's narrow receipt methods without any ordinary read/discovery.
+        provider = service if recovery_only else ReviewCommandProvider(service=service)
+        return CommandClient(provider, actor_id=actor_id, channel=channel,
+                             contract_version=contract_version, recovery_only=recovery_only)

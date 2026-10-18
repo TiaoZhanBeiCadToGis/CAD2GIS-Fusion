@@ -97,6 +97,8 @@ generation/current-copy operations remain versioned and separate.
 QGIS/Agent teammates retain ownership of map tools, temporary-layer cleanup and
 UI/Harness interaction. The backend provides portable schemas and actual
 synthetic wire examples in `commands/schemas/v1_12` and `fixtures/v1_12`.
+The owner registration, portable client and precise consumption/recovery flow
+are described in [ECHO_CLIENT_INTEGRATION.md](ECHO_CLIENT_INTEGRATION.md).
 
 No candidate is published. Permits, physical fibre/port allocation, BOM, optical
 budget, growth and reliability remain outside this minimal model.

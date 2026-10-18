@@ -3,6 +3,8 @@
 import importlib
 import importlib.util
 import json
+import subprocess
+import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from uuid import uuid4
@@ -187,3 +189,52 @@ def test_nonreal_commands_are_not_advertised_or_executed():
     with pytest.raises(module.ClientError, match="CAPABILITY_UNAVAILABLE"):
         client.prepare("design.propose_echo")
     assert port.calls == []
+
+
+@pytest.mark.parametrize("mismatch", ["no_receipt", "execution_id", "preview_id", "diff_sha256", "actor_id"])
+def test_write_reply_requires_its_exact_execution_receipt(mismatch):
+    module = client_module()
+    port = Port()
+    client = make_client(port)
+    prepared = client.prepare("design.transfer_echo")
+    execution = client.approve(prepared, approved_by="designer", reason="approve exact write")
+
+    def reply(intent, *, cancelled=None):
+        data = json.loads((Path(__file__).parents[2] / "cad2gis/commands/fixtures/v1_12/echo_goldens.json").read_text(encoding="utf-8"))
+        result = data["examples"][2]["result"]
+        result.update(request_id=str(intent.request.request_id), command_id=intent.request.command_id)
+        result["receipt"].update(request_id=str(intent.request.request_id), command_id=intent.request.command_id,
+            execution_id=str(intent.execution_id), preview_id=str(intent.preview_id), diff_sha256=intent.diff_sha256,
+            actor_id=intent.request.actor_id, project_uuid=str(intent.request.context.project_uuid),
+            scene_uuid=str(intent.request.context.scene_uuid))
+        if mismatch == "no_receipt":
+            result["receipt"] = None
+        else:
+            result["receipt"][mismatch] = ("0" * 64 if mismatch == "diff_sha256" else
+                                           "another-designer" if mismatch == "actor_id" else str(uuid4()))
+        return result
+
+    port.execute = reply
+    with pytest.raises(module.ClientError, match="PREVIEW_MISMATCH"):
+        client.execute(execution)
+
+
+def test_host_client_and_echo_consumer_import_without_domain_or_desktop_runtime():
+    code = "import json,sys; import cad2gis.commands.client,cad2gis.commands.host,cad2gis.commands.echo_client; print(json.dumps([n for n in sys.modules if n.startswith(('cad2gis.design','geopandas','scipy','shapely','qgis'))]))"
+    result = subprocess.run([sys.executable, "-c", code], cwd=Path(__file__).parents[2],
+                            capture_output=True, text=True, check=True, timeout=30)
+    assert json.loads(result.stdout) == []
+
+
+def test_context_refresh_updates_real_capabilities_and_rejects_protocol_drift():
+    module = client_module()
+    port = Port()
+    port.rows = [row.model_copy(update={"implementation": "MOCK_ONLY"}) for row in port.rows]
+    client = make_client(port)
+    assert client.commands() == []
+    port.rows = [row.model_copy(update={"implementation": "REAL"}) for row in port.rows]
+    assert client.refresh() == port.ctx
+    assert "design.propose_echo" in {row.command_id for row in client.commands()}
+    port.rows = [row.model_copy(update={"contract_version": "1.11"}) for row in port.rows]
+    with pytest.raises(module.ClientError, match="VERSION_CONFLICT"):
+        client.refresh()
