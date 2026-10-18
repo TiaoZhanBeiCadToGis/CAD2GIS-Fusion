@@ -100,3 +100,7 @@ synthetic wire examples in `commands/schemas/v1_12` and `fixtures/v1_12`.
 
 No candidate is published. Permits, physical fibre/port allocation, BOM, optical
 budget, growth and reliability remain outside this minimal model.
+
+## Verification checkpoint
+
+Source6fac1c1:3598passed,5existing skips,73warnings in one complete3603-case run; all49added ECHO tests passed.13portable contract gates passed. Public47-premise/804-service-unit acceptance and independent post-full reopen passed, with2completed/0pending transactions and18candidate objects. The three public alternatives differ by1–2premise assignments; they use the same device sites and corridors. This is not evidence of three different physical routes or construction approval.
