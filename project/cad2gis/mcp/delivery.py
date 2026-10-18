@@ -24,12 +24,18 @@ def build_delivery(output_dir: Path, profile: str = 'generic') -> dict:
     shape = output_dir / 'Shape'
     qgz = shape / 'FiberWeave.qgz'
     preview = output_dir / 'preview.png'
-    command = [str(python), str(PROJECT_ROOT / 'scripts/build_qgis_project.py'),
-               str(gpkg[0]), str(qgz), '--shape-dir', str(shape), '--preview', str(preview),
+    launcher = PROJECT_ROOT / 'services/mcp_qgis_builder.py'
+    # Windows executes .bat through cmd even with shell=False. Only these
+    # trusted installation paths may reach that parser; all data uses stdin.
+    command = [str(python), str(launcher)]
+    if os.name == 'nt' and any(any(c in value for c in '&|<>^%!()"\r\n') for value in command):
+        raise ToolError('RUNTIME_NOT_AVAILABLE', 'QGIS launcher/project install paths contain unsupported shell metacharacters')
+    arguments = [str(gpkg[0]), str(qgz), '--shape-dir', str(shape), '--preview', str(preview),
                '--profile', profile if profile in ('morocco', 'indonesia') else 'generic', '--basemap', 'off']
     env = {**os.environ, 'QT_QPA_PLATFORM': 'offscreen', 'PYTHONIOENCODING': 'utf-8'}
     try:
-        process = subprocess.run(command, cwd=PROJECT_ROOT, env=env, capture_output=True,
+        process = subprocess.run(command, input=json.dumps(arguments, ensure_ascii=False),
+                                 cwd=PROJECT_ROOT, env=env, capture_output=True,
                                  text=True, encoding='utf-8', errors='replace', timeout=180,
                                  creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0)
         if process.returncode:

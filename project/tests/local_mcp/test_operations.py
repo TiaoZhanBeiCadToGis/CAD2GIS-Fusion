@@ -116,3 +116,21 @@ def test_actual_qgis_package_contains_eight_valid_layer_families(small_dxf, tmp_
     shape = tmp_path / 'delivery/Shape'
     assert len(list(shape.glob('*.qml'))) == len(list(shape.glob('*.qmd'))) == 8
     assert len(list(shape.glob('*.qgz'))) == 1
+
+
+@pytest.mark.skipif(sys.platform != 'win32', reason='Windows batch argument regression')
+def test_qgis_metacharacter_filename_is_data_not_shell(small_dxf, tmp_path):
+    prepare, run = operations()
+    from cad2gis.runtime_paths import find_qgis_python
+    try:
+        find_qgis_python()
+    except FileNotFoundError:
+        pytest.skip('QGIS host unavailable')
+    # Harmless command is deliberately embedded to detect batch interpretation.
+    source = tmp_path / 'safe&ver&rem.dxf'
+    source.write_bytes(Path(small_dxf).read_bytes())
+    request = prepare(McpSettings((tmp_path,), tmp_path / 'state'), 'CONVERT',
+                      dict(input_path=str(source), source_epsg=4547, delivery='qgis_project'))
+    result = run('CONVERT', request, tmp_path / 'delivery', lambda _: None)
+    assert result['qgis_build']['status'] == 'COMPLETED'
+    assert (tmp_path / 'delivery/gpkg/safe&ver&rem.gpkg').is_file()
