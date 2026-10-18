@@ -47,6 +47,14 @@ def test_snapshot_rejects_changed_registered_artifact(conversion, tmp_path):
     assert caught.value.code == 'ARTIFACT_CHANGED'
 
 
+def test_review_rejects_configuration_change_before_execution(conversion, tmp_path):
+    from cad2gis.mcp.operations import run_operation
+    with pytest.raises(ToolError) as caught:
+        run_operation('REVIEW', dict(source_output=str(conversion), source_artifacts=register_artifacts(conversion),
+            configuration_sha256='changed'), tmp_path / 'review', lambda _: None)
+    assert caught.value.code == 'CONFIGURATION_CHANGED'
+
+
 def test_findings_page_filters_keep_native_fields(conversion, tmp_path):
     from cad2gis.mcp.evidence import review_findings, review_summary
     from cad2gis.mcp.operations import run_operation

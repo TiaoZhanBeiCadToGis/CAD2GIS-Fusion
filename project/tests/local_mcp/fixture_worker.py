@@ -8,6 +8,8 @@ from pathlib import Path
 packet = json.loads(sys.stdin.readline())
 request = packet['request']
 mode = request.get('mode', 'success')
+if mode == 'unicode':
+    print(json.dumps({'type': 'progress', 'message': '中文进度'}, ensure_ascii=False), flush=True)
 if mode == 'sleep':
     child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'],
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

@@ -36,7 +36,8 @@ class OwnedProcess:
     def __init__(self, command, *, stderr, cwd: Path):
         self.job = None
         options = dict(stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=stderr,
-                       text=True, encoding='utf-8', errors='replace', cwd=cwd)
+                       text=True, encoding='utf-8', errors='replace', cwd=cwd,
+                       env={**os.environ, 'PYTHONUTF8': '1', 'PYTHONIOENCODING': 'utf-8'})
         if os.name == 'nt':
             import win32job
             self.job = win32job.CreateJobObject(None, '')

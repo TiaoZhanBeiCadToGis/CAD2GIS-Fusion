@@ -77,8 +77,8 @@ class ReviewArguments(Arguments):
 
 class FindingArguments(Arguments):
     review_job_id: str
-    status: str | None = None
-    severity: str | None = None
+    status: Literal['PASS', 'FAIL', 'NOT_APPLICABLE', 'UNVERIFIABLE', 'ERROR'] | None = None
+    severity: Literal['INFO', 'WARNING', 'ERROR', 'CRITICAL'] | None = None
     rule_id: str | None = None
     offset: int = Field(default=0, ge=0)
     limit: int = Field(default=50, ge=1, le=100)

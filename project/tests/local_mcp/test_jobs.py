@@ -148,3 +148,12 @@ def test_job_ids_cannot_escape_state_root(tmp_path):
         with pytest.raises(ToolError) as caught:
             jobs.get('../outside')
         assert caught.value.code == 'JOB_NOT_FOUND'
+
+
+def test_worker_encoding_is_independent_of_agent_environment(tmp_path, monkeypatch):
+    monkeypatch.setenv('PYTHONIOENCODING', 'ascii')
+    with manager(tmp_path) as jobs:
+        job = jobs.submit('INSPECT', dict(mode='unicode'))
+        done = wait_for(jobs, job['job_id'])
+        assert done['status'] == 'SUCCEEDED', done
+        assert done['events'][0]['message'] == '中文进度'

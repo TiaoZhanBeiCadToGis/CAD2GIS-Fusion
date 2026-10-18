@@ -67,11 +67,16 @@ def run_operation(kind: str, request: dict, output_dir: Path, progress) -> dict:
     if kind == 'REVIEW':
         from cad2gis.review.workspace import ReviewWorkspace
         from .evidence import snapshot_conversion
+        expected_config = request.get('configuration_sha256')
+        if expected_config is not None and expected_config != configuration_digest():
+            raise ToolError('CONFIGURATION_CHANGED', 'Review configuration changed after submission', True)
         progress('Copying verified conversion snapshot')
         snapshot_conversion(request['source_output'], request['source_artifacts'], output_dir)
         workspace = ReviewWorkspace.open(output_dir, profile_name=request.get('review_profile_id'))
         progress('Running deterministic rules; no human decisions are recorded')
         workspace.analyze('CONVERSION')
+        if expected_config is not None and expected_config != configuration_digest():
+            raise ToolError('CONFIGURATION_CHANGED', 'Review configuration changed during execution', True)
         summary = workspace.summary()
         summary['finding_count'] = len(summary.pop('findings'))
         return dict(conversion_job_id=request.get('conversion_job_id'), summary=summary)
