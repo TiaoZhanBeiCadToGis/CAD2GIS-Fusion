@@ -1,5 +1,10 @@
 # G1 read-only provider integration
 
+For the current owner delivery and QGIS/Agent integration, start with the
+[2026-10-19 team handoff](TEAM_INTEGRATION_20261019.md) and the explicit
+[1.12 client entry](ECHO_CLIENT_INTEGRATION.md). The read-only slice below is
+the historical base, not the complete current capability catalog.
+
 This is the first real-service slice of G1. It adapts verified public survey
 packages and legacy engineering workspaces to the existing G0 1.0 transport.
 It does not generate designs, approve candidates, freeze drafts or write files.

@@ -95,7 +95,8 @@ new commands, and exposes only `result(execution_id)` and explicit
 
 Recover the saved execution ID, verify the returned receipt, then open a normal
 client again. Recovery does not optimize another candidate or approve a new
-intent. Missing operations return no result; unauthorized or conflicting
+intent. `result(unknown_id)` returns `None`; `recover(unknown_id)` raises the
+existing `SceneError` with code `NOT_FOUND`. Unauthorized or conflicting
 recovery fails under the existing service checks. Never resolve this condition
 by deleting the execution database or re-importing facts.
 
