@@ -57,13 +57,30 @@
 
 **Interfaces:** Consumes Tasks1/2; drives the actual host/provider/client boundary through migrate, propose, map consumption, human transfer, selected-object read, stale preview, injected before_receipt failure, explicit recovery and independent reopen.
 
-- [ ] Write RED integration tests for any missing behavior, then verify real QGIS and Agent client channels against the same registered project; approved writes must refresh contexts and invalidate old previews while preserving original facts.
-- [ ] Run installed QGIS offscreen consumption smoke with real QgsVectorLayer/QgsGeometry/selection/removal; record dependency/runtime failures honestly. This is owner smoke evidence, not the absent teammate workbench/Harness joint verdict.
-- [ ] Dispatch one fresh whole-change reviewer, regrade by user impact; one Important/Critical RED-to-GREEN correction batch, defer Minors.
-- [ ] Freeze source and run the complete project suite in one process, without session-added periodic faulthandler. Expected zero failures/errors; keep existing skips and original timeouts. Run13 contract gates and scoped Ruff from project cwd.
-- [ ] Run a fresh masked-public-input client acceptance and independent new-process reopen, verify protected-input hashes and seal new artifacts. Do not write prior sealed bundles.
-- [ ] Update owner plan with actual owner completion, unavailable teammate acceptance items, time spent and fixed remaining estimate. Commit documentation and report evidence, all rulings and deferred Minors.
+- [x] Write RED integration tests for any missing behavior, then verify real QGIS and Agent client channels against the same registered project; approved writes must refresh contexts and invalidate old previews while preserving original facts.
+- [x] Run installed QGIS offscreen consumption smoke with real QgsVectorLayer/QgsGeometry/selection/removal; record dependency/runtime failures honestly. This is owner smoke evidence, not the absent teammate workbench/Harness joint verdict.
+- [x] Dispatch one fresh whole-change reviewer, regrade by user impact; one Important/Critical RED-to-GREEN correction batch, defer Minors.
+- [x] Freeze source and run the complete project suite in one process, without session-added periodic faulthandler. Expected zero failures/errors; keep existing skips and original timeouts. Run13 contract gates and scoped Ruff from project cwd.
+- [x] Run a fresh masked-public-input client acceptance and independent new-process reopen, verify protected-input hashes and seal new artifacts. Do not write prior sealed bundles. Final seal status is recorded in the private final_integrity.json and independent seal check.
+- [x] Update owner plan with actual owner completion, unavailable teammate acceptance items, time spent and fixed remaining estimate. Commit documentation and report evidence, all rulings and deferred Minors.
 
 ## Joint verdict
 
 Full1.2 joint acceptance requires the teammates' actual new workbench and Agent Harness registration code plus their GUI/runtime checks. The currently available local tree and remote develop plugin expose the legacy workbench only. This round can complete owner integration and real QGIS primitive smoke; it must not label missing teammate checks passed.
+
+The user confirmed that the teammates have not connected their parts yet and
+explicitly directed this round to complete the owner scope first. Fixed
+production/test source09fa035 passed the complete3637-case single-process suite:
+3632 passed,5 existing skipped,73 warnings,0 failures/errors; producer, test and
+plugin-source guards all unchanged. The original process survived the host's
+sleep/tool interruption; wall time52297.234 seconds includes that interruption,
+not active development time. No partitioning or timeout/assertion changes.
+
+Both masked-public-input runtimes passed47premises/804service units,57unchanged
+facts,18selected CANDIDATE objects,2completed/0pending transactions. Independent
+post-suite fresh-process reopen and exact receipt replay passed in both original
+Python3.12.4 and installed QGIS3.44.13/Python3.12.13; source map CRS remains4326.
+The real QGIS primitive smoke passed. Owner scope is complete, with the final
+private seal as the authoritative artifact-integrity record. Joint acceptance
+remains pending. After teammates are ready, owner assistance is estimated at2–4
+active hours; only a backend change would require another full regression.

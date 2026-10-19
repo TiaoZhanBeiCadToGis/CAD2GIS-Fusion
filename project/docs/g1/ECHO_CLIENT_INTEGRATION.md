@@ -114,3 +114,20 @@ geometry/CRS, selection, rendering and removal in an isolated project. It is
 distinct from the teammate workbench's GUI lifecycle and Agent Harness tests.
 Full1.2 joint acceptance remains pending until those actual integrations are
 available and checked. Do not infer that verdict from backend or primitive tests.
+
+## Owner validation checkpoint
+
+Production/test checkpoint09fa035 completed the whole3637-case suite in one
+process:3632 passed,5 existing skipped,73 warnings,0 failures/errors. Producer,
+all test sources and all plugin Python sources were unchanged across the run.
+The long wall time includes a host sleep/tool interruption; the original process
+continued, with no partitioning or relaxed test limits. All13contract gates pass.
+
+The original project Python3.12.4 and installed QGIS3.44.13/Python3.12.13 each
+passed masked-public-input acceptance and an independent post-suite reopen:
+47premises/804service units,57unchanged facts,18selected CANDIDATE objects,
+2completed/0pending transactions, exact original receipt replay, unchanged source
+GPKG, and no generation during reopen. The QGIS primitive smoke also verified
+actual source-coordinate layers, selection, rendering and cleanup. These checks
+complete the owner scope; teammates' workbench and Harness are still pending,
+as confirmed by the user. No joint1.2 or construction/publication verdict follows.
