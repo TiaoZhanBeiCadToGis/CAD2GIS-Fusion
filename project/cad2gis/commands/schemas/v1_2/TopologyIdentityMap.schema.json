@@ -1,0 +1,87 @@
+{
+  "$defs": {
+    "TopologyIdentityEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Kind",
+          "type": "string"
+        },
+        "locator": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Locator",
+          "type": "string"
+        },
+        "native_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Native Id",
+          "type": "string"
+        },
+        "object_type": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Object Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "locator",
+        "native_id",
+        "object_type"
+      ],
+      "title": "TopologyIdentityEntry",
+      "type": "object"
+    }
+  },
+  "$id": "urn:fiberweave:g1:1.2:TopologyIdentityMap",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Caller-persisted identities; source CODE is only a lookup locator.\n\nImport/rename workflows maintain this map explicitly. Reading never assigns\nIDs, edits a mapping file, or treats a CODE-derived fibre ID as permanent.",
+  "properties": {
+    "dataset_id": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Dataset Id",
+      "type": "string"
+    },
+    "entries": {
+      "items": {
+        "$ref": "#/$defs/TopologyIdentityEntry"
+      },
+      "title": "Entries",
+      "type": "array"
+    },
+    "input_role": {
+      "default": "EXISTING_NETWORK_REVIEW",
+      "enum": [
+        "PUBLIC_INPUT",
+        "EXISTING_NETWORK_REVIEW"
+      ],
+      "title": "Input Role",
+      "type": "string"
+    },
+    "project_uuid": {
+      "format": "uuid",
+      "title": "Project Uuid",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "project_uuid",
+    "dataset_id",
+    "entries"
+  ],
+  "title": "TopologyIdentityMap",
+  "type": "object"
+}

@@ -1,0 +1,27 @@
+{
+  "$id": "urn:fiberweave:g1:1.10:FibreTraceParameters",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "direction": {
+      "default": "BOTH",
+      "enum": [
+        "UPSTREAM",
+        "DOWNSTREAM",
+        "BOTH"
+      ],
+      "title": "Direction",
+      "type": "string"
+    },
+    "fibre_uuid": {
+      "format": "uuid",
+      "title": "Fibre Uuid",
+      "type": "string"
+    }
+  },
+  "required": [
+    "fibre_uuid"
+  ],
+  "title": "FibreTraceParameters",
+  "type": "object"
+}

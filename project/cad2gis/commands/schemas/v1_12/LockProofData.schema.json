@@ -1,0 +1,95 @@
+{
+  "$id": "urn:fiberweave:g1:1.12:LockProofData",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "candidate_uuid": {
+      "format": "uuid",
+      "title": "Candidate Uuid",
+      "type": "string"
+    },
+    "coordinated_release_supported": {
+      "title": "Coordinated Release Supported",
+      "type": "boolean"
+    },
+    "generation_execution_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Generation Execution Id"
+    },
+    "lock_digest": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Lock Digest"
+    },
+    "lock_owner": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Lock Owner"
+    },
+    "native_candidate_id": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Native Candidate Id",
+      "type": "string"
+    },
+    "native_lock_digest": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Native Lock Digest"
+    },
+    "working_lock_digests": {
+      "additionalProperties": {
+        "pattern": "^[a-f0-9]{64}$",
+        "type": "string"
+      },
+      "maxProperties": 100,
+      "propertyNames": {
+        "format": "uuid"
+      },
+      "title": "Working Lock Digests",
+      "type": "object"
+    }
+  },
+  "required": [
+    "candidate_uuid",
+    "generation_execution_id",
+    "native_candidate_id",
+    "lock_digest",
+    "native_lock_digest",
+    "working_lock_digests",
+    "lock_owner",
+    "coordinated_release_supported"
+  ],
+  "title": "LockProofData",
+  "type": "object"
+}

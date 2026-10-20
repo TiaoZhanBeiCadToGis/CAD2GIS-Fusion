@@ -1,0 +1,61 @@
+{
+  "$id": "urn:fiberweave:g1:1.10:CoordinatedReleaseParameters",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "apply_to_all_occurrences": {
+      "const": true,
+      "title": "Apply To All Occurrences",
+      "type": "boolean"
+    },
+    "candidate_uuid": {
+      "format": "uuid",
+      "title": "Candidate Uuid",
+      "type": "string"
+    },
+    "generation_execution_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Generation Execution Id"
+    },
+    "lock_digest": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Lock Digest",
+      "type": "string"
+    },
+    "reason": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Reason",
+      "type": "string"
+    },
+    "working_lock_digests": {
+      "additionalProperties": {
+        "pattern": "^[a-f0-9]{64}$",
+        "type": "string"
+      },
+      "maxProperties": 100,
+      "propertyNames": {
+        "format": "uuid"
+      },
+      "title": "Working Lock Digests",
+      "type": "object"
+    }
+  },
+  "required": [
+    "candidate_uuid",
+    "lock_digest",
+    "apply_to_all_occurrences",
+    "reason"
+  ],
+  "title": "CoordinatedReleaseParameters",
+  "type": "object"
+}

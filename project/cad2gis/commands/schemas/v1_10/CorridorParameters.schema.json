@@ -1,0 +1,17 @@
+{
+  "$id": "urn:fiberweave:g1:1.10:CorridorParameters",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "corridor_uuid": {
+      "format": "uuid",
+      "title": "Corridor Uuid",
+      "type": "string"
+    }
+  },
+  "required": [
+    "corridor_uuid"
+  ],
+  "title": "CorridorParameters",
+  "type": "object"
+}

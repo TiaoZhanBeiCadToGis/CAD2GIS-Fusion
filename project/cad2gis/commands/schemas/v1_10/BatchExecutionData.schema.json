@@ -1,0 +1,177 @@
+{
+  "$id": "urn:fiberweave:g1:1.10:BatchExecutionData",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "batch_digest": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Batch Digest",
+      "type": "string"
+    },
+    "batch_id": {
+      "format": "uuid",
+      "title": "Batch Id",
+      "type": "string"
+    },
+    "batch_transaction_count": {
+      "minimum": 0,
+      "title": "Batch Transaction Count",
+      "type": "integer"
+    },
+    "construction_grade": {
+      "const": false,
+      "default": false,
+      "title": "Construction Grade",
+      "type": "boolean"
+    },
+    "content_digest": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Content Digest"
+    },
+    "decision_id": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Decision Id"
+    },
+    "decision_ids": {
+      "items": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "title": "Decision Ids",
+      "type": "array"
+    },
+    "draft_version_id": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Draft Version Id"
+    },
+    "legacy_base_event_count": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Legacy Base Event Count"
+    },
+    "legacy_option_revisions": {
+      "anyOf": [
+        {
+          "patternProperties": {
+            "\\S": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "propertyNames": {
+            "minLength": 1
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Legacy Option Revisions"
+    },
+    "native_option_key": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Native Option Key"
+    },
+    "native_revision_after": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Native Revision After"
+    },
+    "native_revision_before": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Native Revision Before"
+    },
+    "publication_status": {
+      "const": "NOT_PUBLISHED",
+      "default": "NOT_PUBLISHED",
+      "title": "Publication Status",
+      "type": "string"
+    },
+    "requires_revalidation": {
+      "default": false,
+      "title": "Requires Revalidation",
+      "type": "boolean"
+    },
+    "scope": {
+      "const": "LOGICAL_DRAFT",
+      "default": "LOGICAL_DRAFT",
+      "title": "Scope",
+      "type": "string"
+    }
+  },
+  "required": [
+    "batch_id",
+    "batch_digest",
+    "batch_transaction_count",
+    "decision_ids"
+  ],
+  "title": "BatchExecutionData",
+  "type": "object"
+}

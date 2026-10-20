@@ -1,0 +1,53 @@
+{
+  "$id": "urn:fiberweave:g1:1.11:IdentityLink",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "current_uuid": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Current Uuid"
+    },
+    "native_candidate_id": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Native Candidate Id",
+      "type": "string"
+    },
+    "option_key": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Option Key",
+      "type": "string"
+    },
+    "previous_uuid": {
+      "format": "uuid",
+      "title": "Previous Uuid",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "REBOUND",
+        "REMOVED"
+      ],
+      "title": "Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "previous_uuid",
+    "current_uuid",
+    "native_candidate_id",
+    "option_key",
+    "status"
+  ],
+  "title": "IdentityLink",
+  "type": "object"
+}

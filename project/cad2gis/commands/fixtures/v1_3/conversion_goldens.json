@@ -1,0 +1,105 @@
+{
+  "contract_version": "1.3",
+  "examples": [
+    {
+      "result": {
+        "command_id": "conversion.preview",
+        "contract_version": "1.3",
+        "data": {
+          "artifact_manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "artifact_ref": "00000000-0000-0000-0000-000000000386",
+          "audit": {
+            "audit_status": "UNVERIFIABLE",
+            "losses": [
+              "FIDELITY_NOT_EVALUATED"
+            ],
+            "physical_partition_confirmed": false
+          },
+          "business_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "config_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "layer_counts": {
+            "BOITE": 0,
+            "CABLE": 0,
+            "IMB": 1,
+            "INFRASTRUCTURE": 0,
+            "PTECH": 0,
+            "SITE": 0,
+            "ZNRO": 0,
+            "ZPM": 0
+          },
+          "missing_items": [
+            "FIDELITY_NOT_EVALUATED"
+          ],
+          "publication_status": "NOT_PUBLISHED",
+          "source_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        },
+        "error": null,
+        "input_role": "EXISTING_NETWORK_REVIEW",
+        "page": null,
+        "preview": {
+          "artifact_binding_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "command_id": "conversion.preview",
+          "context": {
+            "project_crs": "EPSG:32631",
+            "project_uuid": "3efa1119-963e-5419-ba32-0ff45bc12775",
+            "revision": 0,
+            "scene_fingerprint": "addbc507ccde0d4d800ad32cd4f1ca17e5f7340906bf971a637a489e131126c2",
+            "scene_uuid": "f17ce48d-d033-5f13-b106-cdc88d90721b",
+            "selection": [],
+            "versions": {
+              "evidence_model": "1.0",
+              "format": "1.0",
+              "producer": "fiberweave-g0-mock-1",
+              "ruleset": "synthetic-rules-1",
+              "schema": "1.0",
+              "source_profile": "synthetic-profile-1"
+            }
+          },
+          "contract_version": "1.3",
+          "diff": [],
+          "diff_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "expires_at": "2030-01-01T00:00:00Z",
+          "intent_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "map_geometries": [],
+          "preview_id": "00000000-0000-0000-0000-000000000386",
+          "provenance": "REAL",
+          "request_id": "00000000-0000-0000-0000-000000000385",
+          "requires_approval": false,
+          "validation": {
+            "blocking_count": 0,
+            "issue_uuids": [],
+            "status": "UNVERIFIABLE"
+          }
+        },
+        "provenance": "REAL",
+        "receipt": null,
+        "request_id": "00000000-0000-0000-0000-000000000385",
+        "sample_kind": "SYNTHETIC_TEST",
+        "status": "PREVIEW"
+      }
+    },
+    {
+      "result": {
+        "command_id": "conversion.preview",
+        "contract_version": "1.3",
+        "data": {},
+        "error": {
+          "code": "CANCELLED",
+          "details": {},
+          "message_key": "error.cancelled",
+          "retryable": false
+        },
+        "input_role": null,
+        "page": null,
+        "preview": null,
+        "provenance": "REAL",
+        "receipt": null,
+        "request_id": "00000000-0000-0000-0000-000000000387",
+        "sample_kind": null,
+        "status": "CANCELLED"
+      }
+    }
+  ],
+  "purpose": "Transport examples only; actual conversion covered by real GIS tests",
+  "sample_kind": "SYNTHETIC_TEST"
+}

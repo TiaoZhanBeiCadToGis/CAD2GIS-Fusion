@@ -1,0 +1,28 @@
+{
+  "$id": "urn:fiberweave:g1:1.12:ImportParameters",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "role": {
+      "enum": [
+        "roads",
+        "buildings",
+        "admin"
+      ],
+      "title": "Role",
+      "type": "string"
+    },
+    "source_ref": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Source Ref",
+      "type": "string"
+    }
+  },
+  "required": [
+    "role",
+    "source_ref"
+  ],
+  "title": "ImportParameters",
+  "type": "object"
+}

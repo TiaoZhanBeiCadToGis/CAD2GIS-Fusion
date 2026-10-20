@@ -1,0 +1,416 @@
+{
+  "$defs": {
+    "GenerationStageReference": {
+      "additionalProperties": false,
+      "properties": {
+        "stage": {
+          "enum": [
+            "INPUT_AUDIT",
+            "DEMAND_NORMALIZATION",
+            "SERVICE_DOMAIN",
+            "PBO_PLANNING",
+            "BPE_AGGREGATION",
+            "LOGICAL_TREE",
+            "ACCESS_AND_PTECH",
+            "CARRIER_ROUTING",
+            "CABLE_CAPACITY",
+            "FINAL_REVIEW"
+          ],
+          "title": "Stage",
+          "type": "string"
+        },
+        "stage_run_id": {
+          "pattern": "^SR-[0-9A-F]{20}$",
+          "title": "Stage Run Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "stage_run_id",
+        "stage"
+      ],
+      "title": "GenerationStageReference",
+      "type": "object"
+    },
+    "PlanningCandidateData": {
+      "additionalProperties": false,
+      "properties": {
+        "algorithm_crs": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Algorithm Crs"
+        },
+        "algorithm_geometry_wkb": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Algorithm Geometry Wkb"
+        },
+        "algorithm_proposal_digest": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Algorithm Proposal Digest"
+        },
+        "candidate_uuid": {
+          "format": "uuid",
+          "title": "Candidate Uuid",
+          "type": "string"
+        },
+        "design_status": {
+          "enum": [
+            "CANDIDATE",
+            "REVIEWED",
+            "APPROVED",
+            "REJECTED",
+            "NEEDS_INFORMATION",
+            "PUBLISHED"
+          ],
+          "title": "Design Status",
+          "type": "string"
+        },
+        "lock_origin": {
+          "anyOf": [
+            {
+              "enum": [
+                "NATIVE",
+                "STAGE_REVIEW"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lock Origin"
+        },
+        "missing_information": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Missing Information",
+          "type": "array"
+        },
+        "native_candidate_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Native Candidate Id",
+          "type": "string"
+        },
+        "native_design_status": {
+          "enum": [
+            "CANDIDATE",
+            "REVIEWED",
+            "APPROVED",
+            "REJECTED",
+            "NEEDS_INFORMATION",
+            "PUBLISHED"
+          ],
+          "title": "Native Design Status",
+          "type": "string"
+        },
+        "object_type": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Object Type",
+          "type": "string"
+        },
+        "option_key": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Option Key",
+          "type": "string"
+        },
+        "persisted_lock_digest": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Persisted Lock Digest"
+        },
+        "responsible_role": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Responsible Role"
+        },
+        "source_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Source Uuids",
+          "type": "array"
+        },
+        "stage_decision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StageDecisionRecord"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "stage_lock_digest": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stage Lock Digest"
+        },
+        "stage_runs": {
+          "items": {
+            "$ref": "#/$defs/GenerationStageReference"
+          },
+          "title": "Stage Runs",
+          "type": "array"
+        },
+        "unresolved_source_refs": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Unresolved Source Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "candidate_uuid",
+        "native_candidate_id",
+        "option_key",
+        "object_type",
+        "stage_runs",
+        "design_status",
+        "source_uuids",
+        "unresolved_source_refs",
+        "native_design_status"
+      ],
+      "title": "PlanningCandidateData",
+      "type": "object"
+    },
+    "StageDecisionRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "actor": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Actor",
+          "type": "string"
+        },
+        "business_digest": {
+          "pattern": "^[0-9A-F]{64}$",
+          "title": "Business Digest",
+          "type": "string"
+        },
+        "candidate_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Candidate Id",
+          "type": "string"
+        },
+        "decided_at": {
+          "format": "date-time",
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Decided At",
+          "type": "string"
+        },
+        "decision": {
+          "enum": [
+            "ACCEPT",
+            "REJECT",
+            "LOCK",
+            "NEEDS_INFORMATION"
+          ],
+          "title": "Decision",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Reason",
+          "type": "string"
+        },
+        "stage_run_id": {
+          "pattern": "^SR-[0-9A-F]{20}$",
+          "title": "Stage Run Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "stage_run_id",
+        "candidate_id",
+        "decision",
+        "actor",
+        "reason",
+        "decided_at",
+        "business_digest"
+      ],
+      "title": "StageDecisionRecord",
+      "type": "object"
+    }
+  },
+  "$id": "urn:fiberweave:g1:1.11:PlanningGenerationReadData",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "base_execution_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Base Execution Id"
+    },
+    "business_input_digest": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Business Input Digest",
+      "type": "string"
+    },
+    "checkpoint_digest": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Checkpoint Digest",
+      "type": "string"
+    },
+    "construction_grade": {
+      "const": false,
+      "default": false,
+      "title": "Construction Grade",
+      "type": "boolean"
+    },
+    "executed_stages": {
+      "items": {
+        "enum": [
+          "INPUT_AUDIT",
+          "DEMAND_NORMALIZATION",
+          "SERVICE_DOMAIN",
+          "PBO_PLANNING",
+          "BPE_AGGREGATION",
+          "LOGICAL_TREE",
+          "ACCESS_AND_PTECH",
+          "CARRIER_ROUTING",
+          "CABLE_CAPACITY",
+          "FINAL_REVIEW"
+        ],
+        "type": "string"
+      },
+      "title": "Executed Stages",
+      "type": "array"
+    },
+    "generation_digest": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Generation Digest",
+      "type": "string"
+    },
+    "generation_execution_id": {
+      "format": "uuid",
+      "title": "Generation Execution Id",
+      "type": "string"
+    },
+    "generation_ref": {
+      "format": "uuid",
+      "title": "Generation Ref",
+      "type": "string"
+    },
+    "is_current_business_input": {
+      "title": "Is Current Business Input",
+      "type": "boolean"
+    },
+    "items": {
+      "items": {
+        "$ref": "#/$defs/PlanningCandidateData"
+      },
+      "maxItems": 100,
+      "title": "Items",
+      "type": "array"
+    },
+    "native_review_adapter_required": {
+      "default": false,
+      "title": "Native Review Adapter Required",
+      "type": "boolean"
+    },
+    "option_keys": {
+      "items": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "title": "Option Keys",
+      "type": "array"
+    },
+    "publication_status": {
+      "const": "NOT_PUBLISHED",
+      "default": "NOT_PUBLISHED",
+      "title": "Publication Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "generation_execution_id",
+    "generation_ref",
+    "generation_digest",
+    "checkpoint_digest",
+    "business_input_digest",
+    "base_execution_id",
+    "executed_stages",
+    "option_keys",
+    "items",
+    "is_current_business_input"
+  ],
+  "title": "PlanningGenerationReadData",
+  "type": "object"
+}

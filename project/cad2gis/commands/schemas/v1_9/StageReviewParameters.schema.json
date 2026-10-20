@@ -1,0 +1,86 @@
+{
+  "$id": "urn:fiberweave:g1:1.9:StageReviewParameters",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "apply_to_all_occurrences": {
+      "const": true,
+      "title": "Apply To All Occurrences",
+      "type": "boolean"
+    },
+    "candidate_uuid": {
+      "format": "uuid",
+      "title": "Candidate Uuid",
+      "type": "string"
+    },
+    "decision": {
+      "enum": [
+        "ACCEPT",
+        "REJECT",
+        "LOCK",
+        "NEEDS_INFORMATION"
+      ],
+      "title": "Decision",
+      "type": "string"
+    },
+    "generation_execution_id": {
+      "format": "uuid",
+      "title": "Generation Execution Id",
+      "type": "string"
+    },
+    "missing_information": {
+      "items": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "maxItems": 100,
+      "title": "Missing Information",
+      "type": "array"
+    },
+    "reason": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Reason",
+      "type": "string"
+    },
+    "resolution_evidence_uuids": {
+      "items": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "maxItems": 100,
+      "title": "Resolution Evidence Uuids",
+      "type": "array"
+    },
+    "responsible_role": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Responsible Role"
+    },
+    "stage_run_id": {
+      "pattern": "^SR-[0-9A-F]{20}$",
+      "title": "Stage Run Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "generation_execution_id",
+    "candidate_uuid",
+    "stage_run_id",
+    "decision",
+    "reason",
+    "apply_to_all_occurrences"
+  ],
+  "title": "StageReviewParameters",
+  "type": "object"
+}

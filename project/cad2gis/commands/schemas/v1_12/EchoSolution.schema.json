@@ -1,0 +1,201 @@
+{
+  "$defs": {
+    "Conflict": {
+      "additionalProperties": false,
+      "properties": {
+        "available": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Available"
+        },
+        "code": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Code",
+          "type": "string"
+        },
+        "object_ids": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Object Ids",
+          "type": "array"
+        },
+        "required": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Required"
+        }
+      },
+      "required": [
+        "code",
+        "object_ids"
+      ],
+      "title": "Conflict",
+      "type": "object"
+    },
+    "Verification": {
+      "additionalProperties": false,
+      "properties": {
+        "conflicts": {
+          "items": {
+            "$ref": "#/$defs/Conflict"
+          },
+          "title": "Conflicts",
+          "type": "array"
+        },
+        "corridor_flows": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Corridor Flows",
+          "type": "object"
+        },
+        "scope": {
+          "const": "DEVICE_ASSIGNMENT_CORRIDOR_SERVICE_FLOW",
+          "default": "DEVICE_ASSIGNMENT_CORRIDOR_SERVICE_FLOW",
+          "title": "Scope",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "total_cost": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Total Cost"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "Verification",
+      "type": "object"
+    }
+  },
+  "$id": "urn:fiberweave:g1:1.12:EchoSolution",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "assignments": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Assignments",
+      "type": "object"
+    },
+    "corridor_flows": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Corridor Flows",
+      "type": "object"
+    },
+    "corridors": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Corridors",
+      "type": "object"
+    },
+    "devices": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Devices",
+      "type": "object"
+    },
+    "lower_bound": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Lower Bound"
+    },
+    "optimality_scope": {
+      "enum": [
+        "FINITE_MODEL",
+        "TIME_LIMIT_INCUMBENT"
+      ],
+      "title": "Optimality Scope",
+      "type": "string"
+    },
+    "relative_gap": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Relative Gap"
+    },
+    "structure_digest": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Structure Digest",
+      "type": "string"
+    },
+    "total_cost": {
+      "maximum": 1000000000000000,
+      "minimum": 0,
+      "title": "Total Cost",
+      "type": "number"
+    },
+    "verification": {
+      "$ref": "#/$defs/Verification"
+    }
+  },
+  "required": [
+    "devices",
+    "assignments",
+    "corridors",
+    "corridor_flows",
+    "total_cost",
+    "structure_digest",
+    "verification",
+    "optimality_scope"
+  ],
+  "title": "EchoSolution",
+  "type": "object"
+}

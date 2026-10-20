@@ -1,0 +1,229 @@
+{
+  "$id": "urn:fiberweave:g1:1.8:ExportExecutionData",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "construction_grade": {
+      "const": false,
+      "default": false,
+      "title": "Construction Grade",
+      "type": "boolean"
+    },
+    "content_digest": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Content Digest",
+      "type": "string"
+    },
+    "decision_id": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Decision Id"
+    },
+    "draft_version_id": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Draft Version Id"
+    },
+    "execution_receipt_count": {
+      "minimum": 0,
+      "title": "Execution Receipt Count",
+      "type": "integer"
+    },
+    "file_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "File Sha256",
+      "type": "string"
+    },
+    "identity_mapping_count": {
+      "minimum": 0,
+      "title": "Identity Mapping Count",
+      "type": "integer"
+    },
+    "input_revision": {
+      "minimum": 0,
+      "title": "Input Revision",
+      "type": "integer"
+    },
+    "legacy_base_event_count": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Legacy Base Event Count"
+    },
+    "legacy_option_revisions": {
+      "anyOf": [
+        {
+          "patternProperties": {
+            "\\S": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "propertyNames": {
+            "minLength": 1
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Legacy Option Revisions"
+    },
+    "locked_object_count": {
+      "minimum": 0,
+      "title": "Locked Object Count",
+      "type": "integer"
+    },
+    "missing_items": {
+      "items": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "title": "Missing Items",
+      "type": "array"
+    },
+    "native_option_key": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Native Option Key"
+    },
+    "native_revision_after": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Native Revision After"
+    },
+    "native_revision_before": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Native Revision Before"
+    },
+    "object_count": {
+      "minimum": 0,
+      "title": "Object Count",
+      "type": "integer"
+    },
+    "output_name": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Output Name",
+      "type": "string"
+    },
+    "publication_status": {
+      "const": "NOT_PUBLISHED",
+      "default": "NOT_PUBLISHED",
+      "title": "Publication Status",
+      "type": "string"
+    },
+    "recompute_status": {
+      "enum": [
+        "REQUIRED",
+        "PASS",
+        "FAIL",
+        "UNVERIFIABLE",
+        "NOT_REQUESTED"
+      ],
+      "title": "Recompute Status",
+      "type": "string"
+    },
+    "requires_revalidation": {
+      "default": false,
+      "title": "Requires Revalidation",
+      "type": "boolean"
+    },
+    "scope": {
+      "const": "LOGICAL_DRAFT",
+      "default": "LOGICAL_DRAFT",
+      "title": "Scope",
+      "type": "string"
+    },
+    "snapshot_ref": {
+      "format": "uuid",
+      "title": "Snapshot Ref",
+      "type": "string"
+    },
+    "snapshot_validation_status": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "UNVERIFIABLE"
+      ],
+      "title": "Snapshot Validation Status",
+      "type": "string"
+    },
+    "topology_count": {
+      "minimum": 0,
+      "title": "Topology Count",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "content_digest",
+    "snapshot_ref",
+    "input_revision",
+    "object_count",
+    "topology_count",
+    "locked_object_count",
+    "identity_mapping_count",
+    "execution_receipt_count",
+    "snapshot_validation_status",
+    "recompute_status",
+    "missing_items",
+    "output_name",
+    "file_sha256"
+  ],
+  "title": "ExportExecutionData",
+  "type": "object"
+}

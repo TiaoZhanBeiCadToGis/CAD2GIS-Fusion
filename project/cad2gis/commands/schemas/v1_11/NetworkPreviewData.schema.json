@@ -1,0 +1,466 @@
+{
+  "$defs": {
+    "CapacityCheck": {
+      "additionalProperties": false,
+      "properties": {
+        "allocatable_quantity": {
+          "default": null,
+          "title": "Allocatable Quantity",
+          "type": "null"
+        },
+        "allocated": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Allocated"
+        },
+        "capacity": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Capacity"
+        },
+        "consumer_count": {
+          "minimum": 0,
+          "title": "Consumer Count",
+          "type": "integer"
+        },
+        "evidence_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Evidence Uuids",
+          "type": "array"
+        },
+        "known_demand": {
+          "minimum": 0,
+          "title": "Known Demand",
+          "type": "integer"
+        },
+        "missing_items": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Missing Items",
+          "type": "array"
+        },
+        "relation_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Relation Uuids",
+          "type": "array"
+        },
+        "resource_uuid": {
+          "format": "uuid",
+          "title": "Resource Uuid",
+          "type": "string"
+        },
+        "rule_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "UNVERIFIABLE"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "unit": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rule_id",
+        "resource_uuid",
+        "unit",
+        "status",
+        "capacity",
+        "allocated",
+        "known_demand",
+        "consumer_count",
+        "evidence_uuids",
+        "relation_uuids",
+        "missing_items"
+      ],
+      "title": "CapacityCheck",
+      "type": "object"
+    },
+    "L0CandidateSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "automation_level": {
+          "const": "L0",
+          "default": "L0",
+          "title": "Automation Level",
+          "type": "string"
+        },
+        "candidate_uuid": {
+          "format": "uuid",
+          "title": "Candidate Uuid",
+          "type": "string"
+        },
+        "endpoint_field": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Endpoint Field",
+          "type": "string"
+        },
+        "evidence_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Evidence Uuids",
+          "type": "array"
+        },
+        "from_uuid": {
+          "format": "uuid",
+          "title": "From Uuid",
+          "type": "string"
+        },
+        "relation_type": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Relation Type",
+          "type": "string"
+        },
+        "requires_human_review": {
+          "default": true,
+          "title": "Requires Human Review",
+          "type": "boolean"
+        },
+        "rule_version": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Rule Version",
+          "type": "string"
+        },
+        "source_fingerprint": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Source Fingerprint",
+          "type": "string"
+        },
+        "state": {
+          "const": "CANDIDATE",
+          "default": "CANDIDATE",
+          "title": "State",
+          "type": "string"
+        },
+        "to_uuid": {
+          "format": "uuid",
+          "title": "To Uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "candidate_uuid",
+        "from_uuid",
+        "to_uuid",
+        "relation_type",
+        "endpoint_field",
+        "evidence_uuids",
+        "rule_version",
+        "source_fingerprint"
+      ],
+      "title": "L0CandidateSummary",
+      "type": "object"
+    },
+    "NetworkIssueSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "blocks_publication": {
+          "title": "Blocks Publication",
+          "type": "boolean"
+        },
+        "evidence_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Evidence Uuids",
+          "type": "array"
+        },
+        "fw_uuid": {
+          "format": "uuid",
+          "title": "Fw Uuid",
+          "type": "string"
+        },
+        "message_key": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Message Key",
+          "type": "string"
+        },
+        "object_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Object Uuids",
+          "type": "array"
+        },
+        "rule_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "INFO",
+            "WARNING",
+            "ERROR",
+            "BLOCKER"
+          ],
+          "title": "Severity",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fw_uuid",
+        "rule_id",
+        "severity",
+        "object_uuids",
+        "evidence_uuids",
+        "blocks_publication",
+        "message_key"
+      ],
+      "title": "NetworkIssueSummary",
+      "type": "object"
+    },
+    "ZpmCheck": {
+      "additionalProperties": false,
+      "properties": {
+        "covering_zone_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Covering Zone Uuids",
+          "type": "array"
+        },
+        "kind": {
+          "enum": [
+            "PREMISE_COVERAGE",
+            "ZONE_ROOT"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "missing_items": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Missing Items",
+          "type": "array"
+        },
+        "object_uuid": {
+          "format": "uuid",
+          "title": "Object Uuid",
+          "type": "string"
+        },
+        "root_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Root Uuids",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "UNVERIFIABLE"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "object_uuid",
+        "kind",
+        "status"
+      ],
+      "title": "ZpmCheck",
+      "type": "object"
+    }
+  },
+  "$id": "urn:fiberweave:g1:1.11:NetworkPreviewData",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "artifact_manifest_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Artifact Manifest Sha256",
+      "type": "string"
+    },
+    "artifact_ref": {
+      "format": "uuid",
+      "title": "Artifact Ref",
+      "type": "string"
+    },
+    "business_digest": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Business Digest",
+      "type": "string"
+    },
+    "capacity_check_count": {
+      "minimum": 0,
+      "title": "Capacity Check Count",
+      "type": "integer"
+    },
+    "capacity_checks": {
+      "items": {
+        "$ref": "#/$defs/CapacityCheck"
+      },
+      "maxItems": 100,
+      "title": "Capacity Checks",
+      "type": "array"
+    },
+    "carrier_component_count": {
+      "minimum": 0,
+      "title": "Carrier Component Count",
+      "type": "integer"
+    },
+    "confirmed_relation_count": {
+      "minimum": 0,
+      "title": "Confirmed Relation Count",
+      "type": "integer"
+    },
+    "has_more": {
+      "title": "Has More",
+      "type": "boolean"
+    },
+    "inventory_fingerprint": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Inventory Fingerprint",
+      "type": "string"
+    },
+    "issue_count": {
+      "minimum": 0,
+      "title": "Issue Count",
+      "type": "integer"
+    },
+    "issues": {
+      "items": {
+        "$ref": "#/$defs/NetworkIssueSummary"
+      },
+      "maxItems": 100,
+      "title": "Issues",
+      "type": "array"
+    },
+    "l0_candidate_count": {
+      "minimum": 0,
+      "title": "L0 Candidate Count",
+      "type": "integer"
+    },
+    "l0_candidates": {
+      "items": {
+        "$ref": "#/$defs/L0CandidateSummary"
+      },
+      "maxItems": 100,
+      "title": "L0 Candidates",
+      "type": "array"
+    },
+    "missing_items": {
+      "items": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "title": "Missing Items",
+      "type": "array"
+    },
+    "network_fingerprint": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Network Fingerprint",
+      "type": "string"
+    },
+    "object_count": {
+      "minimum": 0,
+      "title": "Object Count",
+      "type": "integer"
+    },
+    "optical_component_count": {
+      "minimum": 0,
+      "title": "Optical Component Count",
+      "type": "integer"
+    },
+    "policy_digest": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Policy Digest",
+      "type": "string"
+    },
+    "publication_status": {
+      "const": "NOT_PUBLISHED",
+      "default": "NOT_PUBLISHED",
+      "title": "Publication Status",
+      "type": "string"
+    },
+    "zpm_check_count": {
+      "minimum": 0,
+      "title": "Zpm Check Count",
+      "type": "integer"
+    },
+    "zpm_checks": {
+      "items": {
+        "$ref": "#/$defs/ZpmCheck"
+      },
+      "maxItems": 100,
+      "title": "Zpm Checks",
+      "type": "array"
+    }
+  },
+  "required": [
+    "artifact_ref",
+    "artifact_manifest_sha256",
+    "business_digest",
+    "network_fingerprint",
+    "inventory_fingerprint",
+    "policy_digest",
+    "object_count",
+    "confirmed_relation_count",
+    "optical_component_count",
+    "carrier_component_count",
+    "issue_count",
+    "l0_candidate_count",
+    "capacity_check_count",
+    "zpm_check_count",
+    "issues",
+    "l0_candidates",
+    "capacity_checks",
+    "zpm_checks",
+    "has_more",
+    "missing_items"
+  ],
+  "title": "NetworkPreviewData",
+  "type": "object"
+}

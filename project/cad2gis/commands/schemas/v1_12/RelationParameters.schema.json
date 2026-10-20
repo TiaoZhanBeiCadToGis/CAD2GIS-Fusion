@@ -1,0 +1,17 @@
+{
+  "$id": "urn:fiberweave:g1:1.12:RelationParameters",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "relation_uuid": {
+      "format": "uuid",
+      "title": "Relation Uuid",
+      "type": "string"
+    }
+  },
+  "required": [
+    "relation_uuid"
+  ],
+  "title": "RelationParameters",
+  "type": "object"
+}

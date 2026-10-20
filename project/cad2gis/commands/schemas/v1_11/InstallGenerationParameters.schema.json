@@ -1,0 +1,24 @@
+{
+  "$id": "urn:fiberweave:g1:1.11:InstallGenerationParameters",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "generation_execution_id": {
+      "format": "uuid",
+      "title": "Generation Execution Id",
+      "type": "string"
+    },
+    "reason": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Reason",
+      "type": "string"
+    }
+  },
+  "required": [
+    "generation_execution_id",
+    "reason"
+  ],
+  "title": "InstallGenerationParameters",
+  "type": "object"
+}

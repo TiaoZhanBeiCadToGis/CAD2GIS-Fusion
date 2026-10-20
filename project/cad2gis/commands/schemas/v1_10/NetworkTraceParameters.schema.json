@@ -1,0 +1,98 @@
+{
+  "$id": "urn:fiberweave:g1:1.10:NetworkTraceParameters",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "level": {
+            "enum": [
+              "OBJECT",
+              "EVIDENCE"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "direction": {
+            "const": "BOTH",
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "level": {
+            "const": "FIBRE",
+            "type": "string"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "direction": {
+            "enum": [
+              "UPSTREAM",
+              "DOWNSTREAM",
+              "BOTH"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "properties": {
+    "direction": {
+      "default": "BOTH",
+      "enum": [
+        "BOTH",
+        "UPSTREAM",
+        "DOWNSTREAM",
+        "TO_ROOT",
+        "TO_PREMISE",
+        "TO_BREAK"
+      ],
+      "title": "Direction",
+      "type": "string"
+    },
+    "level": {
+      "default": "OBJECT",
+      "enum": [
+        "OBJECT",
+        "NETWORK",
+        "FIBRE",
+        "EVIDENCE"
+      ],
+      "title": "Level",
+      "type": "string"
+    },
+    "max_nodes": {
+      "default": 10000,
+      "maximum": 100000,
+      "minimum": 1,
+      "title": "Max Nodes",
+      "type": "integer"
+    },
+    "policy_ref": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Policy Ref",
+      "type": "string"
+    },
+    "start_uuid": {
+      "format": "uuid",
+      "title": "Start Uuid",
+      "type": "string"
+    }
+  },
+  "required": [
+    "start_uuid",
+    "policy_ref"
+  ],
+  "title": "NetworkTraceParameters",
+  "type": "object"
+}

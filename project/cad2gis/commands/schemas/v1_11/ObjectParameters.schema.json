@@ -1,0 +1,17 @@
+{
+  "$id": "urn:fiberweave:g1:1.11:ObjectParameters",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "object_uuid": {
+      "format": "uuid",
+      "title": "Object Uuid",
+      "type": "string"
+    }
+  },
+  "required": [
+    "object_uuid"
+  ],
+  "title": "ObjectParameters",
+  "type": "object"
+}

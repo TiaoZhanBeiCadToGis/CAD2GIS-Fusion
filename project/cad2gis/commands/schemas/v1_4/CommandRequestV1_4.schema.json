@@ -1,0 +1,189 @@
+{
+  "$defs": {
+    "JsonValue": {},
+    "ObjectRef": {
+      "additionalProperties": false,
+      "properties": {
+        "fw_uuid": {
+          "format": "uuid",
+          "title": "Fw Uuid",
+          "type": "string"
+        },
+        "object_type": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Object Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fw_uuid",
+        "object_type"
+      ],
+      "title": "ObjectRef",
+      "type": "object"
+    },
+    "SelectionContext": {
+      "additionalProperties": false,
+      "properties": {
+        "project_crs": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Project Crs"
+        },
+        "project_uuid": {
+          "format": "uuid",
+          "title": "Project Uuid",
+          "type": "string"
+        },
+        "revision": {
+          "minimum": 0,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "scene_fingerprint": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Scene Fingerprint",
+          "type": "string"
+        },
+        "scene_uuid": {
+          "format": "uuid",
+          "title": "Scene Uuid",
+          "type": "string"
+        },
+        "selection": {
+          "items": {
+            "$ref": "#/$defs/ObjectRef"
+          },
+          "title": "Selection",
+          "type": "array"
+        },
+        "versions": {
+          "$ref": "#/$defs/VersionSet"
+        }
+      },
+      "required": [
+        "project_uuid",
+        "scene_uuid",
+        "revision",
+        "versions",
+        "scene_fingerprint"
+      ],
+      "title": "SelectionContext",
+      "type": "object"
+    },
+    "VersionSet": {
+      "additionalProperties": true,
+      "properties": {
+        "evidence_model": {
+          "default": "1.0",
+          "pattern": "^1\\.[0-9]+(?:\\.[0-9]+)*$",
+          "title": "Evidence Model",
+          "type": "string"
+        },
+        "format": {
+          "default": "1.0",
+          "pattern": "^1\\.[0-9]+(?:\\.[0-9]+)*$",
+          "title": "Format",
+          "type": "string"
+        },
+        "producer": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Producer",
+          "type": "string"
+        },
+        "ruleset": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Ruleset",
+          "type": "string"
+        },
+        "schema": {
+          "default": "1.0",
+          "pattern": "^1\\.[0-9]+(?:\\.[0-9]+)*$",
+          "title": "Schema",
+          "type": "string"
+        },
+        "source_profile": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Source Profile",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ruleset",
+        "producer",
+        "source_profile"
+      ],
+      "title": "VersionSet",
+      "type": "object"
+    }
+  },
+  "$id": "urn:fiberweave:g1:1.4:CommandRequestV1_4",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "actor_id": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Actor Id",
+      "type": "string"
+    },
+    "channel": {
+      "enum": [
+        "QGIS",
+        "SCRIPT",
+        "AGENT"
+      ],
+      "title": "Channel",
+      "type": "string"
+    },
+    "command_id": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Command Id",
+      "type": "string"
+    },
+    "context": {
+      "$ref": "#/$defs/SelectionContext"
+    },
+    "contract_version": {
+      "const": "1.4",
+      "default": "1.4",
+      "title": "Contract Version",
+      "type": "string"
+    },
+    "parameters": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Parameters",
+      "type": "object"
+    },
+    "request_id": {
+      "format": "uuid",
+      "title": "Request Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "request_id",
+    "command_id",
+    "actor_id",
+    "channel",
+    "context"
+  ],
+  "title": "CommandRequestV1_4",
+  "type": "object"
+}

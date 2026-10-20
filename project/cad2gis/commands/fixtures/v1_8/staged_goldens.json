@@ -1,0 +1,1737 @@
+{
+  "contract_version": "1.8",
+  "examples": [
+    {
+      "result": {
+        "command_id": "design.regenerate_working_copy",
+        "contract_version": "1.8",
+        "data": {
+          "actual_command_id": "design.regenerate_working_copy",
+          "artifact_manifest_sha256": "0a1af3be50bd83dd5ad1e13a495d2c5c30df1df0449eca925fbc942ae6018333",
+          "artifact_ref": "2ab2e221-3583-52e9-832d-a9bed6bb62a8",
+          "construction_grade": false,
+          "diff_count": 1,
+          "missing_items": [
+            "ENGINEERING_GRADE_NOT_CERTIFIED"
+          ],
+          "project_revision": 1,
+          "publication_status": "NOT_PUBLISHED",
+          "requires_revalidation": true,
+          "scope": "LOGICAL_DRAFT"
+        },
+        "error": null,
+        "input_role": "WORKING_DESIGN",
+        "page": null,
+        "preview": {
+          "artifact_binding_sha256": "0a1af3be50bd83dd5ad1e13a495d2c5c30df1df0449eca925fbc942ae6018333",
+          "command_id": "design.regenerate_working_copy",
+          "context": {
+            "project_crs": "EPSG:4326",
+            "project_uuid": "1bf72ae7-6620-4981-abcc-3e5230aa9fcc",
+            "revision": 1,
+            "scene_fingerprint": "451152189619361dce31a07aad2a3926a4f672ad7bd3d1b30370cfa9f29e97e4",
+            "scene_uuid": "eaefd3e6-db5a-5da6-abe5-1ee424345971",
+            "selection": [],
+            "versions": {
+              "evidence_model": "1.0",
+              "format": "1.0",
+              "producer": "FiberWeave-G1-1.0",
+              "ruleset": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+              "schema": "1.0",
+              "source_profile": "EJA02-MRJ02"
+            }
+          },
+          "contract_version": "1.8",
+          "diff": [
+            {
+              "after": {
+                "construction_grade": false,
+                "effective_input_digest": "23a55b41f5cedbe8c8ff9609087f39f5ade54c970a8fb30a5829d9ec8084ec3f",
+                "generation_digest": "1fd8b610e449f0fcc474fd3e9d6c37fd5af529fb85de22f6ea2dddebce14f13e",
+                "generation_manifest_sha256": "b94bbadca3d6cc0f05e389b13f4ba48c93ec3d1d5a0a2f87cc2dd2ab477436e2",
+                "generation_ref": "1984e30d-8ebb-47dd-b568-f547051ca45d",
+                "identity_mapping_count": 0,
+                "locked_object_count": 0,
+                "option_count": 3,
+                "output_name": "golden",
+                "publication_status": "NOT_PUBLISHED",
+                "registry_digest": "781901d7101c28a358c518a39df06eb05d008ba908b9ded2f3b097ecf17d2eed",
+                "source_object_count": 56
+              },
+              "before": null,
+              "field": "$record",
+              "operation": "ADD",
+              "target": {
+                "fw_uuid": "1984e30d-8ebb-47dd-b568-f547051ca45d",
+                "object_type": "GENERATED_DESIGN_WORKSPACE"
+              }
+            }
+          ],
+          "diff_sha256": "dcc657f19bf76b7351bad5061c1246df2cd69551bbf1b42d4a306e2a79bff991",
+          "expires_at": "2026-10-16T16:20:35.833511Z",
+          "intent_sha256": "9368b37d94453c6b51df72ad7faa0f36a976b12391d36bcae4050dc30e88ca8d",
+          "map_geometries": [],
+          "preview_id": "2ab2e221-3583-52e9-832d-a9bed6bb62a8",
+          "provenance": "REAL",
+          "request_id": "1984e30d-8ebb-47dd-b568-f547051ca45d",
+          "requires_approval": true,
+          "validation": {
+            "blocking_count": 0,
+            "issue_uuids": [],
+            "status": "UNVERIFIABLE"
+          }
+        },
+        "provenance": "REAL",
+        "receipt": null,
+        "request_id": "1984e30d-8ebb-47dd-b568-f547051ca45d",
+        "sample_kind": "SYNTHETIC_TEST",
+        "status": "PREVIEW"
+      }
+    },
+    {
+      "execution": {
+        "approval_reason": "Explicit isolated logical approval",
+        "approved_by": "designer",
+        "artifact_binding_sha256": "0a1af3be50bd83dd5ad1e13a495d2c5c30df1df0449eca925fbc942ae6018333",
+        "contract_version": "1.8",
+        "diff_sha256": "dcc657f19bf76b7351bad5061c1246df2cd69551bbf1b42d4a306e2a79bff991",
+        "execution_id": "63fefcb9-2444-4a16-92b1-d5f2a8ed5e61",
+        "preview_id": "2ab2e221-3583-52e9-832d-a9bed6bb62a8",
+        "request": {
+          "actor_id": "designer",
+          "channel": "SCRIPT",
+          "command_id": "design.regenerate_working_copy",
+          "context": {
+            "project_crs": "EPSG:4326",
+            "project_uuid": "1bf72ae7-6620-4981-abcc-3e5230aa9fcc",
+            "revision": 1,
+            "scene_fingerprint": "451152189619361dce31a07aad2a3926a4f672ad7bd3d1b30370cfa9f29e97e4",
+            "scene_uuid": "eaefd3e6-db5a-5da6-abe5-1ee424345971",
+            "selection": [],
+            "versions": {
+              "evidence_model": "1.0",
+              "format": "1.0",
+              "producer": "FiberWeave-G1-1.0",
+              "ruleset": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+              "schema": "1.0",
+              "source_profile": "EJA02-MRJ02"
+            }
+          },
+          "contract_version": "1.8",
+          "parameters": {
+            "output_name": "golden",
+            "reason": "Synthetic complete approved generation"
+          },
+          "request_id": "1984e30d-8ebb-47dd-b568-f547051ca45d"
+        }
+      },
+      "result": {
+        "command_id": "design.regenerate_working_copy",
+        "contract_version": "1.8",
+        "data": {
+          "construction_grade": false,
+          "effective_input_digest": "23a55b41f5cedbe8c8ff9609087f39f5ade54c970a8fb30a5829d9ec8084ec3f",
+          "generation_digest": "1fd8b610e449f0fcc474fd3e9d6c37fd5af529fb85de22f6ea2dddebce14f13e",
+          "generation_ref": "1984e30d-8ebb-47dd-b568-f547051ca45d",
+          "identity_mapping_count": 0,
+          "locked_object_count": 0,
+          "option_count": 3,
+          "output_name": "golden",
+          "publication_status": "NOT_PUBLISHED",
+          "requires_revalidation": true,
+          "scope": "LOGICAL_DRAFT",
+          "source_object_count": 56
+        },
+        "error": null,
+        "input_role": "WORKING_DESIGN",
+        "page": null,
+        "preview": null,
+        "provenance": "REAL",
+        "receipt": {
+          "actor_id": "designer",
+          "command_id": "design.regenerate_working_copy",
+          "completed_at": "2026-10-16T16:06:10.429130Z",
+          "contract_version": "1.8",
+          "diff_sha256": "dcc657f19bf76b7351bad5061c1246df2cd69551bbf1b42d4a306e2a79bff991",
+          "error": null,
+          "execution_id": "63fefcb9-2444-4a16-92b1-d5f2a8ed5e61",
+          "preview_id": "2ab2e221-3583-52e9-832d-a9bed6bb62a8",
+          "project_uuid": "1bf72ae7-6620-4981-abcc-3e5230aa9fcc",
+          "provenance": "REAL",
+          "publication_status": "NOT_PUBLISHED",
+          "receipt_id": "27cbcfe4-db3a-42da-b3a8-f22a0e6a360c",
+          "request_id": "1984e30d-8ebb-47dd-b568-f547051ca45d",
+          "revision_after": 2,
+          "revision_before": 1,
+          "scene_fingerprint": "8d9d99de6d348180ff75272055b8c6ce039978731a447797179d1edfd0766779",
+          "scene_uuid": "eaefd3e6-db5a-5da6-abe5-1ee424345971",
+          "status": "SUCCEEDED",
+          "validation": {
+            "blocking_count": 0,
+            "issue_uuids": [],
+            "status": "UNVERIFIABLE"
+          },
+          "versions": {
+            "evidence_model": "1.0",
+            "format": "1.0",
+            "producer": "FiberWeave-G1-1.0",
+            "ruleset": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+            "schema": "1.0",
+            "source_profile": "EJA02-MRJ02"
+          }
+        },
+        "request_id": "1984e30d-8ebb-47dd-b568-f547051ca45d",
+        "sample_kind": "SYNTHETIC_TEST",
+        "status": "SUCCEEDED"
+      }
+    },
+    {
+      "result": {
+        "command_id": "review.apply_batch",
+        "contract_version": "1.8",
+        "data": {
+          "actual_command_id": "review.apply_batch",
+          "artifact_manifest_sha256": "770237e5bbfb9131df8938a084c2b4f9c25a1a34bc2dc41da115909e2dc42d41",
+          "artifact_ref": "9039579f-4e8f-5e1d-8dd7-34652f21c137",
+          "construction_grade": false,
+          "diff_count": 1,
+          "missing_items": [
+            "ENGINEERING_GRADE_NOT_CERTIFIED"
+          ],
+          "project_revision": 1,
+          "publication_status": "NOT_PUBLISHED",
+          "requires_revalidation": false,
+          "scope": "LOGICAL_DRAFT"
+        },
+        "error": null,
+        "input_role": "WORKING_DESIGN",
+        "page": null,
+        "preview": {
+          "artifact_binding_sha256": "770237e5bbfb9131df8938a084c2b4f9c25a1a34bc2dc41da115909e2dc42d41",
+          "command_id": "review.apply_batch",
+          "context": {
+            "project_crs": "EPSG:4326",
+            "project_uuid": "97a671a0-5a3d-4fe1-abd7-632b3cd167ab",
+            "revision": 1,
+            "scene_fingerprint": "08f8669e9db57c18119f2eae276780f7513dfbef1df6f9005697852b3f9b5cbd",
+            "scene_uuid": "606c20b7-8ee9-57c9-9db9-87bd91df8514",
+            "selection": [],
+            "versions": {
+              "evidence_model": "1.0",
+              "format": "1.0",
+              "producer": "FiberWeave-G1-1.0",
+              "ruleset": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+              "schema": "1.0",
+              "source_profile": "EJA02-MRJ02"
+            }
+          },
+          "contract_version": "1.8",
+          "diff": [
+            {
+              "after": {
+                "batch": {
+                  "actor": "designer",
+                  "batch_id": "00c36e82-4637-4c6b-9080-bc010bf5a655",
+                  "content_digest": "d38e5e99424682674e5539de3890237885fbbb6ca2ed1120592acb9fb40a6836",
+                  "expires_at": "2026-10-16T17:06:24.069041+00:00",
+                  "journal_digest": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+                  "option_key": "BALANCED_CAPACITY",
+                  "reason": "Review complete ordered batch",
+                  "transactions": [
+                    {
+                      "action": "NEEDS_INFORMATION",
+                      "actor": "designer",
+                      "affected_object_ids": [
+                        "CAND-PBO-PLANNING-03F243DD2269CFBBEB84"
+                      ],
+                      "affected_source_object_ids": [
+                        "SYNTHETIC-REVIEW-SOURCE:0"
+                      ],
+                      "after": {
+                        "candidate_objects": [
+                          {
+                            "attributes": {
+                              "allocated_demand": 12,
+                              "box_candidate_id": "CAND-PBO-PLANNING-03F243DD2269CFBBEB84",
+                              "capacity": 12,
+                              "capacity_status": "ASSUMPTION_GATED",
+                              "deployment_role": "NEW",
+                              "evidence_status": "ASSUMPTION_GATED",
+                              "fact_digest": "08C5AFFEC5A9FDA3B936AC819CC51815FDDBFD182D05F88B2F65F2FE0C9B6B4C",
+                              "geometry_status": "SOURCE_GEOMETRY",
+                              "option_key": "BALANCED_CAPACITY",
+                              "rule_refs": [
+                                "MRC-EJA02-PBO12-001@1.0.0"
+                              ],
+                              "served_premise_count": 1
+                            },
+                            "candidate_id": "CAND-PBO-PLANNING-03F243DD2269CFBBEB84",
+                            "candidate_kind": "DESIGN_CANDIDATE",
+                            "code": "CAND-PBO-PLANNING-03F243DD2269CFBBEB84",
+                            "confidence": 0.75,
+                            "constraint_results": [
+                              {
+                                "candidate_ids": [],
+                                "details": {},
+                                "hard_constraint": true,
+                                "message": "Synthetic review lifecycle fixture.",
+                                "rule_id": "SYNTHETIC-REVIEW-GATE",
+                                "status": "PASS"
+                              }
+                            ],
+                            "design_reason": "Logical indoor access point paired one-to-one with a candidate PBO.",
+                            "design_status": "NEEDS_INFORMATION",
+                            "extensions": {},
+                            "feature_type": "BOITE",
+                            "generation_rule": "MRC-EJA02-INDOOR-PTECH-001",
+                            "input_version": "3A06A9F42D15FB8137B04D04E5A41FA3DCB135E8417E2F99B7F8D1271EF7FE7B",
+                            "original_geometry_wkb": null,
+                            "proposed_geometry_wkb": "0101000000C8073D9B550F21C08065A549299C4040",
+                            "review_required": true,
+                            "rule_version": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+                            "scenario_id": "eja02_reuse_v1__BALANCED_CAPACITY",
+                            "source_objects": [
+                              "SYNTHETIC-REVIEW-SOURCE:0"
+                            ]
+                          },
+                          {
+                            "attributes": {
+                              "allocated_demand": 12,
+                              "box_candidate_id": "CAND-PBO-PLANNING-087B36969CDE0E4700AC",
+                              "capacity": 12,
+                              "capacity_status": "ASSUMPTION_GATED",
+                              "deployment_role": "NEW",
+                              "evidence_status": "ASSUMPTION_GATED",
+                              "fact_digest": "08DE2CE5358162FA5A7FAB31E195D549B754B3EBCD0ABC69505F1A7B686A05AF",
+                              "geometry_status": "SOURCE_GEOMETRY",
+                              "option_key": "BALANCED_CAPACITY",
+                              "rule_refs": [
+                                "MRC-EJA02-PBO12-001@1.0.0"
+                              ],
+                              "served_premise_count": 1
+                            },
+                            "candidate_id": "CAND-PBO-PLANNING-087B36969CDE0E4700AC",
+                            "candidate_kind": "DESIGN_CANDIDATE",
+                            "code": "CAND-PBO-PLANNING-087B36969CDE0E4700AC",
+                            "confidence": 0.75,
+                            "constraint_results": [
+                              {
+                                "candidate_ids": [],
+                                "details": {},
+                                "hard_constraint": true,
+                                "message": "Synthetic review lifecycle fixture.",
+                                "rule_id": "SYNTHETIC-REVIEW-GATE",
+                                "status": "PASS"
+                              }
+                            ],
+                            "design_reason": "Logical indoor access point paired one-to-one with a candidate PBO.",
+                            "design_status": "CANDIDATE",
+                            "extensions": {},
+                            "feature_type": "BOITE",
+                            "generation_rule": "MRC-EJA02-INDOOR-PTECH-001",
+                            "input_version": "3A06A9F42D15FB8137B04D04E5A41FA3DCB135E8417E2F99B7F8D1271EF7FE7B",
+                            "original_geometry_wkb": null,
+                            "proposed_geometry_wkb": "01010000005660C8EA560F21C05C8FC2F5289C4040",
+                            "review_required": true,
+                            "rule_version": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+                            "scenario_id": "eja02_reuse_v1__BALANCED_CAPACITY",
+                            "source_objects": [
+                              "SYNTHETIC-REVIEW-SOURCE:1"
+                            ]
+                          },
+                          {
+                            "attributes": {
+                              "allocated_demand": 8,
+                              "box_candidate_id": "CAND-PBO-PLANNING-089B0794BFA6A0254630",
+                              "capacity": 12,
+                              "capacity_status": "ASSUMPTION_GATED",
+                              "deployment_role": "NEW",
+                              "evidence_status": "ASSUMPTION_GATED",
+                              "fact_digest": "45E37BFA7495C228835CF2AFB5FBFC4EE5F419219088D5801940819034D51C6E",
+                              "geometry_status": "SOURCE_GEOMETRY",
+                              "option_key": "BALANCED_CAPACITY",
+                              "rule_refs": [
+                                "MRC-EJA02-PBO12-001@1.0.0"
+                              ],
+                              "served_premise_count": 1
+                            },
+                            "candidate_id": "CAND-PBO-PLANNING-089B0794BFA6A0254630",
+                            "candidate_kind": "DESIGN_CANDIDATE",
+                            "code": "CAND-PBO-PLANNING-089B0794BFA6A0254630",
+                            "confidence": 0.75,
+                            "constraint_results": [
+                              {
+                                "candidate_ids": [],
+                                "details": {},
+                                "hard_constraint": true,
+                                "message": "Synthetic review lifecycle fixture.",
+                                "rule_id": "SYNTHETIC-REVIEW-GATE",
+                                "status": "PASS"
+                              }
+                            ],
+                            "design_reason": "Logical indoor access point paired one-to-one with a candidate PBO.",
+                            "design_status": "CANDIDATE",
+                            "extensions": {},
+                            "feature_type": "BOITE",
+                            "generation_rule": "MRC-EJA02-INDOOR-PTECH-001",
+                            "input_version": "3A06A9F42D15FB8137B04D04E5A41FA3DCB135E8417E2F99B7F8D1271EF7FE7B",
+                            "original_geometry_wkb": null,
+                            "proposed_geometry_wkb": "0101000000E57E87A2400F21C08065A549299C4040",
+                            "review_required": true,
+                            "rule_version": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+                            "scenario_id": "eja02_reuse_v1__BALANCED_CAPACITY",
+                            "source_objects": [
+                              "SYNTHETIC-REVIEW-SOURCE:2"
+                            ]
+                          }
+                        ],
+                        "candidate_relations": [],
+                        "input_manifest_ref": "PUBLIC_SCENARIO:eja02_reuse_v1",
+                        "input_version": "3A06A9F42D15FB8137B04D04E5A41FA3DCB135E8417E2F99B7F8D1271EF7FE7B",
+                        "metadata": {
+                          "candidate_package_digest": "7EFCBEBE3EF652E163A9407B44D22CD7B780AA56C5C913126E066AA4C23C89FB",
+                          "construction_grade": false,
+                          "engineering_snapshot_digest": "BFC489B7743D41BD8125FF1C8B6F71F78CFD301157B4DAE5218357D8BF3A0716",
+                          "option_hard_failure_codes": [],
+                          "option_hard_unverifiable_codes": [
+                            "ROUTE_COMPLETENESS"
+                          ],
+                          "option_key": "BALANCED_CAPACITY",
+                          "policy_digest": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+                          "policy_id": "EJA02-CANDIDATE-COMPARISON-V1",
+                          "publication_status": "NOT_PUBLISHED",
+                          "scorecard_digest": "370036CB27FEBFB449AAA20A87705FE406E052AC36909D5D2E60A861341181C6"
+                        },
+                        "mode": "NEW_BUILD",
+                        "profile": "EJA02-MRJ02",
+                        "rule_version": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+                        "scenario_id": "eja02_reuse_v1__BALANCED_CAPACITY",
+                        "schema_version": "1.0",
+                        "spatial_status": "GEOREFERENCED"
+                      },
+                      "before": {
+                        "candidate_objects": [
+                          {
+                            "attributes": {
+                              "allocated_demand": 12,
+                              "box_candidate_id": "CAND-PBO-PLANNING-03F243DD2269CFBBEB84",
+                              "capacity": 12,
+                              "capacity_status": "ASSUMPTION_GATED",
+                              "deployment_role": "NEW",
+                              "evidence_status": "ASSUMPTION_GATED",
+                              "fact_digest": "08C5AFFEC5A9FDA3B936AC819CC51815FDDBFD182D05F88B2F65F2FE0C9B6B4C",
+                              "geometry_status": "SOURCE_GEOMETRY",
+                              "option_key": "BALANCED_CAPACITY",
+                              "rule_refs": [
+                                "MRC-EJA02-PBO12-001@1.0.0"
+                              ],
+                              "served_premise_count": 1
+                            },
+                            "candidate_id": "CAND-PBO-PLANNING-03F243DD2269CFBBEB84",
+                            "candidate_kind": "DESIGN_CANDIDATE",
+                            "code": "CAND-PBO-PLANNING-03F243DD2269CFBBEB84",
+                            "confidence": 0.75,
+                            "constraint_results": [
+                              {
+                                "candidate_ids": [],
+                                "details": {},
+                                "hard_constraint": true,
+                                "message": "Synthetic review lifecycle fixture.",
+                                "rule_id": "SYNTHETIC-REVIEW-GATE",
+                                "status": "PASS"
+                              }
+                            ],
+                            "design_reason": "Logical indoor access point paired one-to-one with a candidate PBO.",
+                            "design_status": "CANDIDATE",
+                            "extensions": {},
+                            "feature_type": "BOITE",
+                            "generation_rule": "MRC-EJA02-INDOOR-PTECH-001",
+                            "input_version": "3A06A9F42D15FB8137B04D04E5A41FA3DCB135E8417E2F99B7F8D1271EF7FE7B",
+                            "original_geometry_wkb": null,
+                            "proposed_geometry_wkb": "0101000000C8073D9B550F21C08065A549299C4040",
+                            "review_required": true,
+                            "rule_version": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+                            "scenario_id": "eja02_reuse_v1__BALANCED_CAPACITY",
+                            "source_objects": [
+                              "SYNTHETIC-REVIEW-SOURCE:0"
+                            ]
+                          },
+                          {
+                            "attributes": {
+                              "allocated_demand": 12,
+                              "box_candidate_id": "CAND-PBO-PLANNING-087B36969CDE0E4700AC",
+                              "capacity": 12,
+                              "capacity_status": "ASSUMPTION_GATED",
+                              "deployment_role": "NEW",
+                              "evidence_status": "ASSUMPTION_GATED",
+                              "fact_digest": "08DE2CE5358162FA5A7FAB31E195D549B754B3EBCD0ABC69505F1A7B686A05AF",
+                              "geometry_status": "SOURCE_GEOMETRY",
+                              "option_key": "BALANCED_CAPACITY",
+                              "rule_refs": [
+                                "MRC-EJA02-PBO12-001@1.0.0"
+                              ],
+                              "served_premise_count": 1
+                            },
+                            "candidate_id": "CAND-PBO-PLANNING-087B36969CDE0E4700AC",
+                            "candidate_kind": "DESIGN_CANDIDATE",
+                            "code": "CAND-PBO-PLANNING-087B36969CDE0E4700AC",
+                            "confidence": 0.75,
+                            "constraint_results": [
+                              {
+                                "candidate_ids": [],
+                                "details": {},
+                                "hard_constraint": true,
+                                "message": "Synthetic review lifecycle fixture.",
+                                "rule_id": "SYNTHETIC-REVIEW-GATE",
+                                "status": "PASS"
+                              }
+                            ],
+                            "design_reason": "Logical indoor access point paired one-to-one with a candidate PBO.",
+                            "design_status": "CANDIDATE",
+                            "extensions": {},
+                            "feature_type": "BOITE",
+                            "generation_rule": "MRC-EJA02-INDOOR-PTECH-001",
+                            "input_version": "3A06A9F42D15FB8137B04D04E5A41FA3DCB135E8417E2F99B7F8D1271EF7FE7B",
+                            "original_geometry_wkb": null,
+                            "proposed_geometry_wkb": "01010000005660C8EA560F21C05C8FC2F5289C4040",
+                            "review_required": true,
+                            "rule_version": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+                            "scenario_id": "eja02_reuse_v1__BALANCED_CAPACITY",
+                            "source_objects": [
+                              "SYNTHETIC-REVIEW-SOURCE:1"
+                            ]
+                          },
+                          {
+                            "attributes": {
+                              "allocated_demand": 8,
+                              "box_candidate_id": "CAND-PBO-PLANNING-089B0794BFA6A0254630",
+                              "capacity": 12,
+                              "capacity_status": "ASSUMPTION_GATED",
+                              "deployment_role": "NEW",
+                              "evidence_status": "ASSUMPTION_GATED",
+                              "fact_digest": "45E37BFA7495C228835CF2AFB5FBFC4EE5F419219088D5801940819034D51C6E",
+                              "geometry_status": "SOURCE_GEOMETRY",
+                              "option_key": "BALANCED_CAPACITY",
+                              "rule_refs": [
+                                "MRC-EJA02-PBO12-001@1.0.0"
+                              ],
+                              "served_premise_count": 1
+                            },
+                            "candidate_id": "CAND-PBO-PLANNING-089B0794BFA6A0254630",
+                            "candidate_kind": "DESIGN_CANDIDATE",
+                            "code": "CAND-PBO-PLANNING-089B0794BFA6A0254630",
+                            "confidence": 0.75,
+                            "constraint_results": [
+                              {
+                                "candidate_ids": [],
+                                "details": {},
+                                "hard_constraint": true,
+                                "message": "Synthetic review lifecycle fixture.",
+                                "rule_id": "SYNTHETIC-REVIEW-GATE",
+                                "status": "PASS"
+                              }
+                            ],
+                            "design_reason": "Logical indoor access point paired one-to-one with a candidate PBO.",
+                            "design_status": "CANDIDATE",
+                            "extensions": {},
+                            "feature_type": "BOITE",
+                            "generation_rule": "MRC-EJA02-INDOOR-PTECH-001",
+                            "input_version": "3A06A9F42D15FB8137B04D04E5A41FA3DCB135E8417E2F99B7F8D1271EF7FE7B",
+                            "original_geometry_wkb": null,
+                            "proposed_geometry_wkb": "0101000000E57E87A2400F21C08065A549299C4040",
+                            "review_required": true,
+                            "rule_version": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+                            "scenario_id": "eja02_reuse_v1__BALANCED_CAPACITY",
+                            "source_objects": [
+                              "SYNTHETIC-REVIEW-SOURCE:2"
+                            ]
+                          }
+                        ],
+                        "candidate_relations": [],
+                        "input_manifest_ref": "PUBLIC_SCENARIO:eja02_reuse_v1",
+                        "input_version": "3A06A9F42D15FB8137B04D04E5A41FA3DCB135E8417E2F99B7F8D1271EF7FE7B",
+                        "metadata": {
+                          "candidate_package_digest": "7EFCBEBE3EF652E163A9407B44D22CD7B780AA56C5C913126E066AA4C23C89FB",
+                          "construction_grade": false,
+                          "engineering_snapshot_digest": "BFC489B7743D41BD8125FF1C8B6F71F78CFD301157B4DAE5218357D8BF3A0716",
+                          "option_hard_failure_codes": [],
+                          "option_hard_unverifiable_codes": [
+                            "ROUTE_COMPLETENESS"
+                          ],
+                          "option_key": "BALANCED_CAPACITY",
+                          "policy_digest": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+                          "policy_id": "EJA02-CANDIDATE-COMPARISON-V1",
+                          "publication_status": "NOT_PUBLISHED",
+                          "scorecard_digest": "370036CB27FEBFB449AAA20A87705FE406E052AC36909D5D2E60A861341181C6"
+                        },
+                        "mode": "NEW_BUILD",
+                        "profile": "EJA02-MRJ02",
+                        "rule_version": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+                        "scenario_id": "eja02_reuse_v1__BALANCED_CAPACITY",
+                        "schema_version": "1.0",
+                        "spatial_status": "GEOREFERENCED"
+                      },
+                      "candidate_id": "CAND-PBO-PLANNING-03F243DD2269CFBBEB84",
+                      "decided_at": "2026-10-16T16:06:24.141697+00:00",
+                      "decision_id": "BATCH/00c36e82-4637-4c6b-9080-bc010bf5a655/2/0",
+                      "decisions": [
+                        {
+                          "actor": "designer",
+                          "affected_object_ids": [
+                            "CAND-PBO-PLANNING-03F243DD2269CFBBEB84"
+                          ],
+                          "after": {
+                            "attributes": {
+                              "allocated_demand": 12,
+                              "box_candidate_id": "CAND-PBO-PLANNING-03F243DD2269CFBBEB84",
+                              "capacity": 12,
+                              "capacity_status": "ASSUMPTION_GATED",
+                              "deployment_role": "NEW",
+                              "evidence_status": "ASSUMPTION_GATED",
+                              "fact_digest": "08C5AFFEC5A9FDA3B936AC819CC51815FDDBFD182D05F88B2F65F2FE0C9B6B4C",
+                              "geometry_status": "SOURCE_GEOMETRY",
+                              "option_key": "BALANCED_CAPACITY",
+                              "rule_refs": [
+                                "MRC-EJA02-PBO12-001@1.0.0"
+                              ],
+                              "served_premise_count": 1
+                            },
+                            "candidate_id": "CAND-PBO-PLANNING-03F243DD2269CFBBEB84",
+                            "candidate_kind": "DESIGN_CANDIDATE",
+                            "code": "CAND-PBO-PLANNING-03F243DD2269CFBBEB84",
+                            "confidence": 0.75,
+                            "constraint_results": [
+                              {
+                                "candidate_ids": [],
+                                "details": {},
+                                "hard_constraint": true,
+                                "message": "Synthetic review lifecycle fixture.",
+                                "rule_id": "SYNTHETIC-REVIEW-GATE",
+                                "status": "PASS"
+                              }
+                            ],
+                            "design_reason": "Logical indoor access point paired one-to-one with a candidate PBO.",
+                            "design_status": "REVIEWED",
+                            "extensions": {},
+                            "feature_type": "BOITE",
+                            "generation_rule": "MRC-EJA02-INDOOR-PTECH-001",
+                            "input_version": "3A06A9F42D15FB8137B04D04E5A41FA3DCB135E8417E2F99B7F8D1271EF7FE7B",
+                            "original_geometry_wkb": null,
+                            "proposed_geometry_wkb": "0101000000C8073D9B550F21C08065A549299C4040",
+                            "review_required": true,
+                            "rule_version": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+                            "scenario_id": "eja02_reuse_v1__BALANCED_CAPACITY",
+                            "source_objects": [
+                              "SYNTHETIC-REVIEW-SOURCE:0"
+                            ]
+                          },
+                          "before": {
+                            "attributes": {
+                              "allocated_demand": 12,
+                              "box_candidate_id": "CAND-PBO-PLANNING-03F243DD2269CFBBEB84",
+                              "capacity": 12,
+                              "capacity_status": "ASSUMPTION_GATED",
+                              "deployment_role": "NEW",
+                              "evidence_status": "ASSUMPTION_GATED",
+                              "fact_digest": "08C5AFFEC5A9FDA3B936AC819CC51815FDDBFD182D05F88B2F65F2FE0C9B6B4C",
+                              "geometry_status": "SOURCE_GEOMETRY",
+                              "option_key": "BALANCED_CAPACITY",
+                              "rule_refs": [
+                                "MRC-EJA02-PBO12-001@1.0.0"
+                              ],
+                              "served_premise_count": 1
+                            },
+                            "candidate_id": "CAND-PBO-PLANNING-03F243DD2269CFBBEB84",
+                            "candidate_kind": "DESIGN_CANDIDATE",
+                            "code": "CAND-PBO-PLANNING-03F243DD2269CFBBEB84",
+                            "confidence": 0.75,
+                            "constraint_results": [
+                              {
+                                "candidate_ids": [],
+                                "details": {},
+                                "hard_constraint": true,
+                                "message": "Synthetic review lifecycle fixture.",
+                                "rule_id": "SYNTHETIC-REVIEW-GATE",
+                                "status": "PASS"
+                              }
+                            ],
+                            "design_reason": "Logical indoor access point paired one-to-one with a candidate PBO.",
+                            "design_status": "CANDIDATE",
+                            "extensions": {},
+                            "feature_type": "BOITE",
+                            "generation_rule": "MRC-EJA02-INDOOR-PTECH-001",
+                            "input_version": "3A06A9F42D15FB8137B04D04E5A41FA3DCB135E8417E2F99B7F8D1271EF7FE7B",
+                            "original_geometry_wkb": null,
+                            "proposed_geometry_wkb": "0101000000C8073D9B550F21C08065A549299C4040",
+                            "review_required": true,
+                            "rule_version": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+                            "scenario_id": "eja02_reuse_v1__BALANCED_CAPACITY",
+                            "source_objects": [
+                              "SYNTHETIC-REVIEW-SOURCE:0"
+                            ]
+                          },
+                          "candidate_id": "CAND-PBO-PLANNING-03F243DD2269CFBBEB84",
+                          "decided_at": "2026-10-16T16:06:24.141697+00:00",
+                          "decision_id": "BATCH/00c36e82-4637-4c6b-9080-bc010bf5a655/2/0/transition/0",
+                          "from_status": "CANDIDATE",
+                          "reason": "Review complete ordered batch",
+                          "scenario_id": "eja02_reuse_v1__BALANCED_CAPACITY",
+                          "to_status": "REVIEWED"
+                        },
+                        {
+                          "actor": "designer",
+                          "affected_object_ids": [
+                            "CAND-PBO-PLANNING-03F243DD2269CFBBEB84"
+                          ],
+                          "after": {
+                            "attributes": {
+                              "allocated_demand": 12,
+                              "box_candidate_id": "CAND-PBO-PLANNING-03F243DD2269CFBBEB84",
+                              "capacity": 12,
+                              "capacity_status": "ASSUMPTION_GATED",
+                              "deployment_role": "NEW",
+                              "evidence_status": "ASSUMPTION_GATED",
+                              "fact_digest": "08C5AFFEC5A9FDA3B936AC819CC51815FDDBFD182D05F88B2F65F2FE0C9B6B4C",
+                              "geometry_status": "SOURCE_GEOMETRY",
+                              "option_key": "BALANCED_CAPACITY",
+                              "rule_refs": [
+                                "MRC-EJA02-PBO12-001@1.0.0"
+                              ],
+                              "served_premise_count": 1
+                            },
+                            "candidate_id": "CAND-PBO-PLANNING-03F243DD2269CFBBEB84",
+                            "candidate_kind": "DESIGN_CANDIDATE",
+                            "code": "CAND-PBO-PLANNING-03F243DD2269CFBBEB84",
+                            "confidence": 0.75,
+                            "constraint_results": [
+                              {
+                                "candidate_ids": [],
+                                "details": {},
+                                "hard_constraint": true,
+                                "message": "Synthetic review lifecycle fixture.",
+                                "rule_id": "SYNTHETIC-REVIEW-GATE",
+                                "status": "PASS"
+                              }
+                            ],
+                            "design_reason": "Logical indoor access point paired one-to-one with a candidate PBO.",
+                            "design_status": "NEEDS_INFORMATION",
+                            "extensions": {},
+                            "feature_type": "BOITE",
+                            "generation_rule": "MRC-EJA02-INDOOR-PTECH-001",
+                            "input_version": "3A06A9F42D15FB8137B04D04E5A41FA3DCB135E8417E2F99B7F8D1271EF7FE7B",
+                            "original_geometry_wkb": null,
+                            "proposed_geometry_wkb": "0101000000C8073D9B550F21C08065A549299C4040",
+                            "review_required": true,
+                            "rule_version": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+                            "scenario_id": "eja02_reuse_v1__BALANCED_CAPACITY",
+                            "source_objects": [
+                              "SYNTHETIC-REVIEW-SOURCE:0"
+                            ]
+                          },
+                          "before": {
+                            "attributes": {
+                              "allocated_demand": 12,
+                              "box_candidate_id": "CAND-PBO-PLANNING-03F243DD2269CFBBEB84",
+                              "capacity": 12,
+                              "capacity_status": "ASSUMPTION_GATED",
+                              "deployment_role": "NEW",
+                              "evidence_status": "ASSUMPTION_GATED",
+                              "fact_digest": "08C5AFFEC5A9FDA3B936AC819CC51815FDDBFD182D05F88B2F65F2FE0C9B6B4C",
+                              "geometry_status": "SOURCE_GEOMETRY",
+                              "option_key": "BALANCED_CAPACITY",
+                              "rule_refs": [
+                                "MRC-EJA02-PBO12-001@1.0.0"
+                              ],
+                              "served_premise_count": 1
+                            },
+                            "candidate_id": "CAND-PBO-PLANNING-03F243DD2269CFBBEB84",
+                            "candidate_kind": "DESIGN_CANDIDATE",
+                            "code": "CAND-PBO-PLANNING-03F243DD2269CFBBEB84",
+                            "confidence": 0.75,
+                            "constraint_results": [
+                              {
+                                "candidate_ids": [],
+                                "details": {},
+                                "hard_constraint": true,
+                                "message": "Synthetic review lifecycle fixture.",
+                                "rule_id": "SYNTHETIC-REVIEW-GATE",
+                                "status": "PASS"
+                              }
+                            ],
+                            "design_reason": "Logical indoor access point paired one-to-one with a candidate PBO.",
+                            "design_status": "REVIEWED",
+                            "extensions": {},
+                            "feature_type": "BOITE",
+                            "generation_rule": "MRC-EJA02-INDOOR-PTECH-001",
+                            "input_version": "3A06A9F42D15FB8137B04D04E5A41FA3DCB135E8417E2F99B7F8D1271EF7FE7B",
+                            "original_geometry_wkb": null,
+                            "proposed_geometry_wkb": "0101000000C8073D9B550F21C08065A549299C4040",
+                            "review_required": true,
+                            "rule_version": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+                            "scenario_id": "eja02_reuse_v1__BALANCED_CAPACITY",
+                            "source_objects": [
+                              "SYNTHETIC-REVIEW-SOURCE:0"
+                            ]
+                          },
+                          "candidate_id": "CAND-PBO-PLANNING-03F243DD2269CFBBEB84",
+                          "decided_at": "2026-10-16T16:06:24.141697+00:00",
+                          "decision_id": "BATCH/00c36e82-4637-4c6b-9080-bc010bf5a655/2/0",
+                          "from_status": "REVIEWED",
+                          "reason": "Review complete ordered batch",
+                          "scenario_id": "eja02_reuse_v1__BALANCED_CAPACITY",
+                          "to_status": "NEEDS_INFORMATION"
+                        }
+                      ],
+                      "impact_links": [],
+                      "input_version": "3A06A9F42D15FB8137B04D04E5A41FA3DCB135E8417E2F99B7F8D1271EF7FE7B",
+                      "invalidated_candidate_ids": [],
+                      "reason": "Review complete ordered batch",
+                      "request": {
+                        "action": "NEEDS_INFORMATION",
+                        "actor": "designer",
+                        "candidate_id": "CAND-PBO-PLANNING-03F243DD2269CFBBEB84",
+                        "decision_id": null,
+                        "expected_input_version": "3A06A9F42D15FB8137B04D04E5A41FA3DCB135E8417E2F99B7F8D1271EF7FE7B",
+                        "expected_rule_version": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+                        "missing_information": [
+                          "Confirmed engineering evidence"
+                        ],
+                        "proposed_changes": {},
+                        "reason": "Review complete ordered batch",
+                        "responsible_role": "DESIGN_ENGINEER",
+                        "scenario_id": "eja02_reuse_v1__BALANCED_CAPACITY"
+                      },
+                      "requires_revalidation": false,
+                      "revision": 0,
+                      "revision_after": 1,
+                      "revision_before": 0,
+                      "rule_version": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+                      "scenario_id": "eja02_reuse_v1__BALANCED_CAPACITY",
+                      "undo_of": null
+                    },
+                    {
+                      "action": "NEEDS_INFORMATION",
+                      "actor": "designer",
+                      "affected_object_ids": [
+                        "CAND-PBO-PLANNING-087B36969CDE0E4700AC"
+                      ],
+                      "affected_source_object_ids": [
+                        "SYNTHETIC-REVIEW-SOURCE:1"
+                      ],
+                      "after": {
+                        "candidate_objects": [
+                          {
+                            "attributes": {
+                              "allocated_demand": 12,
+                              "box_candidate_id": "CAND-PBO-PLANNING-03F243DD2269CFBBEB84",
+                              "capacity": 12,
+                              "capacity_status": "ASSUMPTION_GATED",
+                              "deployment_role": "NEW",
+                              "evidence_status": "ASSUMPTION_GATED",
+                              "fact_digest": "08C5AFFEC5A9FDA3B936AC819CC51815FDDBFD182D05F88B2F65F2FE0C9B6B4C",
+                              "geometry_status": "SOURCE_GEOMETRY",
+                              "option_key": "BALANCED_CAPACITY",
+                              "rule_refs": [
+                                "MRC-EJA02-PBO12-001@1.0.0"
+                              ],
+                              "served_premise_count": 1
+                            },
+                            "candidate_id": "CAND-PBO-PLANNING-03F243DD2269CFBBEB84",
+                            "candidate_kind": "DESIGN_CANDIDATE",
+                            "code": "CAND-PBO-PLANNING-03F243DD2269CFBBEB84",
+                            "confidence": 0.75,
+                            "constraint_results": [
+                              {
+                                "candidate_ids": [],
+                                "details": {},
+                                "hard_constraint": true,
+                                "message": "Synthetic review lifecycle fixture.",
+                                "rule_id": "SYNTHETIC-REVIEW-GATE",
+                                "status": "PASS"
+                              }
+                            ],
+                            "design_reason": "Logical indoor access point paired one-to-one with a candidate PBO.",
+                            "design_status": "NEEDS_INFORMATION",
+                            "extensions": {},
+                            "feature_type": "BOITE",
+                            "generation_rule": "MRC-EJA02-INDOOR-PTECH-001",
+                            "input_version": "3A06A9F42D15FB8137B04D04E5A41FA3DCB135E8417E2F99B7F8D1271EF7FE7B",
+                            "original_geometry_wkb": null,
+                            "proposed_geometry_wkb": "0101000000C8073D9B550F21C08065A549299C4040",
+                            "review_required": true,
+                            "rule_version": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+                            "scenario_id": "eja02_reuse_v1__BALANCED_CAPACITY",
+                            "source_objects": [
+                              "SYNTHETIC-REVIEW-SOURCE:0"
+                            ]
+                          },
+                          {
+                            "attributes": {
+                              "allocated_demand": 12,
+                              "box_candidate_id": "CAND-PBO-PLANNING-087B36969CDE0E4700AC",
+                              "capacity": 12,
+                              "capacity_status": "ASSUMPTION_GATED",
+                              "deployment_role": "NEW",
+                              "evidence_status": "ASSUMPTION_GATED",
+                              "fact_digest": "08DE2CE5358162FA5A7FAB31E195D549B754B3EBCD0ABC69505F1A7B686A05AF",
+                              "geometry_status": "SOURCE_GEOMETRY",
+                              "option_key": "BALANCED_CAPACITY",
+                              "rule_refs": [
+                                "MRC-EJA02-PBO12-001@1.0.0"
+                              ],
+                              "served_premise_count": 1
+                            },
+                            "candidate_id": "CAND-PBO-PLANNING-087B36969CDE0E4700AC",
+                            "candidate_kind": "DESIGN_CANDIDATE",
+                            "code": "CAND-PBO-PLANNING-087B36969CDE0E4700AC",
+                            "confidence": 0.75,
+                            "constraint_results": [
+                              {
+                                "candidate_ids": [],
+                                "details": {},
+                                "hard_constraint": true,
+                                "message": "Synthetic review lifecycle fixture.",
+                                "rule_id": "SYNTHETIC-REVIEW-GATE",
+                                "status": "PASS"
+                              }
+                            ],
+                            "design_reason": "Logical indoor access point paired one-to-one with a candidate PBO.",
+                            "design_status": "NEEDS_INFORMATION",
+                            "extensions": {},
+                            "feature_type": "BOITE",
+                            "generation_rule": "MRC-EJA02-INDOOR-PTECH-001",
+                            "input_version": "3A06A9F42D15FB8137B04D04E5A41FA3DCB135E8417E2F99B7F8D1271EF7FE7B",
+                            "original_geometry_wkb": null,
+                            "proposed_geometry_wkb": "01010000005660C8EA560F21C05C8FC2F5289C4040",
+                            "review_required": true,
+                            "rule_version": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+                            "scenario_id": "eja02_reuse_v1__BALANCED_CAPACITY",
+                            "source_objects": [
+                              "SYNTHETIC-REVIEW-SOURCE:1"
+                            ]
+                          },
+                          {
+                            "attributes": {
+                              "allocated_demand": 8,
+                              "box_candidate_id": "CAND-PBO-PLANNING-089B0794BFA6A0254630",
+                              "capacity": 12,
+                              "capacity_status": "ASSUMPTION_GATED",
+                              "deployment_role": "NEW",
+                              "evidence_status": "ASSUMPTION_GATED",
+                              "fact_digest": "45E37BFA7495C228835CF2AFB5FBFC4EE5F419219088D5801940819034D51C6E",
+                              "geometry_status": "SOURCE_GEOMETRY",
+                              "option_key": "BALANCED_CAPACITY",
+                              "rule_refs": [
+                                "MRC-EJA02-PBO12-001@1.0.0"
+                              ],
+                              "served_premise_count": 1
+                            },
+                            "candidate_id": "CAND-PBO-PLANNING-089B0794BFA6A0254630",
+                            "candidate_kind": "DESIGN_CANDIDATE",
+                            "code": "CAND-PBO-PLANNING-089B0794BFA6A0254630",
+                            "confidence": 0.75,
+                            "constraint_results": [
+                              {
+                                "candidate_ids": [],
+                                "details": {},
+                                "hard_constraint": true,
+                                "message": "Synthetic review lifecycle fixture.",
+                                "rule_id": "SYNTHETIC-REVIEW-GATE",
+                                "status": "PASS"
+                              }
+                            ],
+                            "design_reason": "Logical indoor access point paired one-to-one with a candidate PBO.",
+                            "design_status": "CANDIDATE",
+                            "extensions": {},
+                            "feature_type": "BOITE",
+                            "generation_rule": "MRC-EJA02-INDOOR-PTECH-001",
+                            "input_version": "3A06A9F42D15FB8137B04D04E5A41FA3DCB135E8417E2F99B7F8D1271EF7FE7B",
+                            "original_geometry_wkb": null,
+                            "proposed_geometry_wkb": "0101000000E57E87A2400F21C08065A549299C4040",
+                            "review_required": true,
+                            "rule_version": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+                            "scenario_id": "eja02_reuse_v1__BALANCED_CAPACITY",
+                            "source_objects": [
+                              "SYNTHETIC-REVIEW-SOURCE:2"
+                            ]
+                          }
+                        ],
+                        "candidate_relations": [],
+                        "input_manifest_ref": "PUBLIC_SCENARIO:eja02_reuse_v1",
+                        "input_version": "3A06A9F42D15FB8137B04D04E5A41FA3DCB135E8417E2F99B7F8D1271EF7FE7B",
+                        "metadata": {
+                          "candidate_package_digest": "7EFCBEBE3EF652E163A9407B44D22CD7B780AA56C5C913126E066AA4C23C89FB",
+                          "construction_grade": false,
+                          "engineering_snapshot_digest": "BFC489B7743D41BD8125FF1C8B6F71F78CFD301157B4DAE5218357D8BF3A0716",
+                          "option_hard_failure_codes": [],
+                          "option_hard_unverifiable_codes": [
+                            "ROUTE_COMPLETENESS"
+                          ],
+                          "option_key": "BALANCED_CAPACITY",
+                          "policy_digest": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+                          "policy_id": "EJA02-CANDIDATE-COMPARISON-V1",
+                          "publication_status": "NOT_PUBLISHED",
+                          "scorecard_digest": "370036CB27FEBFB449AAA20A87705FE406E052AC36909D5D2E60A861341181C6"
+                        },
+                        "mode": "NEW_BUILD",
+                        "profile": "EJA02-MRJ02",
+                        "rule_version": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+                        "scenario_id": "eja02_reuse_v1__BALANCED_CAPACITY",
+                        "schema_version": "1.0",
+                        "spatial_status": "GEOREFERENCED"
+                      },
+                      "before": {
+                        "candidate_objects": [
+                          {
+                            "attributes": {
+                              "allocated_demand": 12,
+                              "box_candidate_id": "CAND-PBO-PLANNING-03F243DD2269CFBBEB84",
+                              "capacity": 12,
+                              "capacity_status": "ASSUMPTION_GATED",
+                              "deployment_role": "NEW",
+                              "evidence_status": "ASSUMPTION_GATED",
+                              "fact_digest": "08C5AFFEC5A9FDA3B936AC819CC51815FDDBFD182D05F88B2F65F2FE0C9B6B4C",
+                              "geometry_status": "SOURCE_GEOMETRY",
+                              "option_key": "BALANCED_CAPACITY",
+                              "rule_refs": [
+                                "MRC-EJA02-PBO12-001@1.0.0"
+                              ],
+                              "served_premise_count": 1
+                            },
+                            "candidate_id": "CAND-PBO-PLANNING-03F243DD2269CFBBEB84",
+                            "candidate_kind": "DESIGN_CANDIDATE",
+                            "code": "CAND-PBO-PLANNING-03F243DD2269CFBBEB84",
+                            "confidence": 0.75,
+                            "constraint_results": [
+                              {
+                                "candidate_ids": [],
+                                "details": {},
+                                "hard_constraint": true,
+                                "message": "Synthetic review lifecycle fixture.",
+                                "rule_id": "SYNTHETIC-REVIEW-GATE",
+                                "status": "PASS"
+                              }
+                            ],
+                            "design_reason": "Logical indoor access point paired one-to-one with a candidate PBO.",
+                            "design_status": "NEEDS_INFORMATION",
+                            "extensions": {},
+                            "feature_type": "BOITE",
+                            "generation_rule": "MRC-EJA02-INDOOR-PTECH-001",
+                            "input_version": "3A06A9F42D15FB8137B04D04E5A41FA3DCB135E8417E2F99B7F8D1271EF7FE7B",
+                            "original_geometry_wkb": null,
+                            "proposed_geometry_wkb": "0101000000C8073D9B550F21C08065A549299C4040",
+                            "review_required": true,
+                            "rule_version": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+                            "scenario_id": "eja02_reuse_v1__BALANCED_CAPACITY",
+                            "source_objects": [
+                              "SYNTHETIC-REVIEW-SOURCE:0"
+                            ]
+                          },
+                          {
+                            "attributes": {
+                              "allocated_demand": 12,
+                              "box_candidate_id": "CAND-PBO-PLANNING-087B36969CDE0E4700AC",
+                              "capacity": 12,
+                              "capacity_status": "ASSUMPTION_GATED",
+                              "deployment_role": "NEW",
+                              "evidence_status": "ASSUMPTION_GATED",
+                              "fact_digest": "08DE2CE5358162FA5A7FAB31E195D549B754B3EBCD0ABC69505F1A7B686A05AF",
+                              "geometry_status": "SOURCE_GEOMETRY",
+                              "option_key": "BALANCED_CAPACITY",
+                              "rule_refs": [
+                                "MRC-EJA02-PBO12-001@1.0.0"
+                              ],
+                              "served_premise_count": 1
+                            },
+                            "candidate_id": "CAND-PBO-PLANNING-087B36969CDE0E4700AC",
+                            "candidate_kind": "DESIGN_CANDIDATE",
+                            "code": "CAND-PBO-PLANNING-087B36969CDE0E4700AC",
+                            "confidence": 0.75,
+                            "constraint_results": [
+                              {
+                                "candidate_ids": [],
+                                "details": {},
+                                "hard_constraint": true,
+                                "message": "Synthetic review lifecycle fixture.",
+                                "rule_id": "SYNTHETIC-REVIEW-GATE",
+                                "status": "PASS"
+                              }
+                            ],
+                            "design_reason": "Logical indoor access point paired one-to-one with a candidate PBO.",
+                            "design_status": "CANDIDATE",
+                            "extensions": {},
+                            "feature_type": "BOITE",
+                            "generation_rule": "MRC-EJA02-INDOOR-PTECH-001",
+                            "input_version": "3A06A9F42D15FB8137B04D04E5A41FA3DCB135E8417E2F99B7F8D1271EF7FE7B",
+                            "original_geometry_wkb": null,
+                            "proposed_geometry_wkb": "01010000005660C8EA560F21C05C8FC2F5289C4040",
+                            "review_required": true,
+                            "rule_version": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+                            "scenario_id": "eja02_reuse_v1__BALANCED_CAPACITY",
+                            "source_objects": [
+                              "SYNTHETIC-REVIEW-SOURCE:1"
+                            ]
+                          },
+                          {
+                            "attributes": {
+                              "allocated_demand": 8,
+                              "box_candidate_id": "CAND-PBO-PLANNING-089B0794BFA6A0254630",
+                              "capacity": 12,
+                              "capacity_status": "ASSUMPTION_GATED",
+                              "deployment_role": "NEW",
+                              "evidence_status": "ASSUMPTION_GATED",
+                              "fact_digest": "45E37BFA7495C228835CF2AFB5FBFC4EE5F419219088D5801940819034D51C6E",
+                              "geometry_status": "SOURCE_GEOMETRY",
+                              "option_key": "BALANCED_CAPACITY",
+                              "rule_refs": [
+                                "MRC-EJA02-PBO12-001@1.0.0"
+                              ],
+                              "served_premise_count": 1
+                            },
+                            "candidate_id": "CAND-PBO-PLANNING-089B0794BFA6A0254630",
+                            "candidate_kind": "DESIGN_CANDIDATE",
+                            "code": "CAND-PBO-PLANNING-089B0794BFA6A0254630",
+                            "confidence": 0.75,
+                            "constraint_results": [
+                              {
+                                "candidate_ids": [],
+                                "details": {},
+                                "hard_constraint": true,
+                                "message": "Synthetic review lifecycle fixture.",
+                                "rule_id": "SYNTHETIC-REVIEW-GATE",
+                                "status": "PASS"
+                              }
+                            ],
+                            "design_reason": "Logical indoor access point paired one-to-one with a candidate PBO.",
+                            "design_status": "CANDIDATE",
+                            "extensions": {},
+                            "feature_type": "BOITE",
+                            "generation_rule": "MRC-EJA02-INDOOR-PTECH-001",
+                            "input_version": "3A06A9F42D15FB8137B04D04E5A41FA3DCB135E8417E2F99B7F8D1271EF7FE7B",
+                            "original_geometry_wkb": null,
+                            "proposed_geometry_wkb": "0101000000E57E87A2400F21C08065A549299C4040",
+                            "review_required": true,
+                            "rule_version": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+                            "scenario_id": "eja02_reuse_v1__BALANCED_CAPACITY",
+                            "source_objects": [
+                              "SYNTHETIC-REVIEW-SOURCE:2"
+                            ]
+                          }
+                        ],
+                        "candidate_relations": [],
+                        "input_manifest_ref": "PUBLIC_SCENARIO:eja02_reuse_v1",
+                        "input_version": "3A06A9F42D15FB8137B04D04E5A41FA3DCB135E8417E2F99B7F8D1271EF7FE7B",
+                        "metadata": {
+                          "candidate_package_digest": "7EFCBEBE3EF652E163A9407B44D22CD7B780AA56C5C913126E066AA4C23C89FB",
+                          "construction_grade": false,
+                          "engineering_snapshot_digest": "BFC489B7743D41BD8125FF1C8B6F71F78CFD301157B4DAE5218357D8BF3A0716",
+                          "option_hard_failure_codes": [],
+                          "option_hard_unverifiable_codes": [
+                            "ROUTE_COMPLETENESS"
+                          ],
+                          "option_key": "BALANCED_CAPACITY",
+                          "policy_digest": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+                          "policy_id": "EJA02-CANDIDATE-COMPARISON-V1",
+                          "publication_status": "NOT_PUBLISHED",
+                          "scorecard_digest": "370036CB27FEBFB449AAA20A87705FE406E052AC36909D5D2E60A861341181C6"
+                        },
+                        "mode": "NEW_BUILD",
+                        "profile": "EJA02-MRJ02",
+                        "rule_version": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+                        "scenario_id": "eja02_reuse_v1__BALANCED_CAPACITY",
+                        "schema_version": "1.0",
+                        "spatial_status": "GEOREFERENCED"
+                      },
+                      "candidate_id": "CAND-PBO-PLANNING-087B36969CDE0E4700AC",
+                      "decided_at": "2026-10-16T16:06:24.144718+00:00",
+                      "decision_id": "BATCH/00c36e82-4637-4c6b-9080-bc010bf5a655/2/1",
+                      "decisions": [
+                        {
+                          "actor": "designer",
+                          "affected_object_ids": [
+                            "CAND-PBO-PLANNING-087B36969CDE0E4700AC"
+                          ],
+                          "after": {
+                            "attributes": {
+                              "allocated_demand": 12,
+                              "box_candidate_id": "CAND-PBO-PLANNING-087B36969CDE0E4700AC",
+                              "capacity": 12,
+                              "capacity_status": "ASSUMPTION_GATED",
+                              "deployment_role": "NEW",
+                              "evidence_status": "ASSUMPTION_GATED",
+                              "fact_digest": "08DE2CE5358162FA5A7FAB31E195D549B754B3EBCD0ABC69505F1A7B686A05AF",
+                              "geometry_status": "SOURCE_GEOMETRY",
+                              "option_key": "BALANCED_CAPACITY",
+                              "rule_refs": [
+                                "MRC-EJA02-PBO12-001@1.0.0"
+                              ],
+                              "served_premise_count": 1
+                            },
+                            "candidate_id": "CAND-PBO-PLANNING-087B36969CDE0E4700AC",
+                            "candidate_kind": "DESIGN_CANDIDATE",
+                            "code": "CAND-PBO-PLANNING-087B36969CDE0E4700AC",
+                            "confidence": 0.75,
+                            "constraint_results": [
+                              {
+                                "candidate_ids": [],
+                                "details": {},
+                                "hard_constraint": true,
+                                "message": "Synthetic review lifecycle fixture.",
+                                "rule_id": "SYNTHETIC-REVIEW-GATE",
+                                "status": "PASS"
+                              }
+                            ],
+                            "design_reason": "Logical indoor access point paired one-to-one with a candidate PBO.",
+                            "design_status": "REVIEWED",
+                            "extensions": {},
+                            "feature_type": "BOITE",
+                            "generation_rule": "MRC-EJA02-INDOOR-PTECH-001",
+                            "input_version": "3A06A9F42D15FB8137B04D04E5A41FA3DCB135E8417E2F99B7F8D1271EF7FE7B",
+                            "original_geometry_wkb": null,
+                            "proposed_geometry_wkb": "01010000005660C8EA560F21C05C8FC2F5289C4040",
+                            "review_required": true,
+                            "rule_version": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+                            "scenario_id": "eja02_reuse_v1__BALANCED_CAPACITY",
+                            "source_objects": [
+                              "SYNTHETIC-REVIEW-SOURCE:1"
+                            ]
+                          },
+                          "before": {
+                            "attributes": {
+                              "allocated_demand": 12,
+                              "box_candidate_id": "CAND-PBO-PLANNING-087B36969CDE0E4700AC",
+                              "capacity": 12,
+                              "capacity_status": "ASSUMPTION_GATED",
+                              "deployment_role": "NEW",
+                              "evidence_status": "ASSUMPTION_GATED",
+                              "fact_digest": "08DE2CE5358162FA5A7FAB31E195D549B754B3EBCD0ABC69505F1A7B686A05AF",
+                              "geometry_status": "SOURCE_GEOMETRY",
+                              "option_key": "BALANCED_CAPACITY",
+                              "rule_refs": [
+                                "MRC-EJA02-PBO12-001@1.0.0"
+                              ],
+                              "served_premise_count": 1
+                            },
+                            "candidate_id": "CAND-PBO-PLANNING-087B36969CDE0E4700AC",
+                            "candidate_kind": "DESIGN_CANDIDATE",
+                            "code": "CAND-PBO-PLANNING-087B36969CDE0E4700AC",
+                            "confidence": 0.75,
+                            "constraint_results": [
+                              {
+                                "candidate_ids": [],
+                                "details": {},
+                                "hard_constraint": true,
+                                "message": "Synthetic review lifecycle fixture.",
+                                "rule_id": "SYNTHETIC-REVIEW-GATE",
+                                "status": "PASS"
+                              }
+                            ],
+                            "design_reason": "Logical indoor access point paired one-to-one with a candidate PBO.",
+                            "design_status": "CANDIDATE",
+                            "extensions": {},
+                            "feature_type": "BOITE",
+                            "generation_rule": "MRC-EJA02-INDOOR-PTECH-001",
+                            "input_version": "3A06A9F42D15FB8137B04D04E5A41FA3DCB135E8417E2F99B7F8D1271EF7FE7B",
+                            "original_geometry_wkb": null,
+                            "proposed_geometry_wkb": "01010000005660C8EA560F21C05C8FC2F5289C4040",
+                            "review_required": true,
+                            "rule_version": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+                            "scenario_id": "eja02_reuse_v1__BALANCED_CAPACITY",
+                            "source_objects": [
+                              "SYNTHETIC-REVIEW-SOURCE:1"
+                            ]
+                          },
+                          "candidate_id": "CAND-PBO-PLANNING-087B36969CDE0E4700AC",
+                          "decided_at": "2026-10-16T16:06:24.144718+00:00",
+                          "decision_id": "BATCH/00c36e82-4637-4c6b-9080-bc010bf5a655/2/1/transition/0",
+                          "from_status": "CANDIDATE",
+                          "reason": "Review complete ordered batch",
+                          "scenario_id": "eja02_reuse_v1__BALANCED_CAPACITY",
+                          "to_status": "REVIEWED"
+                        },
+                        {
+                          "actor": "designer",
+                          "affected_object_ids": [
+                            "CAND-PBO-PLANNING-087B36969CDE0E4700AC"
+                          ],
+                          "after": {
+                            "attributes": {
+                              "allocated_demand": 12,
+                              "box_candidate_id": "CAND-PBO-PLANNING-087B36969CDE0E4700AC",
+                              "capacity": 12,
+                              "capacity_status": "ASSUMPTION_GATED",
+                              "deployment_role": "NEW",
+                              "evidence_status": "ASSUMPTION_GATED",
+                              "fact_digest": "08DE2CE5358162FA5A7FAB31E195D549B754B3EBCD0ABC69505F1A7B686A05AF",
+                              "geometry_status": "SOURCE_GEOMETRY",
+                              "option_key": "BALANCED_CAPACITY",
+                              "rule_refs": [
+                                "MRC-EJA02-PBO12-001@1.0.0"
+                              ],
+                              "served_premise_count": 1
+                            },
+                            "candidate_id": "CAND-PBO-PLANNING-087B36969CDE0E4700AC",
+                            "candidate_kind": "DESIGN_CANDIDATE",
+                            "code": "CAND-PBO-PLANNING-087B36969CDE0E4700AC",
+                            "confidence": 0.75,
+                            "constraint_results": [
+                              {
+                                "candidate_ids": [],
+                                "details": {},
+                                "hard_constraint": true,
+                                "message": "Synthetic review lifecycle fixture.",
+                                "rule_id": "SYNTHETIC-REVIEW-GATE",
+                                "status": "PASS"
+                              }
+                            ],
+                            "design_reason": "Logical indoor access point paired one-to-one with a candidate PBO.",
+                            "design_status": "NEEDS_INFORMATION",
+                            "extensions": {},
+                            "feature_type": "BOITE",
+                            "generation_rule": "MRC-EJA02-INDOOR-PTECH-001",
+                            "input_version": "3A06A9F42D15FB8137B04D04E5A41FA3DCB135E8417E2F99B7F8D1271EF7FE7B",
+                            "original_geometry_wkb": null,
+                            "proposed_geometry_wkb": "01010000005660C8EA560F21C05C8FC2F5289C4040",
+                            "review_required": true,
+                            "rule_version": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+                            "scenario_id": "eja02_reuse_v1__BALANCED_CAPACITY",
+                            "source_objects": [
+                              "SYNTHETIC-REVIEW-SOURCE:1"
+                            ]
+                          },
+                          "before": {
+                            "attributes": {
+                              "allocated_demand": 12,
+                              "box_candidate_id": "CAND-PBO-PLANNING-087B36969CDE0E4700AC",
+                              "capacity": 12,
+                              "capacity_status": "ASSUMPTION_GATED",
+                              "deployment_role": "NEW",
+                              "evidence_status": "ASSUMPTION_GATED",
+                              "fact_digest": "08DE2CE5358162FA5A7FAB31E195D549B754B3EBCD0ABC69505F1A7B686A05AF",
+                              "geometry_status": "SOURCE_GEOMETRY",
+                              "option_key": "BALANCED_CAPACITY",
+                              "rule_refs": [
+                                "MRC-EJA02-PBO12-001@1.0.0"
+                              ],
+                              "served_premise_count": 1
+                            },
+                            "candidate_id": "CAND-PBO-PLANNING-087B36969CDE0E4700AC",
+                            "candidate_kind": "DESIGN_CANDIDATE",
+                            "code": "CAND-PBO-PLANNING-087B36969CDE0E4700AC",
+                            "confidence": 0.75,
+                            "constraint_results": [
+                              {
+                                "candidate_ids": [],
+                                "details": {},
+                                "hard_constraint": true,
+                                "message": "Synthetic review lifecycle fixture.",
+                                "rule_id": "SYNTHETIC-REVIEW-GATE",
+                                "status": "PASS"
+                              }
+                            ],
+                            "design_reason": "Logical indoor access point paired one-to-one with a candidate PBO.",
+                            "design_status": "REVIEWED",
+                            "extensions": {},
+                            "feature_type": "BOITE",
+                            "generation_rule": "MRC-EJA02-INDOOR-PTECH-001",
+                            "input_version": "3A06A9F42D15FB8137B04D04E5A41FA3DCB135E8417E2F99B7F8D1271EF7FE7B",
+                            "original_geometry_wkb": null,
+                            "proposed_geometry_wkb": "01010000005660C8EA560F21C05C8FC2F5289C4040",
+                            "review_required": true,
+                            "rule_version": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+                            "scenario_id": "eja02_reuse_v1__BALANCED_CAPACITY",
+                            "source_objects": [
+                              "SYNTHETIC-REVIEW-SOURCE:1"
+                            ]
+                          },
+                          "candidate_id": "CAND-PBO-PLANNING-087B36969CDE0E4700AC",
+                          "decided_at": "2026-10-16T16:06:24.144718+00:00",
+                          "decision_id": "BATCH/00c36e82-4637-4c6b-9080-bc010bf5a655/2/1",
+                          "from_status": "REVIEWED",
+                          "reason": "Review complete ordered batch",
+                          "scenario_id": "eja02_reuse_v1__BALANCED_CAPACITY",
+                          "to_status": "NEEDS_INFORMATION"
+                        }
+                      ],
+                      "impact_links": [],
+                      "input_version": "3A06A9F42D15FB8137B04D04E5A41FA3DCB135E8417E2F99B7F8D1271EF7FE7B",
+                      "invalidated_candidate_ids": [],
+                      "reason": "Review complete ordered batch",
+                      "request": {
+                        "action": "NEEDS_INFORMATION",
+                        "actor": "designer",
+                        "candidate_id": "CAND-PBO-PLANNING-087B36969CDE0E4700AC",
+                        "decision_id": null,
+                        "expected_input_version": "3A06A9F42D15FB8137B04D04E5A41FA3DCB135E8417E2F99B7F8D1271EF7FE7B",
+                        "expected_rule_version": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+                        "missing_information": [
+                          "Confirmed engineering evidence"
+                        ],
+                        "proposed_changes": {},
+                        "reason": "Review complete ordered batch",
+                        "responsible_role": "DESIGN_ENGINEER",
+                        "scenario_id": "eja02_reuse_v1__BALANCED_CAPACITY"
+                      },
+                      "requires_revalidation": false,
+                      "revision": 1,
+                      "revision_after": 2,
+                      "revision_before": 1,
+                      "rule_version": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+                      "scenario_id": "eja02_reuse_v1__BALANCED_CAPACITY",
+                      "undo_of": null
+                    }
+                  ],
+                  "workspace_business_digest": "8413F1ABE252094F68C61EF932A69E7800E7B54141158CD2B1629D72ACF0F68B",
+                  "workspace_id": "FW-8413F1ABE252094F68C6"
+                },
+                "changes": [
+                  {
+                    "after": {
+                      "attributes": {
+                        "allocated_demand": 12,
+                        "box_candidate_id": "CAND-PBO-PLANNING-03F243DD2269CFBBEB84",
+                        "capacity": 12,
+                        "capacity_status": "ASSUMPTION_GATED",
+                        "deployment_role": "NEW",
+                        "evidence_status": "ASSUMPTION_GATED",
+                        "fact_digest": "08C5AFFEC5A9FDA3B936AC819CC51815FDDBFD182D05F88B2F65F2FE0C9B6B4C",
+                        "geometry_status": "SOURCE_GEOMETRY",
+                        "option_key": "BALANCED_CAPACITY",
+                        "rule_refs": [
+                          "MRC-EJA02-PBO12-001@1.0.0"
+                        ],
+                        "served_premise_count": 1
+                      },
+                      "candidate_id": "CAND-PBO-PLANNING-03F243DD2269CFBBEB84",
+                      "candidate_kind": "DESIGN_CANDIDATE",
+                      "code": "CAND-PBO-PLANNING-03F243DD2269CFBBEB84",
+                      "confidence": 0.75,
+                      "constraint_results": [
+                        {
+                          "candidate_ids": [],
+                          "details": {},
+                          "hard_constraint": true,
+                          "message": "Synthetic review lifecycle fixture.",
+                          "rule_id": "SYNTHETIC-REVIEW-GATE",
+                          "status": "PASS"
+                        }
+                      ],
+                      "design_reason": "Logical indoor access point paired one-to-one with a candidate PBO.",
+                      "design_status": "NEEDS_INFORMATION",
+                      "extensions": {},
+                      "feature_type": "BOITE",
+                      "generation_rule": "MRC-EJA02-INDOOR-PTECH-001",
+                      "input_version": "3A06A9F42D15FB8137B04D04E5A41FA3DCB135E8417E2F99B7F8D1271EF7FE7B",
+                      "original_geometry_wkb": null,
+                      "proposed_geometry_wkb": "0101000000C8073D9B550F21C08065A549299C4040",
+                      "review_required": true,
+                      "rule_version": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+                      "scenario_id": "eja02_reuse_v1__BALANCED_CAPACITY",
+                      "source_objects": [
+                        "SYNTHETIC-REVIEW-SOURCE:0"
+                      ]
+                    },
+                    "before": {
+                      "attributes": {
+                        "allocated_demand": 12,
+                        "box_candidate_id": "CAND-PBO-PLANNING-03F243DD2269CFBBEB84",
+                        "capacity": 12,
+                        "capacity_status": "ASSUMPTION_GATED",
+                        "deployment_role": "NEW",
+                        "evidence_status": "ASSUMPTION_GATED",
+                        "fact_digest": "08C5AFFEC5A9FDA3B936AC819CC51815FDDBFD182D05F88B2F65F2FE0C9B6B4C",
+                        "geometry_status": "SOURCE_GEOMETRY",
+                        "option_key": "BALANCED_CAPACITY",
+                        "rule_refs": [
+                          "MRC-EJA02-PBO12-001@1.0.0"
+                        ],
+                        "served_premise_count": 1
+                      },
+                      "candidate_id": "CAND-PBO-PLANNING-03F243DD2269CFBBEB84",
+                      "candidate_kind": "DESIGN_CANDIDATE",
+                      "code": "CAND-PBO-PLANNING-03F243DD2269CFBBEB84",
+                      "confidence": 0.75,
+                      "constraint_results": [
+                        {
+                          "candidate_ids": [],
+                          "details": {},
+                          "hard_constraint": true,
+                          "message": "Synthetic review lifecycle fixture.",
+                          "rule_id": "SYNTHETIC-REVIEW-GATE",
+                          "status": "PASS"
+                        }
+                      ],
+                      "design_reason": "Logical indoor access point paired one-to-one with a candidate PBO.",
+                      "design_status": "CANDIDATE",
+                      "extensions": {},
+                      "feature_type": "BOITE",
+                      "generation_rule": "MRC-EJA02-INDOOR-PTECH-001",
+                      "input_version": "3A06A9F42D15FB8137B04D04E5A41FA3DCB135E8417E2F99B7F8D1271EF7FE7B",
+                      "original_geometry_wkb": null,
+                      "proposed_geometry_wkb": "0101000000C8073D9B550F21C08065A549299C4040",
+                      "review_required": true,
+                      "rule_version": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+                      "scenario_id": "eja02_reuse_v1__BALANCED_CAPACITY",
+                      "source_objects": [
+                        "SYNTHETIC-REVIEW-SOURCE:0"
+                      ]
+                    },
+                    "field": "$proposal",
+                    "operation": "UPDATE",
+                    "target": {
+                      "fw_uuid": "262836b8-cb64-593d-b04a-72b735d09943",
+                      "object_type": "BOITE"
+                    }
+                  },
+                  {
+                    "after": {
+                      "attributes": {
+                        "allocated_demand": 12,
+                        "box_candidate_id": "CAND-PBO-PLANNING-087B36969CDE0E4700AC",
+                        "capacity": 12,
+                        "capacity_status": "ASSUMPTION_GATED",
+                        "deployment_role": "NEW",
+                        "evidence_status": "ASSUMPTION_GATED",
+                        "fact_digest": "08DE2CE5358162FA5A7FAB31E195D549B754B3EBCD0ABC69505F1A7B686A05AF",
+                        "geometry_status": "SOURCE_GEOMETRY",
+                        "option_key": "BALANCED_CAPACITY",
+                        "rule_refs": [
+                          "MRC-EJA02-PBO12-001@1.0.0"
+                        ],
+                        "served_premise_count": 1
+                      },
+                      "candidate_id": "CAND-PBO-PLANNING-087B36969CDE0E4700AC",
+                      "candidate_kind": "DESIGN_CANDIDATE",
+                      "code": "CAND-PBO-PLANNING-087B36969CDE0E4700AC",
+                      "confidence": 0.75,
+                      "constraint_results": [
+                        {
+                          "candidate_ids": [],
+                          "details": {},
+                          "hard_constraint": true,
+                          "message": "Synthetic review lifecycle fixture.",
+                          "rule_id": "SYNTHETIC-REVIEW-GATE",
+                          "status": "PASS"
+                        }
+                      ],
+                      "design_reason": "Logical indoor access point paired one-to-one with a candidate PBO.",
+                      "design_status": "NEEDS_INFORMATION",
+                      "extensions": {},
+                      "feature_type": "BOITE",
+                      "generation_rule": "MRC-EJA02-INDOOR-PTECH-001",
+                      "input_version": "3A06A9F42D15FB8137B04D04E5A41FA3DCB135E8417E2F99B7F8D1271EF7FE7B",
+                      "original_geometry_wkb": null,
+                      "proposed_geometry_wkb": "01010000005660C8EA560F21C05C8FC2F5289C4040",
+                      "review_required": true,
+                      "rule_version": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+                      "scenario_id": "eja02_reuse_v1__BALANCED_CAPACITY",
+                      "source_objects": [
+                        "SYNTHETIC-REVIEW-SOURCE:1"
+                      ]
+                    },
+                    "before": {
+                      "attributes": {
+                        "allocated_demand": 12,
+                        "box_candidate_id": "CAND-PBO-PLANNING-087B36969CDE0E4700AC",
+                        "capacity": 12,
+                        "capacity_status": "ASSUMPTION_GATED",
+                        "deployment_role": "NEW",
+                        "evidence_status": "ASSUMPTION_GATED",
+                        "fact_digest": "08DE2CE5358162FA5A7FAB31E195D549B754B3EBCD0ABC69505F1A7B686A05AF",
+                        "geometry_status": "SOURCE_GEOMETRY",
+                        "option_key": "BALANCED_CAPACITY",
+                        "rule_refs": [
+                          "MRC-EJA02-PBO12-001@1.0.0"
+                        ],
+                        "served_premise_count": 1
+                      },
+                      "candidate_id": "CAND-PBO-PLANNING-087B36969CDE0E4700AC",
+                      "candidate_kind": "DESIGN_CANDIDATE",
+                      "code": "CAND-PBO-PLANNING-087B36969CDE0E4700AC",
+                      "confidence": 0.75,
+                      "constraint_results": [
+                        {
+                          "candidate_ids": [],
+                          "details": {},
+                          "hard_constraint": true,
+                          "message": "Synthetic review lifecycle fixture.",
+                          "rule_id": "SYNTHETIC-REVIEW-GATE",
+                          "status": "PASS"
+                        }
+                      ],
+                      "design_reason": "Logical indoor access point paired one-to-one with a candidate PBO.",
+                      "design_status": "CANDIDATE",
+                      "extensions": {},
+                      "feature_type": "BOITE",
+                      "generation_rule": "MRC-EJA02-INDOOR-PTECH-001",
+                      "input_version": "3A06A9F42D15FB8137B04D04E5A41FA3DCB135E8417E2F99B7F8D1271EF7FE7B",
+                      "original_geometry_wkb": null,
+                      "proposed_geometry_wkb": "01010000005660C8EA560F21C05C8FC2F5289C4040",
+                      "review_required": true,
+                      "rule_version": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+                      "scenario_id": "eja02_reuse_v1__BALANCED_CAPACITY",
+                      "source_objects": [
+                        "SYNTHETIC-REVIEW-SOURCE:1"
+                      ]
+                    },
+                    "field": "$proposal",
+                    "operation": "UPDATE",
+                    "target": {
+                      "fw_uuid": "d260ee6f-41c4-5637-8854-572e5d4aa1f6",
+                      "object_type": "BOITE"
+                    }
+                  }
+                ]
+              },
+              "before": {
+                "item_count": 2,
+                "journal_digest": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+              },
+              "field": "$batch",
+              "operation": "UPDATE",
+              "target": {
+                "fw_uuid": "00c36e82-4637-4c6b-9080-bc010bf5a655",
+                "object_type": "REVIEW_BATCH"
+              }
+            }
+          ],
+          "diff_sha256": "60af07793d877625e1178bfa1be0143ebd778f79f161461630ff473de4002a77",
+          "expires_at": "2026-10-16T16:21:24.828499Z",
+          "intent_sha256": "5d63fe1fa4d0bf7a79199d2219b48e26be4b77e33e5db0c30e31262646079cf6",
+          "map_geometries": [],
+          "preview_id": "9039579f-4e8f-5e1d-8dd7-34652f21c137",
+          "provenance": "REAL",
+          "request_id": "00c36e82-4637-4c6b-9080-bc010bf5a655",
+          "requires_approval": true,
+          "validation": {
+            "blocking_count": 0,
+            "issue_uuids": [],
+            "status": "UNVERIFIABLE"
+          }
+        },
+        "provenance": "REAL",
+        "receipt": null,
+        "request_id": "00c36e82-4637-4c6b-9080-bc010bf5a655",
+        "sample_kind": "SYNTHETIC_TEST",
+        "status": "PREVIEW"
+      }
+    },
+    {
+      "execution": {
+        "approval_reason": "Explicit isolated logical approval",
+        "approved_by": "designer",
+        "artifact_binding_sha256": "770237e5bbfb9131df8938a084c2b4f9c25a1a34bc2dc41da115909e2dc42d41",
+        "contract_version": "1.8",
+        "diff_sha256": "60af07793d877625e1178bfa1be0143ebd778f79f161461630ff473de4002a77",
+        "execution_id": "7409b5a1-7980-4975-8fea-476642701ef2",
+        "preview_id": "9039579f-4e8f-5e1d-8dd7-34652f21c137",
+        "request": {
+          "actor_id": "designer",
+          "channel": "SCRIPT",
+          "command_id": "review.apply_batch",
+          "context": {
+            "project_crs": "EPSG:4326",
+            "project_uuid": "97a671a0-5a3d-4fe1-abd7-632b3cd167ab",
+            "revision": 1,
+            "scene_fingerprint": "08f8669e9db57c18119f2eae276780f7513dfbef1df6f9005697852b3f9b5cbd",
+            "scene_uuid": "606c20b7-8ee9-57c9-9db9-87bd91df8514",
+            "selection": [],
+            "versions": {
+              "evidence_model": "1.0",
+              "format": "1.0",
+              "producer": "FiberWeave-G1-1.0",
+              "ruleset": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+              "schema": "1.0",
+              "source_profile": "EJA02-MRJ02"
+            }
+          },
+          "contract_version": "1.8",
+          "parameters": {
+            "intents": [
+              {
+                "action": "NEEDS_INFORMATION",
+                "candidate_uuid": "262836b8-cb64-593d-b04a-72b735d09943",
+                "missing_information": [
+                  "Confirmed engineering evidence"
+                ],
+                "responsible_role": "DESIGN_ENGINEER"
+              },
+              {
+                "action": "NEEDS_INFORMATION",
+                "candidate_uuid": "d260ee6f-41c4-5637-8854-572e5d4aa1f6",
+                "missing_information": [
+                  "Confirmed engineering evidence"
+                ],
+                "responsible_role": "DESIGN_ENGINEER"
+              }
+            ],
+            "reason": "Review complete ordered batch"
+          },
+          "request_id": "00c36e82-4637-4c6b-9080-bc010bf5a655"
+        }
+      },
+      "result": {
+        "command_id": "review.apply_batch",
+        "contract_version": "1.8",
+        "data": {
+          "batch_digest": "d38e5e99424682674e5539de3890237885fbbb6ca2ed1120592acb9fb40a6836",
+          "batch_id": "00c36e82-4637-4c6b-9080-bc010bf5a655",
+          "batch_transaction_count": 2,
+          "construction_grade": false,
+          "decision_ids": [
+            "BATCH/00c36e82-4637-4c6b-9080-bc010bf5a655/2/0",
+            "BATCH/00c36e82-4637-4c6b-9080-bc010bf5a655/2/1"
+          ],
+          "native_option_key": "BALANCED_CAPACITY",
+          "native_revision_after": 2,
+          "native_revision_before": 0,
+          "publication_status": "NOT_PUBLISHED",
+          "requires_revalidation": false,
+          "scope": "LOGICAL_DRAFT"
+        },
+        "error": null,
+        "input_role": "WORKING_DESIGN",
+        "page": null,
+        "preview": null,
+        "provenance": "REAL",
+        "receipt": {
+          "actor_id": "designer",
+          "command_id": "review.apply_batch",
+          "completed_at": "2026-10-16T16:06:29.169622Z",
+          "contract_version": "1.8",
+          "diff_sha256": "60af07793d877625e1178bfa1be0143ebd778f79f161461630ff473de4002a77",
+          "error": null,
+          "execution_id": "7409b5a1-7980-4975-8fea-476642701ef2",
+          "preview_id": "9039579f-4e8f-5e1d-8dd7-34652f21c137",
+          "project_uuid": "97a671a0-5a3d-4fe1-abd7-632b3cd167ab",
+          "provenance": "REAL",
+          "publication_status": "NOT_PUBLISHED",
+          "receipt_id": "4091043a-2e13-4f5d-bc2a-046f62527224",
+          "request_id": "00c36e82-4637-4c6b-9080-bc010bf5a655",
+          "revision_after": 2,
+          "revision_before": 1,
+          "scene_fingerprint": "6eee5d6f31662dea624fedcb09c3c066c0d0c52bbaa209d2006da585d4be7229",
+          "scene_uuid": "606c20b7-8ee9-57c9-9db9-87bd91df8514",
+          "status": "SUCCEEDED",
+          "validation": {
+            "blocking_count": 0,
+            "issue_uuids": [],
+            "status": "UNVERIFIABLE"
+          },
+          "versions": {
+            "evidence_model": "1.0",
+            "format": "1.0",
+            "producer": "FiberWeave-G1-1.0",
+            "ruleset": "15FD035C0F62AB13BBEB08B8763EA9334BE4689A65D68C78FFDB32BCF32FAC16",
+            "schema": "1.0",
+            "source_profile": "EJA02-MRJ02"
+          }
+        },
+        "request_id": "00c36e82-4637-4c6b-9080-bc010bf5a655",
+        "sample_kind": "SYNTHETIC_TEST",
+        "status": "SUCCEEDED"
+      }
+    }
+  ],
+  "sample_kind": "SYNTHETIC_TEST"
+}

@@ -1,0 +1,309 @@
+{
+  "$defs": {
+    "CommandError": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "enum": [
+            "INVALID_REQUEST",
+            "COMMAND_NOT_FOUND",
+            "CAPABILITY_UNAVAILABLE",
+            "AGENT_FORBIDDEN",
+            "CONTEXT_MISMATCH",
+            "REVISION_CONFLICT",
+            "VERSION_CONFLICT",
+            "CRS_REQUIRED",
+            "IMPORT_FAILED",
+            "PREVIEW_NOT_FOUND",
+            "PREVIEW_EXPIRED",
+            "PREVIEW_MISMATCH",
+            "APPROVAL_REQUIRED",
+            "PROJECT_FROZEN",
+            "IDEMPOTENCY_CONFLICT",
+            "NOT_FOUND",
+            "CANCELLED",
+            "TIMEOUT",
+            "TRANSACTION_FAILED",
+            "INTERNAL_ERROR"
+          ],
+          "title": "Code",
+          "type": "string"
+        },
+        "details": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Details",
+          "type": "object"
+        },
+        "message_key": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Message Key",
+          "type": "string"
+        },
+        "retryable": {
+          "default": false,
+          "title": "Retryable",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "message_key"
+      ],
+      "title": "CommandError",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "ValidationSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "blocking_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Blocking Count",
+          "type": "integer"
+        },
+        "issue_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Issue Uuids",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "UNVERIFIABLE"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "ValidationSummary",
+      "type": "object"
+    },
+    "VersionSet": {
+      "additionalProperties": true,
+      "properties": {
+        "evidence_model": {
+          "default": "1.0",
+          "pattern": "^1\\.[0-9]+(?:\\.[0-9]+)*$",
+          "title": "Evidence Model",
+          "type": "string"
+        },
+        "format": {
+          "default": "1.0",
+          "pattern": "^1\\.[0-9]+(?:\\.[0-9]+)*$",
+          "title": "Format",
+          "type": "string"
+        },
+        "producer": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Producer",
+          "type": "string"
+        },
+        "ruleset": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Ruleset",
+          "type": "string"
+        },
+        "schema": {
+          "default": "1.0",
+          "pattern": "^1\\.[0-9]+(?:\\.[0-9]+)*$",
+          "title": "Schema",
+          "type": "string"
+        },
+        "source_profile": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Source Profile",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ruleset",
+        "producer",
+        "source_profile"
+      ],
+      "title": "VersionSet",
+      "type": "object"
+    }
+  },
+  "$id": "urn:fiberweave:g1:1.6:CommandReceiptV1_6",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "else": {
+        "properties": {
+          "error": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "if": {
+        "properties": {
+          "status": {
+            "const": "SUCCEEDED",
+            "type": "string"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "error": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ],
+  "properties": {
+    "actor_id": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Actor Id",
+      "type": "string"
+    },
+    "command_id": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Command Id",
+      "type": "string"
+    },
+    "completed_at": {
+      "format": "date-time",
+      "title": "Completed At",
+      "type": "string"
+    },
+    "contract_version": {
+      "const": "1.6",
+      "default": "1.6",
+      "title": "Contract Version",
+      "type": "string"
+    },
+    "diff_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Diff Sha256",
+      "type": "string"
+    },
+    "error": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CommandError"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "execution_id": {
+      "format": "uuid",
+      "title": "Execution Id",
+      "type": "string"
+    },
+    "preview_id": {
+      "format": "uuid",
+      "title": "Preview Id",
+      "type": "string"
+    },
+    "project_uuid": {
+      "format": "uuid",
+      "title": "Project Uuid",
+      "type": "string"
+    },
+    "provenance": {
+      "enum": [
+        "MOCK",
+        "REAL"
+      ],
+      "title": "Provenance",
+      "type": "string"
+    },
+    "publication_status": {
+      "const": "NOT_PUBLISHED",
+      "default": "NOT_PUBLISHED",
+      "title": "Publication Status",
+      "type": "string"
+    },
+    "receipt_id": {
+      "format": "uuid",
+      "title": "Receipt Id",
+      "type": "string"
+    },
+    "request_id": {
+      "format": "uuid",
+      "title": "Request Id",
+      "type": "string"
+    },
+    "revision_after": {
+      "minimum": 0,
+      "title": "Revision After",
+      "type": "integer"
+    },
+    "revision_before": {
+      "minimum": 0,
+      "title": "Revision Before",
+      "type": "integer"
+    },
+    "scene_fingerprint": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Scene Fingerprint",
+      "type": "string"
+    },
+    "scene_uuid": {
+      "format": "uuid",
+      "title": "Scene Uuid",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "SUCCEEDED",
+        "FAILED",
+        "CANCELLED"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "validation": {
+      "$ref": "#/$defs/ValidationSummary"
+    },
+    "versions": {
+      "$ref": "#/$defs/VersionSet"
+    }
+  },
+  "required": [
+    "receipt_id",
+    "execution_id",
+    "request_id",
+    "command_id",
+    "preview_id",
+    "diff_sha256",
+    "versions",
+    "scene_fingerprint",
+    "actor_id",
+    "completed_at",
+    "project_uuid",
+    "scene_uuid",
+    "revision_before",
+    "revision_after",
+    "status",
+    "validation",
+    "provenance"
+  ],
+  "title": "CommandReceiptV1_6",
+  "type": "object"
+}

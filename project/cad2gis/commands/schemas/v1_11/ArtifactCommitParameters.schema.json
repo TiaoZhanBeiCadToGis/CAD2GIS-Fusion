@@ -1,0 +1,30 @@
+{
+  "$id": "urn:fiberweave:g1:1.11:ArtifactCommitParameters",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "artifact_manifest_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Artifact Manifest Sha256",
+      "type": "string"
+    },
+    "artifact_ref": {
+      "format": "uuid",
+      "title": "Artifact Ref",
+      "type": "string"
+    },
+    "reason": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Reason",
+      "type": "string"
+    }
+  },
+  "required": [
+    "artifact_ref",
+    "artifact_manifest_sha256",
+    "reason"
+  ],
+  "title": "ArtifactCommitParameters",
+  "type": "object"
+}

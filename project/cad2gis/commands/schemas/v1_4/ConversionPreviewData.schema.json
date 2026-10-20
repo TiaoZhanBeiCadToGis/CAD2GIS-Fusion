@@ -1,0 +1,111 @@
+{
+  "$defs": {
+    "CadAuditData": {
+      "additionalProperties": false,
+      "properties": {
+        "audit_status": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "UNVERIFIABLE"
+          ],
+          "title": "Audit Status",
+          "type": "string"
+        },
+        "losses": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Losses",
+          "type": "array"
+        },
+        "physical_partition_confirmed": {
+          "title": "Physical Partition Confirmed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "audit_status",
+        "losses",
+        "physical_partition_confirmed"
+      ],
+      "title": "CadAuditData",
+      "type": "object"
+    }
+  },
+  "$id": "urn:fiberweave:g1:1.4:ConversionPreviewData",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "artifact_manifest_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Artifact Manifest Sha256",
+      "type": "string"
+    },
+    "artifact_ref": {
+      "format": "uuid",
+      "title": "Artifact Ref",
+      "type": "string"
+    },
+    "audit": {
+      "$ref": "#/$defs/CadAuditData"
+    },
+    "business_digest": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Business Digest",
+      "type": "string"
+    },
+    "config_digest": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Config Digest",
+      "type": "string"
+    },
+    "layer_counts": {
+      "patternProperties": {
+        "\\S": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "propertyNames": {
+        "minLength": 1
+      },
+      "title": "Layer Counts",
+      "type": "object"
+    },
+    "missing_items": {
+      "items": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "title": "Missing Items",
+      "type": "array"
+    },
+    "publication_status": {
+      "const": "NOT_PUBLISHED",
+      "default": "NOT_PUBLISHED",
+      "title": "Publication Status",
+      "type": "string"
+    },
+    "source_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Source Sha256",
+      "type": "string"
+    }
+  },
+  "required": [
+    "artifact_ref",
+    "artifact_manifest_sha256",
+    "business_digest",
+    "source_sha256",
+    "config_digest",
+    "layer_counts",
+    "audit",
+    "missing_items"
+  ],
+  "title": "ConversionPreviewData",
+  "type": "object"
+}

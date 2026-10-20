@@ -1,0 +1,139 @@
+{
+  "$defs": {
+    "IdentityLink": {
+      "additionalProperties": false,
+      "properties": {
+        "current_uuid": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Current Uuid"
+        },
+        "native_candidate_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Native Candidate Id",
+          "type": "string"
+        },
+        "option_key": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Option Key",
+          "type": "string"
+        },
+        "previous_uuid": {
+          "format": "uuid",
+          "title": "Previous Uuid",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "REBOUND",
+            "REMOVED"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "previous_uuid",
+        "current_uuid",
+        "native_candidate_id",
+        "option_key",
+        "status"
+      ],
+      "title": "IdentityLink",
+      "type": "object"
+    }
+  },
+  "$id": "urn:fiberweave:g1:1.12:CurrentDesignData",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "construction_grade": {
+      "const": false,
+      "default": false,
+      "title": "Construction Grade",
+      "type": "boolean"
+    },
+    "generation_digest": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Generation Digest"
+    },
+    "generation_execution_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Generation Execution Id"
+    },
+    "identity_links": {
+      "items": {
+        "$ref": "#/$defs/IdentityLink"
+      },
+      "maxItems": 10000,
+      "title": "Identity Links",
+      "type": "array"
+    },
+    "installation_execution_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Installation Execution Id"
+    },
+    "publication_status": {
+      "const": "NOT_PUBLISHED",
+      "default": "NOT_PUBLISHED",
+      "title": "Publication Status",
+      "type": "string"
+    },
+    "report_status": {
+      "enum": [
+        "REQUIRED",
+        "CURRENT",
+        "NOT_REQUESTED"
+      ],
+      "title": "Report Status",
+      "type": "string"
+    },
+    "requires_revalidation": {
+      "title": "Requires Revalidation",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "generation_execution_id",
+    "installation_execution_id",
+    "generation_digest",
+    "identity_links",
+    "report_status",
+    "requires_revalidation"
+  ],
+  "title": "CurrentDesignData",
+  "type": "object"
+}

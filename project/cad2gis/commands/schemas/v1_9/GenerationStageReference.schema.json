@@ -1,0 +1,34 @@
+{
+  "$id": "urn:fiberweave:g1:1.9:GenerationStageReference",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "stage": {
+      "enum": [
+        "INPUT_AUDIT",
+        "DEMAND_NORMALIZATION",
+        "SERVICE_DOMAIN",
+        "PBO_PLANNING",
+        "BPE_AGGREGATION",
+        "LOGICAL_TREE",
+        "ACCESS_AND_PTECH",
+        "CARRIER_ROUTING",
+        "CABLE_CAPACITY",
+        "FINAL_REVIEW"
+      ],
+      "title": "Stage",
+      "type": "string"
+    },
+    "stage_run_id": {
+      "pattern": "^SR-[0-9A-F]{20}$",
+      "title": "Stage Run Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "stage_run_id",
+    "stage"
+  ],
+  "title": "GenerationStageReference",
+  "type": "object"
+}

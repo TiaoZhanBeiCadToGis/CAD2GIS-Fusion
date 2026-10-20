@@ -1,0 +1,32 @@
+{
+  "$id": "urn:fiberweave:g1:1.12:EchoParameters",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "count": {
+      "default": 3,
+      "maximum": 5,
+      "minimum": 1,
+      "title": "Count",
+      "type": "integer"
+    },
+    "policy_ref": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Policy Ref",
+      "type": "string"
+    },
+    "time_limit_seconds": {
+      "default": 30.0,
+      "exclusiveMinimum": 0,
+      "maximum": 120,
+      "title": "Time Limit Seconds",
+      "type": "number"
+    }
+  },
+  "required": [
+    "policy_ref"
+  ],
+  "title": "EchoParameters",
+  "type": "object"
+}
