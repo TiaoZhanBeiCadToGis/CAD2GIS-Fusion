@@ -235,6 +235,8 @@ def set_basemap(iface, mode: str) -> str:
     if requested not in {"street", "satellite", "off"}:
         raise ValueError(f"未知底图模式: {mode}")
     project = QgsProject.instance()
+    if requested != 'off':
+        restore_basemaps(project)
     nodes = {
         node.layer().name(): node
         for node in project.layerTreeRoot().findLayers()
@@ -242,7 +244,7 @@ def set_basemap(iface, mode: str) -> str:
     }
     required = SATELLITE_LAYER if requested == "satellite" else STREET_LAYER
     if requested != "off" and required not in nodes:
-        raise RuntimeError("工程没有底图层；请确认 CAD 具有可靠 CRS 后重新转换")
+        raise RuntimeError("底图层未能创建，请检查 QGIS 的 WMS/XYZ 数据提供器。")
     for name in (SATELLITE_LAYER, STREET_LAYER):
         node = nodes.get(name)
         if node is not None:
@@ -255,3 +257,31 @@ def set_basemap(iface, mode: str) -> str:
             node.layer().triggerRepaint()
     iface.mapCanvas().refresh()
     return required if requested != "off" else "底图已关闭"
+
+
+def restore_basemaps(project) -> list:
+    """Repair an existing georeferenced project without reconversion or duplicates."""
+    if not project.crs().isValid():
+        raise ValueError('工程坐标系尚未确认，不能叠加在线地理底图。')
+    business = [l for l in project.mapLayers().values() if isinstance(l, QgsVectorLayer)
+                and (l.name() in BUSINESS_ORDER or l.customProperty('fiberweave/edit_role', '') in BUSINESS_ORDER)]
+    if business and any(not l.crs().isValid() for l in business):
+        raise ValueError('业务图层包含未知坐标系，请先确认 CRS。')
+    names = {l.name() for l in project.mapLayers().values()}
+    builder = _load_style_module(resolve_engine_root())
+    specs = (
+        (SATELLITE_LAYER, 'https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}',
+         'Google', 'https://www.google.com/help/terms_maps/', 'https://www.google.com/'),
+        (STREET_LAYER, 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+         '© OpenStreetMap contributors', 'https://www.openstreetmap.org/copyright', ''),
+    )
+    added = []
+    for name, url, attribution, attribution_url, referer in specs:
+        if name not in names:
+            layer = builder._add_xyz(project, name, url, visible=False,
+                attribution=attribution, attribution_url=attribution_url, max_zoom=19, referer=referer)
+            if layer is None:
+                raise RuntimeError(f'{name} 底图层创建失败。')
+            layer.setCustomProperty('fiberweave/basemap', True)
+            added.append(name)
+    return added

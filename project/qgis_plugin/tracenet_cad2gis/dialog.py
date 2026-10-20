@@ -10,7 +10,7 @@ from html import escape
 from datetime import datetime
 from pathlib import Path
 
-from qgis.PyQt.QtCore import QSettings, QUrl, QProcess, QProcessEnvironment
+from qgis.PyQt.QtCore import QSettings, QUrl, QProcess, QProcessEnvironment, pyqtSignal
 from qgis.PyQt.QtGui import QDesktopServices
 from qgis.PyQt.QtWidgets import (
     QCheckBox, QComboBox, QDialog, QFileDialog, QFormLayout,
@@ -29,6 +29,7 @@ from .task import ConversionTask
 
 
 class TraceNetDialog(QDialog):
+    conversionStateChanged = pyqtSignal(bool)
     SETTINGS_PREFIX = "TraceNet/CAD2GIS"
 
     def __init__(self, iface):
@@ -394,6 +395,7 @@ class TraceNetDialog(QDialog):
         self.task.failed.connect(self._failed)
         self.run_button.setEnabled(False)
         self.cancel_button.setEnabled(True)
+        self.conversionStateChanged.emit(True)
         QgsApplication.taskManager().addTask(self.task)
 
     def _message(self, message: str) -> None:
@@ -445,11 +447,13 @@ class TraceNetDialog(QDialog):
                     self.log.append(f"<span style='color:#A15C00'>{warning}</span>")
             except Exception as ex:
                 self.log.append(f"<span style='color:#B71C1C'>结果加载失败: {ex}</span>")
+        self.conversionStateChanged.emit(False)
 
     def _failed(self, message: str) -> None:
         self.task = None
         self.run_button.setEnabled(True)
         self.cancel_button.setEnabled(False)
+        self.conversionStateChanged.emit(False)
         self.log.append(f"<b style='color:#B71C1C'>{message}</b>")
 
     def _cancel(self) -> None:

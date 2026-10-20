@@ -26,6 +26,8 @@ class TraceNetPlugin:
         self.engineering_action = None
         self.engineering_plugin = None
         self.design_plugin = None
+        self.workbench = None
+        self.conversion_action = None
 
     def initGui(self):
         self.initProcessing()
@@ -33,10 +35,14 @@ class TraceNetPlugin:
             return
         if self.action is None:
             icon = QIcon(str(Path(__file__).parent / "icons" / "tracenet.svg"))
-            self.action = QAction(icon, "FiberWeave 通信 CAD → GIS", self.iface.mainWindow())
-            self.action.triggered.connect(self.show_dialog)
+            self.action = QAction(icon, "FiberWeave 功能栏", self.iface.mainWindow())
+            self.action.triggered.connect(self.show_workbench)
             self.iface.addPluginToMenu(self.MENU, self.action)
             self.iface.addToolBarIcon(self.action)
+        if self.conversion_action is None:
+            self.conversion_action = QAction("FiberWeave 转换 CAD", self.iface.mainWindow())
+            self.conversion_action.triggered.connect(self.show_dialog)
+            self.iface.addPluginToMenu(self.MENU, self.conversion_action)
         if self.review_action is None:
             self.review_action = QAction("FiberWeave 候选审核（兼容入口）", self.iface.mainWindow())
             self.review_action.triggered.connect(self.show_review)
@@ -60,6 +66,13 @@ class TraceNetPlugin:
         # A cancelled review close must leave all host resources registered.
         if self.design_plugin is not None:
             self.design_plugin.unload()
+        if self.workbench is not None:
+            self.workbench.dispose()
+            self.workbench = None
+        if self.conversion_action is not None and self.iface is not None:
+            self.iface.removePluginMenu(self.MENU, self.conversion_action)
+            self.conversion_action.deleteLater()
+            self.conversion_action = None
         self.design_plugin = None
         self.engineering_plugin = None
         self.review_plugin = None
@@ -90,9 +103,27 @@ class TraceNetPlugin:
     def show_dialog(self):
         if self.dialog is None:
             self.dialog = TraceNetDialog(self.iface)
+            self.dialog.conversionStateChanged.connect(self._conversion_state)
         self.dialog.show()
         self.dialog.raise_()
         self.dialog.activateWindow()
+
+    def show_workbench(self):
+        if self.workbench is None:
+            # Resolve the same packaged core used by conversion/design.
+            self._design_plugin_class()
+            from qgis_plugin.cad2gis_design.workbench.live import DeliveryWorkbench
+            from .presenter import set_basemap
+            self.workbench = DeliveryWorkbench(self.iface, self.show_dialog,
+                lambda mode: set_basemap(self.iface, mode))
+            if self.dialog is not None and self.dialog.task is not None:
+                self.workbench.set_busy(True)
+        else:
+            self.workbench.toggle()
+
+    def _conversion_state(self, busy):
+        if self.workbench is not None:
+            self.workbench.set_busy(busy)
 
     def show_review(self):
         self.review_plugin = self._shared_design_plugin()

@@ -232,7 +232,8 @@ def test_main_plugin_owns_topology_action_and_lifecycle_is_idempotent(monkeypatc
     plugin.initGui()
     plugin.initGui()
     assert plugin.topology_action is not None
-    assert len(added_menu) == 4
+    assert len(added_menu) == 5  # Separate conversion action plus the function-row entry.
+    assert plugin.conversion_action is not None
     assert len(toolbar) == 1
 
     plugin.show_review()
@@ -252,4 +253,5 @@ def test_main_plugin_owns_topology_action_and_lifecycle_is_idempotent(monkeypatc
     assert plugin.review_action is None
     assert plugin.topology_action is None
     assert plugin.engineering_action is None
+    assert plugin.conversion_action is None
     assert registry.providers == []
