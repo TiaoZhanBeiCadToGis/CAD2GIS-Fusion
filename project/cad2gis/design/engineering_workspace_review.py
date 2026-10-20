@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
-from collections import Counter
-from dataclasses import dataclass
 import hashlib
 import json
 import os
-from pathlib import Path
 import tempfile
-from typing import Mapping, Sequence
+from collections import Counter
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from types import MappingProxyType
 from uuid import uuid4
 
 from .engineering_workspace import (
@@ -22,7 +23,6 @@ from .locking import InterprocessLockError, interprocess_lock
 from .models import DesignStatus, Scenario
 from .qgis_adapter import QgisReviewAction, QgisReviewRequest
 from .review import ReviewError, ReviewService
-
 
 _REVIEW_SCHEMA_VERSION = "1.0"
 _TERMINAL_REVIEW_STATUSES = {
@@ -101,9 +101,7 @@ def _read_json(path: Path) -> dict[str, object]:
     try:
         value = json.loads(
             path.read_text(encoding="utf-8"),
-            parse_constant=lambda value: (_ for _ in ()).throw(
-                ValueError(value)
-            ),
+            parse_constant=lambda value: (_ for _ in ()).throw(ValueError(value)),
             object_pairs_hook=unique_keys,
         )
     except (OSError, UnicodeError, ValueError) as exc:
@@ -179,6 +177,71 @@ def _write_events(path: Path, events: Sequence[Mapping[str, object]]) -> str:
 
 
 @dataclass(frozen=True)
+class EngineeringReviewSnapshot:
+    """Detached journal projection; reading never repairs caches or writes locks."""
+
+    workspace: EngineeringWorkspacePackage
+    scenarios: tuple[Scenario, ...]
+    option_revisions: Mapping[str, int]
+    event_count: int
+    journal_digest: str
+
+
+def read_engineering_review_snapshot(path: str | Path) -> EngineeringReviewSnapshot:
+    workspace = load_engineering_workspace(Path(path), writable=False)
+    base = tuple(
+        Scenario.from_record(option.scenario.to_record())
+        for option in workspace.options
+    )
+    service = ReviewService(base)
+    journal = workspace.path / "review" / "review_journal.jsonl"
+    events, digest = _read_events(journal, workspace)
+    option_by_scenario = {
+        option.scenario.scenario_id: option.option_key for option in workspace.options
+    }
+    for event in events:
+        transaction = event["transaction"]
+        if (
+            not isinstance(transaction, Mapping)
+            or option_by_scenario.get(str(transaction.get("scenario_id", "")))
+            != event["option_key"]
+        ):
+            raise ReviewError(
+                "Review option scope mismatch", code="REVIEW_JOURNAL_INVALID"
+            )
+        try:
+            service.restore(transaction)
+        except ReviewError as exc:
+            raise ReviewError(
+                "Review journal replay failed", code="REVIEW_JOURNAL_INVALID"
+            ) from exc
+    current = load_engineering_workspace(Path(path), writable=False)
+    if (
+        current.business_digest != workspace.business_digest
+        or current.manifest != workspace.manifest
+        or _file_digest(journal) != digest
+    ):
+        raise ReviewError(
+            "Workspace changed during read", code="REVIEW_VERSION_CONFLICT"
+        )
+    return EngineeringReviewSnapshot(
+        workspace=workspace,
+        scenarios=tuple(
+            service.scenario(option.scenario.scenario_id)
+            for option in workspace.options
+        ),
+        option_revisions=MappingProxyType(
+            {
+                option.option_key: service.revision(option.scenario.scenario_id)
+                for option in workspace.options
+            }
+        ),
+        event_count=len(events),
+        journal_digest=digest,
+    )
+
+
+@dataclass(frozen=True)
 class EngineeringReviewPreview:
     session_id: str
     workspace_id: str
@@ -203,8 +266,12 @@ class EngineeringReviewSession:
     _warnings: list[str]
 
     @classmethod
-    def open(cls, path: str | Path) -> EngineeringReviewSession:
-        workspace = load_engineering_workspace(Path(path), writable=True)
+    def open(
+        cls, path: str | Path, *, writable: bool = True
+    ) -> EngineeringReviewSession:
+        if type(writable) is not bool:
+            raise ValueError("writable must be a bool")
+        workspace = load_engineering_workspace(Path(path), writable=writable)
         base = tuple(
             Scenario.from_record(option.scenario.to_record())
             for option in workspace.options
@@ -253,7 +320,10 @@ class EngineeringReviewSession:
         )
         expected_cache = session._state_record()
         manifest_state = workspace.manifest.get("workspace_state")
-        if cached != expected_cache or manifest_state != expected_cache["workspace_state"]:
+        if (
+            cached != expected_cache
+            or manifest_state != expected_cache["workspace_state"]
+        ):
             session._warnings.append("REVIEW_STATE_CACHE_REPAIRED")
             if workspace.writable:
                 session._write_state_caches(expected_cache)
@@ -302,7 +372,11 @@ class EngineeringReviewSession:
         missing_information: Sequence[str] = (),
         responsible_role: str | None = None,
         decision_id: str | None = None,
+        proposed_changes: Mapping[str, object] | None = None,
+        lock_digest: str | None = None,
     ) -> EngineeringReviewPreview:
+        if QgisReviewAction(action) is QgisReviewAction.UNLOCK:
+            self._guard_standalone_unlock()
         scenario_id = self._scenario_id(option_key)
         scenario = self._service.scenario(scenario_id)
         revision = self._service.revision(scenario_id)
@@ -324,6 +398,8 @@ class EngineeringReviewSession:
             missing_information=list(missing_information),
             responsible_role=responsible_role,
             decision_id=decision_id,
+            proposed_changes=_json_copy(proposed_changes or {}),
+            lock_digest=lock_digest,
         )
         transaction = self._service.preview(request)
         return EngineeringReviewPreview(
@@ -367,7 +443,16 @@ class EngineeringReviewSession:
             service.restore(event["transaction"])
         return service
 
-    def apply_decision(self, preview: EngineeringReviewPreview) -> dict[str, object]:
+    def prepare_transaction(
+        self, preview: EngineeringReviewPreview
+    ) -> dict[str, object]:
+        """Build complete audit identities in memory, before a durable reservation."""
+        self._check_preview(preview)
+        service = self._fresh_service()
+        request = QgisReviewRequest(**dict(preview.request))
+        return service.apply(request, expected_revision=preview.expected_revision)
+
+    def _check_preview(self, preview: EngineeringReviewPreview) -> None:
         if not isinstance(preview, EngineeringReviewPreview):
             raise ReviewError("Invalid review preview", code="REVIEW_PREVIEW_INVALID")
         if preview.session_id != self.session_id:
@@ -393,6 +478,43 @@ class EngineeringReviewSession:
                 "Preview journal identity changed",
                 code="REVIEW_VERSION_CONFLICT",
             )
+        request = QgisReviewRequest(**dict(preview.request))
+        if (
+            request.scenario_id != scenario_id
+            or request.candidate_id != preview.candidate_id
+            or self._fresh_service().preview(request) != preview.transaction
+        ):
+            raise ReviewError("Preview intent changed", code="REVIEW_PREVIEW_INVALID")
+
+    def apply_decision(
+        self,
+        preview: EngineeringReviewPreview,
+        *,
+        prepared_transaction: Mapping[str, object] | None = None,
+    ) -> dict[str, object]:
+        if (
+            isinstance(preview, EngineeringReviewPreview)
+            and preview.request.get("action") == "UNLOCK"
+        ):
+            self._guard_standalone_unlock()
+        return self._apply_decision(preview, prepared_transaction=prepared_transaction)
+
+    def _guard_standalone_unlock(self):
+        marker = self.workspace.path / "review/command_execution.sqlite"
+        if marker.exists() or marker.is_symlink():
+            raise ReviewError(
+                "Managed lock release requires its coordinated command",
+                code="REVIEW_UNLOCK_COMMAND_ADAPTER_REQUIRED",
+            )
+
+    def _apply_decision(
+        self, preview, *, prepared_transaction=None, publication_guard=None,
+    ):
+        if not self.workspace.writable:
+            raise ReviewError(
+                "Review session is read-only", code="REVIEW_WORKSPACE_READ_ONLY"
+            )
+        self._check_preview(preview)
         try:
             with interprocess_lock(self._journal_path):
                 self._assert_workspace_unchanged()
@@ -403,13 +525,18 @@ class EngineeringReviewSession:
                     )
                 service = self._fresh_service()
                 request = QgisReviewRequest(**dict(preview.request))
-                transaction = service.apply(
-                    request, expected_revision=preview.expected_revision
-                )
+                if prepared_transaction is None:
+                    transaction = service.apply(
+                        request, expected_revision=preview.expected_revision
+                    )
+                else:
+                    if prepared_transaction.get("request") != request.to_record():
+                        raise ReviewError(
+                            "Prepared intent changed", code="REVIEW_PREVIEW_INVALID"
+                        )
+                    transaction = service.restore(prepared_transaction)
                 previous = (
-                    str(self._events[-1]["event_digest"])
-                    if self._events
-                    else "0" * 64
+                    str(self._events[-1]["event_digest"]) if self._events else "0" * 64
                 )
                 event: dict[str, object] = {
                     "schema_version": _REVIEW_SCHEMA_VERSION,
@@ -422,6 +549,8 @@ class EngineeringReviewSession:
                 }
                 event["event_digest"] = _event_digest(event)
                 events = [*self._events, event]
+                if publication_guard is not None:
+                    publication_guard()
                 journal_digest = _write_events(self._journal_path, events)
                 self._service = service
                 self._events = events
@@ -499,6 +628,10 @@ class EngineeringReviewSession:
         }
 
     def _write_state_caches(self, record: Mapping[str, object]) -> None:
+        if not self.workspace.writable:
+            raise ReviewError(
+                "Review session is read-only", code="REVIEW_WORKSPACE_READ_ONLY"
+            )
         state_path = self.workspace.path / "review" / "review_state.json"
         _atomic_json(state_path, record)
         manifest_path = self.workspace.path / "workspace_manifest.json"
@@ -554,4 +687,3 @@ class EngineeringReviewSession:
             "undoable_decisions": undoable,
             "warnings": tuple(self._warnings),
         }
-

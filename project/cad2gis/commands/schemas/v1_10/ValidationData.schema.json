@@ -1,0 +1,343 @@
+{
+  "$defs": {
+    "Geometry": {
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Point",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 2,
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "MultiPoint",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "LineString",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "minItems": 2,
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "MultiLineString",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "items": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 3,
+                    "minItems": 2,
+                    "type": "array"
+                  },
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Polygon",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "items": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 3,
+                    "minItems": 2,
+                    "type": "array"
+                  },
+                  "minItems": 4,
+                  "type": "array"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "MultiPolygon",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "items": {
+                    "items": {
+                      "items": {
+                        "type": "number"
+                      },
+                      "maxItems": 3,
+                      "minItems": 2,
+                      "type": "array"
+                    },
+                    "minItems": 4,
+                    "type": "array"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            }
+          }
+        }
+      ],
+      "properties": {
+        "coordinates": {
+          "items": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Coordinates",
+          "type": "array"
+        },
+        "type": {
+          "enum": [
+            "Point",
+            "MultiPoint",
+            "LineString",
+            "MultiLineString",
+            "Polygon",
+            "MultiPolygon"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "coordinates"
+      ],
+      "title": "Geometry",
+      "type": "object"
+    },
+    "IssueRecord": {
+      "additionalProperties": true,
+      "properties": {
+        "blocks_publication": {
+          "title": "Blocks Publication",
+          "type": "boolean"
+        },
+        "evidence_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Evidence Uuids",
+          "type": "array"
+        },
+        "fw_uuid": {
+          "format": "uuid",
+          "title": "Fw Uuid",
+          "type": "string"
+        },
+        "map_geometry": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Geometry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "message_key": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Message Key",
+          "type": "string"
+        },
+        "object_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Object Uuids",
+          "type": "array"
+        },
+        "rule_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "INFO",
+            "WARNING",
+            "ERROR",
+            "BLOCKER"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "suggested_command": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Suggested Command"
+        }
+      },
+      "required": [
+        "fw_uuid",
+        "rule_id",
+        "severity",
+        "blocks_publication",
+        "message_key"
+      ],
+      "title": "IssueRecord",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "ValidationSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "blocking_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Blocking Count",
+          "type": "integer"
+        },
+        "issue_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Issue Uuids",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "UNVERIFIABLE"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "ValidationSummary",
+      "type": "object"
+    }
+  },
+  "$id": "urn:fiberweave:g1:1.10:ValidationData",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "issues": {
+      "items": {
+        "$ref": "#/$defs/IssueRecord"
+      },
+      "title": "Issues",
+      "type": "array"
+    },
+    "validation": {
+      "$ref": "#/$defs/ValidationSummary"
+    }
+  },
+  "required": [
+    "validation",
+    "issues"
+  ],
+  "title": "ValidationData",
+  "type": "object"
+}

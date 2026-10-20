@@ -1,0 +1,81 @@
+{
+  "$id": "urn:fiberweave:g1:1.9:WorkingPreviewData",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "actual_command_id": {
+      "enum": [
+        "conversion.commit_working_copy",
+        "topology.apply_candidates",
+        "design.apply_changeset",
+        "review.set_manual_lock",
+        "design.recompute_affected"
+      ],
+      "title": "Actual Command Id",
+      "type": "string"
+    },
+    "artifact_manifest_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Artifact Manifest Sha256",
+      "type": "string"
+    },
+    "artifact_ref": {
+      "format": "uuid",
+      "title": "Artifact Ref",
+      "type": "string"
+    },
+    "construction_grade": {
+      "const": false,
+      "default": false,
+      "title": "Construction Grade",
+      "type": "boolean"
+    },
+    "diff_count": {
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Diff Count",
+      "type": "integer"
+    },
+    "missing_items": {
+      "items": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "title": "Missing Items",
+      "type": "array"
+    },
+    "project_revision": {
+      "minimum": 0,
+      "title": "Project Revision",
+      "type": "integer"
+    },
+    "publication_status": {
+      "const": "NOT_PUBLISHED",
+      "default": "NOT_PUBLISHED",
+      "title": "Publication Status",
+      "type": "string"
+    },
+    "requires_revalidation": {
+      "title": "Requires Revalidation",
+      "type": "boolean"
+    },
+    "scope": {
+      "const": "LOGICAL_DRAFT",
+      "default": "LOGICAL_DRAFT",
+      "title": "Scope",
+      "type": "string"
+    }
+  },
+  "required": [
+    "artifact_ref",
+    "artifact_manifest_sha256",
+    "actual_command_id",
+    "project_revision",
+    "diff_count",
+    "requires_revalidation",
+    "missing_items"
+  ],
+  "title": "WorkingPreviewData",
+  "type": "object"
+}

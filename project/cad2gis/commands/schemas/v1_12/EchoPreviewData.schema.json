@@ -1,0 +1,831 @@
+{
+  "$defs": {
+    "Conflict": {
+      "additionalProperties": false,
+      "properties": {
+        "available": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Available"
+        },
+        "code": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Code",
+          "type": "string"
+        },
+        "object_ids": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Object Ids",
+          "type": "array"
+        },
+        "required": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Required"
+        }
+      },
+      "required": [
+        "code",
+        "object_ids"
+      ],
+      "title": "Conflict",
+      "type": "object"
+    },
+    "EchoLayer": {
+      "additionalProperties": false,
+      "properties": {
+        "objects": {
+          "items": {
+            "$ref": "#/$defs/EngineeringObject"
+          },
+          "title": "Objects",
+          "type": "array"
+        },
+        "structure_digest": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Structure Digest",
+          "type": "string"
+        },
+        "topology": {
+          "items": {
+            "$ref": "#/$defs/TopologyRelation"
+          },
+          "title": "Topology",
+          "type": "array"
+        }
+      },
+      "required": [
+        "structure_digest",
+        "objects",
+        "topology"
+      ],
+      "title": "EchoLayer",
+      "type": "object"
+    },
+    "EchoPortfolio": {
+      "additionalProperties": false,
+      "properties": {
+        "construction_grade": {
+          "const": false,
+          "default": false,
+          "title": "Construction Grade",
+          "type": "boolean"
+        },
+        "feedback": {
+          "items": {
+            "$ref": "#/$defs/OracleFeedback"
+          },
+          "title": "Feedback",
+          "type": "array"
+        },
+        "missing_items": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Missing Items",
+          "type": "array"
+        },
+        "problem_digest": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Problem Digest",
+          "type": "string"
+        },
+        "publication_status": {
+          "const": "NOT_PUBLISHED",
+          "default": "NOT_PUBLISHED",
+          "title": "Publication Status",
+          "type": "string"
+        },
+        "requested_count": {
+          "title": "Requested Count",
+          "type": "integer"
+        },
+        "search_scope": {
+          "const": "FINITE_CANDIDATE_MODEL",
+          "default": "FINITE_CANDIDATE_MODEL",
+          "title": "Search Scope",
+          "type": "string"
+        },
+        "solutions": {
+          "items": {
+            "$ref": "#/$defs/EchoSolution"
+          },
+          "title": "Solutions",
+          "type": "array"
+        },
+        "solver": {
+          "const": "SCIPY_HIGHS_MILP",
+          "default": "SCIPY_HIGHS_MILP",
+          "title": "Solver",
+          "type": "string"
+        },
+        "solver_version": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Solver Version",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "COMPLETE",
+            "EXHAUSTED",
+            "INFEASIBLE",
+            "LIMITED",
+            "ERROR"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "problem_digest",
+        "status",
+        "requested_count",
+        "solutions",
+        "missing_items",
+        "solver_version"
+      ],
+      "title": "EchoPortfolio",
+      "type": "object"
+    },
+    "EchoSolution": {
+      "additionalProperties": false,
+      "properties": {
+        "assignments": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Assignments",
+          "type": "object"
+        },
+        "corridor_flows": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Corridor Flows",
+          "type": "object"
+        },
+        "corridors": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Corridors",
+          "type": "object"
+        },
+        "devices": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Devices",
+          "type": "object"
+        },
+        "lower_bound": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lower Bound"
+        },
+        "optimality_scope": {
+          "enum": [
+            "FINITE_MODEL",
+            "TIME_LIMIT_INCUMBENT"
+          ],
+          "title": "Optimality Scope",
+          "type": "string"
+        },
+        "relative_gap": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Relative Gap"
+        },
+        "structure_digest": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Structure Digest",
+          "type": "string"
+        },
+        "total_cost": {
+          "maximum": 1000000000000000,
+          "minimum": 0,
+          "title": "Total Cost",
+          "type": "number"
+        },
+        "verification": {
+          "$ref": "#/$defs/Verification"
+        }
+      },
+      "required": [
+        "devices",
+        "assignments",
+        "corridors",
+        "corridor_flows",
+        "total_cost",
+        "structure_digest",
+        "verification",
+        "optimality_scope"
+      ],
+      "title": "EchoSolution",
+      "type": "object"
+    },
+    "EngineeringObject": {
+      "additionalProperties": true,
+      "properties": {
+        "code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Code"
+        },
+        "derived_from_uuid": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Derived From Uuid"
+        },
+        "display_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Display Name"
+        },
+        "evidence_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Evidence Uuids",
+          "type": "array"
+        },
+        "fw_uuid": {
+          "format": "uuid",
+          "title": "Fw Uuid",
+          "type": "string"
+        },
+        "geometry": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Geometry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "object_type": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Object Type",
+          "type": "string"
+        },
+        "properties": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Properties",
+          "type": "object"
+        },
+        "source_identity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SourceIdentity"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "state": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fw_uuid",
+        "object_type",
+        "state"
+      ],
+      "title": "EngineeringObject",
+      "type": "object"
+    },
+    "Geometry": {
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Point",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 2,
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "MultiPoint",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "LineString",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "minItems": 2,
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "MultiLineString",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "items": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 3,
+                    "minItems": 2,
+                    "type": "array"
+                  },
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Polygon",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "items": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 3,
+                    "minItems": 2,
+                    "type": "array"
+                  },
+                  "minItems": 4,
+                  "type": "array"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "MultiPolygon",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "items": {
+                    "items": {
+                      "items": {
+                        "type": "number"
+                      },
+                      "maxItems": 3,
+                      "minItems": 2,
+                      "type": "array"
+                    },
+                    "minItems": 4,
+                    "type": "array"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            }
+          }
+        }
+      ],
+      "properties": {
+        "coordinates": {
+          "items": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Coordinates",
+          "type": "array"
+        },
+        "type": {
+          "enum": [
+            "Point",
+            "MultiPoint",
+            "LineString",
+            "MultiLineString",
+            "Polygon",
+            "MultiPolygon"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "coordinates"
+      ],
+      "title": "Geometry",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "OracleFeedback": {
+      "additionalProperties": false,
+      "properties": {
+        "conflicts": {
+          "items": {
+            "$ref": "#/$defs/Conflict"
+          },
+          "title": "Conflicts",
+          "type": "array"
+        },
+        "cut_kind": {
+          "enum": [
+            "EXACT_DECISION_NO_GOOD",
+            "NONE"
+          ],
+          "title": "Cut Kind",
+          "type": "string"
+        },
+        "rejected_solution_digest": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Rejected Solution Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rejected_solution_digest",
+        "conflicts",
+        "cut_kind"
+      ],
+      "title": "OracleFeedback",
+      "type": "object"
+    },
+    "SourceIdentity": {
+      "additionalProperties": true,
+      "properties": {
+        "dataset_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Dataset Id",
+          "type": "string"
+        },
+        "native_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Native Id",
+          "type": "string"
+        },
+        "provider": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Provider",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider",
+        "dataset_id",
+        "native_id"
+      ],
+      "title": "SourceIdentity",
+      "type": "object"
+    },
+    "TopologyRelation": {
+      "additionalProperties": true,
+      "properties": {
+        "evidence_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Evidence Uuids",
+          "type": "array"
+        },
+        "from_uuid": {
+          "format": "uuid",
+          "title": "From Uuid",
+          "type": "string"
+        },
+        "fw_uuid": {
+          "format": "uuid",
+          "title": "Fw Uuid",
+          "type": "string"
+        },
+        "relation_type": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Relation Type",
+          "type": "string"
+        },
+        "state": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "State",
+          "type": "string"
+        },
+        "to_uuid": {
+          "format": "uuid",
+          "title": "To Uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fw_uuid",
+        "from_uuid",
+        "to_uuid",
+        "relation_type",
+        "state"
+      ],
+      "title": "TopologyRelation",
+      "type": "object"
+    },
+    "Verification": {
+      "additionalProperties": false,
+      "properties": {
+        "conflicts": {
+          "items": {
+            "$ref": "#/$defs/Conflict"
+          },
+          "title": "Conflicts",
+          "type": "array"
+        },
+        "corridor_flows": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Corridor Flows",
+          "type": "object"
+        },
+        "scope": {
+          "const": "DEVICE_ASSIGNMENT_CORRIDOR_SERVICE_FLOW",
+          "default": "DEVICE_ASSIGNMENT_CORRIDOR_SERVICE_FLOW",
+          "title": "Scope",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "total_cost": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Total Cost"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "Verification",
+      "type": "object"
+    }
+  },
+  "$id": "urn:fiberweave:g1:1.12:EchoPreviewData",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "artifact_manifest_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Artifact Manifest Sha256",
+      "type": "string"
+    },
+    "artifact_ref": {
+      "format": "uuid",
+      "title": "Artifact Ref",
+      "type": "string"
+    },
+    "construction_grade": {
+      "const": false,
+      "default": false,
+      "title": "Construction Grade",
+      "type": "boolean"
+    },
+    "demand_count": {
+      "title": "Demand Count",
+      "type": "integer"
+    },
+    "input_digest": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Input Digest",
+      "type": "string"
+    },
+    "layers": {
+      "items": {
+        "$ref": "#/$defs/EchoLayer"
+      },
+      "title": "Layers",
+      "type": "array"
+    },
+    "missing_items": {
+      "items": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "title": "Missing Items",
+      "type": "array"
+    },
+    "policy_digest": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Policy Digest",
+      "type": "string"
+    },
+    "policy_ref": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Policy Ref",
+      "type": "string"
+    },
+    "portfolio": {
+      "$ref": "#/$defs/EchoPortfolio"
+    },
+    "publication_status": {
+      "const": "NOT_PUBLISHED",
+      "default": "NOT_PUBLISHED",
+      "title": "Publication Status",
+      "type": "string"
+    },
+    "service_unit": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Service Unit",
+      "type": "string"
+    },
+    "service_units": {
+      "title": "Service Units",
+      "type": "integer"
+    },
+    "zero_demand_count": {
+      "title": "Zero Demand Count",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "artifact_ref",
+    "artifact_manifest_sha256",
+    "policy_ref",
+    "policy_digest",
+    "input_digest",
+    "portfolio",
+    "layers",
+    "demand_count",
+    "service_units",
+    "service_unit",
+    "zero_demand_count",
+    "missing_items"
+  ],
+  "title": "EchoPreviewData",
+  "type": "object"
+}

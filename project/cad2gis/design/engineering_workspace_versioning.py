@@ -90,7 +90,9 @@ def _selected_candidates(
             "Select at least one candidate", code="DRAFT_CANDIDATE_SELECTION_INVALID"
         )
     normalized = tuple(str(value).strip() for value in selected_candidate_ids)
-    if any(not value for value in normalized) or len(normalized) != len(set(normalized)):
+    if any(not value for value in normalized) or len(normalized) != len(
+        set(normalized)
+    ):
         raise ReviewError(
             "Candidate selection is invalid", code="DRAFT_CANDIDATE_SELECTION_INVALID"
         )
@@ -148,19 +150,16 @@ def _validate_evidence_binding(
             "DRAFT_EVIDENCE_BINDING_STALE",
             code="DRAFT_EVIDENCE_BINDING_STALE",
         )
-    if (
-        scenario.input_version != session.workspace.manifest.get("public_digest")
-        or scenario.rule_version != option.scorecard.get("policy_digest")
-    ):
+    if scenario.input_version != session.workspace.manifest.get(
+        "public_digest"
+    ) or scenario.rule_version != option.scorecard.get("policy_digest"):
         raise ReviewError(
             "DRAFT_EVIDENCE_BINDING_STALE",
             code="DRAFT_EVIDENCE_BINDING_STALE",
         )
 
 
-def _subset_scenario(
-    scenario: Scenario, selected_candidate_ids: set[str]
-) -> Scenario:
+def _subset_scenario(scenario: Scenario, selected_candidate_ids: set[str]) -> Scenario:
     record = scenario.to_record()
     record["candidate_objects"] = [
         candidate
@@ -181,6 +180,47 @@ def _subset_scenario(
     return Scenario.from_record(record)
 
 
+def prepare_engineering_draft(
+    session: EngineeringReviewSession,
+    selected_candidate_ids: Sequence[str],
+    *,
+    actor: str,
+) -> dict[str, object]:
+    """Derive the exact draft identity without creating files or repairing caches."""
+    if not isinstance(session, EngineeringReviewSession):
+        raise ReviewError("Draft session is invalid", code="DRAFT_SESSION_INVALID")
+    if not isinstance(actor, str) or not actor.strip():
+        raise ReviewError("DRAFT_ACTOR_REQUIRED", code="DRAFT_ACTOR_REQUIRED")
+    option_key, scenario, selected = _selected_candidates(
+        session, selected_candidate_ids
+    )
+    _validate_evidence_binding(session, option_key, scenario)
+    selected_ids = tuple(sorted(candidate.candidate_id for candidate in selected))
+    subset = _subset_scenario(scenario, set(selected_ids))
+    content_basis = {
+        "workspace_id": session.workspace.workspace_id,
+        "workspace_business_digest": session.workspace.business_digest,
+        "option_key": option_key,
+        "review_journal_digest": str(session.summary()["journal_digest"]),
+        "actor": actor.strip(),
+        "output_crs": session.workspace.output_crs,
+        "selected_candidate_ids": list(selected_ids),
+        "candidate_records": [
+            candidate.to_record()
+            for candidate in sorted(selected, key=lambda item: item.candidate_id)
+        ],
+        "scenario": subset.to_record(),
+        "publication_status": "NOT_PUBLISHED",
+        "construction_grade": False,
+    }
+    content_digest = _digest(content_basis)
+    return {
+        "content_basis": content_basis,
+        "content_digest": content_digest,
+        "version_id": f"DRAFT-{content_digest[:20]}",
+    }
+
+
 def create_engineering_draft(
     session: EngineeringReviewSession,
     selected_candidate_ids: Sequence[str],
@@ -191,6 +231,10 @@ def create_engineering_draft(
 
     if not isinstance(session, EngineeringReviewSession):
         raise ReviewError("Draft session is invalid", code="DRAFT_SESSION_INVALID")
+    if not session.workspace.writable:
+        raise ReviewError(
+            "Draft session is read-only", code="REVIEW_WORKSPACE_READ_ONLY"
+        )
     if not isinstance(actor, str) or not actor.strip():
         raise ReviewError("DRAFT_ACTOR_REQUIRED", code="DRAFT_ACTOR_REQUIRED")
     try:
@@ -208,33 +252,13 @@ def create_engineering_draft(
         raise ReviewError(
             "Draft workspace identity changed", code="DRAFT_WORKSPACE_CONFLICT"
         )
-    option_key, scenario, selected = _selected_candidates(
-        session, selected_candidate_ids
-    )
-    _validate_evidence_binding(session, option_key, scenario)
-    selected_ids = tuple(sorted(candidate.candidate_id for candidate in selected))
-    selected_set = set(selected_ids)
-    subset = _subset_scenario(scenario, selected_set)
-    journal_digest = str(session.summary()["journal_digest"])
-    candidate_records = [
-        candidate.to_record()
-        for candidate in sorted(selected, key=lambda item: item.candidate_id)
-    ]
-    content_basis = {
-        "workspace_id": session.workspace.workspace_id,
-        "workspace_business_digest": session.workspace.business_digest,
-        "option_key": option_key,
-        "review_journal_digest": journal_digest,
-        "actor": actor.strip(),
-        "output_crs": session.workspace.output_crs,
-        "selected_candidate_ids": list(selected_ids),
-        "candidate_records": candidate_records,
-        "scenario": subset.to_record(),
-        "publication_status": "NOT_PUBLISHED",
-        "construction_grade": False,
-    }
-    content_digest = _digest(content_basis)
-    version_id = f"DRAFT-{content_digest[:20]}"
+    plan = prepare_engineering_draft(session, selected_candidate_ids, actor=actor)
+    content_basis = plan["content_basis"]
+    option_key = content_basis["option_key"]
+    selected_ids = tuple(content_basis["selected_candidate_ids"])
+    subset = Scenario.from_record(content_basis["scenario"])
+    journal_digest = content_basis["review_journal_digest"]
+    content_digest, version_id = plan["content_digest"], plan["version_id"]
     versions_root = session.workspace.path / "versions"
     destination = versions_root / version_id
     if destination.exists() or destination.is_symlink():
@@ -319,7 +343,11 @@ def load_engineering_draft(path: str | Path) -> EngineeringDraftVersion:
         raise ReviewError("Draft manifest is invalid", code="DRAFT_MANIFEST_INVALID")
     for name, expected in files.items():
         payload = root / name
-        if payload.is_symlink() or not payload.is_file() or _fingerprint(payload) != expected:
+        if (
+            payload.is_symlink()
+            or not payload.is_file()
+            or _fingerprint(payload) != expected
+        ):
             raise ReviewError(
                 "DRAFT_FILE_FINGERPRINT_MISMATCH",
                 code="DRAFT_FILE_FINGERPRINT_MISMATCH",
@@ -409,4 +437,3 @@ def load_engineering_draft(path: str | Path) -> EngineeringDraftVersion:
         manifest=MappingProxyType(manifest),
         approved_candidates=MappingProxyType(approved),
     )
-

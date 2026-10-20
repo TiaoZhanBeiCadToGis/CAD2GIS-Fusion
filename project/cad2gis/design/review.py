@@ -20,12 +20,12 @@ no persistence, multi-user approval, revalidation API, or publication authority.
 
 from __future__ import annotations
 
+import json
 from collections import defaultdict, deque
 from collections.abc import Mapping, Sequence
 from dataclasses import fields
 from datetime import datetime, timezone
 from enum import Enum
-import json
 from threading import RLock
 from typing import Any
 from uuid import uuid4
@@ -43,7 +43,6 @@ from .models import (
     Scenario,
 )
 from .qgis_adapter import DesignQgisAdapter, QgisReviewAction, QgisReviewRequest
-
 
 Candidate = CandidateObject | CandidateRelation
 
@@ -308,7 +307,7 @@ class ReviewService:
                 if type(stored["revision_after"]) is not int or stored["revision_after"] != revision + 1:
                     raise ReviewError("Persisted transaction revision_after is out of sequence")
 
-                expected = self._prepare(intent)
+                expected = self._prepare(intent, legacy_lock_status=True)
                 transitions = expected.pop("transitions")
                 expected_keys = set(expected) | required_audit
                 if set(stored) != expected_keys:
@@ -381,7 +380,7 @@ class ReviewService:
             self._revisions[scenario.scenario_id] = revision + 1
             return _json_copy(stored)
 
-    def _prepare(self, intent: QgisReviewRequest) -> dict[str, Any]:
+    def _prepare(self, intent: QgisReviewRequest, *, legacy_lock_status=False) -> dict[str, Any]:
         scenario = self._scenario(intent.scenario_id)
         if (intent.expected_input_version, intent.expected_rule_version) != (
             scenario.input_version, scenario.rule_version
@@ -414,12 +413,20 @@ class ReviewService:
                     candidate_id=intent.candidate_id,
                 )
             prior = active[-1]
+            if (
+                prior["action"] == "UNLOCK"
+                and intent.actor != prior["actor"]
+            ):
+                raise ReviewError(
+                    "Only the original lock owner may undo a release",
+                    code="REVIEW_LOCK_OWNER_CONFLICT",
+                )
             result.update(
                 after=prior["before"], undo_of=prior["decision_id"],
                 affected_object_ids=prior["affected_object_ids"],
                 affected_source_object_ids=prior["affected_source_object_ids"],
                 impact_links=prior["impact_links"], invalidated_candidate_ids=[],
-                requires_revalidation=any(
+                requires_revalidation=prior["action"] == "UNLOCK" or any(
                     constraint["details"].get("review_invalidation")
                     for key in ("candidate_objects", "candidate_relations")
                     for candidate in prior["before"][key]
@@ -428,6 +435,37 @@ class ReviewService:
             )
             return result
 
+        if intent.action is QgisReviewAction.UNLOCK:
+            return self._prepare_unlock(scenario, intent, result)
+
+        stage_locks = scenario.metadata.get("staged_manual_locks", {})
+        if not isinstance(stage_locks, Mapping):
+            raise ReviewError("Invalid stage LOCK metadata", code="REVIEW_STATE_CONFLICT")
+        if not legacy_lock_status and intent.candidate_id in stage_locks and intent.action in {
+            QgisReviewAction.ACCEPT, QgisReviewAction.NEEDS_INFORMATION,
+        }:
+            raise ReviewError("Release protection before changing the reviewed value", code="REVIEW_LOCK_CONFLICT")
+
+        choices = scenario.metadata.get("staged_review_choices", {})
+        if not isinstance(choices, Mapping):
+            raise ReviewError("Invalid stage choices", code="REVIEW_STAGE_STATE_INVALID")
+        for choice in choices.values():
+            if (
+                not isinstance(choice, Mapping)
+                or not isinstance(choice.get("decision"), Mapping)
+                or not isinstance(choice.get("blocked_candidate_ids"), list)
+            ):
+                raise ReviewError("Invalid stage choices", code="REVIEW_STAGE_STATE_INVALID")
+            if (
+                choice["decision"].get("decision") == "NEEDS_INFORMATION"
+                and intent.candidate_id in choice["blocked_candidate_ids"]
+                and intent.action in {QgisReviewAction.ACCEPT, QgisReviewAction.MODIFY}
+            ):
+                raise ReviewError(
+                    "Resolve the original stage information request before downstream approval",
+                    code="REVIEW_STAGE_INFORMATION_REQUIRED",
+                    candidate_id=intent.candidate_id,
+                )
         after = _scenario_copy(scenario)
         candidates = _candidates(after)
         candidate = candidates[intent.candidate_id]
@@ -447,6 +485,14 @@ class ReviewService:
         invalidates = intent.action in {QgisReviewAction.MODIFY, QgisReviewAction.REJECT}
         if invalidates:
             affected, source_ids, links = self._impact(scenario, after, intent.candidate_id)
+            stage_locks = scenario.metadata.get("staged_manual_locks", {})
+            if not isinstance(stage_locks, Mapping):
+                raise ReviewError("Invalid stage LOCK metadata", code="REVIEW_STATE_CONFLICT")
+            if set(stage_locks) & {intent.candidate_id, *affected}:
+                raise ReviewError(
+                    "Stage LOCK protects the candidate or affected dependencies",
+                    code="REVIEW_LOCK_CONFLICT", candidate_id=intent.candidate_id,
+                )
             protected = [cid for cid in affected if cid != intent.candidate_id and
                          candidates[cid].design_status in {
                              DesignStatus.APPROVED, DesignStatus.PUBLISHED
@@ -477,6 +523,43 @@ class ReviewService:
             affected_source_object_ids=source_ids, impact_links=links,
             invalidated_candidate_ids=affected if invalidates else [],
             requires_revalidation=invalidates,
+        )
+        return result
+
+    def _prepare_unlock(self, scenario, intent, result):
+        from cad2gis.scene.models import fingerprint
+
+        locks = scenario.metadata.get("staged_manual_locks", {})
+        lock = locks.get(intent.candidate_id) if isinstance(locks, Mapping) else None
+        if lock is None:
+            raise ReviewError("No persisted stage lock", code="REVIEW_LOCK_NOT_FOUND")
+        if not isinstance(lock, Mapping) or not all(
+            isinstance(lock.get(key), str) and lock[key].strip()
+            for key in ("actor", "reason", "stage_run_id", "value_digest")
+        ):
+            raise ReviewError("Invalid persisted lock", code="REVIEW_LOCK_CHANGED")
+        if intent.actor != lock["actor"]:
+            raise ReviewError("Original lock owner required", code="REVIEW_LOCK_OWNER_CONFLICT")
+        if fingerprint(dict(lock)) != intent.lock_digest:
+            raise ReviewError("Persisted lock source changed", code="REVIEW_LOCK_CHANGED")
+        candidate = _candidates(scenario)[intent.candidate_id]
+        if fingerprint(candidate.to_record()) != lock["value_digest"]:
+            raise ReviewError("Locked candidate changed", code="REVIEW_LOCK_VALUE_CHANGED")
+        after = _scenario_copy(scenario)
+        after.metadata["staged_manual_locks"].pop(intent.candidate_id)
+        releases = after.metadata.setdefault("staged_lock_releases", [])
+        if not isinstance(releases, list):
+            raise ReviewError("Invalid release history", code="REVIEW_STATE_CONFLICT")
+        releases.append({
+            "candidate_id": intent.candidate_id, "lock": _json_copy(lock),
+            "lock_digest": intent.lock_digest, "actor": intent.actor,
+            "reason": intent.reason,
+        })
+        affected, source_ids, links = self._impact(scenario, after, intent.candidate_id)
+        result.update(
+            after=after.to_record(), affected_object_ids=affected,
+            affected_source_object_ids=source_ids, impact_links=links,
+            invalidated_candidate_ids=[], requires_revalidation=True,
         )
         return result
 

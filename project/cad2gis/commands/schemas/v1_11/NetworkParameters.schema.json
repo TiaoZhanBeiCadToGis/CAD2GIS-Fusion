@@ -1,0 +1,31 @@
+{
+  "$id": "urn:fiberweave:g1:1.11:NetworkParameters",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "automation_level": {
+      "const": "L0",
+      "default": "L0",
+      "title": "Automation Level",
+      "type": "string"
+    },
+    "policy_ref": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Policy Ref",
+      "type": "string"
+    },
+    "timeout_seconds": {
+      "default": 120,
+      "maximum": 1800,
+      "minimum": 1,
+      "title": "Timeout Seconds",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "policy_ref"
+  ],
+  "title": "NetworkParameters",
+  "type": "object"
+}

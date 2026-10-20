@@ -1,0 +1,73 @@
+{
+  "$id": "urn:fiberweave:g1:1.10:BuildPackageParameters",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "confirm_admin": {
+            "const": true
+          }
+        },
+        "required": [
+          "confirm_admin"
+        ]
+      },
+      "then": {
+        "properties": {
+          "admin_area_uuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "admin_area_uuid"
+        ]
+      }
+    }
+  ],
+  "properties": {
+    "admin_area_uuid": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Admin Area Uuid"
+    },
+    "confirm_admin": {
+      "default": false,
+      "title": "Confirm Admin",
+      "type": "boolean"
+    },
+    "mapping_ref": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Mapping Ref"
+    },
+    "source_uuids": {
+      "items": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "title": "Source Uuids",
+      "type": "array"
+    }
+  },
+  "title": "BuildPackageParameters",
+  "type": "object"
+}

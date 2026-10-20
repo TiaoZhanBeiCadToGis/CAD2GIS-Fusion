@@ -8,14 +8,14 @@ fact layers.
 
 from __future__ import annotations
 
+import json
+import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from enum import Enum
-import json
 from typing import Any
 
 from .models import CandidateObject, CandidateRelation, Scenario, ScoreBreakdown
-
 
 Candidate = CandidateObject | CandidateRelation
 
@@ -26,6 +26,7 @@ class QgisReviewAction(str, Enum):
     REJECT = "REJECT"
     NEEDS_INFORMATION = "NEEDS_INFORMATION"
     UNDO = "UNDO"
+    UNLOCK = "UNLOCK"
 
 
 QGIS_INTERFACE_ACTIONS = (
@@ -78,6 +79,7 @@ class QgisReviewRequest:
     missing_information: list[str] = field(default_factory=list)
     responsible_role: str | None = None
     decision_id: str | None = None
+    lock_digest: str | None = None
 
     def __post_init__(self) -> None:
         self.scenario_id = _require_text(self.scenario_id, "scenario_id")
@@ -116,9 +118,17 @@ class QgisReviewRequest:
                 raise ValueError("NEEDS_INFORMATION requires responsible_role")
         if self.action is QgisReviewAction.UNDO and self.decision_id is None:
             raise ValueError("UNDO requires decision_id")
+        if self.action is QgisReviewAction.UNLOCK:
+            if not isinstance(self.lock_digest, str) or not re.fullmatch(
+                r"[0-9a-fA-F]{64}", self.lock_digest
+            ):
+                raise ValueError("UNLOCK requires the complete original lock digest")
+            self.lock_digest = self.lock_digest.lower()
+        elif self.lock_digest is not None:
+            raise ValueError("lock_digest belongs only to UNLOCK")
 
     def to_record(self) -> dict[str, Any]:
-        return {
+        result = {
             "scenario_id": self.scenario_id,
             "candidate_id": self.candidate_id,
             "action": self.action.value,
@@ -131,6 +141,9 @@ class QgisReviewRequest:
             "responsible_role": self.responsible_role,
             "decision_id": self.decision_id,
         }
+        if self.action is QgisReviewAction.UNLOCK:
+            result["lock_digest"] = self.lock_digest
+        return result
 
 
 class DesignQgisAdapter:

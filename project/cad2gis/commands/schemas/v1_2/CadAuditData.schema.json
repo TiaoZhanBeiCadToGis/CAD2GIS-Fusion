@@ -1,0 +1,36 @@
+{
+  "$id": "urn:fiberweave:g1:1.2:CadAuditData",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "audit_status": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "UNVERIFIABLE"
+      ],
+      "title": "Audit Status",
+      "type": "string"
+    },
+    "losses": {
+      "items": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "title": "Losses",
+      "type": "array"
+    },
+    "physical_partition_confirmed": {
+      "title": "Physical Partition Confirmed",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "audit_status",
+    "losses",
+    "physical_partition_confirmed"
+  ],
+  "title": "CadAuditData",
+  "type": "object"
+}

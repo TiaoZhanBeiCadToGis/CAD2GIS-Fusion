@@ -1,0 +1,377 @@
+{
+  "$defs": {
+    "AccessLink": {
+      "additionalProperties": false,
+      "properties": {
+        "cost": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Cost",
+          "type": "number"
+        },
+        "demand_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Demand Id",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "site_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Site Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "demand_id",
+        "site_id",
+        "cost",
+        "evidence_refs"
+      ],
+      "title": "AccessLink",
+      "type": "object"
+    },
+    "Corridor": {
+      "additionalProperties": false,
+      "properties": {
+        "corridor_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Corridor Id",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "evidence_status": {
+          "enum": [
+            "SOURCE_CONFIRMED",
+            "RESEARCH_ASSUMPTION"
+          ],
+          "title": "Evidence Status",
+          "type": "string"
+        },
+        "fixed_cost": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Fixed Cost",
+          "type": "number"
+        },
+        "from_node": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "From Node",
+          "type": "string"
+        },
+        "specifications": {
+          "items": {
+            "$ref": "#/$defs/Specification"
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "title": "Specifications",
+          "type": "array"
+        },
+        "to_node": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "To Node",
+          "type": "string"
+        }
+      },
+      "required": [
+        "corridor_id",
+        "from_node",
+        "to_node",
+        "fixed_cost",
+        "specifications",
+        "evidence_refs",
+        "evidence_status"
+      ],
+      "title": "Corridor",
+      "type": "object"
+    },
+    "Demand": {
+      "additionalProperties": false,
+      "properties": {
+        "demand_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Demand Id",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "units": {
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Units",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "demand_id",
+        "units",
+        "evidence_refs"
+      ],
+      "title": "Demand",
+      "type": "object"
+    },
+    "Site": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence_refs": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "node_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Node Id",
+          "type": "string"
+        },
+        "site_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Site Id",
+          "type": "string"
+        },
+        "specifications": {
+          "items": {
+            "$ref": "#/$defs/Specification"
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "title": "Specifications",
+          "type": "array"
+        }
+      },
+      "required": [
+        "site_id",
+        "node_id",
+        "specifications",
+        "evidence_refs"
+      ],
+      "title": "Site",
+      "type": "object"
+    },
+    "Specification": {
+      "additionalProperties": false,
+      "properties": {
+        "capacity": {
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Capacity",
+          "type": "integer"
+        },
+        "cost": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Cost",
+          "type": "number"
+        },
+        "spec_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Spec Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "spec_id",
+        "capacity",
+        "cost"
+      ],
+      "title": "Specification",
+      "type": "object"
+    }
+  },
+  "$id": "urn:fiberweave:g1:1.12:EchoProblem",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "corridors": {
+      "items": {
+        "$ref": "#/$defs/Corridor"
+      },
+      "maxItems": 2048,
+      "title": "Corridors",
+      "type": "array"
+    },
+    "cost_unit": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Cost Unit",
+      "type": "string"
+    },
+    "demands": {
+      "items": {
+        "$ref": "#/$defs/Demand"
+      },
+      "maxItems": 256,
+      "minItems": 1,
+      "title": "Demands",
+      "type": "array"
+    },
+    "fixed_assignments": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Fixed Assignments",
+      "type": "object"
+    },
+    "fixed_corridors": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "title": "Fixed Corridors",
+      "type": "object"
+    },
+    "fixed_devices": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "title": "Fixed Devices",
+      "type": "object"
+    },
+    "links": {
+      "items": {
+        "$ref": "#/$defs/AccessLink"
+      },
+      "maxItems": 16384,
+      "title": "Links",
+      "type": "array"
+    },
+    "missing_items": {
+      "items": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "title": "Missing Items",
+      "type": "array"
+    },
+    "nodes": {
+      "items": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "maxItems": 256,
+      "minItems": 1,
+      "title": "Nodes",
+      "type": "array"
+    },
+    "policy_ref": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Policy Ref",
+      "type": "string"
+    },
+    "policy_version": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Policy Version",
+      "type": "string"
+    },
+    "problem_id": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Problem Id",
+      "type": "string"
+    },
+    "root": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Root",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "service_unit": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Service Unit",
+      "type": "string"
+    },
+    "sites": {
+      "items": {
+        "$ref": "#/$defs/Site"
+      },
+      "maxItems": 128,
+      "minItems": 1,
+      "title": "Sites",
+      "type": "array"
+    },
+    "source_digest": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Source Digest",
+      "type": "string"
+    }
+  },
+  "required": [
+    "problem_id",
+    "source_digest",
+    "policy_ref",
+    "policy_version",
+    "cost_unit",
+    "service_unit",
+    "root",
+    "nodes",
+    "demands",
+    "sites",
+    "links",
+    "corridors"
+  ],
+  "title": "EchoProblem",
+  "type": "object"
+}

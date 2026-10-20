@@ -1,0 +1,370 @@
+{
+  "contract_version": "1.4",
+  "examples": [
+    {
+      "result": {
+        "command_id": "topology.assemble_preview",
+        "contract_version": "1.4",
+        "data": {
+          "artifact_manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "artifact_ref": "00000000-0000-0000-0000-000000000384",
+          "business_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "capacity_check_count": 1,
+          "capacity_checks": [
+            {
+              "allocatable_quantity": null,
+              "allocated": 4,
+              "capacity": 4,
+              "consumer_count": 1,
+              "evidence_uuids": [
+                "00000000-0000-0000-0000-000000000032",
+                "00000000-0000-0000-0000-000000000033",
+                "00000000-0000-0000-0000-000000000034",
+                "00000000-0000-0000-0000-000000000035",
+                "00000000-0000-0000-0000-000000000036"
+              ],
+              "known_demand": 4,
+              "missing_items": [],
+              "relation_uuids": [
+                "00000000-0000-0000-0000-000000000028"
+              ],
+              "resource_uuid": "00000000-0000-0000-0000-000000000002",
+              "rule_id": "SYNTHETIC_PORT_CAPACITY",
+              "status": "PASS",
+              "unit": "PORT"
+            }
+          ],
+          "carrier_component_count": 0,
+          "confirmed_relation_count": 2,
+          "has_more": false,
+          "inventory_fingerprint": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "issue_count": 1,
+          "issues": [
+            {
+              "blocks_publication": false,
+              "evidence_uuids": [],
+              "fw_uuid": "00000000-0000-0000-0000-000000000046",
+              "message_key": "topology.missing_carrier_route",
+              "object_uuids": [
+                "00000000-0000-0000-0000-000000000003"
+              ],
+              "rule_id": "MISSING_CARRIER_ROUTE",
+              "severity": "WARNING"
+            }
+          ],
+          "l0_candidate_count": 1,
+          "l0_candidates": [
+            {
+              "automation_level": "L0",
+              "candidate_uuid": "00000000-0000-0000-0000-000000000050",
+              "endpoint_field": "EXTREMITE",
+              "evidence_uuids": [
+                "00000000-0000-0000-0000-00000000001f"
+              ],
+              "from_uuid": "00000000-0000-0000-0000-000000000003",
+              "relation_type": "CABLE_ENDPOINT",
+              "requires_human_review": true,
+              "rule_version": "synthetic-assembly/1",
+              "source_fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "state": "CANDIDATE",
+              "to_uuid": "00000000-0000-0000-0000-000000000002"
+            }
+          ],
+          "missing_items": [
+            "FIBRE_CONNECTIONS_NOT_REEVALUATED",
+            "IMPACT_NOT_EVALUATED",
+            "L1_L2_L3_NOT_IMPLEMENTED"
+          ],
+          "network_fingerprint": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "object_count": 5,
+          "optical_component_count": 2,
+          "policy_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "publication_status": "NOT_PUBLISHED",
+          "zpm_check_count": 1,
+          "zpm_checks": [
+            {
+              "covering_zone_uuids": [
+                "00000000-0000-0000-0000-000000000005"
+              ],
+              "kind": "PREMISE_COVERAGE",
+              "missing_items": [],
+              "object_uuid": "00000000-0000-0000-0000-000000000004",
+              "root_uuids": [],
+              "status": "PASS"
+            }
+          ]
+        },
+        "error": null,
+        "input_role": "EXISTING_NETWORK_REVIEW",
+        "page": null,
+        "preview": {
+          "artifact_binding_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "command_id": "topology.assemble_preview",
+          "context": {
+            "project_crs": "EPSG:3857",
+            "project_uuid": "00000000-0000-0000-0000-000000000064",
+            "revision": 0,
+            "scene_fingerprint": "1111111111111111111111111111111111111111111111111111111111111111",
+            "scene_uuid": "00000000-0000-0000-0000-000000000065",
+            "selection": [],
+            "versions": {
+              "evidence_model": "1.0",
+              "format": "1.0",
+              "producer": "synthetic-transport-example",
+              "ruleset": "synthetic-network-rules/1",
+              "schema": "1.0",
+              "source_profile": "synthetic-source/1"
+            }
+          },
+          "contract_version": "1.4",
+          "diff": [],
+          "diff_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "expires_at": "2030-01-01T00:00:00Z",
+          "intent_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "map_geometries": [],
+          "preview_id": "00000000-0000-0000-0000-000000000384",
+          "provenance": "REAL",
+          "request_id": "00000000-0000-0000-0000-00000000038e",
+          "requires_approval": false,
+          "validation": {
+            "blocking_count": 0,
+            "issue_uuids": [
+              "00000000-0000-0000-0000-000000000046"
+            ],
+            "status": "UNVERIFIABLE"
+          }
+        },
+        "provenance": "REAL",
+        "receipt": null,
+        "request_id": "00000000-0000-0000-0000-00000000038e",
+        "sample_kind": "SYNTHETIC_TEST",
+        "status": "PREVIEW"
+      }
+    },
+    {
+      "result": {
+        "command_id": "gap.generate_candidates",
+        "contract_version": "1.4",
+        "data": {
+          "artifact_manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "artifact_ref": "00000000-0000-0000-0000-000000000384",
+          "business_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "capacity_check_count": 1,
+          "capacity_checks": [
+            {
+              "allocatable_quantity": null,
+              "allocated": 4,
+              "capacity": 4,
+              "consumer_count": 1,
+              "evidence_uuids": [
+                "00000000-0000-0000-0000-000000000032",
+                "00000000-0000-0000-0000-000000000033",
+                "00000000-0000-0000-0000-000000000034",
+                "00000000-0000-0000-0000-000000000035",
+                "00000000-0000-0000-0000-000000000036"
+              ],
+              "known_demand": 4,
+              "missing_items": [],
+              "relation_uuids": [
+                "00000000-0000-0000-0000-000000000028"
+              ],
+              "resource_uuid": "00000000-0000-0000-0000-000000000002",
+              "rule_id": "SYNTHETIC_PORT_CAPACITY",
+              "status": "PASS",
+              "unit": "PORT"
+            }
+          ],
+          "carrier_component_count": 0,
+          "confirmed_relation_count": 2,
+          "has_more": false,
+          "inventory_fingerprint": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "issue_count": 1,
+          "issues": [
+            {
+              "blocks_publication": false,
+              "evidence_uuids": [],
+              "fw_uuid": "00000000-0000-0000-0000-000000000046",
+              "message_key": "topology.missing_carrier_route",
+              "object_uuids": [
+                "00000000-0000-0000-0000-000000000003"
+              ],
+              "rule_id": "MISSING_CARRIER_ROUTE",
+              "severity": "WARNING"
+            }
+          ],
+          "l0_candidate_count": 1,
+          "l0_candidates": [
+            {
+              "automation_level": "L0",
+              "candidate_uuid": "00000000-0000-0000-0000-000000000050",
+              "endpoint_field": "EXTREMITE",
+              "evidence_uuids": [
+                "00000000-0000-0000-0000-00000000001f"
+              ],
+              "from_uuid": "00000000-0000-0000-0000-000000000003",
+              "relation_type": "CABLE_ENDPOINT",
+              "requires_human_review": true,
+              "rule_version": "synthetic-assembly/1",
+              "source_fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "state": "CANDIDATE",
+              "to_uuid": "00000000-0000-0000-0000-000000000002"
+            }
+          ],
+          "missing_items": [
+            "FIBRE_CONNECTIONS_NOT_REEVALUATED",
+            "IMPACT_NOT_EVALUATED",
+            "L1_L2_L3_NOT_IMPLEMENTED"
+          ],
+          "network_fingerprint": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "object_count": 5,
+          "optical_component_count": 2,
+          "policy_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "publication_status": "NOT_PUBLISHED",
+          "zpm_check_count": 1,
+          "zpm_checks": [
+            {
+              "covering_zone_uuids": [
+                "00000000-0000-0000-0000-000000000005"
+              ],
+              "kind": "PREMISE_COVERAGE",
+              "missing_items": [],
+              "object_uuid": "00000000-0000-0000-0000-000000000004",
+              "root_uuids": [],
+              "status": "PASS"
+            }
+          ]
+        },
+        "error": null,
+        "input_role": "EXISTING_NETWORK_REVIEW",
+        "page": null,
+        "preview": {
+          "artifact_binding_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "command_id": "gap.generate_candidates",
+          "context": {
+            "project_crs": "EPSG:3857",
+            "project_uuid": "00000000-0000-0000-0000-000000000064",
+            "revision": 0,
+            "scene_fingerprint": "1111111111111111111111111111111111111111111111111111111111111111",
+            "scene_uuid": "00000000-0000-0000-0000-000000000065",
+            "selection": [],
+            "versions": {
+              "evidence_model": "1.0",
+              "format": "1.0",
+              "producer": "synthetic-transport-example",
+              "ruleset": "synthetic-network-rules/1",
+              "schema": "1.0",
+              "source_profile": "synthetic-source/1"
+            }
+          },
+          "contract_version": "1.4",
+          "diff": [],
+          "diff_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "expires_at": "2030-01-01T00:00:00Z",
+          "intent_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "map_geometries": [],
+          "preview_id": "00000000-0000-0000-0000-000000000384",
+          "provenance": "REAL",
+          "request_id": "00000000-0000-0000-0000-00000000038f",
+          "requires_approval": false,
+          "validation": {
+            "blocking_count": 0,
+            "issue_uuids": [
+              "00000000-0000-0000-0000-000000000046"
+            ],
+            "status": "UNVERIFIABLE"
+          }
+        },
+        "provenance": "REAL",
+        "receipt": null,
+        "request_id": "00000000-0000-0000-0000-00000000038f",
+        "sample_kind": "SYNTHETIC_TEST",
+        "status": "PREVIEW"
+      }
+    },
+    {
+      "result": {
+        "command_id": "trace.run",
+        "contract_version": "1.4",
+        "data": {
+          "algorithm_version": "network-trace/1.0",
+          "coverage": "CONFIRMED_SUBGRAPH_ONLY",
+          "direction": "BOTH",
+          "evidence_records": [
+            {
+              "confidence": null,
+              "confirmed": true,
+              "field_name": "connection",
+              "fw_uuid": "00000000-0000-0000-0000-00000000001e",
+              "grade": "SOURCE_STRUCTURED",
+              "normalized_value": {
+                "from_uuid": "00000000-0000-0000-0000-000000000003",
+                "to_uuid": "00000000-0000-0000-0000-000000000001"
+              },
+              "object_uuid": "00000000-0000-0000-0000-000000000014",
+              "raw_value": null,
+              "rule_id": "SYNTHETIC_JOIN",
+              "rule_version": "1",
+              "source_entity_id": "synthetic-join-row",
+              "source_uuid": "00000000-0000-0000-0000-00000000000a"
+            }
+          ],
+          "evidence_uuids": [
+            "00000000-0000-0000-0000-00000000001e"
+          ],
+          "fibre_trace": null,
+          "level": "NETWORK",
+          "members": [
+            {
+              "fw_uuid": "00000000-0000-0000-0000-000000000003",
+              "kind": "CABLE"
+            },
+            {
+              "fw_uuid": "00000000-0000-0000-0000-000000000001",
+              "kind": "SITE"
+            },
+            {
+              "fw_uuid": "00000000-0000-0000-0000-000000000014",
+              "kind": "TOPOLOGY_RELATION"
+            }
+          ],
+          "missing_items": [],
+          "native_context_fingerprint": null,
+          "network_fingerprint": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "object_details": null,
+          "object_uuids": [
+            "00000000-0000-0000-0000-000000000001",
+            "00000000-0000-0000-0000-000000000003"
+          ],
+          "path_to_target": [],
+          "relation_uuids": [
+            "00000000-0000-0000-0000-000000000014"
+          ],
+          "source_fingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "start_uuid": "00000000-0000-0000-0000-000000000003",
+          "status": "UNVERIFIABLE",
+          "stops": [
+            {
+              "at_uuid": "00000000-0000-0000-0000-000000000003",
+              "reason": "CANDIDATE_CONNECTION_NOT_TRAVERSED",
+              "relation_uuid": "00000000-0000-0000-0000-000000000050"
+            }
+          ],
+          "target_uuids": [],
+          "trace_fingerprint": "907754bf92c051d19d5194d6bc4ee7ffc04d570955388662911bf9d996e17f15",
+          "truncated": false
+        },
+        "error": null,
+        "input_role": "EXISTING_NETWORK_REVIEW",
+        "page": null,
+        "preview": null,
+        "provenance": "REAL",
+        "receipt": null,
+        "request_id": "00000000-0000-0000-0000-000000000390",
+        "sample_kind": "SYNTHETIC_TEST",
+        "status": "SUCCEEDED"
+      }
+    }
+  ],
+  "purpose": "Synthetic transport examples; actual worker derivation is tested separately.",
+  "sample_kind": "SYNTHETIC_TEST"
+}

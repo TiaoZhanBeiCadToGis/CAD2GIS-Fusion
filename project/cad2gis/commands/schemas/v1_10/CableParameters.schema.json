@@ -1,0 +1,17 @@
+{
+  "$id": "urn:fiberweave:g1:1.10:CableParameters",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "cable_uuid": {
+      "format": "uuid",
+      "title": "Cable Uuid",
+      "type": "string"
+    }
+  },
+  "required": [
+    "cable_uuid"
+  ],
+  "title": "CableParameters",
+  "type": "object"
+}

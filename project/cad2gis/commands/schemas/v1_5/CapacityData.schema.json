@@ -1,0 +1,264 @@
+{
+  "$defs": {
+    "CapacityLedger": {
+      "additionalProperties": false,
+      "properties": {
+        "capacity": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Capacity"
+        },
+        "connection": {
+          "$ref": "#/$defs/ConnectionLedger"
+        },
+        "design_eligible": {
+          "title": "Design Eligible",
+          "type": "boolean"
+        },
+        "issue_codes": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Issue Codes",
+          "type": "array"
+        },
+        "service": {
+          "$ref": "#/$defs/ServiceLedger"
+        }
+      },
+      "required": [
+        "capacity",
+        "service",
+        "connection",
+        "design_eligible",
+        "issue_codes"
+      ],
+      "title": "CapacityLedger",
+      "type": "object"
+    },
+    "CapacitySummary": {
+      "additionalProperties": false,
+      "properties": {
+        "available_confirmed_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Available Confirmed Count"
+        },
+        "capacity": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Capacity"
+        },
+        "connected_count": {
+          "title": "Connected Count",
+          "type": "integer"
+        },
+        "design_eligible": {
+          "title": "Design Eligible",
+          "type": "boolean"
+        },
+        "issue_codes": {
+          "items": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Issue Codes",
+          "type": "array"
+        },
+        "reserved_count": {
+          "title": "Reserved Count",
+          "type": "integer"
+        },
+        "unknown_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Unknown Count"
+        },
+        "used_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Used Count"
+        }
+      },
+      "required": [
+        "capacity",
+        "used_count",
+        "available_confirmed_count",
+        "reserved_count",
+        "connected_count",
+        "unknown_count",
+        "design_eligible",
+        "issue_codes"
+      ],
+      "title": "CapacitySummary",
+      "type": "object"
+    },
+    "ConnectionLedger": {
+      "additionalProperties": false,
+      "properties": {
+        "coverage_ratio": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Coverage Ratio"
+        },
+        "passage_count": {
+          "title": "Passage Count",
+          "type": "integer"
+        },
+        "spliced_count": {
+          "title": "Spliced Count",
+          "type": "integer"
+        },
+        "stored_count": {
+          "title": "Stored Count",
+          "type": "integer"
+        },
+        "terminated_count": {
+          "title": "Terminated Count",
+          "type": "integer"
+        },
+        "unconnected_count": {
+          "title": "Unconnected Count",
+          "type": "integer"
+        },
+        "unknown_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Unknown Count"
+        }
+      },
+      "required": [
+        "unconnected_count",
+        "passage_count",
+        "spliced_count",
+        "terminated_count",
+        "stored_count",
+        "unknown_count",
+        "coverage_ratio"
+      ],
+      "title": "ConnectionLedger",
+      "type": "object"
+    },
+    "ServiceLedger": {
+      "additionalProperties": false,
+      "properties": {
+        "available_confirmed_count": {
+          "title": "Available Confirmed Count",
+          "type": "integer"
+        },
+        "coverage_ratio": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Coverage Ratio"
+        },
+        "in_service_count": {
+          "title": "In Service Count",
+          "type": "integer"
+        },
+        "not_applicable_count": {
+          "title": "Not Applicable Count",
+          "type": "integer"
+        },
+        "reserved_count": {
+          "title": "Reserved Count",
+          "type": "integer"
+        },
+        "unknown_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Unknown Count"
+        }
+      },
+      "required": [
+        "in_service_count",
+        "reserved_count",
+        "available_confirmed_count",
+        "not_applicable_count",
+        "unknown_count",
+        "coverage_ratio"
+      ],
+      "title": "ServiceLedger",
+      "type": "object"
+    }
+  },
+  "$id": "urn:fiberweave:g1:1.5:CapacityData",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "cable_uuid": {
+      "format": "uuid",
+      "title": "Cable Uuid",
+      "type": "string"
+    },
+    "ledger": {
+      "$ref": "#/$defs/CapacityLedger"
+    },
+    "summary": {
+      "$ref": "#/$defs/CapacitySummary"
+    }
+  },
+  "required": [
+    "cable_uuid",
+    "ledger",
+    "summary"
+  ],
+  "title": "CapacityData",
+  "type": "object"
+}

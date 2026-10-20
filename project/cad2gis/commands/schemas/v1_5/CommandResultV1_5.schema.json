@@ -1,0 +1,1000 @@
+{
+  "$defs": {
+    "Change": {
+      "additionalProperties": false,
+      "properties": {
+        "after": {
+          "$ref": "#/$defs/JsonValue",
+          "default": null
+        },
+        "before": {
+          "$ref": "#/$defs/JsonValue",
+          "default": null
+        },
+        "field": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Field",
+          "type": "string"
+        },
+        "operation": {
+          "enum": [
+            "ADD",
+            "UPDATE",
+            "REMOVE"
+          ],
+          "title": "Operation",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/ObjectRef"
+        }
+      },
+      "required": [
+        "operation",
+        "target",
+        "field"
+      ],
+      "title": "Change",
+      "type": "object"
+    },
+    "CommandError": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "enum": [
+            "INVALID_REQUEST",
+            "COMMAND_NOT_FOUND",
+            "CAPABILITY_UNAVAILABLE",
+            "AGENT_FORBIDDEN",
+            "CONTEXT_MISMATCH",
+            "REVISION_CONFLICT",
+            "VERSION_CONFLICT",
+            "CRS_REQUIRED",
+            "IMPORT_FAILED",
+            "PREVIEW_NOT_FOUND",
+            "PREVIEW_EXPIRED",
+            "PREVIEW_MISMATCH",
+            "APPROVAL_REQUIRED",
+            "PROJECT_FROZEN",
+            "IDEMPOTENCY_CONFLICT",
+            "NOT_FOUND",
+            "CANCELLED",
+            "TIMEOUT",
+            "TRANSACTION_FAILED",
+            "INTERNAL_ERROR"
+          ],
+          "title": "Code",
+          "type": "string"
+        },
+        "details": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Details",
+          "type": "object"
+        },
+        "message_key": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Message Key",
+          "type": "string"
+        },
+        "retryable": {
+          "default": false,
+          "title": "Retryable",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "message_key"
+      ],
+      "title": "CommandError",
+      "type": "object"
+    },
+    "CommandPreviewV1_5": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_binding_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Artifact Binding Sha256",
+          "type": "string"
+        },
+        "command_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Command Id",
+          "type": "string"
+        },
+        "context": {
+          "$ref": "#/$defs/SelectionContext"
+        },
+        "contract_version": {
+          "const": "1.5",
+          "default": "1.5",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "diff": {
+          "items": {
+            "$ref": "#/$defs/Change"
+          },
+          "title": "Diff",
+          "type": "array"
+        },
+        "diff_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Diff Sha256",
+          "type": "string"
+        },
+        "expires_at": {
+          "format": "date-time",
+          "title": "Expires At",
+          "type": "string"
+        },
+        "intent_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Intent Sha256",
+          "type": "string"
+        },
+        "map_geometries": {
+          "items": {
+            "$ref": "#/$defs/Geometry"
+          },
+          "title": "Map Geometries",
+          "type": "array"
+        },
+        "preview_id": {
+          "format": "uuid",
+          "title": "Preview Id",
+          "type": "string"
+        },
+        "provenance": {
+          "enum": [
+            "MOCK",
+            "REAL"
+          ],
+          "title": "Provenance",
+          "type": "string"
+        },
+        "request_id": {
+          "format": "uuid",
+          "title": "Request Id",
+          "type": "string"
+        },
+        "requires_approval": {
+          "title": "Requires Approval",
+          "type": "boolean"
+        },
+        "validation": {
+          "$ref": "#/$defs/ValidationSummary"
+        }
+      },
+      "required": [
+        "preview_id",
+        "request_id",
+        "command_id",
+        "context",
+        "intent_sha256",
+        "diff_sha256",
+        "expires_at",
+        "requires_approval",
+        "validation",
+        "provenance",
+        "artifact_binding_sha256"
+      ],
+      "title": "CommandPreviewV1_5",
+      "type": "object"
+    },
+    "CommandReceiptV1_5": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "else": {
+            "properties": {
+              "error": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "error"
+            ]
+          },
+          "if": {
+            "properties": {
+              "status": {
+                "const": "SUCCEEDED",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "error": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ],
+      "properties": {
+        "actor_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Actor Id",
+          "type": "string"
+        },
+        "command_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Command Id",
+          "type": "string"
+        },
+        "completed_at": {
+          "format": "date-time",
+          "title": "Completed At",
+          "type": "string"
+        },
+        "contract_version": {
+          "const": "1.5",
+          "default": "1.5",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "diff_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Diff Sha256",
+          "type": "string"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CommandError"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "execution_id": {
+          "format": "uuid",
+          "title": "Execution Id",
+          "type": "string"
+        },
+        "preview_id": {
+          "format": "uuid",
+          "title": "Preview Id",
+          "type": "string"
+        },
+        "project_uuid": {
+          "format": "uuid",
+          "title": "Project Uuid",
+          "type": "string"
+        },
+        "provenance": {
+          "enum": [
+            "MOCK",
+            "REAL"
+          ],
+          "title": "Provenance",
+          "type": "string"
+        },
+        "publication_status": {
+          "const": "NOT_PUBLISHED",
+          "default": "NOT_PUBLISHED",
+          "title": "Publication Status",
+          "type": "string"
+        },
+        "receipt_id": {
+          "format": "uuid",
+          "title": "Receipt Id",
+          "type": "string"
+        },
+        "request_id": {
+          "format": "uuid",
+          "title": "Request Id",
+          "type": "string"
+        },
+        "revision_after": {
+          "minimum": 0,
+          "title": "Revision After",
+          "type": "integer"
+        },
+        "revision_before": {
+          "minimum": 0,
+          "title": "Revision Before",
+          "type": "integer"
+        },
+        "scene_fingerprint": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Scene Fingerprint",
+          "type": "string"
+        },
+        "scene_uuid": {
+          "format": "uuid",
+          "title": "Scene Uuid",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "SUCCEEDED",
+            "FAILED",
+            "CANCELLED"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "validation": {
+          "$ref": "#/$defs/ValidationSummary"
+        },
+        "versions": {
+          "$ref": "#/$defs/VersionSet"
+        }
+      },
+      "required": [
+        "receipt_id",
+        "execution_id",
+        "request_id",
+        "command_id",
+        "preview_id",
+        "diff_sha256",
+        "versions",
+        "scene_fingerprint",
+        "actor_id",
+        "completed_at",
+        "project_uuid",
+        "scene_uuid",
+        "revision_before",
+        "revision_after",
+        "status",
+        "validation",
+        "provenance"
+      ],
+      "title": "CommandReceiptV1_5",
+      "type": "object"
+    },
+    "Geometry": {
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Point",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 2,
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "MultiPoint",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "LineString",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "minItems": 2,
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "MultiLineString",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "items": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 3,
+                    "minItems": 2,
+                    "type": "array"
+                  },
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Polygon",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "items": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 3,
+                    "minItems": 2,
+                    "type": "array"
+                  },
+                  "minItems": 4,
+                  "type": "array"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "MultiPolygon",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "items": {
+                    "items": {
+                      "items": {
+                        "type": "number"
+                      },
+                      "maxItems": 3,
+                      "minItems": 2,
+                      "type": "array"
+                    },
+                    "minItems": 4,
+                    "type": "array"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            }
+          }
+        }
+      ],
+      "properties": {
+        "coordinates": {
+          "items": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Coordinates",
+          "type": "array"
+        },
+        "type": {
+          "enum": [
+            "Point",
+            "MultiPoint",
+            "LineString",
+            "MultiLineString",
+            "Polygon",
+            "MultiPolygon"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "coordinates"
+      ],
+      "title": "Geometry",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "ObjectRef": {
+      "additionalProperties": false,
+      "properties": {
+        "fw_uuid": {
+          "format": "uuid",
+          "title": "Fw Uuid",
+          "type": "string"
+        },
+        "object_type": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Object Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fw_uuid",
+        "object_type"
+      ],
+      "title": "ObjectRef",
+      "type": "object"
+    },
+    "Page": {
+      "additionalProperties": false,
+      "properties": {
+        "limit": {
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        },
+        "next_offset": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Next Offset"
+        },
+        "offset": {
+          "minimum": 0,
+          "title": "Offset",
+          "type": "integer"
+        },
+        "total": {
+          "minimum": 0,
+          "title": "Total",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "offset",
+        "limit",
+        "total",
+        "next_offset"
+      ],
+      "title": "Page",
+      "type": "object"
+    },
+    "SelectionContext": {
+      "additionalProperties": false,
+      "properties": {
+        "project_crs": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Project Crs"
+        },
+        "project_uuid": {
+          "format": "uuid",
+          "title": "Project Uuid",
+          "type": "string"
+        },
+        "revision": {
+          "minimum": 0,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "scene_fingerprint": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Scene Fingerprint",
+          "type": "string"
+        },
+        "scene_uuid": {
+          "format": "uuid",
+          "title": "Scene Uuid",
+          "type": "string"
+        },
+        "selection": {
+          "items": {
+            "$ref": "#/$defs/ObjectRef"
+          },
+          "title": "Selection",
+          "type": "array"
+        },
+        "versions": {
+          "$ref": "#/$defs/VersionSet"
+        }
+      },
+      "required": [
+        "project_uuid",
+        "scene_uuid",
+        "revision",
+        "versions",
+        "scene_fingerprint"
+      ],
+      "title": "SelectionContext",
+      "type": "object"
+    },
+    "ValidationSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "blocking_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Blocking Count",
+          "type": "integer"
+        },
+        "issue_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Issue Uuids",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "UNVERIFIABLE"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "ValidationSummary",
+      "type": "object"
+    },
+    "VersionSet": {
+      "additionalProperties": true,
+      "properties": {
+        "evidence_model": {
+          "default": "1.0",
+          "pattern": "^1\\.[0-9]+(?:\\.[0-9]+)*$",
+          "title": "Evidence Model",
+          "type": "string"
+        },
+        "format": {
+          "default": "1.0",
+          "pattern": "^1\\.[0-9]+(?:\\.[0-9]+)*$",
+          "title": "Format",
+          "type": "string"
+        },
+        "producer": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Producer",
+          "type": "string"
+        },
+        "ruleset": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Ruleset",
+          "type": "string"
+        },
+        "schema": {
+          "default": "1.0",
+          "pattern": "^1\\.[0-9]+(?:\\.[0-9]+)*$",
+          "title": "Schema",
+          "type": "string"
+        },
+        "source_profile": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Source Profile",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ruleset",
+        "producer",
+        "source_profile"
+      ],
+      "title": "VersionSet",
+      "type": "object"
+    }
+  },
+  "$id": "urn:fiberweave:g1:1.5:CommandResultV1_5",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "else": {
+        "properties": {
+          "error": {
+            "type": "null"
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "FAILED",
+              "CANCELLED"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "error": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      }
+    },
+    {
+      "else": {
+        "properties": {
+          "preview": {
+            "type": "null"
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "status": {
+            "const": "PREVIEW",
+            "type": "string"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "preview": {
+            "type": "object"
+          },
+          "receipt": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "preview"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "SUCCEEDED",
+            "type": "string"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "input_role": {
+            "type": "string"
+          },
+          "sample_kind": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sample_kind",
+          "input_role"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "PREVIEW",
+            "type": "string"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "input_role": {
+            "type": "string"
+          },
+          "sample_kind": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sample_kind",
+          "input_role"
+        ]
+      }
+    }
+  ],
+  "properties": {
+    "command_id": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Command Id",
+      "type": "string"
+    },
+    "contract_version": {
+      "const": "1.5",
+      "default": "1.5",
+      "title": "Contract Version",
+      "type": "string"
+    },
+    "data": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Data",
+      "type": "object"
+    },
+    "error": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CommandError"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "input_role": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Input Role"
+    },
+    "page": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Page"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "preview": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CommandPreviewV1_5"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "provenance": {
+      "enum": [
+        "MOCK",
+        "REAL"
+      ],
+      "title": "Provenance",
+      "type": "string"
+    },
+    "receipt": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CommandReceiptV1_5"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "request_id": {
+      "format": "uuid",
+      "title": "Request Id",
+      "type": "string"
+    },
+    "sample_kind": {
+      "anyOf": [
+        {
+          "enum": [
+            "REAL",
+            "SYNTHETIC_TEST"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Sample Kind"
+    },
+    "status": {
+      "enum": [
+        "SUCCEEDED",
+        "PREVIEW",
+        "FAILED",
+        "CANCELLED"
+      ],
+      "title": "Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "request_id",
+    "command_id",
+    "status",
+    "provenance"
+  ],
+  "title": "CommandResultV1_5",
+  "type": "object"
+}

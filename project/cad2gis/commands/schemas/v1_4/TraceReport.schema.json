@@ -1,0 +1,773 @@
+{
+  "$defs": {
+    "EngineeringObject": {
+      "additionalProperties": true,
+      "properties": {
+        "code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Code"
+        },
+        "derived_from_uuid": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Derived From Uuid"
+        },
+        "display_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Display Name"
+        },
+        "evidence_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Evidence Uuids",
+          "type": "array"
+        },
+        "fw_uuid": {
+          "format": "uuid",
+          "title": "Fw Uuid",
+          "type": "string"
+        },
+        "geometry": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Geometry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "object_type": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Object Type",
+          "type": "string"
+        },
+        "properties": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Properties",
+          "type": "object"
+        },
+        "source_identity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SourceIdentity"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "state": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fw_uuid",
+        "object_type",
+        "state"
+      ],
+      "title": "EngineeringObject",
+      "type": "object"
+    },
+    "EvidenceRecord": {
+      "additionalProperties": true,
+      "properties": {
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "confirmed": {
+          "default": false,
+          "title": "Confirmed",
+          "type": "boolean"
+        },
+        "field_name": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Field Name",
+          "type": "string"
+        },
+        "fw_uuid": {
+          "format": "uuid",
+          "title": "Fw Uuid",
+          "type": "string"
+        },
+        "grade": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Grade",
+          "type": "string"
+        },
+        "normalized_value": {
+          "$ref": "#/$defs/JsonValue",
+          "default": null
+        },
+        "object_uuid": {
+          "format": "uuid",
+          "title": "Object Uuid",
+          "type": "string"
+        },
+        "raw_value": {
+          "$ref": "#/$defs/JsonValue",
+          "default": null
+        },
+        "rule_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "rule_version": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Rule Version",
+          "type": "string"
+        },
+        "source_entity_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Source Entity Id",
+          "type": "string"
+        },
+        "source_uuid": {
+          "format": "uuid",
+          "title": "Source Uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fw_uuid",
+        "object_uuid",
+        "source_uuid",
+        "source_entity_id",
+        "field_name",
+        "grade",
+        "rule_id",
+        "rule_version"
+      ],
+      "title": "EvidenceRecord",
+      "type": "object"
+    },
+    "FibreTraceData": {
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "enum": [
+            "UPSTREAM",
+            "DOWNSTREAM",
+            "BOTH"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "evidence_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Evidence Uuids",
+          "type": "array"
+        },
+        "fibre_uuid": {
+          "format": "uuid",
+          "title": "Fibre Uuid",
+          "type": "string"
+        },
+        "inferred_connections": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Inferred Connections",
+          "type": "array"
+        },
+        "members": {
+          "items": {
+            "$ref": "#/$defs/TraceMember"
+          },
+          "title": "Members",
+          "type": "array"
+        },
+        "native_route_status": {
+          "enum": [
+            "COMPLETE",
+            "PARTIAL",
+            "AMBIGUOUS",
+            "CONFLICT"
+          ],
+          "title": "Native Route Status",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "UNVERIFIABLE"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "stop_reason": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Stop Reason"
+        }
+      },
+      "required": [
+        "fibre_uuid",
+        "direction",
+        "status",
+        "native_route_status",
+        "stop_reason",
+        "members",
+        "evidence_uuids",
+        "inferred_connections"
+      ],
+      "title": "FibreTraceData",
+      "type": "object"
+    },
+    "Geometry": {
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Point",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 2,
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "MultiPoint",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "LineString",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "minItems": 2,
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "MultiLineString",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "items": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 3,
+                    "minItems": 2,
+                    "type": "array"
+                  },
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Polygon",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "items": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 3,
+                    "minItems": 2,
+                    "type": "array"
+                  },
+                  "minItems": 4,
+                  "type": "array"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "MultiPolygon",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "items": {
+                    "items": {
+                      "items": {
+                        "type": "number"
+                      },
+                      "maxItems": 3,
+                      "minItems": 2,
+                      "type": "array"
+                    },
+                    "minItems": 4,
+                    "type": "array"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            }
+          }
+        }
+      ],
+      "properties": {
+        "coordinates": {
+          "items": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Coordinates",
+          "type": "array"
+        },
+        "type": {
+          "enum": [
+            "Point",
+            "MultiPoint",
+            "LineString",
+            "MultiLineString",
+            "Polygon",
+            "MultiPolygon"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "coordinates"
+      ],
+      "title": "Geometry",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "SourceIdentity": {
+      "additionalProperties": true,
+      "properties": {
+        "dataset_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Dataset Id",
+          "type": "string"
+        },
+        "native_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Native Id",
+          "type": "string"
+        },
+        "provider": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Provider",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider",
+        "dataset_id",
+        "native_id"
+      ],
+      "title": "SourceIdentity",
+      "type": "object"
+    },
+    "TraceMember": {
+      "additionalProperties": false,
+      "properties": {
+        "fw_uuid": {
+          "format": "uuid",
+          "title": "Fw Uuid",
+          "type": "string"
+        },
+        "kind": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "fw_uuid"
+      ],
+      "title": "TraceMember",
+      "type": "object"
+    },
+    "TraceStop": {
+      "additionalProperties": false,
+      "properties": {
+        "at_uuid": {
+          "format": "uuid",
+          "title": "At Uuid",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Reason",
+          "type": "string"
+        },
+        "relation_uuid": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Relation Uuid"
+        }
+      },
+      "required": [
+        "at_uuid",
+        "reason"
+      ],
+      "title": "TraceStop",
+      "type": "object"
+    }
+  },
+  "$id": "urn:fiberweave:g1:1.4:TraceReport",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "algorithm_version": {
+      "const": "network-trace/1.0",
+      "default": "network-trace/1.0",
+      "title": "Algorithm Version",
+      "type": "string"
+    },
+    "coverage": {
+      "enum": [
+        "OBJECT_RECORD",
+        "CONFIRMED_SUBGRAPH_ONLY",
+        "SOURCE_EVIDENCE_RECORDS",
+        "NATIVE_FIBRE_QUERY"
+      ],
+      "title": "Coverage",
+      "type": "string"
+    },
+    "direction": {
+      "enum": [
+        "BOTH",
+        "UPSTREAM",
+        "DOWNSTREAM",
+        "TO_ROOT",
+        "TO_PREMISE",
+        "TO_BREAK"
+      ],
+      "title": "Direction",
+      "type": "string"
+    },
+    "evidence_records": {
+      "items": {
+        "$ref": "#/$defs/EvidenceRecord"
+      },
+      "title": "Evidence Records",
+      "type": "array"
+    },
+    "evidence_uuids": {
+      "items": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "title": "Evidence Uuids",
+      "type": "array"
+    },
+    "fibre_trace": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/FibreTraceData"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "level": {
+      "enum": [
+        "OBJECT",
+        "NETWORK",
+        "FIBRE",
+        "EVIDENCE"
+      ],
+      "title": "Level",
+      "type": "string"
+    },
+    "members": {
+      "items": {
+        "$ref": "#/$defs/TraceMember"
+      },
+      "title": "Members",
+      "type": "array"
+    },
+    "missing_items": {
+      "items": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "title": "Missing Items",
+      "type": "array"
+    },
+    "native_context_fingerprint": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Native Context Fingerprint"
+    },
+    "network_fingerprint": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Network Fingerprint",
+      "type": "string"
+    },
+    "object_details": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/EngineeringObject"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "object_uuids": {
+      "items": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "title": "Object Uuids",
+      "type": "array"
+    },
+    "path_to_target": {
+      "items": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "title": "Path To Target",
+      "type": "array"
+    },
+    "relation_uuids": {
+      "items": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "title": "Relation Uuids",
+      "type": "array"
+    },
+    "source_fingerprint": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Source Fingerprint",
+      "type": "string"
+    },
+    "start_uuid": {
+      "format": "uuid",
+      "title": "Start Uuid",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "UNVERIFIABLE"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "stops": {
+      "items": {
+        "$ref": "#/$defs/TraceStop"
+      },
+      "title": "Stops",
+      "type": "array"
+    },
+    "target_uuids": {
+      "items": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "title": "Target Uuids",
+      "type": "array"
+    },
+    "trace_fingerprint": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Trace Fingerprint",
+      "type": "string"
+    },
+    "truncated": {
+      "title": "Truncated",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "source_fingerprint",
+    "network_fingerprint",
+    "trace_fingerprint",
+    "start_uuid",
+    "level",
+    "direction",
+    "status",
+    "coverage",
+    "object_uuids",
+    "relation_uuids",
+    "evidence_uuids",
+    "members",
+    "target_uuids",
+    "path_to_target",
+    "evidence_records",
+    "stops",
+    "truncated",
+    "missing_items"
+  ],
+  "title": "TraceReport",
+  "type": "object"
+}

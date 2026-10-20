@@ -1,0 +1,94 @@
+{
+  "$id": "urn:fiberweave:g1:1.9:GenerationReadParameters",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "candidate_uuid": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Candidate Uuid"
+    },
+    "generation_execution_id": {
+      "format": "uuid",
+      "title": "Generation Execution Id",
+      "type": "string"
+    },
+    "limit": {
+      "default": 100,
+      "maximum": 100,
+      "minimum": 1,
+      "title": "Limit",
+      "type": "integer"
+    },
+    "offset": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Offset",
+      "type": "integer"
+    },
+    "option_key": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Option Key"
+    },
+    "stage": {
+      "anyOf": [
+        {
+          "enum": [
+            "INPUT_AUDIT",
+            "DEMAND_NORMALIZATION",
+            "SERVICE_DOMAIN",
+            "PBO_PLANNING",
+            "BPE_AGGREGATION",
+            "LOGICAL_TREE",
+            "ACCESS_AND_PTECH",
+            "CARRIER_ROUTING",
+            "CABLE_CAPACITY",
+            "FINAL_REVIEW"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Stage"
+    },
+    "stage_run_id": {
+      "anyOf": [
+        {
+          "pattern": "^SR-[0-9A-F]{20}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Stage Run Id"
+    }
+  },
+  "required": [
+    "generation_execution_id"
+  ],
+  "title": "GenerationReadParameters",
+  "type": "object"
+}

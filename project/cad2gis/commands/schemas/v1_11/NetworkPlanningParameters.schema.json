@@ -1,0 +1,64 @@
+{
+  "$id": "urn:fiberweave:g1:1.11:NetworkPlanningParameters",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "from_uuid": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "From Uuid"
+    },
+    "levels": {
+      "items": {
+        "enum": [
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "type": "string"
+      },
+      "maxItems": 3,
+      "title": "Levels",
+      "type": "array"
+    },
+    "policy_ref": {
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Policy Ref",
+      "type": "string"
+    },
+    "timeout_seconds": {
+      "default": 120,
+      "exclusiveMinimum": 0,
+      "maximum": 1800,
+      "title": "Timeout Seconds",
+      "type": "number"
+    },
+    "to_uuid": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "To Uuid"
+    }
+  },
+  "required": [
+    "policy_ref"
+  ],
+  "title": "NetworkPlanningParameters",
+  "type": "object"
+}

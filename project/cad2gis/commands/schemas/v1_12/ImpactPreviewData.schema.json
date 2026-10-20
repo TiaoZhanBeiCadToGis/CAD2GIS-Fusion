@@ -1,0 +1,353 @@
+{
+  "$defs": {
+    "CandidateInvalidation": {
+      "additionalProperties": false,
+      "properties": {
+        "candidate_uuid": {
+          "format": "uuid",
+          "title": "Candidate Uuid",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Reason",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "STALE",
+            "UNVERIFIABLE"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "candidate_uuid",
+        "status",
+        "reason"
+      ],
+      "title": "CandidateInvalidation",
+      "type": "object"
+    },
+    "CapacityChangeSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "after_known_demand": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "After Known Demand"
+        },
+        "after_status": {
+          "anyOf": [
+            {
+              "enum": [
+                "PASS",
+                "FAIL",
+                "UNVERIFIABLE"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "After Status"
+        },
+        "before_known_demand": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Before Known Demand"
+        },
+        "before_status": {
+          "anyOf": [
+            {
+              "enum": [
+                "PASS",
+                "FAIL",
+                "UNVERIFIABLE"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Before Status"
+        },
+        "resource_uuid": {
+          "format": "uuid",
+          "title": "Resource Uuid",
+          "type": "string"
+        },
+        "rule_id": {
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Rule Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "resource_uuid",
+        "rule_id",
+        "before_status",
+        "after_status",
+        "before_known_demand",
+        "after_known_demand"
+      ],
+      "title": "CapacityChangeSummary",
+      "type": "object"
+    },
+    "ValidationSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "blocking_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Blocking Count",
+          "type": "integer"
+        },
+        "issue_uuids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Issue Uuids",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "UNVERIFIABLE"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "ValidationSummary",
+      "type": "object"
+    }
+  },
+  "$id": "urn:fiberweave:g1:1.12:ImpactPreviewData",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "after_premise_count": {
+      "minimum": 0,
+      "title": "After Premise Count",
+      "type": "integer"
+    },
+    "after_premise_uuids": {
+      "items": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "maxItems": 100,
+      "title": "After Premise Uuids",
+      "type": "array"
+    },
+    "after_scope": {
+      "const": "PROPOSED_SCENARIO",
+      "default": "PROPOSED_SCENARIO",
+      "title": "After Scope",
+      "type": "string"
+    },
+    "artifact_manifest_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Artifact Manifest Sha256",
+      "type": "string"
+    },
+    "artifact_ref": {
+      "format": "uuid",
+      "title": "Artifact Ref",
+      "type": "string"
+    },
+    "assessed_after_fingerprint": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Assessed After Fingerprint",
+      "type": "string"
+    },
+    "before_fingerprint": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Before Fingerprint",
+      "type": "string"
+    },
+    "before_premise_count": {
+      "minimum": 0,
+      "title": "Before Premise Count",
+      "type": "integer"
+    },
+    "before_premise_uuids": {
+      "items": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "maxItems": 100,
+      "title": "Before Premise Uuids",
+      "type": "array"
+    },
+    "business_digest": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Business Digest",
+      "type": "string"
+    },
+    "candidate_invalidation_count": {
+      "minimum": 0,
+      "title": "Candidate Invalidation Count",
+      "type": "integer"
+    },
+    "candidate_invalidations": {
+      "items": {
+        "$ref": "#/$defs/CandidateInvalidation"
+      },
+      "maxItems": 100,
+      "title": "Candidate Invalidations",
+      "type": "array"
+    },
+    "capacity_change_count": {
+      "minimum": 0,
+      "title": "Capacity Change Count",
+      "type": "integer"
+    },
+    "capacity_changes": {
+      "items": {
+        "$ref": "#/$defs/CapacityChangeSummary"
+      },
+      "maxItems": 100,
+      "title": "Capacity Changes",
+      "type": "array"
+    },
+    "changed_object_count": {
+      "minimum": 0,
+      "title": "Changed Object Count",
+      "type": "integer"
+    },
+    "changed_object_uuids": {
+      "items": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "maxItems": 100,
+      "title": "Changed Object Uuids",
+      "type": "array"
+    },
+    "changed_relation_count": {
+      "minimum": 0,
+      "title": "Changed Relation Count",
+      "type": "integer"
+    },
+    "changed_relation_uuids": {
+      "items": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "maxItems": 100,
+      "title": "Changed Relation Uuids",
+      "type": "array"
+    },
+    "changeset_digest": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Changeset Digest",
+      "type": "string"
+    },
+    "has_more": {
+      "title": "Has More",
+      "type": "boolean"
+    },
+    "missing_items": {
+      "items": {
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "title": "Missing Items",
+      "type": "array"
+    },
+    "publication_status": {
+      "const": "NOT_PUBLISHED",
+      "default": "NOT_PUBLISHED",
+      "title": "Publication Status",
+      "type": "string"
+    },
+    "report_fingerprint": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Report Fingerprint",
+      "type": "string"
+    },
+    "report_truncated": {
+      "title": "Report Truncated",
+      "type": "boolean"
+    },
+    "spatial_premise_count": {
+      "minimum": 0,
+      "title": "Spatial Premise Count",
+      "type": "integer"
+    },
+    "spatial_premise_uuids": {
+      "items": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "maxItems": 100,
+      "title": "Spatial Premise Uuids",
+      "type": "array"
+    },
+    "validation": {
+      "$ref": "#/$defs/ValidationSummary"
+    },
+    "validation_issue_count": {
+      "minimum": 0,
+      "title": "Validation Issue Count",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "artifact_ref",
+    "artifact_manifest_sha256",
+    "business_digest",
+    "changeset_digest",
+    "report_fingerprint",
+    "before_fingerprint",
+    "assessed_after_fingerprint",
+    "changed_object_count",
+    "changed_relation_count",
+    "before_premise_count",
+    "after_premise_count",
+    "spatial_premise_count",
+    "capacity_change_count",
+    "candidate_invalidation_count",
+    "validation_issue_count",
+    "changed_object_uuids",
+    "changed_relation_uuids",
+    "before_premise_uuids",
+    "after_premise_uuids",
+    "spatial_premise_uuids",
+    "capacity_changes",
+    "candidate_invalidations",
+    "validation",
+    "missing_items",
+    "report_truncated",
+    "has_more"
+  ],
+  "title": "ImpactPreviewData",
+  "type": "object"
+}

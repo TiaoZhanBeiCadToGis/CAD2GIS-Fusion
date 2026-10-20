@@ -1,0 +1,545 @@
+{
+  "contract_version": "1.1",
+  "examples": [
+    {
+      "parameters": {
+        "object_uuid": "1d01d3ad-3c71-5ed9-a9dc-6a979ac211ea"
+      },
+      "result": {
+        "command_id": "object.details",
+        "contract_version": "1.1",
+        "data": {
+          "evidence": [],
+          "issues": [],
+          "object": {
+            "code": "C-A",
+            "derived_from_uuid": null,
+            "display_name": null,
+            "evidence_uuids": [],
+            "fw_uuid": "1d01d3ad-3c71-5ed9-a9dc-6a979ac211ea",
+            "geometry": {
+              "coordinates": [
+                [
+                  0.0,
+                  0.0
+                ],
+                [
+                  2.0,
+                  0.0
+                ]
+              ],
+              "type": "LineString"
+            },
+            "object_type": "CABLE",
+            "properties": {
+              "input_role": "EXISTING_NETWORK_REVIEW",
+              "native_kind": "CABLE",
+              "native_record": {
+                "available": null,
+                "cable_code": "C-A",
+                "cable_type": null,
+                "capacity": 2,
+                "extremity": "BPE-MID",
+                "geometry_crs": "EPSG:3857",
+                "geometry_wkb_hex": "0102000000020000000000000000000000000000000000000000000000000000400000000000000000",
+                "infrastructure_code": null,
+                "origin": "ROOT",
+                "ref_pm": null,
+                "source_feature_id": null,
+                "used": null
+              }
+            },
+            "source_identity": {
+              "dataset_id": "[\"0b7616e7-e2c4-4618-98dc-4a81145b6e74\",\"assigned-topology-v1\"]",
+              "native_id": "[\"CABLE\",\"\",\"persistent-0\"]",
+              "provider": "fiberweave.g1"
+            },
+            "state": "FACT"
+          },
+          "relations": [
+            {
+              "evidence_uuids": [],
+              "from_uuid": "1d01d3ad-3c71-5ed9-a9dc-6a979ac211ea",
+              "fw_uuid": "f7bd8024-e419-5c3e-86c4-54ef42ca5e2d",
+              "native_status": "CONFIRMED",
+              "owner_uuid": "92166f0a-ec9e-523e-b32a-afbfb217b8d9",
+              "relation_type": "CABLE_HAS_FIBRE",
+              "state": "FACT",
+              "to_uuid": "92166f0a-ec9e-523e-b32a-afbfb217b8d9"
+            }
+          ]
+        },
+        "error": null,
+        "input_role": "EXISTING_NETWORK_REVIEW",
+        "page": null,
+        "preview": null,
+        "provenance": "REAL",
+        "receipt": null,
+        "request_id": "00000000-0000-0000-0000-000000000064",
+        "sample_kind": "SYNTHETIC_TEST",
+        "status": "SUCCEEDED"
+      }
+    },
+    {
+      "parameters": {
+        "cable_uuid": "1d01d3ad-3c71-5ed9-a9dc-6a979ac211ea"
+      },
+      "result": {
+        "command_id": "fibre.inspect",
+        "contract_version": "1.1",
+        "data": {
+          "cable_uuid": "1d01d3ad-3c71-5ed9-a9dc-6a979ac211ea",
+          "capacity": 2,
+          "tubes": [
+            {
+              "fibres": [
+                {
+                  "available_for_design": false,
+                  "certainty": "CONFIRMED",
+                  "connection_state": "SPLICED",
+                  "fibre_no": 1,
+                  "fw_uuid": "92166f0a-ec9e-523e-b32a-afbfb217b8d9",
+                  "global_no": 1,
+                  "service_state": "IN_SERVICE"
+                }
+              ],
+              "tube_no": 1
+            }
+          ]
+        },
+        "error": null,
+        "input_role": "EXISTING_NETWORK_REVIEW",
+        "page": null,
+        "preview": null,
+        "provenance": "REAL",
+        "receipt": null,
+        "request_id": "00000000-0000-0000-0000-000000000065",
+        "sample_kind": "SYNTHETIC_TEST",
+        "status": "SUCCEEDED"
+      }
+    },
+    {
+      "parameters": {
+        "direction": "BOTH",
+        "fibre_uuid": "92166f0a-ec9e-523e-b32a-afbfb217b8d9"
+      },
+      "result": {
+        "command_id": "fibre.trace",
+        "contract_version": "1.1",
+        "data": {
+          "direction": "BOTH",
+          "evidence_uuids": [
+            "6bb3a5cd-6971-5546-bc4c-1bc109da1c05"
+          ],
+          "fibre_uuid": "92166f0a-ec9e-523e-b32a-afbfb217b8d9",
+          "inferred_connections": [],
+          "members": [
+            {
+              "fw_uuid": "d5e7c74b-2fe7-507e-a495-0debded2255a",
+              "kind": "NODE"
+            },
+            {
+              "fw_uuid": "92166f0a-ec9e-523e-b32a-afbfb217b8d9",
+              "kind": "FIBRE"
+            },
+            {
+              "fw_uuid": "11e9ee64-3d0b-510f-aba0-e4919294dc48",
+              "kind": "NODE"
+            },
+            {
+              "fw_uuid": "060415f3-d8c0-54e7-a2ba-eff7f4132f5a",
+              "kind": "FIBRE"
+            },
+            {
+              "fw_uuid": "8fab0f86-8116-5593-b1c4-4dcf112db626",
+              "kind": "NODE"
+            }
+          ],
+          "native_route_status": "COMPLETE",
+          "status": "PASS",
+          "stop_reason": null
+        },
+        "error": null,
+        "input_role": "EXISTING_NETWORK_REVIEW",
+        "page": null,
+        "preview": null,
+        "provenance": "REAL",
+        "receipt": null,
+        "request_id": "00000000-0000-0000-0000-000000000066",
+        "sample_kind": "SYNTHETIC_TEST",
+        "status": "SUCCEEDED"
+      }
+    },
+    {
+      "parameters": {
+        "cable_uuid": "1d01d3ad-3c71-5ed9-a9dc-6a979ac211ea"
+      },
+      "result": {
+        "command_id": "corridor.inspect",
+        "contract_version": "1.1",
+        "data": {
+          "cable_uuid": "1d01d3ad-3c71-5ed9-a9dc-6a979ac211ea",
+          "cable_uuids": [
+            "1d01d3ad-3c71-5ed9-a9dc-6a979ac211ea",
+            "14058643-51d7-5413-bd47-82de61550238"
+          ],
+          "corridor_uuid": "f7d86990-69a1-550a-b214-3f1993e44653",
+          "missing_items": [],
+          "segments": [
+            {
+              "carrier_confirmed": false,
+              "derivation": "GEOMETRY_OVERLAP",
+              "fw_uuid": "99fac2c2-ca78-55c4-a588-fb0d43b69d07",
+              "geometry": {
+                "coordinates": [
+                  [
+                    1.0,
+                    0.0
+                  ],
+                  [
+                    2.0,
+                    0.0
+                  ]
+                ],
+                "type": "LineString"
+              },
+              "legacy_length": 1.0,
+              "length_m": 1.0,
+              "members": [
+                {
+                  "cable_uuid": "1d01d3ad-3c71-5ed9-a9dc-6a979ac211ea",
+                  "direction": "FORWARD",
+                  "end_measure": 2.0,
+                  "start_measure": 1.0
+                },
+                {
+                  "cable_uuid": "14058643-51d7-5413-bd47-82de61550238",
+                  "direction": "FORWARD",
+                  "end_measure": 1.0,
+                  "start_measure": 0.0
+                }
+              ],
+              "status": "CANDIDATE"
+            }
+          ]
+        },
+        "error": null,
+        "input_role": "EXISTING_NETWORK_REVIEW",
+        "page": null,
+        "preview": null,
+        "provenance": "REAL",
+        "receipt": null,
+        "request_id": "00000000-0000-0000-0000-000000000067",
+        "sample_kind": "SYNTHETIC_TEST",
+        "status": "SUCCEEDED"
+      }
+    },
+    {
+      "parameters": {
+        "cable_uuid": "14058643-51d7-5413-bd47-82de61550238"
+      },
+      "result": {
+        "command_id": "capacity.inspect",
+        "contract_version": "1.1",
+        "data": {
+          "cable_uuid": "14058643-51d7-5413-bd47-82de61550238",
+          "ledger": {
+            "capacity": null,
+            "connection": {
+              "coverage_ratio": null,
+              "passage_count": 0,
+              "spliced_count": 1,
+              "stored_count": 0,
+              "terminated_count": 0,
+              "unconnected_count": 0,
+              "unknown_count": null
+            },
+            "design_eligible": false,
+            "issue_codes": [
+              "CAPACITY_UNKNOWN"
+            ],
+            "service": {
+              "available_confirmed_count": 0,
+              "coverage_ratio": null,
+              "in_service_count": 0,
+              "not_applicable_count": 0,
+              "reserved_count": 0,
+              "unknown_count": null
+            }
+          },
+          "summary": {
+            "available_confirmed_count": null,
+            "capacity": null,
+            "connected_count": 1,
+            "design_eligible": false,
+            "issue_codes": [
+              "CAPACITY_UNKNOWN"
+            ],
+            "reserved_count": 0,
+            "unknown_count": null,
+            "used_count": null
+          }
+        },
+        "error": null,
+        "input_role": "EXISTING_NETWORK_REVIEW",
+        "page": null,
+        "preview": null,
+        "provenance": "REAL",
+        "receipt": null,
+        "request_id": "00000000-0000-0000-0000-000000000068",
+        "sample_kind": "SYNTHETIC_TEST",
+        "status": "SUCCEEDED"
+      }
+    },
+    {
+      "parameters": {
+        "evidence_uuid": "6bb3a5cd-6971-5546-bc4c-1bc109da1c05"
+      },
+      "result": {
+        "command_id": "evidence.inspect",
+        "contract_version": "1.1",
+        "data": {
+          "evidence": {
+            "cell_range": "A2:D2",
+            "claimed_file_sha256": null,
+            "confidence": null,
+            "confirmed": false,
+            "field_name": "connection",
+            "fw_uuid": "6bb3a5cd-6971-5546-bc4c-1bc109da1c05",
+            "grade": "SOURCE_STRUCTURED",
+            "native_review_status": "CONFIRMED",
+            "normalized_value": null,
+            "object_uuid": "cda4d615-d871-5cd5-919e-60ca8b326c61",
+            "raw_value": "S1",
+            "rule_id": "NATIVE_SOURCE_RECORD",
+            "rule_version": "test-rules-v1",
+            "sheet_name": "Splices",
+            "source_entity_id": "E1",
+            "source_file_name": "public.xlsx",
+            "source_uuid": "aeb9ffa2-ae35-5e4e-bcd7-9dcad1e110ed"
+          },
+          "linked_object_uuids": [
+            "733bcb7f-5876-53c8-8a74-e9dd73c82f9d",
+            "756ec735-24ec-5f24-ae08-43697e8a2633",
+            "cda4d615-d871-5cd5-919e-60ca8b326c61"
+          ]
+        },
+        "error": null,
+        "input_role": "EXISTING_NETWORK_REVIEW",
+        "page": null,
+        "preview": null,
+        "provenance": "REAL",
+        "receipt": null,
+        "request_id": "00000000-0000-0000-0000-000000000069",
+        "sample_kind": "SYNTHETIC_TEST",
+        "status": "SUCCEEDED"
+      }
+    },
+    {
+      "parameters": {
+        "relation_uuid": "756ec735-24ec-5f24-ae08-43697e8a2633"
+      },
+      "result": {
+        "command_id": "relation.inspect",
+        "contract_version": "1.1",
+        "data": {
+          "evidence": [
+            {
+              "cell_range": "A2:D2",
+              "claimed_file_sha256": null,
+              "confidence": null,
+              "confirmed": false,
+              "field_name": "connection",
+              "fw_uuid": "6bb3a5cd-6971-5546-bc4c-1bc109da1c05",
+              "grade": "SOURCE_STRUCTURED",
+              "native_review_status": "CONFIRMED",
+              "normalized_value": null,
+              "object_uuid": "cda4d615-d871-5cd5-919e-60ca8b326c61",
+              "raw_value": "S1",
+              "rule_id": "NATIVE_SOURCE_RECORD",
+              "rule_version": "test-rules-v1",
+              "sheet_name": "Splices",
+              "source_entity_id": "E1",
+              "source_file_name": "public.xlsx",
+              "source_uuid": "aeb9ffa2-ae35-5e4e-bcd7-9dcad1e110ed"
+            }
+          ],
+          "issues": [],
+          "relation": {
+            "evidence_uuids": [
+              "6bb3a5cd-6971-5546-bc4c-1bc109da1c05"
+            ],
+            "from_uuid": "d6456a2e-76e4-59fd-a4e9-8539c038c9b7",
+            "fw_uuid": "756ec735-24ec-5f24-ae08-43697e8a2633",
+            "native_status": "CONFIRMED",
+            "owner_uuid": "733bcb7f-5876-53c8-8a74-e9dd73c82f9d",
+            "relation_type": "SPLICE_CONNECTS",
+            "state": "FACT",
+            "to_uuid": "b24c7549-405f-5cb6-ad68-60b6d05f5522"
+          }
+        },
+        "error": null,
+        "input_role": "EXISTING_NETWORK_REVIEW",
+        "page": null,
+        "preview": null,
+        "provenance": "REAL",
+        "receipt": null,
+        "request_id": "00000000-0000-0000-0000-00000000006a",
+        "sample_kind": "SYNTHETIC_TEST",
+        "status": "SUCCEEDED"
+      }
+    },
+    {
+      "parameters": {
+        "blocks_design": false
+      },
+      "result": {
+        "command_id": "topology.issues",
+        "contract_version": "1.1",
+        "data": {
+          "items": [
+            {
+              "blocks_publication": false,
+              "evidence_uuids": [
+                "6bb3a5cd-6971-5546-bc4c-1bc109da1c05"
+              ],
+              "fw_uuid": "1ea490d7-d42e-554e-bf3c-93e5869e5f17",
+              "map_geometry": null,
+              "message_key": "issue.native_topology",
+              "native_issue": {
+                "code": "CAPACITY_UNKNOWN",
+                "context": {},
+                "evidence_ids": [
+                  "E1"
+                ],
+                "issue_id": "Q1",
+                "message": "Capacity not recorded",
+                "object_id": "C-B",
+                "object_kind": "cable",
+                "severity": "WARNING"
+              },
+              "object_uuids": [
+                "14058643-51d7-5413-bd47-82de61550238"
+              ],
+              "rule_id": "CAPACITY_UNKNOWN",
+              "severity": "WARNING",
+              "suggested_command": null
+            }
+          ]
+        },
+        "error": null,
+        "input_role": "EXISTING_NETWORK_REVIEW",
+        "page": {
+          "limit": 50,
+          "next_offset": null,
+          "offset": 0,
+          "total": 1
+        },
+        "preview": null,
+        "provenance": "REAL",
+        "receipt": null,
+        "request_id": "00000000-0000-0000-0000-00000000006b",
+        "sample_kind": "SYNTHETIC_TEST",
+        "status": "SUCCEEDED"
+      }
+    },
+    {
+      "parameters": {
+        "candidate_uuids": [
+          "ec6d905b-bad3-5f49-ac0c-502ad5d899e8",
+          "8f8ac109-d812-551c-a656-67ee78893188"
+        ]
+      },
+      "result": {
+        "command_id": "design.compare_candidates",
+        "contract_version": "1.1",
+        "data": {
+          "algorithm_status": "REAL",
+          "candidates": [
+            {
+              "candidate_uuid": "8f8ac109-d812-551c-a656-67ee78893188",
+              "constraint_status": "UNVERIFIABLE",
+              "evidence_uuids": [
+                "e62b3749-4296-5c5d-bd23-85f5ad737d1d"
+              ],
+              "metrics": {
+                "new_length_m": null,
+                "reuse_length_m": null
+              },
+              "missing_items": [
+                "LENGTH_METRICS_UNAVAILABLE"
+              ],
+              "native_scorecard": {},
+              "object_uuids": [
+                "8f8ac109-d812-551c-a656-67ee78893188"
+              ],
+              "objective": "MAX_REUSE",
+              "route_segment_uuids": [
+                "bc02329f-a3c6-52df-b42f-f124fa39b21d"
+              ],
+              "sample_kind": "SYNTHETIC_TEST"
+            },
+            {
+              "candidate_uuid": "ec6d905b-bad3-5f49-ac0c-502ad5d899e8",
+              "constraint_status": "UNVERIFIABLE",
+              "evidence_uuids": [
+                "e62b3749-4296-5c5d-bd23-85f5ad737d1d"
+              ],
+              "metrics": {
+                "new_length_m": null,
+                "reuse_length_m": null
+              },
+              "missing_items": [
+                "LENGTH_METRICS_UNAVAILABLE"
+              ],
+              "native_scorecard": {},
+              "object_uuids": [
+                "ec6d905b-bad3-5f49-ac0c-502ad5d899e8"
+              ],
+              "objective": "MIN_NEW_LENGTH",
+              "route_segment_uuids": [
+                "f8e9699c-7843-51e8-ae7a-69c4a0093c03"
+              ],
+              "sample_kind": "SYNTHETIC_TEST"
+            }
+          ]
+        },
+        "error": null,
+        "input_role": "NOT_RECORDED",
+        "page": null,
+        "preview": null,
+        "provenance": "REAL",
+        "receipt": null,
+        "request_id": "00000000-0000-0000-0000-00000000006c",
+        "sample_kind": "SYNTHETIC_TEST",
+        "status": "SUCCEEDED"
+      }
+    },
+    {
+      "parameters": {
+        "direction": "NORTH",
+        "fibre_uuid": "92166f0a-ec9e-523e-b32a-afbfb217b8d9"
+      },
+      "result": {
+        "command_id": "fibre.trace",
+        "contract_version": "1.1",
+        "data": {},
+        "error": {
+          "code": "INVALID_REQUEST",
+          "details": {},
+          "message_key": "error.invalid_request",
+          "retryable": false
+        },
+        "input_role": null,
+        "page": null,
+        "preview": null,
+        "provenance": "REAL",
+        "receipt": null,
+        "request_id": "00000000-0000-0000-0000-00000000006d",
+        "sample_kind": null,
+        "status": "FAILED"
+      }
+    }
+  ],
+  "sample_kind": "SYNTHETIC_TEST"
+}
