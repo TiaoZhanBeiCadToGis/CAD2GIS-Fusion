@@ -1,0 +1,966 @@
+{
+  "schema_version": 1,
+  "registry_version": "1.0.0",
+  "concepts": [
+    {
+      "name": "region_physical",
+      "allowed_source_fields": [
+        "text_content",
+        "text",
+        "layer",
+        "block_name",
+        "block_attrs"
+      ],
+      "allowed_geometry_types": [
+        "Point",
+        "LineString",
+        "Polygon"
+      ],
+      "target_layer": null,
+      "target_code": null,
+      "subtype": null,
+      "allowed_attributes": []
+    },
+    {
+      "name": "region_schematic",
+      "allowed_source_fields": [
+        "text_content",
+        "text",
+        "layer",
+        "block_name",
+        "block_attrs"
+      ],
+      "allowed_geometry_types": [
+        "Point",
+        "LineString",
+        "Polygon"
+      ],
+      "target_layer": null,
+      "target_code": null,
+      "subtype": null,
+      "allowed_attributes": []
+    },
+    {
+      "name": "region_legend",
+      "allowed_source_fields": [
+        "text_content",
+        "text",
+        "layer",
+        "block_name",
+        "block_attrs"
+      ],
+      "allowed_geometry_types": [
+        "Point",
+        "LineString",
+        "Polygon"
+      ],
+      "target_layer": null,
+      "target_code": null,
+      "subtype": null,
+      "allowed_attributes": []
+    },
+    {
+      "name": "region_table_title",
+      "allowed_source_fields": [
+        "text_content",
+        "text",
+        "layer",
+        "block_name",
+        "block_attrs"
+      ],
+      "allowed_geometry_types": [
+        "Point",
+        "LineString",
+        "Polygon"
+      ],
+      "target_layer": null,
+      "target_code": null,
+      "subtype": null,
+      "allowed_attributes": []
+    },
+    {
+      "name": "region_frame",
+      "allowed_source_fields": [
+        "text_content",
+        "text",
+        "layer",
+        "block_name",
+        "block_attrs"
+      ],
+      "allowed_geometry_types": [
+        "Point",
+        "LineString",
+        "Polygon"
+      ],
+      "target_layer": null,
+      "target_code": null,
+      "subtype": null,
+      "allowed_attributes": []
+    },
+    {
+      "name": "building",
+      "allowed_source_fields": [
+        "text_content",
+        "text",
+        "layer",
+        "block_name",
+        "block_attrs"
+      ],
+      "allowed_geometry_types": [
+        "Point",
+        "LineString",
+        "Polygon"
+      ],
+      "target_layer": "IMB",
+      "target_code": "4101011",
+      "subtype": null,
+      "allowed_attributes": []
+    },
+    {
+      "name": "home_number",
+      "allowed_source_fields": [
+        "text_content",
+        "text",
+        "layer",
+        "block_name",
+        "block_attrs"
+      ],
+      "allowed_geometry_types": [
+        "Point",
+        "LineString",
+        "Polygon"
+      ],
+      "target_layer": null,
+      "target_code": null,
+      "subtype": null,
+      "allowed_attributes": []
+    },
+    {
+      "name": "fat",
+      "allowed_source_fields": [
+        "text_content",
+        "text",
+        "layer",
+        "block_name",
+        "block_attrs"
+      ],
+      "allowed_geometry_types": [
+        "Point",
+        "LineString",
+        "Polygon"
+      ],
+      "target_layer": "BOITE",
+      "target_code": "4103011",
+      "subtype": "FAT",
+      "allowed_attributes": []
+    },
+    {
+      "name": "pbo",
+      "allowed_source_fields": [
+        "text_content",
+        "text",
+        "layer",
+        "block_name",
+        "block_attrs"
+      ],
+      "allowed_geometry_types": [
+        "Point",
+        "LineString",
+        "Polygon"
+      ],
+      "target_layer": "BOITE",
+      "target_code": "4103011",
+      "subtype": "PBO",
+      "allowed_attributes": []
+    },
+    {
+      "name": "bpe",
+      "allowed_source_fields": [
+        "text_content",
+        "text",
+        "layer",
+        "block_name",
+        "block_attrs"
+      ],
+      "allowed_geometry_types": [
+        "Point",
+        "LineString",
+        "Polygon"
+      ],
+      "target_layer": "BOITE",
+      "target_code": "4103011",
+      "subtype": "BPE",
+      "allowed_attributes": []
+    },
+    {
+      "name": "fdt",
+      "allowed_source_fields": [
+        "text_content",
+        "text",
+        "layer",
+        "block_name",
+        "block_attrs"
+      ],
+      "allowed_geometry_types": [
+        "Point",
+        "LineString",
+        "Polygon"
+      ],
+      "target_layer": "BOITE",
+      "target_code": "4103011",
+      "subtype": "FDT",
+      "allowed_attributes": []
+    },
+    {
+      "name": "rack",
+      "allowed_source_fields": [
+        "text_content",
+        "text",
+        "layer",
+        "block_name",
+        "block_attrs"
+      ],
+      "allowed_geometry_types": [
+        "Point",
+        "LineString",
+        "Polygon"
+      ],
+      "target_layer": null,
+      "target_code": null,
+      "subtype": null,
+      "allowed_attributes": []
+    },
+    {
+      "name": "pole",
+      "allowed_source_fields": [
+        "text_content",
+        "text",
+        "layer",
+        "block_name",
+        "block_attrs"
+      ],
+      "allowed_geometry_types": [
+        "Point",
+        "LineString",
+        "Polygon"
+      ],
+      "target_layer": "PTECH",
+      "target_code": "4104011",
+      "subtype": "POT",
+      "allowed_attributes": []
+    },
+    {
+      "name": "chamber",
+      "allowed_source_fields": [
+        "text_content",
+        "text",
+        "layer",
+        "block_name",
+        "block_attrs"
+      ],
+      "allowed_geometry_types": [
+        "Point",
+        "LineString",
+        "Polygon"
+      ],
+      "target_layer": "PTECH",
+      "target_code": "4104011",
+      "subtype": null,
+      "allowed_attributes": []
+    },
+    {
+      "name": "optical_cable",
+      "allowed_source_fields": [
+        "text_content",
+        "text",
+        "layer",
+        "block_name",
+        "block_attrs"
+      ],
+      "allowed_geometry_types": [
+        "Point",
+        "LineString",
+        "Polygon"
+      ],
+      "target_layer": "CABLE",
+      "target_code": "4203011",
+      "subtype": null,
+      "allowed_attributes": []
+    },
+    {
+      "name": "fibre_count",
+      "allowed_source_fields": [
+        "text_content",
+        "text",
+        "layer",
+        "block_name",
+        "block_attrs"
+      ],
+      "allowed_geometry_types": [
+        "Point",
+        "LineString",
+        "Polygon"
+      ],
+      "target_layer": null,
+      "target_code": null,
+      "subtype": null,
+      "allowed_attributes": [
+        "fiber_count"
+      ]
+    },
+    {
+      "name": "zpm",
+      "allowed_source_fields": [
+        "text_content",
+        "text",
+        "layer",
+        "block_name",
+        "block_attrs"
+      ],
+      "allowed_geometry_types": [
+        "Point",
+        "LineString",
+        "Polygon"
+      ],
+      "target_layer": "ZPM",
+      "target_code": "4304011",
+      "subtype": null,
+      "allowed_attributes": []
+    },
+    {
+      "name": "znro",
+      "allowed_source_fields": [
+        "text_content",
+        "text",
+        "layer",
+        "block_name",
+        "block_attrs"
+      ],
+      "allowed_geometry_types": [
+        "Point",
+        "LineString",
+        "Polygon"
+      ],
+      "target_layer": "ZNRO",
+      "target_code": "4305011",
+      "subtype": null,
+      "allowed_attributes": []
+    }
+  ],
+  "rules": [
+    {
+      "rule_id": "region_physical.multilingual.v1",
+      "concept": "region_physical",
+      "aliases": [
+        "平面图",
+        "物理平面图",
+        "physical plan",
+        "plan physique"
+      ],
+      "source_fields": [
+        "text_content",
+        "text",
+        "layer",
+        "block_name",
+        "block_attrs"
+      ],
+      "attributes": {},
+      "scope": "global",
+      "positive_examples": [
+        "平面图",
+        "物理平面图",
+        "physical plan",
+        "plan physique"
+      ],
+      "negative_examples": [
+        "盒",
+        "箱",
+        "节点",
+        "24",
+        "sling wire",
+        "钢绞线",
+        "power cable"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "rule_id": "region_schematic.multilingual.v1",
+      "concept": "region_schematic",
+      "aliases": [
+        "原理图",
+        "接续示意图",
+        "schematic",
+        "schéma synoptique",
+        "synoptique"
+      ],
+      "source_fields": [
+        "text_content",
+        "text",
+        "layer",
+        "block_name",
+        "block_attrs"
+      ],
+      "attributes": {},
+      "scope": "global",
+      "positive_examples": [
+        "原理图",
+        "接续示意图",
+        "schematic",
+        "schéma synoptique",
+        "synoptique"
+      ],
+      "negative_examples": [
+        "盒",
+        "箱",
+        "节点",
+        "24",
+        "sling wire",
+        "钢绞线",
+        "power cable"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "rule_id": "region_legend.multilingual.v1",
+      "concept": "region_legend",
+      "aliases": [
+        "图例",
+        "legend",
+        "légende"
+      ],
+      "source_fields": [
+        "text_content",
+        "text",
+        "layer",
+        "block_name",
+        "block_attrs"
+      ],
+      "attributes": {},
+      "scope": "global",
+      "positive_examples": [
+        "图例",
+        "legend",
+        "légende"
+      ],
+      "negative_examples": [
+        "盒",
+        "箱",
+        "节点",
+        "24",
+        "sling wire",
+        "钢绞线",
+        "power cable"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "rule_id": "region_table_title.multilingual.v1",
+      "concept": "region_table_title",
+      "aliases": [
+        "材料表",
+        "标题栏",
+        "bill of materials",
+        "cartouche",
+        "nomenclature"
+      ],
+      "source_fields": [
+        "text_content",
+        "text",
+        "layer",
+        "block_name",
+        "block_attrs"
+      ],
+      "attributes": {},
+      "scope": "global",
+      "positive_examples": [
+        "材料表",
+        "标题栏",
+        "bill of materials",
+        "cartouche",
+        "nomenclature"
+      ],
+      "negative_examples": [
+        "盒",
+        "箱",
+        "节点",
+        "24",
+        "sling wire",
+        "钢绞线",
+        "power cable"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "rule_id": "region_frame.multilingual.v1",
+      "concept": "region_frame",
+      "aliases": [
+        "图框",
+        "drawing frame",
+        "cadre du plan"
+      ],
+      "source_fields": [
+        "text_content",
+        "text",
+        "layer",
+        "block_name",
+        "block_attrs"
+      ],
+      "attributes": {},
+      "scope": "global",
+      "positive_examples": [
+        "图框",
+        "drawing frame",
+        "cadre du plan"
+      ],
+      "negative_examples": [
+        "盒",
+        "箱",
+        "节点",
+        "24",
+        "sling wire",
+        "钢绞线",
+        "power cable"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "rule_id": "building.multilingual.v1",
+      "concept": "building",
+      "aliases": [
+        "Imm",
+        "建筑",
+        "building",
+        "immeuble"
+      ],
+      "source_fields": [
+        "text_content",
+        "text",
+        "layer",
+        "block_name",
+        "block_attrs"
+      ],
+      "attributes": {},
+      "scope": "global",
+      "positive_examples": [
+        "Imm",
+        "建筑",
+        "building",
+        "immeuble"
+      ],
+      "negative_examples": [
+        "盒",
+        "箱",
+        "节点",
+        "24",
+        "sling wire",
+        "钢绞线",
+        "power cable"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "rule_id": "home_number.multilingual.v1",
+      "concept": "home_number",
+      "aliases": [
+        "Home Number",
+        "住户编号",
+        "numéro de logement"
+      ],
+      "source_fields": [
+        "text_content",
+        "text",
+        "layer",
+        "block_name",
+        "block_attrs"
+      ],
+      "attributes": {},
+      "scope": "global",
+      "positive_examples": [
+        "Home Number",
+        "住户编号",
+        "numéro de logement"
+      ],
+      "negative_examples": [
+        "盒",
+        "箱",
+        "节点",
+        "24",
+        "sling wire",
+        "钢绞线",
+        "power cable"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "rule_id": "fat.multilingual.v1",
+      "concept": "fat",
+      "aliases": [
+        "FAT",
+        "fiber access terminal",
+        "光纤接入终端"
+      ],
+      "source_fields": [
+        "text_content",
+        "text",
+        "layer",
+        "block_name",
+        "block_attrs"
+      ],
+      "attributes": {},
+      "scope": "global",
+      "positive_examples": [
+        "FAT",
+        "fiber access terminal",
+        "光纤接入终端"
+      ],
+      "negative_examples": [
+        "盒",
+        "箱",
+        "节点",
+        "24",
+        "sling wire",
+        "钢绞线",
+        "power cable"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "rule_id": "pbo.multilingual.v1",
+      "concept": "pbo",
+      "aliases": [
+        "PBO",
+        "point de branchement optique",
+        "光分纤盒"
+      ],
+      "source_fields": [
+        "text_content",
+        "text",
+        "layer",
+        "block_name",
+        "block_attrs"
+      ],
+      "attributes": {},
+      "scope": "global",
+      "positive_examples": [
+        "PBO",
+        "point de branchement optique",
+        "光分纤盒"
+      ],
+      "negative_examples": [
+        "盒",
+        "箱",
+        "节点",
+        "24",
+        "sling wire",
+        "钢绞线",
+        "power cable"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "rule_id": "bpe.multilingual.v1",
+      "concept": "bpe",
+      "aliases": [
+        "BPE",
+        "boîtier de protection d’épissure",
+        "光缆接头盒"
+      ],
+      "source_fields": [
+        "text_content",
+        "text",
+        "layer",
+        "block_name",
+        "block_attrs"
+      ],
+      "attributes": {},
+      "scope": "global",
+      "positive_examples": [
+        "BPE",
+        "boîtier de protection d’épissure",
+        "光缆接头盒"
+      ],
+      "negative_examples": [
+        "盒",
+        "箱",
+        "节点",
+        "24",
+        "sling wire",
+        "钢绞线",
+        "power cable"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "rule_id": "fdt.multilingual.v1",
+      "concept": "fdt",
+      "aliases": [
+        "FDT",
+        "fiber distribution terminal",
+        "光纤配线终端"
+      ],
+      "source_fields": [
+        "text_content",
+        "text",
+        "layer",
+        "block_name",
+        "block_attrs"
+      ],
+      "attributes": {},
+      "scope": "global",
+      "positive_examples": [
+        "FDT",
+        "fiber distribution terminal",
+        "光纤配线终端"
+      ],
+      "negative_examples": [
+        "盒",
+        "箱",
+        "节点",
+        "24",
+        "sling wire",
+        "钢绞线",
+        "power cable"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "rule_id": "rack.multilingual.v1",
+      "concept": "rack",
+      "aliases": [
+        "Rack",
+        "机架",
+        "baie"
+      ],
+      "source_fields": [
+        "text_content",
+        "text",
+        "layer",
+        "block_name",
+        "block_attrs"
+      ],
+      "attributes": {},
+      "scope": "global",
+      "positive_examples": [
+        "Rack",
+        "机架",
+        "baie"
+      ],
+      "negative_examples": [
+        "盒",
+        "箱",
+        "节点",
+        "24",
+        "sling wire",
+        "钢绞线",
+        "power cable"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "rule_id": "pole.multilingual.v1",
+      "concept": "pole",
+      "aliases": [
+        "电杆",
+        "pole",
+        "poteau"
+      ],
+      "source_fields": [
+        "text_content",
+        "text",
+        "layer",
+        "block_name",
+        "block_attrs"
+      ],
+      "attributes": {},
+      "scope": "global",
+      "positive_examples": [
+        "电杆",
+        "pole",
+        "poteau"
+      ],
+      "negative_examples": [
+        "盒",
+        "箱",
+        "节点",
+        "24",
+        "sling wire",
+        "钢绞线",
+        "power cable"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "rule_id": "chamber.multilingual.v1",
+      "concept": "chamber",
+      "aliases": [
+        "人井",
+        "手孔",
+        "chamber",
+        "manhole",
+        "chambre de tirage"
+      ],
+      "source_fields": [
+        "text_content",
+        "text",
+        "layer",
+        "block_name",
+        "block_attrs"
+      ],
+      "attributes": {},
+      "scope": "global",
+      "positive_examples": [
+        "人井",
+        "手孔",
+        "chamber",
+        "manhole",
+        "chambre de tirage"
+      ],
+      "negative_examples": [
+        "盒",
+        "箱",
+        "节点",
+        "24",
+        "sling wire",
+        "钢绞线",
+        "power cable"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "rule_id": "optical_cable.multilingual.v1",
+      "concept": "optical_cable",
+      "aliases": [
+        "光缆",
+        "optical cable",
+        "fiber optic cable",
+        "câble optique"
+      ],
+      "source_fields": [
+        "text_content",
+        "text",
+        "layer",
+        "block_name",
+        "block_attrs"
+      ],
+      "attributes": {},
+      "scope": "global",
+      "positive_examples": [
+        "光缆",
+        "optical cable",
+        "fiber optic cable",
+        "câble optique"
+      ],
+      "negative_examples": [
+        "盒",
+        "箱",
+        "节点",
+        "24",
+        "sling wire",
+        "钢绞线",
+        "power cable"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "rule_id": "fibre_count.multilingual.v1",
+      "concept": "fibre_count",
+      "aliases": [
+        "24芯",
+        "24 FO",
+        "24 fibres"
+      ],
+      "source_fields": [
+        "text_content",
+        "text",
+        "layer",
+        "block_name",
+        "block_attrs"
+      ],
+      "attributes": {
+        "fiber_count": 24
+      },
+      "scope": "global",
+      "positive_examples": [
+        "24芯",
+        "24 FO",
+        "24 fibres"
+      ],
+      "negative_examples": [
+        "盒",
+        "箱",
+        "节点",
+        "24",
+        "sling wire",
+        "钢绞线",
+        "power cable"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "rule_id": "zpm.multilingual.v1",
+      "concept": "zpm",
+      "aliases": [
+        "ZPM",
+        "PM范围",
+        "zone de point de mutualisation"
+      ],
+      "source_fields": [
+        "text_content",
+        "text",
+        "layer",
+        "block_name",
+        "block_attrs"
+      ],
+      "attributes": {},
+      "scope": "global",
+      "positive_examples": [
+        "ZPM",
+        "PM范围",
+        "zone de point de mutualisation"
+      ],
+      "negative_examples": [
+        "盒",
+        "箱",
+        "节点",
+        "24",
+        "sling wire",
+        "钢绞线",
+        "power cable"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "rule_id": "znro.multilingual.v1",
+      "concept": "znro",
+      "aliases": [
+        "ZNRO",
+        "OLT范围",
+        "zone de nœud de raccordement optique"
+      ],
+      "source_fields": [
+        "text_content",
+        "text",
+        "layer",
+        "block_name",
+        "block_attrs"
+      ],
+      "attributes": {},
+      "scope": "global",
+      "positive_examples": [
+        "ZNRO",
+        "OLT范围",
+        "zone de nœud de raccordement optique"
+      ],
+      "negative_examples": [
+        "盒",
+        "箱",
+        "节点",
+        "24",
+        "sling wire",
+        "钢绞线",
+        "power cable"
+      ],
+      "review_status": "approved"
+    }
+  ]
+}
