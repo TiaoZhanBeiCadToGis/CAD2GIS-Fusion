@@ -1,0 +1,4 @@
+# Optional local MCP host; ordinary CAD conversion does not require this SDK.
+-r requirements.txt
+mcp==2.3.0
+mcp-types==2.3.0

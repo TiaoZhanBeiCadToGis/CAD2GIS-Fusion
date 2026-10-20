@@ -5,7 +5,7 @@ import json
 import shutil
 
 
-def inspect_drawing(input_path):
+def inspect_drawing(input_path, *, cache_root=None):
     import ezdxf
     from .utils import detect_crs
     from .dwg_converter import dwg_to_dxf
@@ -17,7 +17,7 @@ def inspect_drawing(input_path):
     from .reviewed_profiles import drawing_profile
     match = drawing_profile(path)
     profile_note = {k: v for k, v in match.items() if k != "path"} if match else None
-    cache = PROJECT_ROOT / "data/temp/intake" / digest
+    cache = (Path(cache_root) if cache_root is not None else PROJECT_ROOT / "data/temp/intake") / digest
     cache.mkdir(parents=True, exist_ok=True)
     report = cache / "inspection.json"
     if report.is_file():
