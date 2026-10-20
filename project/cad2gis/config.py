@@ -20,6 +20,7 @@ from typing import Any, Dict, List, Mapping, Optional
 
 import yaml
 
+from .semantic_normalization.registry import NormalizationRegistry
 from .exceptions import ConfigError
 from .models import EncodingMappingRow, LayerMappingRow
 
@@ -149,6 +150,7 @@ class AppConfig:
         self.layer_mappings: List[LayerMappingRow] = []
         self.encoding_mappings: List[EncodingMappingRow] = []
         self.rules: Dict[str, Any] = {}
+        self.semantic_normalization_registry: Optional[NormalizationRegistry] = None
 
     def load(self) -> "AppConfig":
         """加载全部配置"""
@@ -177,6 +179,19 @@ class AppConfig:
         except ConfigError:
             logger.warning("default_rules.json 未找到，使用空规则集")
             self.rules = {}
+
+        # Unlike optional legacy files, a malformed semantic registry must fail
+        # closed. Clear the previous object before reload so stale rules cannot
+        # survive a rejected replacement.
+        self.semantic_normalization_registry = None
+        registry_name = self.get("semantic_normalization_registry", "semantic_normalization.json")
+        try:
+            if not isinstance(registry_name, str) or not registry_name.strip():
+                raise ValueError("semantic_normalization_registry must be a filename")
+            registry_path = _find_config(registry_name, self._config_dir)
+            self.semantic_normalization_registry = NormalizationRegistry.load(registry_path)
+        except (ConfigError, OSError, ValueError, TypeError) as ex:
+            raise ConfigError(f"语义归一化 semantic registry 加载失败: {ex}") from ex
 
         return self
 
@@ -341,3 +356,4 @@ class AppConfig:
     def get(self, key: str, default: Any = None) -> Any:
         """获取任意配置项"""
         return self._raw.get(key, default)
+
