@@ -2,14 +2,14 @@
 name=FiberWeave · CAD to FTTH
 qgisMinimumVersion=3.44
 qgisMaximumVersion=3.99
-version=1.1.0-preview
+version=1.2.0-preview
 author=智绘融通团队
 email=
 homepage=https://github.com/TiaoZhanBeiCadToGis/CAD2GIS-Fusion
 repository=https://github.com/TiaoZhanBeiCadToGis/CAD2GIS-Fusion
 tracker=https://github.com/TiaoZhanBeiCadToGis/CAD2GIS-Fusion/issues
 description=证据可追溯的通信 CAD 到 GIS、多方案辅助设计与只读审查预览。
-about=FiberWeave 1.1.0 预览版提供 CAD 到 GIS、EJA02 多方案比较、地图联动、证据审查、追加式审核和不可变草案。所有智能设计结果均为 NOT_PUBLISHED、非施工级，源场勘保持只读。
+about=FiberWeave 1.2.0 预览版整合地图编辑、拓扑追踪、工程量与审阅出图、1.12 命令契约、MCP 工具链和多语言词汇候选。所有智能设计结果均为 NOT_PUBLISHED、非施工级，源场勘保持只读。
 category=Vector
 hasProcessingProvider=yes
 experimental=True

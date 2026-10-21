@@ -11,6 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.build_release import web_members
+from cad2gis.version import __version__
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -46,7 +47,7 @@ def _preview_metadata_valid(payload: bytes) -> bool:
             key, value = line.split("=", 1)
             values[key.strip().lower()] = value.strip()
     return (
-        values.get("version") == "1.1.0-preview"
+        values.get("version") == __version__
         and values.get("experimental", "").lower() == "true"
     )
 

@@ -51,6 +51,7 @@ if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
 from cad2gis.application import ConversionRequest, convert as convert_use_case  # noqa: E402
+from cad2gis.version import __version__  # noqa: E402
 from cad2gis import local_models as local_model_runtime  # noqa: E402
 from cad2gis.ai_design import (  # noqa: E402
     AiDesignService,
@@ -162,7 +163,7 @@ async def _host_lifespan(_app):
 app = FastAPI(
     title="CAD2GIS 转换服务",
     description="电信工程 CAD(DWG/DXF)→ GIS 智能转换,FTTH 光纤到户。",
-    version="1.0.0",
+    version=__version__,
     lifespan=_host_lifespan,
 )
 

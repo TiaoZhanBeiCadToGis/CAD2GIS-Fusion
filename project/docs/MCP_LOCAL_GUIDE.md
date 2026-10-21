@@ -1,8 +1,27 @@
 # 本机 MCP 工具链接入
 
-本功能在 `codex/feat-mcp-toolchain` 分支开发，未重建网站/QGIS 发行 ZIP。它让本机 agent 调用现有确定性转换核心、QGIS 打包与硬规则审查；不要求 Ollama、显卡或模型密钥。自然语言理解由调用方 agent 完成。
+本功能已合入 FiberWeave 1.2.0-preview；下方 2026-10-18 记录保留队友开发机的历史路径，本机安装请使用本节命令。它让本机 agent 调用现有确定性转换核心、QGIS 打包与硬规则审查；不要求 Ollama、显卡或模型密钥。自然语言理解由调用方 agent 完成。
 
-## 版本与安装
+## 1.2.0-preview 安装
+
+在仓库或完整网站发行包的 FiberWeave 根目录执行：
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r project/requirements-mcp.txt
+.\.venv\Scripts\python.exe project/scripts/configure_mcp_clients.py --client deepseek --client cursor
+```
+
+DeepSeek Harness 需安装与宿主版本匹配的官方 `@deepseek-ai/dsh-mcp-client`（本机宿主 0.2.1-rc.1）。配置脚本保留原设置并备份，只加入 FiberWeave；服务状态按客户端隔离。需要额外 CAD 输入目录时重复传入 `--input-root`；完整 QGIS 构建可用 `--qgis-python` 明确指定 `python-qgis-ltr.bat`。
+
+本机官方插件安装命令为 `dsh plugin --profile desktop add @deepseek-ai/dsh-mcp-client@0.2.1-rc.1`，其他宿主版本应使用匹配版本。配置后重启 DeepSeek Harness；Cursor 需在 MCP 设置中启用或重载 `fiberweave`。脚本支持空配置和空列表 `[]`；无法安全追加的 YAML 格式会拒绝写入并保留原文件。
+
+本版共 10 个工具。新增 `cad2gis_match_terms(terms, source_field="text_content")` 使用共享多语言注册表，最多 32 条、每条 512 字符；保留原文，仅返回 REVIEW_REQUIRED 候选，不接受分类、不写 GIS。`get_capabilities` 同时标明产品版本、词汇状态和 1.12 项目命令尚未由转换 MCP 暴露的边界。
+
+官方说明：[DeepSeek MCP 客户端](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/mcp/mcp-client/README.md)。
+
+## 队友开发机安装记录（2026-10-18）
+
 
 本轮先恢复 Git 网络，再合入实时远端 `develop/0-basic-environment@aa0a92b198afa8bd515ce92f5e944a6177523f5f`（同步提交 `f94c83b`）。共享 `project/requirements.txt` 未修改；MCP 单列可选依赖 `mcp==2.3.0`、`mcp-types==2.3.0`，安装时约束原有依赖版本，没有升级冻结清单中的 57 个包。已安装路径、许可和实际转换可用性是不同概念，能力查询只检查运行时路径，不承诺 AutoCAD 许可有效。
 

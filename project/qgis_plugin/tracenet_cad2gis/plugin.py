@@ -143,6 +143,15 @@ class TraceNetPlugin:
             self.design_plugin = DesignReviewPlugin(self.iface)
         return self.design_plugin
 
+    @property
+    def command_client(self):
+        return self.design_plugin.command_client if self.design_plugin else None
+
+    def register_command_host(self, registration, *, actor_id, contract_version="1.12"):
+        """Expose the owner's trusted registration on the installed root plugin."""
+        return self._shared_design_plugin().register_command_host(
+            registration, actor_id=actor_id, contract_version=contract_version)
+
     @staticmethod
     def _design_plugin_class():
         from .bootstrap import resolve_engine_root

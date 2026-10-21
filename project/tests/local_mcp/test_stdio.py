@@ -88,7 +88,8 @@ def test_real_sdk_stdio_full_dxf_workflow(small_dxf, tmp_path):
             catalog = (await client.list_tools()).tools
             assert {tool.name for tool in catalog} == {
                 'cad2gis_' + name for name in ('get_capabilities', 'inspect_drawing', 'start_conversion',
-                    'get_job', 'cancel_job', 'read_artifact', 'run_review', 'get_review_findings', 'get_feature_evidence')}
+                    'get_job', 'cancel_job', 'read_artifact', 'run_review', 'get_review_findings',
+                    'get_feature_evidence', 'match_terms')}
             assert all(tool.input_schema['additionalProperties'] is False for tool in catalog)
             for tool in catalog:
                 schema = tool.output_schema
@@ -101,6 +102,11 @@ def test_real_sdk_stdio_full_dxf_workflow(small_dxf, tmp_path):
             caps = (await call(client, 'get_capabilities'))['data']
             assert caps['g0']['maturity'] == 'MOCK_ONLY'
             assert caps['requires_local_model'] is False
+            terms = (await call(client, 'match_terms', terms=['PBO'], source_field='text_content'))['data']
+            assert terms['status'] == 'REVIEW_REQUIRED'
+            assert terms['formal_output_modified'] is False
+            assert terms['items'][0]['raw_value'] == 'PBO'
+            assert terms['items'][0]['candidates']
             resource = await client.read_resource('cad2gis://capabilities')
             assert json.loads(resource.contents[0].text)['data']['g0'] == caps['g0']
             invalid = await call(client, 'get_job', job_id='missing', limit='2')

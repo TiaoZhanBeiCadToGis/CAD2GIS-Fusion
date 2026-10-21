@@ -17,7 +17,9 @@ WEB_FOLDERS = (
 )
 WEB_FILES = (
     "Start-FiberWeave.cmd", "Start-FiberWeave.ps1", "web/open-fiberweave.ps1",
-    "web/start-web.ps1", "project/requirements.txt", "project/.env.example",
+    "web/start-web.ps1", "project/requirements.txt", "project/requirements-mcp.txt",
+    "project/.env.example", "project/docs/MCP_LOCAL_GUIDE.md",
+    "project/docs/INTEGRATION_20261020.md",
     "project/docs/USER_GUIDE.md", "project/docs/PROFILE_RULES.md",
 )
 
@@ -50,6 +52,7 @@ def main():
     subprocess.run([
         "powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
         str(ROOT / "project/scripts/build_qgis_plugin.ps1"),
+        "-PythonExecutable", sys.executable,
     ], env=env, check=True)
     plugin_temporary = release / "FiberWeave-QGIS.tmp"
     shutil.copyfile(ROOT / "project/dist/qgis-plugin/FiberWeave-QGIS.zip", plugin_temporary)

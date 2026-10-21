@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pytest
 from scripts.check_release import is_forbidden_generated_path, release_capability_errors
+from cad2gis.version import __version__
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
@@ -42,7 +43,7 @@ def _write_zip(path, members):
 
 def _complete_plugin_members():
     return {
-        "tracenet_cad2gis/metadata.txt": b"[general]\nversion=1.1.0-preview\nexperimental=True\n",
+        "tracenet_cad2gis/metadata.txt": f"[general]\nversion={__version__}\nexperimental=True\n".encode(),
         "tracenet_cad2gis/plugin.py": "FiberWeave 智能设计工作台（预览）".encode(),
         "tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/fibre_dock.py": b"dock",
         "tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/fibre_adapter.py": b"adapter",
@@ -176,7 +177,7 @@ def test_release_capability_gate_rejects_nested_qgis_metadata(tmp_path):
     members = _complete_plugin_members()
     members[
         "tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/metadata.txt"
-    ] = b"[general]\nversion=1.1.0-preview\nexperimental=True\n"
+    ] = f"[general]\nversion={__version__}\nexperimental=True\n".encode()
     _write_zip(plugin, members)
     _write_zip(web, _complete_web_members())
 

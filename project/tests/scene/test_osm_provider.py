@@ -1,4 +1,6 @@
 import json
+import os
+from pathlib import Path
 from uuid import UUID
 
 import pytest
@@ -103,6 +105,43 @@ def acquire(provider, req=None, mode="PREFER_CACHE"):
     return provider.acquire(
         req or request(), source_ref="osm-roads", source_id=UUID(int=201), mode=mode
     )
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows extended filesystem paths")
+def test_windows_deep_cache_keeps_verified_snapshot_available_offline(tmp_path):
+    root = tmp_path.joinpath(*["nested-" + "x" * 50] * 4)
+    transport = Transport(response(closed=False))
+    provider = api()[0](root, transport=transport)
+    downloaded = acquire(provider)
+    assert downloaded.status == "READY"
+    assert len(str(downloaded.path / "asset_manifest.json")) > 260
+    assert (downloaded.path / "response.json").read_bytes() == transport.body
+    cached = acquire(api()[0](root, transport=Transport(AssertionError("offline"))),
+                     mode="OFFLINE")
+    assert cached.cached and cached.path == downloaded.path
+    assert cached.resource == downloaded.resource
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows extended filesystem paths")
+@pytest.mark.parametrize("extended_root", [False, True])
+@pytest.mark.parametrize("extended_scratch", [False, True])
+def test_windows_path_prefix_cannot_put_scratch_inside_sources(
+    tmp_path, extended_root, extended_scratch,
+):
+    from cad2gis.scene.service import SceneService
+
+    normal = tmp_path / "resources"
+    provider = api()[0](normal, transport=Transport(response()))
+    scratch = normal / "scratch"
+    if extended_scratch:
+        scratch = Path("\\\\?\\" + str(scratch))
+    with pytest.raises(ValueError, match="outside registered sources"):
+        SceneService(
+            PROJECT, SCENE, provider.root if extended_root else normal, [],
+            project_crs="EPSG:3857", sample_kind="SYNTHETIC_TEST",
+            actor_id="designer", scratch_root=scratch,
+        )
+    assert not (provider.root / "scratch").exists()
 
 
 def test_osm_acquisition_preserves_raw_tags_license_metadata_and_offline_package(

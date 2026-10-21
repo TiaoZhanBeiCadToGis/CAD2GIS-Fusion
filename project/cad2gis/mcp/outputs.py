@@ -90,10 +90,20 @@ class FeatureEvidence(Record):
     related_review_resources: list[str]
 
 
+class TermMatches(Record):
+    registry_version: str
+    status: Literal['REVIEW_REQUIRED']
+    source_verified: Literal[False]
+    formal_output_modified: Literal[False]
+    items: list[dict[str, Any]]
+    limitations: list[str]
+
+
 DATA_MODELS = {'get_capabilities': Capabilities, 'inspect_drawing': JobRecord,
     'start_conversion': JobRecord, 'get_job': JobRecord, 'cancel_job': JobRecord,
     'read_artifact': ArtifactPage, 'run_review': JobRecord,
-    'get_review_findings': FindingsPage, 'get_feature_evidence': FeatureEvidence}
+    'get_review_findings': FindingsPage, 'get_feature_evidence': FeatureEvidence,
+    'match_terms': TermMatches}
 RESPONSES = {f'cad2gis_{name}': create_model(f'{name}_response',
     contract_version=(Literal['1.0'], ...), ok=(bool, ...), data=(model | None, ...),
     error=(ErrorRecord | None, ...), job_id=(str | None, None)) for name, model in DATA_MODELS.items()}

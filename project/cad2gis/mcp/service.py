@@ -21,6 +21,7 @@ TOOLS = {
     'cad2gis_run_review': c.ReviewArguments,
     'cad2gis_get_review_findings': c.FindingArguments,
     'cad2gis_get_feature_evidence': c.FeatureArguments,
+    'cad2gis_match_terms': c.MatchTermsArguments,
 }
 
 
@@ -41,12 +42,14 @@ class LocalToolchain:
     def capabilities(self):
         from cad2gis.runtime_paths import find_qgis_python
         from cad2gis.commands import descriptors
+        from cad2gis.version import __version__
         try:
             qgis = dict(available=True, path=str(find_qgis_python()))
         except FileNotFoundError:
             qgis = dict(available=False, path=None)
         dwg = dwg_available()
-        return dict(contract_version='1.0', transport='stdio', formats=['dwg', 'dxf'],
+        return dict(contract_version='1.0', product_version=__version__,
+                    transport='stdio', formats=['dwg', 'dxf'],
                     output_formats=['gpkg', 'shapefile', 'geojson'], layers=list(LAYERS),
                     profiles=list(self.settings.profiles), review_profiles=['eight_layer', 'morocco', 'indonesia'],
                     dwg_converter=dict(available=dwg, license_verified=False), qgis=qgis,
@@ -54,6 +57,10 @@ class LocalToolchain:
                     gaps=([] if dwg else ['DWG converter unavailable']) + ([] if qgis['available'] else ['QGIS packaging unavailable']),
                     g0=dict(catalog_version='1.0', maturity='MOCK_ONLY',
                             descriptor_count=len(descriptors()), exposed_commands=[]),
+                    semantic_normalization=dict(tool='cad2gis_match_terms',
+                        mode='CANDIDATES_ONLY', automatic_acceptance=False),
+                    project_commands=dict(contract_version='1.12',
+                        requires_trusted_host_registration=True, exposed_commands=[]),
                     limitations=['Unknown CRS is not inferred; use documented or user-provided evidence.',
                                  'Successful execution is not engineering approval.',
                                  'G0 mock providers are not production conversion tools.'])
@@ -73,6 +80,9 @@ class LocalToolchain:
             args = TOOLS[name].model_validate(arguments).model_dump(exclude_none=True)
             if name == 'cad2gis_get_capabilities':
                 data = self.capabilities()
+            elif name == 'cad2gis_match_terms':
+                from .semantics import match_terms
+                data = match_terms(**args)
             elif name in ('cad2gis_inspect_drawing', 'cad2gis_start_conversion'):
                 kind = 'INSPECT' if name.endswith('inspect_drawing') else 'CONVERT'
                 request = prepare_request(self.settings, kind, args)

@@ -79,6 +79,15 @@ class OSMAcquisition:
 class OSMProvider:
     def __init__(self, resource_root, *, transport=None):
         self.root = Path(resource_root).absolute()
+        # Immutable query/snapshot digests can exceed MAX_PATH even when the
+        # chosen resource directory is short. Use native extended paths for
+        # filesystem I/O; registered resource paths remain relative.
+        if os.name == "nt":
+            value = str(self.root)
+            if not value.startswith("\\\\?\\"):
+                value = ("\\\\?\\UNC\\" + value[2:] if value.startswith("\\\\")
+                         else "\\\\?\\" + value)
+                self.root = Path(value)
         if self.root.is_symlink():
             raise ValueError("registered resource root cannot be a symlink")
         self.root.mkdir(parents=True, exist_ok=True)

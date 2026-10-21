@@ -94,6 +94,19 @@ class AdminConfirmation(WireModel):
     reason: Text
 
 
+def _path_identity(path: Path) -> Path:
+    """Compare resolved Windows paths independently of their I/O prefix."""
+    import os
+
+    value = str(path)
+    if os.name == "nt":
+        if value.startswith("\\\\?\\UNC\\"):
+            value = "\\\\" + value[8:]
+        elif value.startswith("\\\\?\\"):
+            value = value[4:]
+    return Path(value)
+
+
 class SceneService:
     def __init__(
         self,
@@ -127,7 +140,8 @@ class SceneService:
         if self.scratch_root is not None:
             if (
                 self.scratch_root.is_symlink()
-                or self.scratch_root.resolve().is_relative_to(self.root)
+                or _path_identity(self.scratch_root.resolve()).is_relative_to(
+                    _path_identity(self.root))
             ):
                 raise ValueError("scratch directory must be outside registered sources")
             self.scratch_root.mkdir(parents=True, exist_ok=True)

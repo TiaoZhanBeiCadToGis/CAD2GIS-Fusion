@@ -1,5 +1,5 @@
 """Strict public inputs and transport-independent errors for the local adapter."""
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -31,6 +31,14 @@ class Arguments(BaseModel):
 
 class CapabilitiesArguments(Arguments):
     pass
+
+
+class MatchTermsArguments(Arguments):
+    terms: list[Annotated[str, Field(min_length=1, max_length=512)]] = Field(
+        min_length=1, max_length=32)
+    source_field: str = Field(
+        default='text_content', max_length=128,
+        pattern=r'^(text|text_content|layer|block_name|block_attrs(?::.+)?)$')
 
 
 class InspectArguments(Arguments):
