@@ -14,7 +14,7 @@ import sys
 import time
 import traceback
 
-from qgis.PyQt.QtCore import QTimer
+from qgis.PyQt.QtCore import QSettings, QTimer
 from qgis.PyQt.QtWidgets import QApplication
 from qgis.core import QgsProject
 import qgis.utils
@@ -32,10 +32,21 @@ CYCLES = int(os.environ.get("FIBERWEAVE_QGIS_SMOKE_CYCLES", "1"))
 runs = []
 run_started = 0.0
 entry_checks = {}
+qt_errors = []
+
+
+def _exception(kind, value, tb):
+    qt_errors.append("".join(traceback.format_exception(kind, value, tb)))
+
+
+sys.excepthook = _exception
 
 
 def _finish(payload: dict) -> None:
     global dialog
+    payload["qt_errors"] = list(qt_errors)
+    if qt_errors:
+        payload["status"] = "failed"
     (OUTPUT / "smoke_result.json").write_text(
         json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8"
     )
@@ -166,6 +177,12 @@ def _start_conversion() -> None:
 def _start() -> None:
     global dialog, run_started
     try:
+        settings = QSettings()
+        obsolete_engine = os.environ.get("FIBERWEAVE_QGIS_SMOKE_SAVED_ENGINE")
+        if obsolete_engine:
+            settings.setValue("FiberWeave/CAD2GIS/engine", obsolete_engine)
+            settings.sync()
+        entry_checks["saved_engine_before"] = settings.value("FiberWeave/CAD2GIS/engine", "")
         plugin_id = "fiberweave"
         if plugin_id not in qgis.utils.plugins:
             if not qgis.utils.loadPlugin(plugin_id):
@@ -193,6 +210,9 @@ def _start() -> None:
         theme = sys.modules["qgis_plugin.cad2gis_design.workbench.theme"]
         engine = Path(__import__(plugin_id).__file__).parent / "engine"
         assert Path(theme.__file__).resolve().is_relative_to(engine.resolve())
+        assert Path(dialog.engine_edit.text()).resolve() == engine.resolve()
+        assert Path(settings.value("FiberWeave/CAD2GIS/engine", "")).resolve() == engine.resolve()
+        entry_checks["restored_engine"] = dialog.engine_edit.text()
         entry_checks["theme_path"] = theme.__file__
         assert "cad2gis_design" not in sys.modules
         dialog.close()
@@ -201,7 +221,6 @@ def _start() -> None:
         assert plugin.dialog is dialog and dialog.isVisible() and not dialog._closing
         entry_checks["workbench_conversion_action"] = True
         dialog.resize(1050, 960)
-        dialog.engine_edit.setText(str(Path(__import__(plugin_id).__file__).parent / "engine"))
         if SMOKE_INPUT:
             dialog.input_edit.setText(SMOKE_INPUT)
             dialog.profile_edit.setText(SMOKE_PROFILE)

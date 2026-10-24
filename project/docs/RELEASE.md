@@ -22,12 +22,13 @@
 
 | 验证 | 实际结果 |
 |---|---|
-| [Python 回归](evidence/release-1.3.0/python-regression.json) | 4,111 项：最终 4,092 通过、19 跳过；初次 14 项失败均复测通过；改名前后的同一参数化用例合并计数 |
+| [Python 回归](evidence/release-1.3.0/python-regression.json) | 4,117 项：最终 4,098 通过、19 跳过；初次 14 项失败均复测通过；改名前后的同一参数化用例合并计数 |
 | 网页 | lint、构建通过；14 项单元测试、10 项浏览器流程通过 |
 | [QGIS 原生回归](evidence/release-1.3.0/native-final.json) | 98 项通过；涵盖聊天、查询、审查、原图证据、设计工具和窗口适配 |
 | [真实在线 Agent](evidence/release-1.3.0/online-summary.json) | 官方 DeepSeek `deepseek-flash`；55 个场景通过，含复测共 82 轮对话、220 次 API 请求、146 条工具回执 |
 | 两图实际转换 | 印尼 971、摩洛哥 125 个对象；命令行与打包插件按钮入口均成功 |
 | 实际安装验证 | 默认插件目录的 [加载、卸载、重新加载](evidence/release-1.3.0/installed-Morocco.json)通过；[1,792 个安装文件与 ZIP 一致](evidence/release-1.3.0/installed-identity-parity.json) |
+| [历史设置恢复](evidence/release-1.3.0/engine-settings-repair.json) | 实际默认配置先复现、再修复并重启验证；18 项相关 Python 回归、16 项真实 Qt/进程检查、两图转换通过 |
 | [正式交付](evidence/release-1.3.0/canonical-installed-validation.json) | 全量业务、关系、字段、几何与来源校验通过；[搬移后的 QGIS 重载](evidence/release-1.3.0/portable-final.json)通过 |
 
 19 项跳过由外部参考资料缺失（14）、Windows 符号链接权限（4）、可选旧 DXF 缓存缺失（1）导致；不计为通过。两张原 DWG 已另行真实转换。原生界面由 QGIS/Qt 测试驱动操作，并非人工逐按钮验收。
@@ -39,6 +40,8 @@
 本轮修复了工作层字段过多导致 Agent 全图统计回执被截断的问题，以及 Windows 深层路径下 DXF 缓存复制失败的问题。[窄窗口截图](evidence/release-1.3.0/conversion-responsive.png)展示路径、说明和按钮换行；560/860/1200 像素宽度及往返缩放均校验实际内容宽度，没有通过隐藏横杆掩盖溢出。
 
 插件升级前须关闭 QGIS。安装脚本先检查入口和完整包，再将旧目录整体备份至插件搜索路径之外，最后切换新目录，避免残留模块或半安装状态；转换器在系统临时目录启动 AutoCAD，防止其后台辅助进程锁住插件目录。此次原进程中的模块状态无法事后还原，新安装的实际加载与重载已通过验证。
+
+更名后保留的旧引擎绝对路径曾导致转换窗口的模型检测抛出异常；此前安装检查遗漏了这条实际用户设置路径。现恢复设置时会保留有效的自定义引擎，失效路径则重新发现当前可用引擎并保存。手动选择无效路径、Python 启动失败时显示原因并允许重试；本地 Ollama 未启动与 Worker 启动失败分别处理。默认配置实测没有手动覆盖引擎路径，且重新启动后仍可直接打开窗口、检测模型并识别 DWG。
 
 两张源图均实际依次重转：印尼 971 个对象、摩洛哥 125 个对象；另重跑 WGS84 交付并执行 `validate_current_deliveries.py`。全图数量、字段、关系、几何、来源引用、QGIS 重载和默认样式属于软件验收范围，不能替代现场验收。
 

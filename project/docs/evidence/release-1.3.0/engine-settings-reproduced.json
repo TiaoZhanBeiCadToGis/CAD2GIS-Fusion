@@ -1,0 +1,8 @@
+{
+  "saved_engine": "C:\\Users\\17424\\AppData\\Roaming\\QGIS\\QGIS3\\profiles\\default\\python\\plugins\\tracenet_cad2gis\\engine",
+  "dialog_created": false,
+  "errors": [
+    "Traceback (most recent call last):\n  File \"C:\\Users/17424/AppData/Roaming/QGIS/QGIS3\\profiles\\default/python/plugins\\fiberweave\\plugin.py\", line 104, in show_dialog\n    self.dialog = FiberWeaveDialog(self.iface)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users/17424/AppData/Roaming/QGIS/QGIS3\\profiles\\default/python/plugins\\fiberweave\\dialog.py\", line 60, in __init__\n    self._refresh_models()\n  File \"C:\\Users/17424/AppData/Roaming/QGIS/QGIS3\\profiles\\default/python/plugins\\fiberweave\\dialog.py\", line 668, in _refresh_models\n    self._model_probe = self._probe([\"--models\"], apply)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users/17424/AppData/Roaming/QGIS/QGIS3\\profiles\\default/python/plugins\\fiberweave\\dialog.py\", line 542, in _probe\n    engine = resolve_engine_root(self.engine_edit.text().strip() or None)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users/17424/AppData/Roaming/QGIS/QGIS3\\profiles\\default/python/plugins\\fiberweave\\bootstrap.py\", line 39, in resolve_engine_root\n    raise EngineNotFoundError(\"指定的共享引擎不存在或不完整，请重新选择项目的 project 目录。\")\nfiberweave.bootstrap.EngineNotFoundError: 指定的共享引擎不存在或不完整，请重新选择项目的 project 目录。\n"
+  ],
+  "reproduced": true
+}

@@ -1,0 +1,5 @@
+{
+  "status": "FAIL",
+  "error": "Traceback (most recent call last):\n  File \"<string>\", line 27, in run\n  File \"D:\\Avid\\CAD2GIS\\FiberWeave-develop\\project\\tests\\qgis_workbench\\runtime_settings_checks.py\", line 35, in run\n    wait_for(lambda: hasattr(dialog, '_model_installations') and idle(dialog))\n  File \"D:\\Avid\\CAD2GIS\\FiberWeave-develop\\project\\tests\\qgis_workbench\\runtime_settings_checks.py\", line 22, in wait_for\n    assert time.monotonic() < deadline, 'Native worker response timed out'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Native worker response timed out\n",
+  "qt_errors": []
+}

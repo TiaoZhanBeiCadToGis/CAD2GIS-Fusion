@@ -10,7 +10,7 @@ from html import escape
 from datetime import datetime
 from pathlib import Path
 
-from qgis.PyQt.QtCore import QSettings, QUrl, QProcess, QProcessEnvironment, Qt, pyqtSignal
+from qgis.PyQt.QtCore import QSettings, QTimer, QUrl, QProcess, QProcessEnvironment, Qt, pyqtSignal
 from qgis.PyQt.QtGui import QDesktopServices
 from qgis.PyQt.QtWidgets import (
     QCheckBox, QComboBox, QDialog, QFileDialog, QFormLayout,
@@ -20,7 +20,7 @@ from qgis.PyQt.QtWidgets import (
 from qgis.core import QgsApplication
 
 from .adapter import PluginConversionRequest
-from .bootstrap import prepare_engine_imports, resolve_engine_root
+from .bootstrap import EngineNotFoundError, prepare_engine_imports, resolve_engine_root, restore_engine_root
 from .demo_data import ensure_demo_dxf
 from .presenter import load_conversion_review, load_delivery, locate_delivery
 from .quality import build_quality_snapshot, profile_summary
@@ -294,11 +294,19 @@ class FiberWeaveDialog(QDialog):
                 f"{self.SETTINGS_PREFIX}/python", default_worker_python()
             )
         )
-        saved_engine = self.settings.value(f"{self.SETTINGS_PREFIX}/engine", "")
+        engine_key = f"{self.SETTINGS_PREFIX}/engine"
+        saved_engine = self.settings.value(engine_key, "", type=str)
         try:
-            self.engine_edit.setText(str(resolve_engine_root(saved_engine or None)))
-        except Exception:
+            engine = str(restore_engine_root(saved_engine))
+            self.engine_edit.setText(engine)
+            if saved_engine != engine:
+                self.settings.setValue(engine_key, engine)
+                self.settings.sync()
+                if saved_engine:
+                    self.log.append("已恢复可用的共享引擎路径；历史设置指向的目录已失效。")
+        except EngineNotFoundError as ex:
             self.engine_edit.setText(str(saved_engine or ""))
+            self.log.append(escape(str(ex)))
         self.output_edit.setText(
             self.settings.value(f"{self.SETTINGS_PREFIX}/output", "")
         )
@@ -324,6 +332,7 @@ class FiberWeaveDialog(QDialog):
                 "<b>离线演示数据已就绪。</b> 这是无真实项目标识、无 CRS 声明的合成图；"
                 "运行后将真实调用本地语义流水线。"
             )
+            self._inspect_input()
         except Exception as ex:
             QMessageBox.warning(self, "离线演示不可用", str(ex))
 
@@ -539,25 +548,48 @@ class FiberWeaveDialog(QDialog):
     def _probe(self, args, callback, payload=None):
         if self._closing:
             return None
-        engine = resolve_engine_root(self.engine_edit.text().strip() or None)
+        try:
+            engine = resolve_engine_root(self.engine_edit.text().strip() or None)
+        except EngineNotFoundError as ex:
+            error = {"error": str(ex)}
+            QTimer.singleShot(0, lambda: callback(error) if not self._closing else None)
+            return None
         proc = QProcess(self)
         env = QProcessEnvironment.systemEnvironment()
         env.insert("PYTHONPATH", os.pathsep.join([str(engine / "vendor"), str(engine)]))
         env.insert("PYTHONIOENCODING", "utf-8")
         proc.setProcessEnvironment(env)
         proc.setWorkingDirectory(str(engine))
+        completed = False
+
+        def deliver(result):
+            nonlocal completed
+            if completed:
+                return
+            completed = True
+            if not self._closing:
+                callback(result)
+            proc.deleteLater()
+
         def finished(*_):
-            if self._closing:
-                proc.deleteLater()
+            if completed or self._closing:
+                deliver({})
                 return
             try:
                 raw = bytes(proc.readAllStandardOutput()).decode("utf-8")
                 result = json.loads(raw.strip().splitlines()[-1])
+                if not isinstance(result, dict):
+                    raise ValueError("检测进程未返回有效结果")
             except Exception as ex:
                 result = {"error": str(ex)}
-            callback(result)
-            proc.deleteLater()
+            deliver(result)
+
+        def process_error(error):
+            if error == QProcess.FailedToStart:
+                deliver({"error": "无法启动 Worker Python，请检查解释器路径：" + proc.errorString()})
+
         proc.finished.connect(finished)
+        proc.errorOccurred.connect(process_error)
         if payload is not None:
             def write_payload():
                 proc.write(json.dumps(payload).encode("utf-8"))
@@ -571,10 +603,11 @@ class FiberWeaveDialog(QDialog):
         # the dialog. Disconnect before terminating child processes.
         self._closing = True
         for proc in self.findChildren(QProcess):
-            try:
-                proc.finished.disconnect()
-            except TypeError:
-                pass
+            for signal in (proc.finished, proc.errorOccurred):
+                try:
+                    signal.disconnect()
+                except TypeError:
+                    pass
             if proc.state() != QProcess.NotRunning:
                 proc.kill()
                 proc.waitForFinished(1000)
@@ -654,6 +687,9 @@ class FiberWeaveDialog(QDialog):
 
     def _refresh_models(self):
         def apply(result):
+            if result.get("error") and "models" not in result:
+                self.llm_status.setText("模型检测失败：" + str(result["error"]))
+                return
             self._model_installations = {m["id"]: m.get("installation", {}) for m in result.get("models", [])}
             current = self.model_combo.currentData()
             self.model_combo.clear()
@@ -663,6 +699,7 @@ class FiberWeaveDialog(QDialog):
             index = self.model_combo.findData(current)
             if index >= 0:
                 self.model_combo.setCurrentIndex(index)
+            self._update_llm_status(self.llm_check.isChecked())
             if not result.get("available"):
                 self.llm_status.setText("本地 Ollama 未启动；纯规则转换可用")
         self._model_probe = self._probe(["--models"], apply)

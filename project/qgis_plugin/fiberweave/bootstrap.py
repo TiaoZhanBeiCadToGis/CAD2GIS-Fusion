@@ -34,8 +34,12 @@ def is_engine_root(path: Path) -> bool:
 def resolve_engine_root(explicit: str | None = None) -> Path:
     candidates = []
     if explicit:
-        resolved = Path(explicit).expanduser().resolve()
-        if not is_engine_root(resolved):
+        try:
+            resolved = Path(explicit).expanduser().resolve()
+            valid = is_engine_root(resolved)
+        except (OSError, ValueError):
+            valid = False
+        if not valid:
             raise EngineNotFoundError("指定的共享引擎不存在或不完整，请重新选择项目的 project 目录。")
         return resolved
     if os.environ.get("CAD2GIS_ENGINE_ROOT"):
@@ -61,3 +65,17 @@ def resolve_engine_root(explicit: str | None = None) -> Path:
         "未找到 CAD2GIS 引擎。请选择包含 cad2gis/、config/、services/ 的目录，"
         "或设置 CAD2GIS_ENGINE_ROOT。"
     )
+
+
+def restore_engine_root(saved: str | None) -> Path:
+    """Recover an obsolete persisted location, keeping valid custom engines.
+
+    Only settings restoration may fall back. An invalid path explicitly chosen
+    in the open dialog must still fail validation instead of running another core.
+    """
+    if saved:
+        try:
+            return resolve_engine_root(saved)
+        except EngineNotFoundError:
+            pass
+    return resolve_engine_root()
