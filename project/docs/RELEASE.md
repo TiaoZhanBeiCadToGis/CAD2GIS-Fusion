@@ -22,12 +22,13 @@
 
 | 验证 | 实际结果 |
 |---|---|
-| [Python 回归](evidence/release-1.3.0/python-regression.json) | 4,117 项：最终 4,098 通过、19 跳过；初次 14 项失败均复测通过；改名前后的同一参数化用例合并计数 |
+| [Python 回归](evidence/release-1.3.0/python-regression.json) | 4,125 项：最终 4,106 通过、19 跳过；初次 14 项失败均复测通过；改名前后的同一参数化用例合并计数 |
 | 网页 | lint、构建通过；14 项单元测试、10 项浏览器流程通过 |
+| [网站更新启动](evidence/release-1.3.0/web-restart-live.json) | 42 项定向回归通过；真实 HTTP 请求未结束时保留旧服务，空闲后更新，重复启动复用；705 个已有交付与样例文件摘要不变 |
 | [QGIS 原生回归](evidence/release-1.3.0/native-final.json) | 98 项通过；涵盖聊天、查询、审查、原图证据、设计工具和窗口适配 |
 | [真实在线 Agent](evidence/release-1.3.0/online-summary.json) | 官方 DeepSeek `deepseek-flash`；55 个场景通过，含复测共 82 轮对话、220 次 API 请求、146 条工具回执 |
 | 两图实际转换 | 印尼 971、摩洛哥 125 个对象；命令行与打包插件按钮入口均成功 |
-| 实际安装验证 | 默认插件目录的 [加载、卸载、重新加载](evidence/release-1.3.0/installed-Morocco.json)通过；[1,792 个安装文件与 ZIP 一致](evidence/release-1.3.0/installed-identity-parity.json) |
+| 实际安装验证 | 默认插件目录的 [加载、卸载、重新加载](evidence/release-1.3.0/installed-Morocco.json)通过；[当次 1,792 个安装文件与安装包一致](evidence/release-1.3.0/installed-identity-parity.json) |
 | [历史设置恢复](evidence/release-1.3.0/engine-settings-repair.json) | 实际默认配置先复现、再修复并重启验证；18 项相关 Python 回归、16 项真实 Qt/进程检查、两图转换通过 |
 | [正式交付](evidence/release-1.3.0/canonical-installed-validation.json) | 全量业务、关系、字段、几何与来源校验通过；[搬移后的 QGIS 重载](evidence/release-1.3.0/portable-final.json)通过 |
 
@@ -38,6 +39,8 @@
 统一插件标识后，另行复测两图转换、98 项原生检查及 10 轮真实在线工程查询与审查；这些复测已包含在上述总数中。当前代码使用 `fiberweave`，冻结的历史实验文件保留其原始路径与回执，不改写历史证据。
 
 本轮修复了工作层字段过多导致 Agent 全图统计回执被截断的问题，以及 Windows 深层路径下 DXF 缓存复制失败的问题。[窄窗口截图](evidence/release-1.3.0/conversion-responsive.png)展示路径、说明和按钮换行；560/860/1200 像素宽度及往返缩放均校验实际内容宽度，没有通过隐藏横杆掩盖溢出。
+
+网站启动器现在核对后端版本、目录与进程身份，并与服务协商空闲重启；上传、转换、Agent 请求及下载未结束时拒绝停止。旧版尚无安全重启接口的后端需要先结束任务并关闭一次，此后同目录更新可自动切换。网页刷新本身不会重新加载 Python。
 
 插件升级前须关闭 QGIS。安装脚本先检查入口和完整包，再将旧目录整体备份至插件搜索路径之外，最后切换新目录，避免残留模块或半安装状态；转换器在系统临时目录启动 AutoCAD，防止其后台辅助进程锁住插件目录。此次原进程中的模块状态无法事后还原，新安装的实际加载与重载已通过验证。
 

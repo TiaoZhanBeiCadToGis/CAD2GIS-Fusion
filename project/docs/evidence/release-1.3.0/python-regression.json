@@ -1,9 +1,9 @@
 {
   "status": "PASS",
   "basis": "Full suite followed by targeted reruns; counts deduplicated by test ID after normalizing the retired plugin package name to fiberweave. Not a single uninterrupted green run. Raw reports remain unchanged.",
-  "unique_cases": 4117,
+  "unique_cases": 4125,
   "latest_outcomes": {
-    "passed": 4098,
+    "passed": 4106,
     "skipped": 19
   },
   "runs": [
@@ -230,6 +230,14 @@
       },
       "issues": [],
       "sha256": "9fbab03e26fd76c099519cf666bf26d5f7e45b5b7afa97421cb2cc576c86fb5d"
+    },
+    {
+      "report": "pytest-web-restart-final.xml",
+      "counts": {
+        "passed": 42
+      },
+      "issues": [],
+      "sha256": "d812e07d41254b49142beaf3b2ff0961015deaa5c6250d8db3e7cbb9ed370675"
     }
   ],
   "renamed_parameter_id_pairs_merged": 12

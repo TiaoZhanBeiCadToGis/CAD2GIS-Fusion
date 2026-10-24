@@ -17,6 +17,8 @@
 
 DWG 需要 ODA 等受支持转换器；完整 QGIS 工程需要 QGIS。普通转换可离线运行。自然语言 Agent 需在设置中配置兼容 API 和模型，支持真实连接测试；密钥不写入项目。下载校验见 [SHA256SUMS.txt](releases/SHA256SUMS.txt)。
 
+网站更新后再次运行启动脚本，会自动替换同目录中已空闲的旧后端；有任务执行时保留服务，结束任务后重试。
+
 升级旧插件：先保存并关闭全部 QGIS，在源码根目录运行 `powershell -ExecutionPolicy Bypass -File project/scripts/install_qgis_plugin.ps1`。脚本完整解包后迁移为 `fiberweave`，旧插件留作备份；重开 QGIS 后启用 FiberWeave。
 
 ## 能做什么

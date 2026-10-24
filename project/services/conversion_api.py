@@ -56,6 +56,7 @@ from cad2gis.version import __version__  # noqa: E402
 from cad2gis import local_models as local_model_runtime  # noqa: E402
 from cad2gis import managed_agent, api_models, deliverable_gallery  # noqa: E402
 from services import gallery_api  # noqa: E402
+from services import backend_lifecycle  # noqa: E402
 from cad2gis.ai_design import (  # noqa: E402
     AiDesignService,
     AiGuardrailError,
@@ -121,7 +122,8 @@ _JOBS_LOCK = threading.RLock()
 # Capture loaded code once. Reading disk on each health request would conceal a
 # stale Python process after updating the website or backend files in place.
 _BACKEND_FILES = (Path(__file__), Path(managed_agent.__file__), Path(api_models.__file__),
-                  Path(gallery_api.__file__), Path(deliverable_gallery.__file__))
+                  Path(gallery_api.__file__), Path(deliverable_gallery.__file__),
+                  Path(backend_lifecycle.__file__))
 _BACKEND_REVISION = hashlib.sha256(':'.join(
     hashlib.sha256(path.read_bytes()).hexdigest() for path in _BACKEND_FILES
 ).encode('ascii')).hexdigest()
@@ -178,6 +180,8 @@ app = FastAPI(
     lifespan=_host_lifespan,
 )
 app.include_router(gallery_api.router)
+_BACKEND_LIFECYCLE = backend_lifecycle.BackendLifecycle()
+app.add_middleware(backend_lifecycle.LifecycleMiddleware, state=_BACKEND_LIFECYCLE)
 
 
 @app.exception_handler(RequestValidationError)
@@ -1336,12 +1340,16 @@ pre{background:#f4f4f4;padding:12px;overflow:auto;border-radius:4px}</style></he
 
 @app.get("/health")
 def health() -> Dict[str, Any]:
+    """Identify the running process separately from the files currently on disk."""
     from cad2gis.engine_identity import engine_identity
     return {
         "engine": engine_identity(),
         "status": "ok",
         "service": "cad2gis",
         "backend_revision": _BACKEND_REVISION,
+        "restart_protocol": 1,
+        "pid": os.getpid(),
+        "draining": _BACKEND_LIFECYCLE.draining,
         "agent_connection_contract": 1,
         "workspace": str(_PROJECT_ROOT.parent.resolve()),
         "version": app.version,
@@ -1358,6 +1366,27 @@ def health() -> Dict[str, Any]:
             },
         },
     }
+
+
+@app.post('/runtime/prepare-restart')
+def prepare_backend_restart(request: Request, identity: dict = Body(...)):
+    # Only the local launcher, never an arbitrary browser origin, may drain.
+    if (not request.client or request.client.host not in {'127.0.0.1', '::1'}
+            or request.headers.get('origin')
+            or request.headers.get('x-fiberweave-launcher') != 'restart'):
+        raise HTTPException(403, 'Only the local launcher may restart this backend.')
+    if (identity.get('pid') != os.getpid()
+            or identity.get('backend_revision') != _BACKEND_REVISION
+            or identity.get('workspace') != str(_PROJECT_ROOT.parent.resolve())):
+        raise HTTPException(409, 'The backend identity changed; retry startup.')
+
+    def active_jobs():
+        with _JOBS_LOCK:
+            return any(job.get('status') in {'queued', 'running'} for job in _JOBS.values())
+
+    if not _BACKEND_LIFECYCLE.drain_if_idle(active_jobs):
+        raise HTTPException(409, 'Tasks or requests are still running; retry after they finish.')
+    return {'ready_to_stop': True, 'pid': os.getpid()}
 
 
 _PRIVATE_RUNTIME_KEYS = {"api_key", "password", "private_token", "secret", "token"}

@@ -303,7 +303,7 @@ def test_launcher_never_reuses_stale_same_workspace_backend(tmp_path, current):
     (tmp_path / 'web/dist/index.html').write_text('<title>release</title>')
     parts = []
     for name in ('services/conversion_api.py', 'cad2gis/managed_agent.py', 'cad2gis/api_models.py',
-                 'services/gallery_api.py', 'cad2gis/deliverable_gallery.py'):
+                 'services/gallery_api.py', 'cad2gis/deliverable_gallery.py', 'services/backend_lifecycle.py'):
         target = tmp_path / 'project' / name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(name.encode('ascii'))

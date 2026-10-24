@@ -24,6 +24,39 @@ function Get-FiberWeaveHealth {
     return $json | ConvertFrom-Json
 }
 
+function Restart-IdleFiberWeaveBackend {
+    param($Health)
+    if (-not $Health.PSObject.Properties['restart_protocol'] -or $Health.restart_protocol -ne 1 -or -not $Health.PSObject.Properties['pid']) {
+        throw 'The FiberWeave backend is outdated and predates safe restart support. Finish its tasks and close the old backend once, then run Start-FiberWeave.cmd again.'
+    }
+    $backendId = [int]$Health.pid
+    $listener = @(Get-NetTCPConnection -State Listen -LocalPort 8000 -ErrorAction SilentlyContinue)
+    $backendProcess = Get-CimInstance Win32_Process -Filter "ProcessId = $backendId"
+    if (-not $listener -or @($listener | Where-Object OwningProcess -ne $backendId).Count -or -not $backendProcess -or
+        $backendProcess.CommandLine -notmatch '(?:^|\s)-m\s+services\.conversion_api(?:\s|$)') {
+        throw 'Backend process ownership could not be verified. No process was stopped.'
+    }
+    $created = $backendProcess.CreationDate
+    $body = @{ pid = $backendId; workspace = $Health.workspace; backend_revision = $Health.backend_revision } | ConvertTo-Json -Compress
+    try {
+        $drained = Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:8000/runtime/prepare-restart' -ContentType 'application/json; charset=utf-8' -Headers @{'X-FiberWeave-Launcher'='restart'} -Body ([Text.Encoding]::UTF8.GetBytes($body)) -TimeoutSec 10
+    } catch {
+        throw 'The older FiberWeave backend still has active work or could not confirm an idle state. It was left running; finish the task and run Start-FiberWeave.cmd again.'
+    }
+    if (-not $drained.ready_to_stop -or $drained.pid -ne $backendId) { throw 'Backend did not confirm a safe restart.' }
+    $current = Get-CimInstance Win32_Process -Filter "ProcessId = $backendId"
+    if ($current -and $current.CreationDate -ne $created) { throw 'Backend process identity changed; no process was stopped.' }
+    if ($current) { Stop-Process -Id $backendId -ErrorAction Stop }
+    for ($attempt = 0; $attempt -lt 20; $attempt++) {
+        if (-not (Get-NetTCPConnection -State Listen -LocalPort 8000 -ErrorAction SilentlyContinue)) {
+            Write-Host 'The idle backend was updated. Starting the current version...'
+            return
+        }
+        Start-Sleep -Milliseconds 250
+    }
+    throw 'The old backend has not released port 8000 yet. Retry startup shortly.'
+}
+
 $usePrebuilt = $Production -and -not $Rebuild -and (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'dist\index.html') -PathType Leaf)
 $pnpmPath = $null
 if (-not $usePrebuilt) {
@@ -64,7 +97,7 @@ try {
         throw 'Port 8000 is serving another checkout. Close its service before starting this project.'
     }
     if ($health -and (Test-Path -LiteralPath (Join-Path $projectRoot 'services\conversion_api.py'))) {
-        $revisionFiles = @('services\conversion_api.py', 'cad2gis\managed_agent.py', 'cad2gis\api_models.py', 'services\gallery_api.py', 'cad2gis\deliverable_gallery.py')
+        $revisionFiles = @('services\conversion_api.py', 'cad2gis\managed_agent.py', 'cad2gis\api_models.py', 'services\gallery_api.py', 'cad2gis\deliverable_gallery.py', 'services\backend_lifecycle.py')
         $parts = @($revisionFiles | ForEach-Object {
             $fileDigest = [Security.Cryptography.SHA256]::Create()
             $stream = [IO.File]::OpenRead((Join-Path $projectRoot $_))
@@ -74,8 +107,10 @@ try {
         $digest = [Security.Cryptography.SHA256]::Create()
         try { $expectedRevision = [BitConverter]::ToString($digest.ComputeHash([Text.Encoding]::ASCII.GetBytes(($parts -join ':')))).Replace('-', '').ToLowerInvariant() }
         finally { $digest.Dispose() }
-        if (-not $health.PSObject.Properties['backend_revision'] -or $health.backend_revision -ne $expectedRevision) {
-            throw 'The FiberWeave backend on port 8000 is outdated. Finish any active task, close the previous backend process, then run Start-FiberWeave.cmd again. Updating the webpage alone does not update Python. Your saved projects are unchanged.'
+        if (-not $health.PSObject.Properties['backend_revision'] -or $health.backend_revision -ne $expectedRevision -or
+            ($health.PSObject.Properties['draining'] -and $health.draining)) {
+            Restart-IdleFiberWeaveBackend -Health $health
+            $health = $null
         }
     }
     if (-not $health) {

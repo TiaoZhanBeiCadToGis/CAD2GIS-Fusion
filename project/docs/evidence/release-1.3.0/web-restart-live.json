@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "old_pid": 29544,
+  "old_revision": "52cbd4452949f78e07bd69adad0b6f734e86a6a11115ad1f071dda5a9ccb871b",
+  "busy_attempt": {
+    "exit": 1,
+    "stdout": "",
+    "stderr": "The older FiberWeave backend still has active work or could not confirm an idle state. It was left running; finish the task and run Start-FiberWeave.cmd again.\n"
+  },
+  "busy_process_preserved": true,
+  "idle_attempt": {
+    "exit": 0,
+    "stdout": "The idle backend was updated. Starting the current version...\nFiberWeave is ready: http://127.0.0.1:8000/\n",
+    "stderr": ""
+  },
+  "new_pid": 3324,
+  "new_revision": "cb16dbb9edaf2819c2f52312f66307786cfc4127d778d3217334f962fd90739c",
+  "current_process_reused": true,
+  "homepage_http_200": true,
+  "saved_files_verified": 705,
+  "saved_data_unchanged": true
+}
