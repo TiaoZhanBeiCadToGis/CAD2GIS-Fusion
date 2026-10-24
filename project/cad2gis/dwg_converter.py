@@ -468,6 +468,9 @@ def convert_with_accoreconsole(dwg_path: str, out_dir: str) -> str:
         ]
         result = subprocess.run(
             cmd,
+            # AutoCAD helpers may outlive conversion. Never let their current
+            # directory hold the installed plugin tree open on Windows.
+            cwd=tempfile.gettempdir(),
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,

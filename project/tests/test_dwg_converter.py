@@ -123,6 +123,8 @@ def test_convert_success(tmp_path):
     fake_exe.write_bytes(b"fake")
 
     def fake_run(cmd, **kwargs):
+        import tempfile
+        assert kwargs["cwd"] == tempfile.gettempdir()
         # 模拟 accoreconsole 生成 DXF
         dxf_path = os.path.join(str(out_dir), "test.dxf")
         with open(dxf_path, "w") as f:

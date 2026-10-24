@@ -27,8 +27,8 @@ def run():
         (output/'qgis-errors.log').write_text('\n'.join(errors),encoding='utf-8')
     sys.excepthook=hook
     try:
-        if 'tracenet_cad2gis' not in plugins: assert loadPlugin('tracenet_cad2gis') and startPlugin('tracenet_cad2gis')
-        plugin=plugins['tracenet_cad2gis']; project=QgsProject.instance()
+        if 'fiberweave' not in plugins: assert loadPlugin('fiberweave') and startPlugin('fiberweave')
+        plugin=plugins['fiberweave']; project=QgsProject.instance()
         assert project.read(os.environ['FIBERWEAVE_OPERATIONS_SOURCE'])
         plugin.show_workbench(); QTest.qWait(350); wb=plugin.workbench
         assert wb.ready,wb.status.text()

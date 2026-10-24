@@ -18,7 +18,7 @@ def main():
     from qgis.gui import QgsMapCanvas
     from qgis.PyQt.QtCore import Qt, QSize
     from qgis.PyQt.QtGui import QColor, QFontDatabase
-    from qgis_plugin.tracenet_cad2gis.presenter import load_conversion_review
+    from qgis_plugin.fiberweave.presenter import load_conversion_review
 
     app = QgsApplication([], True)
     app.initQgis()

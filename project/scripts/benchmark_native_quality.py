@@ -9,7 +9,7 @@ PROJECT=Path(__file__).resolve().parents[1];ROOT=PROJECT.parent
 OLD=PROJECT/'data/temp/conversion-benchmark-20261023'
 OUT=ROOT/'outputs/conversion-quality-20261023'
 REFS=ROOT.parent/'basic_info/reference_tools/conversion-benchmark-20261023'
-VENDOR=PROJECT/'data/temp/remaining-review-20261023/bundled-shipped/tracenet_cad2gis/engine/vendor'
+VENDOR=Path.home()/'AppData/Roaming/QGIS/QGIS3/profiles/default/python/plugins/fiberweave/engine/vendor'
 sys.path.append(str(VENDOR));sys.path.insert(0,str(REFS))
 os.environ['QT_QPA_PLATFORM']='offscreen'
 ODA='C:/Program Files/ODA/ODAFileConverter 27.1.0/ODAFileConverter.exe'

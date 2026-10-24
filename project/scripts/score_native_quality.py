@@ -10,7 +10,7 @@ import conversion_benchmark_data as data
 ROOT=Path(__file__).resolve().parents[2]
 OLD=ROOT/'project/data/temp/conversion-benchmark-20261023'
 OUT=ROOT/'outputs/conversion-quality-20261023'
-sys.path.append(str(ROOT/'project/data/temp/remaining-review-20261023/bundled-shipped/tracenet_cad2gis/engine/vendor'))
+sys.path.append(str(Path.home()/'AppData/Roaming/QGIS/QGIS3/profiles/default/python/plugins/fiberweave/engine/vendor'))
 import ezdxf
 from ezdxf.path import make_path
 

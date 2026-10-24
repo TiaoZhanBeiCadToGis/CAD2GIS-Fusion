@@ -23,7 +23,7 @@
         "./ZNRO.shp",
         "./ZPM.shp"
       ],
-      "qgz_sha256": "22bde97d44cd04207c26d6f40ed998d4a9129be0563e77558f3dc847c788f023"
+      "qgz_sha256": "c0a45a7143bb31846ba2893954096a1cadd6ca23e6e6bd7073a888403bf7820b"
     },
     {
       "country": "Morocco",
@@ -47,7 +47,7 @@
         "./ZNRO.shp",
         "./ZPM.shp"
       ],
-      "qgz_sha256": "059598d2eb399d6c6ee5db5d3def4b09b3467b1ea488820d27fb4af4f64b027e"
+      "qgz_sha256": "790219ff01f95a565bb5251817952bef0e5a572963c30fbf7f31ed985b53c5f6"
     }
   ]
 }

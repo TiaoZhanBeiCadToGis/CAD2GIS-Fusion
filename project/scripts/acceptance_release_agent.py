@@ -30,8 +30,8 @@ def shutdown():
     from qgis.utils import unloadPlugin
     iface.mapCanvas().stopRendering()
     iface.mapCanvas().setLayers([])
-    if 'tracenet_cad2gis' in plugins:
-        unloadPlugin('tracenet_cad2gis')
+    if 'fiberweave' in plugins:
+        unloadPlugin('fiberweave')
     project.clear()
     project.setDirty(False)
     QTimer.singleShot(300, QApplication.instance().quit)
@@ -192,8 +192,8 @@ def begin():
     global chat,wb,before,code151,cable_uid
     try:
         before=hashes()
-        assert 'tracenet_cad2gis' in plugins or (loadPlugin('tracenet_cad2gis') and startPlugin('tracenet_cad2gis'))
-        plugin=plugins['tracenet_cad2gis']
+        assert 'fiberweave' in plugins or (loadPlugin('fiberweave') and startPlugin('fiberweave'))
+        plugin=plugins['fiberweave']
         assert project.read(str(next((SOURCE/'Shape').glob('*.qgz'))))
         plugin.show_workbench(); wb=plugin.workbench
         from qgis_plugin.cad2gis_design.workbench.editing import create_working_copy

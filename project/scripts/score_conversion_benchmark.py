@@ -7,7 +7,7 @@ from pathlib import Path
 import sys,json,re,csv,math,hashlib
 from collections import Counter,defaultdict
 from conversion_benchmark_data import BENCH,PROJECT,METHODS,read_output,dump,native_text,local_grid_matrix
-sys.path.append(str(PROJECT/'data/temp/remaining-review-20261023/bundled-shipped/tracenet_cad2gis/engine/vendor'))
+sys.path.append(str(Path.home()/'AppData/Roaming/QGIS/QGIS3/profiles/default/python/plugins/fiberweave/engine/vendor'))
 import ezdxf
 import numpy as np
 from shapely.geometry import LineString,Point

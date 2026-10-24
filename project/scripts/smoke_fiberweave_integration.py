@@ -1,4 +1,4 @@
-"""Native PyQGIS/Qt integration check for the packaged TraceNet review actions.
+"""Native PyQGIS/Qt integration check for the packaged FiberWeave review actions.
 
 This uses a minimal iface with real Qt widgets, not full QGIS Desktop acceptance.
 Run with python-qgis-ltr.bat and QT_QPA_PLATFORM=offscreen.
@@ -23,8 +23,8 @@ def main():
     from qgis.gui import QgsMapCanvas
     from qgis.PyQt.QtGui import QColor, QFont, QFontDatabase
     from qgis.PyQt.QtWidgets import QMainWindow
-    import tracenet_cad2gis
-    from tracenet_cad2gis.presenter import load_conversion_review
+    import fiberweave
+    from fiberweave.presenter import load_conversion_review
 
     app = QgsApplication([], True)
     app.initQgis()
@@ -52,7 +52,7 @@ def main():
     project.setCrs(QgsCoordinateReferenceSystem())
     inputs = list(args.delivery.glob("review/*.gpkg"))
     before = {str(path): hashlib.sha256(path.read_bytes()).hexdigest() for path in inputs}
-    plugin = tracenet_cad2gis.classFactory(Iface())
+    plugin = fiberweave.classFactory(Iface())
     plugin.initGui()
     assert plugin.review_action is not None
     payload = {"output_dir": str(args.delivery.resolve())}

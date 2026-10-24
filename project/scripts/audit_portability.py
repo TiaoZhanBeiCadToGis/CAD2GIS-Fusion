@@ -6,7 +6,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[2]
 FOLDERS = ("project/cad2gis", "project/services", "project/scripts", "project/config", "project/qgis_plugin", "web/src")
-ENTRY_DOCS = ("README.md", "web/README.md", "web/start-web.ps1", "project/docs/progress/RUNBOOK.md", "project/qgis_plugin/tracenet_cad2gis/README.md")
+ENTRY_DOCS = ("README.md", "web/README.md", "web/start-web.ps1", "project/docs/RELEASE.md", "project/qgis_plugin/fiberweave/README.md")
 
 
 def audit(root=ROOT):

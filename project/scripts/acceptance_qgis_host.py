@@ -27,7 +27,7 @@ def main():
     from qgis.gui import QgsMapCanvas, QgsLayerTreeMapCanvasBridge
     from qgis.PyQt.QtCore import QTimer
     from qgis.PyQt.QtWidgets import QMainWindow
-    from tracenet_cad2gis.dialog import TraceNetDialog
+    from fiberweave.dialog import FiberWeaveDialog
 
     app = QgsApplication([], True)
     app.setOrganizationName("FiberWeaveAcceptance")
@@ -43,7 +43,7 @@ def main():
         def mainWindow(self): return window
         def mapCanvas(self): return canvas
 
-    dialog = TraceNetDialog(Iface())
+    dialog = FiberWeaveDialog(Iface())
     dialog.engine_edit.setText(str(args.plugin.resolve() / "engine"))
     dialog.python_edit.setText(sys.executable)
     dialog.input_edit.setText(str(args.input.resolve()))

@@ -40,17 +40,17 @@ sys.excepthook = exception
 def begin():
     try:
         assert not QgsProject.instance().mapLayers()
-        if 'tracenet_cad2gis' not in plugins:
+        if 'fiberweave' not in plugins:
             from qgis.utils import loadPlugin, startPlugin
             from qgis.core import QgsSettings
-            assert loadPlugin('tracenet_cad2gis'), 'QGIS could not load the installed plugin'
-            assert startPlugin('tracenet_cad2gis'), 'QGIS could not activate the installed plugin'
-            QgsSettings().setValue('PythonPlugins/tracenet_cad2gis', True)
-        assert 'tracenet_cad2gis' in plugins, 'Installed plugin was not registered by QGIS plugin manager'
-        import tracenet_cad2gis
-        report['plugin_path'] = str(Path(tracenet_cad2gis.__file__).parent)
+            assert loadPlugin('fiberweave'), 'QGIS could not load the installed plugin'
+            assert startPlugin('fiberweave'), 'QGIS could not activate the installed plugin'
+            QgsSettings().setValue('PythonPlugins/fiberweave', True)
+        assert 'fiberweave' in plugins, 'Installed plugin was not registered by QGIS plugin manager'
+        import fiberweave
+        report['plugin_path'] = str(Path(fiberweave.__file__).parent)
         assert '/python/plugins/' in report['plugin_path'].replace('\\', '/')
-        plugin = plugins['tracenet_cad2gis']
+        plugin = plugins['fiberweave']
         spec = importlib.util.spec_from_file_location('fw_live_checks', os.environ['FIBERWEAVE_ACCEPTANCE_CHECKS'])
         checks = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(checks)

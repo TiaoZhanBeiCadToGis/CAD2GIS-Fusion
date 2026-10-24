@@ -13,7 +13,7 @@ from ..bootstrap import resolve_engine_root
 from ..runtime import default_worker_python
 
 
-class TraceNetConvertAlgorithm(QgsProcessingAlgorithm):
+class FiberWeaveConvertAlgorithm(QgsProcessingAlgorithm):
     INPUT = "INPUT"
     OUTPUT_DIR = "OUTPUT_DIR"
     ENGINE_ROOT = "ENGINE_ROOT"
@@ -37,7 +37,7 @@ class TraceNetConvertAlgorithm(QgsProcessingAlgorithm):
         return "data_fusion"
 
     def createInstance(self):
-        return TraceNetConvertAlgorithm()
+        return FiberWeaveConvertAlgorithm()
 
     def shortHelpString(self):
         return (

@@ -18,7 +18,7 @@ sys.path.insert(0, str(PROJECT))
 
 
 def main():
-    from qgis_plugin.tracenet_cad2gis.adapter import PluginConversionRequest, WorkerBackend
+    from qgis_plugin.fiberweave.adapter import PluginConversionRequest, WorkerBackend
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, default=PROJECT / "config/external_corpus.json")

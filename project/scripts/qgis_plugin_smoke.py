@@ -1,4 +1,4 @@
-"""QGIS Desktop startup smoke test for the installed TraceNet plugin.
+"""QGIS Desktop startup smoke test for the installed FiberWeave plugin.
 
 Run only through QGIS' ``--code`` option.  The script opens the real plugin,
 executes its bundled offline sample, captures UI evidence and exits QGIS.
@@ -20,15 +20,15 @@ from qgis.core import QgsProject
 import qgis.utils
 
 
-OUTPUT = Path(os.environ["TRACENET_QGIS_SMOKE_DIR"]).resolve()
+OUTPUT = Path(os.environ["FIBERWEAVE_QGIS_SMOKE_DIR"]).resolve()
 OUTPUT.mkdir(parents=True, exist_ok=True)
 DEADLINE = time.monotonic() + 600.0
-SMOKE_INPUT = os.environ.get("TRACENET_QGIS_SMOKE_INPUT", "").strip()
-SMOKE_PROFILE = os.environ.get("TRACENET_QGIS_SMOKE_PROFILE", "").strip()
-SMOKE_BASEMAP = os.environ.get("TRACENET_QGIS_SMOKE_BASEMAP", "street").strip().lower()
+SMOKE_INPUT = os.environ.get("FIBERWEAVE_QGIS_SMOKE_INPUT", "").strip()
+SMOKE_PROFILE = os.environ.get("FIBERWEAVE_QGIS_SMOKE_PROFILE", "").strip()
+SMOKE_BASEMAP = os.environ.get("FIBERWEAVE_QGIS_SMOKE_BASEMAP", "street").strip().lower()
 dialog = None
 capture_scheduled = False
-CYCLES = int(os.environ.get("TRACENET_QGIS_SMOKE_CYCLES", "1"))
+CYCLES = int(os.environ.get("FIBERWEAVE_QGIS_SMOKE_CYCLES", "1"))
 runs = []
 run_started = 0.0
 entry_checks = {}
@@ -47,8 +47,8 @@ def _finish(payload: dict) -> None:
     qgis.utils.iface.mapCanvas().stopRendering()
     qgis.utils.iface.mapCanvas().setLayers([])
     QgsProject.instance().clear()
-    if "tracenet_cad2gis" in qgis.utils.plugins:
-        qgis.utils.unloadPlugin("tracenet_cad2gis")
+    if "fiberweave" in qgis.utils.plugins:
+        qgis.utils.unloadPlugin("fiberweave")
     if dialog is not None:
         dialog.close()
         dialog.deleteLater()
@@ -73,7 +73,7 @@ def _poll() -> None:
             QTimer.singleShot(4500, _capture)
         return
     if time.monotonic() >= DEADLINE:
-        _fail("Timed out waiting for the TraceNet conversion task")
+        _fail("Timed out waiting for the FiberWeave conversion task")
         return
     if dialog.task is not None:
         QTimer.singleShot(250, _poll)
@@ -118,7 +118,7 @@ def _capture() -> None:
         "runs": runs,
         "previous_outputs_unchanged": True,
         "run_button_enabled": dialog.run_button.isEnabled(),
-        "plugin_version": qgis.utils.pluginMetadata("tracenet_cad2gis", "version"),
+        "plugin_version": qgis.utils.pluginMetadata("fiberweave", "version"),
         "input": dialog.input_edit.text(),
         "output": dialog.output_edit.text(),
         "llm_enabled": dialog.llm_check.isChecked(),
@@ -131,7 +131,7 @@ def _capture() -> None:
         "review_layers": [
             {"name": layer.name(), "count": layer.featureCount(), "read_only": layer.readOnly()}
             for layer in project.mapLayers().values()
-            if layer.customProperty("TraceNet/data_role") == "REVIEW_CANDIDATE"
+            if layer.customProperty("FiberWeave/data_role") == "REVIEW_CANDIDATE"
         ],
         "root_layers": root_nodes,
         "project_crs": project.crs().authid(),
@@ -166,13 +166,22 @@ def _start_conversion() -> None:
 def _start() -> None:
     global dialog, run_started
     try:
-        plugin_id = "tracenet_cad2gis"
+        plugin_id = "fiberweave"
         if plugin_id not in qgis.utils.plugins:
             if not qgis.utils.loadPlugin(plugin_id):
                 raise RuntimeError("QGIS could not load the installed plugin")
             if not qgis.utils.startPlugin(plugin_id):
                 raise RuntimeError("QGIS could not start the installed plugin")
+        assert qgis.utils.unloadPlugin(plugin_id), "Plugin unload failed"
+        assert qgis.utils.loadPlugin(plugin_id) and qgis.utils.startPlugin(plugin_id), "Plugin reload failed"
+        entry_checks["load_unload_reload"] = True
         plugin = qgis.utils.plugins[plugin_id]
+        module = __import__(plugin_id)
+        assert callable(module.classFactory)
+        assert plugin.provider.id() == "fiberweave"
+        entry_checks["classFactory"] = True
+        entry_checks["module_file"] = module.__file__
+        entry_checks["processing_provider"] = plugin.provider.id()
         # Exercise the menu first in a normal installed host. Adding
         # engine/qgis_plugin to sys.path would hide broken package imports.
         assert "cad2gis_design" not in sys.modules
@@ -199,7 +208,7 @@ def _start() -> None:
             dialog.source_epsg.clear()
             dialog.target_epsg.clear()
             dialog._inspect_input()
-            dialog.llm_check.setChecked(os.environ.get("TRACENET_QGIS_SMOKE_LLM") == "1")
+            dialog.llm_check.setChecked(os.environ.get("FIBERWEAVE_QGIS_SMOKE_LLM") == "1")
         else:
             dialog._load_demo()
         dialog.output_edit.setText(str(OUTPUT / "delivery"))

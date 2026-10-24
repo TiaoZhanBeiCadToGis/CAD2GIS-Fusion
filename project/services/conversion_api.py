@@ -2531,7 +2531,7 @@ async def inspect_input(file: Optional[UploadFile] = File(None), input_path: Opt
             raise HTTPException(400, str(ex)) from ex
     if file is None or Path(file.filename or "").suffix.lower() not in {".dwg", ".dxf"}:
         raise HTTPException(400, "需要 DWG/DXF 文件或本机路径")
-    with tempfile.TemporaryDirectory(prefix="tracenet_intake_") as folder:
+    with tempfile.TemporaryDirectory(prefix="fiberweave_intake_") as folder:
         path = Path(folder) / ("input" + Path(file.filename).suffix.lower())
         with path.open("wb") as dest:
             while chunk := await file.read(1024 * 1024):

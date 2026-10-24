@@ -9,11 +9,11 @@ param(
 $ErrorActionPreference = 'Stop'
 if (-not $OutputDirectory) { $OutputDirectory = Join-Path $PSScriptRoot '..\dist\qgis-plugin' }
 $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-$pluginSource = Join-Path $projectRoot 'qgis_plugin\tracenet_cad2gis'
+$pluginSource = Join-Path $projectRoot 'qgis_plugin\fiberweave'
 $outputRoot = [System.IO.Path]::GetFullPath($OutputDirectory)
 New-Item -ItemType Directory -Force -Path $outputRoot | Out-Null
 $stageRoot = Join-Path $outputRoot ('.stage-' + [guid]::NewGuid().ToString('N'))
-$stagePlugin = Join-Path $stageRoot 'tracenet_cad2gis'
+$stagePlugin = Join-Path $stageRoot 'fiberweave'
 New-Item -ItemType Directory -Force -Path $stagePlugin | Out-Null
 
 try {
@@ -96,9 +96,9 @@ try {
         Remove-Item -Force
 
     $zipName = if ($SourceOnly) {
-        'tracenet_cad2gis-source.zip'
+        'fiberweave-source.zip'
     } else {
-        'tracenet_cad2gis-bundled.zip'
+        'fiberweave-bundled.zip'
     }
     $zipPath = Join-Path $outputRoot $zipName
     if (Test-Path -LiteralPath $zipPath) {
@@ -112,28 +112,29 @@ try {
     $archive = [IO.Compression.ZipFile]::OpenRead($zipPath)
     try {
         $required = @(
-            'tracenet_cad2gis/metadata.txt',
-            'tracenet_cad2gis/dialog.py'
+            'fiberweave/__init__.py',
+            'fiberweave/metadata.txt',
+            'fiberweave/dialog.py'
         )
         if (-not $SourceOnly) {
             $required += @(
-                'tracenet_cad2gis/engine/cad2gis/pipeline.py',
-                'tracenet_cad2gis/engine/cad2gis/fibre_topology/__init__.py',
-                'tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/fibre_dock.py',
-                'tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/fibre_adapter.py',
-                'tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/engineering_dock.py',
-                'tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/engineering_adapter.py',
-                'tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/workbench/live.py',
-                'tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/workbench/publication.py',
-                'tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/workbench/drawing.py',
-                'tracenet_cad2gis/engine/cad2gis/design/live_assurance.py',
-                'tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/workbench/delivery.py',
-                'tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/map_tools/inspect.py',
-                'tracenet_cad2gis/engine/cad2gis/design/engineering_workspace.py',
-                'tracenet_cad2gis/engine/cad2gis/design/engineering_workspace_gpkg.py',
-                'tracenet_cad2gis/engine/cad2gis/design/engineering_workspace_review.py',
-                'tracenet_cad2gis/engine/cad2gis/design/engineering_workspace_versioning.py',
-                'tracenet_cad2gis/engine/config/design/eja02_candidate_scoring_v1.yaml'
+                'fiberweave/engine/cad2gis/pipeline.py',
+                'fiberweave/engine/cad2gis/fibre_topology/__init__.py',
+                'fiberweave/engine/qgis_plugin/cad2gis_design/fibre_dock.py',
+                'fiberweave/engine/qgis_plugin/cad2gis_design/fibre_adapter.py',
+                'fiberweave/engine/qgis_plugin/cad2gis_design/engineering_dock.py',
+                'fiberweave/engine/qgis_plugin/cad2gis_design/engineering_adapter.py',
+                'fiberweave/engine/qgis_plugin/cad2gis_design/workbench/live.py',
+                'fiberweave/engine/qgis_plugin/cad2gis_design/workbench/publication.py',
+                'fiberweave/engine/qgis_plugin/cad2gis_design/workbench/drawing.py',
+                'fiberweave/engine/cad2gis/design/live_assurance.py',
+                'fiberweave/engine/qgis_plugin/cad2gis_design/workbench/delivery.py',
+                'fiberweave/engine/qgis_plugin/cad2gis_design/map_tools/inspect.py',
+                'fiberweave/engine/cad2gis/design/engineering_workspace.py',
+                'fiberweave/engine/cad2gis/design/engineering_workspace_gpkg.py',
+                'fiberweave/engine/cad2gis/design/engineering_workspace_review.py',
+                'fiberweave/engine/cad2gis/design/engineering_workspace_versioning.py',
+                'fiberweave/engine/config/design/eja02_candidate_scoring_v1.yaml'
             )
         }
         foreach ($entry in $required) {
@@ -145,13 +146,12 @@ try {
             }
         )
         if ($metadataEntries.Count -ne 1 -or
-            $metadataEntries[0].FullName -ne 'tracenet_cad2gis/metadata.txt') {
+            $metadataEntries[0].FullName -ne 'fiberweave/metadata.txt') {
             $found = ($metadataEntries | ForEach-Object { $_.FullName }) -join ', '
             throw "Invalid plugin archive metadata layout: $found"
         }
     } finally { $archive.Dispose() }
-    # Keep the established archive/module identity for existing integrations,
-    # and publish a stable product-facing filename for manual installation.
+    # The Python module, archive root and visible product share one identity.
     if ($ProductZipName -and (
         [IO.Path]::GetFileName($ProductZipName) -ne $ProductZipName -or
         [IO.Path]::GetExtension($ProductZipName) -ne '.zip'

@@ -7,16 +7,16 @@ def run(output):
     from qgis.PyQt.QtCore import Qt
     from qgis.PyQt.QtTest import QTest
     from qgis.PyQt.QtWidgets import QMainWindow, QLabel, QPushButton
-    from qgis_plugin.tracenet_cad2gis.dialog import TraceNetDialog
-    from qgis_plugin.tracenet_cad2gis.responsive import PathEdit
+    from qgis_plugin.fiberweave.dialog import FiberWeaveDialog
+    from qgis_plugin.fiberweave.responsive import PathEdit
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     window = QMainWindow()
     class Interface:
         def mainWindow(self):
             return window
-    with patch.object(TraceNetDialog, '_inspect_input'), patch.object(TraceNetDialog, '_refresh_models'):
-        dialog = TraceNetDialog(Interface())
+    with patch.object(FiberWeaveDialog, '_inspect_input'), patch.object(FiberWeaveDialog, '_refresh_models'):
+        dialog = FiberWeaveDialog(Interface())
     path = 'D:/FiberWeave/输入图纸/APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg'
     dialog.input_edit.setText(path)
     dialog.crs_note.setText('DXF GEODATA 明确声明 EPSG:3857 (WGS84.PseudoMercator)；坐标已声明投影网格。\n地区线索：HUTABOHU, LIMBOTO BARAT, GORONTALO REGENCY, GORONTALO 96218。存在 OLE 内容，其表格或图像内容不能仅靠几何转换核验。')

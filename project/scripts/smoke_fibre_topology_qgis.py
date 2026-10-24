@@ -50,8 +50,8 @@ def _finish(payload: dict) -> None:
 
 def _fail() -> None:
     try:
-        if "tracenet_cad2gis" in qgis.utils.plugins:
-            qgis.utils.unloadPlugin("tracenet_cad2gis")
+        if "fiberweave" in qgis.utils.plugins:
+            qgis.utils.unloadPlugin("fiberweave")
     finally:
         _finish({"status": "failed", "traceback": traceback.format_exc()})
 
@@ -62,7 +62,7 @@ def _start() -> None:
     before_hash = None
     before_count = None
     try:
-        plugin_id = "tracenet_cad2gis"
+        plugin_id = "fiberweave"
         if not qgis.utils.loadPlugin(plugin_id):
             raise RuntimeError("QGIS could not load the released plugin")
         if not qgis.utils.startPlugin(plugin_id):

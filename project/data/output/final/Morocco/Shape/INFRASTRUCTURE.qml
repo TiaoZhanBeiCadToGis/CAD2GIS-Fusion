@@ -1,18 +1,18 @@
 <!DOCTYPE qgis PUBLIC 'http://mrcc.com/qgis.dtd' 'SYSTEM'>
-<qgis hasScaleBasedVisibilityFlag="0" minScale="100000000" readOnly="0" simplifyMaxScale="1" version="3.44.12-Solothurn" labelsEnabled="0" maxScale="0" styleCategories="AllStyleCategories" simplifyDrawingTol="1" simplifyLocal="1" autoRefreshMode="Disabled" symbologyReferenceScale="-1" simplifyDrawingHints="1" simplifyAlgorithm="0" autoRefreshTime="0">
+<qgis version="3.44.12-Solothurn" simplifyDrawingHints="1" simplifyLocal="1" symbologyReferenceScale="-1" maxScale="0" autoRefreshTime="0" labelsEnabled="0" simplifyDrawingTol="1" simplifyMaxScale="1" minScale="100000000" styleCategories="AllStyleCategories" autoRefreshMode="Disabled" simplifyAlgorithm="0" hasScaleBasedVisibilityFlag="0" readOnly="0">
   <flags>
     <Identifiable>1</Identifiable>
     <Removable>1</Removable>
     <Searchable>1</Searchable>
     <Private>0</Private>
   </flags>
-  <temporal fixedDuration="0" startField="" accumulate="0" enabled="0" startExpression="" durationField="" mode="0" endExpression="" durationUnit="min" endField="" limitMode="0">
+  <temporal mode="0" startField="" durationUnit="min" endField="" accumulate="0" fixedDuration="0" limitMode="0" durationField="" enabled="0" endExpression="" startExpression="">
     <fixedRange>
       <start></start>
       <end></end>
     </fixedRange>
   </temporal>
-  <elevation binding="Centroid" respectLayerSymbol="1" showMarkerSymbolInSurfacePlots="0" symbology="Line" zscale="1" type="IndividualFeatures" extrusionEnabled="0" customToleranceEnabled="1" extrusion="0" zoffset="0" clamping="Terrain">
+  <elevation showMarkerSymbolInSurfacePlots="0" zscale="1" customToleranceEnabled="1" extrusion="0" type="IndividualFeatures" symbology="Line" extrusionEnabled="0" binding="Centroid" zoffset="0" respectLayerSymbol="1" clamping="Terrain">
     <data-defined-properties>
       <Option type="Map">
         <Option name="name" type="QString" value=""/>
@@ -21,7 +21,7 @@
       </Option>
     </data-defined-properties>
     <profileLineSymbol>
-      <symbol frame_rate="10" alpha="1" name="" clip_to_extent="1" type="line" is_animated="0" force_rhr="0">
+      <symbol clip_to_extent="1" name="" type="line" force_rhr="0" frame_rate="10" alpha="1" is_animated="0">
         <data_defined_properties>
           <Option type="Map">
             <Option name="name" type="QString" value=""/>
@@ -29,7 +29,7 @@
             <Option name="type" type="QString" value="collection"/>
           </Option>
         </data_defined_properties>
-        <layer enabled="1" pass="0" id="{e23935aa-4e58-4ad6-bd2b-092b347eaef3}" class="SimpleLine" locked="0">
+        <layer enabled="1" locked="0" id="{fd099344-784b-44d6-bf58-e9dd1caf9dd3}" pass="0" class="SimpleLine">
           <Option type="Map">
             <Option name="align_dash_pattern" type="QString" value="0"/>
             <Option name="capstyle" type="QString" value="square"/>
@@ -41,7 +41,7 @@
             <Option name="dash_pattern_offset_unit" type="QString" value="MM"/>
             <Option name="draw_inside_polygon" type="QString" value="0"/>
             <Option name="joinstyle" type="QString" value="bevel"/>
-            <Option name="line_color" type="QString" value="229,182,54,255,rgb:0.8980392,0.7137255,0.2117647,1"/>
+            <Option name="line_color" type="QString" value="190,207,80,255,rgb:0.745098,0.8117647,0.3137255,1"/>
             <Option name="line_style" type="QString" value="solid"/>
             <Option name="line_width" type="QString" value="0.6"/>
             <Option name="line_width_unit" type="QString" value="MM"/>
@@ -70,7 +70,7 @@
       </symbol>
     </profileLineSymbol>
     <profileFillSymbol>
-      <symbol frame_rate="10" alpha="1" name="" clip_to_extent="1" type="fill" is_animated="0" force_rhr="0">
+      <symbol clip_to_extent="1" name="" type="fill" force_rhr="0" frame_rate="10" alpha="1" is_animated="0">
         <data_defined_properties>
           <Option type="Map">
             <Option name="name" type="QString" value=""/>
@@ -78,15 +78,15 @@
             <Option name="type" type="QString" value="collection"/>
           </Option>
         </data_defined_properties>
-        <layer enabled="1" pass="0" id="{6c87edf9-6c6f-40d7-9118-46483ea74232}" class="SimpleFill" locked="0">
+        <layer enabled="1" locked="0" id="{cc51933c-dee6-4321-b208-24cdd034b0bf}" pass="0" class="SimpleFill">
           <Option type="Map">
             <Option name="border_width_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
-            <Option name="color" type="QString" value="229,182,54,255,rgb:0.8980392,0.7137255,0.2117647,1"/>
+            <Option name="color" type="QString" value="190,207,80,255,rgb:0.745098,0.8117647,0.3137255,1"/>
             <Option name="joinstyle" type="QString" value="bevel"/>
             <Option name="offset" type="QString" value="0,0"/>
             <Option name="offset_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
             <Option name="offset_unit" type="QString" value="MM"/>
-            <Option name="outline_color" type="QString" value="164,130,39,255,rgb:0.6414435,0.5098344,0.1512627,1"/>
+            <Option name="outline_color" type="QString" value="136,148,57,255,rgb:0.5322194,0.5798276,0.224094,1"/>
             <Option name="outline_style" type="QString" value="solid"/>
             <Option name="outline_width" type="QString" value="0.2"/>
             <Option name="outline_width_unit" type="QString" value="MM"/>
@@ -103,7 +103,7 @@
       </symbol>
     </profileFillSymbol>
     <profileMarkerSymbol>
-      <symbol frame_rate="10" alpha="1" name="" clip_to_extent="1" type="marker" is_animated="0" force_rhr="0">
+      <symbol clip_to_extent="1" name="" type="marker" force_rhr="0" frame_rate="10" alpha="1" is_animated="0">
         <data_defined_properties>
           <Option type="Map">
             <Option name="name" type="QString" value=""/>
@@ -111,18 +111,18 @@
             <Option name="type" type="QString" value="collection"/>
           </Option>
         </data_defined_properties>
-        <layer enabled="1" pass="0" id="{faee4902-dce5-4bfc-9c8d-7104ecbeede4}" class="SimpleMarker" locked="0">
+        <layer enabled="1" locked="0" id="{3c82164c-f910-4da3-a6d9-9381722a6071}" pass="0" class="SimpleMarker">
           <Option type="Map">
             <Option name="angle" type="QString" value="0"/>
             <Option name="cap_style" type="QString" value="square"/>
-            <Option name="color" type="QString" value="229,182,54,255,rgb:0.8980392,0.7137255,0.2117647,1"/>
+            <Option name="color" type="QString" value="190,207,80,255,rgb:0.745098,0.8117647,0.3137255,1"/>
             <Option name="horizontal_anchor_point" type="QString" value="1"/>
             <Option name="joinstyle" type="QString" value="bevel"/>
             <Option name="name" type="QString" value="diamond"/>
             <Option name="offset" type="QString" value="0,0"/>
             <Option name="offset_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
             <Option name="offset_unit" type="QString" value="MM"/>
-            <Option name="outline_color" type="QString" value="164,130,39,255,rgb:0.6414435,0.5098344,0.1512627,1"/>
+            <Option name="outline_color" type="QString" value="136,148,57,255,rgb:0.5322194,0.5798276,0.224094,1"/>
             <Option name="outline_style" type="QString" value="solid"/>
             <Option name="outline_width" type="QString" value="0.2"/>
             <Option name="outline_width_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
@@ -144,19 +144,19 @@
       </symbol>
     </profileMarkerSymbol>
   </elevation>
-  <renderer-v2 symbollevels="0" type="RuleRenderer" referencescale="-1" forceraster="0" enableorderby="0">
-    <rules key="{d09b1cd2-04a6-4041-a259-865bda058f6f}">
-      <rule filter="(coalesce((&quot;TYPE&quot;='SOUTERRAIN'),FALSE) OR coalesce((&quot;TYPE&quot;='UNDERGROUND'),FALSE))" label="Underground" key="{805a5df0-fa7f-4d15-8acd-c779d25709d7}" symbol="0"/>
-      <rule filter="((coalesce((&quot;TYPE&quot;='AERIEN'),FALSE) OR coalesce((&quot;TYPE&quot;='AERIAL'),FALSE))) AND NOT ((coalesce((&quot;TYPE&quot;='SOUTERRAIN'),FALSE) OR coalesce((&quot;TYPE&quot;='UNDERGROUND'),FALSE)))" label="Aerial" key="{e8a32009-87fd-4f0f-8f54-b301eb7c4022}" symbol="1"/>
-      <rule filter="((coalesce((&quot;TYPE&quot;='FACADE'),FALSE))) AND NOT ((coalesce((&quot;TYPE&quot;='SOUTERRAIN'),FALSE) OR coalesce((&quot;TYPE&quot;='UNDERGROUND'),FALSE)) OR (coalesce((&quot;TYPE&quot;='AERIEN'),FALSE) OR coalesce((&quot;TYPE&quot;='AERIAL'),FALSE)))" label="Facade" key="{fda3136f-0d2c-4c9b-826f-a9db8896a63c}" symbol="2"/>
-      <rule filter="((coalesce((&quot;TYPE&quot;='IMMEUBLE'),FALSE) OR coalesce((&quot;TYPE&quot;='BUILDING'),FALSE))) AND NOT ((coalesce((&quot;TYPE&quot;='SOUTERRAIN'),FALSE) OR coalesce((&quot;TYPE&quot;='UNDERGROUND'),FALSE)) OR (coalesce((&quot;TYPE&quot;='AERIEN'),FALSE) OR coalesce((&quot;TYPE&quot;='AERIAL'),FALSE)) OR (coalesce((&quot;TYPE&quot;='FACADE'),FALSE)))" label="Building" key="{5ab4d02d-9000-486f-8f35-3e00d911d33a}" symbol="3"/>
-      <rule filter="((coalesce((&quot;TYPE&quot;='COLONNE MONTANTE'),FALSE))) AND NOT ((coalesce((&quot;TYPE&quot;='SOUTERRAIN'),FALSE) OR coalesce((&quot;TYPE&quot;='UNDERGROUND'),FALSE)) OR (coalesce((&quot;TYPE&quot;='AERIEN'),FALSE) OR coalesce((&quot;TYPE&quot;='AERIAL'),FALSE)) OR (coalesce((&quot;TYPE&quot;='FACADE'),FALSE)) OR (coalesce((&quot;TYPE&quot;='IMMEUBLE'),FALSE) OR coalesce((&quot;TYPE&quot;='BUILDING'),FALSE)))" label="Rising column" key="{2ddc1ff6-9bce-46d4-8904-0957de0a9526}" symbol="4"/>
-      <rule filter="((coalesce((&quot;TYPE&quot;='AUTRE'),FALSE))) AND NOT ((coalesce((&quot;TYPE&quot;='SOUTERRAIN'),FALSE) OR coalesce((&quot;TYPE&quot;='UNDERGROUND'),FALSE)) OR (coalesce((&quot;TYPE&quot;='AERIEN'),FALSE) OR coalesce((&quot;TYPE&quot;='AERIAL'),FALSE)) OR (coalesce((&quot;TYPE&quot;='FACADE'),FALSE)) OR (coalesce((&quot;TYPE&quot;='IMMEUBLE'),FALSE) OR coalesce((&quot;TYPE&quot;='BUILDING'),FALSE)) OR (coalesce((&quot;TYPE&quot;='COLONNE MONTANTE'),FALSE)))" label="Other infrastructure" key="{2460f349-408b-418a-8edd-88fbffb6a140}" symbol="5"/>
-      <rule filter="((((coalesce(trim(to_string(&quot;TYPE&quot;)),'')='') AND (coalesce((FALSE),FALSE))) OR ((coalesce(trim(to_string(&quot;TYPE&quot;)),'')='') AND (coalesce((FALSE),FALSE))))) AND NOT ((coalesce((&quot;TYPE&quot;='SOUTERRAIN'),FALSE) OR coalesce((&quot;TYPE&quot;='UNDERGROUND'),FALSE)) OR (coalesce((&quot;TYPE&quot;='AERIEN'),FALSE) OR coalesce((&quot;TYPE&quot;='AERIAL'),FALSE)) OR (coalesce((&quot;TYPE&quot;='FACADE'),FALSE)) OR (coalesce((&quot;TYPE&quot;='IMMEUBLE'),FALSE) OR coalesce((&quot;TYPE&quot;='BUILDING'),FALSE)) OR (coalesce((&quot;TYPE&quot;='COLONNE MONTANTE'),FALSE)) OR (coalesce((&quot;TYPE&quot;='AUTRE'),FALSE)))" label="Carrier - installation type pending" key="{c40139a3-a5d4-4301-b6e4-2dd9398bd371}" symbol="6"/>
-      <rule filter="NOT ((coalesce((&quot;TYPE&quot;='SOUTERRAIN'),FALSE) OR coalesce((&quot;TYPE&quot;='UNDERGROUND'),FALSE)) OR (coalesce((&quot;TYPE&quot;='AERIEN'),FALSE) OR coalesce((&quot;TYPE&quot;='AERIAL'),FALSE)) OR (coalesce((&quot;TYPE&quot;='FACADE'),FALSE)) OR (coalesce((&quot;TYPE&quot;='IMMEUBLE'),FALSE) OR coalesce((&quot;TYPE&quot;='BUILDING'),FALSE)) OR (coalesce((&quot;TYPE&quot;='COLONNE MONTANTE'),FALSE)) OR (coalesce((&quot;TYPE&quot;='AUTRE'),FALSE)) OR (((coalesce(trim(to_string(&quot;TYPE&quot;)),'')='') AND (coalesce((FALSE),FALSE))) OR ((coalesce(trim(to_string(&quot;TYPE&quot;)),'')='') AND (coalesce((FALSE),FALSE)))))" label="Unknown infrastructure" key="{e0928f7c-f520-48fd-82c2-a21495d1fc19}" symbol="7"/>
+  <renderer-v2 type="RuleRenderer" referencescale="-1" enableorderby="0" symbollevels="0" forceraster="0">
+    <rules key="{231de016-c7ff-46cc-81c2-ee57fc69a4a1}">
+      <rule filter="(coalesce((&quot;TYPE&quot;='SOUTERRAIN'),FALSE) OR coalesce((&quot;TYPE&quot;='UNDERGROUND'),FALSE))" symbol="0" label="Underground" key="{503d99cc-58ec-4ee8-9a0f-de79198a6fdd}"/>
+      <rule filter="((coalesce((&quot;TYPE&quot;='AERIEN'),FALSE) OR coalesce((&quot;TYPE&quot;='AERIAL'),FALSE))) AND NOT ((coalesce((&quot;TYPE&quot;='SOUTERRAIN'),FALSE) OR coalesce((&quot;TYPE&quot;='UNDERGROUND'),FALSE)))" symbol="1" label="Aerial" key="{45c09c98-034f-4e77-b4ee-2d5b9e402f76}"/>
+      <rule filter="((coalesce((&quot;TYPE&quot;='FACADE'),FALSE))) AND NOT ((coalesce((&quot;TYPE&quot;='SOUTERRAIN'),FALSE) OR coalesce((&quot;TYPE&quot;='UNDERGROUND'),FALSE)) OR (coalesce((&quot;TYPE&quot;='AERIEN'),FALSE) OR coalesce((&quot;TYPE&quot;='AERIAL'),FALSE)))" symbol="2" label="Facade" key="{8bc7df5b-0924-4cab-97d3-bdc7b2289bcc}"/>
+      <rule filter="((coalesce((&quot;TYPE&quot;='IMMEUBLE'),FALSE) OR coalesce((&quot;TYPE&quot;='BUILDING'),FALSE))) AND NOT ((coalesce((&quot;TYPE&quot;='SOUTERRAIN'),FALSE) OR coalesce((&quot;TYPE&quot;='UNDERGROUND'),FALSE)) OR (coalesce((&quot;TYPE&quot;='AERIEN'),FALSE) OR coalesce((&quot;TYPE&quot;='AERIAL'),FALSE)) OR (coalesce((&quot;TYPE&quot;='FACADE'),FALSE)))" symbol="3" label="Building" key="{85bcd0f3-47e9-4ec3-be53-3fe3d6abc369}"/>
+      <rule filter="((coalesce((&quot;TYPE&quot;='COLONNE MONTANTE'),FALSE))) AND NOT ((coalesce((&quot;TYPE&quot;='SOUTERRAIN'),FALSE) OR coalesce((&quot;TYPE&quot;='UNDERGROUND'),FALSE)) OR (coalesce((&quot;TYPE&quot;='AERIEN'),FALSE) OR coalesce((&quot;TYPE&quot;='AERIAL'),FALSE)) OR (coalesce((&quot;TYPE&quot;='FACADE'),FALSE)) OR (coalesce((&quot;TYPE&quot;='IMMEUBLE'),FALSE) OR coalesce((&quot;TYPE&quot;='BUILDING'),FALSE)))" symbol="4" label="Rising column" key="{9208b3b7-f3dd-494e-9c5c-eff6252d7ef9}"/>
+      <rule filter="((coalesce((&quot;TYPE&quot;='AUTRE'),FALSE))) AND NOT ((coalesce((&quot;TYPE&quot;='SOUTERRAIN'),FALSE) OR coalesce((&quot;TYPE&quot;='UNDERGROUND'),FALSE)) OR (coalesce((&quot;TYPE&quot;='AERIEN'),FALSE) OR coalesce((&quot;TYPE&quot;='AERIAL'),FALSE)) OR (coalesce((&quot;TYPE&quot;='FACADE'),FALSE)) OR (coalesce((&quot;TYPE&quot;='IMMEUBLE'),FALSE) OR coalesce((&quot;TYPE&quot;='BUILDING'),FALSE)) OR (coalesce((&quot;TYPE&quot;='COLONNE MONTANTE'),FALSE)))" symbol="5" label="Other infrastructure" key="{babcd6a9-3a24-4a08-9c06-3fa95bbae063}"/>
+      <rule filter="((((coalesce(trim(to_string(&quot;TYPE&quot;)),'')='') AND (coalesce((FALSE),FALSE))) OR ((coalesce(trim(to_string(&quot;TYPE&quot;)),'')='') AND (coalesce((FALSE),FALSE))))) AND NOT ((coalesce((&quot;TYPE&quot;='SOUTERRAIN'),FALSE) OR coalesce((&quot;TYPE&quot;='UNDERGROUND'),FALSE)) OR (coalesce((&quot;TYPE&quot;='AERIEN'),FALSE) OR coalesce((&quot;TYPE&quot;='AERIAL'),FALSE)) OR (coalesce((&quot;TYPE&quot;='FACADE'),FALSE)) OR (coalesce((&quot;TYPE&quot;='IMMEUBLE'),FALSE) OR coalesce((&quot;TYPE&quot;='BUILDING'),FALSE)) OR (coalesce((&quot;TYPE&quot;='COLONNE MONTANTE'),FALSE)) OR (coalesce((&quot;TYPE&quot;='AUTRE'),FALSE)))" symbol="6" label="Carrier - installation type pending" key="{feca3550-602f-40b0-93d0-ee34239fb959}"/>
+      <rule filter="NOT ((coalesce((&quot;TYPE&quot;='SOUTERRAIN'),FALSE) OR coalesce((&quot;TYPE&quot;='UNDERGROUND'),FALSE)) OR (coalesce((&quot;TYPE&quot;='AERIEN'),FALSE) OR coalesce((&quot;TYPE&quot;='AERIAL'),FALSE)) OR (coalesce((&quot;TYPE&quot;='FACADE'),FALSE)) OR (coalesce((&quot;TYPE&quot;='IMMEUBLE'),FALSE) OR coalesce((&quot;TYPE&quot;='BUILDING'),FALSE)) OR (coalesce((&quot;TYPE&quot;='COLONNE MONTANTE'),FALSE)) OR (coalesce((&quot;TYPE&quot;='AUTRE'),FALSE)) OR (((coalesce(trim(to_string(&quot;TYPE&quot;)),'')='') AND (coalesce((FALSE),FALSE))) OR ((coalesce(trim(to_string(&quot;TYPE&quot;)),'')='') AND (coalesce((FALSE),FALSE)))))" symbol="7" label="Unknown infrastructure" key="{b5a62ffd-d586-4034-bee7-9b1ae7540475}"/>
     </rules>
     <symbols>
-      <symbol frame_rate="10" alpha="0.42" name="0" clip_to_extent="1" type="line" is_animated="0" force_rhr="0">
+      <symbol clip_to_extent="1" name="0" type="line" force_rhr="0" frame_rate="10" alpha="0.42" is_animated="0">
         <data_defined_properties>
           <Option type="Map">
             <Option name="name" type="QString" value=""/>
@@ -164,7 +164,7 @@
             <Option name="type" type="QString" value="collection"/>
           </Option>
         </data_defined_properties>
-        <layer enabled="1" pass="0" id="{d96dd0d1-0c27-494b-9a0a-60a1d5cb92b4}" class="SimpleLine" locked="0">
+        <layer enabled="1" locked="0" id="{d77f1dbb-ef67-4b43-bb2c-f2f78736e647}" pass="0" class="SimpleLine">
           <Option type="Map">
             <Option name="align_dash_pattern" type="QString" value="0"/>
             <Option name="capstyle" type="QString" value="square"/>
@@ -203,7 +203,7 @@
           </data_defined_properties>
         </layer>
       </symbol>
-      <symbol frame_rate="10" alpha="0.46" name="1" clip_to_extent="1" type="line" is_animated="0" force_rhr="0">
+      <symbol clip_to_extent="1" name="1" type="line" force_rhr="0" frame_rate="10" alpha="0.46" is_animated="0">
         <data_defined_properties>
           <Option type="Map">
             <Option name="name" type="QString" value=""/>
@@ -211,7 +211,7 @@
             <Option name="type" type="QString" value="collection"/>
           </Option>
         </data_defined_properties>
-        <layer enabled="1" pass="0" id="{fc0bb4c0-800b-400b-8f6c-31b2b9eefd36}" class="SimpleLine" locked="0">
+        <layer enabled="1" locked="0" id="{2febb36f-65b4-42d2-a91f-c1604a00029b}" pass="0" class="SimpleLine">
           <Option type="Map">
             <Option name="align_dash_pattern" type="QString" value="0"/>
             <Option name="capstyle" type="QString" value="square"/>
@@ -250,7 +250,7 @@
           </data_defined_properties>
         </layer>
       </symbol>
-      <symbol frame_rate="10" alpha="0.46" name="2" clip_to_extent="1" type="line" is_animated="0" force_rhr="0">
+      <symbol clip_to_extent="1" name="2" type="line" force_rhr="0" frame_rate="10" alpha="0.46" is_animated="0">
         <data_defined_properties>
           <Option type="Map">
             <Option name="name" type="QString" value=""/>
@@ -258,7 +258,7 @@
             <Option name="type" type="QString" value="collection"/>
           </Option>
         </data_defined_properties>
-        <layer enabled="1" pass="0" id="{ceac8a54-ce3c-448e-bb25-52b3f9a8395a}" class="SimpleLine" locked="0">
+        <layer enabled="1" locked="0" id="{37c07243-200e-49ee-9d87-15b341cd963f}" pass="0" class="SimpleLine">
           <Option type="Map">
             <Option name="align_dash_pattern" type="QString" value="0"/>
             <Option name="capstyle" type="QString" value="square"/>
@@ -297,7 +297,7 @@
           </data_defined_properties>
         </layer>
       </symbol>
-      <symbol frame_rate="10" alpha="0.42" name="3" clip_to_extent="1" type="line" is_animated="0" force_rhr="0">
+      <symbol clip_to_extent="1" name="3" type="line" force_rhr="0" frame_rate="10" alpha="0.42" is_animated="0">
         <data_defined_properties>
           <Option type="Map">
             <Option name="name" type="QString" value=""/>
@@ -305,7 +305,7 @@
             <Option name="type" type="QString" value="collection"/>
           </Option>
         </data_defined_properties>
-        <layer enabled="1" pass="0" id="{bea50fbd-8b96-44f6-a75d-07c442247d2a}" class="SimpleLine" locked="0">
+        <layer enabled="1" locked="0" id="{143140e9-da1b-4ac4-a2ae-3339fc455d0d}" pass="0" class="SimpleLine">
           <Option type="Map">
             <Option name="align_dash_pattern" type="QString" value="0"/>
             <Option name="capstyle" type="QString" value="square"/>
@@ -344,7 +344,7 @@
           </data_defined_properties>
         </layer>
       </symbol>
-      <symbol frame_rate="10" alpha="0.45" name="4" clip_to_extent="1" type="line" is_animated="0" force_rhr="0">
+      <symbol clip_to_extent="1" name="4" type="line" force_rhr="0" frame_rate="10" alpha="0.45" is_animated="0">
         <data_defined_properties>
           <Option type="Map">
             <Option name="name" type="QString" value=""/>
@@ -352,7 +352,7 @@
             <Option name="type" type="QString" value="collection"/>
           </Option>
         </data_defined_properties>
-        <layer enabled="1" pass="0" id="{592e1a0a-9f74-4b3f-852e-a8c6ac00a4c1}" class="SimpleLine" locked="0">
+        <layer enabled="1" locked="0" id="{fb65a6d1-05d9-408e-82e8-1c2b12c3a5a7}" pass="0" class="SimpleLine">
           <Option type="Map">
             <Option name="align_dash_pattern" type="QString" value="0"/>
             <Option name="capstyle" type="QString" value="square"/>
@@ -391,7 +391,7 @@
           </data_defined_properties>
         </layer>
       </symbol>
-      <symbol frame_rate="10" alpha="0.42" name="5" clip_to_extent="1" type="line" is_animated="0" force_rhr="0">
+      <symbol clip_to_extent="1" name="5" type="line" force_rhr="0" frame_rate="10" alpha="0.42" is_animated="0">
         <data_defined_properties>
           <Option type="Map">
             <Option name="name" type="QString" value=""/>
@@ -399,7 +399,7 @@
             <Option name="type" type="QString" value="collection"/>
           </Option>
         </data_defined_properties>
-        <layer enabled="1" pass="0" id="{7791a7b4-95c8-41b5-a35c-8608a05b6ba8}" class="SimpleLine" locked="0">
+        <layer enabled="1" locked="0" id="{bdb8d26c-c654-43c7-b6ec-2dbe42582f58}" pass="0" class="SimpleLine">
           <Option type="Map">
             <Option name="align_dash_pattern" type="QString" value="0"/>
             <Option name="capstyle" type="QString" value="square"/>
@@ -438,7 +438,7 @@
           </data_defined_properties>
         </layer>
       </symbol>
-      <symbol frame_rate="10" alpha="0.55" name="6" clip_to_extent="1" type="line" is_animated="0" force_rhr="0">
+      <symbol clip_to_extent="1" name="6" type="line" force_rhr="0" frame_rate="10" alpha="0.55" is_animated="0">
         <data_defined_properties>
           <Option type="Map">
             <Option name="name" type="QString" value=""/>
@@ -446,7 +446,7 @@
             <Option name="type" type="QString" value="collection"/>
           </Option>
         </data_defined_properties>
-        <layer enabled="1" pass="0" id="{539e5e3d-1d4d-4bea-8c78-4c31dd62797f}" class="SimpleLine" locked="0">
+        <layer enabled="1" locked="0" id="{0bc0c9ae-c854-47c3-a341-358149a4a969}" pass="0" class="SimpleLine">
           <Option type="Map">
             <Option name="align_dash_pattern" type="QString" value="0"/>
             <Option name="capstyle" type="QString" value="square"/>
@@ -485,7 +485,7 @@
           </data_defined_properties>
         </layer>
       </symbol>
-      <symbol frame_rate="10" alpha="0.48" name="7" clip_to_extent="1" type="line" is_animated="0" force_rhr="0">
+      <symbol clip_to_extent="1" name="7" type="line" force_rhr="0" frame_rate="10" alpha="0.48" is_animated="0">
         <data_defined_properties>
           <Option type="Map">
             <Option name="name" type="QString" value=""/>
@@ -493,7 +493,7 @@
             <Option name="type" type="QString" value="collection"/>
           </Option>
         </data_defined_properties>
-        <layer enabled="1" pass="0" id="{aaf32f62-5c44-4069-8e67-050689591549}" class="SimpleLine" locked="0">
+        <layer enabled="1" locked="0" id="{78b297e6-7843-4a08-84ac-fd90e4933fe5}" pass="0" class="SimpleLine">
           <Option type="Map">
             <Option name="align_dash_pattern" type="QString" value="0"/>
             <Option name="capstyle" type="QString" value="square"/>
@@ -552,59 +552,59 @@
   <blendMode>0</blendMode>
   <featureBlendMode>0</featureBlendMode>
   <layerOpacity>1</layerOpacity>
-  <geometryOptions removeDuplicateNodes="0" geometryPrecision="0">
+  <geometryOptions geometryPrecision="0" removeDuplicateNodes="0">
     <activeChecks type="StringList">
       <Option type="QString" value=""/>
     </activeChecks>
     <checkConfiguration/>
   </geometryOptions>
-  <legend showLabelLegend="0" type="default-vector"/>
+  <legend type="default-vector" showLabelLegend="0"/>
   <referencedLayers/>
   <referencingLayers/>
   <fieldConfiguration>
-    <field configurationFlags="NoFlag" name="CODE">
+    <field name="CODE" configurationFlags="NoFlag">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field configurationFlags="NoFlag" name="NOM">
+    <field name="NOM" configurationFlags="NoFlag">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field configurationFlags="NoFlag" name="REF_PLAQUE">
+    <field name="REF_PLAQUE" configurationFlags="NoFlag">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field configurationFlags="NoFlag" name="ORIGINE">
+    <field name="ORIGINE" configurationFlags="NoFlag">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field configurationFlags="NoFlag" name="EXTREMITE">
+    <field name="EXTREMITE" configurationFlags="NoFlag">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field configurationFlags="NoFlag" name="COMPOSITIO">
+    <field name="COMPOSITIO" configurationFlags="NoFlag">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field configurationFlags="NoFlag" name="TYPE">
+    <field name="TYPE" configurationFlags="NoFlag">
       <editWidget type="ValueMap">
         <config>
           <Option type="Map">
@@ -629,7 +629,7 @@
         </config>
       </editWidget>
     </field>
-    <field configurationFlags="NoFlag" name="TYPE_LOG">
+    <field name="TYPE_LOG" configurationFlags="NoFlag">
       <editWidget type="ValueMap">
         <config>
           <Option type="Map">
@@ -648,7 +648,7 @@
         </config>
       </editWidget>
     </field>
-    <field configurationFlags="NoFlag" name="STATUT">
+    <field name="STATUT" configurationFlags="NoFlag">
       <editWidget type="ValueMap">
         <config>
           <Option type="Map">
@@ -667,28 +667,28 @@
         </config>
       </editWidget>
     </field>
-    <field configurationFlags="NoFlag" name="PROPRIETAI">
+    <field name="PROPRIETAI" configurationFlags="NoFlag">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field configurationFlags="NoFlag" name="GESTIONNAI">
+    <field name="GESTIONNAI" configurationFlags="NoFlag">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field configurationFlags="NoFlag" name="LONGUEUR">
+    <field name="LONGUEUR" configurationFlags="NoFlag">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field configurationFlags="NoFlag" name="COMMENT">
+    <field name="COMMENT" configurationFlags="NoFlag">
       <editWidget type="">
         <config>
           <Option/>
@@ -697,49 +697,49 @@
     </field>
   </fieldConfiguration>
   <aliases>
-    <alias name="" field="CODE" index="0"/>
-    <alias name="" field="NOM" index="1"/>
-    <alias name="" field="REF_PLAQUE" index="2"/>
-    <alias name="" field="ORIGINE" index="3"/>
-    <alias name="" field="EXTREMITE" index="4"/>
-    <alias name="" field="COMPOSITIO" index="5"/>
-    <alias name="" field="TYPE" index="6"/>
-    <alias name="" field="TYPE_LOG" index="7"/>
-    <alias name="" field="STATUT" index="8"/>
-    <alias name="" field="PROPRIETAI" index="9"/>
-    <alias name="" field="GESTIONNAI" index="10"/>
-    <alias name="" field="LONGUEUR" index="11"/>
-    <alias name="" field="COMMENT" index="12"/>
+    <alias name="" index="0" field="CODE"/>
+    <alias name="" index="1" field="NOM"/>
+    <alias name="" index="2" field="REF_PLAQUE"/>
+    <alias name="" index="3" field="ORIGINE"/>
+    <alias name="" index="4" field="EXTREMITE"/>
+    <alias name="" index="5" field="COMPOSITIO"/>
+    <alias name="" index="6" field="TYPE"/>
+    <alias name="" index="7" field="TYPE_LOG"/>
+    <alias name="" index="8" field="STATUT"/>
+    <alias name="" index="9" field="PROPRIETAI"/>
+    <alias name="" index="10" field="GESTIONNAI"/>
+    <alias name="" index="11" field="LONGUEUR"/>
+    <alias name="" index="12" field="COMMENT"/>
   </aliases>
   <defaults>
-    <default field="CODE" expression="" applyOnUpdate="0"/>
-    <default field="NOM" expression="" applyOnUpdate="0"/>
-    <default field="REF_PLAQUE" expression="" applyOnUpdate="0"/>
-    <default field="ORIGINE" expression="" applyOnUpdate="0"/>
-    <default field="EXTREMITE" expression="" applyOnUpdate="0"/>
-    <default field="COMPOSITIO" expression="" applyOnUpdate="0"/>
-    <default field="TYPE" expression="" applyOnUpdate="0"/>
-    <default field="TYPE_LOG" expression="" applyOnUpdate="0"/>
-    <default field="STATUT" expression="" applyOnUpdate="0"/>
-    <default field="PROPRIETAI" expression="" applyOnUpdate="0"/>
-    <default field="GESTIONNAI" expression="" applyOnUpdate="0"/>
-    <default field="LONGUEUR" expression="" applyOnUpdate="0"/>
-    <default field="COMMENT" expression="" applyOnUpdate="0"/>
+    <default applyOnUpdate="0" expression="" field="CODE"/>
+    <default applyOnUpdate="0" expression="" field="NOM"/>
+    <default applyOnUpdate="0" expression="" field="REF_PLAQUE"/>
+    <default applyOnUpdate="0" expression="" field="ORIGINE"/>
+    <default applyOnUpdate="0" expression="" field="EXTREMITE"/>
+    <default applyOnUpdate="0" expression="" field="COMPOSITIO"/>
+    <default applyOnUpdate="0" expression="" field="TYPE"/>
+    <default applyOnUpdate="0" expression="" field="TYPE_LOG"/>
+    <default applyOnUpdate="0" expression="" field="STATUT"/>
+    <default applyOnUpdate="0" expression="" field="PROPRIETAI"/>
+    <default applyOnUpdate="0" expression="" field="GESTIONNAI"/>
+    <default applyOnUpdate="0" expression="" field="LONGUEUR"/>
+    <default applyOnUpdate="0" expression="" field="COMMENT"/>
   </defaults>
   <constraints>
-    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="CODE" constraints="0"/>
-    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="NOM" constraints="0"/>
-    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="REF_PLAQUE" constraints="0"/>
-    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="ORIGINE" constraints="0"/>
-    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="EXTREMITE" constraints="0"/>
-    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="COMPOSITIO" constraints="0"/>
-    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="TYPE" constraints="0"/>
-    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="TYPE_LOG" constraints="0"/>
-    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="STATUT" constraints="0"/>
-    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="PROPRIETAI" constraints="0"/>
-    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="GESTIONNAI" constraints="0"/>
-    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="LONGUEUR" constraints="0"/>
-    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="COMMENT" constraints="0"/>
+    <constraint exp_strength="0" unique_strength="0" notnull_strength="0" field="CODE" constraints="0"/>
+    <constraint exp_strength="0" unique_strength="0" notnull_strength="0" field="NOM" constraints="0"/>
+    <constraint exp_strength="0" unique_strength="0" notnull_strength="0" field="REF_PLAQUE" constraints="0"/>
+    <constraint exp_strength="0" unique_strength="0" notnull_strength="0" field="ORIGINE" constraints="0"/>
+    <constraint exp_strength="0" unique_strength="0" notnull_strength="0" field="EXTREMITE" constraints="0"/>
+    <constraint exp_strength="0" unique_strength="0" notnull_strength="0" field="COMPOSITIO" constraints="0"/>
+    <constraint exp_strength="0" unique_strength="0" notnull_strength="0" field="TYPE" constraints="0"/>
+    <constraint exp_strength="0" unique_strength="0" notnull_strength="0" field="TYPE_LOG" constraints="0"/>
+    <constraint exp_strength="0" unique_strength="0" notnull_strength="0" field="STATUT" constraints="0"/>
+    <constraint exp_strength="0" unique_strength="0" notnull_strength="0" field="PROPRIETAI" constraints="0"/>
+    <constraint exp_strength="0" unique_strength="0" notnull_strength="0" field="GESTIONNAI" constraints="0"/>
+    <constraint exp_strength="0" unique_strength="0" notnull_strength="0" field="LONGUEUR" constraints="0"/>
+    <constraint exp_strength="0" unique_strength="0" notnull_strength="0" field="COMMENT" constraints="0"/>
   </constraints>
   <constraintExpressions>
     <constraint exp="" desc="" field="CODE"/>
@@ -758,22 +758,22 @@
   </constraintExpressions>
   <expressionfields/>
   <attributeactions/>
-  <attributetableconfig actionWidgetStyle="dropDown" sortExpression="&quot;CODE&quot;" sortOrder="0">
+  <attributetableconfig sortExpression="&quot;CODE&quot;" actionWidgetStyle="dropDown" sortOrder="0">
     <columns>
-      <column hidden="0" name="CODE" width="190" type="field"/>
-      <column hidden="0" name="TYPE" width="115" type="field"/>
-      <column hidden="0" name="ORIGINE" width="190" type="field"/>
-      <column hidden="0" name="EXTREMITE" width="190" type="field"/>
-      <column hidden="0" width="-1" type="actions"/>
-      <column hidden="0" name="COMMENT" width="-1" type="field"/>
-      <column hidden="0" name="COMPOSITIO" width="-1" type="field"/>
-      <column hidden="0" name="GESTIONNAI" width="-1" type="field"/>
-      <column hidden="0" name="LONGUEUR" width="-1" type="field"/>
-      <column hidden="0" name="NOM" width="-1" type="field"/>
-      <column hidden="0" name="PROPRIETAI" width="-1" type="field"/>
-      <column hidden="0" name="REF_PLAQUE" width="-1" type="field"/>
-      <column hidden="0" name="STATUT" width="-1" type="field"/>
-      <column hidden="0" name="TYPE_LOG" width="-1" type="field"/>
+      <column name="CODE" type="field" width="190" hidden="0"/>
+      <column name="TYPE" type="field" width="115" hidden="0"/>
+      <column name="ORIGINE" type="field" width="190" hidden="0"/>
+      <column name="EXTREMITE" type="field" width="190" hidden="0"/>
+      <column type="actions" width="-1" hidden="0"/>
+      <column name="COMMENT" type="field" width="-1" hidden="0"/>
+      <column name="COMPOSITIO" type="field" width="-1" hidden="0"/>
+      <column name="GESTIONNAI" type="field" width="-1" hidden="0"/>
+      <column name="LONGUEUR" type="field" width="-1" hidden="0"/>
+      <column name="NOM" type="field" width="-1" hidden="0"/>
+      <column name="PROPRIETAI" type="field" width="-1" hidden="0"/>
+      <column name="REF_PLAQUE" type="field" width="-1" hidden="0"/>
+      <column name="STATUT" type="field" width="-1" hidden="0"/>
+      <column name="TYPE_LOG" type="field" width="-1" hidden="0"/>
     </columns>
   </attributetableconfig>
   <conditionalstyles>

@@ -21,7 +21,7 @@ ROLES={'SITE','BOITE','PTECH','IMB','CABLE','INFRASTRUCTURE','ZPM','ZNRO'}
 @lru_cache(maxsize=2)
 def local_grid_matrix(sample):
     if sample!='Morocco':return None
-    sys.path.append(str(PROJECT/'data/temp/remaining-review-20261023/bundled-shipped/tracenet_cad2gis/engine/vendor'))
+    sys.path.append(str(Path.home()/'AppData/Roaming/QGIS/QGIS3/profiles/default/python/plugins/fiberweave/engine/vendor'))
     import ezdxf
     doc=ezdxf.readfile(BENCH/'sources/Morocco.dxf')
     gd=doc.modelspace().get_geodata()

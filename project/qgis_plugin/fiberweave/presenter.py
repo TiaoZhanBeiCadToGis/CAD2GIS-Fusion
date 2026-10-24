@@ -37,7 +37,7 @@ def _load_style_module(engine_root: Path):
         raise RuntimeError(f"共享 QGIS 工程构建器不存在: {path}")
     if str(engine_root) not in sys.path:
         sys.path.insert(0, str(engine_root))
-    spec = importlib.util.spec_from_file_location("tracenet_qgis_style_builder", path)
+    spec = importlib.util.spec_from_file_location("fiberweave_qgis_style_builder", path)
     if spec is None or spec.loader is None:
         raise RuntimeError(f"无法加载共享 QGIS 工程构建器: {path}")
     module = importlib.util.module_from_spec(spec)
@@ -190,7 +190,7 @@ def load_conversion_review(payload: dict, iface) -> list:
             if not layer.crs().isValid() and project.crs().isValid():
                 raise RuntimeError("复核坐标系未知，请先打开本次生成的无坐标系工程，再查看复核层")
             layer.setReadOnly(True)
-            layer.setCustomProperty("TraceNet/data_role", "REVIEW_CANDIDATE")
+            layer.setCustomProperty("FiberWeave/data_role", "REVIEW_CANDIDATE")
             # Provider defaults can fill a whole candidate zone opaquely and
             # conceal the formal cable network underneath it.
             if layer.geometryType() == QgsWkbTypes.PolygonGeometry:

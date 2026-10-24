@@ -3,9 +3,9 @@
   "model": "deepseek-flash",
   "provider": "https://api.deepseek.com/v1",
   "accepted_scenarios": 55,
-  "total_executed_turns": 72,
-  "actual_api_requests": 194,
-  "recorded_tool_receipts": 120,
+  "total_executed_turns": 82,
+  "actual_api_requests": 220,
+  "recorded_tool_receipts": 146,
   "runs": [
     {
       "run": "online-Indonesia",
@@ -32,6 +32,14 @@
       "sha256": "8452a4ea643049b374f1e6c391d40c6f537409c10bab7a8f512dd27183dc1e3b"
     },
     {
+      "run": "identity-online-Indonesia",
+      "raw_status": "PASS",
+      "turns": 7,
+      "api_requests": 19,
+      "source_unchanged": true,
+      "sha256": "afa35bf1e6a689390e666218ad56ef6dce15c49b127ba08d0e7b60e322ba1bb1"
+    },
+    {
       "run": "online-Morocco",
       "raw_status": "FAIL",
       "turns": 21,
@@ -46,6 +54,14 @@
       "api_requests": 7,
       "source_unchanged": true,
       "sha256": "2caa9b3bafd0e1a41d9d9c6d93156e62283e539450221b158d08891d7cb52f0b"
+    },
+    {
+      "run": "identity-online-Morocco",
+      "raw_status": "PASS",
+      "turns": 3,
+      "api_requests": 7,
+      "source_unchanged": true,
+      "sha256": "20cb9ec32fbd49f3f1864f6d56a22fa7ee82aa6ed88ca39781b96432ec73a61a"
     }
   ],
   "scenarios": [

@@ -15,5 +15,5 @@ hasProcessingProvider=yes
 experimental=False
 deprecated=False
 tags=CAD,DWG,DXF,telecom,FTTH,GeoPackage,topology,provenance
-icon=icons/tracenet.svg
+icon=icons/fiberweave.svg
 license=GPL-3.0-or-later

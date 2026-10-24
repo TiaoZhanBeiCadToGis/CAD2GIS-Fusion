@@ -121,7 +121,7 @@ if __name__ == '__main__':
     from qgis.core import QgsApplication, QgsProject
     from qgis.gui import QgsMapCanvas, QgsLayerTreeMapCanvasBridge
     from qgis.PyQt.QtWidgets import QMainWindow, QToolBar
-    from qgis_plugin.tracenet_cad2gis import classFactory
+    from qgis_plugin.fiberweave import classFactory
     app = QgsApplication([], False)
     app.initQgis()
     def fail(kind, value, tb):

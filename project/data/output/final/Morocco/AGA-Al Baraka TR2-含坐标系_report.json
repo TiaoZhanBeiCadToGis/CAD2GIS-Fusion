@@ -1,6 +1,6 @@
 {
   "input_file": "D:\\Avid\\CAD2GIS\\FiberWeave-develop\\project\\data\\cad_input\\AGA-Al Baraka TR2-含坐标系.dwg",
-  "output_path": "D:\\Avid\\CAD2GIS\\FiberWeave-release-work\\20261024\\canonical\\Morocco",
+  "output_path": "D:\\Avid\\CAD2GIS\\FiberWeave-release-work\\20261024\\canonical-fiberweave\\Morocco",
   "crs": {
     "source_epsg": 26192,
     "target_epsg": 4326,

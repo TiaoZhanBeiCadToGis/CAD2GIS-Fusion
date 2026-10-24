@@ -6,11 +6,11 @@ from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import QAction
 from qgis.core import QgsApplication
 
-from .dialog import TraceNetDialog
-from .processing.provider import TraceNetProvider
+from .dialog import FiberWeaveDialog
+from .processing.provider import FiberWeaveProvider
 
 
-class TraceNetPlugin:
+class FiberWeavePlugin:
     MENU = "&FiberWeave CAD2GIS"
 
     def __init__(self, iface):
@@ -33,7 +33,7 @@ class TraceNetPlugin:
         if self.iface is None:
             return
         if self.action is None:
-            icon = QIcon(str(Path(__file__).parent / "icons" / "tracenet.svg"))
+            icon = QIcon(str(Path(__file__).parent / "icons" / "fiberweave.svg"))
             self.action = QAction(icon, "FiberWeave 功能栏", self.iface.mainWindow())
             self.action.triggered.connect(self.show_workbench)
             self.iface.addPluginToMenu(self.MENU, self.action)
@@ -58,7 +58,7 @@ class TraceNetPlugin:
     def initProcessing(self):
         """Register for both QGIS Desktop and headless qgis_process."""
         if self.provider is None:
-            self.provider = TraceNetProvider()
+            self.provider = FiberWeaveProvider()
             QgsApplication.processingRegistry().addProvider(self.provider)
 
     def unload(self):
@@ -101,7 +101,7 @@ class TraceNetPlugin:
 
     def show_dialog(self):
         if self.dialog is None:
-            self.dialog = TraceNetDialog(self.iface)
+            self.dialog = FiberWeaveDialog(self.iface)
             self.dialog.conversionStateChanged.connect(self._conversion_state)
         self.dialog.show()
         self.dialog.raise_()

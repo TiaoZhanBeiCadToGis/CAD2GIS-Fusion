@@ -5,13 +5,13 @@ from types import ModuleType, SimpleNamespace
 import importlib
 import sys
 
-from qgis_plugin.tracenet_cad2gis.adapter import (
+from qgis_plugin.fiberweave.adapter import (
     PluginConversionRequest, WorkerBackend, build_worker_command,
 )
-from qgis_plugin.tracenet_cad2gis.bootstrap import resolve_engine_root
-from qgis_plugin.tracenet_cad2gis.demo_data import ensure_demo_dxf
-from qgis_plugin.tracenet_cad2gis.quality import build_quality_snapshot
-from qgis_plugin.tracenet_cad2gis.runtime import default_worker_python
+from qgis_plugin.fiberweave.bootstrap import resolve_engine_root
+from qgis_plugin.fiberweave.demo_data import ensure_demo_dxf
+from qgis_plugin.fiberweave.quality import build_quality_snapshot
+from qgis_plugin.fiberweave.runtime import default_worker_python
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -178,10 +178,10 @@ def test_main_plugin_owns_topology_action_and_lifecycle_is_idempotent(monkeypatc
     monkeypatch.setitem(sys.modules, "qgis.PyQt.QtWidgets", qtwidgets)
     monkeypatch.setitem(sys.modules, "qgis.core", core)
 
-    fake_dialog = ModuleType("qgis_plugin.tracenet_cad2gis.dialog")
-    fake_dialog.TraceNetDialog = object
-    fake_provider = ModuleType("qgis_plugin.tracenet_cad2gis.processing.provider")
-    fake_provider.TraceNetProvider = type("TraceNetProvider", (), {})
+    fake_dialog = ModuleType("qgis_plugin.fiberweave.dialog")
+    fake_dialog.FiberWeaveDialog = object
+    fake_provider = ModuleType("qgis_plugin.fiberweave.processing.provider")
+    fake_provider.FiberWeaveProvider = type("FiberWeaveProvider", (), {})
     monkeypatch.setitem(sys.modules, fake_dialog.__name__, fake_dialog)
     monkeypatch.setitem(sys.modules, fake_provider.__name__, fake_provider)
 
@@ -214,8 +214,8 @@ def test_main_plugin_owns_topology_action_and_lifecycle_is_idempotent(monkeypatc
     design_module = ModuleType("qgis_plugin.cad2gis_design.plugin")
     design_module.DesignReviewPlugin = FakeDesignPlugin
     monkeypatch.setitem(sys.modules, design_module.__name__, design_module)
-    sys.modules.pop("qgis_plugin.tracenet_cad2gis.plugin", None)
-    plugin_module = importlib.import_module("qgis_plugin.tracenet_cad2gis.plugin")
+    sys.modules.pop("qgis_plugin.fiberweave.plugin", None)
+    plugin_module = importlib.import_module("qgis_plugin.fiberweave.plugin")
 
     added_menu = []
     removed_menu = []
@@ -227,7 +227,7 @@ def test_main_plugin_owns_topology_action_and_lifecycle_is_idempotent(monkeypatc
         addToolBarIcon=toolbar.append,
         removeToolBarIcon=lambda action: toolbar.remove(action) if action in toolbar else None,
     )
-    plugin = plugin_module.TraceNetPlugin(iface)
+    plugin = plugin_module.FiberWeavePlugin(iface)
 
     plugin.initGui()
     plugin.initGui()

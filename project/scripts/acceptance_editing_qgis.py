@@ -30,11 +30,11 @@ def run():
     import sys
     sys.excepthook = error_hook
     try:
-        if 'tracenet_cad2gis' not in plugins:
-            assert loadPlugin('tracenet_cad2gis') and startPlugin('tracenet_cad2gis')
-        plugin = plugins['tracenet_cad2gis']
-        import tracenet_cad2gis
-        report['installed_path'] = str(Path(tracenet_cad2gis.__file__).parent)
+        if 'fiberweave' not in plugins:
+            assert loadPlugin('fiberweave') and startPlugin('fiberweave')
+        plugin = plugins['fiberweave']
+        import fiberweave
+        report['installed_path'] = str(Path(fiberweave.__file__).parent)
         assert '/profiles/default/python/plugins/' in report['installed_path'].replace('\\', '/')
         project = QgsProject.instance()
         assert project.read(str(source))
@@ -154,7 +154,7 @@ def run():
         editor.session.rollback()
         report['checks'].append('polygon canvas drawing/undo and native move/vertex tool cleanup')
         # Restore both basemaps in an existing project, then ensure idempotency.
-        from tracenet_cad2gis.presenter import restore_basemaps, set_basemap
+        from fiberweave.presenter import restore_basemaps, set_basemap
         assert len(restore_basemaps(project)) == 2
         assert restore_basemaps(project) == []
         set_basemap(iface, 'satellite')

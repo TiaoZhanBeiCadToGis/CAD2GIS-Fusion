@@ -30,6 +30,6 @@ def test_chat_requires_complete_json_and_records_usage(monkeypatch):
 
 
 def test_plugin_does_not_put_api_key_in_command_or_repr(tmp_path):
-    from qgis_plugin.tracenet_cad2gis.adapter import PluginConversionRequest
+    from qgis_plugin.fiberweave.adapter import PluginConversionRequest
     request = PluginConversionRequest("x", "y", llm_provider="api", llm_api_key="private-fixture")
     assert "private-fixture" not in repr(request)

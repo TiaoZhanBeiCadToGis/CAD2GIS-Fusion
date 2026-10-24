@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "plugin_id": "fiberweave",
+  "installed_files_checked": 1792,
+  "mismatches": [],
+  "active_plugin_directories": [
+    "fiberweave"
+  ],
+  "autocad_helpers": [
+    {
+      "pid": 34412,
+      "cwd": "C:\\Users\\17424\\AppData\\Local\\Temp",
+      "holds_plugin_directory": false
+    },
+    {
+      "pid": 35924,
+      "cwd": "C:\\Users\\17424\\AppData\\Local\\Temp",
+      "holds_plugin_directory": false
+    }
+  ]
+}

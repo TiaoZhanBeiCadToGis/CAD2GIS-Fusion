@@ -1,14 +1,14 @@
 from qgis.core import QgsProcessingProvider
 
-from .algorithm import TraceNetConvertAlgorithm
+from .algorithm import FiberWeaveConvertAlgorithm
 
 
-class TraceNetProvider(QgsProcessingProvider):
+class FiberWeaveProvider(QgsProcessingProvider):
     def loadAlgorithms(self):
-        self.addAlgorithm(TraceNetConvertAlgorithm())
+        self.addAlgorithm(FiberWeaveConvertAlgorithm())
 
     def id(self):
-        return "tracenet"
+        return "fiberweave"
 
     def name(self):
         return "FiberWeave CAD2GIS"

@@ -1,5 +1,7 @@
 # FiberWeave QGIS Plugin
 
+插件目录、Python 包与 Processing provider 统一为 `fiberweave`。升级旧版时先保存并关闭全部 QGIS，再运行 `project/scripts/install_qgis_plugin.ps1`：完整包先在插件搜索目录之外解压，旧版移至配置目录的 `python/plugin-backups/`，然后安装新目录。首次加载迁移转换设置并停用旧模块。不要在 QGIS 仍运行时覆盖插件目录。
+
 本轮新增：工作台“编辑”页创建工作副本后，打开 **Agent → 原图证据与校准**。可回放来源 DXF、按对象查看尺寸与几何长度、导入控制点/独立检查点、预览边界修订或校准场景。点击批准才生成独立场景并重新校核；原图与父工程保留。没有实测控制点时保持“待校准”。旧成果可绑定 SHA256 相同的原图，新转换自动附证据包。Agent 共 22 个白名单工具，不能代替人工工程批准。
 
 Install `releases/FiberWeave-QGIS.zip` through QGIS 3.44 LTR → Plugins → Manage and Install Plugins → Install from ZIP. Restart QGIS after upgrades. The package includes the shared conversion engine and portable CAD parser.

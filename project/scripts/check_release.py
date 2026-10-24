@@ -1,5 +1,6 @@
 """Check staged release files without importing the GIS runtime."""
 
+import ast
 import hashlib
 import json
 import os
@@ -16,23 +17,23 @@ from cad2gis.version import __version__
 ROOT = Path(__file__).resolve().parents[2]
 
 PLUGIN_TOPOLOGY_MEMBERS = {
-    "tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/fibre_dock.py": "fibre_dock.py",
-    "tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/fibre_adapter.py": "fibre_adapter.py",
-    "tracenet_cad2gis/engine/cad2gis/fibre_topology/__init__.py": "shared topology package",
+    "fiberweave/engine/qgis_plugin/cad2gis_design/fibre_dock.py": "fibre_dock.py",
+    "fiberweave/engine/qgis_plugin/cad2gis_design/fibre_adapter.py": "fibre_adapter.py",
+    "fiberweave/engine/cad2gis/fibre_topology/__init__.py": "shared topology package",
 }
 
 PLUGIN_ENGINEERING_MEMBERS = {
-    "tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/engineering_dock.py": "engineering_dock.py",
-    "tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/engineering_adapter.py": "engineering_adapter.py",
-    "tracenet_cad2gis/engine/cad2gis/design/engineering_workspace.py": "engineering workspace core",
-    "tracenet_cad2gis/engine/cad2gis/design/engineering_workspace_gpkg.py": "engineering workspace GeoPackage",
-    "tracenet_cad2gis/engine/cad2gis/design/engineering_workspace_review.py": "engineering workspace review",
-    "tracenet_cad2gis/engine/cad2gis/design/engineering_workspace_versioning.py": "engineering workspace versioning",
-    "tracenet_cad2gis/engine/config/design/eja02_candidate_scoring_v1.yaml": "EJA02 scoring policy",
+    "fiberweave/engine/qgis_plugin/cad2gis_design/engineering_dock.py": "engineering_dock.py",
+    "fiberweave/engine/qgis_plugin/cad2gis_design/engineering_adapter.py": "engineering_adapter.py",
+    "fiberweave/engine/cad2gis/design/engineering_workspace.py": "engineering workspace core",
+    "fiberweave/engine/cad2gis/design/engineering_workspace_gpkg.py": "engineering workspace GeoPackage",
+    "fiberweave/engine/cad2gis/design/engineering_workspace_review.py": "engineering workspace review",
+    "fiberweave/engine/cad2gis/design/engineering_workspace_versioning.py": "engineering workspace versioning",
+    "fiberweave/engine/config/design/eja02_candidate_scoring_v1.yaml": "EJA02 scoring policy",
 }
 
 _PREVIEW_METADATA = {
-    "tracenet_cad2gis/metadata.txt": "host metadata",
+    "fiberweave/metadata.txt": "host metadata",
 }
 
 
@@ -52,16 +53,28 @@ def _preview_metadata_valid(payload: bytes) -> bool:
     )
 
 
+def plugin_entry_valid(payload: bytes) -> bool:
+    try:
+        tree = ast.parse(payload.decode("utf-8-sig"))
+    except (SyntaxError, UnicodeDecodeError):
+        return False
+    return any(isinstance(node, ast.FunctionDef) and node.name == "classFactory"
+               and len(node.args.args) == 1 for node in tree.body)
+
+
 def release_capability_errors(plugin_package: Path, web_package: Path) -> list[str]:
     """Return stable release-gate errors for the topology review capability."""
     errors: list[str] = []
     try:
         with zipfile.ZipFile(plugin_package) as archive:
             names = set(archive.namelist())
+            entry = "fiberweave/__init__.py"
+            if entry not in names or not plugin_entry_valid(archive.read(entry)):
+                errors.append("Plugin root classFactory entry is missing or invalid")
             metadata_members = sorted(
                 name for name in names if name.lower().endswith("metadata.txt")
             )
-            if metadata_members != ["tracenet_cad2gis/metadata.txt"]:
+            if metadata_members != ["fiberweave/metadata.txt"]:
                 errors.append(
                     "Plugin package must contain exactly one root metadata.txt"
                 )
@@ -76,7 +89,7 @@ def release_capability_errors(plugin_package: Path, web_package: Path) -> list[s
                     archive.read(member) if member in names else b""
                 ):
                     errors.append(f"Plugin release identity invalid: {label}")
-            menu = "tracenet_cad2gis/plugin.py"
+            menu = "fiberweave/plugin.py"
             marker = "FiberWeave 智能设计工作台（预览）".encode()
             if menu not in names or marker not in archive.read(menu):
                 errors.append("Plugin workbench menu marker is missing")
@@ -101,6 +114,18 @@ def release_capability_errors(plugin_package: Path, web_package: Path) -> list[s
 
 def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT)
+
+
+def package_payload(relative: str, payload: bytes) -> bytes:
+    """Compare source text across Git checkouts; preserve hash-bound evidence."""
+    if relative.startswith(("project/data/", "project/docs/evidence/")):
+        return payload
+    if Path(relative).suffix.lower() in {
+        ".py", ".js", ".jsx", ".json", ".jsonl", ".yaml", ".yml", ".md",
+        ".ps1", ".cmd", ".sh", ".html", ".css", ".txt", ".csv", ".svg",
+    }:
+        return payload.replace(b"\r\n", b"\n")
+    return payload
 
 
 def is_forbidden_generated_path(name: str) -> bool:
@@ -179,9 +204,9 @@ def main():
         errors.append("Current installable plugin ZIP is missing")
     else:
         with zipfile.ZipFile(package) as archive:
-            for source in (ROOT / "project/qgis_plugin/tracenet_cad2gis").rglob("*"):
+            for source in (ROOT / "project/qgis_plugin/fiberweave").rglob("*"):
                 if source.is_file() and "__pycache__" not in source.parts and source.suffix not in {".pyc", ".pyo"}:
-                    member = "tracenet_cad2gis/" + source.relative_to(ROOT / "project/qgis_plugin/tracenet_cad2gis").as_posix()
+                    member = "fiberweave/" + source.relative_to(ROOT / "project/qgis_plugin/fiberweave").as_posix()
                     # The packager includes the upstream redistribution notice
                     # in place of the source-tree license pointer.
                     expected_source = ROOT / "project/lib/cad_to_gis_convert/LICENSE" if source.name == "LICENSE" else source
@@ -192,12 +217,13 @@ def main():
                     if folder == "qgis_plugin/cad2gis_design" and source.name == "metadata.txt":
                         continue  # Internal UI package must not appear as a second plugin.
                     if source.is_file() and "__pycache__" not in source.parts and source.suffix not in {".pyc", ".pyo"}:
-                        member = "tracenet_cad2gis/engine/" + source.relative_to(ROOT / "project").as_posix()
+                        member = "fiberweave/engine/" + source.relative_to(ROOT / "project").as_posix()
                         expected = source.read_bytes()
                         actual = archive.read(member) if member in archive.namelist() else None
-                        if actual is not None and source.suffix in text_ext:
-                            actual = actual.replace(b"\r\n", b"\n")
-                            expected = expected.replace(b"\r\n", b"\n")
+                        relative = source.relative_to(ROOT).as_posix()
+                        if actual is not None:
+                            actual = package_payload(relative, actual)
+                            expected = package_payload(relative, expected)
                         if actual != expected:
                             errors.append(f"Plugin core mismatch: {source.relative_to(ROOT)}")
     web_package = ROOT / "releases/FiberWeave-Web.zip"
@@ -208,7 +234,7 @@ def main():
             names = set(archive.namelist())
             for source, relative in web_members(ROOT):
                 name = "FiberWeave/" + relative
-                if name not in names or archive.read(name) != source.read_bytes():
+                if name not in names or package_payload(relative, archive.read(name)) != package_payload(relative, source.read_bytes()):
                     errors.append(f"Website package mismatch: {relative}")
     if package.is_file() and web_package.is_file():
         errors.extend(release_capability_errors(package, web_package))

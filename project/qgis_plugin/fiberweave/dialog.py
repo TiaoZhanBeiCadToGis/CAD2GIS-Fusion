@@ -29,9 +29,9 @@ from .task import ConversionTask
 from .responsive import FlowLayout, PathEdit
 
 
-class TraceNetDialog(QDialog):
+class FiberWeaveDialog(QDialog):
     conversionStateChanged = pyqtSignal(bool)
-    SETTINGS_PREFIX = "TraceNet/CAD2GIS"
+    SETTINGS_PREFIX = "FiberWeave/CAD2GIS"
 
     def __init__(self, iface):
         super().__init__(iface.mainWindow())
