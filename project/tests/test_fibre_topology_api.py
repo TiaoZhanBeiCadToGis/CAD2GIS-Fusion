@@ -142,6 +142,22 @@ def test_topology_build_rejects_untrusted_server_path(topology_client, topology_
     assert response.status_code == 422
 
 
+def test_registered_project_builds_real_package_and_reports_ready(topology_client, tmp_path, monkeypatch):
+    from services import conversion_api as api
+    job = tmp_path / 'registered'
+    job.mkdir()
+    (job / 'job.json').write_text('{"job_id":"registered","status":"completed"}')
+    dataset = TopologyDataset(dataset_id='built', schema_version='1.0',
+        project_code='REAL', source_digest='test')
+    monkeypatch.setattr(api, '_topology_source_paths', lambda _: (None, 'REAL'))
+    monkeypatch.setattr(api, 'parse_source_bundle', lambda _: None)
+    monkeypatch.setattr(api, 'assemble_topology', lambda *args, **kwargs: dataset)
+    response = topology_client.post('/jobs/registered/topology/build', json={})
+    assert response.status_code == 201, response.text
+    assert topology_client.get('/jobs/registered/topology/status').json()['status'] == 'READY'
+    assert topology_client.get('/jobs/registered').json()['topology_status'] == 'READY'
+
+
 def test_desktop_spa_serves_topology_deep_link(tmp_path, monkeypatch):
     from services import conversion_api
 

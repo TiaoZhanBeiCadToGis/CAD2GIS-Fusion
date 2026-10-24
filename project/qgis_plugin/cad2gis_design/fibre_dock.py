@@ -24,6 +24,7 @@ from qgis.PyQt.QtWidgets import (
 )
 
 from .fibre_adapter import FibreTopologySession, PreviewLayerLifecycle
+from .workbench.theme import apply_theme
 
 
 class FibreTopologyDock(QDockWidget):
@@ -31,6 +32,7 @@ class FibreTopologyDock(QDockWidget):
 
     def __init__(self, iface):
         super().__init__("CAD2GIS 光纤拓扑（只读）", iface.mainWindow())
+        apply_theme(self)
         self.iface = iface
         self.session = FibreTopologySession()
         self._preview_layers = PreviewLayerLifecycle()

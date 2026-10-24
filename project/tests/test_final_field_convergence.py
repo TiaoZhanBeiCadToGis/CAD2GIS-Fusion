@@ -17,6 +17,7 @@ def test_convergence_completes_late_infrastructure_from_formal_relations() -> No
         "CODE": "INF-X-0001",
         "SOURCE_CABLE": "CDI-X-0001",
         "SOURCE_CABLE_HANDLES": '["SRC-1"]',
+        "TYPE_LOG_NULL_REASON": "NO_UNIQUE_INFRA_NETWORK_ROLE_EVIDENCE",
     })
 
     report = converge_final_fields([cable, infra], geometry_epsg=3857)
@@ -25,6 +26,7 @@ def test_convergence_completes_late_infrastructure_from_formal_relations() -> No
     assert infra.fixed_props["LONGUEUR"] == 10.0
     assert infra.fixed_props["LENGTH_SOURCE"] == "PROJECTED_EPSG_3857"
     assert infra.fixed_props["TYPE_LOG"] == "DISTRIBUTION"
+    assert "TYPE_LOG_NULL_REASON" not in infra.fixed_props
     assert report["by_field"] == {"LONGUEUR": 1, "NOM": 1, "TYPE_LOG": 1}
     assert evidence_for(infra, "TYPE_LOG").source_refs == ("CABLE_CODE:CDI-X-0001",)
 

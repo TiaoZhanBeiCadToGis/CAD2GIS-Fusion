@@ -1,0 +1,358 @@
+{
+  "status": "PASS",
+  "project": "D:\\Avid\\CAD2GIS\\FiberWeave-develop\\project\\data\\output\\agent-review-20261021-final\\Indonesia-candidate-review.qgz",
+  "service_geopackage": "D:\\Avid\\CAD2GIS\\FiberWeave-develop\\project\\data\\output\\agent-review-20261021-final\\candidate-services.gpkg",
+  "candidate_relations": 682,
+  "source_objects": 971,
+  "vector_layers_on_reopen": 9,
+  "basemaps": 2,
+  "protected_files": 146,
+  "source_hashes_unchanged": true,
+  "dependency": "Eight source layers reference the existing final/Indonesia directory; keep that directory in place.",
+  "construction_ready": false,
+  "coverage": {
+    "ok": true,
+    "premises": 682,
+    "assigned": 682,
+    "unassigned": [],
+    "spatially_covered": 681,
+    "outside_zones": [
+      {
+        "id": "7d9f31bc-56dc-5511-ab80-816c7fa7a756",
+        "zone_id": "05da0255-a6c0-5d4f-8786-96f9c64163aa",
+        "distance_m": 4.125591164644941
+      }
+    ],
+    "zone_unverifiable_ids": [],
+    "logically_reachable": 682,
+    "logical_network_issues": [],
+    "logical_endpoint_tolerance_m": 0.5,
+    "capacity_status": "UNKNOWN",
+    "capacity_by_boite": [
+      {
+        "boite_id": "02e43b6e-ac27-5680-a564-c2db8fce8b2f",
+        "code": "DMPH-2.011.A02",
+        "assigned_objects": 16,
+        "demand": null,
+        "capacity": null,
+        "unit": null,
+        "status": "UNKNOWN",
+        "basis": "Explicit unit plus NB_LOGEMENT; object count is not household demand"
+      },
+      {
+        "boite_id": "05adf31c-e666-5c73-b4c7-85b1ae6c2254",
+        "code": "DMPH-1.010.A01",
+        "assigned_objects": 16,
+        "demand": null,
+        "capacity": null,
+        "unit": null,
+        "status": "UNKNOWN",
+        "basis": "Explicit unit plus NB_LOGEMENT; object count is not household demand"
+      },
+      {
+        "boite_id": "0737990e-d4e3-590a-86d2-3a624e0f8025",
+        "code": "DMPH-1.010.B02",
+        "assigned_objects": 16,
+        "demand": null,
+        "capacity": null,
+        "unit": null,
+        "status": "UNKNOWN",
+        "basis": "Explicit unit plus NB_LOGEMENT; object count is not household demand"
+      },
+      {
+        "boite_id": "089b248e-2837-578a-b332-8aa9b5cb8f5b",
+        "code": "DMPH-1.010.A10",
+        "assigned_objects": 16,
+        "demand": null,
+        "capacity": null,
+        "unit": null,
+        "status": "UNKNOWN",
+        "basis": "Explicit unit plus NB_LOGEMENT; object count is not household demand"
+      },
+      {
+        "boite_id": "0a6aae3f-ea1b-58c8-bbaf-dd8f424f0f04",
+        "code": "DMPH-2.011.A03",
+        "assigned_objects": 16,
+        "demand": null,
+        "capacity": null,
+        "unit": null,
+        "status": "UNKNOWN",
+        "basis": "Explicit unit plus NB_LOGEMENT; object count is not household demand"
+      },
+      {
+        "boite_id": "0b23f06e-85f3-5d74-807b-4ebb0628ae53",
+        "code": "DMPH-2.011.B03",
+        "assigned_objects": 16,
+        "demand": null,
+        "capacity": null,
+        "unit": null,
+        "status": "UNKNOWN",
+        "basis": "Explicit unit plus NB_LOGEMENT; object count is not household demand"
+      },
+      {
+        "boite_id": "0d44d2a3-6d90-58e1-93c9-1d44e3929c2f",
+        "code": "DMPH-1.010.C02",
+        "assigned_objects": 16,
+        "demand": null,
+        "capacity": null,
+        "unit": null,
+        "status": "UNKNOWN",
+        "basis": "Explicit unit plus NB_LOGEMENT; object count is not household demand"
+      },
+      {
+        "boite_id": "18710a50-0e6d-5265-ab9e-74c494b1f70e",
+        "code": "DMPH-2.011.B01",
+        "assigned_objects": 15,
+        "demand": null,
+        "capacity": null,
+        "unit": null,
+        "status": "UNKNOWN",
+        "basis": "Explicit unit plus NB_LOGEMENT; object count is not household demand"
+      },
+      {
+        "boite_id": "19a32e4c-b5ac-5f26-8347-6f113166664c",
+        "code": "DMPH-1.010.A05",
+        "assigned_objects": 16,
+        "demand": null,
+        "capacity": null,
+        "unit": null,
+        "status": "UNKNOWN",
+        "basis": "Explicit unit plus NB_LOGEMENT; object count is not household demand"
+      },
+      {
+        "boite_id": "1b44407a-f372-52bf-8332-f20b887e6f1e",
+        "code": "DMPH-2.011.C03",
+        "assigned_objects": 16,
+        "demand": null,
+        "capacity": null,
+        "unit": null,
+        "status": "UNKNOWN",
+        "basis": "Explicit unit plus NB_LOGEMENT; object count is not household demand"
+      },
+      {
+        "boite_id": "1d28d64c-4552-5c09-b050-c635258f7741",
+        "code": "DMPH-1.010.A04",
+        "assigned_objects": 16,
+        "demand": null,
+        "capacity": null,
+        "unit": null,
+        "status": "UNKNOWN",
+        "basis": "Explicit unit plus NB_LOGEMENT; object count is not household demand"
+      },
+      {
+        "boite_id": "201d85b6-9f6b-53fb-bc44-04acac349b1d",
+        "code": "DMPH-1.010.C07",
+        "assigned_objects": 16,
+        "demand": null,
+        "capacity": null,
+        "unit": null,
+        "status": "UNKNOWN",
+        "basis": "Explicit unit plus NB_LOGEMENT; object count is not household demand"
+      },
+      {
+        "boite_id": "2048e70d-2bd1-5908-a044-ad16ad23d29b",
+        "code": "DMPH-1.010.C08",
+        "assigned_objects": 16,
+        "demand": null,
+        "capacity": null,
+        "unit": null,
+        "status": "UNKNOWN",
+        "basis": "Explicit unit plus NB_LOGEMENT; object count is not household demand"
+      },
+      {
+        "boite_id": "20d1e16f-32d2-573c-8ce8-cfe8c1dcc761",
+        "code": "DMPH-1.010.C06",
+        "assigned_objects": 16,
+        "demand": null,
+        "capacity": null,
+        "unit": null,
+        "status": "UNKNOWN",
+        "basis": "Explicit unit plus NB_LOGEMENT; object count is not household demand"
+      },
+      {
+        "boite_id": "21fb653a-945a-56a2-b2e3-088fb7cb6332",
+        "code": "DMPH-1.010.A18",
+        "assigned_objects": 16,
+        "demand": null,
+        "capacity": null,
+        "unit": null,
+        "status": "UNKNOWN",
+        "basis": "Explicit unit plus NB_LOGEMENT; object count is not household demand"
+      },
+      {
+        "boite_id": "220ca03b-e0f4-5ecb-803a-a32dee588f9d",
+        "code": "DMPH-1.010.C05",
+        "assigned_objects": 16,
+        "demand": null,
+        "capacity": null,
+        "unit": null,
+        "status": "UNKNOWN",
+        "basis": "Explicit unit plus NB_LOGEMENT; object count is not household demand"
+      },
+      {
+        "boite_id": "2639e4e4-6026-55d7-8a15-2f24bad87207",
+        "code": "DMPH-2.011.A04",
+        "assigned_objects": 12,
+        "demand": null,
+        "capacity": null,
+        "unit": null,
+        "status": "UNKNOWN",
+        "basis": "Explicit unit plus NB_LOGEMENT; object count is not household demand"
+      },
+      {
+        "boite_id": "29be0965-30d4-5ec0-927f-64b4aeace3b1",
+        "code": "DMPH-2.011.A01",
+        "assigned_objects": 16,
+        "demand": null,
+        "capacity": null,
+        "unit": null,
+        "status": "UNKNOWN",
+        "basis": "Explicit unit plus NB_LOGEMENT; object count is not household demand"
+      },
+      {
+        "boite_id": "34e0ce33-f090-5272-865c-430fe2c0a110",
+        "code": "DMPH-1.010.A16",
+        "assigned_objects": 16,
+        "demand": null,
+        "capacity": null,
+        "unit": null,
+        "status": "UNKNOWN",
+        "basis": "Explicit unit plus NB_LOGEMENT; object count is not household demand"
+      },
+      {
+        "boite_id": "35837c2a-7a6e-5720-acf9-f9da4b74cf33",
+        "code": "DMPH-1.010.A11",
+        "assigned_objects": 16,
+        "demand": null,
+        "capacity": null,
+        "unit": null,
+        "status": "UNKNOWN",
+        "basis": "Explicit unit plus NB_LOGEMENT; object count is not household demand"
+      }
+    ],
+    "unverified_assignments": 682,
+    "unverified_ids": [
+      "b882cb64-5277-53e6-b6aa-639115b688eb",
+      "d6d32a7c-5709-5faa-a791-0efe4e7fb3c3",
+      "19353ee5-4b2f-5de8-9b14-61a51759b3cc",
+      "5beae04f-e7d6-5f51-b477-ac401ae2376a",
+      "a3b9960c-4c3c-5f4e-95dd-27348a112425",
+      "c312cf38-5a15-56b9-8a72-c93fd4a40ea4",
+      "4ef504bf-d622-5fe9-99d8-ed148055d9f1",
+      "53180110-dff0-5f32-b113-3faa537ffc57",
+      "861b2bae-5009-5633-a143-f482a8fc22b2",
+      "8a3568d3-9edc-57a4-8fa6-d774b029b021",
+      "c4961dca-941a-5c60-9a7b-5cad9108b755",
+      "f4a942ee-1a66-5394-a337-f6b38109bedf",
+      "b5cc408c-394d-5ddb-ba07-f0ee1fbfb417",
+      "39f8cddb-11d3-5aeb-bfed-02104f1b29b9",
+      "42533232-5942-5666-a27f-89761226ba17",
+      "09c7c1ad-3d69-551e-8efd-283eeb3b08c6",
+      "9d633ed2-f5d6-5f6b-82e3-b4e7becee008",
+      "1d345e87-adb0-5491-8ab4-b305969cb815",
+      "ff39568c-e4ab-5365-9946-8f964b799ed3",
+      "b959d1b3-5f60-5f0e-8c11-927a1c23c4ff"
+    ],
+    "missing_business_code_ids": [
+      "d5500568-5849-5a84-82d0-2bee1b7b549a",
+      "22670c5b-929c-523b-88e3-514f3992c34f",
+      "0a1b9be1-206e-5c7d-827b-e15df407a22e"
+    ],
+    "delivery_ready": false,
+    "meaning": "Independent evidence dimensions. Logical SERVICE reachability is not installed fibre, actual ports or activation. Physical drop routes and manual acceptance are still required.",
+    "metric_crs": "+proj=aeqd +lat_0=0.622739964369414 +lon_0=122.90943822534899 +datum=WGS84 +units=m +no_defs",
+    "metric_method": "Local WGS84 ellipsoidal AEQD; planar distances approximate ground metres within a 100 km radius",
+    "metric_radius_limit_m": 100000,
+    "output_limited": true,
+    "truncation_count": 2,
+    "truncation": [
+      {
+        "path": "$.capacity_by_boite",
+        "original_count": 43,
+        "shown_count": 20
+      },
+      {
+        "path": "$.unverified_ids",
+        "original_count": 682,
+        "shown_count": 20
+      }
+    ],
+    "detail_note": "Aggregate statistics are complete; list/string details are explicit previews. Inspect native layer attributes for complete service relations, or narrow selection."
+  },
+  "infrastructure": {
+    "ok": true,
+    "node_count": 167,
+    "edge_count": 31,
+    "segment_count": 165,
+    "connected_node_count": 166,
+    "isolated_node_ids": [
+      "1ca2ab4f-5671-5815-8a8e-0e6375aaae27"
+    ],
+    "component_count": 2,
+    "components": [
+      [
+        "0104b397-a15a-5d0c-8a42-c4f96fd2f8e2",
+        "03372473-c01d-5dbb-bcab-cd4e905664ce",
+        "041ef6d7-3e10-5c65-99d3-e6d4bfbdf86f",
+        "0580dd5d-45a8-5c96-ab6b-f8caf3aa5edd",
+        "061be338-638f-5a7c-ae2c-4d37e54bd099",
+        "0c8666d2-8b03-5b9a-8818-8f055e1770c4",
+        "0c9a8d08-3926-54d5-b283-028c52ddd595",
+        "0cc5e6f8-5610-5c43-8e35-8edb697ee004",
+        "0d52b1bc-d054-5e33-9306-ded21b74f5cd",
+        "0d5f1ac9-e26f-5ca1-acd7-c7ab3ebadf4b",
+        "0d9ca59d-3ad7-5680-90dd-3149a9e87604",
+        "0ee4ebdc-0c8d-5921-91d9-d1b064664985",
+        "0f324a36-b7d8-5837-8be8-745fd797876e",
+        "10a052b8-6a82-5813-a459-689517623fef",
+        "1234859a-3932-54c4-8517-80fdc8e70746",
+        "16ee3c01-2e3a-5fc6-a150-6bd2529b9b8c",
+        "1ab42a7f-3951-5c5d-b772-7608bc5e121c",
+        "1bc8be25-5c68-5038-a421-dc40c7a9f9d2",
+        "1d1eff27-791b-5634-8ee4-e9d71d6ae060",
+        "2021c5cd-d37c-5d8a-b043-0265c7953399"
+      ],
+      [
+        "1ca2ab4f-5671-5815-8a8e-0e6375aaae27"
+      ]
+    ],
+    "issues": [],
+    "tolerance_m": 0.5,
+    "status": "ISSUES",
+    "meaning": "Physical carrier/PTECH connectivity only; no optical splice or customer activation claim",
+    "metric_crs": "+proj=aeqd +lat_0=0.622739964369414 +lon_0=122.90943822534899 +datum=WGS84 +units=m +no_defs",
+    "metric_method": "Local WGS84 ellipsoidal AEQD; planar distances approximate ground metres within a 100 km radius",
+    "metric_radius_limit_m": 100000,
+    "network": "physical INFRASTRUCTURE/PTECH only",
+    "output_limited": true,
+    "truncation_count": 1,
+    "truncation": [
+      {
+        "path": "$.components[0]",
+        "original_count": 166,
+        "shown_count": 20
+      }
+    ],
+    "detail_note": "Aggregate statistics are complete; list/string details are explicit previews. Inspect native layer attributes for complete service relations, or narrow selection."
+  },
+  "reuse": {
+    "ok": true,
+    "physical_assets": 286,
+    "reused_assets": 0,
+    "new_assets": 237,
+    "existing_without_reuse_decision": 49,
+    "unknown_assets": 0,
+    "decided_assets_denominator": 237,
+    "reuse_rate_among_decided_assets": 0.0,
+    "reused_length_m_by_role": {
+      "CABLE": 0.0,
+      "INFRASTRUCTURE": 0.0
+    },
+    "reused_ids": [],
+    "unknown_ids": [],
+    "basis": "Explicit STATUT/REUSE_STATUS, not names. Existing assets without a reuse decision remain separate. Length deduplicated geometrically within each role; no cross-role sum.",
+    "metric_crs": "+proj=aeqd +lat_0=0.622739964369414 +lon_0=122.90943822534899 +datum=WGS84 +units=m +no_defs",
+    "metric_method": "Local WGS84 ellipsoidal AEQD; planar distances approximate ground metres within a 100 km radius",
+    "metric_radius_limit_m": 100000
+  }
+}

@@ -177,12 +177,10 @@ def _reproject_delivery_evidence_wkts(
     features: List[GISFeature], src_epsg: int, tgt_epsg: int,
 ) -> None:
     """Reproject delivery-only FDT evidence WKT without mutating raw evidence."""
-    from pyproj import Transformer
-    from shapely.ops import transform as shapely_transform
+    from types import SimpleNamespace
+    from .exceptions import PreprocessError
 
-    transformer = Transformer.from_crs(
-        f"EPSG:{src_epsg}", f"EPSG:{tgt_epsg}", always_xy=True,
-    )
+    pending = []
     delivery_fields = tuple(_DELIVERY_EVIDENCE_WKT_FIELDS.values())
     for feature in features:
         props = feature.fixed_props if isinstance(feature.fixed_props, dict) else {}
@@ -192,13 +190,13 @@ def _reproject_delivery_evidence_wkts(
                 continue
             try:
                 geometry = shapely_wkt.loads(str(value))
-                props[field] = shapely_transform(transformer.transform, geometry).wkt
             except Exception as ex:
-                logger.warning(
-                    "FDT证据几何重投影失败 handle=%s field=%s: %s",
-                    feature.handle, field, ex,
-                )
-        feature.fixed_props = props
+                raise PreprocessError(f'FDT证据几何无效 handle={feature.handle} field={field}: {ex}',
+                                      handle=feature.handle) from ex
+            pending.append((props, field, SimpleNamespace(handle=feature.handle + ':' + field, geometry=geometry)))
+    reproject_geometries([row[2] for row in pending], src_epsg, tgt_epsg)
+    for props, field, item in pending:
+        props[field] = item.geometry.wkt
 
 
 class Pipeline:
@@ -334,7 +332,15 @@ class Pipeline:
         intermediate_root = self.config.get(
             "intermediate_dir", os.path.join("data", "temp", "cad2gis_intermediate")
         )
-        keep_dxf_to = os.path.join(str(intermediate_root), f"{base}.dxf")
+        from .source_replay import file_hash
+        source_hash = file_hash(ctx.input_path)
+        keep_dxf_to = os.path.abspath(os.path.join(str(intermediate_root), source_hash, f"{base}.dxf"))
+        # A bundled QGIS profile plus the immutable digest and drawing name can
+        # exceed MAX_PATH. Relative Win32 paths cannot use the long-path API;
+        # retain the same absolute extended path for copy, hashing and replay.
+        if os.name == "nt" and not keep_dxf_to.startswith("\\\\?\\"):
+            keep_dxf_to = ("\\\\?\\UNC\\" + keep_dxf_to[2:] if keep_dxf_to.startswith("\\\\")
+                           else "\\\\?\\" + keep_dxf_to)
 
         primitives, annotations = parse_cad(
             ctx.input_path,
@@ -345,6 +351,11 @@ class Pipeline:
         )
         ctx.primitives = primitives
         ctx.annotations = annotations
+        ctx.stats['source_audit'] = parse_stats.get('source_audit')
+        ctx.stats['source_evidence_dxf'] = keep_dxf_to
+        ctx.stats['parsed_dxf_sha256'] = parse_stats.get('parsed_dxf_sha256')
+        ctx.stats['dimension_evidence'] = parse_stats.get('dimension_evidence')
+        ctx.stats['source_evidence_sha256'] = source_hash
         # CAD 输入审计:全图元类型计数 + 未支持清单(移植自队友 entity_inventory)
         ctx.stats["entity_inventory"] = {
             "all": parse_stats.get("entity_counts", {}),
@@ -893,16 +904,15 @@ class Pipeline:
         ctx.report_progress(
             f"[层4] 坐标转换 EPSG:{ctx.source_epsg}→{ctx.target_epsg}"
         )
-        reproject_geometries(ctx.gis_features, ctx.source_epsg, ctx.target_epsg)
-        reproject_geometries(ctx.auxiliary_features, ctx.source_epsg, ctx.target_epsg)
-        reproject_geometries(ctx.review_features, ctx.source_epsg, ctx.target_epsg)
+        # One atomic batch prevents a later auxiliary/network failure leaving
+        # business geometries in another coordinate system in this context.
+        reproject_geometries([
+            *ctx.gis_features, *ctx.auxiliary_features, *ctx.review_features,
+            *ctx.network_nodes, *ctx.network_edges,
+        ], ctx.source_epsg, ctx.target_epsg)
         _reproject_delivery_evidence_wkts(
             ctx.gis_features, ctx.source_epsg, ctx.target_epsg,
         )
-        if ctx.network_nodes:
-            reproject_geometries(ctx.network_nodes, ctx.source_epsg, ctx.target_epsg)
-        if ctx.network_edges:
-            reproject_geometries(ctx.network_edges, ctx.source_epsg, ctx.target_epsg)
         # reproject 后要素坐标已是目标 CRS，更新 SOURCE_CRS 元字段使其与文件级 CRS 一致
         # （SOURCE_CRS 语义=要素当前坐标的声明 CRS：透传时为源/None，reproject 后为目标）
         for feat in ctx.gis_features:
@@ -940,6 +950,7 @@ class Pipeline:
             infrastructure_delivery_config=infrastructure_delivery,
             status_inference_config=status_inference,
             review_features=ctx.review_features,
+            measurement_epsg=ctx.source_epsg,
         )
         if fields_before is not None:
             run_field_decision_audit(ctx, fields_before, report.get("events", []))
@@ -952,6 +963,8 @@ class Pipeline:
                 allowed_pending_original_ids=(
                     rooted_delivery.get("allowed_pending_boite_original_ids") or []
                 ),
+                geometry_epsg=ctx.target_epsg or ctx.source_epsg,
+                measurement_epsg=ctx.source_epsg,
             )
             report["infrastructure_post_quarantine"] = complete_rooted_infrastructure(
                 ctx.gis_features,
@@ -959,6 +972,8 @@ class Pipeline:
                 confirmation_source=str(
                     rooted_delivery.get("encasement_confirmation_source") or ""
                 ),
+                geometry_epsg=ctx.target_epsg or ctx.source_epsg,
+                measurement_epsg=ctx.source_epsg,
             )
             original_source = str(Path(ctx.input_path).resolve())
             for item in [*ctx.gis_features, *ctx.review_features]:
@@ -1819,6 +1834,26 @@ class Pipeline:
 
         output_value = Path(ctx.output_path)
         artifact_root = output_value.parent if output_value.is_file() else output_value
+        if ctx.stats.get('source_evidence_dxf'):
+            import json
+            from .source_replay import write_bundle, file_hash
+            from .length_evidence import feature_lengths
+            evidence_dxf = ctx.stats['source_evidence_dxf']
+            if (file_hash(evidence_dxf) != ctx.stats['parsed_dxf_sha256']
+                    or file_hash(ctx.input_path) != ctx.stats['source_evidence_sha256']):
+                raise CAD2GISError('Source evidence changed during conversion', source_file=ctx.input_path)
+            evidence_dir = artifact_root / 'audit' / 'source_evidence'
+            dimensions = ctx.stats['dimension_evidence']
+            source_index = write_bundle(evidence_dxf, ctx.input_path, evidence_dir, source_crs=ctx.source_epsg, dimensions=dimensions)
+            lengths = feature_lengths(ctx.gis_features, dimensions,
+                source_crs=ctx.source_epsg, target_crs=ctx.target_epsg or ctx.source_epsg)
+            (evidence_dir / 'lengths.json').write_text(json.dumps(lengths, ensure_ascii=False, allow_nan=False), encoding='utf-8')
+            from .source_viewer import write_viewer
+            write_viewer(evidence_dir, source_index, dimensions, lengths)
+            (evidence_dir / 'calibration.json').write_text(json.dumps(dict(
+                schema_version='fiberweave-control-points-1', status='PENDING_CONTROL_POINTS',
+                source_sha256=ctx.stats['source_evidence_sha256'], engineering_approval=False,
+                reason='No independently surveyed control/check point table was supplied.')), encoding='utf-8')
         artifact_files = [
             path for path in sorted(artifact_root.rglob("*"))
             if path.is_file() and path.name != "conversion_manifest.json"

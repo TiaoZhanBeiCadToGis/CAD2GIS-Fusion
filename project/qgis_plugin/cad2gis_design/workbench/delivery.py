@@ -76,33 +76,45 @@ def read_delivery(project):
         canonical = QgsVectorLayer(f'{gpkg}|layername={role}', role, 'ogr')
         if not canonical.isValid() or canonical.fields().indexFromName('HANDLE') < 0:
             raise ValueError(f'{role} 缺少源 HANDLE，不能可靠关联问题。')
-        by_code = {}
+        by_code, by_handle, unnumbered = {}, {}, []
         for source_feature in canonical.getFeatures():
-            code = str(source_feature['CODE'])
-            if code in by_code:
+            handle = str(_plain(source_feature['HANDLE']) or '')
+            if not handle or handle in by_handle:
+                raise ValueError(f'{role} 存在缺失或重复的源 HANDLE，不能可靠定位。')
+            by_handle[handle] = source_feature
+            code = _plain(source_feature['CODE'])
+            if code is None or not str(code).strip():
+                unnumbered.append(source_feature)
+            elif code in by_code:
                 raise ValueError(f'{role} 的标准结果 CODE 不唯一，不能关联显示对象。')
-            by_code[code] = source_feature
+            else:
+                by_code[code] = source_feature
+        is_shape = Path(layer.source().split('|')[0]).suffix.lower() == '.shp'
+        encoding = layer.dataProvider().encoding() if is_shape else None
         matched = set()
         for feature in layer.getFeatures():
-            # The shipped Shape tables omit audit fields. CODE is only a join
-            # key here, not identity: require a one-to-one canonical record and
-            # equal geometry before taking its source HANDLE and full fields.
-            code = str(feature['CODE'])
-            source_feature = by_code.get(code)
-            if (source_feature is None or code in matched or
-                    not feature.geometry().isGeosEqual(source_feature.geometry())):
-                raise ValueError(f'{role}/{code} 的地图对象与标准结果不一致，无法安全关联。')
-            matched.add(code)
+            # HANDLE owns identity. Shape exports may omit it and a business
+            # CODE may legitimately be unknown: geometry AND all serialized
+            # fields must then identify exactly one canonical source record.
+            code = _plain(feature['CODE'])
+            if layer.fields().indexFromName('HANDLE') >= 0:
+                candidate = by_handle.get(str(_plain(feature['HANDLE']) or ''))
+                choices = [candidate] if candidate is not None else []
+            elif code is not None and str(code).strip():
+                candidate = by_code.get(code)
+                choices = [candidate] if candidate is not None else []
+            else:
+                choices = unnumbered
+            matches = [candidate for candidate in choices
+                       if _display_matches(feature, candidate, aliases, encoding)]
+            if len(matches) != 1:
+                raise ValueError(f'{role}/{code or "未编号"} 的地图几何/属性无法唯一对应标准结果。')
+            source_feature = matches[0]
             fields = {field.name(): _plain(source_feature[field.name()]) for field in canonical.fields()}
-            for field in layer.fields():
-                name = field.name()
-                canonical_name = name if name in fields else aliases.get(name, name)
-                actual, expected = _plain(feature[name]), fields.get(canonical_name)
-                if not _equivalent(actual, expected):
-                    raise ValueError(f'{role}/{code} 的属性 {name} 与转换结果不一致；请重新转换或恢复原结果。')
             handle = str(fields.get('HANDLE') or '')
-            if not handle or (role, handle) in handles:
-                raise ValueError(f'{role} 存在缺失或重复的源 HANDLE，不能可靠定位。')
+            if handle in matched:
+                raise ValueError(f'{role} 多个地图对象对应同一源 HANDLE，不能可靠定位。')
+            matched.add(handle)
             ref = str(uuid5(NAMESPACE_URL, f'fiberweave:conversion:{source_hash}:{role}:{handle}'))
             record = {'object_id': ref, 'role': role, 'handle': handle,
                       'code': str(fields.get('CODE') or handle), 'fields': fields,
@@ -112,7 +124,7 @@ def read_delivery(project):
             handles[(role, handle)] = ref
             digest.update(json.dumps(fields, sort_keys=True, ensure_ascii=False).encode('utf-8'))
             digest.update(bytes(feature.geometry().asWkb()))
-        if len(matched) != len(by_code):
+        if len(matched) != len(by_handle):
             raise ValueError(f'{role} 的标准结果存在未加载的对象。')
     issues = []
     for finding in report.get('findings', []):
@@ -152,12 +164,37 @@ def _artifact(root, manifest, name, predicate):
     return path
 
 
-def _equivalent(actual, expected):
+def _display_matches(feature, canonical, aliases, dbf_encoding):
+    if not feature.geometry().isGeosEqual(canonical.geometry()):
+        return False
+    fields = canonical.fields()
+    for field in feature.fields():
+        name = field.name()
+        target = name if fields.indexFromName(name) >= 0 else aliases.get(name, name)
+        if fields.indexFromName(target) < 0 or not _equivalent(
+                _plain(feature[name]), _plain(canonical[target]),
+                dbf_width=field.length() if dbf_encoding else None,
+                dbf_encoding=dbf_encoding):
+            return False
+    return True
+
+
+def _equivalent(actual, expected, *, dbf_width=None, dbf_encoding=None):
     if actual == expected or actual in (None, '') and expected in (None, ''):
         return True
     if isinstance(actual, (int, float)) and isinstance(expected, (int, float)):
         # DBF serialization can round floating coordinates, not business edits.
         return math.isclose(actual, expected, rel_tol=1e-12, abs_tol=1e-10)
+    if (isinstance(actual, str) and isinstance(expected, str)
+            and dbf_encoding and dbf_width == 254):
+        try:
+            encoded = expected.encode(dbf_encoding)
+            # DBF widths count bytes and padding spaces disappear on read.
+            # A split multibyte character is corruption, not a safe exemption.
+            serialized = encoded[:dbf_width].decode(dbf_encoding).rstrip(' ')
+            return actual == serialized
+        except (LookupError, UnicodeError):
+            return False
     return False
 
 
@@ -187,12 +224,14 @@ class DeliveryLayers(OwnedLayers):
                 for fid in layer.selectedFeatureIds() if (layer.id(), fid) in self._reverse}
 
     def clear(self):
+        # These providers belong to the open project. Detaching/rebinding an
+        # adapter must not mutate their native selection; explicit clearing is
+        # handled by DeliveryWorkbench.clear_selection()/select([]).
         for layer in self._live_layers():
             try:
                 layer.selectionChanged.disconnect(self._changed)
             except (TypeError, RuntimeError):
                 pass
-            layer.removeSelection()
         self.layers = []
         self._index = {}
         self._reverse = {}

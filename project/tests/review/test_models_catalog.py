@@ -83,7 +83,7 @@ def test_catalog_contains_exact_first_stage_rules_without_country_thresholds():
     catalog = load_rule_catalog("indonesia")
 
     assert {rule.rule_id for rule in catalog.rules} == FIRST_STAGE_RULES
-    assert catalog.rule_version == "REVIEW-MVP-1.0.1"
+    assert catalog.rule_version == "REVIEW-MVP-1.0.2"
     assert catalog.settings.get("pon_loss_budget_db") is None
     assert catalog.settings.get("endpoint_tolerance_m") is None
 

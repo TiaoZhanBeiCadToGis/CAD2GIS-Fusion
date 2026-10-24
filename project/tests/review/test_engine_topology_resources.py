@@ -57,6 +57,93 @@ def test_endpoint_rule_reports_missing_nodes_without_crashing(review_job):
     assert result.missing_evidence == ("allowed_node_layers",)
 
 
+def test_exact_endpoints_are_verifiable_without_an_engineering_tolerance(review_job):
+    run = ReviewEngine().run(_dataset(review_job), _catalog())
+    result = _evaluation(run, "TOP-001")
+    assert result.status.value == "PASS"
+    assert result.evaluated_object_count == 2
+    assert result.missing_evidence == ()
+
+
+def test_tiny_nonzero_endpoint_gap_does_not_invent_a_tolerance(review_job):
+    dataset = _dataset(review_job)
+    cable = dataset.layers["CABLE"].copy()
+    cable.geometry = [LineString([(0, 0), (10 + 1e-12, 0)])]
+    run = ReviewEngine().run(
+        replace(dataset, layers={**dataset.layers, "CABLE": cable}), _catalog()
+    )
+    result = _evaluation(run, "TOP-001")
+    assert result.status.value == "UNVERIFIABLE"
+    assert result.evaluated_object_count == 1
+    assert "endpoint_tolerance_m" in result.missing_evidence
+
+
+@pytest.mark.parametrize("tolerance", [float("nan"), float("inf"), -1, True])
+def test_endpoint_rule_rejects_invalid_engineering_tolerances(review_job, tolerance):
+    run = ReviewEngine().run(_dataset(review_job), _catalog(endpoint_tolerance_m=tolerance))
+    assert _evaluation(run, "TOP-001").status.value == "ERROR"
+
+
+@pytest.mark.parametrize("geometry", [None, LineString()])
+def test_missing_cable_geometry_is_not_a_vacuous_endpoint_pass(review_job, geometry):
+    dataset = _dataset(review_job)
+    cable = dataset.layers["CABLE"].copy()
+    cable.geometry = [geometry]
+    run = ReviewEngine().run(
+        replace(dataset, layers={**dataset.layers, "CABLE": cable}),
+        _catalog(endpoint_tolerance_m=0.5),
+    )
+    result = _evaluation(run, "TOP-001")
+    assert result.status.value == "UNVERIFIABLE"
+    assert result.evaluated_object_count == 0
+    assert "CABLE.geometry" in result.missing_evidence
+
+
+def test_endpoint_rule_never_compares_degrees_to_a_metre_tolerance(review_job):
+    dataset = _dataset(review_job)
+    layers = {name: frame.set_crs(4326, allow_override=True)
+              for name, frame in dataset.layers.items()}
+    layers["CABLE"].geometry = [LineString([(0, 0), (10.1, 0)])]
+    run = ReviewEngine().run(
+        replace(dataset, layers=layers,
+                crs_by_layer={name: "EPSG:4326" for name in layers}),
+        _catalog(endpoint_tolerance_m=0.5),
+    )
+    result = _evaluation(run, "TOP-001")
+    assert result.status.value == "UNVERIFIABLE"
+    assert result.evaluated_object_count == 1
+    assert "metric_crs" in result.missing_evidence
+
+
+def test_endpoint_rule_rejects_coincident_coordinates_in_different_crs(review_job):
+    dataset = _dataset(review_job)
+    run = ReviewEngine().run(
+        replace(dataset, crs_by_layer={**dataset.crs_by_layer, "BOITE": "EPSG:4326"}),
+        _catalog(endpoint_tolerance_m=0.5),
+    )
+    result = _evaluation(run, "TOP-001")
+    assert result.status.value == "UNVERIFIABLE"
+    assert "consistent_layer_crs" in result.missing_evidence
+
+
+def test_unparseable_declared_crs_is_missing_evidence_not_a_rule_crash(review_job):
+    dataset = _dataset(review_job)
+    dataset = replace(dataset, crs_by_layer={**dataset.crs_by_layer, "CABLE": "NOT_A_CRS"})
+    result = _evaluation(ReviewEngine().run(dataset, _catalog()), "TOP-001")
+    assert result.status.value == "UNVERIFIABLE"
+    assert result.execution_error is None
+
+
+def test_missing_node_geometry_cannot_prove_a_detached_endpoint(review_job):
+    dataset = _dataset(review_job)
+    dataset.layers["BOITE"].geometry = [None]
+    run = ReviewEngine().run(dataset, _catalog(endpoint_tolerance_m=0.5))
+    result = _evaluation(run, "TOP-001")
+    assert result.status.value == "UNVERIFIABLE"
+    assert result.evaluated_object_count == 1
+    assert "allowed_node_geometry" in result.missing_evidence
+
+
 def test_isolated_key_node_is_reported_by_exact_reference(review_job):
     run = ReviewEngine().run(_dataset(review_job), _catalog())
 
@@ -129,6 +216,130 @@ def test_service_object_outside_explicit_zone_fails(review_job):
 
     assert _evaluation(run, "TOP-004").status.value == "FAIL"
     assert run.findings_by_rule("TOP-004")[0].feature_refs == ("IMB:H-IMB", "ZPM:H-ZPM")
+
+
+def _official_service_dataset(review_job):
+    dataset = _dataset(review_job)
+    layers = dict(dataset.layers)
+    layers["IMB"] = layers["IMB"].drop(columns=["REF_PM"])
+    # A zone's own code need not be its service-root code.
+    layers["ZPM"] = layers["ZPM"].assign(CODE="ZONE-1", REF_SRO="SITE-1")
+    return replace(dataset, layers=layers)
+
+
+def test_official_imb_service_chain_resolves_zone_without_mutating_input(review_job):
+    dataset = _official_service_dataset(review_job)
+    run = ReviewEngine().run(dataset, _catalog())
+    result = _evaluation(run, "TOP-004")
+    assert result.status.value == "PASS"
+    assert result.evaluated_object_count == 1
+    assert "REF_PM" not in dataset.layers["IMB"].columns
+
+
+def test_conflicting_explicit_pm_and_service_box_stays_unverifiable(review_job):
+    dataset = _official_service_dataset(review_job)
+    dataset.layers["IMB"]["REF_PM"] = "OTHER-SITE"
+    run = ReviewEngine().run(dataset, _catalog())
+    result = _evaluation(run, "TOP-004")
+    assert result.status.value == "UNVERIFIABLE"
+    assert result.evaluated_object_count == 0
+    assert run.findings_by_rule("TOP-004")[0].feature_refs == ("IMB:H-IMB",)
+
+
+def test_direct_zone_code_and_service_root_alias_can_identify_the_same_zone(review_job):
+    dataset = _official_service_dataset(review_job)
+    dataset.layers["IMB"]["REF_PM"] = "ZONE-1"
+    run = ReviewEngine().run(dataset, _catalog())
+    result = _evaluation(run, "TOP-004")
+    assert result.status.value == "PASS"
+    assert result.evaluated_object_count == 1
+
+
+def test_direct_unique_zone_relation_does_not_require_a_redundant_box_chain(review_job):
+    dataset = _official_service_dataset(review_job)
+    dataset.layers["IMB"]["REF_PM"] = "ZONE-1"
+    dataset.layers["IMB"] = dataset.layers["IMB"].drop(columns=["BPE_CODE"])
+    dataset.layers.pop("BOITE")
+    dataset.layers.pop("SITE")
+    run = ReviewEngine().run(dataset, _catalog())
+    assert _evaluation(run, "TOP-004").status.value == "PASS"
+
+
+def test_direct_unique_zone_relation_survives_missing_optional_box_pm(review_job):
+    dataset = _official_service_dataset(review_job)
+    dataset.layers["IMB"]["REF_PM"] = "ZONE-1"
+    dataset.layers["BOITE"]["REF_PM"] = None
+    run = ReviewEngine().run(dataset, _catalog())
+    assert _evaluation(run, "TOP-004").status.value == "PASS"
+
+
+def test_explicit_dangling_box_reference_is_not_hidden_by_direct_zone_reference(review_job):
+    dataset = _official_service_dataset(review_job)
+    dataset.layers["IMB"]["REF_PM"] = "ZONE-1"
+    dataset.layers["IMB"]["BPE_CODE"] = "MISSING-BOX"
+    run = ReviewEngine().run(dataset, _catalog())
+    assert _evaluation(run, "TOP-004").status.value == "UNVERIFIABLE"
+
+
+@pytest.mark.parametrize("layer", ["BOITE", "ZPM", "SITE"])
+def test_ambiguous_service_chain_never_selects_the_first_identity(review_job, layer):
+    dataset = _official_service_dataset(review_job)
+    frame = dataset.layers[layer]
+    dataset.layers[layer] = gpd.GeoDataFrame(
+        [frame.iloc[0].to_dict(), frame.iloc[0].to_dict()], crs=frame.crs
+    )
+    run = ReviewEngine().run(dataset, _catalog())
+    result = _evaluation(run, "TOP-004")
+    assert result.status.value == "UNVERIFIABLE"
+    assert result.evaluated_object_count == 0
+    assert run.findings_by_rule("TOP-004")[0].feature_refs == ("IMB:H-IMB",)
+
+
+@pytest.mark.parametrize("missing", ["box", "box_pm", "relation", "geometry", "zone_geometry"])
+def test_incomplete_service_chain_remains_locatable_and_unverifiable(review_job, missing):
+    dataset = _official_service_dataset(review_job)
+    if missing == "box":
+        dataset.layers["BOITE"] = dataset.layers["BOITE"].iloc[0:0].copy()
+    elif missing == "box_pm":
+        dataset.layers["BOITE"]["REF_PM"] = None
+    elif missing == "relation":
+        dataset.layers["IMB"]["BPE_CODE"] = None
+        dataset.layers["IMB"]["REF_PM_CANDIDATE"] = "SITE-1"
+    elif missing == "geometry":
+        dataset.layers["IMB"].geometry = [None]
+    else:
+        dataset.layers["ZPM"].geometry = [None]
+    run = ReviewEngine().run(dataset, _catalog())
+    result = _evaluation(run, "TOP-004")
+    assert result.status.value == "UNVERIFIABLE"
+    assert result.evaluated_object_count == 0
+    assert run.findings_by_rule("TOP-004")[0].feature_refs == ("IMB:H-IMB",)
+
+
+def test_enclosing_parent_nro_does_not_hide_wrong_service_zone(review_job):
+    dataset = _official_service_dataset(review_job)
+    dataset.layers["IMB"].geometry = [Point(20.5, 0)]
+    dataset.layers["ZNRO"]["CODE"] = "SITE-1"
+    run = ReviewEngine().run(dataset, _catalog())
+    assert _evaluation(run, "TOP-004").status.value == "FAIL"
+    assert run.findings_by_rule("TOP-004")[0].feature_refs == ("IMB:H-IMB", "ZPM:H-ZPM")
+
+
+def test_zone_boundary_is_covered_but_mixed_crs_is_not_comparable(review_job):
+    dataset = _official_service_dataset(review_job)
+    dataset.layers["IMB"].geometry = [Point(20, 0)]
+    assert _evaluation(ReviewEngine().run(dataset, _catalog()), "TOP-004").status.value == "PASS"
+    dataset = replace(dataset, crs_by_layer={**dataset.crs_by_layer, "ZPM": "EPSG:4326"})
+    assert _evaluation(ReviewEngine().run(dataset, _catalog()), "TOP-004").status.value == "UNVERIFIABLE"
+
+
+def test_conflicting_zone_root_aliases_are_not_resolved_by_one_matching_field(review_job):
+    dataset = _official_service_dataset(review_job)
+    dataset.layers["ZPM"]["REF_PM"] = "OTHER-SITE"
+    run = ReviewEngine().run(dataset, _catalog())
+    result = _evaluation(run, "TOP-004")
+    assert result.status.value == "UNVERIFIABLE"
+    assert "ZPM.conflicting_service_root" in result.missing_evidence
 
 
 def test_unconnected_household_is_a_resource_failure(review_job):

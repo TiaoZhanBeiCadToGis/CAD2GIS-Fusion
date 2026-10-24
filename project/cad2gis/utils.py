@@ -452,6 +452,16 @@ def detect_crs(doc) -> Dict[str, Any]:
             "candidate_epsg": candidate_epsg,
             "note": note,
         }
+        # A zone-prefixed Gauss easting (e.g. 35,594,894) is not evidence
+        # for Web Mercator. Expose multiple datum/axis hypotheses only.
+        from .crs_candidates import gauss_candidates
+        gauss = gauss_candidates(extent)
+        if gauss and not (embedded and embedded.get('epsg')):
+            result['gauss_candidates'] = gauss
+            result['candidate_epsg'] = sorted(set(result['candidate_epsg']) | {r['epsg'] for r in gauss})
+            if abs_max > 20037509:
+                result['coord_type'] = 'gauss_kruger_zone_candidate'
+            result['note'] = '坐标存在高斯带号候选；基准、带宽及 XY 轴序尚未确认，不能自动指定 EPSG。'
         if embedded:
             result["embedded_geodata"] = embedded
             if embedded.get("epsg"):

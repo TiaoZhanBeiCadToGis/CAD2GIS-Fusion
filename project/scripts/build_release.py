@@ -13,13 +13,16 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[2]
 WEB_FOLDERS = (
     "web/dist", "project/cad2gis", "project/config", "project/services",
-    "project/scripts", "project/data/cad_input", "project/data/reference",
+    "project/scripts", "project/data/cad_input", "project/data/reference", "project/data/gallery", "project/docs/evidence",
 )
 WEB_FILES = (
     "Start-FiberWeave.cmd", "Start-FiberWeave.ps1", "web/open-fiberweave.ps1",
     "web/start-web.ps1", "project/requirements.txt", "project/requirements-mcp.txt",
     "project/.env.example", "project/docs/MCP_LOCAL_GUIDE.md",
-    "project/docs/INTEGRATION_20261020.md",
+    "project/docs/RELEASE.md",
+    "project/docs/EVIDENCE_WORKFLOW.md",
+    "project/docs/COMPARISON.md",
+    "project/docs/ONLINE_AGENT.md",
     "project/docs/USER_GUIDE.md", "project/docs/PROFILE_RULES.md",
 )
 
@@ -66,7 +69,8 @@ def main():
             "# FiberWeave 网站\n\n"
             "Windows x64 完整解压到可写目录，双击 Start-FiberWeave.cmd。\n"
             "首次启动会按需下载校验 Python、创建 .venv 并联网安装依赖；之后双击打开。无需 Node.js。\n"
-            "DWG 需 ODA，完整 QGIS 工程需 QGIS，模型规划需 Ollama 和模型。\n"
+            "DWG 需 ODA，完整 QGIS 工程需 QGIS。Agent 由部署方连接在线服务，使用者无需安装模型。\n"
+            "网页右上角 Agent settings 可填写 API、选择模型并测试连接，也提供部署配置说明。\n"
             "操作步骤见 project/docs/USER_GUIDE.md。\n"
         ).encode("utf-8"))
     temporary.replace(archive_path)

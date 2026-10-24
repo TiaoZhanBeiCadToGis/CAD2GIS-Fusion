@@ -14,7 +14,7 @@ export function SlideDeck({ ids, className, children }) {
   }
   useEffect(() => {
     const onKey = event => {
-      if (event.target.closest('input,textarea,select,[contenteditable=true]') || event.altKey || event.ctrlKey || event.metaKey) return
+      if (document.querySelector('dialog[open]') || event.target.closest('input,textarea,select,[contenteditable=true]') || event.altKey || event.ctrlKey || event.metaKey) return
       const delta = ['ArrowRight', 'PageDown'].includes(event.key) ? 1 : ['ArrowLeft', 'PageUp'].includes(event.key) ? -1 : 0
       const next = ids[ids.indexOf(activeId) + delta]
       if (delta && next && next !== activeId) { event.preventDefault(); goTo(next) }

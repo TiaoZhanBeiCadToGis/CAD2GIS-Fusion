@@ -1,24 +1,27 @@
-import { Component, lazy, Suspense, useEffect, useState } from 'react'
+import { Component, lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowLeft, ArrowUpRight } from 'lucide-react'
 import { createJob } from './api'
 import StartPage from './pages/StartPage'
+import AgentSettings from './components/AgentSettings'
+import Grainient from './components/Grainient'
 const ProcessPage = lazy(() => import('./pages/ProcessPage'))
 const ResultPage = lazy(() => import('./pages/ResultPage'))
 const FibreTopologyWorkbench = lazy(() => import('./components/FibreTopologyWorkbench'))
-const Grainient = lazy(() => import('./components/Grainient'))
 import { useSlideDeck } from './components/SlideContext'
 import './App.css'
 import './Experience.css'
 import './components/Motion.css'
 import './Typography.css'
 import './Screens.css'
+import './Editorial.css'
+import './Nocturne.css'
 
 export function Brand({ compact = false }) {
   return (
-    <Link className={`brand ${compact ? 'brand-compact' : ''}`} to="/" aria-label="FiberWeave 首页">
-      <span className="brand-glyph" aria-hidden="true"><i /><i /><i /></span>
-      <span>FIBER<em>WEAVE</em></span>
+    <Link className={`brand ${compact ? 'brand-compact' : ''}`} to="/" aria-label="FiberWeave home">
+      <img className="brand-mark" src="/media/fiberweave.svg" width="42" height="42" alt="" />
+      <span>Fiber<em>Weave</em></span>
     </Link>
   )
 }
@@ -28,22 +31,24 @@ export function AppHeader({ minimal = false }) {
   return (
     <div className="header-slot"><header className={`app-header ${minimal ? 'minimal' : ''} ${(deck && deck.activeId !== deck.ids[0]) ? 'is-floating' : ''}`}>
       <Brand />
-      <nav className="route-steps" aria-label="网站导航">
+      <nav className="route-steps" aria-label="Main navigation">
         {[
-          ['overview', 'OVERVIEW'],
-          ['intake', 'START'],
-          ['team', 'TEAM'],
+          ['overview', 'Home'],
+          ['intake', 'Workspace'],
+          ['view', 'View'],
+          ['stories', 'Stories'],
+          ['team', 'Team'],
         ].map(([id, label]) => (
           <Link key={id} to={`/#${id}`} aria-current={deck?.activeId === id ? 'page' : undefined} className={deck?.activeId === id ? 'current' : ''}>
             {label}
           </Link>
         ))}
       </nav>
-      {minimal ? (
-        <Link className="header-action" to="/"><ArrowLeft size={15} /> 新建任务</Link>
+      <div className="header-tools"><AgentSettings />{minimal ? (
+        <Link className="header-action" to="/#intake"><ArrowLeft size={15} /> New project</Link>
       ) : (
-        <Link className="header-action" to="/#intake">启动工作台 <ArrowUpRight size={15} /></Link>
-      )}
+        <a className="header-action" href="https://github.com/TiaoZhanBeiCadToGis/CAD2GIS-Fusion" target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={15} /></a>
+      )}</div>
     </header></div>
   )
 }
@@ -110,23 +115,17 @@ class WorkbenchBoundary extends Component {
   state = { error: null }
   static getDerivedStateFromError(error) { return { error } }
   render() {
-    if (this.state.error) return <main style={{padding:40}}><h1>页面显示出现问题</h1><p>后台任务不会因页面错误而停止。刷新可重新读取任务状态。</p><pre>{this.state.error.message}</pre><button onClick={() => window.location.reload()}>重新读取</button><a href="/">返回转换入口</a></main>
+    if (this.state.error) return <main style={{padding:40}}><h1>This page could not be displayed</h1><p>Your background task continues. Reload to retrieve its latest status.</p><pre>{this.state.error.message}</pre><button onClick={() => window.location.reload()}>Reload</button><a href="/">Return to workspace</a></main>
     return this.props.children
   }
 }
 
 function App() {
-  const [backgroundReady, setBackgroundReady] = useState(false)
-  useEffect(() => {
-    // Keep shader compilation out of the critical first paint/opening.
-    const timer = setTimeout(() => setBackgroundReady(true), 3000)
-    return () => clearTimeout(timer)
-  }, [])
   return (
     <BrowserRouter>
-      <div className="app-background" aria-hidden="true"><Suspense fallback={null}>{backgroundReady && <Grainient color1="#a69fff" color2="#5227FF" color3="#B497CF" colorBalance={-0.09} warpSpeed={6} />}</Suspense><div className="background-shade" /></div>
+      <div className="ambient-background" aria-hidden="true"><Grainient color1="#a69fff" color2="#5227FF" color3="#B497CF" colorBalance={-0.09} warpSpeed={6} timeSpeed={0.25} grainAmount={0.035} contrast={1.25} /></div>
       <WorkbenchBoundary><RoutePosition /><WebMcpBridge />
-      <Suspense fallback={<div role="status" style={{padding:40}}>正在加载工作台…</div>}><Routes>
+      <Suspense fallback={<div role="status" style={{padding:40}}>Loading workspace…</div>}><Routes>
         <Route path="/" element={<StartPage />} />
         <Route path="/process/:jobId" element={<ProcessPage />} />
         <Route path="/result/:jobId" element={<ResultPage />} />

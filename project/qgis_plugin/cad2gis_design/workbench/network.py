@@ -1,6 +1,7 @@
 """Main-thread QGIS capture/persistence boundary for the live planning core."""
 from datetime import datetime
 import json
+import shutil
 from pathlib import Path
 from uuid import uuid4, uuid5, NAMESPACE_URL
 from shapely.geometry import shape, mapping
@@ -194,6 +195,11 @@ def fork_scenario(project,snapshot,plan,ids,road_layer=None):
     root_dir=Path(metadata.get('scenario_root',current['workspace']))
     directory=root_dir/'scenarios'/('v'+datetime.now().strftime('%Y%m%d-%H%M%S')+'-'+uuid4().hex[:6])
     directory.mkdir(parents=True,exist_ok=False); gpkg=directory/'engineering.gpkg'
+    # Evidence must remain available after reopen, including when the original
+    # CAD was manually bound outside the installed plugin's data directory.
+    for name in ('source_evidence','calibration'):
+        evidence=Path(current['workspace'])/name
+        if evidence.is_dir():shutil.copytree(evidence,directory/name)
     prepared=[]
     metric=QgsCoordinateReferenceSystem(current['crs'])
     for role in ORDER:
@@ -203,6 +209,8 @@ def fork_scenario(project,snapshot,plan,ids,road_layer=None):
         provider=memory.dataProvider(); provider.addAttributes([f for f in original.fields() if f.name().lower()!='fid'])
         if role=='CABLE' and original.fields().indexFromName('fw_route_ids')<0:
             provider.addAttributes([QgsField('fw_route_ids',QVariant.String)])
+        if original.fields().indexFromName('fw_revision_evidence')<0:
+            provider.addAttributes([QgsField('fw_revision_evidence',QVariant.String)])
         memory.updateFields(); features=[]
         transform=QgsCoordinateTransform(metric,original.crs(),project)
         for row in scenario['objects']:

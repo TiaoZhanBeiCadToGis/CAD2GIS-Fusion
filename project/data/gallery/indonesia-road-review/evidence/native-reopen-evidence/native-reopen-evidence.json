@@ -1,0 +1,118 @@
+{
+  "status": "PASS",
+  "driver": "Native QGIS reopen and canvas/attribute-table API",
+  "views": [
+    {
+      "name": "overview",
+      "visible_layers": [
+        "IMB",
+        "highway",
+        "接入资料待补 · 203户",
+        "原图越界用户151 · 边界外4.126m"
+      ],
+      "canvas_layers": [
+        "highway",
+        "接入资料待补 · 203户",
+        "原图越界用户151 · 边界外4.126m",
+        "IMB"
+      ]
+    },
+    {
+      "name": "route-302",
+      "visible_layers": [
+        "IMB",
+        "BOITE",
+        "highway",
+        "DeepSeek实跑 · 用户302沿路绕行1409.051m"
+      ],
+      "canvas_layers": [
+        "highway",
+        "DeepSeek实跑 · 用户302沿路绕行1409.051m",
+        "IMB",
+        "BOITE"
+      ]
+    },
+    {
+      "name": "assignments",
+      "visible_layers": [
+        "IMB",
+        "BOITE",
+        "highway",
+        "DeepSeek实跑 · 682户候选分配 · 非施工线"
+      ],
+      "canvas_layers": [
+        "highway",
+        "DeepSeek实跑 · 682户候选分配 · 非施工线",
+        "IMB",
+        "BOITE"
+      ]
+    },
+    {
+      "name": "user-151",
+      "visible_layers": [
+        "IMB",
+        "原DWG服务区与总边界",
+        "原图越界用户151 · 边界外4.126m"
+      ],
+      "canvas_layers": [
+        "原DWG服务区与总边界",
+        "原图越界用户151 · 边界外4.126m",
+        "IMB"
+      ]
+    },
+    {
+      "name": "support-13708",
+      "visible_layers": [
+        "PTECH",
+        "支撑点附近原始线路13552",
+        "支撑点13708 · 唯一符号关联 · 精确接触待核验"
+      ],
+      "canvas_layers": [
+        "支撑点13708 · 唯一符号关联 · 精确接触待核验",
+        "支撑点附近原始线路13552",
+        "PTECH"
+      ]
+    }
+  ],
+  "feature_counts": {
+    "BOITE": 43,
+    "CABLE": 43,
+    "DeepSeek实跑 · 682户候选分配 · 非施工线": 682,
+    "DeepSeek实跑 · 用户253沿路99.985m": 1,
+    "DeepSeek实跑 · 用户302沿路绕行1409.051m": 1,
+    "IMB": 682,
+    "INFRASTRUCTURE": 31,
+    "PTECH": 167,
+    "SITE": 2,
+    "ZNRO": 1,
+    "ZPM": 2,
+    "原DWG服务区与总边界": 44,
+    "支撑点13708 · 唯一符号关联 · 精确接触待核验": 1,
+    "原图越界用户151 · 边界外4.126m": 1,
+    "敏感性路径 · 25–100m接入 · 192户 · 待核验": 192,
+    "支撑点附近原始线路13552": 1,
+    "接入资料待补 · 203户": 203,
+    "候选沿路路径 · 25m接入内 · 479户": 479,
+    "highway": 110
+  },
+  "all_layers_valid": true,
+  "project": "D:/Avid/CAD2GIS/FiberWeave-develop/project/data/output/indonesia-real-acceptance-20261021/review/Indonesia-real-roads-review.qgz",
+  "support_attributes": {
+    "fid": 1,
+    "pole_handle": "13708",
+    "trace_handle": "13552",
+    "pole_code": "EXT.MR.MF.LBB.S02.P096",
+    "carrier_code": "INF-IDN-GOR-000002",
+    "carrier_handle": "INF-WALK-13552",
+    "segment_index": 46,
+    "gap_ground_m": 0.5329026954070886,
+    "index_basis": "Zero-based consecutive vertex pair in source polyline",
+    "symbol_radius_cad_units": 2.236744834950059,
+    "contact_segment_count": 1,
+    "source_dwg_sha256": "557e01413c394421c55709ce94b091793196bee1ec0452c46f69a72e4e815557",
+    "status": "UNIQUE_SOURCE_SYMBOL_ASSOCIATION",
+    "exact_contact": "UNVERIFIED; original point preserved"
+  },
+  "source_hashes_unchanged": true,
+  "protected_files": 146
+}

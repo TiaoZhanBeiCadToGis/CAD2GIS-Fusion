@@ -10,6 +10,9 @@ from pathlib import Path
 from typing import Any
 
 import pandas as pd
+from pyproj import CRS
+from pyproj.exceptions import CRSError
+from shapely.geometry import Point
 from shapely.validation import explain_validity
 
 from .catalog import RuleCatalog, RuleSpec
@@ -236,13 +239,22 @@ def _cmp_005(dataset: ReviewDataset, catalog: RuleCatalog, spec: RuleSpec) -> _R
         for field in fields:
             if field not in frame.columns:
                 continue
-            applicable += len(frame)
+            rows = list(frame.iterrows())
+            if layer == "INFRASTRUCTURE" and field == "COMPOSITION":
+                # The field contract says "Si conduite". A confirmed aerial
+                # physical support is not a duct. Deployment type alone (or
+                # an unknown type) is insufficient to waive duct evidence.
+                rows = [(index, row) for index, row in rows if not (
+                    str(row.get("TYPE", "")).strip().upper() == "AERIEN"
+                    and str(row.get("TOPOLOGY_ROLE", "")).strip().upper() == "PHYSICAL_SUPPORT"
+                )]
+            applicable += len(rows)
             blank_rows = [
                 (index, row)
-                for index, row in frame.iterrows()
+                for index, row in rows
                 if _is_blank(row[field])
             ]
-            evaluated += len(frame) - len(blank_rows)
+            evaluated += len(rows) - len(blank_rows)
             if not blank_rows:
                 continue
             refs = tuple(_feature_ref(layer, index, row) for index, row in blank_rows)
@@ -375,8 +387,7 @@ def _line_endpoints(geometry: object) -> tuple[object, ...]:
     geom_type = getattr(geometry, "geom_type", "")
     if geom_type == "LineString":
         coordinates = list(geometry.coords)
-        return (type(geometry.boundary.geoms[0])(coordinates[0]),
-                type(geometry.boundary.geoms[0])(coordinates[-1]))
+        return (Point(coordinates[0]), Point(coordinates[-1]))
     if geom_type == "MultiLineString":
         endpoints: list[object] = []
         for part in geometry.geoms:
@@ -385,41 +396,100 @@ def _line_endpoints(geometry: object) -> tuple[object, ...]:
     return ()
 
 
+def _shared_crs(dataset: ReviewDataset, layers: tuple[str, ...]) -> CRS | None:
+    """Coordinate equality also requires a known common coordinate space."""
+    declared: list[CRS] = []
+    for layer in layers:
+        value = dataset.crs_by_layer.get(layer)
+        if not value:
+            return None
+        try:
+            crs = CRS.from_user_input(value)
+            frame_crs = getattr(dataset.layers.get(layer), "crs", None)
+            if frame_crs is not None and CRS.from_user_input(frame_crs) != crs:
+                return None
+        except (CRSError, ValueError, TypeError):
+            return None
+        declared.append(crs)
+    return declared[0] if declared and all(crs == declared[0] for crs in declared) else None
+
+
 def _top_001(dataset: ReviewDataset, catalog: RuleCatalog, spec: RuleSpec) -> _RuleResult:
     cable = dataset.layers.get("CABLE")
     if cable is None or cable.empty:
         return _RuleResult(ReviewStatus.NOT_APPLICABLE, 0, 0)
     tolerance = catalog.settings.get("endpoint_tolerance_m")
-    if tolerance is None:
-        return _RuleResult(
-            ReviewStatus.UNVERIFIABLE, len(cable) * 2, 0,
-            missing_evidence=("endpoint_tolerance_m",),
-        )
-    if isinstance(tolerance, bool) or not isinstance(tolerance, (int, float)) or tolerance < 0:
-        raise ValueError("endpoint_tolerance_m must be a non-negative number or null")
+    if tolerance is not None and (
+        isinstance(tolerance, bool) or not isinstance(tolerance, (int, float))
+        or not math.isfinite(tolerance) or tolerance < 0
+    ):
+        raise ValueError("endpoint_tolerance_m must be a finite non-negative number or null")
     allowed_layers = tuple(catalog.settings.get("allowed_node_layers") or ())
     node_geometries = []
+    present_node_layers = []
+    incomplete_nodes = False
     for layer in allowed_layers:
         frame = dataset.layers.get(layer)
-        if frame is None or "geometry" not in frame:
+        if frame is None or frame.empty or "geometry" not in frame:
             continue
-        node_geometries.extend(
-            geometry for geometry in frame.geometry
-            if geometry is not None and not geometry.is_empty
-        )
+        present_node_layers.append(layer)
+        for geometry in frame.geometry:
+            if geometry is not None and not geometry.is_empty and geometry.is_valid:
+                node_geometries.append(geometry)
+            else:
+                incomplete_nodes = True
     if not node_geometries:
         return _RuleResult(
             ReviewStatus.UNVERIFIABLE, len(cable) * 2, 0,
             missing_evidence=("allowed_node_layers",),
         )
+    crs = _shared_crs(dataset, ("CABLE", *present_node_layers))
+    if crs is None:
+        return _RuleResult(
+            ReviewStatus.UNVERIFIABLE, len(cable) * 2, 0,
+            missing_evidence=("consistent_layer_crs",),
+        )
+    # Projected axes may be metres or another declared linear unit (e.g. feet).
+    factors = [axis.unit_conversion_factor for axis in crs.axis_info[:2]]
+    metre_factor = (
+        factors[0] if crs.is_projected and len(factors) == 2
+        and all(factor is not None and math.isfinite(factor) and factor > 0 for factor in factors)
+        and factors[0] == factors[1] else None
+    )
     findings: list[ReviewFinding] = []
     applicable = 0
+    evaluated = 0
+    missing: set[str] = set()
     for index, row in cable.iterrows():
         cable_ref = _feature_ref("CABLE", index, row)
-        for endpoint_index, endpoint in enumerate(_line_endpoints(row.geometry)):
+        geometry = row.get("geometry")
+        endpoints = (_line_endpoints(geometry) if geometry is not None
+                     and not geometry.is_empty and geometry.is_valid else ())
+        if not endpoints:
+            applicable += 2
+            missing.add("CABLE.geometry")
+            continue
+        for endpoint_index, endpoint in enumerate(endpoints):
             applicable += 1
             distance = min(endpoint.distance(node) for node in node_geometries)
-            if distance <= float(tolerance):
+            if not math.isfinite(distance):
+                missing.add("CABLE.geometry")
+                continue
+            if distance == 0:
+                evaluated += 1
+                continue
+            if incomplete_nodes:
+                missing.add("allowed_node_geometry")
+                continue
+            if tolerance is None:
+                missing.add("endpoint_tolerance_m")
+                continue
+            if metre_factor is None:
+                missing.add("metric_crs")
+                continue
+            distance *= metre_factor
+            evaluated += 1
+            if distance <= tolerance:
                 continue
             findings.append(_finding(
                 dataset, catalog, spec,
@@ -433,10 +503,11 @@ def _top_001(dataset: ReviewDataset, catalog: RuleCatalog, spec: RuleSpec) -> _R
                 evidence=({"endpoint_wkt": endpoint.wkt},),
             ))
     return _RuleResult(
-        ReviewStatus.FAIL if findings else ReviewStatus.PASS,
+        ReviewStatus.FAIL if findings else ReviewStatus.UNVERIFIABLE if missing else ReviewStatus.PASS,
         applicable,
-        applicable,
+        evaluated,
         tuple(findings),
+        tuple(sorted(missing)),
     )
 
 
@@ -593,62 +664,124 @@ def _top_003(dataset: ReviewDataset, catalog: RuleCatalog, spec: RuleSpec) -> _R
 
 def _top_004(dataset: ReviewDataset, catalog: RuleCatalog, spec: RuleSpec) -> _RuleResult:
     service = dataset.layers.get("IMB")
-    zone_layers = tuple(
-        (layer, dataset.layers[layer]) for layer in ("ZPM", "ZNRO")
-        if layer in dataset.layers and not dataset.layers[layer].empty
-    )
-    if service is None or service.empty or not zone_layers:
+    if service is None or service.empty:
         return _RuleResult(ReviewStatus.NOT_APPLICABLE, 0, 0)
-    if "REF_PM" not in service.columns:
-        return _RuleResult(
-            ReviewStatus.UNVERIFIABLE, len(service), 0,
-            missing_evidence=("IMB.REF_PM",),
-        )
-    zone_index: dict[str, list[tuple[str, object, pd.Series]]] = {}
-    for layer, frame in zone_layers:
-        if "CODE" not in frame.columns:
-            continue
+
+    def reference(value: object) -> str:
+        return "" if _is_blank(value) else str(value).strip()
+
+    def code_index(layer: str) -> dict[str, list[tuple[object, pd.Series]]]:
+        result: dict[str, list[tuple[object, pd.Series]]] = {}
+        frame = dataset.layers.get(layer)
+        if frame is None:
+            return result
         for index, row in frame.iterrows():
-            if not _is_blank(row["CODE"]):
-                zone_index.setdefault(str(row["CODE"]).strip(), []).append((layer, index, row))
-    explicit = [(index, row) for index, row in service.iterrows() if not _is_blank(row["REF_PM"])]
-    if not explicit:
-        return _RuleResult(ReviewStatus.NOT_APPLICABLE, len(service), 0)
+            code = reference(row.get("CODE"))
+            if code:
+                result.setdefault(code, []).append((index, row))
+        return result
+
+    boxes = code_index("BOITE")
+    sites = code_index("SITE")
+    # REF_PM identifies a PM service area. Its enclosing NRO must not mask an
+    # out-of-area service point. CODE and the formal root aliases are accepted.
+    zone_index: dict[str, list[tuple[object, pd.Series]]] = {}
+    zones = dataset.layers.get("ZPM")
+    if zones is not None:
+        for index, row in zones.iterrows():
+            aliases = {reference(row.get(field)) for field in ("CODE", "REF_SRO", "REF_PM")} - {""}
+            record = (index, row)
+            for alias in aliases:
+                zone_index.setdefault(alias, []).append(record)
     findings: list[ReviewFinding] = []
-    for index, row in explicit:
-        ref = str(row["REF_PM"]).strip()
+    missing: set[str] = set()
+    evaluated = 0
+    for index, row in service.iterrows():
         service_ref = _feature_ref("IMB", index, row)
-        candidates = zone_index.get(ref, [])
-        if not candidates:
+        direct_pm = reference(row.get("REF_PM"))
+        box_code = reference(row.get("BPE_CODE"))
+        pm = ""
+        relation_evidence: dict[str, Any] = {"BPE_CODE": box_code, "IMB.REF_PM": direct_pm}
+
+        def unresolved(reason: str) -> None:
+            missing.add(reason)
             findings.append(_finding(
                 dataset, catalog, spec,
-                status=ReviewStatus.FAIL,
-                summary=f"{service_ref} 引用的服务区域 {ref} 不存在。",
+                status=ReviewStatus.UNVERIFIABLE,
+                summary=f"{service_ref} 的服务区域关系或空间证据无法唯一核验。",
                 layer="IMB", feature_refs=(service_ref,),
-                discriminator=f"unknown-zone:{service_ref}:{ref}",
-                expected={"zone_reference_exists": True},
-                actual={"REF_PM": ref, "zone_reference_exists": False},
+                discriminator=f"unverifiable-service-zone:{service_ref}:{reason}",
+                expected={"unique_verifiable_service_zone": True},
+                actual={"reason": reason, **relation_evidence},
+                evidence=({"service_relation": dict(relation_evidence)},),
             ))
+
+        if box_code:
+            candidates = boxes.get(box_code, [])
+            if len(candidates) != 1:
+                unresolved("BOITE.unique_service_reference")
+                continue
+            box_index, box = candidates[0]
+            pm = reference(box.get("REF_PM"))
+            relation_evidence.update({
+                "BOITE": _feature_ref("BOITE", box_index, box), "BOITE.REF_PM": pm,
+            })
+            if not pm and not direct_pm:
+                unresolved("BOITE.REF_PM")
+                continue
+        if not pm and not direct_pm:
+            unresolved("IMB.service_zone_relation")
             continue
-        containing = [item for item in candidates if row.geometry is not None
-                      and item[2].geometry is not None
-                      and item[2].geometry.covers(row.geometry)]
-        if containing:
+        # A direct zone reference is already formal evidence. Only the new
+        # box-to-PM fallback requires an independently unique SITE root.
+        if not direct_pm and len(sites.get(pm, [])) != 1:
+            unresolved("SITE.unique_service_root")
             continue
-        zone_refs = tuple(_feature_ref(layer, zone_index_value, zone_row)
-                          for layer, zone_index_value, zone_row in candidates)
+        candidates = zone_index.get(direct_pm or pm, [])
+        if len(candidates) != 1:
+            unresolved("ZPM.unique_service_zone")
+            continue
+        if direct_pm and pm:
+            chain_candidates = zone_index.get(pm, [])
+            if len(chain_candidates) != 1:
+                unresolved("ZPM.unique_service_zone")
+                continue
+            if candidates[0] is not chain_candidates[0]:
+                unresolved("IMB.REF_PM_conflicts_with_service_box")
+                continue
+        zone_row_index, zone = candidates[0]
+        root_aliases = {reference(zone.get(field)) for field in ("REF_SRO", "REF_PM")} - {""}
+        if len(root_aliases) > 1 or (pm and root_aliases and root_aliases != {pm}):
+            unresolved("ZPM.conflicting_service_root")
+            continue
+        if _shared_crs(dataset, ("IMB", "ZPM")) is None:
+            unresolved("consistent_layer_crs")
+            continue
+        geometry, zone_geometry = row.get("geometry"), zone.get("geometry")
+        if (geometry is None or geometry.is_empty or not geometry.is_valid
+                or zone_geometry is None or zone_geometry.is_empty or not zone_geometry.is_valid
+                or zone_geometry.geom_type not in {"Polygon", "MultiPolygon"}):
+            unresolved("service_zone_geometry")
+            continue
+        evaluated += 1
+        if zone_geometry.covers(geometry):
+            continue
+        zone_ref = _feature_ref("ZPM", zone_row_index, zone)
+        zone_identity = direct_pm or pm
         findings.append(_finding(
             dataset, catalog, spec,
             status=ReviewStatus.FAIL,
-            summary=f"{service_ref} 不在其证据关联的服务区域 {ref} 内。",
-            layer="IMB", feature_refs=(service_ref, *zone_refs),
-            discriminator=f"outside-zone:{service_ref}:{ref}",
+            summary=f"{service_ref} 不在其证据关联的服务区域 {zone_identity} 内。",
+            layer="IMB", feature_refs=(service_ref, zone_ref),
+            discriminator=f"outside-zone:{service_ref}:{zone_identity}",
             expected={"inside_referenced_zone": True},
-            actual={"inside_referenced_zone": False, "REF_PM": ref},
+            actual={"inside_referenced_zone": False, "REF_PM": zone_identity},
+            evidence=({"service_relation": relation_evidence},),
         ))
     return _RuleResult(
-        ReviewStatus.FAIL if findings else ReviewStatus.PASS,
-        len(explicit), len(explicit), tuple(findings),
+        ReviewStatus.FAIL if any(f.status == ReviewStatus.FAIL for f in findings)
+        else ReviewStatus.UNVERIFIABLE if missing else ReviewStatus.PASS,
+        len(service), evaluated, tuple(findings), tuple(sorted(missing)),
     )
 
 

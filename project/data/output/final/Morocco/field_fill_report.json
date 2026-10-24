@@ -5129,7 +5129,6 @@
         "FABRIQUANT": 1,
         "REF_PRODUIT": 1,
         "MODE_POSE": 1,
-        "COMMUNE": 1,
         "CODE_POSTAL": 1
       },
       "reason": "NO_SOURCE_OR_CONFIRMED_PROJECT_DATA"
@@ -5161,7 +5160,6 @@
       "missing": {
         "REGION": 17,
         "PROVINCE": 17,
-        "COMMUNE": 17,
         "QUARTIER": 17,
         "CODE_POSTAL": 17,
         "NUMERO_VOIE": 17,
@@ -5207,7 +5205,11 @@
     },
     "oriented_cables": 25,
     "unresolved_cables": [],
-    "source_conflicts": []
+    "source_conflicts": [],
+    "geometry_epsg": 4326,
+    "measurement_epsg": 26192,
+    "endpoint_tolerance": 0.01,
+    "endpoint_tolerance_units": "m"
   },
   "multi_root_cable_finalization": null,
   "infrastructure_finalization": null,
@@ -6400,11 +6402,12 @@
     "resolved_feature_roots": 114
   },
   "drawing_address_enrichment": {
-    "filled": 110,
+    "filled": 128,
     "invalidated": 0,
     "by_field": {
       "ADRESSSE": 47,
-      "VILLE": 63
+      "VILLE": 63,
+      "COMMUNE": 18
     },
     "conflicts": [],
     "unresolved": [
@@ -6736,7 +6739,11 @@
       "source_refs": [
         "DWG_TEXT:1007069D"
       ],
-      "conflicts": []
+      "conflicts": [],
+      "municipality": "Agadir",
+      "municipality_source_refs": [
+        "DWG_TEXT:1007069D"
+      ]
     }
   },
   "code_assignment_record_count": 125,

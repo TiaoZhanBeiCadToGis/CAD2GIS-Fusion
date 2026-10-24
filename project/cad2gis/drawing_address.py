@@ -10,6 +10,8 @@ from .project_profile import feature_layer
 
 PREFIX = 'FINAL_ADDRESS_'
 _CITY = re.compile(r'^(?:URBAN COMMUNITY OF|CITY\s*[:：]|VILLE\s*[:：])\s*(.+)$', re.I)
+_MUNICIPALITY = re.compile(
+    r'^(?:URBAN COMMUNITY OF\s+|COMMUNE\s*[:：]\s*|MUNICIPALITY\s*[:：]\s*)(.+)$', re.I)
 _OFFICE = re.compile(r'\b(?:OFFICE|FLOOR|PLAZA|TEL|FAX|SUPPLIER|CONTRACTOR)\b', re.I)
 
 
@@ -25,16 +27,20 @@ def annotation_rows(annotations):
 
 def extract_drawing_address(rows):
     cities, addresses = defaultdict(set), defaultdict(set)
+    municipalities = defaultdict(set)
     for row in rows:
         value, ref = text(row.get('text')), text(row.get('source_ref'))
         if not value or not ref or _OFFICE.search(value):
             continue
         context = text(row.get('context')).upper()
         city = _CITY.match(value)
+        municipality = _MUNICIPALITY.match(value)
         # Explicit administrative captions are useful even when the title
         # region partition was missed. This does not admit arbitrary place text.
         if city:
             cities[city[1].strip()].add(ref)
+        if municipality:
+            municipalities[municipality[1].strip()].add(ref)
         if not context.startswith(('TITLE', 'PAPERSPACE', 'TABLE')):
             continue
         vocabulary = ' '.join(text(row.get(k)) for k in ('layer', 'block', 'layout'))
@@ -44,6 +50,13 @@ def extract_drawing_address(rows):
                 and re.search(r'\b(?:REGENCY|DISTRICT|PROVINCE|COMMUNE)\b', value, re.I)):
             addresses[value].add(ref)
     result = {'city': None, 'address': None, 'postcode': None, 'source_refs': [], 'conflicts': []}
+    result['municipality'] = None
+    result['municipality_source_refs'] = []
+    if len(municipalities) == 1:
+        result['municipality'], refs = next(iter(municipalities.items()))
+        result['municipality_source_refs'] = sorted(refs)
+    elif municipalities:
+        result['conflicts'].append('AMBIGUOUS_TITLE_MUNICIPALITY')
     if len(cities) == 1:
         result['city'], refs = next(iter(cities.items()))
         result['source_refs'].extend(sorted(refs))
@@ -77,6 +90,13 @@ def apply_drawing_address(features, extracted):
         proposals = {name: FieldEvidence(name, values[name], 'RULE_INFERRED', 'SOURCE',
             PREFIX + name, tuple(extracted.get('source_refs') or []), .65, 'DRAWING_PROJECT')
             for name in fields if values[name] and extracted.get('source_refs')}
+        if layer in {'SITE', 'IMB'}:
+            fields.append('COMMUNE')
+            if extracted.get('municipality') and extracted.get('municipality_source_refs'):
+                proposals['COMMUNE'] = FieldEvidence(
+                    'COMMUNE', extracted['municipality'], 'RULE_INFERRED', 'SOURCE',
+                    PREFIX + 'COMMUNE', tuple(extracted['municipality_source_refs']),
+                    .65, 'DRAWING_PROJECT')
         reconcile(f, proposals, fields, PREFIX, report)
         if extracted.get('address'):
             f.fixed_props['PROJECT_LOCATION_SOURCE_TEXT'] = extracted['address']

@@ -10,6 +10,7 @@ import json
 import hashlib
 import os
 from pathlib import Path
+import sys
 import time
 import traceback
 
@@ -30,6 +31,7 @@ capture_scheduled = False
 CYCLES = int(os.environ.get("TRACENET_QGIS_SMOKE_CYCLES", "1"))
 runs = []
 run_started = 0.0
+entry_checks = {}
 
 
 def _finish(payload: dict) -> None:
@@ -73,10 +75,10 @@ def _poll() -> None:
     if time.monotonic() >= DEADLINE:
         _fail("Timed out waiting for the TraceNet conversion task")
         return
-    if dialog.task is not None and not dialog.run_button.isEnabled():
+    if dialog.task is not None:
         QTimer.singleShot(250, _poll)
         return
-    if dialog.task is not None and dialog.run_button.isEnabled():
+    if dialog.task is None:
         _fail(dialog.log.toPlainText())
         return
     QTimer.singleShot(250, _poll)
@@ -112,6 +114,7 @@ def _capture() -> None:
     default_extent = project.viewSettings().defaultViewExtent()
     _finish({
         "status": "passed",
+        "entry_checks": entry_checks,
         "runs": runs,
         "previous_outputs_unchanged": True,
         "run_button_enabled": dialog.run_button.isEnabled(),
@@ -141,6 +144,25 @@ def _capture() -> None:
     })
 
 
+def _start_conversion() -> None:
+    """Wait for the real intake subprocess, as the enabled button does."""
+    global run_started
+    try:
+        if dialog.run_button.isEnabled():
+            run_started = time.monotonic()
+            dialog.run_button.click()
+            assert dialog.task is not None, dialog.log.toPlainText()
+            QTimer.singleShot(250, _poll)
+        elif time.monotonic() >= DEADLINE:
+            _fail("Timed out waiting for CAD inspection: " + dialog.crs_note.text())
+        elif dialog.run_button.text() == "请重新选择图纸以重试":
+            _fail(dialog.crs_note.text())
+        else:
+            QTimer.singleShot(250, _start_conversion)
+    except Exception:
+        _fail(traceback.format_exc())
+
+
 def _start() -> None:
     global dialog, run_started
     try:
@@ -151,8 +173,24 @@ def _start() -> None:
             if not qgis.utils.startPlugin(plugin_id):
                 raise RuntimeError("QGIS could not start the installed plugin")
         plugin = qgis.utils.plugins[plugin_id]
-        plugin.show_dialog()
+        # Exercise the menu first in a normal installed host. Adding
+        # engine/qgis_plugin to sys.path would hide broken package imports.
+        assert "cad2gis_design" not in sys.modules
+        assert plugin.workbench is None
+        plugin.conversion_action.trigger()
         dialog = plugin.dialog
+        assert dialog is not None and dialog.isVisible()
+        entry_checks["direct_conversion_menu"] = True
+        theme = sys.modules["qgis_plugin.cad2gis_design.workbench.theme"]
+        engine = Path(__import__(plugin_id).__file__).parent / "engine"
+        assert Path(theme.__file__).resolve().is_relative_to(engine.resolve())
+        entry_checks["theme_path"] = theme.__file__
+        assert "cad2gis_design" not in sys.modules
+        dialog.close()
+        plugin.show_workbench()
+        plugin.workbench.actions["convert"].trigger()
+        assert plugin.dialog is dialog and dialog.isVisible() and not dialog._closing
+        entry_checks["workbench_conversion_action"] = True
         dialog.resize(1050, 960)
         dialog.engine_edit.setText(str(Path(__import__(plugin_id).__file__).parent / "engine"))
         if SMOKE_INPUT:
@@ -166,9 +204,7 @@ def _start() -> None:
             dialog._load_demo()
         dialog.output_edit.setText(str(OUTPUT / "delivery"))
         dialog.basemap_combo.setCurrentIndex(dialog.basemap_combo.findData("off"))
-        run_started = time.monotonic()
-        dialog._run()
-        QTimer.singleShot(250, _poll)
+        QTimer.singleShot(250, _start_conversion)
     except Exception:
         _fail(traceback.format_exc())
 

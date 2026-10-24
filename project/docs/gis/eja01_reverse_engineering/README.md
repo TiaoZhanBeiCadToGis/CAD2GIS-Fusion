@@ -50,7 +50,7 @@
 在仓库根目录执行：
 
 ```powershell
-project/.venv/Scripts/python.exe project/scripts/build_eja01_knowledge_json.py "D:\挑战杯\2026年挑战杯\人工标注\GIS组提交成果\GIS组逆向工程参考" project/docs/gis/eja01_reverse_engineering
+.venv/Scripts/python.exe project/scripts/build_eja01_knowledge_json.py "D:\挑战杯\2026年挑战杯\人工标注\GIS组提交成果\GIS组逆向工程参考" project/docs/gis/eja01_reverse_engineering
 ```
 
 工作簿使用 Codex 工作区自带 Node 与 Artifact Tool 生成；文档使用工作区自带 Python 与 `python-docx` 生成。对应入口为：
@@ -63,16 +63,12 @@ project/scripts/build_eja01_reverse_engineering_docx.py
 ## 验收命令
 
 ```powershell
-project/.venv/Scripts/python.exe -m pytest project/tests/test_eja01_reverse_engineering.py -q
-project/.venv/Scripts/python.exe project/scripts/validate_eja01_knowledge_package.py "D:\挑战杯\2026年挑战杯\人工标注\GIS组提交成果\GIS组逆向工程参考" project/docs/gis/eja01_reverse_engineering
+.venv/Scripts/python.exe -m pytest project/tests/test_eja01_reverse_engineering.py -q
+.venv/Scripts/python.exe project/scripts/validate_eja01_knowledge_package.py "D:\挑战杯\2026年挑战杯\人工标注\GIS组提交成果\GIS组逆向工程参考" project/docs/gis/eja01_reverse_engineering
 ```
 
 校验器会核对源文件指纹、控制总数、JSON 架构、证据状态、规则 ID、冲突、真实案例、工作簿结构和 DOCX 内容。任何失败都应先查明原因，不能通过改写源值让校验“变绿”。
 
-## 2026-10-11 验收记录
+## 适用范围
 
-- EJA01 专项测试：13 通过。
-- 独立知识包校验：7 类检查全部通过。
-- 全仓库测试（项目内 `--basetemp`）：2132 通过、3 跳过、10 失败。
-
-全仓库的 10 个失败与本知识包无文件交集：3 个测试内 `git init` 受全局 Git 配置读取权限影响；1 个 PowerShell 脚本测试受控制台编码影响；1 个既有输入包历史清单的文件指纹/大小不符；其余 5 个为既有 Gorontalo 项目事实未激活。首次使用系统临时目录运行时另有 677 个 `tmp_path` 权限错误，改用项目内临时目录后均消失。EJA01 专项测试和独立校验均未出现失败。
+这是冻结的开发参考资料，继续作为回归输入保留；不是本版两张转换图纸的现场验收。重新核对原始文件需要上述外部参考目录。本版测试结果统一见 [发布说明](../../RELEASE.md)。

@@ -16,9 +16,38 @@ DeepSeek Harness 需安装与宿主版本匹配的官方 `@deepseek-ai/dsh-mcp-c
 
 本机官方插件安装命令为 `dsh plugin --profile desktop add @deepseek-ai/dsh-mcp-client@0.2.1-rc.1`，其他宿主版本应使用匹配版本。配置后重启 DeepSeek Harness；Cursor 需在 MCP 设置中启用或重载 `fiberweave`。脚本支持空配置和空列表 `[]`；无法安全追加的 YAML 格式会拒绝写入并保留原文件。
 
-本版共 10 个工具。新增 `cad2gis_match_terms(terms, source_field="text_content")` 使用共享多语言注册表，最多 32 条、每条 512 字符；保留原文，仅返回 REVIEW_REQUIRED 候选，不接受分类、不写 GIS。`get_capabilities` 同时标明产品版本、词汇状态和 1.12 项目命令尚未由转换 MCP 暴露的边界。
+当前共 12 个工具。`cad2gis_match_terms(terms, source_field="text_content")` 使用共享多语言注册表，最多 32 条、每条 512 字符；保留原文，仅返回 REVIEW_REQUIRED 候选，不接受分类、不写 GIS。`get_capabilities` 同时标明产品版本、词汇状态和 1.12 项目命令尚未由转换 MCP 暴露的边界。
+
+2026-10-23 新增 `cad2gis_get_review_plan(review_job_id, offset=0, limit=20)`：在审查完成后调用，按规则失败、执行错误、证据缺口和源预检警告安排复核。每项给出完整影响数量、有限预览及 `detail_query`，可继续分页查询原始发现。计划绑定源文件和成果哈希；文件变化后拒绝旧任务。它不批准工程、不修改成果，`NO_ACTIONABLE_FINDINGS` 也不表示施工验收。图纸检查同时返回 `source_audit`，外参路径仅记录，不自动访问。
 
 官方说明：[DeepSeek MCP 客户端](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/mcp/mcp-client/README.md)。
+
+`cad2gis_get_source_evidence(conversion_job_id, layer, feature_id/code/handle, kind="source", offset=0, limit=20)` 查询当前成果绑定的原图、尺寸或长度证据；`kind` 可为 `source/dimensions/lengths`，三个对象选择器只选一个。保留布局、块实例和重合路径歧义，来源或工件摘要变化即拒绝旧结果。此只读接口不代表校准、修改或人工批准。QGIS 回放、控制点与修订闭环见 [证据与校准用法](EVIDENCE_WORKFLOW.md)。
+
+## 本机直接对话（2026-10-21 已实测）
+
+打开 **DeepSeek Harness** 桌面程序，选择工作目录 `D:\Avid\CAD2GIS\FiberWeave-develop`，新建聊天。本机 FiberWeave 插件和模型已配置，可直接发送：
+
+```text
+请用 FiberWeave 处理这份真实图纸：
+D:/Avid/CAD2GIS/FiberWeave-develop/project/data/cad_input/AGA-Al Baraka TR2-含坐标系.dwg
+
+只使用 FiberWeave MCP 工具完成。先检查图纸，依据图纸证据确认源坐标系；
+使用 auto 配置，保留图纸声明的投影坐标系，并执行必要的 GEODATA 本地网格校正；
+生成八图层 GeoPackage 和完整 QGIS 工程。
+等待转换完成，运行适用的规则审查，返回工程绝对路径、各图层数量、待复核问题，
+并查询一个对象的原始 CAD HANDLE 证据。保留未知项，不覆盖原图或正式成果。
+```
+
+印尼样例只需替换路径末尾文件名为 `APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg`。陌生图纸没有可靠 CRS 证据时，应先补充依据，不能套用这两份样例的源 EPSG。
+
+可继续追问：“列出本次审查中尚无法验证的规则及缺少的证据”“查询刚才对象的来源”“解释 FDT、PBO、24FO 的词汇候选，保留待复核状态”。正常桌面调用的成果位于 `project/data/output/mcp/deepseek/jobs/<job_id>/output`，以工具返回路径为准。普通 DeepSeek 网页聊天不使用这套本地配置。
+
+2026-10-21 用户在 DeepSeek Harness 桌面聊天窗口提交上述流程，`deepseek-official / deepseek-flash` 实际完成 22 次 FiberWeave MCP 调用，工具错误 0。摩洛哥 DWG 保留 EPSG:26192，应用 GEODATA 校正后得到 SITE 1、BOITE 46、PTECH 0、IMB 17、CABLE 25、INFRASTRUCTURE 34、ZPM 1、ZNRO 1，共 125 个对象；转换质量错误 0。QGIS 3.44.12 独立载入八层有效，数据和工程均为 EPSG:26192；读取真实 CABLE HANDLE `100708EA` 成功。审查有 33 条发现、4 条无法验证规则，流程成功不代表工程审批通过。
+
+本次采用日常桌面 `deepseek` 状态目录，转换任务为 `J-6ae50a544ff745b19e5af78aa0f0e35a`。代理核对真实会话日志、151 项产物摘要和原图/正式成果 146 个文件的未变化摘要；电脑操作运行环境仍无法初始化，输入框由用户操作，未声称代理自动点击。记录在本机 `project/data/temp/crs-invariance-20261021/desktop-ui-verification.json`。
+
+此前另通过官方桌面宿主认证会话接口验证过摩洛哥/印尼 WGS84 输出，分别为 125/971 个对象、共 36 次 MCP 调用且工具错误 0；记录在 `project/data/temp/deepseek-natural-20261021/acceptance-summary.json`。需要 WGS84 时可明确要求输出 EPSG:4326。日常使用请新建任务，不复用历史 job_id。
 
 ## 队友开发机安装记录（2026-10-18）
 

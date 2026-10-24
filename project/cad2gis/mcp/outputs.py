@@ -99,11 +99,40 @@ class TermMatches(Record):
     limitations: list[str]
 
 
+class ReviewPlan(Record):
+    schema_version: Literal['fiberweave-review-plan-1']
+    status: Literal['BLOCKED', 'REVIEW_REQUIRED', 'NO_ACTIONABLE_FINDINGS']
+    plan_sha256: str
+    binding: dict[str, Any]
+    trust: Literal['source_content']
+    engineering_approval: Literal[False]
+    formal_output_modified: Literal[False]
+    metrics: dict[str, Any]
+    total: int
+    offset: int
+    next_offset: int | None
+    items: list[dict[str, Any]]
+    workflow: list[str]
+    limitations: list[str]
+
+
+class SourceEvidence(Record):
+    conversion_job_id: str
+    source_sha256: str
+    dxf_sha256: str
+    kind: str
+    items: list[dict[str, Any]]
+    total: int
+    offset: int
+    next_offset: int | None
+    trust: Literal['source_content']
+
+
 DATA_MODELS = {'get_capabilities': Capabilities, 'inspect_drawing': JobRecord,
     'start_conversion': JobRecord, 'get_job': JobRecord, 'cancel_job': JobRecord,
     'read_artifact': ArtifactPage, 'run_review': JobRecord,
     'get_review_findings': FindingsPage, 'get_feature_evidence': FeatureEvidence,
-    'match_terms': TermMatches}
+    'match_terms': TermMatches, 'get_review_plan': ReviewPlan, 'get_source_evidence': SourceEvidence}
 RESPONSES = {f'cad2gis_{name}': create_model(f'{name}_response',
     contract_version=(Literal['1.0'], ...), ok=(bool, ...), data=(model | None, ...),
     error=(ErrorRecord | None, ...), job_id=(str | None, None)) for name, model in DATA_MODELS.items()}

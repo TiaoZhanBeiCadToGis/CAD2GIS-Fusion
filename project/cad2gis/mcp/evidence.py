@@ -94,3 +94,30 @@ def feature_evidence(output_dir, layer, selectors):
     return dict(layer=layer, feature_id=fid, properties=feature['properties'],
                 geometry=feature['geometry'], crs=frame.crs.to_string() if frame.crs else None,
                 artifact_sha256=file_digest(gpkg), trust='source_content')
+
+
+def source_evidence(output_dir, layer, selectors):
+    from cad2gis.source_replay import load_bundle, source_handles
+    from .storage import artifact_path
+    root=Path(output_dir)
+    feature=feature_evidence(root,layer,selectors)
+    manifest=json.loads((root/'conversion_manifest.json').read_text(encoding='utf-8'))
+    try:
+        directory=artifact_path(root,'audit/source_evidence/source_index.json').parent
+        index=load_bundle(directory,manifest['source']['sha256'].lower())
+    except (OSError,ValueError) as exc:
+        raise ToolError('SOURCE_EVIDENCE_UNAVAILABLE',str(exc)) from exc
+    refs=set(source_handles(feature['properties']));kind=selectors['kind']
+    if kind=='source':
+        rows=[r for r in index['records'] if r['handle'] in refs]
+    elif kind=='dimensions':
+        rows=[r for r in json.loads((directory/'dimensions.json').read_text(encoding='utf-8'))['dimensions']
+              if r['handle'] in refs or any(c['source_handle'] in refs for c in r['candidates'])]
+    else:
+        rows=[r for r in json.loads((directory/'lengths.json').read_text(encoding='utf-8'))['features']
+              if r['handle']==feature['properties'].get('HANDLE')]
+    offset,limit=selectors['offset'],selectors['limit'];end=offset+limit
+    return dict(source_sha256=index['source_sha256'],dxf_sha256=index['dxf_sha256'],kind=kind,
+        items=rows[offset:end],total=len(rows),offset=offset,next_offset=end if end<len(rows) else None,
+        trust='source_content',engineering_approval=False,source_handles=sorted(refs),
+        source_crs=index['source_crs'],limitations=index['limitations'])

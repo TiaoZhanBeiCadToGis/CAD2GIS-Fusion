@@ -641,6 +641,13 @@ def parse_dxf(dxf_path: str,
         except Exception as ex:
             logger.debug("CRS 检测失败: %s", ex)
 
+        from .source_audit import audit_document
+        stats['source_audit'] = audit_document(doc, stats.get('crs_detection'))
+        from .source_replay import file_hash
+        from .length_evidence import extract_dimensions
+        stats['parsed_dxf_sha256'] = file_hash(dxf_path)
+        stats['dimension_evidence'] = extract_dimensions(doc)
+
     primitives: List[CADPrimitive] = []
     annotations: List[CADPrimitive] = []
 

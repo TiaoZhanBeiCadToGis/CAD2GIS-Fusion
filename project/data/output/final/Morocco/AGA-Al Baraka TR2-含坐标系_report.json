@@ -1,6 +1,6 @@
 {
-  "input_file": "D:\\Avid\\CAD2GIS\\CAD2GIS-Fusion\\project\\data\\cad_input\\AGA-Al Baraka TR2-含坐标系.dwg",
-  "output_path": "D:\\Avid\\CAD2GIS\\FiberWeave-1.0.0-verification-20260918\\final-verified\\Morocco",
+  "input_file": "D:\\Avid\\CAD2GIS\\FiberWeave-develop\\project\\data\\cad_input\\AGA-Al Baraka TR2-含坐标系.dwg",
+  "output_path": "D:\\Avid\\CAD2GIS\\FiberWeave-release-work\\20261024\\canonical\\Morocco",
   "crs": {
     "source_epsg": 26192,
     "target_epsg": 4326,
@@ -97,7 +97,7 @@
     "candidate_review_objects": 0,
     "candidate_coverage_rate": 0.0,
     "validation_errors": 0,
-    "validation_warnings": 684,
+    "validation_warnings": 666,
     "ignored_layout_features": 585,
     "legend_filtered": 73,
     "table_filtered": 306,
@@ -126,7 +126,7 @@
     "available": true,
     "score": 1.0,
     "structural_score": 1.0,
-    "attribute_completeness_score": 0.7033,
+    "attribute_completeness_score": 0.7111,
     "score_breakdown": {
       "version": "affected-objects-v2",
       "denominator": 125,
@@ -136,8 +136,8 @@
       "warning_weight": 0.25,
       "global_errors": 0,
       "required_field_opportunities": 2302,
-      "missing_fields": 683,
-      "attribute_completeness": 0.7033014769765422,
+      "missing_fields": 665,
+      "attribute_completeness": 0.711120764552563,
       "scope": "formal_output_structural_checks_not_accuracy",
       "source_completeness": "not_measured_without_independent_gt"
     },
@@ -431,7 +431,6 @@
       "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
       "目标业务字段 FABRIQUANT 在 CAD 证据中为空",
       "目标业务字段 MODE_POSE 在 CAD 证据中为空",
-      "目标业务字段 COMMUNE 在 CAD 证据中为空",
       "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
       "目标业务字段 MODE_POSE 在 CAD 证据中为空",
       "目标业务字段 MODE_POSE 在 CAD 证据中为空",
@@ -462,7 +461,6 @@
       "目标业务字段 NB_PRISES 在 CAD 证据中为空",
       "目标业务字段 REGION 在 CAD 证据中为空",
       "目标业务字段 PROVINCE 在 CAD 证据中为空",
-      "目标业务字段 COMMUNE 在 CAD 证据中为空",
       "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
       "目标业务字段 NUMERO_VOIE 在 CAD 证据中为空",
       "目标业务字段 CODE_VOIE 在 CAD 证据中为空",
@@ -477,7 +475,6 @@
       "目标业务字段 SOUS_SOL 在 CAD 证据中为空",
       "目标业务字段 REGION 在 CAD 证据中为空",
       "目标业务字段 PROVINCE 在 CAD 证据中为空",
-      "目标业务字段 COMMUNE 在 CAD 证据中为空",
       "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
       "目标业务字段 NUMERO_VOIE 在 CAD 证据中为空",
       "目标业务字段 CODE_VOIE 在 CAD 证据中为空",
@@ -492,7 +489,6 @@
       "目标业务字段 SOUS_SOL 在 CAD 证据中为空",
       "目标业务字段 REGION 在 CAD 证据中为空",
       "目标业务字段 PROVINCE 在 CAD 证据中为空",
-      "目标业务字段 COMMUNE 在 CAD 证据中为空",
       "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
       "目标业务字段 NUMERO_VOIE 在 CAD 证据中为空",
       "目标业务字段 CODE_VOIE 在 CAD 证据中为空",
@@ -507,7 +503,6 @@
       "目标业务字段 SOUS_SOL 在 CAD 证据中为空",
       "目标业务字段 REGION 在 CAD 证据中为空",
       "目标业务字段 PROVINCE 在 CAD 证据中为空",
-      "目标业务字段 COMMUNE 在 CAD 证据中为空",
       "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
       "目标业务字段 NUMERO_VOIE 在 CAD 证据中为空",
       "目标业务字段 CODE_VOIE 在 CAD 证据中为空",
@@ -522,7 +517,6 @@
       "目标业务字段 SOUS_SOL 在 CAD 证据中为空",
       "目标业务字段 REGION 在 CAD 证据中为空",
       "目标业务字段 PROVINCE 在 CAD 证据中为空",
-      "目标业务字段 COMMUNE 在 CAD 证据中为空",
       "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
       "目标业务字段 NUMERO_VOIE 在 CAD 证据中为空",
       "目标业务字段 CODE_VOIE 在 CAD 证据中为空",
@@ -537,7 +531,6 @@
       "目标业务字段 SOUS_SOL 在 CAD 证据中为空",
       "目标业务字段 REGION 在 CAD 证据中为空",
       "目标业务字段 PROVINCE 在 CAD 证据中为空",
-      "目标业务字段 COMMUNE 在 CAD 证据中为空",
       "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
       "目标业务字段 NUMERO_VOIE 在 CAD 证据中为空",
       "目标业务字段 CODE_VOIE 在 CAD 证据中为空",
@@ -552,7 +545,6 @@
       "目标业务字段 SOUS_SOL 在 CAD 证据中为空",
       "目标业务字段 REGION 在 CAD 证据中为空",
       "目标业务字段 PROVINCE 在 CAD 证据中为空",
-      "目标业务字段 COMMUNE 在 CAD 证据中为空",
       "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
       "目标业务字段 NUMERO_VOIE 在 CAD 证据中为空",
       "目标业务字段 CODE_VOIE 在 CAD 证据中为空",
@@ -567,7 +559,6 @@
       "目标业务字段 SOUS_SOL 在 CAD 证据中为空",
       "目标业务字段 REGION 在 CAD 证据中为空",
       "目标业务字段 PROVINCE 在 CAD 证据中为空",
-      "目标业务字段 COMMUNE 在 CAD 证据中为空",
       "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
       "目标业务字段 NUMERO_VOIE 在 CAD 证据中为空",
       "目标业务字段 CODE_VOIE 在 CAD 证据中为空",
@@ -582,7 +573,6 @@
       "目标业务字段 SOUS_SOL 在 CAD 证据中为空",
       "目标业务字段 REGION 在 CAD 证据中为空",
       "目标业务字段 PROVINCE 在 CAD 证据中为空",
-      "目标业务字段 COMMUNE 在 CAD 证据中为空",
       "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
       "目标业务字段 NUMERO_VOIE 在 CAD 证据中为空",
       "目标业务字段 CODE_VOIE 在 CAD 证据中为空",
@@ -597,7 +587,6 @@
       "目标业务字段 SOUS_SOL 在 CAD 证据中为空",
       "目标业务字段 REGION 在 CAD 证据中为空",
       "目标业务字段 PROVINCE 在 CAD 证据中为空",
-      "目标业务字段 COMMUNE 在 CAD 证据中为空",
       "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
       "目标业务字段 NUMERO_VOIE 在 CAD 证据中为空",
       "目标业务字段 CODE_VOIE 在 CAD 证据中为空",
@@ -612,7 +601,6 @@
       "目标业务字段 SOUS_SOL 在 CAD 证据中为空",
       "目标业务字段 REGION 在 CAD 证据中为空",
       "目标业务字段 PROVINCE 在 CAD 证据中为空",
-      "目标业务字段 COMMUNE 在 CAD 证据中为空",
       "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
       "目标业务字段 NUMERO_VOIE 在 CAD 证据中为空",
       "目标业务字段 CODE_VOIE 在 CAD 证据中为空",
@@ -627,7 +615,6 @@
       "目标业务字段 SOUS_SOL 在 CAD 证据中为空",
       "目标业务字段 REGION 在 CAD 证据中为空",
       "目标业务字段 PROVINCE 在 CAD 证据中为空",
-      "目标业务字段 COMMUNE 在 CAD 证据中为空",
       "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
       "目标业务字段 NUMERO_VOIE 在 CAD 证据中为空",
       "目标业务字段 CODE_VOIE 在 CAD 证据中为空",
@@ -642,7 +629,6 @@
       "目标业务字段 SOUS_SOL 在 CAD 证据中为空",
       "目标业务字段 REGION 在 CAD 证据中为空",
       "目标业务字段 PROVINCE 在 CAD 证据中为空",
-      "目标业务字段 COMMUNE 在 CAD 证据中为空",
       "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
       "目标业务字段 NUMERO_VOIE 在 CAD 证据中为空",
       "目标业务字段 CODE_VOIE 在 CAD 证据中为空",
@@ -657,7 +643,6 @@
       "目标业务字段 SOUS_SOL 在 CAD 证据中为空",
       "目标业务字段 REGION 在 CAD 证据中为空",
       "目标业务字段 PROVINCE 在 CAD 证据中为空",
-      "目标业务字段 COMMUNE 在 CAD 证据中为空",
       "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
       "目标业务字段 NUMERO_VOIE 在 CAD 证据中为空",
       "目标业务字段 CODE_VOIE 在 CAD 证据中为空",
@@ -672,7 +657,6 @@
       "目标业务字段 SOUS_SOL 在 CAD 证据中为空",
       "目标业务字段 REGION 在 CAD 证据中为空",
       "目标业务字段 PROVINCE 在 CAD 证据中为空",
-      "目标业务字段 COMMUNE 在 CAD 证据中为空",
       "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
       "目标业务字段 NUMERO_VOIE 在 CAD 证据中为空",
       "目标业务字段 CODE_VOIE 在 CAD 证据中为空",
@@ -687,7 +671,6 @@
       "目标业务字段 SOUS_SOL 在 CAD 证据中为空",
       "目标业务字段 REGION 在 CAD 证据中为空",
       "目标业务字段 PROVINCE 在 CAD 证据中为空",
-      "目标业务字段 COMMUNE 在 CAD 证据中为空",
       "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
       "目标业务字段 NUMERO_VOIE 在 CAD 证据中为空",
       "目标业务字段 CODE_VOIE 在 CAD 证据中为空",
@@ -702,7 +685,6 @@
       "目标业务字段 SOUS_SOL 在 CAD 证据中为空",
       "目标业务字段 REGION 在 CAD 证据中为空",
       "目标业务字段 PROVINCE 在 CAD 证据中为空",
-      "目标业务字段 COMMUNE 在 CAD 证据中为空",
       "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
       "目标业务字段 NUMERO_VOIE 在 CAD 证据中为空",
       "目标业务字段 CODE_VOIE 在 CAD 证据中为空",
@@ -853,7 +835,7 @@
       "目标业务字段 TYPE 在 CAD 证据中为空"
     ],
     "suggestions": [
-      "修复0个错误, 684个警告"
+      "修复0个错误, 666个警告"
     ]
   },
   "findings": [
@@ -2982,14 +2964,6 @@
       "category": "字段检查",
       "layer": "SITE",
       "severity": "WARNING",
-      "message": "目标业务字段 COMMUNE 在 CAD 证据中为空",
-      "handle": "10070803"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "SITE",
-      "severity": "WARNING",
       "message": "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
       "handle": "10070803"
     },
@@ -3230,14 +3204,6 @@
       "category": "字段检查",
       "layer": "IMB",
       "severity": "WARNING",
-      "message": "目标业务字段 COMMUNE 在 CAD 证据中为空",
-      "handle": "IMB-1007128F"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "IMB",
-      "severity": "WARNING",
       "message": "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
       "handle": "IMB-1007128F"
     },
@@ -3350,14 +3316,6 @@
       "category": "字段检查",
       "layer": "IMB",
       "severity": "WARNING",
-      "message": "目标业务字段 COMMUNE 在 CAD 证据中为空",
-      "handle": "IMB-10071287"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "IMB",
-      "severity": "WARNING",
       "message": "目标业务字段 CODE_POSTAL 在 CAD 证据中为空",
       "handle": "IMB-10071287"
     },
@@ -3463,14 +3421,6 @@
       "layer": "IMB",
       "severity": "WARNING",
       "message": "目标业务字段 PROVINCE 在 CAD 证据中为空",
-      "handle": "IMB-1007127F"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "IMB",
-      "severity": "WARNING",
-      "message": "目标业务字段 COMMUNE 在 CAD 证据中为空",
       "handle": "IMB-1007127F"
     },
     {
@@ -3583,14 +3533,6 @@
       "layer": "IMB",
       "severity": "WARNING",
       "message": "目标业务字段 PROVINCE 在 CAD 证据中为空",
-      "handle": "IMB-10071277"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "IMB",
-      "severity": "WARNING",
-      "message": "目标业务字段 COMMUNE 在 CAD 证据中为空",
       "handle": "IMB-10071277"
     },
     {
@@ -3703,14 +3645,6 @@
       "layer": "IMB",
       "severity": "WARNING",
       "message": "目标业务字段 PROVINCE 在 CAD 证据中为空",
-      "handle": "IMB-1007126F"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "IMB",
-      "severity": "WARNING",
-      "message": "目标业务字段 COMMUNE 在 CAD 证据中为空",
       "handle": "IMB-1007126F"
     },
     {
@@ -3823,14 +3757,6 @@
       "layer": "IMB",
       "severity": "WARNING",
       "message": "目标业务字段 PROVINCE 在 CAD 证据中为空",
-      "handle": "IMB-10071267"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "IMB",
-      "severity": "WARNING",
-      "message": "目标业务字段 COMMUNE 在 CAD 证据中为空",
       "handle": "IMB-10071267"
     },
     {
@@ -3943,14 +3869,6 @@
       "layer": "IMB",
       "severity": "WARNING",
       "message": "目标业务字段 PROVINCE 在 CAD 证据中为空",
-      "handle": "IMB-10071217"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "IMB",
-      "severity": "WARNING",
-      "message": "目标业务字段 COMMUNE 在 CAD 证据中为空",
       "handle": "IMB-10071217"
     },
     {
@@ -4063,14 +3981,6 @@
       "layer": "IMB",
       "severity": "WARNING",
       "message": "目标业务字段 PROVINCE 在 CAD 证据中为空",
-      "handle": "IMB-10071297"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "IMB",
-      "severity": "WARNING",
-      "message": "目标业务字段 COMMUNE 在 CAD 证据中为空",
       "handle": "IMB-10071297"
     },
     {
@@ -4183,14 +4093,6 @@
       "layer": "IMB",
       "severity": "WARNING",
       "message": "目标业务字段 PROVINCE 在 CAD 证据中为空",
-      "handle": "IMB-1007121F"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "IMB",
-      "severity": "WARNING",
-      "message": "目标业务字段 COMMUNE 在 CAD 证据中为空",
       "handle": "IMB-1007121F"
     },
     {
@@ -4303,14 +4205,6 @@
       "layer": "IMB",
       "severity": "WARNING",
       "message": "目标业务字段 PROVINCE 在 CAD 证据中为空",
-      "handle": "IMB-10071227"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "IMB",
-      "severity": "WARNING",
-      "message": "目标业务字段 COMMUNE 在 CAD 证据中为空",
       "handle": "IMB-10071227"
     },
     {
@@ -4423,14 +4317,6 @@
       "layer": "IMB",
       "severity": "WARNING",
       "message": "目标业务字段 PROVINCE 在 CAD 证据中为空",
-      "handle": "IMB-1007122F"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "IMB",
-      "severity": "WARNING",
-      "message": "目标业务字段 COMMUNE 在 CAD 证据中为空",
       "handle": "IMB-1007122F"
     },
     {
@@ -4543,14 +4429,6 @@
       "layer": "IMB",
       "severity": "WARNING",
       "message": "目标业务字段 PROVINCE 在 CAD 证据中为空",
-      "handle": "IMB-10071237"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "IMB",
-      "severity": "WARNING",
-      "message": "目标业务字段 COMMUNE 在 CAD 证据中为空",
       "handle": "IMB-10071237"
     },
     {
@@ -4663,14 +4541,6 @@
       "layer": "IMB",
       "severity": "WARNING",
       "message": "目标业务字段 PROVINCE 在 CAD 证据中为空",
-      "handle": "IMB-1007123F"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "IMB",
-      "severity": "WARNING",
-      "message": "目标业务字段 COMMUNE 在 CAD 证据中为空",
       "handle": "IMB-1007123F"
     },
     {
@@ -4783,14 +4653,6 @@
       "layer": "IMB",
       "severity": "WARNING",
       "message": "目标业务字段 PROVINCE 在 CAD 证据中为空",
-      "handle": "IMB-10071247"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "IMB",
-      "severity": "WARNING",
-      "message": "目标业务字段 COMMUNE 在 CAD 证据中为空",
       "handle": "IMB-10071247"
     },
     {
@@ -4903,14 +4765,6 @@
       "layer": "IMB",
       "severity": "WARNING",
       "message": "目标业务字段 PROVINCE 在 CAD 证据中为空",
-      "handle": "IMB-1007124F"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "IMB",
-      "severity": "WARNING",
-      "message": "目标业务字段 COMMUNE 在 CAD 证据中为空",
       "handle": "IMB-1007124F"
     },
     {
@@ -5023,14 +4877,6 @@
       "layer": "IMB",
       "severity": "WARNING",
       "message": "目标业务字段 PROVINCE 在 CAD 证据中为空",
-      "handle": "IMB-1007125F"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "IMB",
-      "severity": "WARNING",
-      "message": "目标业务字段 COMMUNE 在 CAD 证据中为空",
       "handle": "IMB-1007125F"
     },
     {
@@ -5143,14 +4989,6 @@
       "layer": "IMB",
       "severity": "WARNING",
       "message": "目标业务字段 PROVINCE 在 CAD 证据中为空",
-      "handle": "IMB-10071257"
-    },
-    {
-      "rule_id": "4.10",
-      "category": "字段检查",
-      "layer": "IMB",
-      "severity": "WARNING",
-      "message": "目标业务字段 COMMUNE 在 CAD 证据中为空",
       "handle": "IMB-10071257"
     },
     {
@@ -12934,7 +12772,6 @@
           "FABRIQUANT": 1,
           "REF_PRODUIT": 1,
           "MODE_POSE": 1,
-          "COMMUNE": 1,
           "CODE_POSTAL": 1
         },
         "reason": "NO_SOURCE_OR_CONFIRMED_PROJECT_DATA"
@@ -12966,7 +12803,6 @@
         "missing": {
           "REGION": 17,
           "PROVINCE": 17,
-          "COMMUNE": 17,
           "QUARTIER": 17,
           "CODE_POSTAL": 17,
           "NUMERO_VOIE": 17,
@@ -13012,7 +12848,11 @@
       },
       "oriented_cables": 25,
       "unresolved_cables": [],
-      "source_conflicts": []
+      "source_conflicts": [],
+      "geometry_epsg": 4326,
+      "measurement_epsg": 26192,
+      "endpoint_tolerance": 0.01,
+      "endpoint_tolerance_units": "m"
     },
     "multi_root_cable_finalization": null,
     "infrastructure_finalization": null,
@@ -14205,11 +14045,12 @@
       "resolved_feature_roots": 114
     },
     "drawing_address_enrichment": {
-      "filled": 110,
+      "filled": 128,
       "invalidated": 0,
       "by_field": {
         "ADRESSSE": 47,
-        "VILLE": 63
+        "VILLE": 63,
+        "COMMUNE": 18
       },
       "conflicts": [],
       "unresolved": [
@@ -14541,7 +14382,11 @@
         "source_refs": [
           "DWG_TEXT:1007069D"
         ],
-        "conflicts": []
+        "conflicts": [],
+        "municipality": "Agadir",
+        "municipality_source_refs": [
+          "DWG_TEXT:1007069D"
+        ]
       }
     },
     "code_assignment_record_count": 125,

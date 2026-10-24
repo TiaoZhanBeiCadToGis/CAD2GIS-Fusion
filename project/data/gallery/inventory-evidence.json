@@ -1,0 +1,1566 @@
+{
+  "inventory_scope": "All qgs/qgz in active project data and outputs including ignored paths; additional basic_info source projects and root-level QA fixtures searched separately.",
+  "counts": {
+    "selected_primary": 10,
+    "superseded_by_agent_review_final": 1,
+    "repeated_conversion_job_same_underlying_Morocco_or_Indonesia_drawing": 7,
+    "repeated_conversion_or_MCP_acceptance_run": 14,
+    "isolated_QA_test_or_plugin_backup": 279,
+    "superseded_August_v31_provisional_input_with_eight_broken_layer_paths": 1,
+    "comparison_render_or_third_party_baseline_not_primary_deliverable": 60,
+    "duplicate_road_review_replaced_by_verified_review_subfolder": 1
+  },
+  "projects": [
+    {
+      "path": "project/data/reference/golden/Plan_de_récolement/Shape/SHP JAD-MARJANE.qgz",
+      "disposition": "selected_primary"
+    },
+    {
+      "path": "project/data/output/agent-review-20261021/Indonesia-candidate-review.qgz",
+      "disposition": "superseded_by_agent_review_final"
+    },
+    {
+      "path": "project/data/output/APD-DUSUNMENARADANPUSATHUTABOHUGORONTALO_64b92452/Shape/FiberWeave.qgz",
+      "disposition": "repeated_conversion_job_same_underlying_Morocco_or_Indonesia_drawing"
+    },
+    {
+      "path": "project/data/reference/golden/HCA03/Shape/SRO 95.qgz",
+      "disposition": "selected_primary"
+    },
+    {
+      "path": "project/data/output/mcp/deepseek-acceptance/jobs/J-ff4779fe95df44c6b144a71f61663667/output/Shape/FiberWeave.qgz",
+      "disposition": "repeated_conversion_or_MCP_acceptance_run"
+    },
+    {
+      "path": "project/data/temp/remaining-review-20261023/remaining-shipped/work/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/output/AGA-AlBarakaTR2_ea461b56/Shape/FiberWeave.qgz",
+      "disposition": "repeated_conversion_job_same_underlying_Morocco_or_Indonesia_drawing"
+    },
+    {
+      "path": "project/data/reference/golden/HCA02/Shape/SRO94.qgz",
+      "disposition": "selected_primary"
+    },
+    {
+      "path": "project/data/reference/golden/EJA02-MRJ02/Shape/EJA02-MRJ02.qgz",
+      "disposition": "selected_primary"
+    },
+    {
+      "path": "project/data/temp/remaining-review-20261023/remaining-shipped/work/scenarios/v20261023-182850-cb2bea/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/output/APD-DUSUNMENARADANPUSATHUTABOHUGORONTALO_3da52316/Shape/FiberWeave.qgz",
+      "disposition": "repeated_conversion_job_same_underlying_Morocco_or_Indonesia_drawing"
+    },
+    {
+      "path": "project/data/output/AGA-AlBarakaTR2-含坐标系_8fc39d8a/Shape/FiberWeave.qgz",
+      "disposition": "repeated_conversion_job_same_underlying_Morocco_or_Indonesia_drawing"
+    },
+    {
+      "path": "project/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.qgz",
+      "disposition": "superseded_August_v31_provisional_input_with_eight_broken_layer_paths"
+    },
+    {
+      "path": "project/data/output/mcp/deepseek-acceptance/jobs/J-ead01cd900774e99972a0ad4cc31a01e/output/Shape/FiberWeave.qgz",
+      "disposition": "repeated_conversion_or_MCP_acceptance_run"
+    },
+    {
+      "path": "outputs/conversion-benchmark-20261023/qgis/Morocco-zero2.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/conversion-benchmark-20261023/qgis/Morocco-studio.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/conversion-benchmark-20261023/qgis/Morocco-sky.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/conversion-benchmark-20261023/qgis/Morocco-runker.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/conversion-benchmark-20261023/qgis/Morocco-qgis_native.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/conversion-benchmark-20261023/qgis/Morocco-mola.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/conversion-benchmark-20261023/qgis/Morocco-gdal.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/conversion-benchmark-20261023/qgis/Morocco-fiberweave.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/conversion-benchmark-20261023/qgis/Indonesia-zero2.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/conversion-benchmark-20261023/qgis/Indonesia-studio.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/conversion-benchmark-20261023/qgis/Indonesia-sky.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/conversion-benchmark-20261023/qgis/Indonesia-runker.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/conversion-benchmark-20261023/qgis/Indonesia-qgis_native.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/conversion-benchmark-20261023/qgis/Indonesia-mola.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/conversion-benchmark-20261023/qgis/Indonesia-gdal.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/conversion-benchmark-20261023/qgis/Indonesia-fiberweave.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "project/data/temp/remaining-review-20261023/native-final/work/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/output/mcp/deepseek-acceptance/jobs/J-e8b9a36b51384b258a5bd07653cc0059/output/Shape/FiberWeave.qgz",
+      "disposition": "repeated_conversion_or_MCP_acceptance_run"
+    },
+    {
+      "path": "outputs/FiberWeave_转换横向对比_证据包_20261023/qgis/Morocco-zero2.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/FiberWeave_转换横向对比_证据包_20261023/qgis/Morocco-studio.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/FiberWeave_转换横向对比_证据包_20261023/qgis/Morocco-sky.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/FiberWeave_转换横向对比_证据包_20261023/qgis/Morocco-runker.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/FiberWeave_转换横向对比_证据包_20261023/qgis/Morocco-qgis_native.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/FiberWeave_转换横向对比_证据包_20261023/qgis/Morocco-mola.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/FiberWeave_转换横向对比_证据包_20261023/qgis/Morocco-gdal.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/FiberWeave_转换横向对比_证据包_20261023/qgis/Morocco-fiberweave.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/FiberWeave_转换横向对比_证据包_20261023/qgis/Indonesia-zero2.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/FiberWeave_转换横向对比_证据包_20261023/qgis/Indonesia-studio.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/FiberWeave_转换横向对比_证据包_20261023/qgis/Indonesia-sky.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/FiberWeave_转换横向对比_证据包_20261023/qgis/Indonesia-runker.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/FiberWeave_转换横向对比_证据包_20261023/qgis/Indonesia-qgis_native.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/FiberWeave_转换横向对比_证据包_20261023/qgis/Indonesia-mola.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/FiberWeave_转换横向对比_证据包_20261023/qgis/Indonesia-gdal.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/FiberWeave_转换横向对比_证据包_20261023/qgis/Indonesia-fiberweave.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "project/data/temp/remaining-review-20261023/native-final/work/scenarios/v20261023-181126-13102d/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/output/APD-DUSUNMENARADANPUSATHUTABOHUGORONTALO_22346ff9/Shape/FiberWeave.qgz",
+      "disposition": "repeated_conversion_job_same_underlying_Morocco_or_Indonesia_drawing"
+    },
+    {
+      "path": "project/data/temp/remaining-review-20261023/native/work/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/output/agent-review-20261021-final/Indonesia-candidate-review.qgz",
+      "disposition": "selected_primary"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/native-shipped/work/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/output/AGA-AlBarakaTR2-含坐标系_681a7d42/Shape/FiberWeave.qgz",
+      "disposition": "repeated_conversion_job_same_underlying_Morocco_or_Indonesia_drawing"
+    },
+    {
+      "path": "project/data/temp/remaining-review-20261023/native/work/scenarios/v20261023-180356-1509e2/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "outputs/conversion-quality-20261023/runs/zero2/Morocco/Morocco-zero2.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/conversion-quality-20261023/runs/zero2/Indonesia/Indonesia-zero2.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "project/data/output/mcp/deepseek-acceptance/jobs/J-56683e422a6f44f5857e9426155a0605/output/Shape/FiberWeave.qgz",
+      "disposition": "repeated_conversion_or_MCP_acceptance_run"
+    },
+    {
+      "path": "outputs/conversion-quality-20261023/runs/sky/Indonesia/Indonesia-sky.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/native-shipped/work/scenarios/v20261023-132831-9a0752/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/output/mcp/deepseek-acceptance/jobs/J-d7c04fc06e82445b809efa44a1e7c03b/output/Shape/FiberWeave.qgz",
+      "disposition": "repeated_conversion_or_MCP_acceptance_run"
+    },
+    {
+      "path": "project/data/output/mcp/deepseek-acceptance/jobs/J-0bc21dffe51b4992913e6ef527c4ed80/output/Shape/FiberWeave.qgz",
+      "disposition": "repeated_conversion_or_MCP_acceptance_run"
+    },
+    {
+      "path": "project/data/output/mcp/deepseek-acceptance/jobs/J-5ea79b8d6c6240bbbc15a921292a739b/output/Shape/FiberWeave.qgz",
+      "disposition": "repeated_conversion_or_MCP_acceptance_run"
+    },
+    {
+      "path": "project/data/temp/remaining-review-20261023/evidence-shipped/work/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "outputs/conversion-quality-20261023/runs/fiberweave/Morocco/Shape/Morocco.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/native-shipped/synthetic-calibration-only/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/output/mcp/deepseek-acceptance/jobs/J-562b3e0319c6466c838ad8f22c9b666b/output/Shape/FiberWeave.qgz",
+      "disposition": "repeated_conversion_or_MCP_acceptance_run"
+    },
+    {
+      "path": "project/data/output/mcp/deepseek-acceptance/jobs/J-c79b344ca7dd4925b832f1eafcd8fca2/output/Shape/FiberWeave.qgz",
+      "disposition": "repeated_conversion_or_MCP_acceptance_run"
+    },
+    {
+      "path": "project/data/temp/remaining-review-20261023/evidence-shipped/work/scenarios/v20261023-183048-a7b380/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/output/mcp/deepseek-acceptance/jobs/J-d4f2fc82654740e5ae1ea51878e34b45/output/Shape/FiberWeave.qgz",
+      "disposition": "repeated_conversion_or_MCP_acceptance_run"
+    },
+    {
+      "path": "outputs/conversion-quality-20261023/runs/sky-oda/Morocco/Morocco-sky-oda.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/native-shipped/synthetic-calibration-only/scenarios/v20261023-132856-3f8657/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "outputs/conversion-quality-20261023/runs/fiberweave/Indonesia/Shape/Indonesia.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "project/data/temp/remaining-review-20261023/evidence-shipped/synthetic-calibration-only/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "outputs/conversion-quality-20261023/runs/sky-oda/Indonesia/Indonesia-sky-oda.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "project/data/temp/remaining-review-20261023/evidence-shipped/synthetic-calibration-only/scenarios/v20261023-183112-79ab11/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "outputs/conversion-quality-20261023/projects/Morocco-zero2-full.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/conversion-quality-20261023/projects/Morocco-zero2-detail.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/conversion-quality-20261023/projects/Morocco-studio-full.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/conversion-quality-20261023/projects/Morocco-studio-detail.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/conversion-quality-20261023/projects/Morocco-sky-full.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/conversion-quality-20261023/projects/Morocco-sky-detail.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/conversion-quality-20261023/projects/Morocco-fiberweave-full.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/conversion-quality-20261023/projects/Morocco-fiberweave-detail.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/conversion-quality-20261023/projects/Indonesia-zero2-labels-enabled-control.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/conversion-quality-20261023/projects/Indonesia-zero2-full.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/conversion-quality-20261023/projects/Indonesia-zero2-detail.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/conversion-quality-20261023/projects/Indonesia-studio-labels-enabled-control.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/conversion-quality-20261023/projects/Indonesia-studio-full.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/conversion-quality-20261023/projects/Indonesia-studio-detail.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/conversion-quality-20261023/projects/Indonesia-sky-labels-enabled-control.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/conversion-quality-20261023/projects/Indonesia-sky-full.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/conversion-quality-20261023/projects/Indonesia-sky-detail.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/conversion-quality-20261023/projects/Indonesia-mola-full.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/conversion-quality-20261023/projects/Indonesia-mola-detail.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/conversion-quality-20261023/projects/Indonesia-fiberweave-full.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "outputs/conversion-quality-20261023/projects/Indonesia-fiberweave-detail.qgz",
+      "disposition": "comparison_render_or_third_party_baseline_not_primary_deliverable"
+    },
+    {
+      "path": "project/data/output/mcp/deepseek/jobs/J-6ae50a544ff745b19e5af78aa0f0e35a/output/Shape/FiberWeave.qgz",
+      "disposition": "repeated_conversion_or_MCP_acceptance_run"
+    },
+    {
+      "path": "project/data/temp/integration-backup-qgis/engine/data/reference/golden/Plan_de_récolement/Shape/SHP JAD-MARJANE.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/remaining-review-20261023/deepseek-final/work/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/output/final/Morocco/Shape/AGA_Morocco.qgz",
+      "disposition": "selected_primary"
+    },
+    {
+      "path": "project/data/output/mcp/deepseek-acceptance/jobs/J-3b2027eccfb9444e8132cc1b67d80465/output/Shape/FiberWeave.qgz",
+      "disposition": "repeated_conversion_or_MCP_acceptance_run"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/native-final/work/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/integration-backup-qgis/engine/data/reference/golden/HCA03/Shape/SRO 95.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/output/mcp/deepseek/jobs/J-0f9bec92c67e4dbcbb5e36769cd7de2b/output/Shape/FiberWeave.qgz",
+      "disposition": "repeated_conversion_or_MCP_acceptance_run"
+    },
+    {
+      "path": "project/data/temp/editing-native-04/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/output/indonesia-real-acceptance-20261021/review/Indonesia-real-roads-review.qgz",
+      "disposition": "selected_primary"
+    },
+    {
+      "path": "project/data/temp/remaining-review-20261023/deepseek-final/work/scenarios/v20261023-181323-aa5087/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/editing-host-20261018-01/working/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/integration-backup-qgis/engine/data/reference/golden/HCA02/Shape/SRO94.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/output/final/Indonesia/Shape/Gorontalo_Indonesia.qgz",
+      "disposition": "selected_primary"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/native-final/work/scenarios/v20261023-125348-6e3d6b/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/editing-native-06/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/integration-backup-qgis/engine/data/reference/golden/EJA02-MRJ02/Shape/EJA02-MRJ02.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/remaining-review-20261023/deepseek/work/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/editing-native-05/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/editing-native-03/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/output/indonesia-real-acceptance-20261021/Indonesia-real-roads-review.qgz",
+      "disposition": "duplicate_road_review_replaced_by_verified_review_subfolder"
+    },
+    {
+      "path": "project/data/output/mcp/deepseek-acceptance/jobs/J-a72863166f3147139380ee446dd3beea/output/Shape/FiberWeave.qgz",
+      "disposition": "repeated_conversion_or_MCP_acceptance_run"
+    },
+    {
+      "path": "project/data/temp/editing-native-02/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/output/engineering/AGA-20261018/工程编辑.qgz",
+      "disposition": "selected_primary"
+    },
+    {
+      "path": "project/data/temp/remaining-review-20261023/deepseek/work/scenarios/v20261023-180653-fff9ae/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/editing-native-01/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/output/engineering/AGA-20261018/Review-R01-20261018/Review.qgz",
+      "disposition": "selected_primary"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/native-final/synthetic-calibration-only/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/integration-backup-qgis/engine/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/editing-host-20261018-final/working/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/native-final/synthetic-calibration-only/scenarios/v20261023-125405-26ad79/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/editing-host-20261018-02/working/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/bundled-final/tracenet_cad2gis/engine/data/reference/golden/Plan_de_récolement/Shape/SHP JAD-MARJANE.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/native-bundle-final/work/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/bundled-final/tracenet_cad2gis/engine/data/reference/golden/HCA03/Shape/SRO 95.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/editing-native-07/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/bundled-final/tracenet_cad2gis/engine/data/reference/golden/HCA02/Shape/SRO94.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/comparison-20261023/qgis-review-plan-pagination/work/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/native-bundle-final/work/scenarios/v20261023-130842-7c9879/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/comparison-20261023/qgis-review-plan-final/work/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/bundled-final/tracenet_cad2gis/engine/data/reference/golden/EJA02-MRJ02/Shape/EJA02-MRJ02.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/comparison-20261023/qgis-review-plan-3/work/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/agent-workbench-20261021/capabilities-audit/tdd-reviewed/identity-ztc238ex/work/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/native-bundle-final/synthetic-calibration-only/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/comparison-20261023/qgis-bundle-review-final/work/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/bundled-final/tracenet_cad2gis/engine/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/comparison-20261023/qgis-bundle-review/work/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/native-bundle-final/synthetic-calibration-only/scenarios/v20261023-130902-ef0bc5/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/comparison-20261023/qgis-bundle-release/work/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/comparison-20261023/mcp-morocco/jobs/J-a622922b8430483182cd76ed094ccb17/output/Shape/FiberWeave.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/native-bundle/work/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/agent-workbench-20261021/capabilities-audit/tdd-reviewed/identity-j12jvvsp/work/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/native-approval-guards/work/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/deepseek-bundle/work/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/native-approval-guards/work/scenarios/v20261023-132314-485748/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/comparison-20261023/mcp-morocco/jobs/J-2cb8db9f0c8641e9bf19283356031365/output/Shape/FiberWeave.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/deepseek-bundle/work/scenarios/v20261023-130421-bdd4c8/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/mcp-indonesia-final/jobs/J-814739dc761b43578ab8d8a0bfc4b219/output/Shape/FiberWeave.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/native-approval-guards/synthetic-calibration-only/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/native-approval-guards/synthetic-calibration-only/scenarios/v20261023-132337-c8127a/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/deepseek-1/work/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/editing-host-20261018-01/plugin-backup/engine/data/reference/golden/Plan_de_récolement/Shape/SHP JAD-MARJANE.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/editing-host-20261018-01/plugin-backup/engine/data/reference/golden/HCA03/Shape/SRO 95.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/editing-host-20261018-01/plugin-backup/engine/data/reference/golden/HCA02/Shape/SRO94.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/native-6/work/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/deepseek-1/work/scenarios/v20261023-125233-cf1e70/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/editing-host-20261018-01/plugin-backup/engine/data/reference/golden/EJA02-MRJ02/Shape/EJA02-MRJ02.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/mcp-indonesia-final/jobs/J-1c64ef6b028146e0a2811db54982acae/output/Shape/FiberWeave.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/output/APD-DUSUNMENARADANPUSATHUTABOHUGORONTALO_aaf6d831/Shape/FiberWeave.qgz",
+      "disposition": "repeated_conversion_job_same_underlying_Morocco_or_Indonesia_drawing"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/native-6/work/scenarios/v20261023-124437-746fa1/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/agent-workbench-20261021/capabilities-audit/tdd-reviewed/identity-8dmqluj7/work/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/native-2/work/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/editing-host-20261018-01/plugin-backup/engine/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/native-5/work/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/mcp-indonesia-approved/jobs/J-bbf78e4949f74bf4a5a8f30738922497/output/Shape/FiberWeave.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/mcp-indonesia/jobs/J-e291ee7ad13a4877a43412cc2bc04fed/output/Shape/FiberWeave.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/comparison-20261023/mcp-indonesia-2/jobs/J-c9b835a4c30744a2934c1a822ea1e3da/output/Shape/FiberWeave.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/mcp-morocco-final/jobs/J-dd8245d8fe854c74b399983ce86d3ee5/output/Shape/FiberWeave.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/native-5/work/scenarios/v20261023-124307-26dbfb/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/agent-workbench-20261021/capabilities-audit/tdd-final/identity-xapgxpod/work/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/mcp-morocco-approved/jobs/J-fe6120a5ff824ea6876cfd4cbd4c91b4/output/Shape/FiberWeave.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/mcp-indonesia/jobs/J-201d9de1d182442aad353dba597d22d1/output/Shape/FiberWeave.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/native-4/work/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/mcp-indonesia-approved/jobs/J-80081be4575249fb9b2f16b840f207b1/output/Shape/FiberWeave.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/comparison-20261023/mcp-indonesia-2/jobs/J-785335df0b114e89835125e787672fbe/output/Shape/FiberWeave.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/native-3/work/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/mcp-morocco-final/jobs/J-6e075b4e41974613b801e46e85b25cde/output/Shape/FiberWeave.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/mcp-morocco-approved/jobs/J-8ba23e7fcf8f4acaafeead968f0becdb/output/Shape/FiberWeave.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/remaining-review-20261023/bundled-shipped/tracenet_cad2gis/engine/data/reference/golden/Plan_de_récolement/Shape/SHP JAD-MARJANE.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/deepseek-shipped/work/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/remaining-review-20261023/bundled-shipped/tracenet_cad2gis/engine/data/reference/golden/HCA03/Shape/SRO 95.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/deepseek-shipped/work/scenarios/v20261023-132842-06aed1/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/installed-q1-20261016-135046/delivery/run_20261016_135107_18384d/Shape/AGA-Al Baraka TR2-含坐标系_FiberWeave.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/remaining-review-20261023/bundled-shipped/tracenet_cad2gis/engine/data/reference/golden/HCA02/Shape/SRO94.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/agent-workbench-20261021/capabilities-audit/tdd-final/identity-b3kl93uz/work/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/deepseek-bundle-final/work/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/remaining-review-20261023/bundled-shipped/tracenet_cad2gis/engine/data/reference/golden/EJA02-MRJ02/Shape/EJA02-MRJ02.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/deepseek-bundle-final/work/scenarios/v20261023-130859-cd193e/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/mcp-morocco/jobs/J-c513f118810f4b2dbeb21d0694161474/output/Shape/FiberWeave.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/remaining-review-20261023/bundled-shipped/tracenet_cad2gis/engine/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/mcp-morocco/jobs/J-7c29dda0a4304a6b877ef852f754a48b/output/Shape/FiberWeave.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/bundled-shipped/tracenet_cad2gis/engine/data/reference/golden/Plan_de_récolement/Shape/SHP JAD-MARJANE.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/agent-workbench-20261021/capabilities-audit/tdd-final/identity-608egng1/work/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/agent-workbench-20261021/capabilities-audit/morocco-new-output-regression/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/bundled-shipped/tracenet_cad2gis/engine/data/reference/golden/HCA03/Shape/SRO 95.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/agent-workbench-20261021/capabilities-audit/morocco-editing-regression/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/bundled-shipped/tracenet_cad2gis/engine/data/reference/golden/HCA02/Shape/SRO94.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/agent-workbench-20261021/capabilities-audit/indonesia-verified-network/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/bundled-shipped/tracenet_cad2gis/engine/data/reference/golden/EJA02-MRJ02/Shape/EJA02-MRJ02.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/agent-workbench-20261021/capabilities-audit/indonesia-fixed-network/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/installed-q1-20261016-135046/profiles/fiberweave-live/python/plugins/tracenet_cad2gis/engine/data/reference/golden/Plan_de_récolement/Shape/SHP JAD-MARJANE.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/agent-workbench-20261021/capabilities-audit/indonesia-fixed-native-r2/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/installed-q1-20261016-135046/profiles/fiberweave-live/python/plugins/tracenet_cad2gis/engine/data/reference/golden/HCA03/Shape/SRO 95.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/bundled-shipped/tracenet_cad2gis/engine/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/indonesia-real-20261021/host-profiles-real/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/golden/HCA03/Shape/SRO 95.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/indonesia-real-20261021/host-profiles-real/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/golden/HCA02/Shape/SRO94.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/agent-workbench-20261021/capabilities-audit/green-checks-final/identity-zegcydu3/work/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/installed-q1-20261016-135046/profiles/fiberweave-live/python/plugins/tracenet_cad2gis/engine/data/reference/golden/HCA02/Shape/SRO94.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/indonesia-real-20261021/host-profiles-real/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/golden/EJA02-MRJ02/Shape/EJA02-MRJ02.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/installed-q1-20261016-135046/profiles/fiberweave-live/python/plugins/tracenet_cad2gis/engine/data/reference/golden/EJA02-MRJ02/Shape/EJA02-MRJ02.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/comparison-20261023/bundled-release/tracenet_cad2gis/engine/data/reference/golden/Plan_de_récolement/Shape/SHP JAD-MARJANE.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/installed-q1-20261016-135046/default-plugin-backup/tracenet_cad2gis/engine/data/reference/golden/Plan_de_récolement/Shape/SHP JAD-MARJANE.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/indonesia-real-20261021/host-profiles-real/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/comparison-20261023/bundled-release/tracenet_cad2gis/engine/data/reference/golden/HCA03/Shape/SRO 95.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/installed-q1-20261016-135046/profiles/fiberweave-live/python/plugins/tracenet_cad2gis/engine/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/comparison-20261023/bundled-release/tracenet_cad2gis/engine/data/reference/golden/HCA02/Shape/SRO94.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/installed-q1-20261016-135046/default-plugin-backup/tracenet_cad2gis/engine/data/reference/golden/HCA03/Shape/SRO 95.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/installed-q1-20261016-135046/default-plugin-backup/tracenet_cad2gis/engine/data/reference/golden/HCA02/Shape/SRO94.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/comparison-20261023/bundled-release/tracenet_cad2gis/engine/data/reference/golden/EJA02-MRJ02/Shape/EJA02-MRJ02.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/installed-q1-20261016-135046/default-plugin-backup/tracenet_cad2gis/engine/data/reference/golden/EJA02-MRJ02/Shape/EJA02-MRJ02.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/installed-q1-20261016-134548/profiles/fiberweave-live/python/plugins/tracenet_cad2gis/engine/data/reference/golden/Plan_de_récolement/Shape/SHP JAD-MARJANE.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/agent-workbench-20261021/capabilities-audit/green-checks-final/identity-ie_1y7a5/work/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/installed-q1-20261016-135046/default-plugin-backup/tracenet_cad2gis/engine/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/comparison-20261023/bundled-release/tracenet_cad2gis/engine/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/installed-q1-20261016-134548/profiles/fiberweave-live/python/plugins/tracenet_cad2gis/engine/data/reference/golden/HCA03/Shape/SRO 95.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/installed-q1-20261016-134548/profiles/fiberweave-live/python/plugins/tracenet_cad2gis/engine/data/reference/golden/HCA02/Shape/SRO94.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/installed-q1-20261016-134548/profiles/fiberweave-live/python/plugins/tracenet_cad2gis/engine/data/reference/golden/EJA02-MRJ02/Shape/EJA02-MRJ02.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/indonesia-real-20261021/hp3/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/golden/Plan_de_récolement/Shape/SHP JAD-MARJANE.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/installed-q1-20261016-134548/profiles/fiberweave-live/python/plugins/tracenet_cad2gis/engine/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/agent-workbench-20261021/capabilities-audit/green-checks/identity-p6fk0oro/work/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/indonesia-real-20261021/hp3/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/golden/HCA03/Shape/SRO 95.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/indonesia-real-20261021/hp3/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/golden/HCA02/Shape/SRO94.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/agent-workbench-20261021/capabilities-audit/green-checks/identity-71vtdfjy/work/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/indonesia-real-20261021/hp3/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/golden/EJA02-MRJ02/Shape/EJA02-MRJ02.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/drawing-dev/review.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/indonesia-real-20261021/hp3/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/network-host-03/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/network-host-02/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/network-host-01/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/network-plugin-backup/engine/data/reference/golden/Plan_de_récolement/Shape/SHP JAD-MARJANE.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/network-plugin-backup/engine/data/reference/golden/HCA03/Shape/SRO 95.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/network-plugin-backup/engine/data/reference/golden/HCA02/Shape/SRO94.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/network-plugin-backup/engine/data/reference/golden/EJA02-MRJ02/Shape/EJA02-MRJ02.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/network-plugin-backup/engine/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/integration-web-package/FiberWeave/project/data/reference/golden/Plan_de_récolement/Shape/SHP JAD-MARJANE.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/integration-web-package/FiberWeave/project/data/reference/golden/HCA03/Shape/SRO 95.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/integration-web-package/FiberWeave/project/data/reference/golden/HCA02/Shape/SRO94.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/integration-web-package/FiberWeave/project/data/reference/golden/EJA02-MRJ02/Shape/EJA02-MRJ02.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/qgis-agent-20261021/selection-refresh/working-9533577e/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/qgis-agent-20261021/review-selection-refresh/working-00f33d28/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/integration-web-package/FiberWeave/project/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/comparison-20261023/bundled-final/tracenet_cad2gis/engine/data/reference/golden/Plan_de_récolement/Shape/SHP JAD-MARJANE.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/network-native-05/scenarios/v20261018-203641-adf4bf/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/network-native-05/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/comparison-20261023/bundled-final/tracenet_cad2gis/engine/data/reference/golden/HCA03/Shape/SRO 95.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/crs-invariance-20261021/after/auto-4326/Shape/FiberWeave.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/bundled-release/tracenet_cad2gis/engine/data/reference/golden/Plan_de_récolement/Shape/SHP JAD-MARJANE.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/comparison-20261023/bundled-final/tracenet_cad2gis/engine/data/reference/golden/HCA02/Shape/SRO94.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/crs-invariance-20261021/after/auto-26192/Shape/FiberWeave.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/bundled-release/tracenet_cad2gis/engine/data/reference/golden/HCA03/Shape/SRO 95.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/network-native-04/scenarios/v20261018-202819-3c2546/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/network-native-04/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/bundled-release/tracenet_cad2gis/engine/data/reference/golden/HCA02/Shape/SRO94.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/comparison-20261023/bundled-final/tracenet_cad2gis/engine/data/reference/golden/EJA02-MRJ02/Shape/EJA02-MRJ02.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/installed-q1-20261016-134659/profiles/fiberweave-live/python/plugins/tracenet_cad2gis/engine/data/reference/golden/Plan_de_récolement/Shape/SHP JAD-MARJANE.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/bundled-release/tracenet_cad2gis/engine/data/reference/golden/EJA02-MRJ02/Shape/EJA02-MRJ02.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/comparison-20261023/bundled-final/tracenet_cad2gis/engine/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/network-native-03/scenarios/v20261018-202432-eae336/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/network-native-03/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/installed-q1-20261016-134659/profiles/fiberweave-live/python/plugins/tracenet_cad2gis/engine/data/reference/golden/HCA03/Shape/SRO 95.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/installed-q1-20261016-134659/profiles/fiberweave-live/python/plugins/tracenet_cad2gis/engine/data/reference/golden/HCA02/Shape/SRO94.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/installed-q1-20261016-134659/profiles/fiberweave-live/python/plugins/tracenet_cad2gis/engine/data/reference/golden/EJA02-MRJ02/Shape/EJA02-MRJ02.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/evidence-loop-20261023/bundled-release/tracenet_cad2gis/engine/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/network-native-02/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/network-host-verified/scenarios/v20261018-204513-a5a72d/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/installed-q1-20261016-134659/profiles/fiberweave-live/python/plugins/tracenet_cad2gis/engine/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/network-host-verified/scenarios/v20261018-204502-a67cfe/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/installed-q1-20261016-134245/profiles/fiberweave-live/python/plugins/tracenet_cad2gis/engine/data/reference/golden/Plan_de_récolement/Shape/SHP JAD-MARJANE.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/installed-q1-20261016-134245/profiles/fiberweave-live/python/plugins/tracenet_cad2gis/engine/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/qgis-agent-20261021/host-profiles-v4/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/golden/Plan_de_récolement/Shape/SHP JAD-MARJANE.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/network-host-verified/scenarios/v20261018-204455-4e2352/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/qgis-agent-20261021/host-profiles-v4/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/golden/HCA03/Shape/SRO 95.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/installed-q1-20261016-134245/profiles/fiberweave-live/python/plugins/tracenet_cad2gis/engine/data/reference/golden/HCA03/Shape/SRO 95.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/network-host-verified/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/qgis-agent-20261021/host-profiles-v4/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/golden/HCA02/Shape/SRO94.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/installed-q1-20261016-134245/profiles/fiberweave-live/python/plugins/tracenet_cad2gis/engine/data/reference/golden/HCA02/Shape/SRO94.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/qgis-agent-20261021/host-profiles-v4/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/golden/EJA02-MRJ02/Shape/EJA02-MRJ02.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/installed-q1-20261016-134245/profiles/fiberweave-live/python/plugins/tracenet_cad2gis/engine/data/reference/golden/EJA02-MRJ02/Shape/EJA02-MRJ02.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/qgis-agent-20261021/host-profiles-v4/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/network-host-release/scenarios/v20261018-205047-58cb88/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/installed-q1-20261016-134659/delivery/run_20261016_134716_4968b3/Shape/AGA-Al Baraka TR2-含坐标系_FiberWeave.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/network-host-release/scenarios/v20261018-205042-e81df4/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/network-host-release/scenarios/v20261018-205039-74484a/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/integration-publication-final/relocated-review/Review.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/network-host-release/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/integration-publication-final/releases/review-20261020-233919-7e4ca9/Review.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/integration-publication-final/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/integration-qgis-release-final/delivery/run_20261023_204631_e57d01/Shape/APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO_FiberWeave.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/network-host-final/scenarios/v20261018-204202-f357bd/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/integration-publication/relocated-review/Review.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/integration-publication/releases/review-20261020-232441-79fc2c/Review.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/integration-publication/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/network-host-final/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/integration-qgis-release-final/delivery/run_20261021_172631_6f3089/Shape/APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO_FiberWeave.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/integration-mcp-indonesia/jobs/J-b88950a2797e43259067eeccb40679fd/output/Shape/FiberWeave.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/network-host-04/scenarios/v20261018-203713-06c5da/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/indonesia-real-20261021/hp2/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/golden/Plan_de_récolement/Shape/SHP JAD-MARJANE.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/integration-mcp-indonesia/jobs/J-b6b82b5a34c84291bd266abcba9eb787/output/Shape/FiberWeave.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/integration-qgis-release-final/delivery/run_20261021_172631_6f3089/engineering/20261021-173227-032986/工程编辑.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/integration-mcp-morocco/jobs/J-babd7af6ab5a4737b8b7bafa2a080580/output/Shape/FiberWeave.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/network-host-04/scenarios/v20261018-203703-a8a070/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/integration-qgis-release-final/delivery/run_20261021_090318_08e814/Shape/AGA-Al Baraka TR2-含坐标系_FiberWeave.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/indonesia-real-20261021/hp2/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/golden/HCA03/Shape/SRO 95.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/network-host-04/scenarios/v20261018-203655-3d4898/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/integration-qgis-final/delivery/run_20261020_233730_8f43b9/Shape/AGA-Al Baraka TR2-含坐标系_FiberWeave.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/indonesia-real-20261021/hp2/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/golden/HCA02/Shape/SRO94.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/network-host-04/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/indonesia-real-20261021/hp2/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/golden/EJA02-MRJ02/Shape/EJA02-MRJ02.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/integration-mcp-morocco/jobs/J-223a51e07d104bbd81ab6747cf078105/output/Shape/FiberWeave.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/integration-qgis/delivery/run_20261020_231250_e78d24/Shape/AGA-Al Baraka TR2-含坐标系_FiberWeave.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/indonesia-real-20261021/hp2/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/operations-host-release/scenarios/v20261018-213020-0c8fb7/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/operations-host-release/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/publication-host-03/relocated-review/Review.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/operations-host-02/scenarios/v20261018-212623-f34ca3/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/publication-host-03/releases/review-20261018-220816-51c368/Review.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/publication-host-03/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/indonesia-real-20261021/hp/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/golden/Plan_de_récolement/Shape/SHP JAD-MARJANE.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/operations-host-02/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/operations-host-01/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/indonesia-real-20261021/hp/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/golden/HCA03/Shape/SRO 95.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/publication-host-02/relocated-review/Review.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/publication-host-02/releases/review-20261018-220316-7c5b0f/Review.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/publication-host-02/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/indonesia-real-20261021/hp/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/golden/HCA02/Shape/SRO94.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/indonesia-real-20261021/hp/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/golden/EJA02-MRJ02/Shape/EJA02-MRJ02.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/publication-host-01/releases/review-20261018-215704-cee03c/Review.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/publication-host-01/Engineering.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/qgis-agent-20261021/host-profiles-v3/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/golden/Plan_de_récolement/Shape/SHP JAD-MARJANE.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/indonesia-real-20261021/hp/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/qgis-agent-20261021/host-profiles-v3/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/golden/HCA03/Shape/SRO 95.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/qgis-agent-20261021/host-profiles-v3/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/golden/HCA02/Shape/SRO94.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/qgis-agent-20261021/host-profiles-v3/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/golden/EJA02-MRJ02/Shape/EJA02-MRJ02.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/qgis-agent-20261021/host-profiles-v3/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/comparison-20261023/bundled/tracenet_cad2gis/engine/data/reference/golden/Plan_de_récolement/Shape/SHP JAD-MARJANE.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/comparison-20261023/bundled/tracenet_cad2gis/engine/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/qgis-agent-20261021/host-profiles-v2/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/golden/Plan_de_récolement/Shape/SHP JAD-MARJANE.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/comparison-20261023/bundled/tracenet_cad2gis/engine/data/reference/golden/HCA03/Shape/SRO 95.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/comparison-20261023/bundled/tracenet_cad2gis/engine/data/reference/golden/HCA02/Shape/SRO94.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/qgis-agent-20261021/host-profiles-v2/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/golden/HCA03/Shape/SRO 95.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/qgis-agent-20261021/host-profiles-v2/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/golden/HCA02/Shape/SRO94.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/comparison-20261023/bundled/tracenet_cad2gis/engine/data/reference/golden/EJA02-MRJ02/Shape/EJA02-MRJ02.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/qgis-agent-20261021/host-profiles-v2/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/golden/EJA02-MRJ02/Shape/EJA02-MRJ02.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/qgis-agent-20261021/host-profiles-v2/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/conversion-benchmark-20261023/fiberweave/Morocco/Shape/Morocco.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/conversion-benchmark-20261023/fiberweave/Indonesia/Shape/Indonesia.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/qgis-agent-20261021/host-profiles/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/golden/Plan_de_récolement/Shape/SHP JAD-MARJANE.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/qgis-agent-20261021/host-profiles/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/golden/HCA03/Shape/SRO 95.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/qgis-agent-20261021/host-profiles/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/golden/HCA02/Shape/SRO94.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/qgis-agent-20261021/host-profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/golden/Plan_de_récolement/Shape/SHP JAD-MARJANE.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/qgis-agent-20261021/host-profiles/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/golden/EJA02-MRJ02/Shape/EJA02-MRJ02.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/qgis-agent-20261021/host-profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/qgis-agent-20261021/host-profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/golden/HCA03/Shape/SRO 95.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/qgis-agent-20261021/host-profiles/profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/qgis-agent-20261021/host-profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/golden/EJA02-MRJ02/Shape/EJA02-MRJ02.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    },
+    {
+      "path": "project/data/temp/qgis-agent-20261021/host-profiles/acceptance/python/plugins/tracenet_cad2gis/engine/data/reference/golden/HCA02/Shape/SRO94.qgz",
+      "disposition": "isolated_QA_test_or_plugin_backup"
+    }
+  ],
+  "external_reference_copies": [
+    {
+      "path": "basic_info/data/resource/摩洛哥地区工程 4个/模版/Plan_de_récolement/Shape/SHP JAD-MARJANE.qgz",
+      "sha256": "b793a57840211f191b2c4709cf7625e23dc1153f480159f96f0f5538cf2e2d15",
+      "duplicates": [
+        "project/data/reference/golden/Plan_de_récolement/Shape/SHP JAD-MARJANE.qgz"
+      ]
+    },
+    {
+      "path": "basic_info/data/resource/摩洛哥地区工程 4个/模版/HCA03/Shape/SRO 95.qgz",
+      "sha256": "bf123ede52a66ff44d1e617a038b4bd994121d4e5fd54a3163710c2eeaf1ad75",
+      "duplicates": [
+        "project/data/reference/golden/HCA03/Shape/SRO 95.qgz"
+      ]
+    },
+    {
+      "path": "basic_info/data/resource/摩洛哥地区工程 4个/模版/HCA02/Shape/SRO94.qgz",
+      "sha256": "3d7c876db95368e7a109d9e1d032902966cca4e7c24d77962941f99ae496f111",
+      "duplicates": [
+        "project/data/reference/golden/HCA02/Shape/SRO94.qgz"
+      ]
+    },
+    {
+      "path": "basic_info/data/resource/摩洛哥地区工程 4个/模版/EJA02-MRJ02/Shape/EJA02-MRJ02.qgz",
+      "sha256": "6fcd22b8596db8ff654d07ab44b569f5606552b45b228ae7257a7fda2da1da80",
+      "duplicates": [
+        "project/data/reference/golden/EJA02-MRJ02/Shape/EJA02-MRJ02.qgz"
+      ]
+    },
+    {
+      "path": "basic_info/data/engineering_reference/golden/Plan_de_récolement/Shape/SHP JAD-MARJANE.qgz",
+      "sha256": "b793a57840211f191b2c4709cf7625e23dc1153f480159f96f0f5538cf2e2d15",
+      "duplicates": [
+        "project/data/reference/golden/Plan_de_récolement/Shape/SHP JAD-MARJANE.qgz"
+      ]
+    },
+    {
+      "path": "basic_info/data/engineering_reference/golden/HCA03/Shape/SRO 95.qgz",
+      "sha256": "bf123ede52a66ff44d1e617a038b4bd994121d4e5fd54a3163710c2eeaf1ad75",
+      "duplicates": [
+        "project/data/reference/golden/HCA03/Shape/SRO 95.qgz"
+      ]
+    },
+    {
+      "path": "basic_info/data/engineering_reference/golden/HCA02/Shape/SRO94.qgz",
+      "sha256": "3d7c876db95368e7a109d9e1d032902966cca4e7c24d77962941f99ae496f111",
+      "duplicates": [
+        "project/data/reference/golden/HCA02/Shape/SRO94.qgz"
+      ]
+    },
+    {
+      "path": "basic_info/data/engineering_reference/golden/EJA02-MRJ02/Shape/EJA02-MRJ02.qgz",
+      "sha256": "6fcd22b8596db8ff654d07ab44b569f5606552b45b228ae7257a7fda2da1da80",
+      "duplicates": [
+        "project/data/reference/golden/EJA02-MRJ02/Shape/EJA02-MRJ02.qgz"
+      ]
+    }
+  ],
+  "quality_note": "Provider metadata mismatches in EJA02 and JAD are retained, not repaired or counted as unreadable records. Thumbnails use geometry-derived bounds; this does not alter source geometry."
+}

@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "id": "morocco-aga-review-r01",
+  "title": "Al Baraka Review R01",
+  "provenance": "FiberWeave review: AGA R01, 18 Oct 2026",
+  "source_project_sha256": "072081c139dc2743d806828224283c17a2a18a3424633ac61825986dc4ded773",
+  "layers": [
+    {
+      "name": "BOITE",
+      "provider": "ogr",
+      "feature_count": 46,
+      "provider_feature_count": 46,
+      "spatial": true
+    },
+    {
+      "name": "CABLE",
+      "provider": "ogr",
+      "feature_count": 25,
+      "provider_feature_count": 25,
+      "spatial": true
+    },
+    {
+      "name": "IMB",
+      "provider": "ogr",
+      "feature_count": 17,
+      "provider_feature_count": 17,
+      "spatial": true
+    },
+    {
+      "name": "INFRASTRUCTURE",
+      "provider": "ogr",
+      "feature_count": 34,
+      "provider_feature_count": 34,
+      "spatial": true
+    },
+    {
+      "name": "PTECH",
+      "provider": "ogr",
+      "feature_count": 0,
+      "provider_feature_count": 0,
+      "spatial": true
+    },
+    {
+      "name": "SITE",
+      "provider": "ogr",
+      "feature_count": 1,
+      "provider_feature_count": 1,
+      "spatial": true
+    },
+    {
+      "name": "ZNRO",
+      "provider": "ogr",
+      "feature_count": 1,
+      "provider_feature_count": 1,
+      "spatial": true
+    },
+    {
+      "name": "ZPM",
+      "provider": "ogr",
+      "feature_count": 1,
+      "provider_feature_count": 1,
+      "spatial": true
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "data/f1ce342cbf/engineering.gpkg",
+      "source_sha256": "7ccf9e5ef346f1b70e0690f21b8a095968f8f74c835a1f1c797c1eecafbb4f2d",
+      "sha256": "3bda3f33b10970c2f7c3830484b87799aac54c3c4a99d4e41a7200cc58a20661"
+    }
+  ],
+  "caveats": [
+    "DRAFT_REVIEW_ONLY. Approval has not been assessed."
+  ],
+  "offline_note": "All vector data is included. Optional online basemaps are disabled and require network access."
+}

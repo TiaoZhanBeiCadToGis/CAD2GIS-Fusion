@@ -51,7 +51,7 @@ def create_working_copy(project, delivery, directory):
     root = delivery['manifest_path'].parent
     source_gpkg = _artifact(root, delivery['manifest'], 'geopackage', lambda p:
         p.suffix.lower() == '.gpkg' and p.parent.name.lower() == 'gpkg')
-    refs = {(r['role'], r['code']): ref for ref, r in delivery['records'].items()}
+    refs = {(r['role'], r['handle']): ref for ref, r in delivery['records'].items()}
     originals = {}
     for layer in delivery['layers']:
         path, *options = layer.source().split('|')
@@ -72,7 +72,17 @@ def create_working_copy(project, delivery, directory):
                              'Polygon' if role in ('ZPM', 'ZNRO') else 'Point')
         memory = QgsVectorLayer(geometry_type, role, 'memory')
         memory.setCrs(source.crs() if source.crs().isValid() else originals[role].crs())
-        fields = [field for field in source.fields() if field.name().lower() != 'fid']
+        source_features = list(source.getFeatures())
+        fields = [QgsField(field) for field in source.fields() if field.name().lower() != 'fid']
+        # SQLite may hold source text longer than its declared VARCHAR width.
+        # A QGIS memory layer enforces that width, so expand only the working
+        # copy's declaration instead of rejecting or truncating source evidence.
+        for field in fields:
+            if field.type() == QVariant.String and field.length() > 0:
+                required = max((len(value) for feature in source_features
+                                if isinstance(value := _plain(feature[field.name()]), str)), default=0)
+                if required > field.length():
+                    field.setLength(required)
         fields += [QgsField('fw_uuid', QVariant.String, len=36),
                    QgsField('fw_origin', QVariant.String, len=16),
                    QgsField('fw_status', QVariant.String, len=16)]
@@ -80,12 +90,12 @@ def create_working_copy(project, delivery, directory):
             raise RuntimeError(f'{role} 字段创建失败。')
         memory.updateFields()
         features = []
-        for src in source.getFeatures():
+        for src in source_features:
             feature = QgsFeature(memory.fields())
             feature.setGeometry(src.geometry())
             for field in fields[:-3]:
                 feature[field.name()] = src[field.name()]
-            feature['fw_uuid'] = refs[(role, str(src['CODE']))]
+            feature['fw_uuid'] = refs[(role, str(src['HANDLE']))]
             feature['fw_origin'] = 'CAD'
             feature['fw_status'] = 'DRAFT'
             features.append(feature)
@@ -200,18 +210,25 @@ alone cannot veto writes; these SQLite constraints actually reject them.
         for layer in layers:
             role = str(layer.customProperty(ROLE_KEY))
             table = quoted(role)
-            connection.execute(f'CREATE UNIQUE INDEX "fw_{role}_code" ON {table}("CODE")')
+            connection.execute(f'CREATE UNIQUE INDEX "fw_{role}_code" ON {table}("CODE") '
+                               'WHERE "CODE" IS NOT NULL AND length(trim("CODE")) > 0')
             connection.execute(f'CREATE UNIQUE INDEX "fw_{role}_uuid" ON {table}("fw_uuid")')
             limit = layer.fields().field('CODE').length()
-            invalid = 'NEW."CODE" IS NULL OR length(trim(NEW."CODE")) = 0 OR NEW."fw_uuid" IS NULL OR length(NEW."fw_uuid") <> 36'
+            empty_code = '(NEW."CODE" IS NULL OR length(trim(NEW."CODE")) = 0)'
+            invalid = 'NEW."fw_uuid" IS NULL OR length(NEW."fw_uuid") <> 36'
             if limit > 0:
                 invalid += f' OR length(NEW."CODE") > {limit}'
             invalid += ' OR ' + ' OR '.join(
                 f'EXISTS (SELECT 1 FROM {quoted(other)} WHERE "fw_uuid" = NEW."fw_uuid")'
                 for other in ORDER if other != role)
             for operation in ('INSERT', 'UPDATE'):
+                # Only an unchanged, already inherited CAD value may remain
+                # empty. New rows and clearing an existing code stay forbidden.
+                code_invalid = empty_code
+                if operation == 'UPDATE':
+                    code_invalid += ' AND NOT (OLD."fw_origin" = \'CAD\' AND NEW."CODE" IS OLD."CODE")'
                 connection.execute(f'''CREATE TRIGGER "fw_{role}_{operation.lower()}_identity"
-                    BEFORE {operation} ON {table} WHEN {invalid}
+                    BEFORE {operation} ON {table} WHEN ({code_invalid}) OR {invalid}
                     BEGIN SELECT RAISE(ABORT, 'FiberWeave: CODE/UUID must be valid and nonempty'); END''')
             protected = [field.name() for field in layer.fields()
                          if field.name() in PROTECTED or field.name().startswith('SOURCE_')]
@@ -229,7 +246,10 @@ def configure_fields(layer, role):
     layer.setEditFormConfig(config)
     for name in ('CODE', 'fw_uuid'):
         index = layer.fields().indexFromName(name)
-        layer.setFieldConstraint(index, QgsFieldConstraints.ConstraintNotNull)
+        if name == 'fw_uuid':
+            layer.setFieldConstraint(index, QgsFieldConstraints.ConstraintNotNull)
+        else:
+            layer.removeFieldConstraint(index, QgsFieldConstraints.ConstraintNotNull)
         layer.setFieldConstraint(index, QgsFieldConstraints.ConstraintUnique)
     for name, expression in {
         'fw_uuid': "uuid('WithoutBraces')", 'fw_origin': "'MANUAL'", 'fw_status': "'DRAFT'",
@@ -437,13 +457,17 @@ class EditSession:
                 if other.fields().indexFromName('fw_uuid') >= 0}
         for feature in layer.getFeatures():
             code, ref = _plain(feature['CODE']), _plain(feature['fw_uuid'])
-            if not code or not str(code).strip() or code in codes:
+            old = baseline.get(feature.id())
+            empty_code = code is None or not str(code).strip()
+            inherited_empty = (old is not None and _plain(old['fw_origin']) == 'CAD'
+                               and code == _plain(old['CODE']))
+            if (empty_code and not inherited_empty) or (not empty_code and code in codes):
                 raise ValueError('存在空编号或重复编号，请修正后保存。')
             if not ref or ref in refs:
                 raise ValueError('存在缺失或重复的 UUID，请撤销身份字段修改。')
-            codes.add(code)
+            if not empty_code:
+                codes.add(code)
             refs.add(ref)
-            old = baseline.get(feature.id())
             if old:
                 for field in fields:
                     name = field.name()

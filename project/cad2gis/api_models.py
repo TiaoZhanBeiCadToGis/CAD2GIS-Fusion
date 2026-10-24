@@ -54,12 +54,12 @@ def list_models(base_url=None, api_key=None):
     return sorted({m["id"] for m in data.get("data", []) if isinstance(m, dict) and isinstance(m.get("id"), str)})
 
 
-def chat_json(model, system, prompt, *, base_url=None, api_key=None, schema=None, timeout=45, telemetry=None):
+def chat_json(model, system, prompt, *, base_url=None, api_key=None, schema=None, timeout=45, telemetry=None, max_tokens=1024):
     if not model or len(model) > 200:
         raise ValueError("请选择或填写 API 模型 ID。")
     started = time.perf_counter()
     result = request("/chat/completions", base_url=base_url, api_key=api_key, timeout=timeout, payload={
-        "model": model, "stream": False, "max_tokens": 1024,
+        "model": model, "stream": False, "max_tokens": max_tokens,
         "response_format": {"type": "json_object"},
         "messages": [{"role": "system", "content": system + "\nReturn one JSON object matching this schema: " + json.dumps(schema or {"type": "object"})},
                      {"role": "user", "content": prompt}],

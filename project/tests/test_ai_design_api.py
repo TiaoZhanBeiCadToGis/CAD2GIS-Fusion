@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import pytest
 
 from cad2gis.ai_design.models import AiPlanningRun
 from cad2gis.ai_design.guardrails import validate_design_intent
@@ -171,3 +172,58 @@ def test_ai_replan_accepts_only_refs_from_the_original_evidence(
     )
     assert revised.status_code == 200, revised.text
     assert revised.json()["user_adjustment"]["revision"] == 1
+
+
+@pytest.mark.parametrize('online', [True, False])
+def test_revision_preserves_transport_provenance_after_switching_connection(
+    design_api, monkeypatch, online
+):
+    from cad2gis import managed_agent
+    client, api, job_id = design_api
+    monkeypatch.setattr(managed_agent, '_connections', {})
+    seen = []
+
+    class ConfiguredPlanner(_ApiPlanner):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            self.config = kwargs['config']
+            seen.append((self.config['model'], 'model_client' in kwargs))
+
+        def plan(self, packet):
+            base = super().plan(packet)
+            return AiPlanningRun.create(
+                status=base.status, actual_model_inference=True,
+                model=self.config['model'], model_digest=self.config['model_digest'],
+                knowledge_index_digest=base.knowledge_index_digest, intents=base.intents,
+                packet_id=packet.packet_id, prompt_version=getattr(self, 'prompt_version', base.prompt_version),
+            )
+
+    monkeypatch.setattr(api, 'AiPlanner', ConfiguredPlanner)
+    monkeypatch.setattr(api.local_model_runtime, 'require_model', lambda model: {
+        'models': [{'id': model, 'installed': True, 'digest': 'local-digest'}]
+    })
+    first = managed_agent.register_connection('https://a.example/v1', 'secret', 'model-a')
+    headers = {'X-Agent-Connection': first['connection_ref']}
+    summary = client.post(f'/jobs/{job_id}/design/analyze').json()
+    planned_response = client.post(f'/jobs/{job_id}/design/ai/scenarios', headers=headers, json={
+        'selected_gap_ids': [summary['gaps'][0]['gap_id']],
+        'model': 'server' if online else 'local-model',
+    })
+    assert planned_response.status_code == 200, planned_response.text
+    planned = planned_response.json()
+    # Give the online service the same name as the prior local run to catch name-only routing.
+    current = 'model-b' if online else 'local-model'
+    second = client.post('/agent/connections', headers=headers, json={
+        'base_url': 'https://b.example/v1', 'api_key': 'secret', 'model': current,
+    }).json()
+    anchor = next(item['object_ref'] for item in planned['evidence_packet']['fact_objects']
+                  if item['object_ref'].startswith('BOITE:'))
+    revised = client.post(f"/jobs/{job_id}/design/ai/runs/{planned['run_id']}/revise",
+        headers={'X-Agent-Connection': second['connection_ref']}, json={
+            'anchor_refs': [anchor], 'via_refs': [], 'route_policy': 'REUSE_FIRST',
+            'actor': 'TL', 'reason': 'Switch connection and revise', 'expected_revision': 0,
+        })
+    assert revised.status_code == 200, revised.text
+    assert seen[-1] == (current, online)
+    assert revised.json()['model'] == current
+    assert revised.json()['model_digest'].startswith('service:') is online

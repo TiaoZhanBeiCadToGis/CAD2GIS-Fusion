@@ -22,6 +22,8 @@ TOOLS = {
     'cad2gis_get_review_findings': c.FindingArguments,
     'cad2gis_get_feature_evidence': c.FeatureArguments,
     'cad2gis_match_terms': c.MatchTermsArguments,
+    'cad2gis_get_review_plan': c.ReviewPlanArguments,
+    'cad2gis_get_source_evidence': c.SourceEvidenceArguments,
 }
 
 
@@ -59,6 +61,8 @@ class LocalToolchain:
                             descriptor_count=len(descriptors()), exposed_commands=[]),
                     semantic_normalization=dict(tool='cad2gis_match_terms',
                         mode='CANDIDATES_ONLY', automatic_acceptance=False),
+                    review_assistance=dict(tool='cad2gis_get_review_plan',
+                        mode='EVIDENCE_BOUND_TRIAGE', automatic_apply=False),
                     project_commands=dict(contract_version='1.12',
                         requires_trusted_host_registration=True, exposed_commands=[]),
                     limitations=['Unknown CRS is not inferred; use documented or user-provided evidence.',
@@ -111,6 +115,31 @@ class LocalToolchain:
                 data = review_findings(state['output_dir'], args)
                 data['metrics'] = state['result']['summary']['metrics']
                 self.completed(state['job_id'], 'REVIEW')
+            elif name == 'cad2gis_get_review_plan':
+                import hashlib
+                import json
+                from .evidence import review_summary
+                from cad2gis.agent.review_plan import build_review_plan
+                state = self.completed(args.pop('review_job_id'), 'REVIEW')
+                summary = review_summary(state['output_dir'])
+                manifest = json.loads((Path(state['output_dir']) / 'conversion_manifest.json').read_text(encoding='utf-8'))
+                data = build_review_plan(summary['findings'], evaluations=summary['evaluations'],
+                    source_audit=manifest.get('source_audit'),
+                    binding=dict(review_job_id=state['job_id'], conversion_job_id=state['result']['conversion_job_id'],
+                        source_sha256=manifest['source']['sha256'],
+                        artifacts_sha256=hashlib.sha256(json.dumps(
+                            {r['artifact_id']: r['sha256'] for r in state['artifacts']}, sort_keys=True).encode()).hexdigest()), **args)
+                for item in data['items']:
+                    if item['status'] in {'FAIL', 'ERROR', 'UNVERIFIABLE'} and not item['rule_id'].startswith('SOURCE:'):
+                        item['detail_query'] = dict(tool='cad2gis_get_review_findings', arguments=dict(
+                            review_job_id=state['job_id'], rule_id=item['rule_id'], status=item['status']))
+                self.completed(state['job_id'], 'REVIEW')
+            elif name == 'cad2gis_get_source_evidence':
+                from .evidence import source_evidence
+                state = self.completed(args.pop('conversion_job_id'), 'CONVERT')
+                data = source_evidence(state['output_dir'], args.pop('layer'), args)
+                self.completed(state['job_id'], 'CONVERT')
+                data['conversion_job_id'] = state['job_id']
             else:
                 state = self.completed(args.pop('conversion_job_id'), 'CONVERT')
                 data = feature_evidence(state['output_dir'], args.pop('layer'), args)

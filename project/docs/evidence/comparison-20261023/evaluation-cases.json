@@ -1,0 +1,5368 @@
+{
+  "cases": [
+    {
+      "sample": "Indonesia",
+      "handle": "129BD",
+      "expected": "SITE",
+      "note": "分类正确（FDT）",
+      "source_layer": "FDT DWG",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 2,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "129BD",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": "4103011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "FDT DWG",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (13683314.63208754 68977.9355031069)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确（FDT）",
+            "CODE_回填": "FDT-IDN-GOR-0001",
+            "excel_row": 2
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "129CA",
+      "expected": "SITE",
+      "note": "分类正确（FDT）",
+      "source_layer": "FDT DWG",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 3,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "129CA",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": "4103011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "FDT DWG",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (13681825.57106206 69636.99050886257)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确（FDT）",
+            "CODE_回填": "FDT-IDN-GOR-0002",
+            "excel_row": 3
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "12CBA",
+      "expected": "BOITE",
+      "note": "分类正确（FAT）",
+      "source_layer": "FAT DWG",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 4,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "12CBA",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": "4103011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "FAT DWG",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (13683128.09095612 68635.89583710452)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确（FAT）",
+            "CODE_回填": "FAT-IDN-GOR-0001",
+            "excel_row": 4
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "12CC8",
+      "expected": "BOITE",
+      "note": "分类正确（FAT）",
+      "source_layer": "FAT DWG",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 5,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "12CC8",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": "4103011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "FAT DWG",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (13683039.33741448 68502.84017019297)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确（FAT）",
+            "CODE_回填": "FAT-IDN-GOR-0002",
+            "excel_row": 5
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "12CD6",
+      "expected": "BOITE",
+      "note": "分类正确（FAT）",
+      "source_layer": "FAT DWG",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 6,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "12CD6",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": "4103011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "FAT DWG",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (13683130.44880302 68436.21667866931)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确（FAT）",
+            "CODE_回填": "FAT-IDN-GOR-0003",
+            "excel_row": 6
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "12CE4",
+      "expected": "BOITE",
+      "note": "分类正确（FAT）",
+      "source_layer": "FAT DWG",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 7,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "12CE4",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": "4103011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "FAT DWG",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (13683195.71981123 68766.00300536814)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确（FAT）",
+            "CODE_回填": "FAT-IDN-GOR-0004",
+            "excel_row": 7
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "12CF2",
+      "expected": "BOITE",
+      "note": "分类正确（FAT）",
+      "source_layer": "FAT DWG",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 8,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "12CF2",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": "4103011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "FAT DWG",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (13683271.74628906 68894.99049059834)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确（FAT）",
+            "CODE_回填": "FAT-IDN-GOR-0005",
+            "excel_row": 8
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "12D00",
+      "expected": "BOITE",
+      "note": "分类正确（FAT）",
+      "source_layer": "FAT DWG",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 9,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "12D00",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": "4103011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "FAT DWG",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (13683349.04939837 68966.59813027782)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确（FAT）",
+            "CODE_回填": "FAT-IDN-GOR-0006",
+            "excel_row": 9
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "12D0E",
+      "expected": "BOITE",
+      "note": "分类正确（FAT）",
+      "source_layer": "FAT DWG",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 10,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "12D0E",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": "4103011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "FAT DWG",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (13683420.41053025 68925.6923768604)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确（FAT）",
+            "CODE_回填": "FAT-IDN-GOR-0007",
+            "excel_row": 10
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "12D1C",
+      "expected": "BOITE",
+      "note": "分类正确（FAT）",
+      "source_layer": "FAT DWG",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 11,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "12D1C",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": "4103011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "FAT DWG",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (13683526.7075247 68855.36185573008)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确（FAT）",
+            "CODE_回填": "FAT-IDN-GOR-0008",
+            "excel_row": 11
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "12D2A",
+      "expected": "BOITE",
+      "note": "分类正确（FAT）",
+      "source_layer": "FAT DWG",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 12,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "12D2A",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": "4103011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "FAT DWG",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (13683487.88811994 68777.94629103768)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确（FAT）",
+            "CODE_回填": "FAT-IDN-GOR-0009",
+            "excel_row": 12
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "12D38",
+      "expected": "BOITE",
+      "note": "分类正确（FAT）",
+      "source_layer": "FAT DWG",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 13,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "12D38",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": "4103011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "FAT DWG",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (13683359.46847327 69053.68568819459)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确（FAT）",
+            "CODE_回填": "FAT-IDN-GOR-0010",
+            "excel_row": 13
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "12D46",
+      "expected": "BOITE",
+      "note": "分类正确（FAT）",
+      "source_layer": "FAT DWG",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 14,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "12D46",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": "4103011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "FAT DWG",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (13683392.56008816 69104.37121749329)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确（FAT）",
+            "CODE_回填": "FAT-IDN-GOR-0011",
+            "excel_row": 14
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "12DD2",
+      "expected": "BOITE",
+      "note": "分类正确（FAT）",
+      "source_layer": "FAT DWG",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 15,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "12DD2",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": "4103011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "FAT DWG",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (13682802.44950289 69345.60906346989)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确（FAT）",
+            "CODE_回填": "FAT-IDN-GOR-0021",
+            "excel_row": 15
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "12E6C",
+      "expected": "BOITE",
+      "note": "分类正确（FAT）",
+      "source_layer": "FAT DWG",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 16,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "12E6C",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": "4103011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "FAT DWG",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (13681792.60768165 69481.89101295448)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确（FAT）",
+            "CODE_回填": "FAT-IDN-GOR-0032",
+            "excel_row": 16
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "13658",
+      "expected": "PTECH",
+      "note": "EXISTING POLE为旧通信电杆，业务实体为架空支撑基础设施，非光接续技术点；杆子本体无光纤、无熔接分光器件；光设备(PBO/CL等)通过SUPPORT_POLE字段记录物理挂载于此杆；禁止作为ORIGINE/EXTREMITE拓扑端点；图纸红圈打叉为制图符号，过滤不入库，取符号中心点生成POINT；",
+      "source_layer": "EXISTING POLE",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 17,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "13658",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "技术点",
+            "STANDARD_CODE": "4104011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "EXISTING POLE",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (13681827.99210253 69639.55086876059)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "EXISTING POLE为旧通信电杆，业务实体为架空支撑基础设施，非光接续技术点；杆子本体无光纤、无熔接分光器件；光设备(PBO/CL等)通过SUPPORT_POLE字段记录物理挂载于此杆；禁止作为ORIGINE/EXTREMITE拓扑端点；图纸红圈打叉为制图符号，过滤不入库，取符号中心点生成POINT；",
+            "CODE_回填": null,
+            "excel_row": 17
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "1365C",
+      "expected": "PTECH",
+      "note": "EXISTING POLE为旧通信电杆，业务实体为架空支撑基础设施，非光接续技术点；杆子本体无光纤、无熔接分光器件；光设备(PBO/CL等)通过SUPPORT_POLE字段记录物理挂载于此杆；禁止作为ORIGINE/EXTREMITE拓扑端点；图纸红圈打叉为制图符号，过滤不入库，取符号中心点生成POINT；",
+      "source_layer": "EXISTING POLE",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 18,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "1365C",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "技术点",
+            "STANDARD_CODE": "4104011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "EXISTING POLE",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (13681828.61223375 69649.49562171916)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "EXISTING POLE为旧通信电杆，业务实体为架空支撑基础设施，非光接续技术点；杆子本体无光纤、无熔接分光器件；光设备(PBO/CL等)通过SUPPORT_POLE字段记录物理挂载于此杆；禁止作为ORIGINE/EXTREMITE拓扑端点；图纸红圈打叉为制图符号，过滤不入库，取符号中心点生成POINT；",
+            "CODE_回填": null,
+            "excel_row": 18
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "13660",
+      "expected": "PTECH",
+      "note": "EXISTING POLE为旧通信电杆，业务实体为架空支撑基础设施，非光接续技术点；杆子本体无光纤、无熔接分光器件；光设备(PBO/CL等)通过SUPPORT_POLE字段记录物理挂载于此杆；禁止作为ORIGINE/EXTREMITE拓扑端点；图纸红圈打叉为制图符号，过滤不入库，取符号中心点生成POINT；",
+      "source_layer": "EXISTING POLE",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 19,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "13660",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "技术点",
+            "STANDARD_CODE": "4104011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "EXISTING POLE",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (13682782.56786803 68663.74478566021)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "EXISTING POLE为旧通信电杆，业务实体为架空支撑基础设施，非光接续技术点；杆子本体无光纤、无熔接分光器件；光设备(PBO/CL等)通过SUPPORT_POLE字段记录物理挂载于此杆；禁止作为ORIGINE/EXTREMITE拓扑端点；图纸红圈打叉为制图符号，过滤不入库，取符号中心点生成POINT；",
+            "CODE_回填": null,
+            "excel_row": 19
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "13664",
+      "expected": "PTECH",
+      "note": "EXISTING POLE为旧通信电杆，业务实体为架空支撑基础设施，非光接续技术点；杆子本体无光纤、无熔接分光器件；光设备(PBO/CL等)通过SUPPORT_POLE字段记录物理挂载于此杆；禁止作为ORIGINE/EXTREMITE拓扑端点；图纸红圈打叉为制图符号，过滤不入库，取符号中心点生成POINT；",
+      "source_layer": "EXISTING POLE",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 20,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "13664",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "技术点",
+            "STANDARD_CODE": "4104011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "EXISTING POLE",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (13681860.41947019 69906.75589813327)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "EXISTING POLE为旧通信电杆，业务实体为架空支撑基础设施，非光接续技术点；杆子本体无光纤、无熔接分光器件；光设备(PBO/CL等)通过SUPPORT_POLE字段记录物理挂载于此杆；禁止作为ORIGINE/EXTREMITE拓扑端点；图纸红圈打叉为制图符号，过滤不入库，取符号中心点生成POINT；",
+            "CODE_回填": null,
+            "excel_row": 20
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "13668",
+      "expected": "PTECH",
+      "note": "EXISTING POLE为旧通信电杆，业务实体为架空支撑基础设施，非光接续技术点；杆子本体无光纤、无熔接分光器件；光设备(PBO/CL等)通过SUPPORT_POLE字段记录物理挂载于此杆；禁止作为ORIGINE/EXTREMITE拓扑端点；图纸红圈打叉为制图符号，过滤不入库，取符号中心点生成POINT；",
+      "source_layer": "EXISTING POLE",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 21,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "13668",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "技术点",
+            "STANDARD_CODE": "4104011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "EXISTING POLE",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (13681852.29314736 69858.61846108352)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "EXISTING POLE为旧通信电杆，业务实体为架空支撑基础设施，非光接续技术点；杆子本体无光纤、无熔接分光器件；光设备(PBO/CL等)通过SUPPORT_POLE字段记录物理挂载于此杆；禁止作为ORIGINE/EXTREMITE拓扑端点；图纸红圈打叉为制图符号，过滤不入库，取符号中心点生成POINT；",
+            "CODE_回填": null,
+            "excel_row": 21
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "1366C",
+      "expected": "PTECH",
+      "note": "EXISTING POLE为旧通信电杆，业务实体为架空支撑基础设施，非光接续技术点；杆子本体无光纤、无熔接分光器件；光设备(PBO/CL等)通过SUPPORT_POLE字段记录物理挂载于此杆；禁止作为ORIGINE/EXTREMITE拓扑端点；图纸红圈打叉为制图符号，过滤不入库，取符号中心点生成POINT；",
+      "source_layer": "EXISTING POLE",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 22,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "1366C",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "技术点",
+            "STANDARD_CODE": "4104011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "EXISTING POLE",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (13681847.26150638 69819.01974445369)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "EXISTING POLE为旧通信电杆，业务实体为架空支撑基础设施，非光接续技术点；杆子本体无光纤、无熔接分光器件；光设备(PBO/CL等)通过SUPPORT_POLE字段记录物理挂载于此杆；禁止作为ORIGINE/EXTREMITE拓扑端点；图纸红圈打叉为制图符号，过滤不入库，取符号中心点生成POINT；",
+            "CODE_回填": null,
+            "excel_row": 22
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "13670",
+      "expected": "PTECH",
+      "note": "EXISTING POLE为旧通信电杆，业务实体为架空支撑基础设施，非光接续技术点；杆子本体无光纤、无熔接分光器件；光设备(PBO/CL等)通过SUPPORT_POLE字段记录物理挂载于此杆；禁止作为ORIGINE/EXTREMITE拓扑端点；图纸红圈打叉为制图符号，过滤不入库，取符号中心点生成POINT；",
+      "source_layer": "EXISTING POLE",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 23,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "13670",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "技术点",
+            "STANDARD_CODE": "4104011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "EXISTING POLE",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (13681841.51742065 69778.54155390711)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "EXISTING POLE为旧通信电杆，业务实体为架空支撑基础设施，非光接续技术点；杆子本体无光纤、无熔接分光器件；光设备(PBO/CL等)通过SUPPORT_POLE字段记录物理挂载于此杆；禁止作为ORIGINE/EXTREMITE拓扑端点；图纸红圈打叉为制图符号，过滤不入库，取符号中心点生成POINT；",
+            "CODE_回填": null,
+            "excel_row": 23
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "13674",
+      "expected": "PTECH",
+      "note": "EXISTING POLE为旧通信电杆，业务实体为架空支撑基础设施，非光接续技术点；杆子本体无光纤、无熔接分光器件；光设备(PBO/CL等)通过SUPPORT_POLE字段记录物理挂载于此杆；禁止作为ORIGINE/EXTREMITE拓扑端点；图纸红圈打叉为制图符号，过滤不入库，取符号中心点生成POINT；",
+      "source_layer": "EXISTING POLE",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 24,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "13674",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "技术点",
+            "STANDARD_CODE": "4104011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "EXISTING POLE",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (13681834.9718346 69733.23181150135)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "EXISTING POLE为旧通信电杆，业务实体为架空支撑基础设施，非光接续技术点；杆子本体无光纤、无熔接分光器件；光设备(PBO/CL等)通过SUPPORT_POLE字段记录物理挂载于此杆；禁止作为ORIGINE/EXTREMITE拓扑端点；图纸红圈打叉为制图符号，过滤不入库，取符号中心点生成POINT；",
+            "CODE_回填": null,
+            "excel_row": 24
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "13678",
+      "expected": "PTECH",
+      "note": "EXISTING POLE为旧通信电杆，业务实体为架空支撑基础设施，非光接续技术点；杆子本体无光纤、无熔接分光器件；光设备(PBO/CL等)通过SUPPORT_POLE字段记录物理挂载于此杆；禁止作为ORIGINE/EXTREMITE拓扑端点；图纸红圈打叉为制图符号，过滤不入库，取符号中心点生成POINT；",
+      "source_layer": "EXISTING POLE",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 25,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "13678",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "技术点",
+            "STANDARD_CODE": "4104011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "EXISTING POLE",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (13681832.13318758 69699.4999908134)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "EXISTING POLE为旧通信电杆，业务实体为架空支撑基础设施，非光接续技术点；杆子本体无光纤、无熔接分光器件；光设备(PBO/CL等)通过SUPPORT_POLE字段记录物理挂载于此杆；禁止作为ORIGINE/EXTREMITE拓扑端点；图纸红圈打叉为制图符号，过滤不入库，取符号中心点生成POINT；",
+            "CODE_回填": null,
+            "excel_row": 25
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "1367C",
+      "expected": "PTECH",
+      "note": "EXISTING POLE为旧通信电杆，业务实体为架空支撑基础设施，非光接续技术点；杆子本体无光纤、无熔接分光器件；光设备(PBO/CL等)通过SUPPORT_POLE字段记录物理挂载于此杆；禁止作为ORIGINE/EXTREMITE拓扑端点；图纸红圈打叉为制图符号，过滤不入库，取符号中心点生成POINT；",
+      "source_layer": "EXISTING POLE",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 26,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "1367C",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "技术点",
+            "STANDARD_CODE": "4104011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "EXISTING POLE",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (13682794.28981041 68702.35262345447)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "EXISTING POLE为旧通信电杆，业务实体为架空支撑基础设施，非光接续技术点；杆子本体无光纤、无熔接分光器件；光设备(PBO/CL等)通过SUPPORT_POLE字段记录物理挂载于此杆；禁止作为ORIGINE/EXTREMITE拓扑端点；图纸红圈打叉为制图符号，过滤不入库，取符号中心点生成POINT；",
+            "CODE_回填": null,
+            "excel_row": 26
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "13680",
+      "expected": "PTECH",
+      "note": "EXISTING POLE为旧通信电杆，业务实体为架空支撑基础设施，非光接续技术点；杆子本体无光纤、无熔接分光器件；光设备(PBO/CL等)通过SUPPORT_POLE字段记录物理挂载于此杆；禁止作为ORIGINE/EXTREMITE拓扑端点；图纸红圈打叉为制图符号，过滤不入库，取符号中心点生成POINT；",
+      "source_layer": "EXISTING POLE",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 27,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "13680",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "技术点",
+            "STANDARD_CODE": "4104011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "EXISTING POLE",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (13683040.66210743 69180.85401052701)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "EXISTING POLE为旧通信电杆，业务实体为架空支撑基础设施，非光接续技术点；杆子本体无光纤、无熔接分光器件；光设备(PBO/CL等)通过SUPPORT_POLE字段记录物理挂载于此杆；禁止作为ORIGINE/EXTREMITE拓扑端点；图纸红圈打叉为制图符号，过滤不入库，取符号中心点生成POINT；",
+            "CODE_回填": null,
+            "excel_row": 27
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "136FC",
+      "expected": "PTECH",
+      "note": "EXISTING POLE为旧通信电杆，业务实体为架空支撑基础设施，非光接续技术点；杆子本体无光纤、无熔接分光器件；光设备(PBO/CL等)通过SUPPORT_POLE字段记录物理挂载于此杆；禁止作为ORIGINE/EXTREMITE拓扑端点；图纸红圈打叉为制图符号，过滤不入库，取符号中心点生成POINT；",
+      "source_layer": "EXISTING POLE",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 28,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "136FC",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "技术点",
+            "STANDARD_CODE": "4104011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "EXISTING POLE",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (13682836.61348081 68831.40167741835)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "EXISTING POLE为旧通信电杆，业务实体为架空支撑基础设施，非光接续技术点；杆子本体无光纤、无熔接分光器件；光设备(PBO/CL等)通过SUPPORT_POLE字段记录物理挂载于此杆；禁止作为ORIGINE/EXTREMITE拓扑端点；图纸红圈打叉为制图符号，过滤不入库，取符号中心点生成POINT；",
+            "CODE_回填": null,
+            "excel_row": 28
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "13720",
+      "expected": "PTECH",
+      "note": "NEW POLE新建通信电杆，业务实体为架空支撑基础设施，非光接续技术点；杆子本体无光纤、无熔接分光器件；光设备(PBO/CL等)通过SUPPORT_POLE字段记录物理挂载于此杆；禁止作为ORIGINE/EXTREMITE拓扑端点；图纸粉色圆圈为制图符号，过滤不入库，取符号中心点生成POINT；",
+      "source_layer": "NEW POLE 7-2.5",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 29,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "13720",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "技术点",
+            "STANDARD_CODE": "4104011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "NEW POLE 7-2.5",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (13682369.55790053 69473.97685382683)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "NEW POLE新建通信电杆，业务实体为架空支撑基础设施，非光接续技术点；杆子本体无光纤、无熔接分光器件；光设备(PBO/CL等)通过SUPPORT_POLE字段记录物理挂载于此杆；禁止作为ORIGINE/EXTREMITE拓扑端点；图纸粉色圆圈为制图符号，过滤不入库，取符号中心点生成POINT；",
+            "CODE_回填": null,
+            "excel_row": 29
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "137DC",
+      "expected": "PTECH",
+      "note": "NEW POLE新建通信电杆，业务实体为架空支撑基础设施，非光接续技术点；杆子本体无光纤、无熔接分光器件；光设备(PBO/CL等)通过SUPPORT_POLE字段记录物理挂载于此杆；禁止作为ORIGINE/EXTREMITE拓扑端点；图纸粉色圆圈为制图符号，过滤不入库，取符号中心点生成POINT；",
+      "source_layer": "NEW POLE 7-4",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 30,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "137DC",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "技术点",
+            "STANDARD_CODE": "4104011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "NEW POLE 7-4",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (13683317.73857279 68980.79771890155)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "NEW POLE新建通信电杆，业务实体为架空支撑基础设施，非光接续技术点；杆子本体无光纤、无熔接分光器件；光设备(PBO/CL等)通过SUPPORT_POLE字段记录物理挂载于此杆；禁止作为ORIGINE/EXTREMITE拓扑端点；图纸粉色圆圈为制图符号，过滤不入库，取符号中心点生成POINT；",
+            "CODE_回填": null,
+            "excel_row": 30
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "137E0",
+      "expected": "PTECH",
+      "note": "NEW POLE新建通信电杆，业务实体为架空支撑基础设施，非光接续技术点；杆子本体无光纤、无熔接分光器件；光设备(PBO/CL等)通过SUPPORT_POLE字段记录物理挂载于此杆；禁止作为ORIGINE/EXTREMITE拓扑端点；图纸粉色圆圈为制图符号，过滤不入库，取符号中心点生成POINT；",
+      "source_layer": "NEW POLE 7-3",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 31,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "137E0",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "技术点",
+            "STANDARD_CODE": "4104011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "NEW POLE 7-3",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (13682384.52108276 69521.11234635695)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "NEW POLE新建通信电杆，业务实体为架空支撑基础设施，非光接续技术点；杆子本体无光纤、无熔接分光器件；光设备(PBO/CL等)通过SUPPORT_POLE字段记录物理挂载于此杆；禁止作为ORIGINE/EXTREMITE拓扑端点；图纸粉色圆圈为制图符号，过滤不入库，取符号中心点生成POINT；",
+            "CODE_回填": null,
+            "excel_row": 31
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "13559",
+      "expected": "INFRASTRUCTURE",
+      "note": "SLING WIRE：实体为架空钢吊线，不属于光缆、不属于管道；无光纤，无管孔；为架空支撑附属构件，不参与ORIGINE/EXTREMITE拓扑。",
+      "source_layer": "SLING WIRE",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 32,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "13559",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "管道",
+            "STANDARD_CODE": "4204011",
+            "CONFIDENCE": "0.646",
+            "SOURCE": "RULE",
+            "LAYER": "SLING WIRE",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (13682768.16081815 68761.89968624128, 13682728.74797544 68774.32816788857)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "exact_layer:SLING WIRE",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "SLING WIRE：实体为架空钢吊线，不属于光缆、不属于管道；无光纤，无管孔；为架空支撑附属构件，不参与ORIGINE/EXTREMITE拓扑。",
+            "CODE_回填": "P013",
+            "excel_row": 32
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "1355C",
+      "expected": "INFRASTRUCTURE",
+      "note": "SLING WIRE：实体为架空钢吊线，不属于光缆、不属于管道；无光纤，无管孔；为架空支撑附属构件，不参与ORIGINE/EXTREMITE拓扑。",
+      "source_layer": "SLING WIRE",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 33,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "1355C",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "管道",
+            "STANDARD_CODE": "4204011",
+            "CONFIDENCE": "0.646",
+            "SOURCE": "RULE",
+            "LAYER": "SLING WIRE",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (13682369.55790053 69473.97685382683, 13682384.52108276 69521.11234635695)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "exact_layer:SLING WIRE",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "SLING WIRE：实体为架空钢吊线，不属于光缆、不属于管道；无光纤，无管孔；为架空支撑附属构件，不参与ORIGINE/EXTREMITE拓扑。",
+            "CODE_回填": "P069",
+            "excel_row": 33
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "1355F",
+      "expected": "INFRASTRUCTURE",
+      "note": "SLING WIRE：实体为架空钢吊线，不属于光缆、不属于管道；无光纤，无管孔；为架空支撑附属构件，不参与ORIGINE/EXTREMITE拓扑。",
+      "source_layer": "SLING WIRE",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 34,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "1355F",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "管道",
+            "STANDARD_CODE": "4204011",
+            "CONFIDENCE": "0.646",
+            "SOURCE": "RULE",
+            "LAYER": "SLING WIRE",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (13682971.4619649 68961.60758293637, 13682921.40810241 68987.70243093128)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "exact_layer:SLING WIRE",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "SLING WIRE：实体为架空钢吊线，不属于光缆、不属于管道；无光纤，无管孔；为架空支撑附属构件，不参与ORIGINE/EXTREMITE拓扑。",
+            "CODE_回填": null,
+            "excel_row": 34
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "13562",
+      "expected": "INFRASTRUCTURE",
+      "note": "SLING WIRE：实体为架空钢吊线，不属于光缆、不属于管道；无光纤，无管孔；为架空支撑附属构件，不参与ORIGINE/EXTREMITE拓扑。",
+      "source_layer": "SLING WIRE",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 35,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "13562",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "管道",
+            "STANDARD_CODE": "4204011",
+            "CONFIDENCE": "0.646",
+            "SOURCE": "RULE",
+            "LAYER": "SLING WIRE",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (13682827.4666961 69266.8394106908, 13682838.10368488 69290.20346327934, 13682852.81567815 69318.13362320882)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "exact_layer:SLING WIRE",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "SLING WIRE：实体为架空钢吊线，不属于光缆、不属于管道；无光纤，无管孔；为架空支撑附属构件，不参与ORIGINE/EXTREMITE拓扑。",
+            "CODE_回填": null,
+            "excel_row": 35
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "13565",
+      "expected": "INFRASTRUCTURE",
+      "note": "SLING WIRE：实体为架空钢吊线，不属于光缆、不属于管道；无光纤，无管孔；为架空支撑附属构件，不参与ORIGINE/EXTREMITE拓扑。",
+      "source_layer": "SLING WIRE",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 36,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "13565",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "管道",
+            "STANDARD_CODE": "4204011",
+            "CONFIDENCE": "0.646",
+            "SOURCE": "RULE",
+            "LAYER": "SLING WIRE",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (13683043.50509613 68996.78929841824, 13683007.99553255 69011.92590528209, 13682961.27942146 69039.47440928612)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "exact_layer:SLING WIRE",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "SLING WIRE：实体为架空钢吊线，不属于光缆、不属于管道；无光纤，无管孔；为架空支撑附属构件，不参与ORIGINE/EXTREMITE拓扑。",
+            "CODE_回填": "P009",
+            "excel_row": 36
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "13568",
+      "expected": "INFRASTRUCTURE",
+      "note": "SLING WIRE：实体为架空钢吊线，不属于光缆、不属于管道；无光纤，无管孔；为架空支撑附属构件，不参与ORIGINE/EXTREMITE拓扑。",
+      "source_layer": "SLING WIRE",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 37,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "13568",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "管道",
+            "STANDARD_CODE": "4204011",
+            "CONFIDENCE": "0.646",
+            "SOURCE": "RULE",
+            "LAYER": "SLING WIRE",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (13682846.76649218 68687.43997530734, 13682794.28981041 68702.35262345447, 13682782.56786803 68663.74478566021)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "exact_layer:SLING WIRE",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "SLING WIRE：实体为架空钢吊线，不属于光缆、不属于管道；无光纤，无管孔；为架空支撑附属构件，不参与ORIGINE/EXTREMITE拓扑。",
+            "CODE_回填": "P015",
+            "excel_row": 37
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "1356B",
+      "expected": "INFRASTRUCTURE",
+      "note": "SLING WIRE：实体为架空钢吊线，不属于光缆、不属于管道；无光纤，无管孔；为架空支撑附属构件，不参与ORIGINE/EXTREMITE拓扑。",
+      "source_layer": "SLING WIRE",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 38,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "1356B",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "管道",
+            "STANDARD_CODE": "4204011",
+            "CONFIDENCE": "0.646",
+            "SOURCE": "RULE",
+            "LAYER": "SLING WIRE",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (13681791.81669343 69467.13267984096, 13681842.20010435 69457.50710981838)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "exact_layer:SLING WIRE",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "SLING WIRE：实体为架空钢吊线，不属于光缆、不属于管道；无光纤，无管孔；为架空支撑附属构件，不参与ORIGINE/EXTREMITE拓扑。",
+            "CODE_回填": "P021",
+            "excel_row": 38
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "1356E",
+      "expected": "INFRASTRUCTURE",
+      "note": "SLING WIRE：实体为架空钢吊线，不属于光缆、不属于管道；无光纤，无管孔；为架空支撑附属构件，不参与ORIGINE/EXTREMITE拓扑。",
+      "source_layer": "SLING WIRE",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 39,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "1356E",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "管道",
+            "STANDARD_CODE": "4204011",
+            "CONFIDENCE": "0.646",
+            "SOURCE": "RULE",
+            "LAYER": "SLING WIRE",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (13681785.07389432 69433.50383164456, 13681839.11534263 69423.40105775432)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "exact_layer:SLING WIRE",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "SLING WIRE：实体为架空钢吊线，不属于光缆、不属于管道；无光纤，无管孔；为架空支撑附属构件，不参与ORIGINE/EXTREMITE拓扑。",
+            "CODE_回填": "P023",
+            "excel_row": 39
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "13571",
+      "expected": "INFRASTRUCTURE",
+      "note": "SLING WIRE：实体为架空钢吊线，不属于光缆、不属于管道；无光纤，无管孔；为架空支撑附属构件，不参与ORIGINE/EXTREMITE拓扑。",
+      "source_layer": "SLING WIRE",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 40,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "13571",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "管道",
+            "STANDARD_CODE": "4204011",
+            "CONFIDENCE": "0.646",
+            "SOURCE": "RULE",
+            "LAYER": "SLING WIRE",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (13681761.00593134 69316.44136898592, 13681686.13236079 69340.47649613119)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "exact_layer:SLING WIRE",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "SLING WIRE：实体为架空钢吊线，不属于光缆、不属于管道；无光纤，无管孔；为架空支撑附属构件，不参与ORIGINE/EXTREMITE拓扑。",
+            "CODE_回填": "P028",
+            "excel_row": 40
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "13574",
+      "expected": "INFRASTRUCTURE",
+      "note": "SLING WIRE：实体为架空钢吊线，不属于光缆、不属于管道；无光纤，无管孔；为架空支撑附属构件，不参与ORIGINE/EXTREMITE拓扑。",
+      "source_layer": "SLING WIRE",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 41,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "13574",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "管道",
+            "STANDARD_CODE": "4204011",
+            "CONFIDENCE": "0.646",
+            "SOURCE": "RULE",
+            "LAYER": "SLING WIRE",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (13681775.55447719 69386.02695457087, 13681731.19557236 69399.16934264835, 13681672.41495932 69419.40556797037)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "exact_layer:SLING WIRE",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "SLING WIRE：实体为架空钢吊线，不属于光缆、不属于管道；无光纤，无管孔；为架空支撑附属构件，不参与ORIGINE/EXTREMITE拓扑。",
+            "CODE_回填": "P025",
+            "excel_row": 41
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "13577",
+      "expected": "INFRASTRUCTURE",
+      "note": "SLING WIRE：实体为架空钢吊线，不属于光缆、不属于管道；无光纤，无管孔；为架空支撑附属构件，不参与ORIGINE/EXTREMITE拓扑。",
+      "source_layer": "SLING WIRE",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 42,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "13577",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "管道",
+            "STANDARD_CODE": "4204011",
+            "CONFIDENCE": "0.646",
+            "SOURCE": "RULE",
+            "LAYER": "SLING WIRE",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (13681386.94688977 69739.04291121774, 13681388.30205485 69792.26339178356)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "exact_layer:SLING WIRE",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "SLING WIRE：实体为架空钢吊线，不属于光缆、不属于管道；无光纤，无管孔；为架空支撑附属构件，不参与ORIGINE/EXTREMITE拓扑。",
+            "CODE_回填": null,
+            "excel_row": 42
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "1357A",
+      "expected": "INFRASTRUCTURE",
+      "note": "SLING WIRE：实体为架空钢吊线，不属于光缆、不属于管道；无光纤，无管孔；为架空支撑附属构件，不参与ORIGINE/EXTREMITE拓扑。",
+      "source_layer": "SLING WIRE",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 43,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "1357A",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "管道",
+            "STANDARD_CODE": "4204011",
+            "CONFIDENCE": "0.646",
+            "SOURCE": "RULE",
+            "LAYER": "SLING WIRE",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (13681431.06106773 69720.67885266023, 13681411.49318025 69664.93977970995)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "exact_layer:SLING WIRE",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "SLING WIRE：实体为架空钢吊线，不属于光缆、不属于管道；无光纤，无管孔；为架空支撑附属构件，不参与ORIGINE/EXTREMITE拓扑。",
+            "CODE_回填": null,
+            "excel_row": 43
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "1357D",
+      "expected": "INFRASTRUCTURE",
+      "note": "SLING WIRE：实体为架空钢吊线，不属于光缆、不属于管道；无光纤，无管孔；为架空支撑附属构件，不参与ORIGINE/EXTREMITE拓扑。",
+      "source_layer": "SLING WIRE",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 44,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "1357D",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "管道",
+            "STANDARD_CODE": "4204011",
+            "CONFIDENCE": "0.646",
+            "SOURCE": "RULE",
+            "LAYER": "SLING WIRE",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (13680903.19634163 69837.37668883038, 13680870.63398472 69836.91811262851, 13680838.05557498 69843.74797626704)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "exact_layer:SLING WIRE",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "SLING WIRE：实体为架空钢吊线，不属于光缆、不属于管道；无光纤，无管孔；为架空支撑附属构件，不参与ORIGINE/EXTREMITE拓扑。",
+            "CODE_回填": "P061",
+            "excel_row": 44
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "13580",
+      "expected": "INFRASTRUCTURE",
+      "note": "SLING WIRE：实体为架空钢吊线，不属于光缆、不属于管道；无光纤，无管孔；为架空支撑附属构件，不参与ORIGINE/EXTREMITE拓扑。",
+      "source_layer": "SLING WIRE",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 45,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "13580",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "管道",
+            "STANDARD_CODE": "4204011",
+            "CONFIDENCE": "0.646",
+            "SOURCE": "RULE",
+            "LAYER": "SLING WIRE",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (13680977.76198855 70270.23546071234, 13680926.5746198 70271.27716610445, 13680921.27709522 70208.33700727571)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "exact_layer:SLING WIRE",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "SLING WIRE：实体为架空钢吊线，不属于光缆、不属于管道；无光纤，无管孔；为架空支撑附属构件，不参与ORIGINE/EXTREMITE拓扑。",
+            "CODE_回填": "P072",
+            "excel_row": 45
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "1358C",
+      "expected": "INFRASTRUCTURE",
+      "note": "SLING WIRE：实体为架空钢吊线，不属于光缆、不属于管道；无光纤，无管孔；为架空支撑附属构件，不参与ORIGINE/EXTREMITE拓扑。",
+      "source_layer": "SLING WIRE",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 46,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "1358C",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "管道",
+            "STANDARD_CODE": "4204011",
+            "CONFIDENCE": "0.646",
+            "SOURCE": "RULE",
+            "LAYER": "SLING WIRE",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (13683490.13811996 68782.31524018246, 13683476.88853742 68750.03104610491)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "exact_layer:SLING WIRE",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "SLING WIRE：实体为架空钢吊线，不属于光缆、不属于管道；无光纤，无管孔；为架空支撑附属构件，不参与ORIGINE/EXTREMITE拓扑。",
+            "CODE_回填": null,
+            "excel_row": 46
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "13542",
+      "expected": "CABLE",
+      "note": "分类正确（配线缆 24C_2T）",
+      "source_layer": "XXX.XXX - Cable Line A (FO Cable 24C_2T) - AE",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 47,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "13542",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": "4203011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "XXX.XXX - Cable Line A (FO Cable 24C_2T) - AE",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (13681827.99210253 69639.55086876059, 13681815.87039983 69613.15737233679, 13681808.70442847 69572.51287829399, 13681801.94900751 69527.53894319394, 13681794.85768165 69486.25996209787, 13681791.81669343 69467.13267984096, 13681785.07389432 69433.50383164456, 13681775.55447719 69386.02695457087, 13681769.29158575 69363.87860675459, 13681761.00593134 69316.44136898592)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确（配线缆 24C_2T）",
+            "CODE_回填": "CAB-IDN-GOR-0004",
+            "excel_row": 47
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "13546",
+      "expected": "CABLE",
+      "note": "分类正确（配线缆 24C_2T）",
+      "source_layer": "XXX.XXX - Cable Line A (FO Cable 24C_2T) - AE",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 48,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "13546",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": "4203011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "XXX.XXX - Cable Line A (FO Cable 24C_2T) - AE",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (13681827.99210253 69639.55086876059, 13681828.61223375 69649.49562171916, 13681832.56395134 69699.76211118582, 13681834.9718346 69733.23181150135, 13681841.51742065 69778.54155390711, 13681840.5265269 69778.68470150155, 13681833.9809409 69733.3749590845, 13681831.73346936 69700.26542550736, 13681827.71149019 69650.46356150355, 13681820.74377422 69649.83258053595, 13681770.07536391 69661.86358420995, 13681722.89938545 69673.80686987768, 13681682.51615081 69681.8685877062, 13681656.57682726 69686.60857920801, 13681632.91419258 69690.86337472568, 13681590.32891458 69700.23138942149, 13681565.88250174 69704.15028003267, 13681527.32858586 69709.8410333286, 13681493.64249687 69716.56929988411, 13681431.06106773 69720.67885266023, 13681386.94688977 69739.04291121774, 13681338.02700477 69746.89774249299, 13681291.22425406 69757.34811745591, 13681289.71287 69799.63215012962, 13681288.71232877 69799.59638716797, 13681290.2237129 69757.31235449812, 13681251.96070247 69765.63377188862, 13681222.77429803 69771.34415534919, 13681194.62294455 69776.51916190209, 13681163.80432508 69783.2501182526, 13681133.16233281 69789.96821644192, 13681108.24590915 69794.10960995486, 13681079.58202359 69800.00660725562, 13681044.08807145 69807.84438847244, 13680986.83494584 69819.93696521672, 13680939.62164462 69829.93946696127, 13680903.19634163 69837.37668883038, 13680905.50792325 69896.53014934088, 13680908.7403171 69944.79547364987, 13680913.50821282 70033.80392047767, 13680914.28479062 70081.2515526845, 13680918.10693309 70142.34247892835, 13680921.27709522 70208.33700727571)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确（配线缆 24C_2T）",
+            "CODE_回填": "P056",
+            "excel_row": 48
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "13549",
+      "expected": "CABLE",
+      "note": "分类正确（配线缆 24C_2T）",
+      "source_layer": "XXX.XXX - Cable Line A (FO Cable 24C_2T) - AE",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 49,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "13549",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": "4203011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "XXX.XXX - Cable Line A (FO Cable 24C_2T) - AE",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (13683317.73857279 68980.79771890155, 13683351.2993984 68970.9670794229, 13683382.05335895 68953.42537859546, 13683422.66053022 68930.06132600813, 13683454.23559178 68911.17600553979, 13683483.45931887 68894.23146899488, 13683507.19659917 68881.28046859635, 13683528.9575247 68859.73080487487, 13683501.31320267 68810.14558376807, 13683490.13811996 68782.31524018246)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确（配线缆 24C_2T）",
+            "CODE_回填": "P074",
+            "excel_row": 49
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "1354C",
+      "expected": "CABLE",
+      "note": "分类正确（配线缆 24C_2T）",
+      "source_layer": "XXX.XXX - Cable Line A (FO Cable 24C_2T) - AE",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 50,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "1354C",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": "4203011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "XXX.XXX - Cable Line A (FO Cable 24C_2T) - AE",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (13683317.73857279 68980.79771890155, 13683305.83260994 68961.05397478073, 13683286.64870735 68924.92553562924, 13683273.9962891 68899.35943974172, 13683252.98357081 68862.37257693619, 13683226.14850084 68818.48100209825, 13683197.96981119 68770.37195451434, 13683169.75379879 68726.14447476738, 13683145.79258196 68674.8629919217, 13683130.34095607 68640.2647862479, 13683110.48524371 68593.16345338857, 13683090.85346785 68545.6142473173, 13683074.28215903 68518.89114563543, 13683066.52164451 68491.42158859345, 13683041.58741452 68507.20911933496, 13683041.05183262 68506.36324146372, 13683065.98606262 68490.5757107427, 13683105.64749111 68463.04544911893, 13683132.69880297 68440.58562781337)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确（配线缆 24C_2T）",
+            "CODE_回填": "CAB-IDN-GOR-0007",
+            "excel_row": 50
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "1354F",
+      "expected": "CABLE",
+      "note": "分类正确（配线缆 24C_2T）",
+      "source_layer": "XXX.XXX - Cable Line A (FO Cable 24C_2T) - AE",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 51,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "1354F",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": "4203011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "XXX.XXX - Cable Line A (FO Cable 24C_2T) - AE",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (13683317.73857279 68980.79771890155, 13683317.10475044 68991.41806225337, 13683340.76672055 69027.22724194282, 13683361.71847338 69058.05463743253, 13683394.81008813 69108.74016663668, 13683393.9717613 69109.28749425533, 13683360.88521983 69058.60973549116, 13683339.93501982 69027.78462464733, 13683316.26945665 68991.97000724933, 13683277.84053417 69020.95701696523, 13683244.47271094 69044.35827800796, 13683221.17348664 69061.61209833859, 13683202.05972379 69075.56550319016, 13683171.0225668 69098.191525213, 13683140.65348784 69120.33051965786)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确（配线缆 24C_2T）",
+            "CODE_回填": "CAB-IDN-GOR-0008",
+            "excel_row": 51
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "13552",
+      "expected": "CABLE",
+      "note": "分类正确（配线缆 48C_2T）",
+      "source_layer": "XXX.XXX - Cable Line C (FO Cable 48C_2T) - AE",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 52,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "13552",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": "4203011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "XXX.XXX - Cable Line C (FO Cable 48C_2T) - AE",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (13681827.99210253 69639.55086876059, 13681868.71277226 69630.81176791413, 13681922.88083648 69619.67915556414, 13681963.56811036 69611.5412160735, 13682019.14993212 69600.3306758022, 13682072.34951676 69588.6080356153, 13682114.58413157 69580.25857693852, 13682166.13618776 69569.33748516563, 13682212.17792915 69559.41832858825, 13682257.84118427 69549.05386775246, 13682307.77910784 69539.06791586125, 13682354.1993355 69528.75911843056, 13682384.52108276 69521.11234635695, 13682403.51386993 69517.19233622417, 13682444.85792881 69506.98373267309, 13682503.65688384 69494.11443553846, 13682551.12351472 69482.91503013036, 13682596.53073501 69472.6396315207, 13682640.02326006 69461.00605476846, 13682684.16143817 69434.9891475846, 13682725.02682324 69405.65472431644, 13682764.15562425 69377.53375674196, 13682804.57573136 69350.5149186255, 13682840.56532273 69325.45542051698, 13682852.81567815 69318.13362320882, 13682872.55854438 69302.02128398372, 13682903.53875867 69280.74687390817, 13682934.6414244 69259.39453636271, 13682973.54758643 69231.32923882436, 13683002.82461251 69208.2624819938, 13683040.66210743 69180.85401052701, 13683019.55593198 69142.69144556015, 13682995.24375519 69104.30623101581, 13682969.54008476 69063.44958139471, 13682961.27942146 69039.47440928612, 13682948.66768024 69029.90705345475, 13682927.09396292 68995.21786958782, 13682921.40810241 68987.70243093128, 13682904.3847868 68955.84186328235, 13682882.26560398 68916.96682655673, 13682861.86074132 68879.4611019727, 13682836.61348081 68831.40167741835, 13682816.97672263 68781.99521261617, 13682806.19271854 68747.00790192014, 13682768.16081815 68761.89968624128, 13682767.79578246 68760.96742707434, 13682805.82768285 68746.0756427762, 13682794.28981041 68702.35262345447)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确（配线缆 48C_2T）",
+            "CODE_回填": "P065",
+            "excel_row": 52
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "4B64",
+      "expected": "EXCLUDE_PHYSICAL",
+      "note": "图例部分光缆（主干缆 288C_24T）",
+      "source_layer": "GRT.100.0X01 - XXX.XXX - MAINFEEDER CABLE (FO 288C_24T) - AE",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 53,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "4B64",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": "4203011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "GRT.100.0X01 - XXX.XXX - MAINFEEDER CABLE (FO 288C_24T) - AE",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (13687907.35511808 69324.5623164823, 13687932.35511808 69324.5623164823)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "图例部分光缆（主干缆 288C_24T）",
+            "CODE_回填": "CAB-IDN-GOR-0001",
+            "excel_row": 53
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "4B65",
+      "expected": "EXCLUDE_PHYSICAL",
+      "note": "图例部分光缆（主干缆 144C_12T）",
+      "source_layer": "GRT.100.0X01 - XXX.XXX - SUBFEEDER CABLE (FO 144C_12T) - AE",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 54,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "4B65",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": "4203011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "GRT.100.0X01 - XXX.XXX - SUBFEEDER CABLE (FO 144C_12T) - AE",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (13687907.35511808 69314.5623164823, 13687932.35511808 69314.5623164823)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "图例部分光缆（主干缆 144C_12T）",
+            "CODE_回填": "CAB-IDN-GOR-0002",
+            "excel_row": 54
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "4B67",
+      "expected": "EXCLUDE_PHYSICAL",
+      "note": "图例部分光缆（配线缆 36C_3T）",
+      "source_layer": "XXX.XXX - Cable Line B (FO Cable 36C_3T) - AE",
+      "references": [
+        {
+          "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+          "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+          "sheet": "业务对象",
+          "row": 55,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "4B67",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": "4203011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "XXX.XXX - Cable Line B (FO Cable 36C_3T) - AE",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (13687907.35511808 69294.5623164823, 13687932.35511808 69294.5623164823)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "图例部分光缆（配线缆 36C_3T）",
+            "CODE_回填": "CAB-IDN-GOR-0003",
+            "excel_row": 55
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "100704BF",
+      "expected": "BOITE",
+      "note": "分类正确",
+      "source_layer": "Slimbox 12fo",
+      "references": [
+        {
+          "file": "摩洛哥锁定样本_最终（二次校对）.xlsx",
+          "sha256": "6c8fa77a0567aa56a3b80604dc6613a54ba4698ffde4a9998700bec6fae7bc6d",
+          "sheet": "业务对象",
+          "row": 2,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100704BF",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": "4103011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "Slimbox 12fo",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (618027.188206563 3706866.78442749)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "PB242",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule | capacity_inference:capacity_rule | code_inference:code_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确",
+            "CODE_回填": "PBO-AGA-ALB-0242",
+            "excel_row": 2
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "100704CF",
+      "expected": "BOITE",
+      "note": "分类正确",
+      "source_layer": "Slimbox 12fo",
+      "references": [
+        {
+          "file": "摩洛哥锁定样本_最终（二次校对）.xlsx",
+          "sha256": "6c8fa77a0567aa56a3b80604dc6613a54ba4698ffde4a9998700bec6fae7bc6d",
+          "sheet": "业务对象",
+          "row": 3,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100704CF",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": "4103011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "Slimbox 12fo",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (618043.7831849329 3706865.211178533)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "PB232",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule | capacity_inference:capacity_rule | code_inference:code_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确",
+            "CODE_回填": "PBO-AGA-ALB-0232",
+            "excel_row": 3
+          }
+        },
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 36,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100704CF",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": 4103011,
+            "CONFIDENCE": 0.544,
+            "SOURCE": "RULE",
+            "LAYER": "Slimbox 12fo",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (618043.7831849329 3706865.211178533)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": "PB232",
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule | capacity_inference:capacity_rule | code_inference:code_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "箱体",
+            "CORRECT_CODE": 4103011,
+            "NOTE": "物理区Slimbox 12fo，有INSTANCE_CODE=PB232，分类正确",
+            "excel_row": 36
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "100707DE",
+      "expected": "BOITE",
+      "note": "分类正确",
+      "source_layer": "Slimbox 24fo",
+      "references": [
+        {
+          "file": "摩洛哥锁定样本_最终（二次校对）.xlsx",
+          "sha256": "6c8fa77a0567aa56a3b80604dc6613a54ba4698ffde4a9998700bec6fae7bc6d",
+          "sheet": "业务对象",
+          "row": 4,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100707DE",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": "4103011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "Slimbox 24fo",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (618026.8615688569 3706871.671586474)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "PB241",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule | capacity_inference:capacity_rule | code_inference:code_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确",
+            "CODE_回填": "PBO-AGA-ALB-0241",
+            "excel_row": 4
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "100707EE",
+      "expected": "BOITE",
+      "note": "分类正确",
+      "source_layer": "Slimbox 24fo",
+      "references": [
+        {
+          "file": "摩洛哥锁定样本_最终（二次校对）.xlsx",
+          "sha256": "6c8fa77a0567aa56a3b80604dc6613a54ba4698ffde4a9998700bec6fae7bc6d",
+          "sheet": "业务对象",
+          "row": 5,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100707EE",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": "4103011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "Slimbox 24fo",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (618043.4137096495 3706871.802593068)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "PB231",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule | capacity_inference:capacity_rule | code_inference:code_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确",
+            "CODE_回填": "PBO-AGA-ALB-0231",
+            "excel_row": 5
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "10070803",
+      "expected": "SITE",
+      "note": "分类正确（FDT）",
+      "source_layer": "FDT",
+      "references": [
+        {
+          "file": "摩洛哥锁定样本_最终（二次校对）.xlsx",
+          "sha256": "6c8fa77a0567aa56a3b80604dc6613a54ba4698ffde4a9998700bec6fae7bc6d",
+          "sheet": "业务对象",
+          "row": 6,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "10070803",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": "4103011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "FDT",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (618015.0492819167 3706862.671526601)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确（FDT）",
+            "CODE_回填": "FDT-AGA-ALB-0001",
+            "excel_row": 6
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "1007080D",
+      "expected": "BOITE",
+      "note": "分类正确（BPE 接头盒）",
+      "source_layer": "144C New Closure",
+      "references": [
+        {
+          "file": "摩洛哥锁定样本_最终（二次校对）.xlsx",
+          "sha256": "6c8fa77a0567aa56a3b80604dc6613a54ba4698ffde4a9998700bec6fae7bc6d",
+          "sheet": "业务对象",
+          "row": 7,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "1007080D",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": "4103011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "144C New Closure",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (618030.9676489242 3706862.240526172)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确（BPE 接头盒）",
+            "CODE_回填": "BPE-AGA-ALB-0001",
+            "excel_row": 7
+          }
+        },
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 48,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "1007080D",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": 4103011,
+            "CONFIDENCE": 0.544,
+            "SOURCE": "RULE",
+            "LAYER": "144C New Closure",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (618030.9676489242 3706862.240526171)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": null,
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "箱体",
+            "CORRECT_CODE": 4103011,
+            "NOTE": "物理区144C New Closure，接续盒/Closure，分类正确（无INSTANCE_CODE属CAD缺失）",
+            "excel_row": 48
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "10070821",
+      "expected": "BOITE",
+      "note": "分类正确",
+      "source_layer": "Slimbox 12fo",
+      "references": [
+        {
+          "file": "摩洛哥锁定样本_最终（二次校对）.xlsx",
+          "sha256": "6c8fa77a0567aa56a3b80604dc6613a54ba4698ffde4a9998700bec6fae7bc6d",
+          "sheet": "业务对象",
+          "row": 8,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "10070821",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": "4103011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "Slimbox 12fo",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (618040.2987833614 3706888.502625589)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "PB132",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule | capacity_inference:capacity_rule | code_inference:code_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确",
+            "CODE_回填": "PBO-AGA-ALB-0132",
+            "excel_row": 8
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "10070831",
+      "expected": "BOITE",
+      "note": "分类正确",
+      "source_layer": "Slimbox 24fo",
+      "references": [
+        {
+          "file": "摩洛哥锁定样本_最终（二次校对）.xlsx",
+          "sha256": "6c8fa77a0567aa56a3b80604dc6613a54ba4698ffde4a9998700bec6fae7bc6d",
+          "sheet": "业务对象",
+          "row": 9,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "10070831",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": "4103011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "Slimbox 24fo",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (618044.4513610157 3706888.723758508)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "PB141",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule | capacity_inference:capacity_rule | code_inference:code_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确",
+            "CODE_回填": "PBO-AGA-ALB-0141",
+            "excel_row": 9
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "10070841",
+      "expected": "BOITE",
+      "note": "分类正确",
+      "source_layer": "Slimbox 12fo",
+      "references": [
+        {
+          "file": "摩洛哥锁定样本_最终（二次校对）.xlsx",
+          "sha256": "6c8fa77a0567aa56a3b80604dc6613a54ba4698ffde4a9998700bec6fae7bc6d",
+          "sheet": "业务对象",
+          "row": 10,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "10070841",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": "4103011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "Slimbox 12fo",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (618048.9238908753 3706888.6392751)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "PB142",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule | capacity_inference:capacity_rule | code_inference:code_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确",
+            "CODE_回填": "PBO-AGA-ALB-0142",
+            "excel_row": 10
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "10070856",
+      "expected": "BOITE",
+      "note": "分类正确",
+      "source_layer": "Slimbox 12fo",
+      "references": [
+        {
+          "file": "摩洛哥锁定样本_最终（二次校对）.xlsx",
+          "sha256": "6c8fa77a0567aa56a3b80604dc6613a54ba4698ffde4a9998700bec6fae7bc6d",
+          "sheet": "业务对象",
+          "row": 11,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "10070856",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": "4103011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "Slimbox 12fo",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (618010.5656183511 3706886.515405318)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "PB222",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule | capacity_inference:capacity_rule | code_inference:code_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确",
+            "CODE_回填": "PBO-AGA-ALB-0222",
+            "excel_row": 11
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "1007085B",
+      "expected": "BOITE",
+      "note": "分类正确",
+      "source_layer": "Slimbox 24fo",
+      "references": [
+        {
+          "file": "摩洛哥锁定样本_最终（二次校对）.xlsx",
+          "sha256": "6c8fa77a0567aa56a3b80604dc6613a54ba4698ffde4a9998700bec6fae7bc6d",
+          "sheet": "业务对象",
+          "row": 12,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "1007085B",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": "4103011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "Slimbox 24fo",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (618004.6549268316 3706886.408023844)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "PB221",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule | capacity_inference:capacity_rule | code_inference:code_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确",
+            "CODE_回填": "PBO-AGA-ALB-0221",
+            "excel_row": 12
+          }
+        },
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 46,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "1007085B",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": 4103011,
+            "CONFIDENCE": 0.544,
+            "SOURCE": "RULE",
+            "LAYER": "Slimbox 24fo",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (618004.6549268316 3706886.408023844)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": "PB221",
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule | capacity_inference:capacity_rule | code_inference:code_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "箱体",
+            "CORRECT_CODE": 4103011,
+            "NOTE": "物理区Slimbox 24fo，有INSTANCE_CODE=PB221，分类正确",
+            "excel_row": 46
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "10070875",
+      "expected": "BOITE",
+      "note": "分类正确",
+      "source_layer": "Slimbox 12fo",
+      "references": [
+        {
+          "file": "摩洛哥锁定样本_最终（二次校对）.xlsx",
+          "sha256": "6c8fa77a0567aa56a3b80604dc6613a54ba4698ffde4a9998700bec6fae7bc6d",
+          "sheet": "业务对象",
+          "row": 13,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "10070875",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": "4103011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "Slimbox 12fo",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (618044.125748194 3706915.973871667)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "PB131",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule | capacity_inference:capacity_rule | code_inference:code_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确",
+            "CODE_回填": "PBO-AGA-ALB-0131",
+            "excel_row": 13
+          }
+        },
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 45,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": 10070875,
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": 4103011,
+            "CONFIDENCE": 0.544,
+            "SOURCE": "RULE",
+            "LAYER": "Slimbox 12fo",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (618044.125748194 3706915.973871667)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": "PB131",
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule | capacity_inference:capacity_rule | code_inference:code_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "箱体",
+            "CORRECT_CODE": 4103011,
+            "NOTE": "物理区Slimbox 12fo，有INSTANCE_CODE=PB131，分类正确",
+            "excel_row": 45
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "1007087A",
+      "expected": "BOITE",
+      "note": "分类正确",
+      "source_layer": "Slimbox 24fo",
+      "references": [
+        {
+          "file": "摩洛哥锁定样本_最终（二次校对）.xlsx",
+          "sha256": "6c8fa77a0567aa56a3b80604dc6613a54ba4698ffde4a9998700bec6fae7bc6d",
+          "sheet": "业务对象",
+          "row": 14,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "1007087A",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": "4103011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "Slimbox 24fo",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (618043.4505568221 3706920.710788901)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "PB112",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule | capacity_inference:capacity_rule | code_inference:code_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确",
+            "CODE_回填": "PBO-AGA-ALB-0112",
+            "excel_row": 14
+          }
+        },
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 39,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "1007087A",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": 4103011,
+            "CONFIDENCE": 0.544,
+            "SOURCE": "RULE",
+            "LAYER": "Slimbox 24fo",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (618043.4505568221 3706920.710788901)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": "PB112",
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule | capacity_inference:capacity_rule | code_inference:code_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "箱体",
+            "CORRECT_CODE": 4103011,
+            "NOTE": "物理区Slimbox 24fo，有INSTANCE_CODE=PB112，分类正确",
+            "excel_row": 39
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "1007087F",
+      "expected": "BOITE",
+      "note": "分类正确",
+      "source_layer": "Slimbox 12fo",
+      "references": [
+        {
+          "file": "摩洛哥锁定样本_最终（二次校对）.xlsx",
+          "sha256": "6c8fa77a0567aa56a3b80604dc6613a54ba4698ffde4a9998700bec6fae7bc6d",
+          "sheet": "业务对象",
+          "row": 15,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "1007087F",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": "4103011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "Slimbox 12fo",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (618043.3679990331 3706925.25376318)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "PB111",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule | capacity_inference:capacity_rule | code_inference:code_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确",
+            "CODE_回填": "PBO-AGA-ALB-0111",
+            "excel_row": 15
+          }
+        },
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 52,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "1007087F",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": 4103011,
+            "CONFIDENCE": 0.544,
+            "SOURCE": "RULE",
+            "LAYER": "Slimbox 12fo",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (618043.3679990331 3706925.25376318)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": "PB111",
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule | capacity_inference:capacity_rule | code_inference:code_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "箱体",
+            "CORRECT_CODE": 4103011,
+            "NOTE": "物理区Slimbox 12fo，有INSTANCE_CODE=PB111，分类正确",
+            "excel_row": 52
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "100712D0",
+      "expected": "BOITE",
+      "note": "分类正确",
+      "source_layer": "Slimbox 12fo",
+      "references": [
+        {
+          "file": "摩洛哥锁定样本_最终（二次校对）.xlsx",
+          "sha256": "6c8fa77a0567aa56a3b80604dc6613a54ba4698ffde4a9998700bec6fae7bc6d",
+          "sheet": "业务对象",
+          "row": 16,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100712D0",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": "4103011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "Slimbox 12fo",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (617991.6014810941 3706867.602692227)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "PB312",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule | capacity_inference:capacity_rule | code_inference:code_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确",
+            "CODE_回填": "PBO-AGA-ALB-0312",
+            "excel_row": 16
+          }
+        },
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 54,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100712D0",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": 4103011,
+            "CONFIDENCE": 0.544,
+            "SOURCE": "RULE",
+            "LAYER": "Slimbox 12fo",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (617991.6014810943 3706867.602692227)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": "PB312",
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule | capacity_inference:capacity_rule | code_inference:code_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "箱体",
+            "CORRECT_CODE": 4103011,
+            "NOTE": "物理区Slimbox 12fo，有INSTANCE_CODE=PB312，分类正确",
+            "excel_row": 54
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "100708EA",
+      "expected": "CABLE",
+      "note": "分类正确（144芯）",
+      "source_layer": "MICRO CABLE 144FO",
+      "references": [
+        {
+          "file": "摩洛哥锁定样本_最终（二次校对）.xlsx",
+          "sha256": "6c8fa77a0567aa56a3b80604dc6613a54ba4698ffde4a9998700bec6fae7bc6d",
+          "sheet": "业务对象",
+          "row": 19,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100708EA",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": "4203011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "MICRO CABLE 144FO",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (618021.4526029234 3706862.403526685, 618030.9531615032 3706862.463535795)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确（144芯）",
+            "CODE_回填": "CAB-AGA-ALB-0001",
+            "excel_row": 19
+          }
+        },
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 17,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100708EA",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": 4203011,
+            "CONFIDENCE": 0.496,
+            "SOURCE": "RULE",
+            "LAYER": "MICRO CABLE 144FO",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (618021.4526029234 3706862.403526685, 618030.9531615032 3706862.463535795)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": null,
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "光缆",
+            "CORRECT_CODE": 4203011,
+            "NOTE": "物理区MICRO CABLE层，实物光缆，分类正确",
+            "excel_row": 17
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "100708EC",
+      "expected": "CABLE",
+      "note": "分类正确（144芯）",
+      "source_layer": "MICRO CABLE 144FO",
+      "references": [
+        {
+          "file": "摩洛哥锁定样本_最终（二次校对）.xlsx",
+          "sha256": "6c8fa77a0567aa56a3b80604dc6613a54ba4698ffde4a9998700bec6fae7bc6d",
+          "sheet": "业务对象",
+          "row": 20,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100708EC",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": "4203011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "MICRO CABLE 144FO",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (618021.4580621071 3706863.052255871, 618036.0517498355 3706862.996795799, 618036.631266245 3706888.447631917)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确（144芯）",
+            "CODE_回填": "CAB-AGA-ALB-0002",
+            "excel_row": 20
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "100708ED",
+      "expected": "CABLE",
+      "note": "分类正确（144芯）",
+      "source_layer": "MICRO CABLE 144FO",
+      "references": [
+        {
+          "file": "摩洛哥锁定样本_最终（二次校对）.xlsx",
+          "sha256": "6c8fa77a0567aa56a3b80604dc6613a54ba4698ffde4a9998700bec6fae7bc6d",
+          "sheet": "业务对象",
+          "row": 21,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100708ED",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": "4203011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "MICRO CABLE 144FO",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (618021.4626299227 3706863.686445345, 618034.8445125404 3706863.839415008, 618035.0747479019 3706921.301767938)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确（144芯）",
+            "CODE_回填": "CAB-AGA-ALB-0003",
+            "excel_row": 21
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "100708EE",
+      "expected": "CABLE",
+      "note": "分类正确（144芯）",
+      "source_layer": "MICRO CABLE 144FO",
+      "references": [
+        {
+          "file": "摩洛哥锁定样本_最终（二次校对）.xlsx",
+          "sha256": "6c8fa77a0567aa56a3b80604dc6613a54ba4698ffde4a9998700bec6fae7bc6d",
+          "sheet": "业务对象",
+          "row": 22,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100708EE",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": "4203011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "MICRO CABLE 144FO",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (618021.4724383315 3706865.157448527, 618032.6088849468 3706865.098991625, 618032.6978982666 3706886.814774852, 618019.9184838377 3706886.912733963)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确（144芯）",
+            "CODE_回填": "CAB-AGA-ALB-0004",
+            "excel_row": 22
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "100708F2",
+      "expected": "CABLE",
+      "note": "分类正确（48芯）",
+      "source_layer": "MICRO CABLE 48FO",
+      "references": [
+        {
+          "file": "摩洛哥锁定样本_最终（二次校对）.xlsx",
+          "sha256": "6c8fa77a0567aa56a3b80604dc6613a54ba4698ffde4a9998700bec6fae7bc6d",
+          "sheet": "业务对象",
+          "row": 23,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100708F2",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": "4203011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "MICRO CABLE 48FO",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (618036.631266245 3706888.447631917, 618050.9386824681 3706888.85471286)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确（48芯）",
+            "CODE_回填": "CAB-AGA-ALB-0005",
+            "excel_row": 23
+          }
+        },
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 6,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100708F2",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": 4203011,
+            "CONFIDENCE": 0.496,
+            "SOURCE": "RULE",
+            "LAYER": "MICRO CABLE 48FO",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (618036.631266245 3706888.447631917, 618050.9386824681 3706888.85471286)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": null,
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "光缆",
+            "CORRECT_CODE": 4203011,
+            "NOTE": "物理区MICRO CABLE层，实物光缆，分类正确",
+            "excel_row": 6
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "100708F3",
+      "expected": "CABLE",
+      "note": "分类正确（48芯）",
+      "source_layer": "MICRO CABLE 48FO",
+      "references": [
+        {
+          "file": "摩洛哥锁定样本_最终（二次校对）.xlsx",
+          "sha256": "6c8fa77a0567aa56a3b80604dc6613a54ba4698ffde4a9998700bec6fae7bc6d",
+          "sheet": "业务对象",
+          "row": 24,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100708F3",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": "4203011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "MICRO CABLE 48FO",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (618019.9109268782 3706886.925738525, 618006.6851258584 3706886.41042376)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确（48芯）",
+            "CODE_回填": "CAB-AGA-ALB-0006",
+            "excel_row": 24
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "100708F4",
+      "expected": "CABLE",
+      "note": "分类正确（48芯）",
+      "source_layer": "MICRO CABLE 48FO",
+      "references": [
+        {
+          "file": "摩洛哥锁定样本_最终（二次校对）.xlsx",
+          "sha256": "6c8fa77a0567aa56a3b80604dc6613a54ba4698ffde4a9998700bec6fae7bc6d",
+          "sheet": "业务对象",
+          "row": 25,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100708F4",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": "4203011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "MICRO CABLE 48FO",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (618019.9109268782 3706886.925738525, 618017.4962846326 3706887.693708321, 618017.0134404162 3706902.756230999, 618008.0348177317 3706902.559339679)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确（48芯）",
+            "CODE_回填": "CAB-AGA-ALB-0007",
+            "excel_row": 25
+          }
+        },
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 13,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100708F4",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": 4203011,
+            "CONFIDENCE": 0.496,
+            "SOURCE": "RULE",
+            "LAYER": "MICRO CABLE 48FO",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (618019.9109268783 3706886.925738525, 618017.4962846326 3706887.693708321, 618017.0134404162 3706902.756230999, 618008.0348177317 3706902.559339679)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": null,
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "光缆",
+            "CORRECT_CODE": 4203011,
+            "NOTE": "物理区MICRO CABLE层，实物光缆，分类正确",
+            "excel_row": 13
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "100708F5",
+      "expected": "CABLE",
+      "note": "分类正确（48芯）",
+      "source_layer": "MICRO CABLE 48FO",
+      "references": [
+        {
+          "file": "摩洛哥锁定样本_最终（二次校对）.xlsx",
+          "sha256": "6c8fa77a0567aa56a3b80604dc6613a54ba4698ffde4a9998700bec6fae7bc6d",
+          "sheet": "业务对象",
+          "row": 26,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100708F5",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": "4203011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "MICRO CABLE 48FO",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (618036.631266245 3706888.447631917, 618036.4371826747 3706917.525794817, 618043.9351084752 3706917.800553367)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确（48芯）",
+            "CODE_回填": "CAB-AGA-ALB-0008",
+            "excel_row": 26
+          }
+        },
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 4,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100708F5",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": 4203011,
+            "CONFIDENCE": 0.496,
+            "SOURCE": "RULE",
+            "LAYER": "MICRO CABLE 48FO",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (618036.631266245 3706888.447631917, 618036.4371826747 3706917.525794817, 618043.9351084752 3706917.800553366)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": null,
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "光缆",
+            "CORRECT_CODE": 4203011,
+            "NOTE": "物理区MICRO CABLE层，实物光缆，分类正确",
+            "excel_row": 4
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "100708F6",
+      "expected": "CABLE",
+      "note": "分类正确（48芯）",
+      "source_layer": "MICRO CABLE 48FO",
+      "references": [
+        {
+          "file": "摩洛哥锁定样本_最终（二次校对）.xlsx",
+          "sha256": "6c8fa77a0567aa56a3b80604dc6613a54ba4698ffde4a9998700bec6fae7bc6d",
+          "sheet": "业务对象",
+          "row": 27,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100708F6",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": "4203011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "MICRO CABLE 48FO",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (618035.0747479019 3706921.301767938, 618043.4730419276 3706921.344053901, 618043.4508534245 3706922.610804152, 618043.1618031263 3706927.231877997)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确（48芯）",
+            "CODE_回填": "CAB-AGA-ALB-0009",
+            "excel_row": 27
+          }
+        },
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 9,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100708F6",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": 4203011,
+            "CONFIDENCE": 0.496,
+            "SOURCE": "RULE",
+            "LAYER": "MICRO CABLE 48FO",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (618035.0747479018 3706921.301767938, 618043.4730419276 3706921.3440539, 618043.4508534245 3706922.610804152, 618043.1618031263 3706927.231877997)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": null,
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "光缆",
+            "CORRECT_CODE": 4203011,
+            "NOTE": "物理区MICRO CABLE层，实物光缆，分类正确",
+            "excel_row": 9
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "100708F7",
+      "expected": "CABLE",
+      "note": "分类正确（48芯）",
+      "source_layer": "MICRO CABLE 48FO",
+      "references": [
+        {
+          "file": "摩洛哥锁定样本_最终（二次校对）.xlsx",
+          "sha256": "6c8fa77a0567aa56a3b80604dc6613a54ba4698ffde4a9998700bec6fae7bc6d",
+          "sheet": "业务对象",
+          "row": 28,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100708F7",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": "4203011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "MICRO CABLE 48FO",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (618034.8453672931 3706921.1440539, 618022.7387884506 3706921.262413132)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确（48芯）",
+            "CODE_回填": "CAB-AGA-ALB-0010",
+            "excel_row": 28
+          }
+        },
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 14,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100708F7",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": 4203011,
+            "CONFIDENCE": 0.496,
+            "SOURCE": "RULE",
+            "LAYER": "MICRO CABLE 48FO",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (618034.8453672931 3706921.144053901, 618022.7387884507 3706921.262413132)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": null,
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "光缆",
+            "CORRECT_CODE": 4203011,
+            "NOTE": "物理区MICRO CABLE层，实物光缆，分类正确",
+            "excel_row": 14
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "100713E2",
+      "expected": "CABLE",
+      "note": "分类正确（144芯）",
+      "source_layer": "MICRO CABLE 144FO",
+      "references": [
+        {
+          "file": "摩洛哥锁定样本_最终（二次校对）.xlsx",
+          "sha256": "6c8fa77a0567aa56a3b80604dc6613a54ba4698ffde4a9998700bec6fae7bc6d",
+          "sheet": "业务对象",
+          "row": 29,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100713E2",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": "4203011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "MICRO CABLE 144FO",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (618016.0863408378 3706865.19624399, 617999.8484660932 3706865.208177623, 617996.6166315374 3706869.00250297, 617996.5716853437 3706895.942313064, 617989.8535576778 3706895.933523822)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确（144芯）",
+            "CODE_回填": "CAB-AGA-ALB-0013",
+            "excel_row": 29
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "100714AD",
+      "expected": "CABLE",
+      "note": "分类正确（48芯）",
+      "source_layer": "MICRO CABLE 48FO",
+      "references": [
+        {
+          "file": "摩洛哥锁定样本_最终（二次校对）.xlsx",
+          "sha256": "6c8fa77a0567aa56a3b80604dc6613a54ba4698ffde4a9998700bec6fae7bc6d",
+          "sheet": "业务对象",
+          "row": 30,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100714AD",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": "4203011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "MICRO CABLE 48FO",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (617989.8399074373 3706895.933505964, 617987.9719329245 3706894.847513127, 617987.9023634335 3706889.811407042, 617983.3394723916 3706889.792724312, 617977.8460937572 3706889.539815303)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确（48芯）",
+            "CODE_回填": "CAB-AGA-ALB-0019",
+            "excel_row": 30
+          }
+        },
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 21,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100714AD",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": 4203011,
+            "CONFIDENCE": 0.496,
+            "SOURCE": "RULE",
+            "LAYER": "MICRO CABLE 48FO",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (617989.8399074373 3706895.933505964, 617987.9719329245 3706894.847513127, 617987.9023634335 3706889.811407042, 617983.3394723916 3706889.792724312, 617977.8460937573 3706889.539815303)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": null,
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "光缆",
+            "CORRECT_CODE": 4203011,
+            "NOTE": "物理区MICRO CABLE层，实物光缆，分类正确",
+            "excel_row": 21
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "1007151C",
+      "expected": "CABLE",
+      "note": "分类正确（48芯）",
+      "source_layer": "MICRO CABLE 48FO",
+      "references": [
+        {
+          "file": "摩洛哥锁定样本_最终（二次校对）.xlsx",
+          "sha256": "6c8fa77a0567aa56a3b80604dc6613a54ba4698ffde4a9998700bec6fae7bc6d",
+          "sheet": "业务对象",
+          "row": 31,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "1007151C",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": "4203011",
+            "CONFIDENCE": "0.544",
+            "SOURCE": "RULE",
+            "LAYER": "MICRO CABLE 48FO",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (617981.4890769698 3706917.291781655, 617976.8558674251 3706918.658568734, 617976.8697451598 3706919.53281618, 617949.730088422 3706919.639789907, 617944.573125121 3706919.689842392)",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "分类正确（48芯）",
+            "CODE_回填": "CAB-AGA-ALB-0025",
+            "excel_row": 31
+          }
+        },
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 19,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "1007151C",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": 4203011,
+            "CONFIDENCE": 0.496,
+            "SOURCE": "RULE",
+            "LAYER": "MICRO CABLE 48FO",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (617981.4890769698 3706917.291781655, 617976.8558674251 3706918.658568734, 617976.8697451598 3706919.53281618, 617949.730088422 3706919.639789906, 617944.573125121 3706919.689842392)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": null,
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "光缆",
+            "CORRECT_CODE": 4203011,
+            "NOTE": "物理区MICRO CABLE层，实物光缆，分类正确",
+            "excel_row": 19
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "1007068D",
+      "expected": "EXCLUDE_PHYSICAL",
+      "note": "包含图纸和图例的图框部分",
+      "source_layer": "",
+      "references": [
+        {
+          "file": "摩洛哥锁定样本_最终（二次校对）.xlsx",
+          "sha256": "6c8fa77a0567aa56a3b80604dc6613a54ba4698ffde4a9998700bec6fae7bc6d",
+          "sheet": "待复核候选",
+          "row": 3,
+          "original": {
+            "BATCH": "review",
+            "HANDLE": "1007068D",
+            "PARENT_HANDLE": "",
+            "FEATURE_TYPE": "OLT/NRO覆盖区",
+            "STANDARD_CODE": "4305011",
+            "CONFIDENCE": "0.88",
+            "SOURCE": "ZONE_CANDIDATE",
+            "LAYER": "",
+            "GEOMETRY_TYPE": "Polygon",
+            "GEOMETRY_WKT": "",
+            "TEXT_CONTENT": "",
+            "INSTANCE_CODE": "",
+            "CONFLICT_HINT": "",
+            "LLM_HINT": "",
+            "EVIDENCE": "",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": "",
+            "CORRECT_CODE": "",
+            "NOTE": "包含图纸和图例的图框部分",
+            "CODE_回填": "ZNRO-AGA-ALB-0001",
+            "excel_row": 3
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "10071030",
+      "expected": "EXCLUDE_PHYSICAL",
+      "note": "原理区MICRO CABLE层光缆",
+      "source_layer": "MICRO CABLE 48FO",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 2,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": 10071030,
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": 4203011,
+            "CONFIDENCE": 0.496,
+            "SOURCE": "RULE",
+            "LAYER": "MICRO CABLE 48FO",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (618340.7687546284 3706447.947845437, 618340.7688496505 3706454.733899521, 618340.7688496503 3706486.753199906)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": null,
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": "光缆",
+            "CORRECT_CODE": 4203011,
+            "NOTE": "原理区MICRO CABLE层光缆",
+            "excel_row": 2
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "100714C3",
+      "expected": "CABLE",
+      "note": "物理区MICRO CABLE层，实物光缆，分类正确",
+      "source_layer": "MICRO CABLE 48FO",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 3,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100714C3",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": 4203011,
+            "CONFIDENCE": 0.496,
+            "SOURCE": "RULE",
+            "LAYER": "MICRO CABLE 48FO",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (617959.4146359272 3706863.776131347, 617955.2178571665 3706864.81617636, 617947.2737807366 3706864.93780023, 617947.3036153328 3706868.934936576, 617947.2380706395 3706873.699580458)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": null,
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "光缆",
+            "CORRECT_CODE": 4203011,
+            "NOTE": "物理区MICRO CABLE层，实物光缆，分类正确",
+            "excel_row": 3
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "100713FB",
+      "expected": "CABLE",
+      "note": "物理区MICRO CABLE层，实物光缆，分类正确",
+      "source_layer": "MICRO CABLE 144FO",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 5,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100713FB",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": 4203011,
+            "CONFIDENCE": 0.496,
+            "SOURCE": "RULE",
+            "LAYER": "MICRO CABLE 144FO",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (618016.0757458145 3706863.725244939, 617959.4221928867 3706863.763126786, 617955.6822866335 3706866.480636535, 617955.832411891 3706893.347911359)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": null,
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "光缆",
+            "CORRECT_CODE": 4203011,
+            "NOTE": "物理区MICRO CABLE层，实物光缆，分类正确",
+            "excel_row": 5
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "1007148B",
+      "expected": "CABLE",
+      "note": "物理区MICRO CABLE层，实物光缆，分类正确",
+      "source_layer": "MICRO CABLE 48FO",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 7,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "1007148B",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": 4203011,
+            "CONFIDENCE": 0.496,
+            "SOURCE": "RULE",
+            "LAYER": "MICRO CABLE 48FO",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (617999.8049414661 3706865.259277577, 617996.6012620593 3706866.695805256, 617995.2322483931 3706866.695805256, 617995.2079648298 3706869.715281095, 617995.1424264472 3706874.450498947)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": null,
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "光缆",
+            "CORRECT_CODE": 4203011,
+            "NOTE": "物理区MICRO CABLE层，实物光缆，分类正确",
+            "excel_row": 7
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "100714F9",
+      "expected": "CABLE",
+      "note": "物理区MICRO CABLE层，实物光缆，分类正确",
+      "source_layer": "MICRO CABLE 48FO",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 8,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100714F9",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": 4203011,
+            "CONFIDENCE": 0.496,
+            "SOURCE": "RULE",
+            "LAYER": "MICRO CABLE 48FO",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (617981.4890286692 3706917.306818639, 617977.7171458596 3706918.755771328, 617977.636184873 3706920.29242838, 617972.1114647939 3706920.314692929, 617966.9274291914 3706920.365046458)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": null,
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "光缆",
+            "CORRECT_CODE": 4203011,
+            "NOTE": "物理区MICRO CABLE层，实物光缆，分类正确",
+            "excel_row": 8
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "10071036",
+      "expected": "CABLE",
+      "note": "物理区MICRO CABLE层，实物光缆，分类正确",
+      "source_layer": "MICRO CABLE 48FO",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 10,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": 10071036,
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": 4203011,
+            "CONFIDENCE": 0.496,
+            "SOURCE": "RULE",
+            "LAYER": "MICRO CABLE 48FO",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (618356.3468886326 3706448.021436267, 618356.3469836547 3706454.807490351, 618356.3469836547 3706486.826790736)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": null,
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "光缆",
+            "CORRECT_CODE": 4203011,
+            "NOTE": "物理区MICRO CABLE层，实物光缆，分类正确",
+            "excel_row": 10
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "100714C2",
+      "expected": "CABLE",
+      "note": "物理区MICRO CABLE层，实物光缆，分类正确",
+      "source_layer": "MICRO CABLE 48FO",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 11,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100714C2",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": 4203011,
+            "CONFIDENCE": 0.496,
+            "SOURCE": "RULE",
+            "LAYER": "MICRO CABLE 48FO",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (617959.4221928867 3706863.763126786, 617961.3451256631 3706864.821655193, 617968.110363117 3706864.812300708, 617968.0788305997 3706869.016848748, 617967.9626502892 3706873.707070635)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": null,
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "光缆",
+            "CORRECT_CODE": 4203011,
+            "NOTE": "物理区MICRO CABLE层，实物光缆，分类正确",
+            "excel_row": 11
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "100714F8",
+      "expected": "CABLE",
+      "note": "物理区MICRO CABLE层，实物光缆，分类正确",
+      "source_layer": "MICRO CABLE 48FO",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 15,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100714F8",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": 4203011,
+            "CONFIDENCE": 0.496,
+            "SOURCE": "RULE",
+            "LAYER": "MICRO CABLE 48FO",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (617981.4965856287 3706917.293814078, 617986.0759721783 3706918.53334938, 617986.2581004947 3706921.647101009, 617991.9273641051 3706921.6598481, 617997.0773614337 3706921.609656029)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": null,
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "光缆",
+            "CORRECT_CODE": 4203011,
+            "NOTE": "物理区MICRO CABLE层，实物光缆，分类正确",
+            "excel_row": 15
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "10070910",
+      "expected": "CABLE",
+      "note": "物理区MICRO CABLE层，实物光缆，分类正确",
+      "source_layer": "MICRO CABLE 48FO",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 16,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": 10070910,
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": 4203011,
+            "CONFIDENCE": 0.496,
+            "SOURCE": "RULE",
+            "LAYER": "MICRO CABLE 48FO",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (618030.9531615032 3706862.463535795, 618030.940505919 3706863.08065968, 618031.3102133711 3706863.2712094043, 618031.5944191413 3706863.561234921, 618031.7748432291 3706863.9250135194, 618031.8332056343 3706864.3368224883, 618031.7580091646 3706864.7458925173, 618031.56282276 3706865.1019683345, 618031.2669656186 3706865.38009829, 618030.8897569384 3706865.555330733, 618030.7943888104 3706868.844441328, 618030.7287064426 3706873.654855976)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": null,
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "光缆",
+            "CORRECT_CODE": 4203011,
+            "NOTE": "物理区MICRO CABLE层，实物光缆，分类正确",
+            "excel_row": 16
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "10071414",
+      "expected": "CABLE",
+      "note": "物理区MICRO CABLE层，实物光缆，分类正确",
+      "source_layer": "MICRO CABLE 144FO",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 18,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": 10071414,
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": 4203011,
+            "CONFIDENCE": 0.496,
+            "SOURCE": "RULE",
+            "LAYER": "MICRO CABLE 144FO",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (618021.4680940289 3706864.445074639, 618034.1793197688 3706864.419427902, 618033.6671545109 3706917.491110325, 617981.4965396032 3706917.306845168)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": null,
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "光缆",
+            "CORRECT_CODE": 4203011,
+            "NOTE": "物理区MICRO CABLE层，实物光缆，分类正确",
+            "excel_row": 18
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "100714D8",
+      "expected": "CABLE",
+      "note": "物理区MICRO CABLE层，实物光缆，分类正确",
+      "source_layer": "MICRO CABLE 48FO",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 20,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100714D8",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": 4203011,
+            "CONFIDENCE": 0.496,
+            "SOURCE": "RULE",
+            "LAYER": "MICRO CABLE 48FO",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (617955.8248549314 3706893.360915921, 617953.6364734753 3706894.051821565, 617950.652937213 3706894.170093873, 617946.4179827549 3706893.889133705, 617941.6646497347 3706893.824223389)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": null,
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "光缆",
+            "CORRECT_CODE": 4203011,
+            "NOTE": "物理区MICRO CABLE层，实物光缆，分类正确",
+            "excel_row": 20
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "100710B0",
+      "expected": "EXCLUDE_PHYSICAL",
+      "note": "原理图区文字“Port ODF”，几何属性疑似识别错误",
+      "source_layer": "MICRO CABLE 48FO",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 22,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100710B0",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": 4203011,
+            "CONFIDENCE": 0.496,
+            "SOURCE": "RULE",
+            "LAYER": "MICRO CABLE 48FO",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (618469.2286294536 3705976.922647575, 618469.2288738401 3705994.375632896, 618469.22887384 3706026.394933281)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": null,
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": null,
+            "CORRECT_CODE": null,
+            "NOTE": "原理图区文字“Port ODF”，几何属性疑似识别错误",
+            "excel_row": 22
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "1007160B",
+      "expected": "EXCLUDE_PHYSICAL",
+      "note": "原理图区MICRO CABLE线(Y=3705073)，为实物光缆",
+      "source_layer": "MICRO CABLE 144FO",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 23,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "1007160B",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": 4203011,
+            "CONFIDENCE": 0.496,
+            "SOURCE": "RULE",
+            "LAYER": "MICRO CABLE 144FO",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (618200.863079161 3705072.838548442, 618457.7748783034 3705072.815971494)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": null,
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": null,
+            "CORRECT_CODE": null,
+            "NOTE": "原理图区MICRO CABLE线(Y=3705073)，为实物光缆",
+            "excel_row": 23
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "10071086",
+      "expected": "EXCLUDE_PHYSICAL",
+      "note": "原理图区MICRO CABLE线(Y=3705073)，为实物光缆",
+      "source_layer": "MICRO CABLE 48FO",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 24,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": 10071086,
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": 4203011,
+            "CONFIDENCE": 0.496,
+            "SOURCE": "RULE",
+            "LAYER": "MICRO CABLE 48FO",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (618469.2529361345 3706251.748397949, 618469.2530311565 3706258.534452032, 618469.2530311564 3706290.553752418)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": null,
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": null,
+            "CORRECT_CODE": null,
+            "NOTE": "原理图区MICRO CABLE线(Y=3705073)，为实物光缆",
+            "excel_row": 24
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "1007155D",
+      "expected": "EXCLUDE_PHYSICAL",
+      "note": "原理图区MICRO CABLE线(Y=3705073)，为实物光缆",
+      "source_layer": "MICRO CABLE 48FO",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 25,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "1007155D",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": 4203011,
+            "CONFIDENCE": 0.496,
+            "SOURCE": "RULE",
+            "LAYER": "MICRO CABLE 48FO",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (618457.7921680331 3705524.868818236, 618473.3705464234 3705542.321803558, 618473.3705464237 3705574.341103943)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": null,
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": null,
+            "CORRECT_CODE": null,
+            "NOTE": "原理图区MICRO CABLE线(Y=3705073)，为实物光缆",
+            "excel_row": 25
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "100715BD",
+      "expected": "EXCLUDE_PHYSICAL",
+      "note": "原理图区MICRO CABLE线(Y=3705073)，为实物光缆",
+      "source_layer": "MICRO CABLE 48FO",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 26,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100715BD",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "光缆",
+            "STANDARD_CODE": 4203011,
+            "CONFIDENCE": 0.496,
+            "SOURCE": "RULE",
+            "LAYER": "MICRO CABLE 48FO",
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (618457.7921680372 3705298.82892747, 618457.7924124236 3705316.281912792, 618457.7924124235 3705348.301213176)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": null,
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": null,
+            "CORRECT_CODE": null,
+            "NOTE": "原理图区MICRO CABLE线(Y=3705073)，为实物光缆",
+            "excel_row": 26
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "100715AC",
+      "expected": "EXCLUDE_PHYSICAL",
+      "note": "ODF-FDT逻辑连接，正确标记为SCHEMATIC_LINK，不混入CABLE",
+      "source_layer": "",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 27,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100715AC",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "功能连接",
+            "STANDARD_CODE": "AUX_FDT_ODF",
+            "CONFIDENCE": 1,
+            "SOURCE": "RULE",
+            "LAYER": 0,
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (618166.7559100131 3705524.918329976, 618115.7726824114 3705524.918329975)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": null,
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "relation_inference:odf_schematic_topology",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "功能连接",
+            "CORRECT_CODE": "AUX_FDT_ODF",
+            "NOTE": "ODF-FDT逻辑连接，正确标记为SCHEMATIC_LINK，不混入CABLE",
+            "excel_row": 27
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "10070DBF",
+      "expected": "EXCLUDE_PHYSICAL",
+      "note": "ODF-FDT逻辑连接，正确标记为SCHEMATIC_LINK，不混入CABLE",
+      "source_layer": "",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 28,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "10070DBF",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "功能连接",
+            "STANDARD_CODE": "AUX_FDT_ODF",
+            "CONFIDENCE": 1,
+            "SOURCE": "RULE",
+            "LAYER": 0,
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (618178.1771599737 3706376.371229528, 618115.7726824112 3706376.371229529)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": null,
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "relation_inference:odf_schematic_topology",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "功能连接",
+            "CORRECT_CODE": "AUX_FDT_ODF",
+            "NOTE": "ODF-FDT逻辑连接，正确标记为SCHEMATIC_LINK，不混入CABLE",
+            "excel_row": 28
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "10070DC2",
+      "expected": "EXCLUDE_PHYSICAL",
+      "note": "ODF-FDT逻辑连接，正确标记为SCHEMATIC_LINK，不混入CABLE",
+      "source_layer": "",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 29,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "10070DC2",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "功能连接",
+            "STANDARD_CODE": "AUX_FDT_ODF",
+            "CONFIDENCE": 1,
+            "SOURCE": "RULE",
+            "LAYER": 0,
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (618166.7559100131 3705750.958220743, 618115.7726824114 3705750.958220741)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": null,
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "relation_inference:odf_schematic_topology",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "功能连接",
+            "CORRECT_CODE": "AUX_FDT_ODF",
+            "NOTE": "ODF-FDT逻辑连接，正确标记为SCHEMATIC_LINK，不混入CABLE",
+            "excel_row": 29
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "10070DC0",
+      "expected": "EXCLUDE_PHYSICAL",
+      "note": "ODF-FDT逻辑连接，正确标记为SCHEMATIC_LINK，不混入CABLE",
+      "source_layer": "",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 31,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "10070DC0",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "功能连接",
+            "STANDARD_CODE": "AUX_FDT_ODF",
+            "CONFIDENCE": 1,
+            "SOURCE": "RULE",
+            "LAYER": 0,
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (618178.1771599737 3706180.196034893, 618115.7726824112 3706180.196034893)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": null,
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "relation_inference:odf_schematic_topology",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "功能连接",
+            "CORRECT_CODE": "AUX_FDT_ODF",
+            "NOTE": "ODF-FDT逻辑连接，正确标记为SCHEMATIC_LINK，不混入CABLE",
+            "excel_row": 31
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "10071662",
+      "expected": "EXCLUDE_PHYSICAL",
+      "note": "ODF-FDT逻辑连接，正确标记为SCHEMATIC_LINK，不混入CABLE",
+      "source_layer": "",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 32,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": 10071662,
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "功能连接",
+            "STANDARD_CODE": "AUX_FDT_ODF",
+            "CONFIDENCE": 1,
+            "SOURCE": "RULE",
+            "LAYER": 0,
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (618166.7559100214 3705072.838548443, 618115.7726824197 3705072.838548442)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": null,
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "relation_inference:odf_schematic_topology",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "功能连接",
+            "CORRECT_CODE": "AUX_FDT_ODF",
+            "NOTE": "ODF-FDT逻辑连接，正确标记为SCHEMATIC_LINK，不混入CABLE",
+            "excel_row": 32
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "10070DC1",
+      "expected": "EXCLUDE_PHYSICAL",
+      "note": "ODF-FDT逻辑连接，正确标记为SCHEMATIC_LINK，不混入CABLE",
+      "source_layer": "",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 34,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "10070DC1",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "功能连接",
+            "STANDARD_CODE": "AUX_FDT_ODF",
+            "CONFIDENCE": 1,
+            "SOURCE": "RULE",
+            "LAYER": 0,
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (618178.1771599739 3705976.99811151, 618115.7726824114 3705976.99811151)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": null,
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "relation_inference:odf_schematic_topology",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "功能连接",
+            "CORRECT_CODE": "AUX_FDT_ODF",
+            "NOTE": "ODF-FDT逻辑连接，正确标记为SCHEMATIC_LINK，不混入CABLE",
+            "excel_row": 34
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "10071607",
+      "expected": "EXCLUDE_PHYSICAL",
+      "note": "ODF-FDT逻辑连接，正确标记为SCHEMATIC_LINK，不混入CABLE",
+      "source_layer": "",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 35,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": 10071607,
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "功能连接",
+            "STANDARD_CODE": "AUX_FDT_ODF",
+            "CONFIDENCE": 1,
+            "SOURCE": "RULE",
+            "LAYER": 0,
+            "GEOMETRY_TYPE": "LineString",
+            "GEOMETRY_WKT": "LINESTRING (618166.7559100172 3705298.87843921, 618115.7726824156 3705298.878439208)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": null,
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "relation_inference:odf_schematic_topology",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "功能连接",
+            "CORRECT_CODE": "AUX_FDT_ODF",
+            "NOTE": "ODF-FDT逻辑连接，正确标记为SCHEMATIC_LINK，不混入CABLE",
+            "excel_row": 35
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "10071304",
+      "expected": "BOITE",
+      "note": "物理区Slimbox 12fo，有INSTANCE_CODE=PB332，分类正确",
+      "source_layer": "Slimbox 12fo",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 37,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": 10071304,
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": 4103011,
+            "CONFIDENCE": 0.544,
+            "SOURCE": "RULE",
+            "LAYER": "Slimbox 12fo",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (617943.6971230417 3706866.851936435)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": "PB332",
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule | capacity_inference:capacity_rule | code_inference:code_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "箱体",
+            "CORRECT_CODE": 4103011,
+            "NOTE": "物理区Slimbox 12fo，有INSTANCE_CODE=PB332，分类正确",
+            "excel_row": 37
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "10070894",
+      "expected": "BOITE",
+      "note": "物理区Slimbox 12fo，有INSTANCE_CODE=PB122，分类正确",
+      "source_layer": "Slimbox 12fo",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 38,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": 10070894,
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": 4103011,
+            "CONFIDENCE": 0.544,
+            "SOURCE": "RULE",
+            "LAYER": "Slimbox 12fo",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (618026.288924252 3706921.021649667)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": "PB122",
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule | capacity_inference:capacity_rule | code_inference:code_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "箱体",
+            "CORRECT_CODE": 4103011,
+            "NOTE": "物理区Slimbox 12fo，有INSTANCE_CODE=PB122，分类正确",
+            "excel_row": 38
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "1007135C",
+      "expected": "BOITE",
+      "note": "物理区Slimbox 12fo，有INSTANCE_CODE=PB362，分类正确",
+      "source_layer": "Slimbox 12fo",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 40,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "1007135C",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": 4103011,
+            "CONFIDENCE": 0.544,
+            "SOURCE": "RULE",
+            "LAYER": "Slimbox 12fo",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (617981.6339640161 3706902.29875681)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": "PB362",
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule | capacity_inference:capacity_rule | code_inference:code_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "箱体",
+            "CORRECT_CODE": 4103011,
+            "NOTE": "物理区Slimbox 12fo，有INSTANCE_CODE=PB362，分类正确",
+            "excel_row": 40
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "10071361",
+      "expected": "BOITE",
+      "note": "物理区Slimbox 24fo，有INSTANCE_CODE=PB361，分类正确",
+      "source_layer": "Slimbox 24fo",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 41,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": 10071361,
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": 4103011,
+            "CONFIDENCE": 0.544,
+            "SOURCE": "RULE",
+            "LAYER": "Slimbox 24fo",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (617975.7232724966 3706902.191375338)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": "PB361",
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule | capacity_inference:capacity_rule | code_inference:code_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "箱体",
+            "CORRECT_CODE": 4103011,
+            "NOTE": "物理区Slimbox 24fo，有INSTANCE_CODE=PB361，分类正确",
+            "excel_row": 41
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "100708CF",
+      "expected": "BOITE",
+      "note": "物理区144C New Closure，接续盒/Closure，分类正确（无INSTANCE_CODE属CAD缺失）",
+      "source_layer": "144C New Closure",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 42,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100708CF",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": 4103011,
+            "CONFIDENCE": 0.544,
+            "SOURCE": "RULE",
+            "LAYER": "144C New Closure",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (618036.6237092855 3706888.460636479)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": null,
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "箱体",
+            "CORRECT_CODE": 4103011,
+            "NOTE": "物理区144C New Closure，接续盒/Closure，分类正确（无INSTANCE_CODE属CAD缺失）",
+            "excel_row": 42
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "1007139C",
+      "expected": "BOITE",
+      "note": "物理区Slimbox 24fo，有INSTANCE_CODE=PB381，分类正确",
+      "source_layer": "Slimbox 24fo",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 43,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "1007139C",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": 4103011,
+            "CONFIDENCE": 0.544,
+            "SOURCE": "RULE",
+            "LAYER": "Slimbox 24fo",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (617965.0123283603 3706920.364955237)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": "PB381",
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule | capacity_inference:capacity_rule | code_inference:code_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "箱体",
+            "CORRECT_CODE": 4103011,
+            "NOTE": "物理区Slimbox 24fo，有INSTANCE_CODE=PB381，分类正确",
+            "excel_row": 43
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "1007077C",
+      "expected": "EXCLUDE_PHYSICAL",
+      "note": "物理区FAT，接续盒/Closure，但属于图例部分",
+      "source_layer": "FAT",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 44,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "1007077C",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": 4103011,
+            "CONFIDENCE": 0.5142,
+            "SOURCE": "RULE",
+            "LAYER": "FAT",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (617867.6726381136 3706917.48006222)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": null,
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "block_keyword:block_keyword | subtype_inference:subtype_rule",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": null,
+            "CORRECT_CODE": null,
+            "NOTE": "物理区FAT，接续盒/Closure，但属于图例部分",
+            "excel_row": 44
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "100712B6",
+      "expected": "BOITE",
+      "note": "物理区Slimbox 12fo，有INSTANCE_CODE=PB252，分类正确",
+      "source_layer": "Slimbox 12fo",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 47,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100712B6",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": 4103011,
+            "CONFIDENCE": 0.544,
+            "SOURCE": "RULE",
+            "LAYER": "Slimbox 12fo",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (618005.541798432 3706867.004016629)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": "PB252",
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule | capacity_inference:capacity_rule | code_inference:code_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "箱体",
+            "CORRECT_CODE": 4103011,
+            "NOTE": "物理区Slimbox 12fo，有INSTANCE_CODE=PB252，分类正确",
+            "excel_row": 47
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "100713B1",
+      "expected": "BOITE",
+      "note": "物理区Slimbox 12fo，有INSTANCE_CODE=PB392，分类正确",
+      "source_layer": "Slimbox 12fo",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 49,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100713B1",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": 4103011,
+            "CONFIDENCE": 0.544,
+            "SOURCE": "RULE",
+            "LAYER": "Slimbox 12fo",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (617995.3976445403 3706921.420554371)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": "PB392",
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule | capacity_inference:capacity_rule | code_inference:code_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "箱体",
+            "CORRECT_CODE": 4103011,
+            "NOTE": "物理区Slimbox 12fo，有INSTANCE_CODE=PB392，分类正确",
+            "excel_row": 49
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "1007132D",
+      "expected": "BOITE",
+      "note": "物理区Slimbox 12fo，有INSTANCE_CODE=PB341，分类正确",
+      "source_layer": "Slimbox 12fo",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 50,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "1007132D",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": 4103011,
+            "CONFIDENCE": 0.544,
+            "SOURCE": "RULE",
+            "LAYER": "Slimbox 12fo",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (617939.9402801233 3706893.635034453)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": "PB341",
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule | capacity_inference:capacity_rule | code_inference:code_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "箱体",
+            "CORRECT_CODE": 4103011,
+            "NOTE": "物理区Slimbox 12fo，有INSTANCE_CODE=PB341，分类正确",
+            "excel_row": 50
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "1007137D",
+      "expected": "BOITE",
+      "note": "物理区Slimbox 12fo，有INSTANCE_CODE=PB372，分类正确",
+      "source_layer": "Slimbox 12fo",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 51,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "1007137D",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": 4103011,
+            "CONFIDENCE": 0.544,
+            "SOURCE": "RULE",
+            "LAYER": "Slimbox 12fo",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (617948.0665228196 3706919.450462469)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": "PB372",
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule | capacity_inference:capacity_rule | code_inference:code_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "箱体",
+            "CORRECT_CODE": 4103011,
+            "NOTE": "物理区Slimbox 12fo，有INSTANCE_CODE=PB372，分类正确",
+            "excel_row": 51
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "100712EF",
+      "expected": "BOITE",
+      "note": "物理区Slimbox 24fo，有INSTANCE_CODE=PB321，分类正确",
+      "source_layer": "Slimbox 24fo",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 53,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100712EF",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": 4103011,
+            "CONFIDENCE": 0.544,
+            "SOURCE": "RULE",
+            "LAYER": "Slimbox 24fo",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (617967.962057256 3706871.821075573)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": "PB321",
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule | capacity_inference:capacity_rule | code_inference:code_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "箱体",
+            "CORRECT_CODE": 4103011,
+            "NOTE": "物理区Slimbox 24fo，有INSTANCE_CODE=PB321，分类正确",
+            "excel_row": 53
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "100713DE",
+      "expected": "BOITE",
+      "note": "物理区144C New Closure，接续盒/Closure，分类正确（无INSTANCE_CODE属CAD缺失）",
+      "source_layer": "144C New Closure",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 55,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100713DE",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": 4103011,
+            "CONFIDENCE": 0.544,
+            "SOURCE": "RULE",
+            "LAYER": "144C New Closure",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (617989.8535576779 3706895.933523822)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": null,
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule",
+            "IS_CORRECT": 1,
+            "CORRECT_TYPE": "箱体",
+            "CORRECT_CODE": 4103011,
+            "NOTE": "物理区144C New Closure，接续盒/Closure，分类正确（无INSTANCE_CODE属CAD缺失）",
+            "excel_row": 55
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "100710F7",
+      "expected": "EXCLUDE_PHYSICAL",
+      "note": "是原理图区PBO箱体(PBO121,Y=3706096)，表现形式与物理图纸有区别",
+      "source_layer": "Slimbox",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 56,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "100710F7",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": 4103011,
+            "CONFIDENCE": 0.578,
+            "SOURCE": "RULE",
+            "LAYER": "Slimbox",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (618484.8071028682 3706095.899447407)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": "PBO121",
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "code_prefix:code_prefix | subtype_inference:subtype_rule | code_inference:code_rule",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": null,
+            "CORRECT_CODE": null,
+            "NOTE": "是原理图区PBO箱体(PBO121,Y=3706096)，表现形式与物理图纸有区别",
+            "excel_row": 56
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "10071055",
+      "expected": "EXCLUDE_PHYSICAL",
+      "note": "是原理图区PBO箱体(PBO131,Y=3706238),表现形式与物理图纸有区别",
+      "source_layer": "Slimbox",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 57,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": 10071055,
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": 4103011,
+            "CONFIDENCE": 0.578,
+            "SOURCE": "RULE",
+            "LAYER": "Slimbox",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (618484.8310701408 3706238.136465951)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": "PBO131",
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "code_prefix:code_prefix | subtype_inference:subtype_rule | code_inference:code_rule",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": null,
+            "CORRECT_CODE": null,
+            "NOTE": "是原理图区PBO箱体(PBO131,Y=3706238),表现形式与物理图纸有区别",
+            "excel_row": 57
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "1007108B",
+      "expected": "EXCLUDE_PHYSICAL",
+      "note": "原理图区PBO箱体(PBO141,Y=3706299),表现形式与物理图纸有区别",
+      "source_layer": "Slimbox",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 58,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "1007108B",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": 4103011,
+            "CONFIDENCE": 0.578,
+            "SOURCE": "RULE",
+            "LAYER": "Slimbox",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (618469.2530311585 3706299.023775418)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": "PBO141",
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "code_prefix:code_prefix | subtype_inference:subtype_rule | code_inference:code_rule",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": null,
+            "CORRECT_CODE": null,
+            "NOTE": "原理图区PBO箱体(PBO141,Y=3706299),表现形式与物理图纸有区别",
+            "excel_row": 58
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "10070E1C",
+      "expected": "EXCLUDE_PHYSICAL",
+      "note": "原理图区箱体(Y=3706180)，与物理区属性相同，是叫做“接线盒”的块",
+      "source_layer": "144C New Closure",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 59,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "10070E1C",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": 4103011,
+            "CONFIDENCE": 0.544,
+            "SOURCE": "RULE",
+            "LAYER": "144C New Closure",
+            "GEOMETRY_TYPE": "Point",
+            "GEOMETRY_WKT": "POINT (618469.2526921256 3706180.147529185)",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": null,
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "layer_keyword:layer_keyword | subtype_inference:subtype_rule",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": null,
+            "CORRECT_CODE": null,
+            "NOTE": "原理图区箱体(Y=3706180)，与物理区属性相同，是叫做“接线盒”的块",
+            "excel_row": 59
+          }
+        }
+      ]
+    },
+    {
+      "sample": "Morocco",
+      "handle": "10070DBC",
+      "expected": "EXCLUDE_PHYSICAL",
+      "note": "原理图区ODF配线架框(ODF04)，分类为箱体正确，但并非物理实体",
+      "source_layer": "",
+      "references": [
+        {
+          "file": "校对4.0.1.xlsx",
+          "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+          "sheet": "校对4.0.1(1)",
+          "row": 60,
+          "original": {
+            "BATCH": "auto",
+            "HANDLE": "10070DBC",
+            "PARENT_HANDLE": null,
+            "FEATURE_TYPE": "箱体",
+            "STANDARD_CODE": 4103011,
+            "CONFIDENCE": 0.357,
+            "SOURCE": "RULE",
+            "LAYER": 0,
+            "GEOMETRY_TYPE": "Polygon",
+            "GEOMETRY_WKT": "POLYGON ((618166.7559100131 3705763.908898153, 618200.8630791528 3705763.908898153, 618200.8630791528 3705738.007543332, 618166.7559100131 3705738.007543332, 618166.7559100131 3705763.908898153))",
+            "TEXT_CONTENT": null,
+            "INSTANCE_CODE": "ODF04",
+            "CONFLICT_HINT": null,
+            "LLM_HINT": null,
+            "EVIDENCE": "code_prefix:code_prefix | capacity_inference:capacity_rule | code_inference:code_rule | odf_annotation:odf_text_context",
+            "IS_CORRECT": 2,
+            "CORRECT_TYPE": null,
+            "CORRECT_CODE": null,
+            "NOTE": "原理图区ODF配线架框(ODF04)，分类为箱体正确，但并非物理实体",
+            "excel_row": 60
+          }
+        }
+      ]
+    }
+  ],
+  "excluded": [
+    {
+      "sample": "Indonesia",
+      "handle": "10F07",
+      "reason": "标注不能唯一映射到本次评价类别",
+      "reference": {
+        "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+        "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+        "sheet": "待复核候选",
+        "row": 2,
+        "original": {
+          "BATCH": "review",
+          "HANDLE": "10F07",
+          "PARENT_HANDLE": "",
+          "FEATURE_TYPE": "PM/SRO覆盖区",
+          "STANDARD_CODE": "4304011",
+          "CONFIDENCE": "0.86",
+          "SOURCE": "ZONE_CANDIDATE",
+          "LAYER": "",
+          "GEOMETRY_TYPE": "Polygon",
+          "GEOMETRY_WKT": "",
+          "TEXT_CONTENT": "",
+          "INSTANCE_CODE": "",
+          "CONFLICT_HINT": "",
+          "LLM_HINT": "",
+          "EVIDENCE": "",
+          "IS_CORRECT": 1,
+          "CORRECT_TYPE": "",
+          "CORRECT_CODE": "",
+          "NOTE": "可行",
+          "CODE_回填": "ZPM-IDN-GOR-0001",
+          "excel_row": 2
+        }
+      }
+    },
+    {
+      "sample": "Indonesia",
+      "handle": "10F07",
+      "reason": "标注不能唯一映射到本次评价类别",
+      "reference": {
+        "file": "印尼锁定样本_最终（二次校对）(1).xlsx",
+        "sha256": "65f3050cac163f6f02ddb2534bc23f93c537eabbcd5d35797ce780f00a492db8",
+        "sheet": "待复核候选",
+        "row": 3,
+        "original": {
+          "BATCH": "review",
+          "HANDLE": "10F07",
+          "PARENT_HANDLE": "",
+          "FEATURE_TYPE": "OLT/NRO覆盖区",
+          "STANDARD_CODE": "4305011",
+          "CONFIDENCE": "0.88",
+          "SOURCE": "ZONE_CANDIDATE",
+          "LAYER": "",
+          "GEOMETRY_TYPE": "Polygon",
+          "GEOMETRY_WKT": "",
+          "TEXT_CONTENT": "",
+          "INSTANCE_CODE": "",
+          "CONFLICT_HINT": "",
+          "LLM_HINT": "",
+          "EVIDENCE": "",
+          "IS_CORRECT": 1,
+          "CORRECT_TYPE": "",
+          "CORRECT_CODE": "",
+          "NOTE": "可行",
+          "CODE_回填": "ZNRO-IDN-GOR-0001",
+          "excel_row": 3
+        }
+      }
+    },
+    {
+      "sample": "Morocco",
+      "handle": "10070747_M27",
+      "reason": "非原始实体 HANDLE 或在冻结 DXF 中不存在",
+      "reference": {
+        "file": "摩洛哥锁定样本_最终（二次校对）.xlsx",
+        "sha256": "6c8fa77a0567aa56a3b80604dc6613a54ba4698ffde4a9998700bec6fae7bc6d",
+        "sheet": "业务对象",
+        "row": 17,
+        "original": {
+          "BATCH": "auto",
+          "HANDLE": "10070747_m27",
+          "PARENT_HANDLE": "10070747",
+          "FEATURE_TYPE": "光缆",
+          "STANDARD_CODE": "4203011",
+          "CONFIDENCE": "0.348",
+          "SOURCE": "RULE",
+          "LAYER": "MICRO CABLE 48FO",
+          "GEOMETRY_TYPE": "LineString",
+          "GEOMETRY_WKT": "LINESTRING (617989.8611146373 3706895.92051926, 617989.8399074373 3706895.933505964)",
+          "TEXT_CONTENT": "",
+          "INSTANCE_CODE": "",
+          "CONFLICT_HINT": "",
+          "LLM_HINT": "",
+          "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+          "IS_CORRECT": 2,
+          "CORRECT_TYPE": "",
+          "CORRECT_CODE": "",
+          "NOTE": "光缆，但是图例部分的光缆符号",
+          "CODE_回填": "",
+          "excel_row": 17
+        }
+      }
+    },
+    {
+      "sample": "Morocco",
+      "handle": "10070747_M29",
+      "reason": "非原始实体 HANDLE 或在冻结 DXF 中不存在",
+      "reference": {
+        "file": "摩洛哥锁定样本_最终（二次校对）.xlsx",
+        "sha256": "6c8fa77a0567aa56a3b80604dc6613a54ba4698ffde4a9998700bec6fae7bc6d",
+        "sheet": "业务对象",
+        "row": 18,
+        "original": {
+          "BATCH": "auto",
+          "HANDLE": "10070747_m29",
+          "PARENT_HANDLE": "10070747",
+          "FEATURE_TYPE": "光缆",
+          "STANDARD_CODE": "4203011",
+          "CONFIDENCE": "0.348",
+          "SOURCE": "RULE",
+          "LAYER": "MICRO CABLE 48FO",
+          "GEOMETRY_TYPE": "LineString",
+          "GEOMETRY_WKT": "LINESTRING (617989.8399074377 3706895.933505964, 617989.8399074373 3706895.933505964)",
+          "TEXT_CONTENT": "",
+          "INSTANCE_CODE": "",
+          "CONFLICT_HINT": "",
+          "LLM_HINT": "",
+          "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+          "IS_CORRECT": 2,
+          "CORRECT_TYPE": "",
+          "CORRECT_CODE": "",
+          "NOTE": "光缆，但是图例部分的光缆符号",
+          "CODE_回填": "",
+          "excel_row": 18
+        }
+      }
+    },
+    {
+      "sample": "Morocco",
+      "handle": "1007068E",
+      "reason": "标注不能唯一映射到本次评价类别",
+      "reference": {
+        "file": "摩洛哥锁定样本_最终（二次校对）.xlsx",
+        "sha256": "6c8fa77a0567aa56a3b80604dc6613a54ba4698ffde4a9998700bec6fae7bc6d",
+        "sheet": "待复核候选",
+        "row": 2,
+        "original": {
+          "BATCH": "review",
+          "HANDLE": "1007068E",
+          "PARENT_HANDLE": "",
+          "FEATURE_TYPE": "PM/SRO覆盖区",
+          "STANDARD_CODE": "4304011",
+          "CONFIDENCE": "0.86",
+          "SOURCE": "ZONE_CANDIDATE",
+          "LAYER": "",
+          "GEOMETRY_TYPE": "Polygon",
+          "GEOMETRY_WKT": "",
+          "TEXT_CONTENT": "",
+          "INSTANCE_CODE": "",
+          "CONFLICT_HINT": "",
+          "LLM_HINT": "",
+          "EVIDENCE": "",
+          "IS_CORRECT": 2,
+          "CORRECT_TYPE": "",
+          "CORRECT_CODE": "",
+          "NOTE": "包含图纸的图框部分",
+          "CODE_回填": "ZPM-AGA-ALB-0001",
+          "excel_row": 2
+        }
+      }
+    },
+    {
+      "sample": "Morocco",
+      "handle": "10070747_M27",
+      "reason": "非原始实体 HANDLE 或在冻结 DXF 中不存在",
+      "reference": {
+        "file": "校对4.0.1.xlsx",
+        "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+        "sheet": "校对4.0.1(1)",
+        "row": 12,
+        "original": {
+          "BATCH": "auto",
+          "HANDLE": "10070747_m27",
+          "PARENT_HANDLE": 10070747,
+          "FEATURE_TYPE": "光缆",
+          "STANDARD_CODE": 4203011,
+          "CONFIDENCE": 0.3,
+          "SOURCE": "RULE",
+          "LAYER": "MICRO CABLE 48FO",
+          "GEOMETRY_TYPE": "LineString",
+          "GEOMETRY_WKT": "LINESTRING (617989.8611146373 3706895.92051926, 617989.8399074373 3706895.933505964)",
+          "TEXT_CONTENT": null,
+          "INSTANCE_CODE": null,
+          "CONFLICT_HINT": null,
+          "LLM_HINT": null,
+          "EVIDENCE": "layer_keyword:layer_keyword | capacity_inference:capacity_rule",
+          "IS_CORRECT": 2,
+          "CORRECT_TYPE": null,
+          "CORRECT_CODE": null,
+          "NOTE": "经复核发现是原图图例残留，merge_broken_lines产物，极短线段，疑为合并残留",
+          "excel_row": 12
+        }
+      }
+    },
+    {
+      "sample": "Morocco",
+      "handle": "10070DBE_M1",
+      "reason": "非原始实体 HANDLE 或在冻结 DXF 中不存在",
+      "reference": {
+        "file": "校对4.0.1.xlsx",
+        "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+        "sheet": "校对4.0.1(1)",
+        "row": 30,
+        "original": {
+          "BATCH": "auto",
+          "HANDLE": "10070DBE_m1",
+          "PARENT_HANDLE": "10070DBE",
+          "FEATURE_TYPE": "功能连接",
+          "STANDARD_CODE": "AUX_FDT_ODF",
+          "CONFIDENCE": 1,
+          "SOURCE": "RULE",
+          "LAYER": 0,
+          "GEOMETRY_TYPE": "LineString",
+          "GEOMETRY_WKT": "LINESTRING (618115.7726824112 3706180.196034893, 618115.7726824114 3705072.838548442)",
+          "TEXT_CONTENT": null,
+          "INSTANCE_CODE": null,
+          "CONFLICT_HINT": null,
+          "LLM_HINT": null,
+          "EVIDENCE": "relation_inference:odf_schematic_topology",
+          "IS_CORRECT": 1,
+          "CORRECT_TYPE": "功能连接",
+          "CORRECT_CODE": "AUX_FDT_ODF",
+          "NOTE": "ODF-FDT逻辑连接，正确标记为SCHEMATIC_LINK，不混入CABLE",
+          "excel_row": 30
+        }
+      }
+    },
+    {
+      "sample": "Morocco",
+      "handle": "10070DBE_M0",
+      "reason": "非原始实体 HANDLE 或在冻结 DXF 中不存在",
+      "reference": {
+        "file": "校对4.0.1.xlsx",
+        "sha256": "1bba29f20d5a5d1bb7bd9f3cbe0b9c4a61e2009c49e09d1cf5efb647c209e320",
+        "sheet": "校对4.0.1(1)",
+        "row": 33,
+        "original": {
+          "BATCH": "auto",
+          "HANDLE": "10070DBE_m0",
+          "PARENT_HANDLE": "10070DBE",
+          "FEATURE_TYPE": "功能连接",
+          "STANDARD_CODE": "AUX_FDT_ODF",
+          "CONFIDENCE": 1,
+          "SOURCE": "RULE",
+          "LAYER": 0,
+          "GEOMETRY_TYPE": "LineString",
+          "GEOMETRY_WKT": "LINESTRING (618115.7726824112 3706376.371229529, 618115.7726824112 3706180.196034893)",
+          "TEXT_CONTENT": null,
+          "INSTANCE_CODE": null,
+          "CONFLICT_HINT": null,
+          "LLM_HINT": null,
+          "EVIDENCE": "relation_inference:odf_schematic_topology",
+          "IS_CORRECT": 1,
+          "CORRECT_TYPE": "功能连接",
+          "CORRECT_CODE": "AUX_FDT_ODF",
+          "NOTE": "ODF-FDT逻辑连接，正确标记为SCHEMATIC_LINK，不混入CABLE",
+          "excel_row": 33
+        }
+      }
+    }
+  ],
+  "crosswalk": "FDT->SITE; box->BOITE; pole->PTECH support; Sling->INFRASTRUCTURE; legend/schematic->exclude physical",
+  "scope": "Retrospective development sample"
+}

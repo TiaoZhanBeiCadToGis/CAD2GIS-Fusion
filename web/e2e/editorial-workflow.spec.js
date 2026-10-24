@@ -1,0 +1,53 @@
+import { expect, test } from '@playwright/test'
+
+const inspected = { source_sha256: 'fixture', source_epsg: 26192, note: '合成测试坐标声明',
+  location_evidence: { region: { label: 'AGADIR', source_refs: ['DWG_TEXT:1'] }, orientation: { label: '北向相对图纸 +Y 轴顺时针 0°' } } }
+
+test('inspection locks conversion, retries failure, rejects stale responses after changing drawings', async ({ page }) => {
+  let pending = []
+  await page.route('**/api/health', route => route.fulfill({ json: { status: 'ok' } }))
+  await page.route('**/api/agent/status', route => route.fulfill({ json: { ready: false } }))
+  await page.route('**/api/inspect', route => { pending.push(route) })
+  await page.goto('/#intake')
+  const upload = page.getByLabel('Choose CAD drawing', { exact: true })
+  const submit = page.locator('.cad-intake button[type=submit]')
+  await expect(submit).toBeDisabled()
+  await upload.setInputFiles({ name: 'first.dxf', mimeType: 'application/dxf', buffer: Buffer.from('first') })
+  await expect(submit).toHaveText('Inspecting drawing')
+  await expect.poll(() => pending.length).toBe(1)
+  await upload.setInputFiles({ name: 'second.dxf', mimeType: 'application/dxf', buffer: Buffer.from('second') })
+  await expect.poll(() => pending.length).toBe(2)
+  await pending[0].fulfill({ json: inspected })
+  await expect(submit).toBeDisabled()
+  await pending[1].fulfill({ status: 400, json: { detail: '测试文件损坏' } })
+  await expect(page.getByRole('alert')).toContainText('测试文件损坏')
+  await expect(submit).toBeDisabled()
+  await page.getByRole('button', { name: 'Retry inspection', exact: true }).click()
+  await expect.poll(() => pending.length).toBe(3)
+  await pending[2].fulfill({ json: inspected })
+  await expect(submit).toBeEnabled()
+  await expect(page.getByLabel('Drawing inspection')).toContainText('AGADIR')
+  await page.getByRole('button', { name: 'Local file path', exact: true }).click()
+  await expect(submit).toBeDisabled()
+})
+
+test('desktop entry paths are parallel; Stories and the team footer remain reachable', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/#intake')
+  const left = await page.locator('.topology-column').boundingBox()
+  const right = await page.locator('.cad-intake').boundingBox()
+  expect(right.x).toBeGreaterThan(left.x + left.width - 2)
+  expect(Math.abs(right.y - left.y)).toBeLessThan(2)
+  await page.getByRole('link', { name: 'Stories', exact: true }).click()
+  await expect(page.locator('.fw-story-heading h2')).toHaveText('图纸里，不只有线')
+  await page.getByRole('button', { name: '下一章', exact: true }).click()
+  await expect(page.locator('.fw-story-heading h2')).toHaveText('把符号还给工程')
+  await page.getByRole('link', { name: 'Team', exact: true }).click()
+  await page.locator('.team-bottom').scrollIntoViewIfNeeded()
+  await expect(page.locator('.team-bottom')).toBeInViewport()
+  await expect(page.getByText('Rongbo Zhao', { exact: true })).toBeVisible()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.locator('.team-bottom').scrollIntoViewIfNeeded()
+  await expect(page.locator('.team-bottom')).toBeInViewport()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy()
+})

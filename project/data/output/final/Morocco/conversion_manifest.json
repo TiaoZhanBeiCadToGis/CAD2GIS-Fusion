@@ -8,13 +8,18 @@
   "converter": {
     "engine": {
       "name": "CAD2GIS-Fusion",
-      "sha256": "167e85485a85184be0f3a6d3d9d5856a18145e0b216a9529f4fa11304f1cfa98",
+      "sha256": "ddd3680a7a471803283ac993d0b1e449bb3c36c0c1ba5a1728b3fbe12ba7bc24",
       "contract": "1.0"
     },
     "version": "unversioned",
     "rule_version": "unversioned",
     "semantic_profile": "aga_alb_tr2.yaml",
-    "reviewed_drawing_match": null,
+    "reviewed_drawing_match": {
+      "name": "AGA-Al Baraka TR2",
+      "sha256": "3B842E307EC19C90259A4B176B5A641FCE94D1E5C1B5BF46CB984CEDE89E3CCA",
+      "profile": "semantic_profiles/aga_alb_tr2.yaml",
+      "match": "exact_source_sha256"
+    },
     "profile_resolution": {
       "version": 1,
       "status": "MATCHED",
@@ -1293,12 +1298,12 @@
         {
           "kind": "family",
           "file": "profile_families\\building_access.yaml",
-          "sha256": "059DE06B20156CF46CDD9C7BD1325C04DAC5E3F6212A1A3EC0235D4CC7EB0AAC"
+          "sha256": "8298D84C8A443E34D4C0D30583C14B95B70A7FBDB1286DE28DF51361167D0765"
         },
         {
           "kind": "project_facts",
           "file": "project_facts\\aga_alb_tr2.yaml",
-          "sha256": "F2A44DD022D4054EB44F0234C07AA86C44E6051381165355382828672071F9D2"
+          "sha256": "E0768CB0CD8E2E9BFF99870FA90BEB4AF0125A6C6A8F035328110D85F052D57D"
         }
       ],
       "source_variables": {
@@ -3909,6 +3914,30 @@
       "service_zone_hierarchy"
     ]
   },
+  "source_audit": {
+    "schema_version": "fiberweave-source-audit-1",
+    "status": "REVIEW_REQUIRED",
+    "summary_text": "源检查：1411 条存储实体，675 条文字/标注，0 个外参，1 类待核对项。",
+    "engineering_approval": false,
+    "absolute_accuracy_verified": false,
+    "units": {
+      "insunits": 6,
+      "declared_name": "metre",
+      "automatic_scaling": false
+    },
+    "warnings": [
+      {
+        "code": "OLE_CONTENT",
+        "count": 1,
+        "message": "存在 OLE 内容，其表格或图像内容不能仅靠几何转换核验。",
+        "required_action": "补充可读表格或原始附件；OCR 只能生成待复核候选。"
+      }
+    ],
+    "entity_count": 1411,
+    "annotation_count": 675,
+    "external_geometry_count": 0,
+    "detail_location": "source intake inspection and pipeline stats.source_audit"
+  },
   "artifacts": {
     "audit_report_html": "AGA-Al Baraka TR2-含坐标系_report.html",
     "audit_report_json": "AGA-Al Baraka TR2-含坐标系_report.json",
@@ -3921,7 +3950,7 @@
   "quality_gate": {
     "passed": true,
     "error_count": 0,
-    "validation_item_count": 685
+    "validation_item_count": 667
   },
   "unresolved": {
     "review_feature_count": 86,

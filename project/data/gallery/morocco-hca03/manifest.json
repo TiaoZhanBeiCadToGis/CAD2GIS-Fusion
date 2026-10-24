@@ -1,0 +1,353 @@
+{
+  "schema_version": 1,
+  "id": "morocco-hca03",
+  "title": "HCA03 / SRO 95",
+  "provenance": "Supplied Morocco reference: HCA03 / SRO 95.qgz",
+  "source_project_sha256": "bf123ede52a66ff44d1e617a038b4bd994121d4e5fd54a3163710c2eeaf1ad75",
+  "layers": [
+    {
+      "name": "BOITE",
+      "provider": "ogr",
+      "feature_count": 82,
+      "provider_feature_count": 82,
+      "spatial": true
+    },
+    {
+      "name": "CABLE",
+      "provider": "ogr",
+      "feature_count": 87,
+      "provider_feature_count": 87,
+      "spatial": true
+    },
+    {
+      "name": "Google Maps",
+      "provider": "wms",
+      "feature_count": null,
+      "provider_feature_count": null,
+      "spatial": true
+    },
+    {
+      "name": "Google Satellite Hybrid",
+      "provider": "wms",
+      "feature_count": null,
+      "provider_feature_count": null,
+      "spatial": true
+    },
+    {
+      "name": "IMB",
+      "provider": "ogr",
+      "feature_count": 105,
+      "provider_feature_count": 105,
+      "spatial": true
+    },
+    {
+      "name": "INFRASTRUCTURE",
+      "provider": "ogr",
+      "feature_count": 230,
+      "provider_feature_count": 230,
+      "spatial": true
+    },
+    {
+      "name": "PTECH",
+      "provider": "ogr",
+      "feature_count": 126,
+      "provider_feature_count": 126,
+      "spatial": true
+    },
+    {
+      "name": "SITE",
+      "provider": "ogr",
+      "feature_count": 1,
+      "provider_feature_count": 1,
+      "spatial": true
+    },
+    {
+      "name": "ZNRO",
+      "provider": "ogr",
+      "feature_count": 1,
+      "provider_feature_count": 1,
+      "spatial": true
+    },
+    {
+      "name": "ZPM",
+      "provider": "ogr",
+      "feature_count": 1,
+      "provider_feature_count": 1,
+      "spatial": true
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "data/9a02e3af91/BOITE.cpg",
+      "source_sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824",
+      "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+    },
+    {
+      "path": "data/9a02e3af91/BOITE.dbf",
+      "source_sha256": "f4e48ae0348afb53c1041265a11a8e21c2a7d936bbe614af715fad2878b88ca5",
+      "sha256": "f4e48ae0348afb53c1041265a11a8e21c2a7d936bbe614af715fad2878b88ca5"
+    },
+    {
+      "path": "data/9a02e3af91/BOITE.prj",
+      "source_sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4",
+      "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4"
+    },
+    {
+      "path": "data/9a02e3af91/BOITE.qmd",
+      "source_sha256": "ff5ac8e57c6c37cda8315f93b17836bc3a7deee1a0cbaa0ec674975d10e5c8d1",
+      "sha256": "ff5ac8e57c6c37cda8315f93b17836bc3a7deee1a0cbaa0ec674975d10e5c8d1"
+    },
+    {
+      "path": "data/9a02e3af91/BOITE.qml",
+      "source_sha256": "a78cff5d812d69e7d4d6f1ce6f47337035ca800bb2d00797ea03033f5563f43c",
+      "sha256": "a78cff5d812d69e7d4d6f1ce6f47337035ca800bb2d00797ea03033f5563f43c"
+    },
+    {
+      "path": "data/9a02e3af91/BOITE.shp",
+      "source_sha256": "71b6d599c9e69c83edb2f3bdb0a480ab61d371f4fcf4611995baf6034e6def86",
+      "sha256": "71b6d599c9e69c83edb2f3bdb0a480ab61d371f4fcf4611995baf6034e6def86"
+    },
+    {
+      "path": "data/9a02e3af91/BOITE.shx",
+      "source_sha256": "628cc7a3ed20ca0a46c955931f50f6510f53177158d1cd3e74952a0dcbf2311c",
+      "sha256": "628cc7a3ed20ca0a46c955931f50f6510f53177158d1cd3e74952a0dcbf2311c"
+    },
+    {
+      "path": "data/9a02e3af91/CABLE.cpg",
+      "source_sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824",
+      "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+    },
+    {
+      "path": "data/9a02e3af91/CABLE.dbf",
+      "source_sha256": "1afe7b9276dd8f5c0e91e92b8e7bcf4958cbabd02b2b4095cc66b9ecc85224ca",
+      "sha256": "1afe7b9276dd8f5c0e91e92b8e7bcf4958cbabd02b2b4095cc66b9ecc85224ca"
+    },
+    {
+      "path": "data/9a02e3af91/CABLE.prj",
+      "source_sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4",
+      "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4"
+    },
+    {
+      "path": "data/9a02e3af91/CABLE.qmd",
+      "source_sha256": "3ff8ea7b072a4afb0da1be45522fd23796a4b5632fbd09059223098b32672e35",
+      "sha256": "3ff8ea7b072a4afb0da1be45522fd23796a4b5632fbd09059223098b32672e35"
+    },
+    {
+      "path": "data/9a02e3af91/CABLE.qml",
+      "source_sha256": "f079019f44715c1550d831abb5d0acd5abff316617a50cf6c62e9b94c21915be",
+      "sha256": "f079019f44715c1550d831abb5d0acd5abff316617a50cf6c62e9b94c21915be"
+    },
+    {
+      "path": "data/9a02e3af91/CABLE.shp",
+      "source_sha256": "a6ea4d81f9981e5952a1e021544b56c34b16421787a415eb917fb89d6428c24b",
+      "sha256": "a6ea4d81f9981e5952a1e021544b56c34b16421787a415eb917fb89d6428c24b"
+    },
+    {
+      "path": "data/9a02e3af91/CABLE.shx",
+      "source_sha256": "49884aa183358e610c0e930fdfcea4dd3aae6e84a9d069cac39237acff6b0492",
+      "sha256": "49884aa183358e610c0e930fdfcea4dd3aae6e84a9d069cac39237acff6b0492"
+    },
+    {
+      "path": "data/9a02e3af91/IMB.cpg",
+      "source_sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824",
+      "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+    },
+    {
+      "path": "data/9a02e3af91/IMB.dbf",
+      "source_sha256": "a77a2e7d4fa41bfe9dba5275cd0b9f12ac6dfbfce7bf1c03b45ba93f786e1439",
+      "sha256": "a77a2e7d4fa41bfe9dba5275cd0b9f12ac6dfbfce7bf1c03b45ba93f786e1439"
+    },
+    {
+      "path": "data/9a02e3af91/IMB.prj",
+      "source_sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4",
+      "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4"
+    },
+    {
+      "path": "data/9a02e3af91/IMB.qmd",
+      "source_sha256": "ff5ac8e57c6c37cda8315f93b17836bc3a7deee1a0cbaa0ec674975d10e5c8d1",
+      "sha256": "ff5ac8e57c6c37cda8315f93b17836bc3a7deee1a0cbaa0ec674975d10e5c8d1"
+    },
+    {
+      "path": "data/9a02e3af91/IMB.qml",
+      "source_sha256": "f58adc344676975d9294b95b6e42cfa4ca566010fae1230625a8dc7d77657013",
+      "sha256": "f58adc344676975d9294b95b6e42cfa4ca566010fae1230625a8dc7d77657013"
+    },
+    {
+      "path": "data/9a02e3af91/IMB.shp",
+      "source_sha256": "3f539efef82f8fdfcdf280aa00108406da66521eef33172c1b8ec098ce2d488b",
+      "sha256": "3f539efef82f8fdfcdf280aa00108406da66521eef33172c1b8ec098ce2d488b"
+    },
+    {
+      "path": "data/9a02e3af91/IMB.shx",
+      "source_sha256": "fe58d9f716f5cf684f0bf1780433c0beeac2173eb21d516e27041c8d44b8035e",
+      "sha256": "fe58d9f716f5cf684f0bf1780433c0beeac2173eb21d516e27041c8d44b8035e"
+    },
+    {
+      "path": "data/9a02e3af91/INFRASTRUCTURE.cpg",
+      "source_sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824",
+      "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+    },
+    {
+      "path": "data/9a02e3af91/INFRASTRUCTURE.dbf",
+      "source_sha256": "2fda75eb5b03b0b8bfa2374b7b8548f69bfb5be17b650cd03ed1879804a79c07",
+      "sha256": "2fda75eb5b03b0b8bfa2374b7b8548f69bfb5be17b650cd03ed1879804a79c07"
+    },
+    {
+      "path": "data/9a02e3af91/INFRASTRUCTURE.prj",
+      "source_sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4",
+      "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4"
+    },
+    {
+      "path": "data/9a02e3af91/INFRASTRUCTURE.qmd",
+      "source_sha256": "008aa26a2ce657dfaeb030bf7cb306f66f858d60a965e4d7ee1ebd0711389755",
+      "sha256": "008aa26a2ce657dfaeb030bf7cb306f66f858d60a965e4d7ee1ebd0711389755"
+    },
+    {
+      "path": "data/9a02e3af91/INFRASTRUCTURE.qml",
+      "source_sha256": "be2656d4c30c2883244cecf5eed2f9e7aeb198f21630a2d90026e74ded4b628d",
+      "sha256": "be2656d4c30c2883244cecf5eed2f9e7aeb198f21630a2d90026e74ded4b628d"
+    },
+    {
+      "path": "data/9a02e3af91/INFRASTRUCTURE.shp",
+      "source_sha256": "d0ae87dbeb776bd693ae5c7fa47556c6971c6ce2cd0809f8c1629d569ce78ca4",
+      "sha256": "d0ae87dbeb776bd693ae5c7fa47556c6971c6ce2cd0809f8c1629d569ce78ca4"
+    },
+    {
+      "path": "data/9a02e3af91/INFRASTRUCTURE.shx",
+      "source_sha256": "2c473a09fa142dca842117bb934a022193aab9c476b99faf3be8cfdb6056843b",
+      "sha256": "2c473a09fa142dca842117bb934a022193aab9c476b99faf3be8cfdb6056843b"
+    },
+    {
+      "path": "data/9a02e3af91/PTECH.cpg",
+      "source_sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824",
+      "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+    },
+    {
+      "path": "data/9a02e3af91/PTECH.dbf",
+      "source_sha256": "f054ef576d37534ea6144bdc397d3122769d14e820cd726b3678ab7380379e31",
+      "sha256": "f054ef576d37534ea6144bdc397d3122769d14e820cd726b3678ab7380379e31"
+    },
+    {
+      "path": "data/9a02e3af91/PTECH.prj",
+      "source_sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4",
+      "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4"
+    },
+    {
+      "path": "data/9a02e3af91/PTECH.qmd",
+      "source_sha256": "b49d665e850817fd70a3bffc51d5f85a895a2f9cb70ae6c5dd4230a9a3038b83",
+      "sha256": "b49d665e850817fd70a3bffc51d5f85a895a2f9cb70ae6c5dd4230a9a3038b83"
+    },
+    {
+      "path": "data/9a02e3af91/PTECH.qml",
+      "source_sha256": "94ef9b7e93feae1da443a8f993927e1435a9cbdf7d4e320796eb7dcb233e48dd",
+      "sha256": "94ef9b7e93feae1da443a8f993927e1435a9cbdf7d4e320796eb7dcb233e48dd"
+    },
+    {
+      "path": "data/9a02e3af91/PTECH.shp",
+      "source_sha256": "a35ebfd9e7e227739e040b9c1afd7fb55ebc1c6edc575838e902c3bf9b1727ca",
+      "sha256": "a35ebfd9e7e227739e040b9c1afd7fb55ebc1c6edc575838e902c3bf9b1727ca"
+    },
+    {
+      "path": "data/9a02e3af91/PTECH.shx",
+      "source_sha256": "4c0f1a9b42265e7196a50eb19b000c1050685fa3ce3912c1cee770cda871283b",
+      "sha256": "4c0f1a9b42265e7196a50eb19b000c1050685fa3ce3912c1cee770cda871283b"
+    },
+    {
+      "path": "data/9a02e3af91/SITE.cpg",
+      "source_sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824",
+      "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+    },
+    {
+      "path": "data/9a02e3af91/SITE.dbf",
+      "source_sha256": "7af6e73bd0a1919fb5e15e90c806cf8186b3e59de1caf9ca1a4435e386322885",
+      "sha256": "7af6e73bd0a1919fb5e15e90c806cf8186b3e59de1caf9ca1a4435e386322885"
+    },
+    {
+      "path": "data/9a02e3af91/SITE.prj",
+      "source_sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4",
+      "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4"
+    },
+    {
+      "path": "data/9a02e3af91/SITE.qmd",
+      "source_sha256": "f2b587237c1a56bab03821cf7d84062d3e398e73cfa0f76eda10e8c427b65891",
+      "sha256": "f2b587237c1a56bab03821cf7d84062d3e398e73cfa0f76eda10e8c427b65891"
+    },
+    {
+      "path": "data/9a02e3af91/SITE.qml",
+      "source_sha256": "9c24f9e2223f6ba2a4a46ee8a0ba659cfae6e6e9ac722475f40e0e50273dad02",
+      "sha256": "9c24f9e2223f6ba2a4a46ee8a0ba659cfae6e6e9ac722475f40e0e50273dad02"
+    },
+    {
+      "path": "data/9a02e3af91/SITE.shp",
+      "source_sha256": "b46c47d51172a761b2b2fe4fd910f6df79f7355420fafb1c63c0a1465347faff",
+      "sha256": "b46c47d51172a761b2b2fe4fd910f6df79f7355420fafb1c63c0a1465347faff"
+    },
+    {
+      "path": "data/9a02e3af91/SITE.shx",
+      "source_sha256": "7ddc10f3e52e306e2731ac2683b26771b806b7d58617dbcc5ab0dca21e5ad2c7",
+      "sha256": "7ddc10f3e52e306e2731ac2683b26771b806b7d58617dbcc5ab0dca21e5ad2c7"
+    },
+    {
+      "path": "data/9a02e3af91/ZNRO.cpg",
+      "source_sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824",
+      "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+    },
+    {
+      "path": "data/9a02e3af91/ZNRO.dbf",
+      "source_sha256": "1703d69e4a9e9f45c2e9a46dfb4423a25a663ce8287befa7bac083efa06725b8",
+      "sha256": "1703d69e4a9e9f45c2e9a46dfb4423a25a663ce8287befa7bac083efa06725b8"
+    },
+    {
+      "path": "data/9a02e3af91/ZNRO.prj",
+      "source_sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4",
+      "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4"
+    },
+    {
+      "path": "data/9a02e3af91/ZNRO.shp",
+      "source_sha256": "4a4bc461f3c819cf377b2914a8abaa8bf015a3886302b7fa5772b35afa54b4ed",
+      "sha256": "4a4bc461f3c819cf377b2914a8abaa8bf015a3886302b7fa5772b35afa54b4ed"
+    },
+    {
+      "path": "data/9a02e3af91/ZNRO.shx",
+      "source_sha256": "2029311e464b6e9e8c9a03f9213c2f5008ddbc1ff757041b03d80ec8de8608de",
+      "sha256": "2029311e464b6e9e8c9a03f9213c2f5008ddbc1ff757041b03d80ec8de8608de"
+    },
+    {
+      "path": "data/9a02e3af91/ZPM.cpg",
+      "source_sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824",
+      "sha256": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824"
+    },
+    {
+      "path": "data/9a02e3af91/ZPM.dbf",
+      "source_sha256": "4a8456751042b022c3fa8f0cfdf49a0bd11e53c8df49d431296fac343e9e8e18",
+      "sha256": "4a8456751042b022c3fa8f0cfdf49a0bd11e53c8df49d431296fac343e9e8e18"
+    },
+    {
+      "path": "data/9a02e3af91/ZPM.prj",
+      "source_sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4",
+      "sha256": "a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4"
+    },
+    {
+      "path": "data/9a02e3af91/ZPM.qmd",
+      "source_sha256": "b49d665e850817fd70a3bffc51d5f85a895a2f9cb70ae6c5dd4230a9a3038b83",
+      "sha256": "b49d665e850817fd70a3bffc51d5f85a895a2f9cb70ae6c5dd4230a9a3038b83"
+    },
+    {
+      "path": "data/9a02e3af91/ZPM.qml",
+      "source_sha256": "c47fd1707889e629fad580cde0958a74557e7b756849252aa606c8407d0835ed",
+      "sha256": "c47fd1707889e629fad580cde0958a74557e7b756849252aa606c8407d0835ed"
+    },
+    {
+      "path": "data/9a02e3af91/ZPM.shp",
+      "source_sha256": "b238b9d7031a390d4117886a9a2d1404dfcda5cf00061ce244b9d6cd0773cdb5",
+      "sha256": "b238b9d7031a390d4117886a9a2d1404dfcda5cf00061ce244b9d6cd0773cdb5"
+    },
+    {
+      "path": "data/9a02e3af91/ZPM.shx",
+      "source_sha256": "20eff851c0e93e2684a1cd8f3817e326611903ad54b038466d878c04dff6bbed",
+      "sha256": "20eff851c0e93e2684a1cd8f3817e326611903ad54b038466d878c04dff6bbed"
+    }
+  ],
+  "caveats": [],
+  "offline_note": "All vector data is included. Optional online basemaps are disabled and require network access."
+}

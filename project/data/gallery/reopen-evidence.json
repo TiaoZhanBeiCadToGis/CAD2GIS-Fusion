@@ -1,0 +1,77 @@
+{
+  "qgis_version": "3.44.12-Solothurn",
+  "fresh_process": true,
+  "relocated_zip_reopen": true,
+  "projects": [
+    {
+      "id": "morocco-aga-conversion",
+      "valid": true,
+      "layers": 10,
+      "feature_count": 125,
+      "working_records": null
+    },
+    {
+      "id": "morocco-hca02",
+      "valid": true,
+      "layers": 9,
+      "feature_count": 556,
+      "working_records": null
+    },
+    {
+      "id": "morocco-hca03",
+      "valid": true,
+      "layers": 10,
+      "feature_count": 633,
+      "working_records": null
+    },
+    {
+      "id": "morocco-eja02-mrj02",
+      "valid": true,
+      "layers": 10,
+      "feature_count": 604,
+      "working_records": null
+    },
+    {
+      "id": "morocco-jad-marjane",
+      "valid": true,
+      "layers": 9,
+      "feature_count": 629,
+      "working_records": null
+    },
+    {
+      "id": "morocco-aga-engineering",
+      "valid": true,
+      "layers": 20,
+      "feature_count": 356,
+      "working_records": 125
+    },
+    {
+      "id": "morocco-aga-review-r01",
+      "valid": true,
+      "layers": 8,
+      "feature_count": 125,
+      "working_records": 125
+    },
+    {
+      "id": "indonesia-gorontalo-conversion",
+      "valid": true,
+      "layers": 10,
+      "feature_count": 971,
+      "working_records": null
+    },
+    {
+      "id": "indonesia-service-candidates",
+      "valid": true,
+      "layers": 11,
+      "feature_count": 1653,
+      "working_records": null
+    },
+    {
+      "id": "indonesia-road-review",
+      "valid": true,
+      "layers": 21,
+      "feature_count": 2686,
+      "working_records": null
+    }
+  ]
+}

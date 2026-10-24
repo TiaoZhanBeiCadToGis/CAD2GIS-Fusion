@@ -13,12 +13,12 @@ import re
 from shapely.geometry import shape
 from shapely.ops import linemerge
 
-from .live_network import build_network, fingerprint
+from .live_network import build_network, fingerprint, _unnamed_source_premise
 from .live_operations import _households
 from .live_quantities import calculate_quantities, _status
 
 
-RULE_VERSION = 'FW-LIVE-ASSURANCE-1'
+RULE_VERSION = 'FW-LIVE-ASSURANCE-2'
 _GEOMETRIES = {
     **{r: ('Point',) for r in ('SITE', 'BOITE', 'PTECH', 'IMB')},
     **{r: ('LineString', 'MultiLineString') for r in ('CABLE', 'INFRASTRUCTURE', 'ROAD')},
@@ -178,11 +178,19 @@ def assess_design(snapshot, options=None):
         role, identity, code = raw.get('role'), raw.get('id'), raw.get('code')
         if not isinstance(role, str) or role not in _GEOMETRIES:
             finding('INPUT', 'UNSUPPORTED_ROLE', raw, 'Unknown semantic role: ' + _text(role), 'Use one of the eight business roles or ROAD context.')
-        if not isinstance(identity, str) or not identity.strip() or not isinstance(code, str) or not code.strip():
+        unnumbered_source = (isinstance(raw.get('properties'), dict) and _unnamed_source_premise(raw)
+                             and not _text(raw['properties'].get('CODE')))
+        if (not isinstance(identity, str) or not identity.strip() or not isinstance(code, str)
+                or (not code.strip() and not unnumbered_source)):
             finding('IDENTITY', 'MISSING_ID_OR_CODE', raw, 'ID and code must be nonempty strings.', 'Assign a stable UUID and a role-specific code.')
         else:
             identities[identity].append(raw)
-            codes[(_text(role), code)].append(raw)
+            if code.strip():
+                codes[(_text(role), code)].append(raw)
+            else:
+                finding('PROVENANCE', 'SOURCE_PREMISE_CODE_UNCONFIRMED', raw,
+                        'Source premise has a stable UUID/HANDLE but no confirmed business code.',
+                        'Obtain the business identifier; retain the source premise without inventing a code.', 'REVIEW')
         props = raw.get('properties')
         if not isinstance(props, dict):
             finding('INPUT', 'INVALID_PROPERTIES', raw, 'properties must be a mapping.', 'Capture complete property records.')
@@ -256,6 +264,10 @@ def assess_design(snapshot, options=None):
                 finding('PROVENANCE', 'INCOMPLETE_CAD_PROVENANCE', raw, 'CAD origin lacks HANDLE or SOURCE_LAYER; captured geometry is not original-source evidence.', 'Recover the original entity reference and source layer.', 'REVIEW')
             elif origin in ('MANUAL', 'PLANNED'):
                 finding('PROVENANCE', 'DESIGN_ASSET_REQUIRES_REVIEW', raw, origin + ' object is a design addition; it is not surveyed CAD evidence.', 'Review geometry, specification and design authorization before construction use.', 'REVIEW')
+            if _text(props.get('fw_revision_evidence')):
+                finding('PROVENANCE', 'DESIGN_REVISION_REQUIRES_REVIEW', raw,
+                        'Current geometry is an approved draft scenario; original CAD provenance is retained separately.',
+                        'Review the recorded source conflict and design revision before engineering acceptance.', 'REVIEW')
     for group in identities.values():
         if len(group) > 1:
             for row in group:
@@ -301,12 +313,16 @@ def assess_design(snapshot, options=None):
     findings.sort(key=lambda f: (f['severity'] != 'BLOCKER', f['rule_id'], f['object_id'], f['issue_code'], f['id']))
     for name, title, severity, scope, basis in _RULES:
         matched = [f for f in findings if f['rule_id'] == 'FW-A-' + name]
-        status = 'FAIL' if matched else 'UNASSESSED' if name in skipped else 'PASS'
+        status = ('FAIL' if any(f['severity'] == 'BLOCKER' for f in matched) else
+                  'UNASSESSED' if name in skipped else 'UNVERIFIABLE' if matched else 'PASS')
         result['checks'].append(dict(id='FW-A-' + name, title=title, status=status,
             severity='BLOCKER' if any(f['severity'] == 'BLOCKER' for f in matched) else severity,
             scope=scope, basis=basis, findings=len(matched)))
     for name, title, scope, basis, recommendation in _UNASSESSED:
-        check = dict(id='FW-A-' + name, title=title, status='UNASSESSED', severity='REVIEW', scope=scope, basis=basis)
+        from .review_evidence import GAP_REQUIREMENTS
+        required = GAP_REQUIREMENTS['FW-A-' + name]
+        check = dict(id='FW-A-' + name, title=title, status='UNASSESSED', severity='REVIEW', scope=scope, basis=basis,
+                     required_evidence=list(required), missing_evidence=list(required))
         result['checks'].append(check)
         result['unassessed'].append(dict(check, recommendation=recommendation))
     for name in sorted(skipped):
@@ -314,6 +330,15 @@ def assess_design(snapshot, options=None):
         result['unassessed'].append(dict(id='FW-A-' + name, title=title, status='UNASSESSED', severity=severity,
             scope=scope, basis='Unsafe or malformed inputs prevented evaluation. ' + basis,
             recommendation='Repair blockers and rerun this assessment.'))
+    try:
+        from .evidence_loop import augment_assurance
+        augment_assurance(ordered, result)
+    except Exception as exc:
+        # A malformed zone must not hide the other checks or pretend TOP-004 passed.
+        result['checks'].append(dict(id='TOP-004', title='服务对象位于证据关联的服务区域',
+            status='UNASSESSED', severity='REVIEW', findings=0, basis='Malformed zone inputs prevented evaluation.'))
+        result['unassessed'].append(dict(id='TOP-004', status='UNASSESSED',
+            recommendation='Repair zone inputs and rerun TOP-004: '+type(exc).__name__))
     blockers = sum(f['severity'] == 'BLOCKER' for f in findings)
     result['release_allowed'] = blockers == 0
     result['status'] = 'BLOCKED' if blockers else 'REVIEW_REQUIRED'
@@ -321,6 +346,7 @@ def assess_design(snapshot, options=None):
         review_findings=len(findings) - blockers, findings=len(findings),
         rules_total=len(result['checks']), rules_pass=sum(c['status'] == 'PASS' for c in result['checks']),
         rules_fail=sum(c['status'] == 'FAIL' for c in result['checks']),
+        rules_unverifiable=sum(c['status'] == 'UNVERIFIABLE' for c in result['checks']),
         rules_unassessed=sum(c['status'] == 'UNASSESSED' for c in result['checks']),
         origins=dict(sorted(provenance.items())), asset_status=dict(sorted(lifecycle.items())),
         planned_objects=lifecycle['PLANNED'], approval='NOT_ASSESSED',

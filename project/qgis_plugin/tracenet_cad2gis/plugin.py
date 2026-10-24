@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from pathlib import Path
-import sys
 
 from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import QAction
@@ -154,11 +153,9 @@ class TraceNetPlugin:
 
     @staticmethod
     def _design_plugin_class():
-        from .bootstrap import resolve_engine_root
+        from .bootstrap import prepare_engine_imports
 
-        root = resolve_engine_root()
-        if str(root) not in sys.path:
-            sys.path.insert(0, str(root))
+        prepare_engine_imports()
         from qgis_plugin.cad2gis_design.plugin import DesignReviewPlugin
 
         return DesignReviewPlugin

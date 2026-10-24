@@ -24,7 +24,7 @@ test('topology intake reports every missing evidence role', () => {
     'plan_de_baie',
     'synoptique',
   ])
-  assert.match(result.errors.plan_de_baie, /机架|Plan de Baie/)
+  assert.match(result.errors.plan_de_baie, /Rack termination plan/)
 })
 
 
@@ -47,7 +47,7 @@ test('topology intake enforces role formats and rejects duplicate filenames', ()
     synoptique: namedFile('synoptique.xlsx'),
   })
   assert.equal(duplicate.valid, false)
-  assert.match(duplicate.errors.plan_de_baie, /重复/)
+  assert.match(duplicate.errors.plan_de_baie, /duplicates/)
 })
 
 
@@ -67,14 +67,14 @@ test('complete role selection is ready to upload', () => {
 test('topology status gives an actionable next step without pretending data is ready', () => {
   assert.deepEqual(topologyStatusPresentation('REGISTERED'), {
     tone: 'pending',
-    label: '资料已登记',
-    action: '构建拓扑',
-    reason: '五类资料已通过预检，尚未生成拓扑包。',
+    label: 'Evidence registered',
+    action: 'Build topology',
+    reason: 'Five evidence sources passed preflight. Build the topology package next.',
   })
   assert.equal(topologyStatusPresentation('BUILDING').action, null)
-  assert.equal(topologyStatusPresentation('FAILED').action, '重新构建')
-  assert.equal(topologyStatusPresentation('INVALID').action, '重新构建')
-  assert.equal(topologyStatusPresentation('NOT_CONFIGURED').action, '补充资料')
+  assert.equal(topologyStatusPresentation('FAILED').action, 'Rebuild topology')
+  assert.equal(topologyStatusPresentation('INVALID').action, 'Rebuild topology')
+  assert.equal(topologyStatusPresentation('NOT_CONFIGURED').action, 'Add evidence')
 })
 
 

@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "verified_installed_files": 1787,
+  "changed_members": [
+    "engine/qgis_plugin/cad2gis_design/workbench/theme.py",
+    "engine/qgis_plugin/cad2gis_design/workbench/map_guide.py",
+    "engine/qgis_plugin/cad2gis_design/workbench/chat_widgets.py",
+    "engine/qgis_plugin/cad2gis_design/workbench/agent_chat.py",
+    "engine/qgis_plugin/cad2gis_design/workbench/agent_bridge.py",
+    "engine/qgis_plugin/cad2gis_design/workbench/agent_evidence.py",
+    "engine/qgis_plugin/cad2gis_design/workbench/icons/chevron-down.svg",
+    "engine/qgis_plugin/cad2gis_design/workbench/icons/chevron-up.svg",
+    "engine/cad2gis/agent/client.py",
+    "engine/cad2gis/agent/protocol.py",
+    "dialog.py"
+  ],
+  "missing": [],
+  "mismatches": [],
+  "verified_source_files": 11,
+  "sha256": "9f7e302f236b647447290a0f8915edd39695bd53185fe096811eea26efbd7862"
+}

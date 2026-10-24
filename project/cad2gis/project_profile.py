@@ -414,6 +414,7 @@ def apply_project_profile(
     infrastructure_delivery_config: Optional[Dict[str, Any]] = None,
     status_inference_config: Optional[Dict[str, Any]] = None,
     review_features: Optional[List[GISFeature]] = None,
+    measurement_epsg: Optional[int] = None,
 ) -> Tuple[List[ManifestRecord], Dict[str, Any]]:
     """Apply safe fills and return manifest plus a field-level audit report."""
     previous_manifest = previous_manifest or {}
@@ -451,7 +452,8 @@ def apply_project_profile(
     ):
         from .rooted_network_delivery import finalize_rooted_network_delivery
         rooted_report = finalize_rooted_network_delivery(
-            features, rooted_project_code,
+            features, rooted_project_code, geometry_epsg=geometry_epsg,
+            measurement_epsg=measurement_epsg,
         )
 
     multi_root_report = None
@@ -635,7 +637,8 @@ def apply_project_profile(
         # and all field provenance remain intact.
         from .rooted_network_delivery import finalize_rooted_network_delivery
         rooted_report = finalize_rooted_network_delivery(
-            features, rooted_project_code,
+            features, rooted_project_code, geometry_epsg=geometry_epsg,
+            measurement_epsg=measurement_epsg,
         )
 
     # Strict topology/source finalizers run before scoped status defaults and

@@ -9,12 +9,16 @@ identifiers, footprints and ports remain provenance throughout normalisation.
 from __future__ import annotations
 
 import json
+import math
 import re
 from collections import defaultdict, deque
+from functools import lru_cache
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
+from pyproj import CRS, Transformer
 from shapely import wkt as shapely_wkt
 from shapely.geometry import LineString, MultiPoint, Point
+from shapely.ops import transform as transform_geometry
 
 from .models import GISFeature
 from .delivery_overrides import profile_source_conflict
@@ -58,6 +62,66 @@ def _apply_fields(feature: GISFeature, changes: Dict[str, Any], rule: str) -> bo
 
 def _source_handle(feature: GISFeature) -> str:
     return _text(_props(feature).get("SOURCE_HANDLE") or feature.handle)
+
+
+def _identity_geometry(geometry):
+    return geometry
+
+
+def _delivery_measurement(features, geometry_epsg, metres, unknown_crs_tolerance, measurement_epsg=None):
+    """Return a contact radius and a non-mutating local metric geometry view.
+
+    Measure declared coordinates in a local azimuthal equidistant plane. This
+    avoids both unequal geographic axis scales and projected scale distortion
+    (notably Web Mercator). Stored geometries and source port coordinates stay
+    in their delivery CRS. Unknown CRS retains the legacy coordinate-unit gate.
+    """
+    if geometry_epsg is None:
+        return unknown_crs_tolerance, _identity_geometry
+    crs = CRS.from_epsg(measurement_epsg or geometry_epsg)
+    if not (crs.is_projected or crs.is_geographic):
+        raise ValueError("Rooted delivery requires a projected or geographic CRS")
+    point = next((item.geometry.representative_point() for item in features
+                  if item.geometry is not None and not item.geometry.is_empty), None)
+    if point is None:
+        return unknown_crs_tolerance, _identity_geometry
+    to_source = (Transformer.from_crs(geometry_epsg, crs, always_xy=True)
+                 if crs != CRS.from_epsg(geometry_epsg) else None)
+    if to_source is not None:
+        point = transform_geometry(to_source.transform, point)
+    to_wgs84 = Transformer.from_crs(crs, 4326, always_xy=True)
+    longitude, latitude = to_wgs84.transform(point.x, point.y)
+    metric_crs = CRS.from_proj4(
+        f"+proj=aeqd +lat_0={latitude} +lon_0={longitude} +datum=WGS84 +units=m"
+    )
+    transformer = Transformer.from_crs(crs, metric_crs, always_xy=True)
+    # A projected straight source segment generally becomes a curve in the
+    # measuring plane. Densify only the measurement copy, otherwise joining
+    # transformed endpoints can manufacture millimetre gaps along long lines.
+    unit_factor = float(crs.axis_info[0].unit_conversion_factor)
+    segment_length = 10.0 / (6_371_000.0 * unit_factor if crs.is_geographic else unit_factor)
+    period = 2 * math.pi / unit_factor if crs.is_geographic else None
+
+    def unwrap(x, y, z=None):
+        def longitude_near_anchor(value):
+            return point.x + (value - point.x + period / 2) % period - period / 2
+        adjusted = (tuple(longitude_near_anchor(value) for value in x)
+                    if hasattr(x, '__iter__') else longitude_near_anchor(x))
+        return (adjusted, y) if z is None else (adjusted, y, z)
+
+    @lru_cache(maxsize=4096)
+    def measure(geometry):
+        # Recover source vertices before densification: target-CRS straight
+        # interpolation would otherwise invent gaps along long source lines.
+        if to_source is not None:
+            geometry = transform_geometry(to_source.transform, geometry)
+        if not geometry.is_empty and not all(math.isfinite(value) for value in geometry.bounds):
+            raise ValueError("Geometry cannot be measured in the declared delivery CRS")
+        if period is not None:
+            geometry = transform_geometry(unwrap, geometry)
+        return transform_geometry(transformer.transform, geometry.segmentize(segment_length))
+
+    return metres, measure
 
 
 def root_device_ownership_geometry(feature: GISFeature):
@@ -107,6 +171,7 @@ def _device_for_endpoint(
     endpoint: Point,
     devices: Iterable[GISFeature],
     tolerance: float,
+    measure=_identity_geometry,
 ) -> Optional[GISFeature]:
     candidates: List[Tuple[int, float, str, GISFeature]] = []
     priority = {"SITE": 0, "BOITE": 1, "IMB": 2}
@@ -132,13 +197,17 @@ def _device_for_endpoint(
                 try:
                     footprint = shapely_wkt.loads(footprint_wkt)
                     if not footprint.is_empty:
+                        # Raw source footprint evidence can intentionally retain
+                        # CAD coordinates. An unmeasurable optional footprint
+                        # cannot own a port in the delivery CRS; keep its WKT.
+                        measure(footprint)
                         footprint_candidates.append(footprint)
                 except Exception:
                     pass
             match_geometry = min(
-                footprint_candidates, key=lambda item: endpoint.distance(item)
+                footprint_candidates, key=lambda item: measure(endpoint).distance(measure(item))
             )
-        distance = float(endpoint.distance(match_geometry))
+        distance = float(measure(endpoint).distance(measure(match_geometry)))
         if distance <= tolerance:
             candidates.append((priority.get(_layer(device), 9), distance, _source_handle(device), device))
     return min(candidates, default=(0, 0.0, "", None))[3]
@@ -425,6 +494,7 @@ def connect_fdt_sites_to_owned_cables(
     }
 def _collapse_site_footprint_to_logical_node(
     features: List[GISFeature], tolerance: float,
+    measure=_identity_geometry,
 ) -> Dict[str, Any]:
     """Convert a source rack footprint to a rooted-network SITE point.
 
@@ -494,7 +564,7 @@ def _collapse_site_footprint_to_logical_node(
         endpoint_candidates = []
         for endpoint_index in (0, -1):
             endpoint = Point(coords[endpoint_index])
-            if float(endpoint.distance(footprint)) <= tolerance:
+            if float(measure(endpoint).distance(measure(footprint))) <= tolerance:
                 endpoint_candidates.append((endpoint_index, endpoint))
         if len(endpoint_candidates) != 1:
             continue
@@ -526,6 +596,7 @@ def _collapse_site_footprint_to_logical_node(
     }
 def _build_rooted_cable_tree(
     features: List[GISFeature], tolerance: float,
+    measure=_identity_geometry,
 ) -> Tuple[Dict[int, Tuple[GISFeature, GISFeature]], List[str]]:
     devices = [item for item in features if _layer(item) in {"SITE", "BOITE", "IMB"}]
     cables = [item for item in features if _layer(item) == "CABLE"]
@@ -546,8 +617,8 @@ def _build_rooted_cable_tree(
             unresolved.append(_source_handle(cable))
             continue
         coords = list(geometry.coords)
-        start = _device_for_endpoint(Point(coords[0]), devices, tolerance)
-        end = _device_for_endpoint(Point(coords[-1]), devices, tolerance)
+        start = _device_for_endpoint(Point(coords[0]), devices, tolerance, measure)
+        end = _device_for_endpoint(Point(coords[-1]), devices, tolerance, measure)
         linked_imbs = service_imbs.get(_source_handle(cable), []) + service_imbs.get(_text(cable.handle), [])
         linked_imbs = list({id(item): item for item in linked_imbs}.values())
         # A building service relation may terminate at the last BOITE while
@@ -563,7 +634,8 @@ def _build_rooted_cable_tree(
             unresolved.append(_source_handle(cable))
             continue
         endpoint_devices[id(cable)] = (start, end)
-        length = float(geometry.length)
+        measured_line = measure(geometry)
+        length = float(measured_line.length)
         interior_devices[id(cable)] = sorted(
             (
                 device for device in devices
@@ -572,10 +644,10 @@ def _build_rooted_cable_tree(
                 and device.geometry is not None
                 and not device.geometry.is_empty
                 and device.geometry.geom_type == "Point"
-                and float(device.geometry.distance(geometry)) <= tolerance
-                and tolerance < float(geometry.project(device.geometry)) < length - tolerance
+                and float(measure(device.geometry).distance(measured_line)) <= tolerance
+                and tolerance < float(measured_line.project(measure(device.geometry))) < length - tolerance
             ),
-            key=lambda device: (float(geometry.project(device.geometry)), _source_handle(device)),
+            key=lambda device: (float(measured_line.project(measure(device.geometry))), _source_handle(device)),
         )
         adjacency[id(start)].append((cable, end))
         adjacency[id(end)].append((cable, start))
@@ -624,8 +696,9 @@ def _cable_role(upstream: GISFeature, downstream: GISFeature) -> Optional[str]:
 
 def _orient_and_code_cables(
     features: List[GISFeature], project_code: str, tolerance: float,
+    measure=_identity_geometry,
 ) -> Tuple[Dict[int, Tuple[GISFeature, GISFeature]], List[str]]:
-    oriented, unresolved = _build_rooted_cable_tree(features, tolerance)
+    oriented, unresolved = _build_rooted_cable_tree(features, tolerance, measure)
     prefixes = {"TRANSPORT": "CTR", "DISTRIBUTION": "CDI", "RACCORDEMENT": "CDR"}
     groups: Dict[str, List[GISFeature]] = defaultdict(list)
     for feature in (item for item in features if _layer(item) == "CABLE"):
@@ -652,7 +725,7 @@ def _orient_and_code_cables(
             unresolved.append(_source_handle(feature))
             continue
         coords = list(feature.geometry.coords)
-        if Point(coords[0]).distance(upstream.geometry) > tolerance:
+        if measure(Point(coords[0])).distance(measure(upstream.geometry)) > tolerance:
             feature.geometry = LineString(list(reversed(coords)))
         props["DIRECTION_EVIDENCE"] = "BFS_FROM_UNIQUE_SITE_ROOT"
         props["TOPOLOGY_STATUS"] = "ROOT_ORIENTED"
@@ -670,6 +743,7 @@ def _fill_references(
     oriented: Dict[int, Tuple[GISFeature, GISFeature]],
     project_code: str,
     tolerance: float,
+    measure=_identity_geometry,
 ) -> None:
     explicit_pm_codes = [
         _text(_props(item).get("CODE"))
@@ -702,16 +776,17 @@ def _fill_references(
             geometry = cable.geometry
             if geometry is None or geometry.is_empty or geometry.geom_type != "LineString":
                 continue
-            length = float(geometry.length)
+            measured_line = measure(geometry)
+            length = float(measured_line.length)
             for device in devices:
                 point = device.geometry
                 if point is None or point.is_empty or point.geom_type != "Point":
                     continue
-                if float(point.distance(geometry)) > tolerance:
+                if float(measure(point).distance(measured_line)) > tolerance:
                     continue
                 touching_cables[id(device)].append(cable)
-                measure = float(geometry.project(point))
-                if tolerance < measure < length - tolerance:
+                position = float(measured_line.project(measure(point)))
+                if tolerance < position < length - tolerance:
                     interior_incoming[id(device)].append(cable)
     for feature in features:
         layer, original = _layer(feature), _props(feature)
@@ -758,11 +833,11 @@ def _fill_references(
             if service_boite is None and access_cable is not None and feature.geometry is not None:
                 service_candidates = sorted(
                     (
-                        (float(feature.geometry.distance(pbo.geometry)), _source_handle(pbo), pbo)
+                        (float(measure(feature.geometry).distance(measure(pbo.geometry))), _source_handle(pbo), pbo)
                         for pbo in pbo_devices
                         if pbo.geometry is not None
                         and not pbo.geometry.is_empty
-                        and float(pbo.geometry.distance(access_cable.geometry)) <= tolerance
+                        and float(measure(pbo.geometry).distance(measure(access_cable.geometry))) <= tolerance
                     ),
                     key=lambda item: (item[0], item[1]),
                 )
@@ -774,7 +849,8 @@ def _fill_references(
                     service_distance, _, service_pbo = service_candidates[0]
                     props["BPE_CODE"] = _text(_props(service_pbo).get("CODE"))
                     props["SERVICE_BOITE_EVIDENCE"] = "LAST_PBO_ON_ACCESS_CABLE"
-                    props["SERVICE_BOITE_DISTANCE"] = service_distance
+                    # Preserve this existing field's delivery-coordinate units.
+                    props["SERVICE_BOITE_DISTANCE"] = float(feature.geometry.distance(service_pbo.geometry))
         elif layer == "CABLE":
             if explicit_pm_code:
                 props["REF_PM"] = explicit_pm_code
@@ -807,23 +883,29 @@ def _fill_references(
 def finalize_rooted_network_delivery(
     features: List[GISFeature],
     project_code: str,
-    endpoint_tolerance: float = 1e-7,
+    endpoint_tolerance: Optional[float] = None,
+    *,
+    geometry_epsg: Optional[int] = None,
+    measurement_epsg: Optional[int] = None,
 ) -> Dict[str, Any]:
     """Apply project identity, root direction and legal references.
 
-    ``endpoint_tolerance`` defaults to a sub-centimetre-scale angular tolerance
-    after WGS84 reprojection.  Tests using source coordinates may pass a larger
-    explicit value; exact noded endpoints require no guessing.
+    With a declared CRS the default contact radius is measured as 1 cm in a
+    local metric view. An explicit ``endpoint_tolerance`` is already in geometry
+    units. Without CRS evidence retain the legacy 1e-7 exact-contact gate.
     """
     project_code = _text(project_code)
     if not project_code:
         raise ValueError("project_code is required for rooted delivery")
+    measure = _identity_geometry
+    if endpoint_tolerance is None:
+        endpoint_tolerance, measure = _delivery_measurement(features, geometry_epsg, 0.01, 1e-7, measurement_epsg)
     site_logical_node = _collapse_site_footprint_to_logical_node(
-        features, endpoint_tolerance,
+        features, endpoint_tolerance, measure,
     )
     _standardize_device_codes(features, project_code)
-    oriented, unresolved = _orient_and_code_cables(features, project_code, endpoint_tolerance)
-    _fill_references(features, oriented, project_code, endpoint_tolerance)
+    oriented, unresolved = _orient_and_code_cables(features, project_code, endpoint_tolerance, measure)
+    _fill_references(features, oriented, project_code, endpoint_tolerance, measure)
     source_conflicts = []
     for feature in features:
         raw = _props(feature).get("PROFILE_CONFLICTS_JSON") or "[]"
@@ -841,6 +923,10 @@ def finalize_rooted_network_delivery(
         "oriented_cables": len(oriented),
         "unresolved_cables": unresolved,
         "source_conflicts": source_conflicts,
+        "geometry_epsg": geometry_epsg,
+        "measurement_epsg": measurement_epsg or geometry_epsg,
+        "endpoint_tolerance": endpoint_tolerance,
+        "endpoint_tolerance_units": "m" if measure is not _identity_geometry else "geometry_units",
     }
 
 
@@ -848,6 +934,9 @@ def complete_rooted_infrastructure(
     features: List[GISFeature],
     project_code: str,
     confirmation_source: str,
+    *,
+    geometry_epsg: Optional[int] = None,
+    measurement_epsg: Optional[int] = None,
 ) -> Dict[str, int]:
     """Rebuild confirmed carrier links after unresolved branches are removed.
 
@@ -871,7 +960,8 @@ def complete_rooted_infrastructure(
         confirmed_encasement=True,
         confirmation_source=confirmation_source,
     )
-    finalize_rooted_network_delivery(features, project_code)
+    finalize_rooted_network_delivery(features, project_code, geometry_epsg=geometry_epsg,
+                                    measurement_epsg=measurement_epsg)
     return {
         "retained_post_quarantine": 0,
         "discarded_pre_quarantine": len(discarded),
@@ -884,6 +974,8 @@ def quarantine_unresolved_rooted_features(
     review_features: List[GISFeature],
     *,
     allowed_pending_original_ids: Iterable[str] = (),
+    geometry_epsg: Optional[int] = None,
+    measurement_epsg: Optional[int] = None,
 ) -> Dict[str, int]:
     """Move unproven rooted-network objects out of the formal eight layers.
 
@@ -910,12 +1002,13 @@ def quarantine_unresolved_rooted_features(
         item for item in formal_features
         if _layer(item) == "CABLE" and _source_handle(item) not in removed_cable_handles
     ]
+    contact_tolerance, measure = _delivery_measurement(formal_features, geometry_epsg, 0.001, 1e-8, measurement_epsg)
     disconnected_boites = {
         id(item) for item in formal_features if _layer(item) == "BOITE" and (
             item.geometry is None or item.geometry.is_empty
             or not any(
                 cable.geometry is not None
-                and item.geometry.distance(cable.geometry) <= 1e-8
+                and measure(item.geometry).distance(measure(cable.geometry)) <= contact_tolerance
                 for cable in formal_cables
             )
         )

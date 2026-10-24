@@ -1,0 +1,119 @@
+{
+  "status": "PASS",
+  "qgis_projects": [
+    {
+      "project": "Indonesia-fiberweave.qgz",
+      "layers": 8,
+      "features": 971,
+      "valid": true,
+      "relative_sources": true
+    },
+    {
+      "project": "Indonesia-gdal.qgz",
+      "layers": 16,
+      "features": 9652,
+      "valid": true,
+      "relative_sources": true
+    },
+    {
+      "project": "Indonesia-mola.qgz",
+      "layers": 8,
+      "features": 1150,
+      "valid": true,
+      "relative_sources": true
+    },
+    {
+      "project": "Indonesia-qgis_native.qgz",
+      "layers": 15,
+      "features": 9592,
+      "valid": true,
+      "relative_sources": true
+    },
+    {
+      "project": "Indonesia-runker.qgz",
+      "layers": 16,
+      "features": 8986,
+      "valid": true,
+      "relative_sources": true
+    },
+    {
+      "project": "Indonesia-sky.qgz",
+      "layers": 9,
+      "features": 5401,
+      "valid": true,
+      "relative_sources": true
+    },
+    {
+      "project": "Indonesia-studio.qgz",
+      "layers": 17,
+      "features": 9798,
+      "valid": true,
+      "relative_sources": true
+    },
+    {
+      "project": "Indonesia-zero2.qgz",
+      "layers": 16,
+      "features": 9099,
+      "valid": true,
+      "relative_sources": true
+    },
+    {
+      "project": "Morocco-fiberweave.qgz",
+      "layers": 7,
+      "features": 125,
+      "valid": true,
+      "relative_sources": true
+    },
+    {
+      "project": "Morocco-gdal.qgz",
+      "layers": 10,
+      "features": 1437,
+      "valid": true,
+      "relative_sources": true
+    },
+    {
+      "project": "Morocco-mola.qgz",
+      "layers": 11,
+      "features": 1499,
+      "valid": true,
+      "relative_sources": true
+    },
+    {
+      "project": "Morocco-qgis_native.qgz",
+      "layers": 10,
+      "features": 1387,
+      "valid": true,
+      "relative_sources": true
+    },
+    {
+      "project": "Morocco-runker.qgz",
+      "layers": 11,
+      "features": 1272,
+      "valid": true,
+      "relative_sources": true
+    },
+    {
+      "project": "Morocco-sky.qgz",
+      "layers": 6,
+      "features": 562,
+      "valid": true,
+      "relative_sources": true
+    },
+    {
+      "project": "Morocco-studio.qgz",
+      "layers": 11,
+      "features": 1371,
+      "valid": true,
+      "relative_sources": true
+    },
+    {
+      "project": "Morocco-zero2.qgz",
+      "layers": 9,
+      "features": 1182,
+      "valid": true,
+      "relative_sources": true
+    }
+  ],
+  "script_syntax": 4,
+  "source_hashes_unchanged": true
+}

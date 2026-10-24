@@ -77,6 +77,9 @@ async def exercise(args, source, report):
         if reviewed['status'] != 'SUCCEEDED':
             raise RuntimeError(json.dumps(reviewed['error'], ensure_ascii=False))
         report['findings_page'] = (await call(client, 'get_review_findings', review_job_id=review['job_id'], limit=3))['data']
+        report['review_plan'] = (await call(client, 'get_review_plan', review_job_id=review['job_id']))['data']
+        assert report['review_plan']['engineering_approval'] is False
+        assert report['review_plan']['formal_output_modified'] is False
         report['summary_resource'] = json.loads((await client.read_resource(f"cad2gis://reviews/{review['job_id']}/summary")).contents[0].text)
         # Use an actual stored FID, never assume numbering starts at zero/one.
         import pyogrio
@@ -88,6 +91,9 @@ async def exercise(args, source, report):
             frame = pyogrio.read_dataframe(gpkg, layer=layer, fid_as_index=True, read_geometry=False)
             if len(frame):
                 report['feature_evidence'] = (await call(client, 'get_feature_evidence', conversion_job_id=state['job_id'], layer=str(layer), feature_id=int(frame.index[0])))['data']
+                report['source_evidence'] = {}
+                for kind in ('source','dimensions','lengths'):
+                    report['source_evidence'][kind] = (await call(client, 'get_source_evidence', conversion_job_id=state['job_id'], layer=str(layer), feature_id=int(frame.index[0]), kind=kind, limit=3))['data']
                 break
 
 

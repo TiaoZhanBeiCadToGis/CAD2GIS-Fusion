@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 import geopandas as gpd
+import pytest
 from shapely.geometry import Point, Polygon
 
 from cad2gis.review.adapter import load_conversion_dataset
@@ -91,6 +92,26 @@ def test_empty_values_are_one_grouped_finding_per_layer_field(review_job):
     assert findings[0].actual["affected_count"] == 100
     assert len(findings[0].actual["sample_feature_refs"]) == 10
     assert len(findings[0].feature_refs) == 100
+
+
+@pytest.mark.parametrize("infra_type,role,expected_count", [
+    ("AERIEN", "PHYSICAL_SUPPORT", 0),
+    (None, "PHYSICAL_SUPPORT", 1),
+    ("AERIEN", None, 1),
+    ("SOUTERRAIN", None, 1),
+])
+def test_pipe_composition_is_not_required_for_explicit_aerial_physical_support(
+    review_job, infra_type, role, expected_count,
+):
+    dataset = _dataset(review_job)
+    dataset.layers["INFRASTRUCTURE"] = dataset.layers["INFRASTRUCTURE"].assign(
+        TYPE=infra_type, TOPOLOGY_ROLE=role, COMPOSITION=None,
+    )
+    run = ReviewEngine().run(dataset, _catalog({"INFRASTRUCTURE": ["COMPOSITION"]}))
+    result = _evaluation(run, "CMP-005")
+    assert len(run.findings_by_rule("CMP-005")) == expected_count
+    assert result.applicable_object_count == expected_count
+    assert result.status.value == ("UNVERIFIABLE" if expected_count else "PASS")
 
 
 def test_empty_geometry_fails_geo_001(review_job):

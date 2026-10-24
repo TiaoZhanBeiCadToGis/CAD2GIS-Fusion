@@ -1,5 +1,7 @@
 # FiberWeave QGIS Plugin
 
+本轮新增：工作台“编辑”页创建工作副本后，打开 **Agent → 原图证据与校准**。可回放来源 DXF、按对象查看尺寸与几何长度、导入控制点/独立检查点、预览边界修订或校准场景。点击批准才生成独立场景并重新校核；原图与父工程保留。没有实测控制点时保持“待校准”。旧成果可绑定 SHA256 相同的原图，新转换自动附证据包。Agent 共 22 个白名单工具，不能代替人工工程批准。
+
 Install `releases/FiberWeave-QGIS.zip` through QGIS 3.44 LTR → Plugins → Manage and Install Plugins → Install from ZIP. Restart QGIS after upgrades. The package includes the shared conversion engine and portable CAD parser.
 
 The bundle includes the shared core and portable ezdxf sources. The worker uses QGIS Python. Start with the built-in offline DXF demo; DWG additionally requires AutoCAD, ODA File Converter or LibreDWG.
@@ -8,13 +10,28 @@ Conversion and spatial review use the same core as the website. Models are optio
 
 Complete installation and website startup: repository root README.md.
 
+## Agent 对话页
+
+从 ZIP 安装并启用 FiberWeave，重启 QGIS，点击功能栏 **Agent** 或右侧 **Agent** 标签页。即使不是 FiberWeave 转换工程，也能查询普通图层/选择及进行临时分析。
+
+1. **设置** → 选择供应商，填写 API URL、模型 ID 和本次会话密钥（或环境变量名）。本机已有 DeepSeek Harness 时，可明确点击“从本机 DeepSeek Harness 载入本次会话密钥”；仅支持官方 DeepSeek 端点。密钥不写工程或设置文件，关闭插件后需要重新载入。
+2. DeepSeek 使用 `deepseek-flash`；`deepseek-v4-flash` 旧别名可填写。Qwen、GLM、火山方舟可用兼容端点配置，实际能力以端点响应为准。附图要开启视觉；OCR 专用模型可关闭工具调用。其他厂商未经本机实测不能当作已验证。
+3. 在地图选中对象，直接询问“现在选了什么、经纬度是多少、两点相距多少米”。也可说“向东平移12米，向南3米”；Agent 先给预览，点击 **应用提案** 后产生独立副本，可在对话中撤销。外部后续编辑会阻止不安全的撤销。
+4. 选中两个点，说“沿 highway 求最短路线、显示并依次闪烁”，然后可说“移除刚才路径层”。道路须是有已知 CRS 的线层；有向属性需可辨识，跨线默认同层相交。分析采用局部米制，范围超过100 km要求缩小区域。真实道路来源和立交关系须另核实。
+5. 说“将 highway 重投影”，未指定目标时 Agent 会询问；指定如 `EPSG:4326` 后生成独立结果。八层数量/字段、INF/PTECH、用户覆盖、利旧和候选分配关系线均可直接询问。
+6. 在编辑页创建工程工作层后，点击对话页 **审查优先级** 或 **定位待核问题**，再点击发送。Agent 调用当前快照的规则校核，区分阻断、资料缺口和未验证范围；可以定位整组问题。编辑后必须重新校核，旧计划不能继续定位或作为批准依据。
+
+**副本与分析结果是内存图层。** 保留成果请右键图层 → 导出 → 另存为 GeoPackage，再保存 QGIS 工程。关闭 Agent 不删除这些图层；显式清理只接受本会话拥有且没有后续人工修改的结果。原图层不被平移/重投影覆盖。
+
+服务关系线只表示候选分配；统计容量不是可用端口或已开通证明。窗口显示工具输入/回执和失败原因，未知字段保持未知。图层或选择在等待模型时改变会拒绝旧响应；停止后迟到请求不执行。真实在线验收入口为 `project/scripts/test_release_agent.ps1`，参数见发布说明。
+
 ## 地图功能栏与转换结果检查
 
 点击主工具栏的 **FiberWeave** 图标，在下一排展开功能按钮：
 仅显示图标，悬停显示中文提示，包括转换、打开、选择、对象检查、图元编辑、问题定位、清除、全景和底图切换。
 再次点击主图标可收起功能栏。
 
-- 未打开结果工程：仅转换、打开工程可用；悬停灰色按钮可看原因。
+- 未打开结果工程：转换、打开工程和 Agent 可用；悬停灰色按钮可看原因。
 - 转换过程中：地图和检查功能禁用。完成并自动加载结果后启用。
 - 已有结果：打开结果目录 `Shape/` 中的 QGZ，工作台自动识别同批转换清单、八层和审核报告。
 - 点选/拖框后，右侧显示对象的完整属性、来源 HANDLE 和证据字段；问题页直接读取转换报告，点击有对象引用的问题会高亮并定位。清除按钮或 Esc 清除选择并恢复之前的地图工具。

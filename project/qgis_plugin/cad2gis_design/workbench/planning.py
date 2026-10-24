@@ -6,7 +6,7 @@ from qgis.PyQt import sip
 from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QFormLayout,QLabel,
     QComboBox,QDoubleSpinBox,QSpinBox,QPushButton,QTableWidget,QTableWidgetItem,
-    QAbstractItemView,QPlainTextEdit,QProgressBar,QGroupBox,QCheckBox)
+    QAbstractItemView,QPlainTextEdit,QProgressBar,QGroupBox,QCheckBox,QScrollArea)
 from qgis.core import QgsApplication,QgsTask,QgsMapLayerProxyModel
 from qgis.gui import QgsMapLayerComboBox
 
@@ -28,6 +28,10 @@ class NetworkPlanner(QWidget):
         layout.addWidget(self.mode)
         self.hint=QLabel('读取当前 Working 图层；支持编辑缓冲区预览。场景另存为新版本。')
         self.hint.setWordWrap(True); layout.addWidget(self.hint)
+        self.parameter_scroll=QScrollArea(); self.parameter_scroll.setWidgetResizable(True)
+        self.parameter_scroll.setMinimumHeight(185); self.parameter_scroll.setMaximumHeight(330)
+        parameter_body=QWidget(); parameters=QVBoxLayout(parameter_body)
+        parameters.setContentsMargins(0,0,5,0)
         settings=QGroupBox('Network parameters'); self.settings=settings; form=QFormLayout(settings)
         self.root=QComboBox(); form.addRow('Root SITE',self.root)
         self.tolerance=QDoubleSpinBox(); self.tolerance.setRange(0,10); self.tolerance.setDecimals(3); self.tolerance.setValue(.5); self.tolerance.setSuffix(' m')
@@ -38,21 +42,23 @@ class NetworkPlanner(QWidget):
         self.roads=QgsMapLayerComboBox(); self.roads.setFilters(QgsMapLayerProxyModel.LineLayer); self.roads.setAllowEmptyLayer(True); self.roads.setLayer(None)
         self.roads.setToolTip('可选道路规划上下文；自动读取 INFRASTRUCTURE，无需重复选择。')
         form.addRow('Road context (optional)',self.roads)
-        layout.addWidget(settings)
+        parameters.addWidget(settings)
         self.growth_box=QGroupBox('Demand model · scenario assumptions'); gf=QFormLayout(self.growth_box)
         self.percent=QSpinBox(); self.percent.setRange(0,500); self.percent.setValue(100); self.percent.setSuffix(' %')
         self.fallback=QSpinBox(); self.fallback.setRange(0,100000); self.fallback.setSpecialValueText('Unknown'); self.fallback.setToolTip('仅对 NB_LOC_TOT 为空的楼宇使用；显式场景假设，不是从 CAD 提取的真实户数。')
         self.reserve=QDoubleSpinBox(); self.reserve.setRange(1,3); self.reserve.setValue(1.15); self.reserve.setSingleStep(.05)
         self.ratio=QSpinBox(); self.ratio.setRange(1,128); self.ratio.setValue(1); self.ratio.setToolTip('承载光缆的户数/芯规划比；箱体按每户一端口估算。参数不代表已完成逐纤分配。')
         for title,widget in [('Growth',self.percent),('Unknown IMB households',self.fallback),('Reserve factor',self.reserve),('Users / upstream fibre',self.ratio)]: gf.addRow(title,widget)
-        layout.addWidget(self.growth_box)
+        parameters.addWidget(self.growth_box)
         self.completion_box=QGroupBox('Routing limits'); cf=QFormLayout(self.completion_box)
         self.access=QDoubleSpinBox(); self.access.setRange(0,500); self.access.setValue(25); self.access.setSuffix(' m')
         self.maximum=QDoubleSpinBox(); self.maximum.setRange(1,50000); self.maximum.setValue(1000); self.maximum.setSuffix(' m')
         cf.addRow('Max access connector',self.access); cf.addRow('Max route length',self.maximum)
         label=QLabel('只沿 INFRASTRUCTURE / 指定道路生成候选；接入段为新设计。已有服务关系但上游断开的 IMB 保留为问题。')
-        label.setWordWrap(True); cf.addRow(label); layout.addWidget(self.completion_box)
+        label.setWordWrap(True); cf.addRow(label); parameters.addWidget(self.completion_box)
+        self.parameter_scroll.setWidget(parameter_body); layout.addWidget(self.parameter_scroll)
         buttons=QHBoxLayout(); self.run=QPushButton('校验网络连接'); self.cancel=QPushButton('取消'); self.cancel.setEnabled(False)
+        self.run.setProperty('role', 'primary')
         buttons.addWidget(self.run); buttons.addWidget(self.cancel); layout.addLayout(buttons)
         self.progress=QProgressBar(); self.progress.hide(); layout.addWidget(self.progress)
         self.summary=QLabel('尚未分析'); self.summary.setWordWrap(True); layout.addWidget(self.summary)

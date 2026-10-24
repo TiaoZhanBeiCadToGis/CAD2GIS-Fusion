@@ -1,0 +1,34 @@
+{
+  "status": "PASS",
+  "suites": [
+    {
+      "name": "agent_query_checks",
+      "status": "PASS",
+      "checks": [
+        "full-extent-not-page-sample",
+        "working-scope-no-duplicates",
+        "stable-working-identities",
+        "query-map-selection",
+        "zero-match-preserves-selection",
+        "invalid-query-refused",
+        "explicit-source-query",
+        "current-working-analysis",
+        "business-search-excludes-uuid-fragments",
+        "explicit-uuid-lookup"
+      ]
+    },
+    {
+      "name": "agent_checks",
+      "status": "PASS",
+      "checks": [
+        "geographic move approval and undo preserve Z and M and source",
+        "selection staleness and external edit undo conflict rejected",
+        "worker thread refused and US survey feet converted to metres",
+        "Mercator latitude60 move is 100 ground metres; oversized local region refused",
+        "native highway crossing route length and ordered timer highlighting",
+        "Indonesia 971 native objects analyzed, original file hashes unchanged",
+        "Morocco 125 native objects analyzed, original file hashes unchanged"
+      ]
+    }
+  ]
+}

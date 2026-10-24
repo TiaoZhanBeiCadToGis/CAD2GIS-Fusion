@@ -1,0 +1,29 @@
+{
+  "status": "PASS",
+  "unit_tests": 14,
+  "browser_tests": 10,
+  "lint": "PASS",
+  "build": "PASS",
+  "logs": [
+    {
+      "check": "web-test",
+      "sha256": "973ec36c3bc5c0bfb083c4c41c0cc093bb2863dd85a8d23e4d9017654d2be84d",
+      "log": "web-test.txt"
+    },
+    {
+      "check": "web-e2e",
+      "sha256": "e92bd64fcf35514c7dfddd1eb71a7b06ba4538dbae96fbe04e1f5dd1bc9a7fc0",
+      "log": "web-e2e.txt"
+    },
+    {
+      "check": "web-build",
+      "sha256": "b1bd4e7f5170dac96d4715ed4f5c97ad6d52e66517d3044bbcb14e49be5afea7",
+      "log": "web-build.txt"
+    },
+    {
+      "check": "web-lint",
+      "sha256": "e5f5988527d89ab12aa5aeb2ba39309437a77b00dd8949639502c40a6a94942d",
+      "log": "web-lint.txt"
+    }
+  ]
+}

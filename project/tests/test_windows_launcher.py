@@ -246,10 +246,10 @@ def test_launcher_validate_only_resolves_runtime_without_starting_server():
         REPO_ROOT / "project" / "scripts" / "start-local-model.ps1"
     )
     assert payload["health_urls"] == [
-        "http://127.0.0.1:11434/api/tags",
         "http://127.0.0.1:8000/health",
-        "http://127.0.0.1:8000/models",
+        "http://127.0.0.1:8000/api/agent/status",
     ]
+    assert payload['agent_mode'] == 'SERVER'
 
 
 @pytest.mark.skipif(
@@ -293,3 +293,45 @@ def test_launcher_starts_production_preview_without_opening_browser():
     with urlopen("http://127.0.0.1:8000/", timeout=3) as response:
         assert b'<div id="root">' in response.read()
     assert not stale_error_log.exists()
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='Windows stale-backend regression')
+@pytest.mark.parametrize('current', [False, True])
+def test_launcher_never_reuses_stale_same_workspace_backend(tmp_path, current):
+    import hashlib
+    (tmp_path / 'web/dist').mkdir(parents=True)
+    (tmp_path / 'web/dist/index.html').write_text('<title>release</title>')
+    parts = []
+    for name in ('services/conversion_api.py', 'cad2gis/managed_agent.py', 'cad2gis/api_models.py',
+                 'services/gallery_api.py', 'cad2gis/deliverable_gallery.py'):
+        target = tmp_path / 'project' / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(name.encode('ascii'))
+        parts.append(hashlib.sha256(target.read_bytes()).hexdigest())
+    revision = hashlib.sha256(':'.join(parts).encode('ascii')).hexdigest()
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            body = json.dumps({'service':'cad2gis', 'workspace':str(tmp_path), 'backend_revision':revision if current else 'old-process'}).encode()
+            self.send_response(200)
+            self.send_header('Content-Length',str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+        def log_message(self,*args): pass
+    server = ThreadingHTTPServer(('127.0.0.1',0),Handler)
+    thread = threading.Thread(target=server.serve_forever,daemon=True)
+    thread.start()
+    try:
+        script = (REPO_ROOT / 'web/start-web.ps1').read_text(encoding='utf-8-sig')
+        script = script.replace('http://127.0.0.1:8000/health',f'http://127.0.0.1:{server.server_port}/health')
+        target = tmp_path / 'web/start-web.ps1'
+        target.write_text(script,encoding='utf-8-sig')
+        result = subprocess.run(['powershell','-NoProfile','-ExecutionPolicy','Bypass','-File',str(target),'-Production','-Python',sys.executable], capture_output=True,text=True,encoding='utf-8',timeout=45)
+        if current:
+            assert result.returncode == 0, result.stderr
+            assert 'FiberWeave is ready' in result.stdout
+        else:
+            assert result.returncode != 0
+            assert 'outdated' in result.stderr
+            assert 'FiberWeave is ready' not in result.stdout
+    finally:
+        server.shutdown(); server.server_close(); thread.join(timeout=2)

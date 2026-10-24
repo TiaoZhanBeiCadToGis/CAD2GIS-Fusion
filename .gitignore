@@ -59,3 +59,8 @@ Thumbs.db
 !/releases/FiberWeave-QGIS.zip
 !/releases/FiberWeave-Web.zip
 !/releases/SHA256SUMS.txt
+
+# Local experiment runs and design-assistant session state
+/outputs/
+/.superpowers/
+/.taste-skill/

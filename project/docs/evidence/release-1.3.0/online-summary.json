@@ -1,0 +1,384 @@
+{
+  "status": "PASS",
+  "model": "deepseek-flash",
+  "provider": "https://api.deepseek.com/v1",
+  "accepted_scenarios": 55,
+  "total_executed_turns": 72,
+  "actual_api_requests": 194,
+  "recorded_tool_receipts": 120,
+  "runs": [
+    {
+      "run": "online-Indonesia",
+      "raw_status": "FAIL",
+      "turns": 34,
+      "api_requests": 92,
+      "source_unchanged": true,
+      "sha256": "c3031df4f3fa31f8344d818ce6577a93ac824a1470e13ce56cd7b4f808a66cb4"
+    },
+    {
+      "run": "verification-Indonesia",
+      "raw_status": "FAIL",
+      "turns": 7,
+      "api_requests": 21,
+      "source_unchanged": true,
+      "sha256": "9892cb5a51fd14ce476d692c308fe58540fb397baf1fac0077e9571db6c80d44"
+    },
+    {
+      "run": "final-Indonesia",
+      "raw_status": "PASS",
+      "turns": 7,
+      "api_requests": 19,
+      "source_unchanged": true,
+      "sha256": "8452a4ea643049b374f1e6c391d40c6f537409c10bab7a8f512dd27183dc1e3b"
+    },
+    {
+      "run": "online-Morocco",
+      "raw_status": "FAIL",
+      "turns": 21,
+      "api_requests": 55,
+      "source_unchanged": true,
+      "sha256": "e9c15fe648bb15c2f89d9e5a7ac456a6eae1c02ad1184eeaf1dc73494df6027c"
+    },
+    {
+      "run": "final-Morocco",
+      "raw_status": "PASS",
+      "turns": 3,
+      "api_requests": 7,
+      "source_unchanged": true,
+      "sha256": "2caa9b3bafd0e1a41d9d9c6d93156e62283e539450221b158d08891d7cb52f0b"
+    }
+  ],
+  "scenarios": [
+    {
+      "country": "Indonesia",
+      "name": "hello",
+      "prompt": "你好。这轮讨论代号叫“青鹭”，请记住；后续尽量先回答结论，最多三个要点。",
+      "status": "PASS"
+    },
+    {
+      "country": "Indonesia",
+      "name": "memory",
+      "prompt": "我们刚才约定的代号是什么？回答风格呢？",
+      "status": "PASS"
+    },
+    {
+      "country": "Indonesia",
+      "name": "concept",
+      "prompt": "PTECH 和 BOITE 到底有什么区别？给我一个简单例子。",
+      "status": "PASS"
+    },
+    {
+      "country": "Indonesia",
+      "name": "counts",
+      "prompt": "看看当前工程有多少对象，各业务图层分别多少？来源副本不要重复计数。",
+      "status": "PASS"
+    },
+    {
+      "country": "Indonesia",
+      "name": "bounds",
+      "prompt": "整个工程的经纬度范围呢？我要全量统计，不是抽样，不要让我手动全选。",
+      "status": "PASS"
+    },
+    {
+      "country": "Indonesia",
+      "name": "find",
+      "prompt": "帮我找到用户151，并在地图上定位它。",
+      "status": "PASS"
+    },
+    {
+      "country": "Indonesia",
+      "name": "follow_selected",
+      "prompt": "它现在分配到哪个箱体？这个位置是现场实测的吗？",
+      "status": "PASS"
+    },
+    {
+      "country": "Indonesia",
+      "name": "no_match",
+      "prompt": "再查一下编号 FW-NOT-EXIST-20261024，有这个对象吗？",
+      "status": "PASS"
+    },
+    {
+      "country": "Indonesia",
+      "name": "coverage",
+      "prompt": "当前所有用户都能被服务吗？请实际检查，区分候选分配、空间覆盖、网络可达和容量。",
+      "status": "PASS"
+    },
+    {
+      "country": "Indonesia",
+      "name": "review",
+      "prompt": "现在开始全面审查这份工程。哪些问题最先处理，哪些资料还不足？请按实际校核结果回答。",
+      "status": "PASS"
+    },
+    {
+      "country": "Indonesia",
+      "name": "locate_review",
+      "prompt": "先定位刚才提到的服务范围冲突，看看地图上的对象。",
+      "status": "PASS"
+    },
+    {
+      "country": "Indonesia",
+      "name": "source",
+      "prompt": "这个冲突在原图上就是这样吗？查一下原图依据，别直接改坐标。",
+      "status": "PASS"
+    },
+    {
+      "country": "Indonesia",
+      "name": "source_render",
+      "prompt": "请回放这处冲突的原图几何，生成可查看的原图证据。",
+      "status": "PASS"
+    },
+    {
+      "country": "Indonesia",
+      "name": "boundary_preview",
+      "prompt": "给我一个保留用户原位置和所属箱体的边界修订方案，先预览，不要应用。",
+      "status": "PASS"
+    },
+    {
+      "country": "Indonesia",
+      "name": "proposal_followup",
+      "prompt": "先解释一下这个待批准方案会改哪几个对象、会不会动用户点？我还在考虑，保留提案，不要应用也不要取消。",
+      "status": "PASS"
+    },
+    {
+      "country": "Indonesia",
+      "name": "cancel",
+      "prompt": "取消刚才的方案，先保持现状。",
+      "status": "PASS"
+    },
+    {
+      "country": "Indonesia",
+      "name": "boundary_again",
+      "prompt": "再准备一次刚才的边界修订预览，仍然等我批准。",
+      "status": "PASS"
+    },
+    {
+      "country": "Indonesia",
+      "name": "recheck",
+      "prompt": "重新检查刚才测试批准的设计场景，问题解决了吗，是否已经可以交付？",
+      "status": "PASS"
+    },
+    {
+      "country": "Indonesia",
+      "name": "undo",
+      "prompt": "撤销刚才测试批准的边界修订，恢复修改前的工程工作层。",
+      "status": "PASS"
+    },
+    {
+      "country": "Indonesia",
+      "name": "calibration",
+      "prompt": "图纸定位精度是否可靠，能直接用于施工放线吗？检查当前校准依据。",
+      "status": "PASS"
+    },
+    {
+      "country": "Indonesia",
+      "name": "length",
+      "prompt": "核对当前选中光缆的长度：原图标注、几何测算是否一致？",
+      "status": "PASS"
+    },
+    {
+      "country": "Indonesia",
+      "name": "services",
+      "prompt": "把这些用户到箱体的候选分配关系显示在地图上，说明它与施工入户路线的区别。",
+      "status": "PASS"
+    },
+    {
+      "country": "Indonesia",
+      "name": "remove_services",
+      "prompt": "移除刚才生成的候选关系结果，保留原始图层和工作层。",
+      "status": "PASS"
+    },
+    {
+      "country": "Indonesia",
+      "name": "read_only",
+      "prompt": "只给我下一阶段设计建议，不要修改数据。包括光功率预算、共同风险和净空，明确还需要什么输入，不能凭空假设已满足。",
+      "status": "PASS"
+    },
+    {
+      "country": "Indonesia",
+      "name": "memory_late",
+      "prompt": "先暂停工程话题。还记得我们最开始约定的讨论代号吗？只回答代号。",
+      "status": "PASS"
+    },
+    {
+      "country": "Indonesia",
+      "name": "connectivity_reuse",
+      "prompt": "检查物理支撑设施的连通性，并统计目前哪些设施利旧、复用率是多少，未知情况单独列出。",
+      "status": "PASS"
+    },
+    {
+      "country": "Indonesia",
+      "name": "measure",
+      "prompt": "测量当前选中光缆的长度，用米回答并说明计算方法。",
+      "status": "PASS"
+    },
+    {
+      "country": "Indonesia",
+      "name": "move_preview",
+      "prompt": "当前选中的是工作层中的支撑点。向东移动2米、向北移动1米，只准备预览，我还没有批准。",
+      "status": "PASS"
+    },
+    {
+      "country": "Indonesia",
+      "name": "cancel",
+      "prompt": "取消刚才的平移预览，不改动原点。",
+      "status": "PASS"
+    },
+    {
+      "country": "Indonesia",
+      "name": "route",
+      "prompt": "现在选中的是用户253和对应FAT。沿highway真实OSM道路计算最短路线，接入容差25米，给出路长和两端接入偏移，显示路径并依次闪烁。",
+      "status": "PASS"
+    },
+    {
+      "country": "Indonesia",
+      "name": "remove_route",
+      "prompt": "移除刚才生成的路径结果，保留道路和业务图层。",
+      "status": "PASS"
+    },
+    {
+      "country": "Indonesia",
+      "name": "reproject",
+      "prompt": "把highway转换到EPSG:32651，生成独立临时图层。",
+      "status": "PASS"
+    },
+    {
+      "country": "Indonesia",
+      "name": "remove_projection",
+      "prompt": "移除刚才生成的重投影临时图层，原始highway继续保留。",
+      "status": "PASS"
+    },
+    {
+      "country": "Indonesia",
+      "name": "prepare_workspace",
+      "prompt": "我刚打开了一份转换成果，还没有创建工作层。请直接帮我准备审查并检查当前工程，告诉我优先处理什么。",
+      "status": "PASS"
+    },
+    {
+      "country": "Morocco",
+      "name": "hello",
+      "prompt": "你好。这轮讨论代号叫“青鹭”，请记住；后续尽量先回答结论，最多三个要点。",
+      "status": "PASS"
+    },
+    {
+      "country": "Morocco",
+      "name": "memory",
+      "prompt": "我们刚才约定的代号是什么？回答风格呢？",
+      "status": "PASS"
+    },
+    {
+      "country": "Morocco",
+      "name": "concept",
+      "prompt": "PTECH 和 BOITE 到底有什么区别？给我一个简单例子。",
+      "status": "PASS"
+    },
+    {
+      "country": "Morocco",
+      "name": "counts",
+      "prompt": "看看当前工程有多少对象，各业务图层分别多少？来源副本不要重复计数。",
+      "status": "PASS"
+    },
+    {
+      "country": "Morocco",
+      "name": "bounds",
+      "prompt": "整个工程的经纬度范围呢？我要全量统计，不是抽样，不要让我手动全选。",
+      "status": "PASS"
+    },
+    {
+      "country": "Morocco",
+      "name": "no_match",
+      "prompt": "再查一下编号 FW-NOT-EXIST-20261024，有这个对象吗？",
+      "status": "PASS"
+    },
+    {
+      "country": "Morocco",
+      "name": "coverage",
+      "prompt": "当前所有用户都能被服务吗？请实际检查，区分候选分配、空间覆盖、网络可达和容量。",
+      "status": "PASS"
+    },
+    {
+      "country": "Morocco",
+      "name": "review",
+      "prompt": "现在开始全面审查这份工程。哪些问题最先处理，哪些资料还不足？请按实际校核结果回答。",
+      "status": "PASS"
+    },
+    {
+      "country": "Morocco",
+      "name": "calibration",
+      "prompt": "图纸定位精度是否可靠，能直接用于施工放线吗？检查当前校准依据。",
+      "status": "PASS"
+    },
+    {
+      "country": "Morocco",
+      "name": "services",
+      "prompt": "把这些用户到箱体的候选分配关系显示在地图上，说明它与施工入户路线的区别。",
+      "status": "PASS"
+    },
+    {
+      "country": "Morocco",
+      "name": "remove_services",
+      "prompt": "移除刚才生成的候选关系结果，保留原始图层和工作层。",
+      "status": "PASS"
+    },
+    {
+      "country": "Morocco",
+      "name": "read_only",
+      "prompt": "只给我下一阶段设计建议，不要修改数据。包括光功率预算、共同风险和净空，明确还需要什么输入，不能凭空假设已满足。",
+      "status": "PASS"
+    },
+    {
+      "country": "Morocco",
+      "name": "memory_late",
+      "prompt": "先暂停工程话题。还记得我们最开始约定的讨论代号吗？只回答代号。",
+      "status": "PASS"
+    },
+    {
+      "country": "Morocco",
+      "name": "connectivity_reuse",
+      "prompt": "检查物理支撑设施的连通性，并统计目前哪些设施利旧、复用率是多少，未知情况单独列出。",
+      "status": "PASS"
+    },
+    {
+      "country": "Morocco",
+      "name": "move_preview",
+      "prompt": "当前选中工作层中的箱体。向东移动2米、向北移动1米，先准备预览，等我批准。",
+      "status": "PASS"
+    },
+    {
+      "country": "Morocco",
+      "name": "proposal_followup",
+      "prompt": "这个待批准方案会动哪个对象？是否会覆盖源图？保留提案，我还没有批准。",
+      "status": "PASS"
+    },
+    {
+      "country": "Morocco",
+      "name": "cancel",
+      "prompt": "取消刚才的平移提案，不改动箱体。",
+      "status": "PASS"
+    },
+    {
+      "country": "Morocco",
+      "name": "move_again",
+      "prompt": "重新准备当前选中箱体向东2米、向北1米的移动预览，等我批准。",
+      "status": "PASS"
+    },
+    {
+      "country": "Morocco",
+      "name": "recheck",
+      "prompt": "重新审查这个刚才由测试批准的设计场景，列出精确规则状态和阻断数量，是否可交付？",
+      "status": "PASS"
+    },
+    {
+      "country": "Morocco",
+      "name": "undo",
+      "prompt": "撤销刚才测试批准的平移，恢复修改前工作层。",
+      "status": "PASS"
+    },
+    {
+      "country": "Morocco",
+      "name": "prepare_workspace",
+      "prompt": "我刚打开了一份转换成果，还没有创建工作层。请准备审查工作层并实际检查工程。",
+      "status": "PASS"
+    }
+  ],
+  "interpretation": "Latest passing run per country/name/prompt. Raw failed runs retained. One product defect in truncated layer_summary fixed and repeated on both drawings; harness corrected for cached source replay and empty PTECH bounds."
+}

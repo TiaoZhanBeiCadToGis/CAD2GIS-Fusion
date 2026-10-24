@@ -1,27 +1,32 @@
-# FiberWeave 1.2.0-preview
+<p align="center"><img src="docs/assets/fiberweave.svg" width="64" alt="FiberWeave" /></p>
 
-证据驱动的通信 CAD → GIS 与工程辅助平台。网站、QGIS 插件和本地 MCP 使用同一转换核心；新增功能仍为预览版，工程输出保留审阅状态。
+# FiberWeave 1.3.0
 
-## 使用入口
+**可读，可审，可设计。** 将通信 CAD 图纸转换为带来源证据的 GIS 工程，在 QGIS 中连续完成查询、智能审查和受控辅助设计。网站、插件与 MCP 共用工程核心。
+
+![读取图纸、审查网络、工程师与 Agent 协作设计的概念插画](docs/assets/fiberweave-story.png)
+
+## 开始使用
 
 | 入口 | 使用方法 |
 |---|---|
-| [网站发行包](releases/FiberWeave-Web.zip) | 完整解压后运行 `Start-FiberWeave.cmd`；首次联网准备 Python，无需 Node.js |
 | [QGIS 插件](releases/FiberWeave-QGIS.zip) | QGIS 3.44 → 插件管理器 → 从 ZIP 安装 |
-| 源码网站 | 根目录 `Start-FiberWeave.cmd`，默认 `http://127.0.0.1:8000/` |
-| [本地 MCP](project/docs/MCP_LOCAL_GUIDE.md) | DeepSeek Harness、Cursor 等 stdio 客户端；独立安装可选依赖 |
+| [网站发行包](releases/FiberWeave-Web.zip) | 完整解压，运行 `Start-FiberWeave.cmd`；首次联网准备 Python，无需 Node.js |
+| 源码网站 | 根目录运行 `Start-FiberWeave.cmd`，默认 `http://127.0.0.1:8000/` |
+| [本地 MCP](project/docs/MCP_LOCAL_GUIDE.md) | 支持 stdio 的 Agent 客户端，共享转换、审查与证据查询工具 |
 
-DWG 需要 ODA 或受支持转换器，完整 QGIS 工程需要 QGIS。普通转换和 MCP 工具本身不需要模型密钥；自然语言由调用方 Agent 处理。发行包校验见 [SHA256SUMS.txt](releases/SHA256SUMS.txt)。
+DWG 需要 ODA 等受支持转换器；完整 QGIS 工程需要 QGIS。普通转换可离线运行。自然语言 Agent 需在设置中配置兼容 API 和模型，支持真实连接测试；密钥不写入项目。下载校验见 [SHA256SUMS.txt](releases/SHA256SUMS.txt)。
 
-## 本版能力
+## 能做什么
 
-- DWG/DXF 转换为 SITE、BOITE、PTECH、IMB、CABLE、INFRASTRUCTURE、ZPM、ZNRO 八类图层，保留字段和原始 HANDLE 证据。
-- QGIS 地图选择、对象检查、工作副本编辑、拓扑追踪、工程量、质量检查与审阅出图。
-- 真实命令协议 1.12 与可信宿主注册；精确预览、人工批准、事务回执和显式恢复。
-- MCP 检查、转换、任务取消、规则审查与精确证据查询；中英法词汇查询返回待复核候选。
-- 已有有限多方案设计与 ECHO 研究核心；结果不等于完整施工设计或全局最优。
+- 转换为 SITE、BOITE、PTECH、IMB、CABLE、INFRASTRUCTURE、ZPM、ZNRO 八类业务层，保留源 HANDLE、字段依据与审计记录。
+- 对话式查询工程、定位对象、追问审查问题，区分已验证、失败和资料不足。
+- 回放原图、核对长度，预览边界修订与平移，在独立工作层批准、复查、撤销；提供服务关系、最短路和工程量辅助。
+- 浅色界面、圆角对话、中文宋体与西文衬线排版；转换窗口随宽度换行。
 
-三分支来源、新旧差异、取舍和实际验收见 [本版整合说明](project/docs/INTEGRATION_20261020.md)。词表尚未自动改写转换分类，转换 MCP 尚未开放 1.12 设计事务。未知 CRS、容量、资产编号与工程依据保持未知，模型不能代替人工批准。
+**已验证样例：印尼 971 个对象、摩洛哥 125 个对象。** 同源比较中，印尼 682/682 住户服务箱引用、43/43 光缆光学端点引用有效；两图冻结样本为 123/124（99.19%）。这是开发图纸的回顾性样本，不是整图准确率或陌生图泛化保证。[对比方法、优势与限制](project/docs/COMPARISON.md)。
+
+缺失的正式编码、容量、控制点和专业设计依据仍需补齐；模型不能代替工程批准，候选设计不等于施工成果。词表查询返回候选，转换 MCP 不开放宿主设计批准事务。
 
 ## 开发与验证
 
@@ -30,13 +35,14 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r project/requirements-mcp.txt
 .\.venv\Scripts\python.exe -m pytest project/tests -q
 pnpm.cmd --dir web install --frozen-lockfile
-pnpm.cmd --dir web lint
 pnpm.cmd --dir web test
-pnpm.cmd --dir web build
+pnpm.cmd --dir web test:e2e
 .\.venv\Scripts\python.exe project/scripts/validate_current_deliveries.py
-.\.venv\Scripts\python.exe project/scripts/build_release.py --skip-web-build
+.\.venv\Scripts\python.exe project/scripts/build_release.py
 ```
 
-推荐 Python 3.12；网站构建使用 Node.js 22.12+ 和 pnpm。不要复制其他机器的虚拟环境。网站发行包的日常使用无需前端工具链。
+推荐 Python 3.12；构建网页使用 Node.js 22.12+ 和 pnpm。运行缓存不进 Git，`releases/` 仅保留当前安装包。
 
-[使用指南](project/docs/USER_GUIDE.md) · [Profile 规则](project/docs/PROFILE_RULES.md) · [团队命令接入](project/docs/g1/TEAM_INTEGRATION_20261019.md) · [产品路线](project/docs/architecture/FiberWeave统一产品与研发路线_20260929.md)
+[使用指南](project/docs/USER_GUIDE.md) · [版本变化与实测](project/docs/RELEASE.md) · [更新 main](project/docs/PUBLISH.md) · [文档索引](project/docs/README.md)
+
+设计与开发 **Rongbo Zhao** — [RowanZhao07](https://github.com/RowanZhao07) · [团队仓库](https://github.com/TiaoZhanBeiCadToGis/CAD2GIS-Fusion)

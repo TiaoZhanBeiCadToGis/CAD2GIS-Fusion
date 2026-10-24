@@ -10,19 +10,19 @@ import { SlideDeck, Slide } from '../components/SlideDeck'
 import { getJob, cancelJob } from '../api'
 
 const stages = [
-  [8, '解析 CAD', '读取图层、块、文字、表格与原始 HANDLE'],
-  [24, '分离图纸区域', '区分物理图、原理图、图例、表格与图框'],
-  [41, '语义映射', '以图纸证据映射八个通信业务图层'],
-  [66, '拓扑重建', '处理端点、支路、设备挂接和确定性微小间隙'],
-  [83, '坐标与字段', '仅应用明确 CRS 和有来源的项目字段'],
-  [93, '写入 GIS', '生成 GeoPackage / Shapefile / GeoJSON'],
-  [98, '质量与审计', '输出健康检查、复核队列和证据报告'],
+  [8, 'Parse CAD', 'Read layers, blocks, text, tables and source handles'],
+  [24, 'Separate drawing regions', 'Separate physical plans, schematics, legends, tables and borders'],
+  [41, 'Map semantics', 'Map drawing evidence to eight telecom asset layers'],
+  [66, 'Rebuild topology', 'Resolve endpoints, branches, attachments and verified small gaps'],
+  [83, 'Coordinates and attributes', 'Apply declared coordinate systems and sourced project fields'],
+  [93, 'Write GIS', 'Write GeoPackage / Shapefile / GeoJSON'],
+  [98, 'Quality and audit', 'Export structural checks, review queues and evidence reports'],
 ]
 
 function timeLabel(seconds) {
-  if (!Number.isFinite(seconds) || seconds < 0) return '计算中'
-  if (seconds < 60) return `约 ${Math.max(1, Math.round(seconds))} 秒`
-  return `约 ${Math.ceil(seconds / 60)} 分钟`
+  if (!Number.isFinite(seconds) || seconds < 0) return 'Estimating'
+  if (seconds < 60) return `About ${Math.max(1, Math.round(seconds))} s`
+  return `About ${Math.ceil(seconds / 60)} min`
 }
 
 function ProcessPage() {
@@ -56,14 +56,14 @@ function ProcessPage() {
   }, [jobId])
 
   const eta = useMemo(() => {
-    if (!job || job.status === 'queued' || job.progress < 8) return '等待可用样本'
-    if (job.status === 'completed') return '已完成'
-    if (['failed', 'cancelled'].includes(job.status)) return '已停止'
+    if (!job || job.status === 'queued' || job.progress < 8) return 'Waiting for progress'
+    if (job.status === 'completed') return 'Complete'
+    if (['failed', 'cancelled'].includes(job.status)) return 'Stopped'
     const elapsed = Number(job.elapsed_seconds || 0)
     return timeLabel((elapsed / Math.max(job.progress, 1)) * (100 - job.progress))
   }, [job])
 
-  const statusLabel = ({ queued: '队列中', running: '处理中', completed: '已完成', failed: '失败', cancelled: '已取消' })[job?.status] || '连接中'
+  const statusLabel = ({ queued: 'Queued', running: 'Processing', completed: 'Complete', failed: 'Failed', cancelled: 'Cancelled' })[job?.status] || 'Connecting'
   const rulesFallback = job?.result?.stats?.llm_context?.status === 'rules_fallback' || job?.logs?.some(row => row.message.includes('已自动改用既有规则'))
 
   return (
@@ -72,51 +72,51 @@ function ProcessPage() {
       <div className="process-shell">
         <Slide id="process-overview" data-page-screen data-first-screen>
         <div className="process-heading">
-          <div><span className="page-kicker">SEMANTIC RECONSTRUCTION</span><h1 className="hero-title"><span className="title-mask"><span className="title-line">{job?.status === 'completed' ? <>图纸已转换，<br />进入结果复核。</> : ['failed', 'cancelled'].includes(job?.status) ? <>转换已停止，<br />运行记录已保留。</> : <>正在把图纸<br />重建为网络。</>}</span></span></h1></div>
+          <div><span className="page-kicker">SEMANTIC RECONSTRUCTION</span><h1 className="hero-title"><span className="title-mask"><span className="title-line">{job?.status === 'completed' ? <>Drawing converted.<br />Ready for review.</> : ['failed', 'cancelled'].includes(job?.status) ? <>Conversion stopped.<br />Run history saved.</> : <>Rebuilding your drawing<br />as a network.</>}</span></span></h1></div>
           <div className={`job-state ${job?.status || 'loading'}`}><i />{statusLabel}</div>
         </div>
 
         <div className="process-layout" data-hero-reveal>
           <section className="process-visual-card">
             <div className="pipeline-graphic" data-parallax aria-hidden="true"><span>CAD</span><i /><span>SEMANTIC</span><i /><span>GIS</span></div>
-            <p className="pipeline-caption">流程示意 · 实际状态以服务端日志为准</p>
+            <p className="pipeline-caption">Pipeline overview / Live status comes from server logs</p>
             {job?.status === 'running' && <div className="scan-band" />}
-            <div className="visual-label"><span>PIPELINE STATUS</span><b>{job?.message || '正在连接转换服务'}</b></div>
+            <div className="visual-label"><span>PIPELINE STATUS</span><b>{job?.message || 'Connecting to the conversion service'}</b></div>
             <div className="coordinate-readout">SOURCE EVIDENCE / HANDLE / TOPOLOGY</div>
           </section>
 
           <section className="progress-card">
             <div className="job-file">
               <FileCode2 size={18} />
-              <p><b>{job?.input_name || jobId}</b><span>{job?.profile || 'auto'} profile · {job?.output_format || 'gpkg'}</span></p>
+              <p><b>{job?.input_name || jobId}</b><span>{job?.profile || 'auto'} profile / {job?.output_format || 'gpkg'}</span></p>
               <code>{jobId?.slice(-8)}</code>
             </div>
 
             <div className="progress-number"><strong>{job?.progress ?? 0}</strong><span>%</span></div>
             <div className="real-progress"><i style={{ width: `${job?.progress ?? 0}%` }} /></div>
             <div className="progress-facts">
-              <p><Clock3 size={14} /><span><small>阶段粗估剩余 · 仅供参考</small><b>{eta}</b></span></p>
-              <p><Cpu size={14} /><span><small>推理模式</small><b>{rulesFallback ? '模型不可用 · 已回退规则' : job?.enable_llm ? `规则 + ${job.llm_provider === 'api' ? 'API' : '本地'}证据核验（模型可用时）` : '纯规则 / 离线'}</b></span></p>
+              <p><Clock3 size={14} /><span><small>Estimated time remaining</small><b>{eta}</b></span></p>
+              <p><Cpu size={14} /><span><small>Processing mode</small><b>{rulesFallback ? 'Model unavailable / Using rules' : job?.enable_llm ? `Rules + ${job.llm_provider === 'api' ? 'API' : 'local'} evidence checks when available` : 'Rules only / Offline'}</b></span></p>
             </div>
 
-            {['queued','running'].includes(job?.status) && <button type="button" onClick={() => cancelJob(jobId).then(setJob).catch(e => setRequestError(e.message))}>取消转换（当前阶段结束后停止）</button>}
+            {['queued','running'].includes(job?.status) && <button type="button" onClick={() => cancelJob(jobId).then(setJob).catch(e => setRequestError(e.message))}>Cancel after the current stage</button>}
             {job?.status === 'completed' && (
-              <button className="result-button" onClick={() => navigate(`/result/${jobId}`, { state: { job } })}>查看转换结果 <ArrowRight size={17} /></button>
+              <button className="result-button" onClick={() => navigate(`/result/${jobId}`, { state: { job } })}>View conversion results <ArrowRight size={17} /></button>
             )}
             {['failed', 'cancelled'].includes(job?.status) && (
-              <div className="job-failed"><AlertTriangle size={17} /><p><b>转换没有完成</b><span>{job.error || job.message}</span></p></div>
+              <div className="job-failed"><AlertTriangle size={17} /><p><b>Conversion did not complete</b><span>{job.error || job.message}</span></p></div>
             )}
-            {requestError && <div className="connection-warning"><AlertTriangle size={14} /> {requestError}，正在重连。</div>}
+            {requestError && <div className="connection-warning"><AlertTriangle size={14} /> {requestError} / Reconnecting.</div>}
           </section>
         </div>
 
-        <PageNext target="process-details" label="阶段与运行记录" />
+        <PageNext target="process-details" label="Stages and run history" />
         </Slide>
         <Slide id="process-details" data-page-screen data-second-screen data-motion-scene>
         <SceneHeading>Inside the pipeline</SceneHeading>
         <div className="process-detail-grid">
           <BorderGlow as="section" className="stage-card" data-scene-card>
-            <div className="card-title"><ShieldCheck size={16} /><span>流水线阶段概览</span><small>按服务端进度区间汇总</small></div>
+            <div className="card-title"><ShieldCheck size={16} /><span>Pipeline stages</span><small>Based on server progress</small></div>
             <div className="stage-list">
               {stages.map(([threshold, title, detail], index) => {
                 const done = (job?.progress || 0) >= (stages[index + 1]?.[0] || 100) || job?.status === 'completed'
@@ -132,21 +132,21 @@ function ProcessPage() {
           </BorderGlow>
 
           <BorderGlow as="section" className="log-card" data-scene-card>
-            <div className="card-title"><ScrollText size={16} /><span>运行记录</span><small>{job?.logs?.length || 0} EVENTS</small></div>
+            <div className="card-title"><ScrollText size={16} /><span>Run history</span><small>{job?.logs?.length || 0} EVENTS</small></div>
             <div className="log-stream">
               {(job?.logs || []).map((row, index) => (
-                <div key={`${row.at}-${index}`}><time>{new Date(row.at).toLocaleTimeString('zh-CN', { hour12: false })}</time><p>{row.message}</p></div>
+                <div key={`${row.at}-${index}`}><time>{new Date(row.at).toLocaleTimeString('en-GB', { hour12: false })}</time><p>{row.message}</p></div>
               ))}
-              {!job?.logs?.length && <div><time>--:--:--</time><p>等待服务端事件…</p></div>}
+              {!job?.logs?.length && <div><time>--:--:--</time><p>Waiting for server events…</p></div>}
             </div>
           </BorderGlow>
         </div>
 
         <div className="process-footnote">
-          <p><ShieldCheck size={14} /> 自动接受不等于人工准确性验证；所有候选项会进入结果页的审计边界。</p>
-          {['failed', 'cancelled'].includes(job?.status) && <Link to="/">返回入口重新配置 <ArrowRight size={14} /></Link>}
+          <p><ShieldCheck size={14} /> Automatic acceptance is recorded separately from human validation. Review candidates appear with the results.</p>
+          {['failed', 'cancelled'].includes(job?.status) && <Link to="/">Return to setup <ArrowRight size={14} /></Link>}
         </div>
-        <PageNext to={['failed', 'cancelled'].includes(job?.status) ? '/' : `/result/${jobId}`} disabled={!['completed', 'failed', 'cancelled'].includes(job?.status)} label={['failed', 'cancelled'].includes(job?.status) ? '重新配置转换' : job?.status === 'completed' ? '查看转换结果' : '完成后查看结果'} backTarget="process-overview" backLabel="转换进度" />
+        <PageNext to={['failed', 'cancelled'].includes(job?.status) ? '/' : `/result/${jobId}`} disabled={!['completed', 'failed', 'cancelled'].includes(job?.status)} label={['failed', 'cancelled'].includes(job?.status) ? 'Configure another run' : job?.status === 'completed' ? 'View conversion results' : 'View results when complete'} backTarget="process-overview" backLabel="Conversion progress" />
         </Slide>
       </div>
     </SlideDeck>

@@ -14,6 +14,7 @@ from typing import Any, Mapping
 
 from .context import PipelineContext
 from .network_postprocessor import BUSINESS_LAYER_BY_CODE
+from .source_audit import audit_summary
 
 
 CONTRACT_VERSION = "1.0"
@@ -99,6 +100,7 @@ def build_conversion_manifest(
         },
         "capabilities": capabilities,
         "strategy_plan": ctx.stats.get("strategy_plan") or {},
+        "source_audit": audit_summary(ctx.stats.get("source_audit")),
         "artifacts": _relative_artifacts(artifacts),
         "quality_gate": {
             "passed": not hard_errors,

@@ -1,6 +1,7 @@
 """Language-neutral additive ECHO contracts and explicit algorithm isolation."""
 
 import json
+from pathlib import Path
 import subprocess
 import sys
 
@@ -11,6 +12,7 @@ def test_echo_contract_import_does_not_load_domain_algorithms():
     code = "import json,sys; import cad2gis.commands.v1_12; print(json.dumps([x for x in sys.modules if x.startswith(('cad2gis.design','geopandas','scipy','shapely','qgis'))]))"
     result = subprocess.run(
         [sys.executable, "-c", code],
+        cwd=Path(__file__).resolve().parents[2],
         capture_output=True,
         text=True,
         timeout=30,

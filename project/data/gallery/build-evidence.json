@@ -1,0 +1,888 @@
+[
+  {
+    "id": "morocco-aga-conversion",
+    "layers": [
+      {
+        "name": "BOITE",
+        "provider": "ogr",
+        "feature_count": 46,
+        "provider_feature_count": 46,
+        "spatial": true
+      },
+      {
+        "name": "CABLE",
+        "provider": "ogr",
+        "feature_count": 25,
+        "provider_feature_count": 25,
+        "spatial": true
+      },
+      {
+        "name": "Google Satellite Hybrid",
+        "provider": "wms",
+        "feature_count": null,
+        "provider_feature_count": null,
+        "spatial": true
+      },
+      {
+        "name": "IMB",
+        "provider": "ogr",
+        "feature_count": 17,
+        "provider_feature_count": 17,
+        "spatial": true
+      },
+      {
+        "name": "INFRASTRUCTURE",
+        "provider": "ogr",
+        "feature_count": 34,
+        "provider_feature_count": 34,
+        "spatial": true
+      },
+      {
+        "name": "OpenStreetMap",
+        "provider": "wms",
+        "feature_count": null,
+        "provider_feature_count": null,
+        "spatial": true
+      },
+      {
+        "name": "PTECH",
+        "provider": "ogr",
+        "feature_count": 0,
+        "provider_feature_count": 0,
+        "spatial": true
+      },
+      {
+        "name": "SITE",
+        "provider": "ogr",
+        "feature_count": 1,
+        "provider_feature_count": 1,
+        "spatial": true
+      },
+      {
+        "name": "ZNRO",
+        "provider": "ogr",
+        "feature_count": 1,
+        "provider_feature_count": 1,
+        "spatial": true
+      },
+      {
+        "name": "ZPM",
+        "provider": "ogr",
+        "feature_count": 1,
+        "provider_feature_count": 1,
+        "spatial": true
+      }
+    ],
+    "source_sha256": "c4e1d0f32830fc78039243f1a5706446238350295913ce5f2227413c1b6fe451"
+  },
+  {
+    "id": "morocco-hca02",
+    "layers": [
+      {
+        "name": "BOITE",
+        "provider": "ogr",
+        "feature_count": 54,
+        "provider_feature_count": 54,
+        "spatial": true
+      },
+      {
+        "name": "CABLE",
+        "provider": "ogr",
+        "feature_count": 90,
+        "provider_feature_count": 90,
+        "spatial": true
+      },
+      {
+        "name": "IMB",
+        "provider": "ogr",
+        "feature_count": 100,
+        "provider_feature_count": 100,
+        "spatial": true
+      },
+      {
+        "name": "INFRASTRUCTURE",
+        "provider": "ogr",
+        "feature_count": 204,
+        "provider_feature_count": 204,
+        "spatial": true
+      },
+      {
+        "name": "PTECH",
+        "provider": "ogr",
+        "feature_count": 105,
+        "provider_feature_count": 105,
+        "spatial": true
+      },
+      {
+        "name": "SITE",
+        "provider": "ogr",
+        "feature_count": 1,
+        "provider_feature_count": 1,
+        "spatial": true
+      },
+      {
+        "name": "ZNRO",
+        "provider": "ogr",
+        "feature_count": 1,
+        "provider_feature_count": 1,
+        "spatial": true
+      },
+      {
+        "name": "ZPM",
+        "provider": "ogr",
+        "feature_count": 1,
+        "provider_feature_count": 1,
+        "spatial": true
+      },
+      {
+        "name": "Google Hybrid",
+        "provider": "wms",
+        "feature_count": null,
+        "provider_feature_count": null,
+        "spatial": true
+      }
+    ],
+    "source_sha256": "3d7c876db95368e7a109d9e1d032902966cca4e7c24d77962941f99ae496f111"
+  },
+  {
+    "id": "morocco-hca03",
+    "layers": [
+      {
+        "name": "BOITE",
+        "provider": "ogr",
+        "feature_count": 82,
+        "provider_feature_count": 82,
+        "spatial": true
+      },
+      {
+        "name": "CABLE",
+        "provider": "ogr",
+        "feature_count": 87,
+        "provider_feature_count": 87,
+        "spatial": true
+      },
+      {
+        "name": "Google Maps",
+        "provider": "wms",
+        "feature_count": null,
+        "provider_feature_count": null,
+        "spatial": true
+      },
+      {
+        "name": "Google Satellite Hybrid",
+        "provider": "wms",
+        "feature_count": null,
+        "provider_feature_count": null,
+        "spatial": true
+      },
+      {
+        "name": "IMB",
+        "provider": "ogr",
+        "feature_count": 105,
+        "provider_feature_count": 105,
+        "spatial": true
+      },
+      {
+        "name": "INFRASTRUCTURE",
+        "provider": "ogr",
+        "feature_count": 230,
+        "provider_feature_count": 230,
+        "spatial": true
+      },
+      {
+        "name": "PTECH",
+        "provider": "ogr",
+        "feature_count": 126,
+        "provider_feature_count": 126,
+        "spatial": true
+      },
+      {
+        "name": "SITE",
+        "provider": "ogr",
+        "feature_count": 1,
+        "provider_feature_count": 1,
+        "spatial": true
+      },
+      {
+        "name": "ZNRO",
+        "provider": "ogr",
+        "feature_count": 1,
+        "provider_feature_count": 1,
+        "spatial": true
+      },
+      {
+        "name": "ZPM",
+        "provider": "ogr",
+        "feature_count": 1,
+        "provider_feature_count": 1,
+        "spatial": true
+      }
+    ],
+    "source_sha256": "bf123ede52a66ff44d1e617a038b4bd994121d4e5fd54a3163710c2eeaf1ad75"
+  },
+  {
+    "id": "morocco-eja02-mrj02",
+    "layers": [
+      {
+        "name": "BOITE",
+        "provider": "ogr",
+        "feature_count": 108,
+        "provider_feature_count": 108,
+        "spatial": true
+      },
+      {
+        "name": "CABLE",
+        "provider": "ogr",
+        "feature_count": 155,
+        "provider_feature_count": 155,
+        "spatial": true
+      },
+      {
+        "name": "Google Satellite Hybrid",
+        "provider": "wms",
+        "feature_count": null,
+        "provider_feature_count": null,
+        "spatial": true
+      },
+      {
+        "name": "IMB",
+        "provider": "ogr",
+        "feature_count": 47,
+        "provider_feature_count": 94,
+        "spatial": true
+      },
+      {
+        "name": "INFRASTRUCTURE",
+        "provider": "ogr",
+        "feature_count": 169,
+        "provider_feature_count": 169,
+        "spatial": true
+      },
+      {
+        "name": "PTECH",
+        "provider": "ogr",
+        "feature_count": 122,
+        "provider_feature_count": 366,
+        "spatial": true
+      },
+      {
+        "name": "SITE",
+        "provider": "ogr",
+        "feature_count": 1,
+        "provider_feature_count": 1,
+        "spatial": true
+      },
+      {
+        "name": "ZNRO",
+        "provider": "ogr",
+        "feature_count": 1,
+        "provider_feature_count": 1,
+        "spatial": true
+      },
+      {
+        "name": "ZPM",
+        "provider": "ogr",
+        "feature_count": 1,
+        "provider_feature_count": 1,
+        "spatial": true
+      },
+      {
+        "name": "OpenStreetMap",
+        "provider": "wms",
+        "feature_count": null,
+        "provider_feature_count": null,
+        "spatial": true
+      }
+    ],
+    "source_sha256": "6fcd22b8596db8ff654d07ab44b569f5606552b45b228ae7257a7fda2da1da80"
+  },
+  {
+    "id": "morocco-jad-marjane",
+    "layers": [
+      {
+        "name": "BOITE",
+        "provider": "ogr",
+        "feature_count": 118,
+        "provider_feature_count": 118,
+        "spatial": true
+      },
+      {
+        "name": "CABLE",
+        "provider": "ogr",
+        "feature_count": 120,
+        "provider_feature_count": 121,
+        "spatial": true
+      },
+      {
+        "name": "IMB",
+        "provider": "ogr",
+        "feature_count": 51,
+        "provider_feature_count": 51,
+        "spatial": true
+      },
+      {
+        "name": "INFRASTRUCTURE",
+        "provider": "ogr",
+        "feature_count": 193,
+        "provider_feature_count": 193,
+        "spatial": true
+      },
+      {
+        "name": "PTECH",
+        "provider": "ogr",
+        "feature_count": 141,
+        "provider_feature_count": 141,
+        "spatial": true
+      },
+      {
+        "name": "SITE",
+        "provider": "ogr",
+        "feature_count": 3,
+        "provider_feature_count": 3,
+        "spatial": true
+      },
+      {
+        "name": "ZNRO",
+        "provider": "ogr",
+        "feature_count": 1,
+        "provider_feature_count": 1,
+        "spatial": true
+      },
+      {
+        "name": "ZPM",
+        "provider": "ogr",
+        "feature_count": 2,
+        "provider_feature_count": 2,
+        "spatial": true
+      },
+      {
+        "name": "OpenStreetMap",
+        "provider": "wms",
+        "feature_count": null,
+        "provider_feature_count": null,
+        "spatial": true
+      }
+    ],
+    "source_sha256": "b793a57840211f191b2c4709cf7625e23dc1153f480159f96f0f5538cf2e2d15"
+  },
+  {
+    "id": "morocco-aga-engineering",
+    "layers": [
+      {
+        "name": "BOITE",
+        "provider": "ogr",
+        "feature_count": 46,
+        "provider_feature_count": 46,
+        "spatial": true
+      },
+      {
+        "name": "CABLE",
+        "provider": "ogr",
+        "feature_count": 25,
+        "provider_feature_count": 25,
+        "spatial": true
+      },
+      {
+        "name": "Google Satellite Hybrid",
+        "provider": "wms",
+        "feature_count": null,
+        "provider_feature_count": null,
+        "spatial": true
+      },
+      {
+        "name": "IMB",
+        "provider": "ogr",
+        "feature_count": 17,
+        "provider_feature_count": 17,
+        "spatial": true
+      },
+      {
+        "name": "INFRASTRUCTURE",
+        "provider": "ogr",
+        "feature_count": 34,
+        "provider_feature_count": 34,
+        "spatial": true
+      },
+      {
+        "name": "OpenStreetMap",
+        "provider": "wms",
+        "feature_count": null,
+        "provider_feature_count": null,
+        "spatial": true
+      },
+      {
+        "name": "PTECH",
+        "provider": "ogr",
+        "feature_count": 0,
+        "provider_feature_count": 0,
+        "spatial": true
+      },
+      {
+        "name": "QUANTITIES_LINES",
+        "provider": "ogr",
+        "feature_count": 59,
+        "provider_feature_count": 59,
+        "spatial": true
+      },
+      {
+        "name": "QUANTITIES_POINTS",
+        "provider": "ogr",
+        "feature_count": 47,
+        "provider_feature_count": 47,
+        "spatial": true
+      },
+      {
+        "name": "SITE",
+        "provider": "ogr",
+        "feature_count": 1,
+        "provider_feature_count": 1,
+        "spatial": true
+      },
+      {
+        "name": "ZNRO",
+        "provider": "ogr",
+        "feature_count": 1,
+        "provider_feature_count": 1,
+        "spatial": true
+      },
+      {
+        "name": "ZPM",
+        "provider": "ogr",
+        "feature_count": 1,
+        "provider_feature_count": 1,
+        "spatial": true
+      },
+      {
+        "name": "CABLE",
+        "provider": "ogr",
+        "feature_count": 25,
+        "provider_feature_count": 25,
+        "spatial": true
+      },
+      {
+        "name": "SITE",
+        "provider": "ogr",
+        "feature_count": 1,
+        "provider_feature_count": 1,
+        "spatial": true
+      },
+      {
+        "name": "ZNRO",
+        "provider": "ogr",
+        "feature_count": 1,
+        "provider_feature_count": 1,
+        "spatial": true
+      },
+      {
+        "name": "ZPM",
+        "provider": "ogr",
+        "feature_count": 1,
+        "provider_feature_count": 1,
+        "spatial": true
+      },
+      {
+        "name": "BOITE",
+        "provider": "ogr",
+        "feature_count": 46,
+        "provider_feature_count": 46,
+        "spatial": true
+      },
+      {
+        "name": "IMB",
+        "provider": "ogr",
+        "feature_count": 17,
+        "provider_feature_count": 17,
+        "spatial": true
+      },
+      {
+        "name": "INFRASTRUCTURE",
+        "provider": "ogr",
+        "feature_count": 34,
+        "provider_feature_count": 34,
+        "spatial": true
+      },
+      {
+        "name": "PTECH",
+        "provider": "ogr",
+        "feature_count": 0,
+        "provider_feature_count": 0,
+        "spatial": true
+      }
+    ],
+    "source_sha256": "127d0b0c989ff11f25ee0581eb7d4db35ec6891cb9deff7bcd3c4badf968d01b"
+  },
+  {
+    "id": "morocco-aga-review-r01",
+    "layers": [
+      {
+        "name": "BOITE",
+        "provider": "ogr",
+        "feature_count": 46,
+        "provider_feature_count": 46,
+        "spatial": true
+      },
+      {
+        "name": "CABLE",
+        "provider": "ogr",
+        "feature_count": 25,
+        "provider_feature_count": 25,
+        "spatial": true
+      },
+      {
+        "name": "IMB",
+        "provider": "ogr",
+        "feature_count": 17,
+        "provider_feature_count": 17,
+        "spatial": true
+      },
+      {
+        "name": "INFRASTRUCTURE",
+        "provider": "ogr",
+        "feature_count": 34,
+        "provider_feature_count": 34,
+        "spatial": true
+      },
+      {
+        "name": "PTECH",
+        "provider": "ogr",
+        "feature_count": 0,
+        "provider_feature_count": 0,
+        "spatial": true
+      },
+      {
+        "name": "SITE",
+        "provider": "ogr",
+        "feature_count": 1,
+        "provider_feature_count": 1,
+        "spatial": true
+      },
+      {
+        "name": "ZNRO",
+        "provider": "ogr",
+        "feature_count": 1,
+        "provider_feature_count": 1,
+        "spatial": true
+      },
+      {
+        "name": "ZPM",
+        "provider": "ogr",
+        "feature_count": 1,
+        "provider_feature_count": 1,
+        "spatial": true
+      }
+    ],
+    "source_sha256": "072081c139dc2743d806828224283c17a2a18a3424633ac61825986dc4ded773"
+  },
+  {
+    "id": "indonesia-gorontalo-conversion",
+    "layers": [
+      {
+        "name": "BOITE",
+        "provider": "ogr",
+        "feature_count": 43,
+        "provider_feature_count": 43,
+        "spatial": true
+      },
+      {
+        "name": "CABLE",
+        "provider": "ogr",
+        "feature_count": 43,
+        "provider_feature_count": 43,
+        "spatial": true
+      },
+      {
+        "name": "Google Satellite Hybrid",
+        "provider": "wms",
+        "feature_count": null,
+        "provider_feature_count": null,
+        "spatial": true
+      },
+      {
+        "name": "IMB",
+        "provider": "ogr",
+        "feature_count": 682,
+        "provider_feature_count": 682,
+        "spatial": true
+      },
+      {
+        "name": "INFRASTRUCTURE",
+        "provider": "ogr",
+        "feature_count": 31,
+        "provider_feature_count": 31,
+        "spatial": true
+      },
+      {
+        "name": "OpenStreetMap",
+        "provider": "wms",
+        "feature_count": null,
+        "provider_feature_count": null,
+        "spatial": true
+      },
+      {
+        "name": "PTECH",
+        "provider": "ogr",
+        "feature_count": 167,
+        "provider_feature_count": 167,
+        "spatial": true
+      },
+      {
+        "name": "SITE",
+        "provider": "ogr",
+        "feature_count": 2,
+        "provider_feature_count": 2,
+        "spatial": true
+      },
+      {
+        "name": "ZNRO",
+        "provider": "ogr",
+        "feature_count": 1,
+        "provider_feature_count": 1,
+        "spatial": true
+      },
+      {
+        "name": "ZPM",
+        "provider": "ogr",
+        "feature_count": 2,
+        "provider_feature_count": 2,
+        "spatial": true
+      }
+    ],
+    "source_sha256": "cef57d8fbf5eebe5bfaa911c882f5e6c9fa182fe84d21510882f8c059923c155"
+  },
+  {
+    "id": "indonesia-service-candidates",
+    "layers": [
+      {
+        "name": "BOITE",
+        "provider": "ogr",
+        "feature_count": 43,
+        "provider_feature_count": 43,
+        "spatial": true
+      },
+      {
+        "name": "CABLE",
+        "provider": "ogr",
+        "feature_count": 43,
+        "provider_feature_count": 43,
+        "spatial": true
+      },
+      {
+        "name": "Google Satellite Hybrid",
+        "provider": "wms",
+        "feature_count": null,
+        "provider_feature_count": null,
+        "spatial": true
+      },
+      {
+        "name": "IMB",
+        "provider": "ogr",
+        "feature_count": 682,
+        "provider_feature_count": 682,
+        "spatial": true
+      },
+      {
+        "name": "INFRASTRUCTURE",
+        "provider": "ogr",
+        "feature_count": 31,
+        "provider_feature_count": 31,
+        "spatial": true
+      },
+      {
+        "name": "OpenStreetMap",
+        "provider": "wms",
+        "feature_count": null,
+        "provider_feature_count": null,
+        "spatial": true
+      },
+      {
+        "name": "PTECH",
+        "provider": "ogr",
+        "feature_count": 167,
+        "provider_feature_count": 167,
+        "spatial": true
+      },
+      {
+        "name": "SITE",
+        "provider": "ogr",
+        "feature_count": 2,
+        "provider_feature_count": 2,
+        "spatial": true
+      },
+      {
+        "name": "ZNRO",
+        "provider": "ogr",
+        "feature_count": 1,
+        "provider_feature_count": 1,
+        "spatial": true
+      },
+      {
+        "name": "ZPM",
+        "provider": "ogr",
+        "feature_count": 2,
+        "provider_feature_count": 2,
+        "spatial": true
+      },
+      {
+        "name": "候选用户—FAT关系（非施工路由）",
+        "provider": "ogr",
+        "feature_count": 682,
+        "provider_feature_count": 682,
+        "spatial": true
+      }
+    ],
+    "source_sha256": "36cf3d7e7dbd8c8cca0d90d95c97c6f3b9bf600be17c70f35989f3931757b402"
+  },
+  {
+    "id": "indonesia-road-review",
+    "layers": [
+      {
+        "name": "BOITE",
+        "provider": "ogr",
+        "feature_count": 43,
+        "provider_feature_count": 43,
+        "spatial": true
+      },
+      {
+        "name": "CABLE",
+        "provider": "ogr",
+        "feature_count": 43,
+        "provider_feature_count": 43,
+        "spatial": true
+      },
+      {
+        "name": "DeepSeek实跑 · 682户候选分配 · 非施工线",
+        "provider": "ogr",
+        "feature_count": 682,
+        "provider_feature_count": 682,
+        "spatial": true
+      },
+      {
+        "name": "DeepSeek实跑 · 用户253沿路99.985m",
+        "provider": "ogr",
+        "feature_count": 1,
+        "provider_feature_count": 1,
+        "spatial": true
+      },
+      {
+        "name": "DeepSeek实跑 · 用户302沿路绕行1409.051m",
+        "provider": "ogr",
+        "feature_count": 1,
+        "provider_feature_count": 1,
+        "spatial": true
+      },
+      {
+        "name": "Google Satellite Hybrid",
+        "provider": "wms",
+        "feature_count": null,
+        "provider_feature_count": null,
+        "spatial": true
+      },
+      {
+        "name": "IMB",
+        "provider": "ogr",
+        "feature_count": 682,
+        "provider_feature_count": 682,
+        "spatial": true
+      },
+      {
+        "name": "INFRASTRUCTURE",
+        "provider": "ogr",
+        "feature_count": 31,
+        "provider_feature_count": 31,
+        "spatial": true
+      },
+      {
+        "name": "OpenStreetMap",
+        "provider": "wms",
+        "feature_count": null,
+        "provider_feature_count": null,
+        "spatial": true
+      },
+      {
+        "name": "PTECH",
+        "provider": "ogr",
+        "feature_count": 167,
+        "provider_feature_count": 167,
+        "spatial": true
+      },
+      {
+        "name": "SITE",
+        "provider": "ogr",
+        "feature_count": 2,
+        "provider_feature_count": 2,
+        "spatial": true
+      },
+      {
+        "name": "ZNRO",
+        "provider": "ogr",
+        "feature_count": 1,
+        "provider_feature_count": 1,
+        "spatial": true
+      },
+      {
+        "name": "ZPM",
+        "provider": "ogr",
+        "feature_count": 2,
+        "provider_feature_count": 2,
+        "spatial": true
+      },
+      {
+        "name": "原DWG服务区与总边界",
+        "provider": "ogr",
+        "feature_count": 44,
+        "provider_feature_count": 44,
+        "spatial": true
+      },
+      {
+        "name": "支撑点13708 · 唯一符号关联 · 精确接触待核验",
+        "provider": "ogr",
+        "feature_count": 1,
+        "provider_feature_count": 1,
+        "spatial": true
+      },
+      {
+        "name": "原图越界用户151 · 边界外4.126m",
+        "provider": "ogr",
+        "feature_count": 1,
+        "provider_feature_count": 1,
+        "spatial": true
+      },
+      {
+        "name": "敏感性路径 · 25–100m接入 · 192户 · 待核验",
+        "provider": "ogr",
+        "feature_count": 192,
+        "provider_feature_count": 192,
+        "spatial": true
+      },
+      {
+        "name": "支撑点附近原始线路13552",
+        "provider": "ogr",
+        "feature_count": 1,
+        "provider_feature_count": 1,
+        "spatial": true
+      },
+      {
+        "name": "接入资料待补 · 203户",
+        "provider": "ogr",
+        "feature_count": 203,
+        "provider_feature_count": 203,
+        "spatial": true
+      },
+      {
+        "name": "候选沿路路径 · 25m接入内 · 479户",
+        "provider": "ogr",
+        "feature_count": 479,
+        "provider_feature_count": 479,
+        "spatial": true
+      },
+      {
+        "name": "highway",
+        "provider": "ogr",
+        "feature_count": 110,
+        "provider_feature_count": 110,
+        "spatial": true
+      }
+    ],
+    "source_sha256": "3105f72e8f31e2eecb56e1c05a6daee9b543e64988c3e47f4b6d3c6bc25660f6"
+  }
+]

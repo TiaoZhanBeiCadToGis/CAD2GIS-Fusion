@@ -10,22 +10,23 @@ from html import escape
 from datetime import datetime
 from pathlib import Path
 
-from qgis.PyQt.QtCore import QSettings, QUrl, QProcess, QProcessEnvironment, pyqtSignal
+from qgis.PyQt.QtCore import QSettings, QUrl, QProcess, QProcessEnvironment, Qt, pyqtSignal
 from qgis.PyQt.QtGui import QDesktopServices
 from qgis.PyQt.QtWidgets import (
     QCheckBox, QComboBox, QDialog, QFileDialog, QFormLayout,
     QGroupBox, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QProgressBar,
-    QPushButton, QTextBrowser, QVBoxLayout, QWidget, QApplication, QPlainTextEdit, QScrollArea,
+    QPushButton, QTextBrowser, QVBoxLayout, QWidget, QApplication, QPlainTextEdit, QScrollArea, QSizePolicy,
 )
 from qgis.core import QgsApplication
 
 from .adapter import PluginConversionRequest
-from .bootstrap import resolve_engine_root
+from .bootstrap import prepare_engine_imports, resolve_engine_root
 from .demo_data import ensure_demo_dxf
 from .presenter import load_conversion_review, load_delivery, locate_delivery
 from .quality import build_quality_snapshot, profile_summary
 from .runtime import default_worker_python
 from .task import ConversionTask
+from .responsive import FlowLayout, PathEdit
 
 
 class TraceNetDialog(QDialog):
@@ -40,69 +41,82 @@ class TraceNetDialog(QDialog):
         self._inspection = None
         self._model_probe = None
         self._last_input = ""
+        self._inspection_token = 0
+        self._inspected_path = None
         self.last_result = None
         self.last_presentation = None
         self.settings = QSettings()
-        self.setWindowTitle("FiberWeave - CAD to FTTH 工作台")
-        self.setMinimumSize(860, 680)
+        self.setWindowTitle("FiberWeave — 可读，可审，可设计")
+        # Conversion can be opened directly from the plugin menu, before the
+        # workbench has made the bundled engine importable.
+        prepare_engine_imports()
+        from qgis_plugin.cad2gis_design.workbench.theme import apply_theme
+        apply_theme(self)
+        self.setMinimumSize(560, 620)
+        self.resize(920, 780)
         self._build_ui()
         self._restore_settings()
+        self._inspect_input()
         self._refresh_models()
 
     @staticmethod
     def _row(widget: QLineEdit, button: QPushButton) -> QWidget:
         container = QWidget()
-        layout = QHBoxLayout(container)
+        layout = QVBoxLayout(container)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.addWidget(widget, 1)
-        layout.addWidget(button)
+        layout.addWidget(widget)
+        layout.addWidget(button, 0, Qt.AlignRight)
         return container
 
     def _build_ui(self) -> None:
         header = QLabel(
             "<h2 style='margin:0'>FiberWeave</h2>"
-            "<div style='color:#607D8B'>证据可追溯的通信 CAD 语义迁移与八图层交付</div>"
-            "<div style='color:#2E7D32;margin-top:4px'>● OFFLINE READY · 本地 worker · 无在线底图依赖</div>"
+            "<div style='color:#176a64;font-size:20px'>可读，可审，可设计。</div>"
+            "<div style='color:#52666e;margin-top:4px'>识别图纸 → 转换网络 → 审查问题 → 辅助设计 → 复核交付</div>"
         )
-        source_box = QGroupBox("1. 输入与证据配置")
+        header.setWordWrap(True)
+        header.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        source_box = QGroupBox("输入与证据配置")
         source_form = QFormLayout(source_box)
-        self.input_edit = QLineEdit()
+        self.input_edit = PathEdit()
         self.input_edit.editingFinished.connect(self._inspect_input)
+        self.input_edit.textChanged.connect(self._invalidate_inspection)
         input_button = QPushButton("选择 CAD")
         input_button.clicked.connect(self._browse_input)
         demo_button = QPushButton("载入离线演示")
         demo_button.clicked.connect(self._load_demo)
         input_actions = QWidget()
-        input_layout = QHBoxLayout(input_actions)
+        input_layout = QVBoxLayout(input_actions)
         input_layout.setContentsMargins(0, 0, 0, 0)
-        input_layout.addWidget(self.input_edit, 1)
-        input_layout.addWidget(input_button)
-        input_layout.addWidget(demo_button)
+        input_layout.addWidget(self.input_edit)
+        input_buttons = FlowLayout()
+        input_buttons.addWidget(input_button)
+        input_buttons.addWidget(demo_button)
+        input_layout.addLayout(input_buttons)
         source_form.addRow("DWG / DXF", input_actions)
-        self.profile_edit = QLineEdit()
+        self.profile_edit = PathEdit()
         profile_button = QPushButton("选择 YAML")
         profile_button.clicked.connect(self._browse_profile)
-        source_form.addRow("图纸级语义 profile（可空）", self._row(self.profile_edit, profile_button))
+        source_form.addRow("语义配置（可选）", self._row(self.profile_edit, profile_button))
+        self.profile_edit.setToolTip("图纸级语义 profile YAML；留空时按图纸证据自动识别。")
         crs_row = QWidget()
-        crs_layout = QHBoxLayout(crs_row)
+        crs_layout = QFormLayout(crs_row)
+        crs_layout.setRowWrapPolicy(QFormLayout.WrapLongRows)
         crs_layout.setContentsMargins(0, 0, 0, 0)
         self.source_epsg = QLineEdit()
         self.source_epsg.setPlaceholderText("未知则留空")
         self.target_epsg = QLineEdit()
         self.target_epsg.setPlaceholderText("留空按图纸证据策略")
-        crs_layout.addWidget(QLabel("源 EPSG"))
-        crs_layout.addWidget(self.source_epsg)
-        crs_layout.addSpacing(18)
-        crs_layout.addWidget(QLabel("目标 EPSG"))
-        crs_layout.addWidget(self.target_epsg)
+        crs_layout.addRow("源 EPSG", self.source_epsg)
+        crs_layout.addRow("目标 EPSG", self.target_epsg)
         source_form.addRow("坐标参考系", crs_row)
         self.crs_note = QLabel("选择图纸后读取内嵌坐标声明；未知保持空白")
         self.crs_note.setWordWrap(True)
         source_form.addRow(self.crs_note)
 
-        output_box = QGroupBox("2. 运行与交付")
+        output_box = QGroupBox("运行与交付")
         output_form = QFormLayout(output_box)
-        self.output_edit = QLineEdit()
+        self.output_edit = PathEdit()
         output_button = QPushButton("选择目录")
         output_button.clicked.connect(self._browse_output)
         output_form.addRow("输出目录", self._row(self.output_edit, output_button))
@@ -120,21 +134,21 @@ class TraceNetDialog(QDialog):
             "断网时八个本地业务层仍可正常演示。"
         )
         output_form.addRow("QGIS 底图", self.basemap_combo)
-        self.python_edit = QLineEdit(default_worker_python())
+        self.python_edit = PathEdit(default_worker_python())
         python_button = QPushButton("选择 Python")
         python_button.clicked.connect(self._browse_python)
         output_form.addRow("Worker Python", self._row(self.python_edit, python_button))
-        self.engine_edit = QLineEdit()
+        self.engine_edit = PathEdit()
         engine_button = QPushButton("选择引擎目录")
         engine_button.clicked.connect(self._browse_engine)
         output_form.addRow("CAD2GIS 引擎", self._row(self.engine_edit, engine_button))
         option_row = QWidget()
-        option_layout = QHBoxLayout(option_row)
+        option_layout = QVBoxLayout(option_row)
         option_layout.setContentsMargins(0, 0, 0, 0)
         self.llm_check = QCheckBox("低置信样本启用 LLM")
         self.llm_check.setToolTip("使用所选本地或 API 模型；不可用时保留规则结果。API 模式会向所填服务发送待核验对象的语义证据。源类型与几何核验通过才接受；仅未解决源语义和显式复核候选调用模型；映射建议可定位、导出，未经人工审核不会变为规则。")
         self.llm_check.toggled.connect(self._update_llm_status)
-        self.load_check = QCheckBox("完成后打开标准 QGIS 工程（替换当前工程）")
+        self.load_check = QCheckBox("完成后打开标准 QGIS 工程\n（替换当前工程）")
         self.load_check.setChecked(True)
         option_layout.addWidget(self.llm_check)
         option_layout.addWidget(self.load_check)
@@ -152,7 +166,7 @@ class TraceNetDialog(QDialog):
         self.provider_combo.addItem("本地 Ollama", "ollama")
         self.provider_combo.addItem("API 模型（发送待核验对象证据）", "api")
         output_form.addRow("模型来源", self.provider_combo)
-        self.api_box = QWidget()
+        self.api_box = QGroupBox('转换 API 连接')
         api_form = QFormLayout(self.api_box)
         self.api_url = QLineEdit(os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1"))
         self.api_key = QLineEdit()
@@ -179,7 +193,7 @@ class TraceNetDialog(QDialog):
         self.api_test_button.clicked.connect(lambda: self._api_probe("test"))
         source_form.addRow("规则匹配", QLabel("图纸族按源证据识别；SHA256 仅授权原图项目事实。新图重新提取变量，缺失项进入复核。"))
 
-        status_box = QGroupBox("3. 质量与智能增强（证据口径）")
+        status_box = QGroupBox("质量与 Agent 连接")
         status_form = QFormLayout(status_box)
         self.health_value = QLabel("--")
         self.mapping_value = QLabel("--")
@@ -202,7 +216,7 @@ class TraceNetDialog(QDialog):
         self.progress.setRange(0, 100)
         self.log = QTextBrowser()
         self.log.setOpenExternalLinks(False)
-        actions = QHBoxLayout()
+        actions = FlowLayout()
         self.report_button = QPushButton("打开审计报告")
         self.report_button.setEnabled(False)
         self.report_button.clicked.connect(self._open_report)
@@ -216,6 +230,8 @@ class TraceNetDialog(QDialog):
         self.cancel_button.setEnabled(False)
         self.cancel_button.clicked.connect(self._cancel)
         self.run_button = QPushButton("开始转换")
+        self.run_button.setProperty('role', 'primary')
+        self.run_button.setEnabled(False)
         self.run_button.setDefault(True)
         self.run_button.clicked.connect(self._run)
         actions.addWidget(self.report_button)
@@ -225,24 +241,52 @@ class TraceNetDialog(QDialog):
         actions.addWidget(self.gt_button)
         actions.addWidget(self.review_button)
         actions.addWidget(self.locate_button)
-        actions.addStretch(1)
         actions.addWidget(self.cancel_button)
         actions.addWidget(self.run_button)
 
         layout = QVBoxLayout(self)
-        layout.addWidget(header)
+        layout.setContentsMargins(18, 16, 18, 16)
+        heading_row = QHBoxLayout()
+        heading_row.addWidget(header, 1)
+        self.api_entry_button = QPushButton('转换 API 设置')
+        self.api_entry_button.setToolTip('填写本次转换的 API URL、会话密钥和模型，读取模型或执行真实调用测试。')
+        self.api_entry_button.clicked.connect(self._show_api_settings)
+        heading_row.addWidget(self.api_entry_button)
+        layout.addLayout(heading_row)
         layout.addSpacing(6)
         settings_scroll = QScrollArea()
+        settings_scroll.setObjectName('FiberWeaveIntakeSettings')
         settings_scroll.setWidgetResizable(True)
+        settings_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         settings_content = QWidget()
         settings_layout = QVBoxLayout(settings_content)
         for panel in (source_box, output_box, status_box):
             settings_layout.addWidget(panel)
         settings_scroll.setWidget(settings_content)
+        # Wrapping is the layout policy, not merely hiding an overflowing bar.
+        for form in (source_form, output_form, api_form, status_form):
+            form.setRowWrapPolicy(QFormLayout.WrapLongRows)
+            form.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
+        for label in settings_content.findChildren(QLabel):
+            label.setWordWrap(True)
+            label.setMinimumWidth(0)
+            label.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
+        for combo in settings_content.findChildren(QComboBox):
+            combo.setMinimumContentsLength(14)
+            combo.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+        settings_content.setMinimumWidth(0)
+        self.log.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.settings_scroll = settings_scroll
         layout.addWidget(settings_scroll, 3)
         layout.addWidget(self.progress)
         layout.addWidget(self.log, 1)
         layout.addLayout(actions)
+
+    def _show_api_settings(self):
+        self.provider_combo.setCurrentIndex(self.provider_combo.findData('api'))
+        self.api_box.show()
+        self.settings_scroll.ensureWidgetVisible(self.api_box)
+        self.api_url.setFocus()
 
     def _restore_settings(self) -> None:
         self.python_edit.setText(
@@ -286,11 +330,11 @@ class TraceNetDialog(QDialog):
     def _update_llm_status(self, enabled: bool) -> None:
         if enabled:
             self.llm_status.setText(
-                "<span style='color:#A15C00'>开启 · 使用所选模型来源 · 实际调用结果见转换日志</span>"
+                "<span style='color:#176a64'>开启 · 使用所选模型来源 · 实际调用结果见转换日志</span>"
             )
         else:
             self.llm_status.setText(
-                "<span style='color:#2E7D32'>关闭 · 纯规则 · 断网可运行</span>"
+                "<span style='color:#52666e'>关闭 · 纯规则 · 断网可运行</span>"
             )
 
     def _update_quality(self, payload: dict | None = None) -> None:
@@ -368,6 +412,9 @@ class TraceNetDialog(QDialog):
         )
 
     def _run(self) -> None:
+        if self._inspected_path != self.input_edit.text().strip():
+            self._inspect_input()
+            return
         if self.task is not None:
             return
         try:
@@ -411,7 +458,7 @@ class TraceNetDialog(QDialog):
             self.llm_status.setText(f"{llm.get('model')} · {llm.get('status')} · 核验接受 {llm.get('verified_objects', 0)} · 待审建议 {llm.get('suggestion_groups', 0)} 组 · 请求 {llm.get('api_requests', 0)} 次 / 成功 {llm.get('successful_requests', 0)} 次 · 跳过已完成派生 {llm.get('skipped_resolved_objects', 0)} · 缓存 {llm.get('cache_hits', 0)} · 失败 {llm.get('failures', 0)}")
         elif llm.get("status") == "rules_fallback":
             self.llm_status.setText(f"{llm.get('model')} 不可用；本次已自动按既有规则完成转换")
-        self.run_button.setEnabled(True)
+        self.run_button.setEnabled(self._inspected_path == self.input_edit.text().strip())
         self.cancel_button.setEnabled(False)
         self.progress.setValue(100)
         self._update_quality(payload)
@@ -451,7 +498,7 @@ class TraceNetDialog(QDialog):
 
     def _failed(self, message: str) -> None:
         self.task = None
-        self.run_button.setEnabled(True)
+        self.run_button.setEnabled(self._inspected_path == self.input_edit.text().strip())
         self.cancel_button.setEnabled(False)
         self.conversionStateChanged.emit(False)
         self.log.append(f"<b style='color:#B71C1C'>{message}</b>")
@@ -560,23 +607,48 @@ class TraceNetDialog(QDialog):
             "model": self.api_model.currentText().strip(),
         })
 
+    def _invalidate_inspection(self):
+        self._inspection_token += 1
+        self._inspected_path = None
+        self._last_input = ''
+        if hasattr(self, 'run_button'):
+            self.run_button.setEnabled(False)
+            self.run_button.setText('识别完成后开始转换')
+
     def _inspect_input(self):
         path = self.input_edit.text().strip()
         if path == self._last_input or not Path(path).is_file():
             return
         self._last_input = path
+        self._inspection_token += 1
+        token = self._inspection_token
+        self.run_button.setEnabled(False)
+        self.run_button.setText('正在识别图纸')
         self.source_epsg.clear()
         self.target_epsg.clear()
         self.crs_note.setText("正在读取图纸坐标声明…")
         def apply(result):
-            if self.input_edit.text().strip() != path:
+            if self.input_edit.text().strip() != path or token != self._inspection_token:
                 return
+            succeeded = not result.get('error') and bool(result.get('source_sha256'))
+            self._inspected_path = path if succeeded else None
+            self.run_button.setEnabled(succeeded and self.task is None)
+            self.run_button.setText('开始转换' if succeeded else '请重新选择图纸以重试')
+            if not succeeded:
+                self._last_input = ''
             if result.get("source_epsg") and not self.source_epsg.text().strip():
                 self.source_epsg.setText(str(result["source_epsg"]))
             note = result.get("error") or result.get("note", "坐标系未知")
+            location = result.get('location_evidence') or {}
+            if location:
+                note += '\n地区线索：' + location['region']['label'] + '\n方位证据：' + location['orientation']['label']
             match = result.get("reviewed_drawing")
             if match:
                 note += f"；已匹配审核规则：{match['name']}"
+            audit = result.get('source_audit') or {}
+            if audit:
+                note += '\n' + audit['summary_text']
+                note += '\n' + '\n'.join(w['message'] + ' ' + w['required_action'] for w in audit['warnings'])
             self.crs_note.setText(note)
         self._inspection = self._probe(["--input", path], apply)
 

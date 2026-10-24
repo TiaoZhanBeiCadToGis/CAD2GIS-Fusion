@@ -41370,7 +41370,9 @@
       "source_refs": [
         "LAYOUT:FDT-ALL:TEXT:636C"
       ],
-      "conflicts": []
+      "conflicts": [],
+      "municipality": null,
+      "municipality_source_refs": []
     }
   },
   "code_assignment_record_count": 967,

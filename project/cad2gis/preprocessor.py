@@ -520,19 +520,39 @@ def reproject_geometries(
     except ImportError as ex:
         raise PreprocessError(f"pyproj 未安装，无法做坐标转换: {ex}")
 
-    transformer = Transformer.from_crs(
-        f"EPSG:{src_epsg}", f"EPSG:{tgt_epsg}", always_xy=True,
-    )
+    import numpy as np
+    from shapely import get_coordinates
+    try:
+        transformer = Transformer.from_crs(
+            f"EPSG:{src_epsg}", f"EPSG:{tgt_epsg}", always_xy=True,
+        )
+    except Exception as ex:
+        raise PreprocessError(f"无法创建坐标转换 EPSG:{src_epsg} → EPSG:{tgt_epsg}: {ex}") from ex
 
+    pending = []
+    seen = set()
     for item in items:
+        if id(item) in seen:
+            continue
+        seen.add(id(item))
         g = getattr(item, "geometry", None)
         if g is None or g.is_empty:
             continue
         try:
-            item.geometry = shp_transform(transformer.transform, g)
+            if not np.isfinite(get_coordinates(g, include_z=g.has_z)).all():
+                raise ValueError('source geometry contains non-finite coordinates')
+            converted = shp_transform(lambda *coords: transformer.transform(*coords, errcheck=True), g)
+            if converted.is_empty or not np.isfinite(get_coordinates(converted, include_z=converted.has_z)).all():
+                raise ValueError('transformed geometry is empty or non-finite')
+            pending.append((item, converted))
         except Exception as ex:
             handle = getattr(item, "handle", "?")
-            logger.warning("坐标转换失败 handle=%s: %s", handle, ex)
+            raise PreprocessError(
+                f"坐标转换失败 handle={handle}; 未提交本批次几何: {ex}", handle=handle,
+            ) from ex
+
+    for item, geometry in pending:
+        item.geometry = geometry
 
     logger.info("坐标转换完成: EPSG:%s → EPSG:%s", src_epsg, tgt_epsg)
     return items

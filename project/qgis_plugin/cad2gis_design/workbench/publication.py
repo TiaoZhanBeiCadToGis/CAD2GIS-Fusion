@@ -138,6 +138,7 @@ class DesignPublication(QWidget):
         form.addRow('Drawing title',self.title); form.addRow('Revision',self.revision); form.addRow('Prepared by',self.author)
         layout.addLayout(form)
         row=QHBoxLayout(); self.run=QPushButton('执行交付校核'); self.cancel=QPushButton('取消'); self.cancel.setEnabled(False)
+        self.run.setProperty('role', 'primary')
         row.addWidget(self.run); row.addWidget(self.cancel); layout.addLayout(row)
         self.progress=QProgressBar(); self.progress.hide(); layout.addWidget(self.progress)
         self.summary=QLabel('尚未校核。审阅包不能替代签审后的施工图。'); self.summary.setWordWrap(True); layout.addWidget(self.summary)

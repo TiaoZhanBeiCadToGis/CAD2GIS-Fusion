@@ -20,6 +20,7 @@ conversion_api.py — CAD2GIS 对外 HTTP 服务(FastAPI 薄壳)
 from __future__ import annotations
 
 import json
+import hashlib
 import logging
 import os
 import re
@@ -53,6 +54,8 @@ if str(_PROJECT_ROOT) not in sys.path:
 from cad2gis.application import ConversionRequest, convert as convert_use_case  # noqa: E402
 from cad2gis.version import __version__  # noqa: E402
 from cad2gis import local_models as local_model_runtime  # noqa: E402
+from cad2gis import managed_agent, api_models, deliverable_gallery  # noqa: E402
+from services import gallery_api  # noqa: E402
 from cad2gis.ai_design import (  # noqa: E402
     AiDesignService,
     AiGuardrailError,
@@ -114,6 +117,14 @@ SEMANTIC_PROFILES = {
 # A single worker protects GDAL/QGIS-adjacent libraries from concurrent access.
 _JOBS: Dict[str, Dict[str, Any]] = {}
 _JOBS_LOCK = threading.RLock()
+
+# Capture loaded code once. Reading disk on each health request would conceal a
+# stale Python process after updating the website or backend files in place.
+_BACKEND_FILES = (Path(__file__), Path(managed_agent.__file__), Path(api_models.__file__),
+                  Path(gallery_api.__file__), Path(deliverable_gallery.__file__))
+_BACKEND_REVISION = hashlib.sha256(':'.join(
+    hashlib.sha256(path.read_bytes()).hexdigest() for path in _BACKEND_FILES
+).encode('ascii')).hexdigest()
 _PIPELINE_LOCK = threading.Lock()
 
 _AI_PLANNER_CONFIG = _PROJECT_ROOT / "config" / "ai_design" / "planner.yaml"
@@ -166,6 +177,7 @@ app = FastAPI(
     version=__version__,
     lifespan=_host_lifespan,
 )
+app.include_router(gallery_api.router)
 
 
 @app.exception_handler(RequestValidationError)
@@ -241,6 +253,10 @@ def _run_pipeline(
 ) -> Dict[str, Any]:
     """调 run(),组装 JSON 响应(只吐聚合字段,不暴露原始对象)。"""
     out_dir = str(OUTPUT_ROOT / job_id)
+    if enable_llm and llm_provider == 'server':
+        connection = managed_agent.conversion_settings()
+        llm_provider, llm_base_url, llm_api_key, llm_model = (
+            connection[name] for name in ('llm_provider', 'llm_base_url', 'llm_api_key', 'llm_model'))
     result = convert_use_case(ConversionRequest(
         input_path=input_path,
         output_dir=out_dir,
@@ -577,6 +593,21 @@ def _write_topology_project(
     uploads: Mapping[str, tuple[str, bytes]],
     gis_members: Sequence[tuple[str, bytes]] | None,
 ) -> dict[str, Any]:
+    # Archives commonly wrap the SHP family in Shape/ or a project directory.
+    # Resolve a unique dataset, preserving every sidecar and its source path.
+    gis_target = PurePosixPath('.')
+    if gis_members is not None:
+        candidates = []
+        for name, _ in gis_members:
+            member = PurePosixPath(name)
+            if member.name.casefold() == 'cable.shp':
+                candidates.append(member.parent)
+            elif member.suffix.casefold() == '.gpkg':
+                candidates.append(member)
+        if len(candidates) > 1:
+            raise _topology_input_error('TOPOLOGY_GIS_AMBIGUOUS')
+        if candidates:
+            gis_target = candidates[0]
     OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
     job_id = _new_job_id(project_code)
     job_directory = OUTPUT_ROOT / job_id
@@ -591,7 +622,7 @@ def _write_topology_project(
             target = gis_directory.joinpath(*PurePosixPath(relative_name).parts)
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(content)
-        manifest["gis_path"] = gis_directory.relative_to(job_directory).as_posix()
+        manifest["gis_path"] = (gis_directory / gis_target).relative_to(job_directory).as_posix()
     else:
         target = inputs_directory / "gis" / gis_filename
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -838,7 +869,18 @@ def _installed_model(model: str) -> dict[str, Any]:
     )
 
 
-def _ai_planner(model: str) -> AiPlanner:
+def _ai_planner(model: str, *, model_digest: str | None = None) -> AiPlanner:
+    # A persisted run's provenance wins over a potentially overlapping model name.
+    online = (model_digest.startswith('service:') if model_digest is not None
+              else model == 'server' or model == managed_agent.status().get('model'))
+    if online:
+        try:
+            client = managed_agent.client()
+        except ValueError as exc:
+            raise HTTPException(503, detail={'code': 'AGENT_UNAVAILABLE', 'message': str(exc)}) from exc
+        config = load_planner_config(_AI_PLANNER_CONFIG)
+        config.update(model=client.model, model_digest=client.model_digest)
+        return AiPlanner(model_client=client, config=config)
     installed = _installed_model(model)
     config = load_planner_config(_AI_PLANNER_CONFIG)
     config["model"] = model
@@ -941,7 +983,13 @@ class _InsightModel:
 
 
 def _insight_dependencies(model: str):
-    installed = _installed_model(model)
+    online = model == 'server' or model == managed_agent.status().get('model')
+    if online:
+        try:
+            client = managed_agent.client()
+        except ValueError as exc:
+            raise HTTPException(503, detail={'code': 'AGENT_UNAVAILABLE', 'message': str(exc)}) from exc
+    installed = {} if online else _installed_model(model)
     config = load_planner_config(_AI_PLANNER_CONFIG)
     index = Path(str(config.get("knowledge_index_path") or ""))
     if config.get("enable_standard_references", False) and not index.is_file():
@@ -955,7 +1003,7 @@ def _insight_dependencies(model: str):
         )
     return (
         _InsightRetriever(index, enabled=config.get("enable_standard_references", False)),
-        _InsightModel(
+        client if online else _InsightModel(
             model, str(installed.get("digest") or "MODEL_DIGEST_NOT_AVAILABLE")
         ),
     )
@@ -1293,15 +1341,21 @@ def health() -> Dict[str, Any]:
         "engine": engine_identity(),
         "status": "ok",
         "service": "cad2gis",
+        "backend_revision": _BACKEND_REVISION,
+        "agent_connection_contract": 1,
         "workspace": str(_PROJECT_ROOT.parent.resolve()),
         "version": app.version,
         "profiles": list(SEMANTIC_PROFILES),
         "output_formats": ["gpkg", "shapefile", "geojson"],
         "llm": {
-            "adapter": "ollama",
-            "local_only": True,
-            "default_model": os.environ.get("CAD2GIS_LOCAL_MODEL", "qwen3:4b"),
-            "status_endpoint": "/models",
+            "adapter": "managed_agent",
+            "local_only": False,
+            "status_endpoint": "/agent/status",
+            "local_runtime": {
+                "adapter": "ollama",
+                "default_model": os.environ.get("CAD2GIS_LOCAL_MODEL", "qwen3:4b"),
+                "status_endpoint": "/models",
+            },
         },
     }
 
@@ -1405,6 +1459,15 @@ async def create_job(
     parsed_source_epsg = _parse_optional_epsg(source_epsg, "source_epsg")
     parsed_target_epsg = _parse_optional_epsg(target_epsg, "target_epsg")
 
+    # Resolve the request-scoped connection before handing work to a new thread.
+    if enable_llm and llm_provider == 'server':
+        try:
+            connection = managed_agent.conversion_settings()
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from None
+        llm_provider, llm_base_url, llm_api_key, llm_model = (
+            connection[name] for name in ('llm_provider', 'llm_base_url', 'llm_api_key', 'llm_model'))
+
     if file is not None and file.filename:
         suffix = Path(file.filename).suffix.lower()
         if suffix not in (".dxf", ".dwg"):
@@ -1480,7 +1543,7 @@ def build_fibre_topology(
     """Build only from relative source paths registered inside the completed job."""
     try:
         with _topology_operation_lock(job_id):
-            _update_job(
+            _set_job(
                 job_id,
                 topology_status="BUILDING",
                 message="正在构建光纤拓扑",
@@ -1499,7 +1562,7 @@ def build_fibre_topology(
             overview = FibreTopologyQuery(
                 load_topology_package(job_directory / "topology")
             ).overview()
-            _update_job(
+            _set_job(
                 job_id,
                 topology_status="READY",
                 message="光纤拓扑构建完成",
@@ -1510,7 +1573,7 @@ def build_fibre_topology(
             )
     except Exception as exc:
         try:
-            _update_job(
+            _set_job(
                 job_id,
                 topology_status="FAILED",
                 message="光纤拓扑构建失败",
@@ -1992,7 +2055,9 @@ def revise_ai_design_run(
                 "route_policy": route_policy,
                 "reason": _design_text(values, "reason"),
             }
-            planner = _ai_planner(str(previous["model"]))
+            planner = _ai_planner(
+                str(previous["model"]), model_digest=str(previous["model_digest"])
+            )
             planner.prompt_version = (
                 f"{getattr(planner, 'prompt_version', 'ai-design-v1')}"
                 f"+user-adjustment-{revision + 1}"
@@ -2386,6 +2451,50 @@ def _build_qgis_delivery(payload):
 def local_models():
     from cad2gis.local_models import model_status
     return model_status()
+
+
+@app.get('/agent/status')
+def agent_status():
+    return managed_agent.status()
+
+
+@app.middleware('http')
+async def agent_connection_scope(request: Request, call_next):
+    token = managed_agent.connection_scope.set(request.headers.get('X-Agent-Connection', ''))
+    try:
+        return await call_next(request)
+    finally:
+        managed_agent.connection_scope.reset(token)
+
+
+class AgentConnectionRequest(BaseModel):
+    base_url: str
+    api_key: str
+    model: str
+
+
+@app.post('/agent/connections')
+def agent_connection_create(payload: AgentConnectionRequest):
+    try:
+        return managed_agent.register_connection(payload.base_url, payload.api_key, payload.model)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from None
+
+
+@app.delete('/agent/connections/current')
+def agent_connection_delete():
+    managed_agent.disconnect(managed_agent.connection_scope.get())
+    return {'disconnected': True}
+
+
+@app.post('/agent/test')
+def agent_test():
+    """A real, non-project-data inference, never reported as a cached health check."""
+    try:
+        connection = managed_agent.conversion_settings()
+        return api_model_test(connection['llm_model'], connection['llm_base_url'], connection['llm_api_key'])
+    except ValueError as exc:
+        raise HTTPException(503, detail={'code': 'AGENT_UNAVAILABLE', 'message': str(exc)}) from exc
 
 
 @app.get("/models/api/config")

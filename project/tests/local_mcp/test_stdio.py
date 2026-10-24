@@ -89,7 +89,7 @@ def test_real_sdk_stdio_full_dxf_workflow(small_dxf, tmp_path):
             assert {tool.name for tool in catalog} == {
                 'cad2gis_' + name for name in ('get_capabilities', 'inspect_drawing', 'start_conversion',
                     'get_job', 'cancel_job', 'read_artifact', 'run_review', 'get_review_findings',
-                    'get_feature_evidence', 'match_terms')}
+                    'get_feature_evidence', 'match_terms', 'get_review_plan', 'get_source_evidence')}
             assert all(tool.input_schema['additionalProperties'] is False for tool in catalog)
             for tool in catalog:
                 schema = tool.output_schema
@@ -134,6 +134,11 @@ def test_real_sdk_stdio_full_dxf_workflow(small_dxf, tmp_path):
             fid = int(pyogrio.read_dataframe(Path(converted['output_dir']) / package['relative_path'], layer=layer, fid_as_index=True).index[0])
             evidence = await call(client, 'get_feature_evidence', conversion_job_id=converted['job_id'], layer=layer, feature_id=fid)
             assert evidence['data']['artifact_sha256'] == package['sha256']
+            for kind in ('source','dimensions','lengths'):
+                source_evidence = await call(client, 'get_source_evidence', conversion_job_id=converted['job_id'], layer=layer, feature_id=fid, kind=kind, limit=1)
+                assert source_evidence['ok'], source_evidence
+                assert source_evidence['data']['engineering_approval'] is False
+                assert len(source_evidence['data']['items']) <= 1
             before = file_digest(Path(converted['output_dir']) / manifest['relative_path'])
             review = await call(client, 'run_review', conversion_job_id=converted['job_id'])
             reviewed = await wait_job(client, review['job_id'])
@@ -141,6 +146,12 @@ def test_real_sdk_stdio_full_dxf_workflow(small_dxf, tmp_path):
             findings = await call(client, 'get_review_findings', review_job_id=review['job_id'], limit=1)
             assert findings['data']['total'] > 0
             assert len(findings['data']['items']) == 1
+            plan = await call(client, 'get_review_plan', review_job_id=review['job_id'], limit=1)
+            assert plan['ok'] and plan['data']['total'] > 0
+            assert plan['data']['binding']['conversion_job_id'] == converted['job_id']
+            assert plan['data']['engineering_approval'] is False
+            assert plan['data']['formal_output_modified'] is False
+            assert len(plan['data']['items']) == 1
             summary = await client.read_resource(f"cad2gis://reviews/{review['job_id']}/summary")
             assert json.loads(summary.contents[0].text)['data']['decision_revision'] == 0
             assert file_digest(Path(converted['output_dir']) / manifest['relative_path']) == before

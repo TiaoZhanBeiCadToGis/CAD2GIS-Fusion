@@ -63,6 +63,21 @@ try {
     if ($health -and (-not $health.PSObject.Properties['workspace'] -or $health.workspace -ne $repoRoot)) {
         throw 'Port 8000 is serving another checkout. Close its service before starting this project.'
     }
+    if ($health -and (Test-Path -LiteralPath (Join-Path $projectRoot 'services\conversion_api.py'))) {
+        $revisionFiles = @('services\conversion_api.py', 'cad2gis\managed_agent.py', 'cad2gis\api_models.py', 'services\gallery_api.py', 'cad2gis\deliverable_gallery.py')
+        $parts = @($revisionFiles | ForEach-Object {
+            $fileDigest = [Security.Cryptography.SHA256]::Create()
+            $stream = [IO.File]::OpenRead((Join-Path $projectRoot $_))
+            try { [BitConverter]::ToString($fileDigest.ComputeHash($stream)).Replace('-', '').ToLowerInvariant() }
+            finally { $stream.Dispose(); $fileDigest.Dispose() }
+        })
+        $digest = [Security.Cryptography.SHA256]::Create()
+        try { $expectedRevision = [BitConverter]::ToString($digest.ComputeHash([Text.Encoding]::ASCII.GetBytes(($parts -join ':')))).Replace('-', '').ToLowerInvariant() }
+        finally { $digest.Dispose() }
+        if (-not $health.PSObject.Properties['backend_revision'] -or $health.backend_revision -ne $expectedRevision) {
+            throw 'The FiberWeave backend on port 8000 is outdated. Finish any active task, close the previous backend process, then run Start-FiberWeave.cmd again. Updating the webpage alone does not update Python. Your saved projects are unchanged.'
+        }
+    }
     if (-not $health) {
         $logs = Join-Path $projectRoot 'data\temp\web-runtime'
         New-Item -ItemType Directory -Path $logs -Force | Out-Null

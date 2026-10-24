@@ -15,6 +15,7 @@ from qgis.core import (
 from shapely import from_wkb, to_wkb
 
 from .plugin import ReviewSession
+from .workbench.theme import apply_theme, set_role
 
 
 ACTIONS = {"ACCEPT": "接受", "REJECT": "拒绝", "NEEDS_INFORMATION": "无法判断",
@@ -35,6 +36,7 @@ def _label(text=""):
 class DesignReviewDock(QDockWidget):
     def __init__(self, iface, *, confirm_callback=None):
         super().__init__("CAD2GIS 候选审核 · 技术预览", iface.mainWindow())
+        apply_theme(self)
         self.setObjectName("CAD2GISDesignReviewTechnicalPreview")
         self.iface = iface
         self.session = ReviewSession()
@@ -44,6 +46,7 @@ class DesignReviewDock(QDockWidget):
         body = QWidget()
         layout = QVBoxLayout(body)
         self.banner = _label("技术预览 · 未加载候选包 · NOT_PUBLISHED\n本地内存审核；无正式发布、无多人审批；请勿作为业务验收。")
+        set_role(self.banner, 'status')
         layout.addWidget(self.banner)
         files = QHBoxLayout()
         load = QPushButton("载入版本化候选包…")

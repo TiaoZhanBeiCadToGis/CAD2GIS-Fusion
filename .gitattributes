@@ -21,4 +21,7 @@
 *.sqlite3 binary
 *.png binary
 *.mp4 binary
-project/data/output/final/** linguist-generated=true
+# Evidence manifests bind exact bytes; Git must not normalize their payloads.
+project/data/output/final/** -text -whitespace linguist-generated=true
+project/data/gallery/** -text -whitespace linguist-generated=true
+project/docs/evidence/** -text -whitespace linguist-generated=true

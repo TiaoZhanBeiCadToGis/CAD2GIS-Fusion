@@ -108,6 +108,7 @@ def main() -> int:
     parser.add_argument("--semantic-profile", type=Path,
                         help="profile composition request; source evidence and SHA256 gates still apply")
     parser.add_argument("--basemap", choices=("auto", "on", "off"), default="auto")
+    parser.add_argument("--target-epsg", type=int, help="Explicit delivery CRS; omit to use source evidence")
     parser.add_argument("--enable-llm", action="store_true",
                         help="request LLM review candidates after deterministic topology")
     parser.add_argument("--qgis-python", type=Path)
@@ -123,6 +124,9 @@ def main() -> int:
     config._raw["review_workbench_enabled"] = True
     if args.semantic_profile:
         config.apply_semantic_profile(args.semantic_profile)
+    if args.target_epsg is not None:
+        config._raw["target_epsg"] = args.target_epsg
+        config._raw["target_epsg_explicit"] = True
     started = time.perf_counter()
 
     def show_progress(message: str) -> None:

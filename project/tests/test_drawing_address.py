@@ -1,5 +1,6 @@
 from shapely.geometry import Point
 from fusion_test_helpers import feature
+import pytest
 
 
 def test_summary_address_postal_and_title_city_without_office_address():
@@ -41,3 +42,58 @@ def test_explicit_administrative_caption_can_supply_city_without_title_partition
     result = extract_drawing_address([{'text': 'URBAN COMMUNITY OF Agadir',
         'source_ref': 'TEXT:1', 'context': 'PHYSICAL'}])
     assert result['city'] == 'Agadir'
+
+
+@pytest.mark.parametrize('caption', ['URBAN COMMUNITY OF  Agadir', 'COMMUNE: Agadir', 'MUNICIPALITY: Agadir'])
+def test_explicit_municipality_caption_fills_official_fields_with_its_own_evidence(caption):
+    from cad2gis.drawing_address import extract_drawing_address, apply_drawing_address
+    from cad2gis.field_evidence import evidence_for
+    result = extract_drawing_address([
+        dict(text=caption, source_ref='DWG_TEXT:M1', context='TITLE_BLOCK'),
+        dict(text='CITY: Some city', source_ref='DWG_TEXT:C1', context='TITLE_BLOCK'),
+    ])
+    objects = [feature(layer, layer, Point(0, 0), {}) for layer in ['IMB', 'SITE', 'BOITE']]
+    apply_drawing_address(objects, result)
+    for item in objects[:2]:
+        assert item.fixed_props['COMMUNE'] == 'Agadir'
+        assert evidence_for(item, 'COMMUNE').source_refs == ('DWG_TEXT:M1',)
+    assert 'COMMUNE' not in objects[2].fixed_props
+
+
+def test_city_caption_cannot_assert_municipal_jurisdiction():
+    from cad2gis.drawing_address import extract_drawing_address, apply_drawing_address
+    item = feature('IMB', 'I1', Point(0, 0), {})
+    result = extract_drawing_address([dict(text='CITY: Agadir', source_ref='C1')])
+    apply_drawing_address([item], result)
+    assert item.fixed_props['VILLE'] == 'Agadir'
+    assert not item.fixed_props.get('COMMUNE')
+
+
+def test_conflicting_municipality_captions_withdraw_only_rule_owned_value():
+    from cad2gis.drawing_address import extract_drawing_address, apply_drawing_address
+    rows = [dict(text='COMMUNE: Agadir', source_ref='M1')]
+    generated = feature('IMB', 'I1', Point(0, 0), {})
+    manual = feature('SITE', 'S1', Point(0, 0), {'COMMUNE': 'Manual municipality'})
+    apply_drawing_address([generated, manual], extract_drawing_address(rows))
+    assert generated.fixed_props['COMMUNE'] == 'Agadir'
+    rows.append(dict(text='COMMUNE: Rabat', source_ref='M2'))
+    result = extract_drawing_address(rows)
+    assert 'AMBIGUOUS_TITLE_MUNICIPALITY' in result['conflicts']
+    apply_drawing_address([generated, manual], result)
+    assert not generated.fixed_props.get('COMMUNE')
+    assert manual.fixed_props['COMMUNE'] == 'Manual municipality'
+
+
+def test_withdrawn_municipality_source_preserves_a_later_manual_edit():
+    from cad2gis.drawing_address import extract_drawing_address, apply_drawing_address
+    from cad2gis.field_evidence import evidence_for
+    result = extract_drawing_address([dict(text='COMMUNE: Agadir', source_ref='M1')])
+    generated = feature('IMB', 'I1', Point(0, 0), {})
+    edited = feature('SITE', 'S1', Point(0, 0), {})
+    apply_drawing_address([generated, edited], result)
+    assert generated.fixed_props['COMMUNE'] == 'Agadir'
+    edited.fixed_props['COMMUNE'] = 'Surveyed municipality'
+    apply_drawing_address([generated, edited], {})
+    assert not generated.fixed_props.get('COMMUNE')
+    assert edited.fixed_props['COMMUNE'] == 'Surveyed municipality'
+    assert evidence_for(edited, 'COMMUNE') is None

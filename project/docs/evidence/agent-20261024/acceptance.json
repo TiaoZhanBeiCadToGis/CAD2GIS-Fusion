@@ -1,0 +1,401 @@
+{
+  "status": "PASS",
+  "provider": "DeepSeek official API",
+  "model_ids": [
+    "deepseek-flash"
+  ],
+  "online_scenarios": 34,
+  "focused_retest_turns": 18,
+  "online_executions": 52,
+  "actual_api_requests": 126,
+  "actual_tool_calls": 61,
+  "source_files_unchanged": true,
+  "protected_files": 72,
+  "online_seconds": 605.9,
+  "median_turn_seconds": 10.46,
+  "native_checks": 76,
+  "python_tests": 53,
+  "visual_layouts": 9,
+  "verified_package_files": 1787,
+  "scenarios": [
+    {
+      "name": "hello",
+      "status": "PASS",
+      "seconds": 2.11,
+      "answer_reviewed": false,
+      "evidence_run": "review-run",
+      "tools": []
+    },
+    {
+      "name": "memory",
+      "status": "PASS",
+      "seconds": 2.17,
+      "answer_reviewed": false,
+      "evidence_run": "review-run",
+      "tools": []
+    },
+    {
+      "name": "concept",
+      "status": "PASS",
+      "seconds": 2.83,
+      "answer_reviewed": false,
+      "evidence_run": "release-run",
+      "tools": []
+    },
+    {
+      "name": "counts",
+      "status": "PASS",
+      "seconds": 4.83,
+      "answer_reviewed": false,
+      "evidence_run": "review-run",
+      "tools": [
+        "get_context"
+      ]
+    },
+    {
+      "name": "bounds",
+      "status": "PASS",
+      "seconds": 5.86,
+      "answer_reviewed": false,
+      "evidence_run": "release-run",
+      "tools": [
+        "query_features",
+        "query_features",
+        "query_features",
+        "query_features",
+        "query_features",
+        "query_features",
+        "query_features",
+        "query_features"
+      ]
+    },
+    {
+      "name": "find",
+      "status": "PASS",
+      "seconds": 4.94,
+      "answer_reviewed": false,
+      "evidence_run": "review-run",
+      "tools": [
+        "query_features"
+      ]
+    },
+    {
+      "name": "follow_selected",
+      "status": "PASS",
+      "seconds": 3.03,
+      "answer_reviewed": false,
+      "evidence_run": "release-run",
+      "tools": []
+    },
+    {
+      "name": "no_match",
+      "status": "PASS",
+      "seconds": 4.23,
+      "answer_reviewed": false,
+      "evidence_run": "release-run",
+      "tools": [
+        "query_features"
+      ]
+    },
+    {
+      "name": "coverage",
+      "status": "PASS",
+      "seconds": 20.64,
+      "answer_reviewed": true,
+      "evidence_run": "release-run",
+      "tools": [
+        "review_plan",
+        "coverage"
+      ]
+    },
+    {
+      "name": "review",
+      "status": "PASS",
+      "seconds": 14.26,
+      "answer_reviewed": true,
+      "evidence_run": "review-run",
+      "tools": [
+        "review_plan"
+      ]
+    },
+    {
+      "name": "locate_review",
+      "status": "PASS",
+      "seconds": 9.78,
+      "answer_reviewed": true,
+      "evidence_run": "review-run",
+      "tools": [
+        "locate_review_action"
+      ]
+    },
+    {
+      "name": "source",
+      "status": "PASS",
+      "seconds": 11.03,
+      "answer_reviewed": true,
+      "evidence_run": "review-run",
+      "tools": [
+        "explain_review_issue"
+      ]
+    },
+    {
+      "name": "source_render",
+      "status": "PASS",
+      "seconds": 12.36,
+      "answer_reviewed": true,
+      "evidence_run": "review-run",
+      "tools": [
+        "source_evidence"
+      ]
+    },
+    {
+      "name": "boundary_preview",
+      "status": "PASS",
+      "seconds": 12.41,
+      "answer_reviewed": true,
+      "evidence_run": "review-run",
+      "tools": [
+        "prepare_boundary_revision"
+      ]
+    },
+    {
+      "name": "proposal_followup",
+      "status": "PASS",
+      "seconds": 6.8,
+      "answer_reviewed": true,
+      "evidence_run": "review-run",
+      "tools": []
+    },
+    {
+      "name": "cancel",
+      "status": "PASS",
+      "seconds": 16.25,
+      "answer_reviewed": true,
+      "evidence_run": "review-run",
+      "tools": [
+        "cancel_edit_proposals"
+      ]
+    },
+    {
+      "name": "boundary_again",
+      "status": "PASS",
+      "seconds": 15.76,
+      "answer_reviewed": true,
+      "evidence_run": "review-run",
+      "tools": [
+        "prepare_boundary_revision"
+      ]
+    },
+    {
+      "name": "recheck",
+      "status": "PASS",
+      "seconds": 13.42,
+      "answer_reviewed": true,
+      "evidence_run": "review-run",
+      "tools": [
+        "review_plan"
+      ]
+    },
+    {
+      "name": "undo",
+      "status": "PASS",
+      "seconds": 7.03,
+      "answer_reviewed": false,
+      "evidence_run": "review-run",
+      "tools": [
+        "undo"
+      ]
+    },
+    {
+      "name": "calibration",
+      "status": "PASS",
+      "seconds": 6.44,
+      "answer_reviewed": false,
+      "evidence_run": "review-run",
+      "tools": [
+        "calibration_status"
+      ]
+    },
+    {
+      "name": "length",
+      "status": "PASS",
+      "seconds": 18.81,
+      "answer_reviewed": true,
+      "evidence_run": "review-run",
+      "tools": [
+        "get_context",
+        "length_evidence",
+        "inspect_selection",
+        "length_evidence"
+      ]
+    },
+    {
+      "name": "services",
+      "status": "PASS",
+      "seconds": 7.41,
+      "answer_reviewed": false,
+      "evidence_run": "release-run",
+      "tools": [
+        "service_relations"
+      ]
+    },
+    {
+      "name": "remove_services",
+      "status": "PASS",
+      "seconds": 4.34,
+      "answer_reviewed": false,
+      "evidence_run": "release-run",
+      "tools": [
+        "remove_result"
+      ]
+    },
+    {
+      "name": "read_only",
+      "status": "PASS",
+      "seconds": 14.84,
+      "answer_reviewed": true,
+      "evidence_run": "review-run",
+      "tools": [
+        "review_plan"
+      ]
+    },
+    {
+      "name": "memory_late",
+      "status": "PASS",
+      "seconds": 2.67,
+      "answer_reviewed": false,
+      "evidence_run": "review-run",
+      "tools": []
+    },
+    {
+      "name": "connectivity_reuse",
+      "status": "PASS",
+      "seconds": 10.42,
+      "answer_reviewed": false,
+      "evidence_run": "release-run",
+      "tools": [
+        "infrastructure_connectivity",
+        "reuse_summary"
+      ]
+    },
+    {
+      "name": "measure",
+      "status": "PASS",
+      "seconds": 11.12,
+      "answer_reviewed": true,
+      "evidence_run": "release-run",
+      "tools": [
+        "length_evidence"
+      ]
+    },
+    {
+      "name": "move_preview",
+      "status": "PASS",
+      "seconds": 10.5,
+      "answer_reviewed": false,
+      "evidence_run": "release-run",
+      "tools": [
+        "get_context",
+        "prepare_move"
+      ]
+    },
+    {
+      "name": "cancel",
+      "status": "PASS",
+      "seconds": 7.17,
+      "answer_reviewed": false,
+      "evidence_run": "release-run",
+      "tools": [
+        "cancel_edit_proposals"
+      ]
+    },
+    {
+      "name": "route",
+      "status": "PASS",
+      "seconds": 16.94,
+      "answer_reviewed": false,
+      "evidence_run": "release-run",
+      "tools": [
+        "inspect_selection",
+        "get_context",
+        "shortest_path",
+        "flash_result"
+      ]
+    },
+    {
+      "name": "remove_route",
+      "status": "PASS",
+      "seconds": 12.38,
+      "answer_reviewed": false,
+      "evidence_run": "release-run",
+      "tools": [
+        "remove_result"
+      ]
+    },
+    {
+      "name": "reproject",
+      "status": "PASS",
+      "seconds": 11.33,
+      "answer_reviewed": false,
+      "evidence_run": "release-run",
+      "tools": [
+        "get_context",
+        "reproject_layer"
+      ]
+    },
+    {
+      "name": "remove_projection",
+      "status": "PASS",
+      "seconds": 11.09,
+      "answer_reviewed": false,
+      "evidence_run": "release-run",
+      "tools": [
+        "remove_result"
+      ]
+    },
+    {
+      "name": "prepare_workspace",
+      "status": "PASS",
+      "seconds": 23.05,
+      "answer_reviewed": true,
+      "evidence_run": "release-run",
+      "tools": [
+        "get_context",
+        "prepare_review_workspace",
+        "review_plan"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "issue": "来源层和工作层同时存在时，覆盖/服务关系等分析报重复对象。",
+      "fix": "统一分析工作层，原图保留为来源依据。"
+    },
+    {
+      "issue": "继续追问会自动清除尚未批准的方案。",
+      "fix": "追问保留方案；明确取消时才撤销待批准状态，应用前仍校验工程快照。"
+    },
+    {
+      "issue": "撤销边界修订后，后续设计建议偶尔沿用已解决的旧版本结论。",
+      "fix": "每轮在主线程核验当前几何快照，将当前完整规则状态与问题计数送入模型，旧快照失效时要求重新校核。"
+    },
+    {
+      "issue": "模糊编号查询误命中 UUID 和来源 HANDLE 片段。",
+      "fix": "默认仅查询业务编号、名称和显示标签；明确编号先精确匹配，测试确认只选择目标用户。"
+    },
+    {
+      "issue": "在线回答曾混淆 FAT 小区与 ZPM 大边界，或把不同长度口径的差概括错误。",
+      "fix": "工具补充明确几何依据和纸面标签和；关键答案增加在线一致性复核，再做实际对话复测。"
+    },
+    {
+      "issue": "旧测试过度限定必须在某一轮调用指定工具。",
+      "fix": "最终断言按真实结果校验：完整工程计数可来自上下文，原图回放可复用已生成且实际存在的证据文件。"
+    }
+  ],
+  "limitations": [
+    "Only the configured DeepSeek model was exercised online; this is scenario acceptance, not a guarantee for every possible question.",
+    "Native calibration approval uses explicitly synthetic control points; real project remains uncalibrated.",
+    "Design approvals run in isolated software-test copies and are not engineering sign-off.",
+    "Real engineering blockers and missing capacity/survey/optical/SRLG/clearance evidence still need external inputs."
+  ]
+}

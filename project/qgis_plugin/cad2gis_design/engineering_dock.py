@@ -21,6 +21,7 @@ from qgis.PyQt.QtWidgets import (
 )
 
 from .engineering_adapter import EngineeringWorkspaceSession
+from .workbench.theme import apply_theme, set_role
 
 
 def _text(value: object) -> str:
@@ -61,6 +62,7 @@ class EngineeringWorkspaceDock(QDockWidget):
         review_input_callback=None,
     ):
         super().__init__("FiberWeave 智能设计工作台（预览）", iface.mainWindow())
+        apply_theme(self)
         self.setObjectName("FiberWeaveEngineeringWorkspacePreview")
         self.iface = iface
         self.session = EngineeringWorkspaceSession()
@@ -81,6 +83,7 @@ class EngineeringWorkspaceDock(QDockWidget):
             "候选方案需要人工审核；不会修改源 GIS。"
         )
         self.banner.setWordWrap(True)
+        set_role(self.banner, 'status')
         layout.addWidget(self.banner)
         controls = QHBoxLayout()
         open_button = QPushButton("打开工程工作区…")

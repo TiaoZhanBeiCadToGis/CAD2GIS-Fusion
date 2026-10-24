@@ -43,7 +43,7 @@ def _write_zip(path, members):
 
 def _complete_plugin_members():
     return {
-        "tracenet_cad2gis/metadata.txt": f"[general]\nversion={__version__}\nexperimental=True\n".encode(),
+        "tracenet_cad2gis/metadata.txt": f"[general]\nversion={__version__}\nexperimental={'True' if '-' in __version__ else 'False'}\n".encode(),
         "tracenet_cad2gis/plugin.py": "FiberWeave 智能设计工作台（预览）".encode(),
         "tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/fibre_dock.py": b"dock",
         "tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/fibre_adapter.py": b"adapter",
@@ -177,7 +177,7 @@ def test_release_capability_gate_rejects_nested_qgis_metadata(tmp_path):
     members = _complete_plugin_members()
     members[
         "tracenet_cad2gis/engine/qgis_plugin/cad2gis_design/metadata.txt"
-    ] = f"[general]\nversion={__version__}\nexperimental=True\n".encode()
+    ] = f"[general]\nversion={__version__}\nexperimental={'True' if '-' in __version__ else 'False'}\n".encode()
     _write_zip(plugin, members)
     _write_zip(web, _complete_web_members())
 

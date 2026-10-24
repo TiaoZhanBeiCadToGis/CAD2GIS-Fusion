@@ -251,6 +251,12 @@ def converge_final_fields(
             PREFIX,
             report,
         )
+        role_evidence = evidence_for(infrastructure, "TYPE_LOG")
+        if (role_evidence is not None
+                and role_evidence.rule_id == PREFIX + "UNIQUE_CARRIED_CABLE_ROLE"
+                and props.get("TYPE_LOG") == role_evidence.value
+                and props.get("TYPE_LOG_NULL_REASON") == "NO_UNIQUE_INFRA_NETWORK_ROLE_EVIDENCE"):
+            props.pop("TYPE_LOG_NULL_REASON")
         length_evidence = evidence_for(infrastructure, "LONGUEUR")
         if (
             length_result is not None

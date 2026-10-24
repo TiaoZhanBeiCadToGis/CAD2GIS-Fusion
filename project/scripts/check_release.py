@@ -48,7 +48,7 @@ def _preview_metadata_valid(payload: bytes) -> bool:
             values[key.strip().lower()] = value.strip()
     return (
         values.get("version") == __version__
-        and values.get("experimental", "").lower() == "true"
+        and values.get("experimental", "").lower() == ("true" if "-" in __version__ else "false")
     )
 
 
@@ -75,7 +75,7 @@ def release_capability_errors(plugin_package: Path, web_package: Path) -> list[s
                 if member not in names or not _preview_metadata_valid(
                     archive.read(member) if member in names else b""
                 ):
-                    errors.append(f"Plugin preview identity invalid: {label}")
+                    errors.append(f"Plugin release identity invalid: {label}")
             menu = "tracenet_cad2gis/plugin.py"
             marker = "FiberWeave 智能设计工作台（预览）".encode()
             if menu not in names or marker not in archive.read(menu):
@@ -106,6 +106,9 @@ def git(*args):
 def is_forbidden_generated_path(name: str) -> bool:
     generated_roots = (
         "project/data/temp/",
+        "outputs/",
+        ".superpowers/",
+        ".taste-skill/",
         "project/data/archive/",
         "web/dist/",
         "web/node_modules/",
@@ -184,8 +187,10 @@ def main():
                     expected_source = ROOT / "project/lib/cad_to_gis_convert/LICENSE" if source.name == "LICENSE" else source
                     if member not in archive.namelist() or archive.read(member).replace(b"\r\n", b"\n") != expected_source.read_bytes().replace(b"\r\n", b"\n"):
                         errors.append(f"Plugin host mismatch: {source.relative_to(ROOT)}")
-            for folder in ("cad2gis", "config", "services"):
+            for folder in ("cad2gis", "config", "services", "qgis_plugin/cad2gis_design", "data/reference"):
                 for source in (ROOT / "project" / folder).rglob("*"):
+                    if folder == "qgis_plugin/cad2gis_design" and source.name == "metadata.txt":
+                        continue  # Internal UI package must not appear as a second plugin.
                     if source.is_file() and "__pycache__" not in source.parts and source.suffix not in {".pyc", ".pyo"}:
                         member = "tracenet_cad2gis/engine/" + source.relative_to(ROOT / "project").as_posix()
                         expected = source.read_bytes()

@@ -54,6 +54,12 @@ def _refs(value):
     return set(filter(None, re.split(r'[;,|]', raw)))
 
 
+def _unnamed_source_premise(row):
+    props = row['properties']
+    return (row['role'] == 'IMB' and props.get('fw_origin') == 'CAD'
+            and bool(_text(props.get('HANDLE'))) and not _text(props.get('CODE')))
+
+
 def _inputs(snapshot):
     # The GUI boundary reprojects with QgsCoordinateTransform on its main
     # thread. Restrict this detached contract to metre-based WGS84 UTM rather
@@ -63,14 +69,19 @@ def _inputs(snapshot):
     rows, codes, geometries = {}, defaultdict(list), {}
     role_codes = set()
     for row in snapshot['objects']:
-        key = (row['role'], row['code'])
-        if row['id'] in rows or key in role_codes:
+        code = _text(row['code'])
+        key = (row['role'], code)
+        if row['id'] in rows or (code and key in role_codes):
             raise ValueError('DUPLICATE_ID_OR_CODE: ' + row['code'])
-        if not row['id'] or not row['code']:
+        if not row['id'] or (not code and not _unnamed_source_premise(row)):
             raise ValueError('MISSING_ID_OR_CODE')
-        role_codes.add(key)
+        # Source schools can legitimately lack confirmed business identifiers.
+        # UUIDs retain their identity for analysis; blank codes never resolve
+        # references and never become invented formal endpoint identifiers.
+        if code:
+            role_codes.add(key)
+            codes[code].append(row['id'])
         rows[row['id']] = row
-        codes[row['code']].append(row['id'])
         try:
             if not isinstance(row.get('geometry'),dict) or not row['geometry'].get('type'):
                 continue
@@ -140,6 +151,8 @@ def build_network(snapshot, options=None):
         if kind!='SERVICE': adjacency[b].append((a,length,edge_id))
 
     for i,row in sorted(rows.items()):
+        if not _text(row['code']):
+            issue('MISSING_BUSINESS_CODE', i, 'Source premise has no confirmed CODE; identity retained by UUID/HANDLE')
         if i not in geom:
             issue('INVALID_GEOMETRY',i,'Empty, invalid or unsupported geometry'); continue
         if row['role']!='CABLE':
@@ -313,6 +326,8 @@ def plan_completion(snapshot, options=None):
     lines={i:g for i,g in geom.items() if rows[i]['role'] in ('INFRASTRUCTURE','ROAD') and g.geom_type=='LineString'}
     for i,row in sorted(rows.items()):
         if row['role']!='IMB' or i in connected or (selected and i not in selected): continue
+        if not _text(row['code']):
+            plan['unresolved'].append({'object_id':i,'reason':'MISSING_BUSINESS_CODE: confirm the source premise identifier before creating a cable endpoint'}); continue
         if i not in geom or geom[i].geom_type!='Point': continue
         if not targets:
             plan['unresolved'].append({'object_id':i,'reason':'NO_CONNECTED_SERVICE_TERMINAL: add/identify a connected PBO or FAT; BPE closures are not customer terminals'}); continue
@@ -414,6 +429,14 @@ def apply_plan(snapshot, plan, candidate_ids):
         candidate=available[key]
         for i,updates in candidate['updates'].items():
             rows[i]['properties'].update(updates)
+        for i,geometry in candidate.get('geometry_updates', {}).items():
+            if i not in rows or not candidate.get('evidence'):
+                raise ValueError('Geometry revision requires an existing object and explicit evidence')
+            geom = shape(geometry)
+            if geom.is_empty or not geom.is_valid:
+                raise ValueError('Invalid revised geometry')
+            rows[i]['geometry'] = deepcopy(geometry)
+            rows[i].pop('source_wkb', None)  # Captured work geometry must not override the new scenario.
         for row in candidate['additions']:
             if row['id'] in rows: raise ValueError('DUPLICATE_ADDITION')
             new=deepcopy(row); result['objects'].append(new); rows[new['id']]=new

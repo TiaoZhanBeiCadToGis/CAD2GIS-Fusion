@@ -13,40 +13,40 @@ import { generateAiScenarios, getAiRun, reviseAiRun } from '../api'
 
 const EMPTY_ARRAY = []
 const BLOCKER_HELP = {
-  CAPACITY_PORT_EVIDENCE: '缺少可用端口证据：补充接入盒当前占用及剩余端口台账，标称总容量不能替代可用端口。',
-  PREMISE_CONNECTION_MODE: '核验该用户的接入方式与当地设施类型。',
-  SERVICE_ROOT_REACHABILITY: '核验从接入盒到上游服务根节点的真实光连接。',
-  CONFLICTING_CARRIER_EVIDENCE: '承载属性相互矛盾：核对原 CAD 的设施类型、源子类型与杆路关联。',
-  SUPPORTED_CARRIER_PATH: '缺少可追溯的承载路径：补充杆路、管道及端点连接证据后再生成方案。',
-  BOITE_SUPPORT_RELATION: '缺少接入盒安装关系：核验 CODE_PTC 与实际杆位或手孔。',
-  CONFIRMED_OUTPUT_CRS: '缺少已确认的坐标系，暂不能计算工程距离。',
-  NO_EXECUTABLE_CANDIDATE: '当前证据未形成可执行候选，请先补齐所选接入对象的信息。',
+  CAPACITY_PORT_EVIDENCE: 'Provide current port occupancy and remaining-port records for the access box. Nominal capacity alone does not establish available ports.',
+  PREMISE_CONNECTION_MODE: 'Verify the connection method and local infrastructure type for this premise.',
+  SERVICE_ROOT_REACHABILITY: 'Verify the optical connection from the access box to its upstream service root.',
+  CONFLICTING_CARRIER_EVIDENCE: 'Carrier attributes conflict. Check the source CAD infrastructure type, subtype and pole-route links.',
+  SUPPORTED_CARRIER_PATH: 'Provide a traceable carrier path with pole or duct routes and endpoint connections before generating another plan.',
+  BOITE_SUPPORT_RELATION: 'Verify CODE_PTC against the actual pole or chamber supporting the access box.',
+  CONFIRMED_OUTPUT_CRS: 'Confirm the coordinate system before calculating engineering distances.',
+  NO_EXECUTABLE_CANDIDATE: 'Complete the evidence for the selected access targets before generating an executable candidate.',
 }
 const ROUTE_POLICIES = [
-  ['REUSE_FIRST', '优先复用现网'],
-  ['MIN_NEW_BUILD', '最少新建'],
-  ['SHORTEST_VALID', '最短可行'],
-  ['BALANCED', '综合平衡'],
+  ['REUSE_FIRST', 'Reuse existing network first'],
+  ['MIN_NEW_BUILD', 'Minimize new construction'],
+  ['SHORTEST_VALID', 'Shortest valid route'],
+  ['BALANCED', 'Balanced'],
 ]
 
 function shortDigest(value) {
-  return value ? `${value.slice(0, 12)}…${value.slice(-6)}` : '未记录'
+  return value ? `${value.slice(0, 12)}…${value.slice(-6)}` : 'Not recorded'
 }
 
 function refList(values) {
-  return values?.length ? values.join(' · ') : '无'
+  return values?.length ? values.join(' / ') : 'None'
 }
 
 function AlternativeCard({ intent }) {
   return <article className="ai-alternative">
-    <header><span>方案 {intent.alternative_rank}</span><em>{intent.task_kind}</em></header>
-    <h4>{intent.route_policy}</h4>
+    <header><span>Option {intent.alternative_rank}</span><em>{intent.task_kind}</em></header>
+    <h4>{ROUTE_POLICIES.find(([value]) => value === intent.route_policy)?.[1] || intent.route_policy}</h4>
     <p>{intent.rationale}</p>
     <dl>
-      <div><dt>目标对象</dt><dd>{refList(intent.target_refs)}</dd></div>
-      <div><dt>接入锚点</dt><dd>{refList(intent.anchor_refs)}</dd></div>
-      <div><dt>途经对象</dt><dd>{refList(intent.via_refs)}</dd></div>
-      <div><dt>适用参考资料</dt><dd>{intent.standard_refs?.length ? refList(intent.standard_refs) : '仅依据工程数据和项目约束，未作安全合规判定'}</dd></div>
+      <div><dt>Target objects</dt><dd>{refList(intent.target_refs)}</dd></div>
+      <div><dt>Access anchors</dt><dd>{refList(intent.anchor_refs)}</dd></div>
+      <div><dt>Via objects</dt><dd>{refList(intent.via_refs)}</dd></div>
+      <div><dt>Applicable references</dt><dd>{intent.standard_refs?.length ? refList(intent.standard_refs) : 'Based on project data and constraints; safety compliance has not been assessed'}</dd></div>
     </dl>
     <div className="ai-benefits">
       {(intent.expected_benefits || EMPTY_ARRAY).map((item) => <span key={item}><CheckCircle2 size={12} />{item}</span>)}
@@ -64,7 +64,7 @@ export default function AiDesignPlanner({
   onPlanned,
 }) {
   const [run, setRun] = useState(null)
-  const [model, setModel] = useState('qwen3:4b')
+  const model = 'server'
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -110,7 +110,7 @@ export default function AiDesignPlanner({
 
   async function plan() {
     if (!selectedGapIds.length) {
-      setError('请先在上方勾选至少一个工程缺口。')
+      setError('Select at least one engineering gap above.')
       return
     }
     setBusy('plan')
@@ -126,10 +126,10 @@ export default function AiDesignPlanner({
       setAdjustmentRevision(0)
       await onPlanned(result)
       setNotice(result.status === 'COMPLETED'
-        ? `本地模型已生成 ${result.scenario_ids.length} 个可复核方案。`
-        : '模型已实际参与，但方案被硬约束阻断，不能进入发布。')
+        ? `The online agent generated ${result.scenario_ids.length} reviewable scenarios.`
+        : 'The model was called, but hard constraints blocked the plan from release.')
     } catch (requestError) {
-      setError(requestError.message || 'AI 方案生成失败。')
+      setError(requestError.message || 'Unable to generate design scenarios.')
     } finally {
       setBusy('')
     }
@@ -143,13 +143,13 @@ export default function AiDesignPlanner({
 
   async function revise() {
     if (!run || !anchorRefs.length) {
-      setError('重规划至少需要一个来自证据包的锚点。')
+      setError('Replanning requires at least one anchor from the evidence packet.')
       return
     }
     const viaRefs = viaText.split(',').map((item) => item.trim()).filter(Boolean)
     const unknown = [...anchorRefs, ...viaRefs].filter((ref) => !factRefs.includes(ref))
     if (unknown.length) {
-      setError(`以下引用不在证据包中：${unknown.join(', ')}`)
+      setError(`References missing from the evidence packet: ${unknown.join(', ')}`)
       return
     }
     setBusy('revise')
@@ -168,9 +168,9 @@ export default function AiDesignPlanner({
       hydrateEditors(result)
       setAdjustmentRevision(result.user_adjustment?.revision || adjustmentRevision + 1)
       await onPlanned(result)
-      setNotice('人工约束已进入独立日志，并已由本地模型重新规划。')
+      setNotice('Your constraints have been logged separately and the online agent has replanned.')
     } catch (requestError) {
-      setError(requestError.message || 'AI 重规划失败。')
+      setError(requestError.message || 'Agent replanning failed.')
     } finally {
       setBusy('')
     }
@@ -178,42 +178,42 @@ export default function AiDesignPlanner({
 
   return <section className="ai-planner" aria-labelledby="ai-planner-title">
     <div className="ai-planner-head">
-      <div><small>LEVEL 3 · EVIDENCE-BOUND LOCAL MODEL</small><h3 id="ai-planner-title"><Sparkles size={19} />AI 方案规划</h3><p>模型负责提出设计意图；对象引用、几何生成和工程硬约束仍由确定性引擎控制。</p></div>
-      <label><span>本地模型</span><select value={model} onChange={(event) => setModel(event.target.value)}><option value="qwen3:4b">qwen3:4b · 推荐</option><option value="qwen3:1.7b">qwen3:1.7b · 快速</option><option value="qwen3:8b">qwen3:8b · 深度</option></select></label>
+      <div><small>DESIGN WITH ENGINEERING EVIDENCE</small><h3 id="ai-planner-title"><Sparkles size={19} />Agent-assisted design</h3><p>The agent proposes design intentions. The deterministic engine validates object references, geometry and engineering constraints.</p></div>
+      <p className="agent-design-service">The server connects to the online agent. No model installation is needed; results identify the model actually used.</p>
     </div>
     <div className="ai-plan-action">
-      <p><b>{selectedGapIds.length}</b><span>个缺口已选入证据包</span></p>
-      <button type="button" onClick={plan} disabled={Boolean(busy) || !selectedGapIds.length}>{busy === 'plan' ? <><LoaderCircle className="spin" size={15} />本地模型规划中…</> : <><Bot size={15} />使用本地 AI 生成方案</>}</button>
+      <p><b>{selectedGapIds.length}</b><span>selected gaps in the evidence packet</span></p>
+      <button type="button" onClick={plan} disabled={Boolean(busy) || !selectedGapIds.length}>{busy === 'plan' ? <><LoaderCircle className="spin" size={15} />Agent planning…</> : <><Bot size={15} />Generate and compare options</>}</button>
     </div>
-    {error ? <p className="ai-error" role="alert"><AlertTriangle size={14} />{error}<a href="/#intake">检查本地模型设置</a></p> : null}
+    {error ? <p className="ai-error" role="alert"><AlertTriangle size={14} />{error}<a href="/#intake">Check service status</a></p> : null}
     {notice ? <p className="ai-notice" role="status"><CheckCircle2 size={14} />{notice}</p> : null}
 
     {run ? <>
       <div className="ai-run-facts">
-        <span className={run.actual_model_inference ? 'actual' : 'not-used'}>{run.actual_model_inference ? `${run.model} 已实际调用` : 'AI_NOT_USED'}</span>
-        <span>{run.status}</span><span>运行 {run.run_id}</span><span>模型摘要 {shortDigest(run.model_digest)}</span><span>知识索引 {shortDigest(run.knowledge_index_digest)}</span>
+        <span className={run.actual_model_inference ? 'actual' : 'not-used'}>{run.actual_model_inference ? `${run.model_responses?.telemetry?.at(-1)?.ollama?.model || run.model} called` : 'Model not called'}</span>
+        <span>{run.status}</span><span>Run {run.run_id}</span><span>Service identifier {shortDigest(run.model_digest)}</span><span>Knowledge index {shortDigest(run.knowledge_index_digest)}</span>
       </div>
       <div className="ai-evidence-summary">
-        <div><small>事实对象</small><b>{facts.length}</b></div><div><small>规范片段</small><b>{standards.length}</b></div><div><small>模型方案</small><b>{intents.length}</b></div><div><small>AI 修订轮次</small><b>{run.revision_count || 0}</b></div><div className={hardFailureCount ? 'blocked' : ''}><small>硬约束阻断</small><b>{hardFailureCount}</b></div>
+        <div><small>Evidence objects</small><b>{facts.length}</b></div><div><small>Reference excerpts</small><b>{standards.length}</b></div><div><small>Model options</small><b>{intents.length}</b></div><div><small>Agent revision rounds</small><b>{run.revision_count || 0}</b></div><div className={hardFailureCount ? 'blocked' : ''}><small>Hard blockers</small><b>{hardFailureCount}</b></div>
       </div>
 
-      <div className="ai-section-title"><GitCompareArrows size={17} /><div><small>ALTERNATIVES</small><h4>方案差异对比</h4></div></div>
+      <div className="ai-section-title"><GitCompareArrows size={17} /><div><small>ALTERNATIVES</small><h4>Compare design options</h4></div></div>
       <div className="ai-alternatives">{intents.map((intent) => <AlternativeCard intent={intent} key={intent.intent_id} />)}</div>
 
-      {standards.length > 0 && <details className="ai-standards"><summary>参考原文与页码 · {standards.length}（适用性需核验）</summary><div>{standards.slice(0, 8).map((chunk) => <article key={chunk.chunk_id}><header><b>{chunk.document_title}</b><span>第 {chunk.page_start}{chunk.page_end !== chunk.page_start ? `–${chunk.page_end}` : ''} 页</span></header><p>{chunk.text}</p></article>)}</div></details>}
+      {standards.length > 0 && <details className="ai-standards"><summary>Source excerpts and pages / {standards.length} (verify applicability)</summary><div>{standards.slice(0, 8).map((chunk) => <article key={chunk.chunk_id}><header><b>{chunk.document_title}</b><span>Page {chunk.page_start}{chunk.page_end !== chunk.page_start ? `–${chunk.page_end}` : ''}</span></header><p>{chunk.text}</p></article>)}</div></details>}
 
-        {rounds.length ? <details className="ai-rounds"><summary>模型修订与硬约束反馈 · {rounds.length} 轮</summary><pre>{JSON.stringify(rounds, null, 2)}</pre></details> : null}
-        {run.status === 'BLOCKED' && <div className="ai-rounds" role="status"><h4>继续设计前，需要补充的证据</h4><ul>{[...new Set(rounds.flatMap(round => (round.hard_failures || []).map(item => item.code)))].map(code => <li key={code}>{BLOCKER_HELP[code] || `核验 ${code} 所需的源图证据，详见约束反馈。`}</li>)}</ul><p>资料缺失已停止自动重试。补充证据后再生成新方案；本轮没有写入正式资产。</p></div>}
+        {rounds.length ? <details className="ai-rounds"><summary>Model revisions and constraint feedback / {rounds.length} rounds</summary><pre>{JSON.stringify(rounds, null, 2)}</pre></details> : null}
+        {run.status === 'BLOCKED' && <div className="ai-rounds" role="status"><h4>Evidence needed before continuing</h4><ul>{[...new Set(rounds.flatMap(round => (round.hard_failures || []).map(item => item.code)))].map(code => <li key={code}>{BLOCKER_HELP[code] || `Check the source evidence required for ${code}; see the constraint feedback.`}</li>)}</ul><p>Automatic retries stopped because evidence is missing. Add the evidence before generating another plan. This run did not change formal assets.</p></div>}
 
       <div className="ai-adjustment">
-        <div><Route size={18} /><span><b>基于原证据重新约束</b><small>只能选择服务端证据包已有对象；不能填写新坐标、容量或业务编码。</small></span></div>
-        <label><span>接入锚点</span><div className="ai-ref-options">{factRefs.map((ref) => <button type="button" aria-pressed={anchorRefs.includes(ref)} onClick={() => toggleAnchor(ref)} key={ref}>{ref}</button>)}</div></label>
-        <label><span>途经对象（逗号分隔）</span><input value={viaText} onChange={(event) => setViaText(event.target.value)} placeholder="从上方证据引用中选择" /></label>
-        <label><span>路由策略</span><select value={routePolicy} onChange={(event) => setRoutePolicy(event.target.value)}>{ROUTE_POLICIES.map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label>
-        <button type="button" onClick={revise} disabled={Boolean(busy) || !run.actual_model_inference}>{busy === 'revise' ? <><LoaderCircle className="spin" size={14} />重新计算中…</> : <><RefreshCw size={14} />按人工约束重新规划</>}</button>
+        <div><Route size={18} /><span><b>Revise constraints using source evidence</b><small>Choose objects already in the server evidence packet. New coordinates, capacities and asset codes are not accepted here.</small></span></div>
+        <label><span>Access anchors</span><div className="ai-ref-options">{factRefs.map((ref) => <button type="button" aria-pressed={anchorRefs.includes(ref)} onClick={() => toggleAnchor(ref)} key={ref}>{ref}</button>)}</div></label>
+        <label><span>Via objects (comma-separated)</span><input value={viaText} onChange={(event) => setViaText(event.target.value)} placeholder="Use references from the evidence above" /></label>
+        <label><span>Route policy</span><select value={routePolicy} onChange={(event) => setRoutePolicy(event.target.value)}>{ROUTE_POLICIES.map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label>
+        <button type="button" onClick={revise} disabled={Boolean(busy) || !run.actual_model_inference}>{busy === 'revise' ? <><LoaderCircle className="spin" size={14} />Recalculating…</> : <><RefreshCw size={14} />Replan with your constraints</>}</button>
       </div>
 
-      <button className="ai-handoff" type="button" disabled={run.status !== 'COMPLETED' || !run.scenario_ids?.length} onClick={() => onPlanned(run)}>{run.status === 'COMPLETED' ? '转入下方候选审批' : '硬约束未通过，禁止转入发布'}</button>
+      <button className="ai-handoff" type="button" disabled={run.status !== 'COMPLETED' || !run.scenario_ids?.length} onClick={() => onPlanned(run)}>{run.status === 'COMPLETED' ? 'Continue to candidate review below' : 'Resolve hard constraints before release'}</button>
     </> : null}
   </section>
 }

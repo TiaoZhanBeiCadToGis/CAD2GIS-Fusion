@@ -1,0 +1,15 @@
+﻿method,sample,metric,numerator,denominator,definition
+mola,Indonesia,Homepass 对象恢复,682,682,原图 Home Number 文本 HANDLE 一一恢复；不评价编码命名
+mola,Indonesia,Homepass 有效箱体关联,0,682,BPE_CODE 非空且引用本次输出 BOITE.CODE；为关系完整性，非独立人工关联准确率
+mola,Indonesia,光缆有效光学端点,0,179,ORIGINE 与 EXTREMITE 均引用 SITE/BOITE；不同方法切段粒度各自为分母
+mola,Indonesia,业务光缆排除吊线,139,179,CABLE 中不能出现原图 SLING WIRE；分母为各方法输出光缆记录
+mola,Indonesia,杆件支撑角色明确,0,167,PTECH.TYPE 明确标识支撑物
+mola,Indonesia,Homepass 业务编码填充,682,682,只统计非空，不把填充值视为人工验证正确
+mola,Indonesia,Homepass 锚点误差 ≤ 1 cm,682,682,回投源 CRS 后与原图 TEXT 插入点比较；算法坐标保持，不是实测绝对定位
+fiberweave,Indonesia,Homepass 对象恢复,682,682,原图 Home Number 文本 HANDLE 一一恢复；不评价编码命名
+fiberweave,Indonesia,Homepass 有效箱体关联,682,682,BPE_CODE 非空且引用本次输出 BOITE.CODE；为关系完整性，非独立人工关联准确率
+fiberweave,Indonesia,光缆有效光学端点,43,43,ORIGINE 与 EXTREMITE 均引用 SITE/BOITE；不同方法切段粒度各自为分母
+fiberweave,Indonesia,业务光缆排除吊线,43,43,CABLE 中不能出现原图 SLING WIRE；分母为各方法输出光缆记录
+fiberweave,Indonesia,杆件支撑角色明确,167,167,PTECH.TYPE 明确标识支撑物
+fiberweave,Indonesia,Homepass 业务编码填充,679,682,只统计非空，不把填充值视为人工验证正确
+fiberweave,Indonesia,Homepass 锚点误差 ≤ 1 cm,682,682,回投源 CRS 后与原图 TEXT 插入点比较；算法坐标保持，不是实测绝对定位

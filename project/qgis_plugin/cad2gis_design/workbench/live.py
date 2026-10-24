@@ -17,15 +17,19 @@ from .editor import GeometryEditor
 from .planning import NetworkPlanner
 from .operations import NetworkOperations
 from .publication import DesignPublication
+from .agent_chat import AgentChat
+from .theme import apply_theme, install_dock_title, set_role
 
 
 class DeliveryWorkbench(QDockWidget):
     selectionContextChanged = pyqtSignal(dict)
 
     def __init__(self, iface, convert_callback, basemap_callback=None):
-        super().__init__('FiberWeave · Engineering', iface.mainWindow())
+        super().__init__('FiberWeave — 可读，可审，可设计', iface.mainWindow())
         self.setObjectName('FiberWeaveDeliveryWorkbench')
-        self.setMinimumWidth(410)
+        apply_theme(self)
+        self.title_label = install_dock_title(self)
+        self.setMinimumWidth(540)
         self.iface, self.canvas = iface, iface.mapCanvas()
         self.project = QgsProject.instance()
         self.ready, self.busy = False, False
@@ -48,6 +52,7 @@ class DeliveryWorkbench(QDockWidget):
         for key, text, icon, callback in (
             ('convert', '数据接入：CAD 解析与语义映射', 'mActionAddOgrLayer.svg', convert_callback),
             ('open', '打开工程', 'mActionFileOpen.svg', lambda: iface.actionOpenProject().trigger()),
+            ('agent', 'Agent：当前工程对话与受控地图操作', 'mActionTextAnnotation.svg', self.show_agent),
             ('select', '地图选择', 'mActionSelectRectangle.svg', self.activate),
             ('objects', '资产溯源：对象属性与来源证据', 'mActionIdentify.svg', lambda: self.show_page(0)),
             ('edit', '资产整编：设施绘制、几何调整与属性维护', 'mActionToggleEditing.svg', lambda: self.show_page(2)),
@@ -84,8 +89,11 @@ class DeliveryWorkbench(QDockWidget):
         self.summary = QLabel()
         body = QWidget()
         layout = QVBoxLayout(body)
+        layout.setContentsMargins(12, 12, 12, 12)
+        layout.setSpacing(12)
         self.status = QLabel()
         self.status.setWordWrap(True)
+        set_role(self.status, 'status')
         layout.addWidget(self.status)
         self.tabs = QTabWidget()
         self.object_list = QListWidget()
@@ -97,7 +105,7 @@ class DeliveryWorkbench(QDockWidget):
         objects.addWidget(self.object_list)
         objects.addWidget(self.object_details)
         objects.setSizes([190, 430])
-        self.tabs.addTab(objects, 'Assets')
+        self.tabs.addTab(objects, '对象')
         self.issue_list = QListWidget()
         self.issue_list.itemClicked.connect(self._issue_clicked)
         self.issue_details = QPlainTextEdit()
@@ -105,15 +113,20 @@ class DeliveryWorkbench(QDockWidget):
         issues = QSplitter(Qt.Vertical)
         issues.addWidget(self.issue_list)
         issues.addWidget(self.issue_details)
-        self.tabs.addTab(issues, 'Import log')
+        self.tabs.addTab(issues, '审查')
         self.editor = GeometryEditor(self)
-        self.tabs.addTab(self.editor, 'Edit')
+        self.tabs.addTab(self.editor, '编辑')
         self.planner = NetworkPlanner(self)
-        self.tabs.addTab(self.planner, 'Planning')
+        self.tabs.addTab(self.planner, '设计')
         self.operations = NetworkOperations(self)
-        self.tabs.addTab(self.operations, 'Assessment')
+        self.tabs.addTab(self.operations, '校核')
         self.publication = DesignPublication(self)
-        self.tabs.addTab(self.publication, 'Deliverables')
+        self.tabs.addTab(self.publication, '交付')
+        self.agent = AgentChat(self)
+        self.tabs.addTab(self.agent, 'Agent')
+        self.tabs.currentChanged.connect(self._page_changed)
+        from .map_guide import MapGuide
+        self.map_guide = MapGuide(self)
         layout.addWidget(self.tabs)
         self.setWidget(body)
         iface.addDockWidget(Qt.RightDockWidgetArea, self)
@@ -130,6 +143,7 @@ class DeliveryWorkbench(QDockWidget):
     def toggle(self):
         visible = not self.toolbar.isVisible()
         self.toolbar.setVisible(visible)
+        self.map_guide.setVisible(visible)
         if not visible:
             self.clear_selection()
             self.hide()
@@ -160,13 +174,20 @@ class DeliveryWorkbench(QDockWidget):
             self.selectionContextChanged.emit({})
             self._refresh_timer.start(80)
             return
-        self._drop()
+        self._drop(clear_native_selection=False)
         self.status.setText('工程数据已变化，正在重新检查可用功能。')
         self._set_actions()
         self._refresh_timer.start(0)
 
-    def _drop(self):
-        self.clear_selection()
+    def _drop(self, clear_native_selection=True):
+        if clear_native_selection:
+            self.clear_selection()
+        else:
+            # Invalidating a cached inspection view is not a user deselection.
+            # Leave provider selection untouched, including unbound map layers.
+            self.selected = []
+            self.generation += 1
+            self.tool.clean()
         self.layers.clear()
         self.ready, self.delivery, self.records = False, None, {}
         self.view_id = str(uuid4())
@@ -183,11 +204,7 @@ class DeliveryWorkbench(QDockWidget):
 
     def refresh(self):
         self._refresh_timer.stop()
-        selected = []
-        if self.delivery and self.delivery.get('working'):
-            for layer in self.layers._live_layers():
-                selected.extend(str(f['fw_uuid']) for f in layer.selectedFeatures())
-        self._drop()
+        self._drop(clear_native_selection=False)
         self._watch_layers()
         try:
             if self.busy:
@@ -207,7 +224,7 @@ class DeliveryWorkbench(QDockWidget):
                 item = QListWidgetItem(f"{issue['severity']} · {issue['layer']} · {issue['message']}{target}")
                 item.setData(Qt.UserRole, issue)
                 self.issue_list.addItem(item)
-            self.tabs.setTabText(1, f"Import log ({len(self.delivery['issues'])})")
+            self.tabs.setTabText(1, f"接入记录 {len(self.delivery['issues'])}")
             source = self.delivery['manifest']['source']['name']
             if self.delivery.get('working'):
                 self.status.setText(f"工程工作层：{source}\n{len(self.records)} 个对象 · 编辑后需重建拓扑和重新校审")
@@ -225,8 +242,11 @@ class DeliveryWorkbench(QDockWidget):
             self.issue_details.clear()
         self._set_actions()
         self._emit_context()
-        if selected and self.ready:
-            self._select([ref for ref in selected if ref in self.records])
+        if self.ready:
+            # Rebuild only the list/details from *current* native FIDs. This
+            # never replays an old selection across clear, delete or project
+            # switches, and emits no removeSelection/selectByIds churn.
+            self._select(sorted(self.layers.selected_uuids()), update_native=False)
         self.editor.refresh()
         normalize_work_tree(self.project)
         self.planner.refresh()
@@ -249,6 +269,8 @@ class DeliveryWorkbench(QDockWidget):
             action.setToolTip(action.text() if action.isEnabled() else self.status.text())
         self.summary.setText('  转换中…' if self.busy else f'  {len(self.records)} 个对象' if self.ready else '  等待结果工程')
         self.summary.setToolTip(self.status.text())
+        if hasattr(self, 'map_guide'):
+            self.map_guide.refresh()
 
     def _basemap(self, callback, mode):
         try:
@@ -263,6 +285,15 @@ class DeliveryWorkbench(QDockWidget):
         self.show()
         self.raise_()
         self.tabs.setCurrentIndex(index)
+
+    def _page_changed(self, _index):
+        # The chat has its own compact, expandable project context.
+        self.status.setVisible(self.tabs.currentWidget() is not self.agent)
+
+    def show_agent(self):
+        self.show()
+        self.raise_()
+        self.tabs.setCurrentWidget(self.agent)
 
     def activate(self, checked=True):
         if not checked:
@@ -301,7 +332,7 @@ class DeliveryWorkbench(QDockWidget):
     def _list_selected(self):
         self._select([item.data(Qt.UserRole) for item in self.object_list.selectedItems()])
 
-    def _select(self, refs):
+    def _select(self, refs, update_native=True):
         if not self.ready:
             return
         refs = list(dict.fromkeys(refs))
@@ -309,7 +340,8 @@ class DeliveryWorkbench(QDockWidget):
             raise ValueError('对象已失效，请重新选择。')
         self.selected = refs
         self.generation += 1
-        self.layers.select(refs)
+        if update_native:
+            self.layers.select(refs)
         self.object_list.blockSignals(True)
         self.object_list.clearSelection()
         for row in range(self.object_list.count()):
@@ -383,6 +415,8 @@ class DeliveryWorkbench(QDockWidget):
         super().closeEvent(event)
 
     def dispose(self):
+        self.map_guide.dispose()
+        self.agent.dispose()
         self.publication.dispose()
         self.operations.dispose()
         self.planner.dispose()

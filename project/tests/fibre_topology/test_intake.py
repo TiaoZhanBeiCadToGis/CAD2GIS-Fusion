@@ -62,6 +62,7 @@ def test_topology_project_intake_registers_relative_role_paths(tmp_path, monkeyp
     }
     assert all(not value.startswith(("/", "\\")) for key, value in manifest.items() if key != "project_code")
     assert all((job_dir / value).exists() for key, value in manifest.items() if key != "project_code")
+    assert (job_dir / manifest['gis_path'] / 'CABLE.shp').is_file()
     assert client.get(f"/jobs/{payload['job_id']}/topology/status").json()["status"] == "REGISTERED"
 
 

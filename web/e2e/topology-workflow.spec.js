@@ -68,33 +68,50 @@ async function mockApi(page) {
   })
 }
 
+test('PM refresh cannot expose a stale fibre matrix that clears a new selection', async ({ page }) => {
+  await mockApi(page)
+  await page.goto('/topology/e2e-topology')
+  await expect(page.locator('.ft-fibre-cell').first()).toBeVisible()
+  let release
+  const gate = new Promise(resolve => { release = resolve })
+  await page.route('**/api/jobs/e2e-topology/topology?pm=JAD-MAR-0001', async route => {
+    await gate
+    await route.fulfill({ json: overview('JAD-MAR-0001') })
+  })
+  await page.getByLabel('Select PM').selectOption('JAD-MAR-0001')
+  await expect(page.locator('.ft-fibre-cell')).toHaveCount(0)
+  release()
+  await page.locator('.ft-fibre-cell').first().click()
+  await expect(page.locator('.ft-route-list')).toContainText('PBO-JAD-MAR-0013')
+})
+
 
 test('project intake reaches PM, dual-ledger, issues, segment and fibre route review', async ({ page }) => {
   await mockApi(page)
   await page.goto('/#intake')
-  await page.getByLabel('工程编号').fill('EJA01-MRJ01')
+  await page.getByLabel('Project code').fill('EJA01-MRJ01')
   const uploads = page.locator('.topology-role input[type=file]')
   await uploads.nth(0).setInputFiles({ name: 'gis.gpkg', mimeType: 'application/geopackage+sqlite3', buffer: Buffer.from('gpkg') })
   for (let index = 1; index < 5; index += 1) await uploads.nth(index).setInputFiles({ name: `evidence-${index}.xlsx`, mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer: Buffer.from('xlsx') })
-  await page.getByRole('button', { name: '登记并预检资料' }).click()
-  await expect(page.getByText('资料已登记', { exact: true })).toBeVisible()
-  await page.getByRole('button', { name: '构建拓扑' }).click()
-  await page.getByRole('link', { name: '打开拓扑工作台' }).click()
+  await page.getByRole('button', { name: 'Register and check evidence' }).click()
+  await expect(page.getByText('Evidence registered', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Build topology' }).click()
+  await page.getByRole('link', { name: 'Open topology workbench' }).click()
   await expect(page).toHaveURL(/\/topology\/e2e-topology$/)
 
-  await page.getByLabel('PM 选择').selectOption('JAD-MAR-0002')
+  await page.getByLabel('Select PM').selectOption('JAD-MAR-0002')
   await expect(page.getByRole('button', { name: /CDI-JAD-MAR-02-1017/ })).toBeVisible()
-  await page.getByLabel('PM 选择').selectOption('JAD-MAR-0001')
+  await page.getByLabel('Select PM').selectOption('JAD-MAR-0001')
   await page.locator('.ft-search input').fill('1002')
   await page.locator('.ft-search-results button').first().click()
-  await expect(page.locator('.ft-capacity')).toContainText('未知24')
+  await expect(page.locator('.ft-capacity')).toContainText('Unknown24')
   await page.locator('.ft-search input').fill('0013')
   await page.locator('.ft-search-results button').first().click()
-  await expect(page.locator('.ft-capacity')).toContainText('未知12')
-  await expect(page.locator('.ft-capacity')).toContainText('明确可用0')
+  await expect(page.locator('.ft-capacity')).toContainText('Unknown12')
+  await expect(page.locator('.ft-capacity')).toContainText('Confirmed available0')
 
-  await page.getByRole('button', { name: /^问题/ }).click()
-  await page.getByLabel('只看阻断设计').check()
+  await page.getByRole('button', { name: /^Issues/ }).click()
+  await page.getByLabel('Show design blockers only').check()
   await expect(page.locator('.ft-issue-list button')).toHaveCount(1)
 
   await page.locator('.ft-search input').fill('1006')

@@ -4,10 +4,22 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+import sys
 
 
 class EngineNotFoundError(RuntimeError):
     pass
+
+
+def prepare_engine_imports(explicit: str | None = None) -> Path:
+    """Expose the shared core and its internal UI packages for every entry point."""
+    root = resolve_engine_root(explicit)
+    vendor = root / "vendor"
+    if vendor.is_dir() and str(vendor) not in sys.path:
+        sys.path.insert(0, str(vendor))
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    return root
 
 
 def is_engine_root(path: Path) -> bool:

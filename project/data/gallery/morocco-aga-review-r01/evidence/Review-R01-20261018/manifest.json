@@ -1,0 +1,85 @@
+{
+  "schema": "FW-REVIEW-PACKAGE-1",
+  "created_utc": "2026-10-18T14:08:24.481882+00:00",
+  "deliverable_class": "DRAFT_REVIEW_ONLY",
+  "approval": "NOT_ASSESSED",
+  "input_fingerprint": "84508d09ba5112f9a267370223447ee48b68b04a9e3451a8289de5abf414e7f9",
+  "rule_version": "FW-LIVE-ASSURANCE-1",
+  "metadata": {
+    "title": "AGA · Telecom Network Design Review",
+    "revision": "R01",
+    "author": ""
+  },
+  "status": "REVIEW_REQUIRED",
+  "files_sha256": {
+    "assurance.json": "ff8ded4086eb5b6ea25778e40043f627dbf98db29bbd1d3f5a8f16f251d8ac4e",
+    "engineering.gpkg": "7ccf9e5ef346f1b70e0690f21b8a095968f8f74c835a1f1c797c1eecafbb4f2d",
+    "findings.csv": "20aeaf0eddd4357791b4573b37a99c6217e3a7e901815c08e5217df02bf640c9",
+    "input.json": "f55bd7268019ec82352ce891cc1fb563945a6e92ec7d81af875388f86c5c0ca3",
+    "inventory.csv": "1e03018300939d1d07e2818fca9dc1acf5aa4664493b20e1776ee927835cf487",
+    "quantities.json": "c1c9e167a7ca6ed0fafd6245d347ced85a610eb08d10dc83af8e01370e3ba9b8",
+    "review-drawing.pdf": "e5c97bb62402efce8ad875161bea69f2a375700b6bdb765c85439bbe829b9b6a",
+    "review-drawing.png": "63e6367c6d9debc299b1fba960d68c2212f7cd6fd396c3da7b93d1ff73fcf526",
+    "review-drawing.qpt": "14bb51688a8c337b55a48ef2ed26542169f0911fefe31886148711465d5b1cf7",
+    "Review.qgz": "072081c139dc2743d806828224283c17a2a18a3424633ac61825986dc4ded773",
+    "rules.csv": "09369a4a32c62b21d99405b386be4cb5120b2c0b94775b23ba9241934e03c4a5",
+    "schedule.csv": "947e1cf8e945cae188d6462f12fab194ace4f33a4934788a2e2772fd05f2859f",
+    "source-review.json": "4b064ff3e6c127f015cd5cd446cae8e577ec43511bd8bc159c4e636d2acb7968",
+    "workspace.json": "1849cee6559f35bff1f5e71f0841d8705c6b53c163931fe67f3c106f03e5d127"
+  },
+  "layout": {
+    "pdf": "review-drawing.pdf",
+    "png": "review-drawing.png",
+    "qpt": "review-drawing.qpt",
+    "layout_name": "FiberWeave Review R01",
+    "page_count": 2,
+    "fingerprint": "84508d09ba5112f9a267370223447ee48b68b04a9e3451a8289de5abf414e7f9",
+    "map_crs": "EPSG:32629",
+    "map_scale": 999.9999999999999,
+    "paths": {
+      "pdf": "D:\\Avid\\CAD2GIS\\FiberWeave-develop\\project\\data\\temp\\publication-host-03\\releases\\review-20261018-220816-51c368\\review-drawing.pdf",
+      "png": "D:\\Avid\\CAD2GIS\\FiberWeave-develop\\project\\data\\temp\\publication-host-03\\releases\\review-20261018-220816-51c368\\review-drawing.png",
+      "qpt": "D:\\Avid\\CAD2GIS\\FiberWeave-develop\\project\\data\\temp\\publication-host-03\\releases\\review-20261018-220816-51c368\\review-drawing.qpt"
+    }
+  },
+  "source_project": "D:/Avid/CAD2GIS/FiberWeave-develop/project/data/temp/publication-host-03/Engineering.qgz",
+  "quantity_basis": "ALL inventory; full geometry; no unapproved procurement allowances or rates",
+  "limitations": [
+    {
+      "id": "FW-A-POWER_CLEARANCE",
+      "title": "Power-crossing and vertical clearances",
+      "status": "UNASSESSED",
+      "severity": "REVIEW",
+      "scope": "Crossings and parallel power corridors",
+      "basis": "No verified power-network class, elevation/clearance survey or applicable project requirements are supplied.",
+      "recommendation": "Obtain power-network and vertical survey evidence and review against the applicable project requirements."
+    },
+    {
+      "id": "FW-A-OPTICAL_BUDGET",
+      "title": "Optical budget and splice allocation",
+      "status": "UNASSESSED",
+      "severity": "REVIEW",
+      "scope": "End-to-end optical paths",
+      "basis": "Graph reachability supplies no verified attenuation, split ratios, equipment budget or fibre-by-fibre splice allocation.",
+      "recommendation": "Provide optical equipment, losses and termination/splice schedules for engineering review."
+    },
+    {
+      "id": "FW-A-COMMON_RISK",
+      "title": "Common-risk independence and usable capacity",
+      "status": "UNASSESSED",
+      "severity": "REVIEW",
+      "scope": "Primary and protection paths",
+      "basis": "Separate graph paths or declared counts do not prove physical risk independence, free ports or usable spare fibres.",
+      "recommendation": "Verify shared ducts, crossings, structures, SRLG membership and available fibre/port assignments."
+    },
+    {
+      "id": "FW-A-CAD_FIDELITY",
+      "title": "Original CAD-to-GIS fidelity",
+      "status": "UNASSESSED",
+      "severity": "REVIEW",
+      "scope": "Original CAD and working GIS",
+      "basis": "This current-state snapshot is not the original CAD; source_wkb records current captured geometry, not conversion fidelity.",
+      "recommendation": "Compare the original drawing and provenance records with the GIS conversion before accepting fidelity."
+    }
+  ]
+}

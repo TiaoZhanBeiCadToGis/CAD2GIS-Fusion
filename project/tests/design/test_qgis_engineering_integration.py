@@ -373,6 +373,12 @@ def qgis_stubs(monkeypatch):
     monkeypatch.setitem(sys.modules, "qgis.PyQt.QtCore", qtcore)
     monkeypatch.setitem(sys.modules, "qgis.PyQt.QtWidgets", qtwidgets)
     monkeypatch.setitem(sys.modules, "qgis.core", core)
+    # This suite exercises workspace transactions with lightweight Qt doubles.
+    # Actual theme/layout behavior is covered in the native QGIS workbench suite.
+    theme = ModuleType("qgis_plugin.cad2gis_design.workbench.theme")
+    theme.apply_theme = lambda widget: None
+    theme.set_role = lambda widget, role: None
+    monkeypatch.setitem(sys.modules, theme.__name__, theme)
     for module in (
         "qgis_plugin.cad2gis_design.engineering_dock",
         "qgis_plugin.cad2gis_design.plugin",

@@ -92,6 +92,12 @@ class FindingArguments(Arguments):
     limit: int = Field(default=50, ge=1, le=100)
 
 
+class ReviewPlanArguments(Arguments):
+    review_job_id: str
+    offset: int = Field(default=0, ge=0)
+    limit: int = Field(default=20, ge=1, le=100)
+
+
 class FeatureArguments(Arguments):
     conversion_job_id: str
     layer: Literal['SITE', 'BOITE', 'PTECH', 'IMB', 'CABLE', 'INFRASTRUCTURE', 'ZPM', 'ZNRO']
@@ -104,3 +110,9 @@ class FeatureArguments(Arguments):
         if sum(value is not None for value in (self.code, self.handle, self.feature_id)) != 1:
             raise ValueError('Specify exactly one of code, handle, feature_id')
         return self
+
+
+class SourceEvidenceArguments(FeatureArguments):
+    kind: Literal['source', 'dimensions', 'lengths'] = 'source'
+    offset: int = Field(default=0, ge=0)
+    limit: int = Field(default=10, ge=1, le=20)

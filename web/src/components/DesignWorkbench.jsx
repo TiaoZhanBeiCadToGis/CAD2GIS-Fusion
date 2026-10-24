@@ -22,36 +22,36 @@ import {
 } from '../api'
 
 const GAP_LABELS = {
-  SUSPECT_CABLE: '存疑线缆',
-  UNCONNECTED_PREMISE: '待确认接入范围',
-  UNRESOLVED_SERVICE_RELATION: '待确认服务关系',
-  INPUT_EVIDENCE_GAP: '输入证据缺口',
+  SUSPECT_CABLE: 'Cables to verify',
+  UNCONNECTED_PREMISE: 'Access scope to confirm',
+  UNRESOLVED_SERVICE_RELATION: 'Service relations to confirm',
+  INPUT_EVIDENCE_GAP: 'Input evidence gaps',
 }
 
 const GAP_SUMMARIES = {
-  SUSPECT_CABLE: '线缆存在待核状态，需先核验原始走线与连接证据。',
-  UNCONNECTED_PREMISE: '已有关联接入盒，源图未提供明确入户线；请先确认是否属于本次设计范围。',
+  SUSPECT_CABLE: 'Check the original cable route and connection evidence before designing changes.',
+  UNCONNECTED_PREMISE: 'An access box is linked, but the source drawing has no explicit drop cable. Confirm whether the connection belongs in this design scope.',
 }
 
 const STATUS_LABELS = {
-  PENDING: '待判定',
-  CONFIRMED_VALID: '确认有效',
-  EXCLUDED: '排除',
-  NEEDS_INFORMATION: '待补资料',
-  CANDIDATE: '候选',
-  REVIEWED: '已复核',
-  APPROVED: '已采纳',
-  REJECTED: '已拒绝',
-  PUBLISHED: '已发布',
+  PENDING: 'Pending decision',
+  CONFIRMED_VALID: 'Confirmed valid',
+  EXCLUDED: 'Excluded',
+  NEEDS_INFORMATION: 'Needs information',
+  CANDIDATE: 'Candidate',
+  REVIEWED: 'Reviewed',
+  APPROVED: 'Approved',
+  REJECTED: 'Rejected',
+  PUBLISHED: 'Published',
 }
 
-const STAGES = ['识别复用与待核项', '逐项确认', 'AI 方案规划', '生成设计候选', '候选审批', '生成新版本']
+const STAGES = ['Find reuse opportunities', 'Confirm scope', 'Agent planning', 'Generate candidates', 'Review candidates', 'Create version']
 const REVIEW_ACTION_LABELS = {
-  ACCEPT: '采纳',
-  REJECT: '拒绝',
-  NEEDS_INFORMATION: '待补资料',
-  MODIFY: '修改',
-  UNDO: '撤销',
+  ACCEPT: 'Accept',
+  REJECT: 'Reject',
+  NEEDS_INFORMATION: 'Needs information',
+  MODIFY: 'Modify',
+  UNDO: 'Undo',
 }
 const EMPTY_GAPS = []
 
@@ -152,14 +152,14 @@ function DesignWorkbenchSession({ jobId }) {
         try {
           const refreshed = await getDesign(jobId)
           restoreSummary(refreshed, activeScenario?.scenario_id)
-          setNotice('候选审批状态已被其他操作更新，已重新加载最新修订；请重新预览。')
+          setNotice('Candidate review changed elsewhere. The latest revision is loaded; preview your decision again.')
           return
         } catch (refreshError) {
           setError(refreshError.message || requestError.message)
           return
         }
       }
-      setError(requestError.message || '操作失败，请检查输入后重试。')
+      setError(requestError.message || 'The operation failed. Check the input and try again.')
     } finally {
       setBusy('')
     }
@@ -201,13 +201,13 @@ function DesignWorkbenchSession({ jobId }) {
     execute('analyze', async () => {
       const summary = await analyzeDesign(jobId)
       restoreSummary(summary, activeScenario?.scenario_id)
-      setNotice(`已扫描 ${summary.total_gaps} 个设计待核项；源 GIS 成品未被修改。`)
+      setNotice(`Found ${summary.total_gaps} design items to verify. Source GIS delivery is unchanged.`)
     })
   }
 
   function recordDecision(gap, status) {
     if (!actor.trim() || !reason.trim()) {
-      setError('请先填写复核人和判定依据。')
+      setError('Enter the reviewer and decision evidence first.')
       return
     }
     execute(`gap:${gap.gap_id}`, async () => {
@@ -222,7 +222,7 @@ function DesignWorkbenchSession({ jobId }) {
       setReviewSession(null)
       setSelectedCandidateIds([])
       setReviewPreview(null)
-      setNotice(`${GAP_LABELS[gap.kind] || gap.kind} 已记录为“${STATUS_LABELS[status]}”。`)
+      setNotice(`${GAP_LABELS[gap.kind] || gap.kind} recorded as "${STATUS_LABELS[status]}".`)
     })
   }
 
@@ -231,7 +231,7 @@ function DesignWorkbenchSession({ jobId }) {
       .filter((gap) => gap.kind === kind && selectedSet.has(gap.gap_id))
       .map((gap) => gap.gap_id)
     if (!gapIds.length) {
-      setError(`请至少选择一个“${GAP_LABELS[kind]}”缺口。`)
+      setError(`Select at least one item in "${GAP_LABELS[kind]}".`)
       return
     }
     execute(`scenario:${kind}`, async () => {
@@ -240,7 +240,7 @@ function DesignWorkbenchSession({ jobId }) {
         selected_gap_ids: gapIds,
       })
       restoreSummary(response, response.generated_scenario.scenario_id)
-      setNotice(`已生成 ${response.generated_scenario.candidate_objects.length + response.generated_scenario.candidate_relations.length} 个候选项，尚未写回成品。`)
+      setNotice(`Generated ${response.generated_scenario.candidate_objects.length + response.generated_scenario.candidate_relations.length} candidates. Delivery data has not been changed.`)
     })
   }
 
@@ -251,7 +251,7 @@ function DesignWorkbenchSession({ jobId }) {
 
   function previewCandidate(candidate, action) {
     if (!actor.trim() || !reason.trim()) {
-      setError('请先填写复核人和候选审批依据。')
+      setError('Enter the reviewer and evidence for candidate approval.')
       return
     }
     let proposedChanges
@@ -259,11 +259,11 @@ function DesignWorkbenchSession({ jobId }) {
       try {
         proposedChanges = JSON.parse(candidateEdits[candidate.candidate_id] || '')
       } catch {
-        setError('候选修改必须是有效的 JSON 对象。')
+        setError('Candidate edits must be a valid JSON object.')
         return
       }
       if (!proposedChanges || Array.isArray(proposedChanges) || typeof proposedChanges !== 'object' || !Object.keys(proposedChanges).length) {
-        setError('候选修改必须是非空 JSON 对象。')
+        setError('Candidate edits must be a non-empty JSON object.')
         return
       }
     }
@@ -293,7 +293,7 @@ function DesignWorkbenchSession({ jobId }) {
         request,
         revision: response.review_result.revision,
       })
-      setNotice('预览已通过约束检查；确认提交后才会写入候选审批日志。')
+      setNotice('The preview passed constraint checks. Confirm to save the candidate decision.')
     })
   }
 
@@ -306,13 +306,13 @@ function DesignWorkbenchSession({ jobId }) {
         expected_revision: reviewPreview.revision,
       })
       restoreSummary(response, response.review_result.scenario_id)
-      setNotice('候选审批决定已写入版本锁定日志，可继续逐项处理或生成部分采纳版本。')
+      setNotice('The decision is saved in the version-locked log. Continue reviewing or create a version from approved candidates.')
     })
   }
 
   function createVersion() {
     if (!selectedCandidateIds.length) {
-      setError('请勾选至少一个已采纳候选项。')
+      setError('Select at least one approved candidate.')
       return
     }
     execute('version', async () => {
@@ -321,81 +321,81 @@ function DesignWorkbenchSession({ jobId }) {
         actor: actor.trim(),
       })
       setDesign(response)
-      setNotice(`已生成不可变设计草案 ${response.design_version.version_id}；原 GIS 成品保持不变。`)
+      setNotice(`Created immutable design draft ${response.design_version.version_id}. Original GIS delivery is unchanged.`)
     })
   }
 
   if (busy === 'loading') {
-    return <BorderGlow as="section" className="design-workbench design-empty" data-scene-card role="status"><LoaderCircle className="spin" /><p>正在读取智能设计状态…</p></BorderGlow>
+    return <BorderGlow as="section" className="design-workbench design-empty" data-scene-card role="status"><LoaderCircle className="spin" /><p>Loading design status…</p></BorderGlow>
   }
 
   if (!design) {
     return <BorderGlow as="section" className="design-workbench design-empty" data-scene-card>
       <ScanSearch size={30} />
-      <span className="page-kicker">POST-CONVERSION · USER CONTROLLED</span>
-      <h2>存量资产复用与接入方案辅助设计</h2>
-      <p>以转换后的资产网络为底座，查找待补接入与存疑走线。AI 解释现网复用方案，路径引擎校验承载和连接条件，工程人员审定后生成设计草案。源图未绘制入户线，只代表待设计机会，需要先确认工程范围。</p>
+      <span className="page-kicker">POST-CONVERSION / USER CONTROLLED</span>
+      <h2>Plan access using existing assets</h2>
+      <p>Find missing access connections and routes to verify in the converted network. The agent proposes reuse options, the route engine checks paths and connections, and reviewers approve draft designs. Confirm the scope before designing drop cables absent from the source.</p>
       {error && <p className="design-alert" role="alert"><AlertTriangle size={15} />{error}</p>}
-      <button type="button" className="design-primary" onClick={startAnalysis} disabled={Boolean(busy)}>{busy === 'analyze' ? '正在分析…' : '开始设计待核项分析'}</button>
+      <button type="button" className="design-primary" onClick={startAnalysis} disabled={Boolean(busy)}>{busy === 'analyze' ? 'Analyzing…' : 'Find design items to review'}</button>
     </BorderGlow>
   }
 
   return <BorderGlow as="section" className="design-workbench" data-scene-card>
     <div className="design-head">
-      <div><span className="page-kicker">存量资产复用 · 接入与走线草案</span><h2>基于迁移后的网络成果，辅助后续接入设计</h2><p>确认设计范围，选择接入对象，再比较复用路径。数据待补项先进入资料清单。</p></div>
+      <div><span className="page-kicker">ASSET REUSE / ACCESS AND ROUTE DRAFTS</span><h2>Plan the next connections from your network</h2><p>Confirm the scope, select access targets and compare reuse paths. Missing inputs are listed before planning.</p></div>
       <span className={`design-spatial ${design.spatial_status === 'REAL_WORLD_CRS' ? 'ready' : ''}`}><CircleDot size={12} />{design.spatial_status}</span>
     </div>
 
-    <ol className="design-stages" aria-label="智能设计阶段">
+    <ol className="design-stages" aria-label="Design workflow">
       {STAGES.map((stage, index) => <li className={index < completedStage ? 'done' : index === completedStage ? 'active' : ''} key={stage}><span>{index + 1}</span><b>{stage}</b></li>)}
     </ol>
 
     <div className="design-metrics">
-      <div><small>设计待核项</small><b>{design.total_gaps}</b></div>
-      <div><small>存疑线缆</small><b>{design.counts?.SUSPECT_CABLE || 0}</b></div>
-      <div><small>待确认入户设计范围</small><b>{design.counts?.UNCONNECTED_PREMISE || 0}</b></div>
-      <div><small>已生成方案</small><b>{design.scenario_count || 0}</b></div>
-      <div><small>新设计版本</small><b>{design.version_count || 0}</b></div>
+      <div><small>Design items to review</small><b>{design.total_gaps}</b></div>
+      <div><small>Cables to verify</small><b>{design.counts?.SUSPECT_CABLE || 0}</b></div>
+      <div><small>Drop-cable scope to confirm</small><b>{design.counts?.UNCONNECTED_PREMISE || 0}</b></div>
+      <div><small>Saved scenarios</small><b>{design.scenario_count || 0}</b></div>
+      <div><small>New design versions</small><b>{design.version_count || 0}</b></div>
     </div>
 
     <div className="design-reviewer">
-      <label><span>复核人</span><input value={actor} onChange={(event) => setActor(event.target.value)} /></label>
-      <label><span>本次判定 / 候选审批依据</span><input value={reason} onChange={(event) => setReason(event.target.value)} /></label>
+      <label><span>Reviewer</span><input value={actor} onChange={(event) => setActor(event.target.value)} /></label>
+      <label><span>Decision or approval evidence</span><input value={reason} onChange={(event) => setReason(event.target.value)} /></label>
     </div>
 
     {error && <p className="design-alert" role="alert"><AlertTriangle size={15} />{error}</p>}
     {notice && <p className="design-notice" role="status"><Check size={15} />{notice}</p>}
 
-      <div className="design-section-title"><div><small>LEVEL 1–2</small><h3>设计待核项与逐项确认</h3></div><button type="button" onClick={startAnalysis} disabled={Boolean(busy)}>重新扫描</button></div>
-    <div className="design-filters" role="group" aria-label="缺口分类">
-      {['ALL', ...Object.keys(GAP_LABELS)].map((kind) => <button type="button" aria-pressed={gapFilter === kind} className={gapFilter === kind ? 'active' : ''} key={kind} onClick={() => { setGapFilter(kind); setVisibleLimit(40) }}>{kind === 'ALL' ? `全部 ${gaps.length}` : `${GAP_LABELS[kind]} ${design.counts?.[kind] || 0}`}</button>)}
+      <div className="design-section-title"><div><small>LEVEL 1–2</small><h3>Review design items and confirm scope</h3></div><button type="button" onClick={startAnalysis} disabled={Boolean(busy)}>Scan again</button></div>
+    <div className="design-filters" role="group" aria-label="Design item categories">
+      {['ALL', ...Object.keys(GAP_LABELS)].map((kind) => <button type="button" aria-pressed={gapFilter === kind} className={gapFilter === kind ? 'active' : ''} key={kind} onClick={() => { setGapFilter(kind); setVisibleLimit(40) }}>{kind === 'ALL' ? `All ${gaps.length}` : `${GAP_LABELS[kind]} ${design.counts?.[kind] || 0}`}</button>)}
     </div>
     <div className="design-gap-list">
       {filteredGaps.slice(0, visibleLimit).map((gap) => {
         const decision = design.gap_decisions?.[gap.gap_id]
         return <div className="design-gap-row" key={gap.gap_id}>
-          <input type="checkbox" aria-label={`选择 ${GAP_SUMMARIES[gap.kind] || gap.summary}`} checked={selectedSet.has(gap.gap_id)} onChange={() => toggleGap(gap.gap_id)} />
+          <input type="checkbox" aria-label={`Select ${GAP_SUMMARIES[gap.kind] || gap.summary}`} checked={selectedSet.has(gap.gap_id)} onChange={() => toggleGap(gap.gap_id)} />
           <details className="design-gap">
           <summary>
-            <span><b>{GAP_LABELS[gap.kind] || gap.kind}</b><small>{gap.layer || '跨图层'} · {gap.object_ids.join(', ')}</small></span>
+            <span><b>{GAP_LABELS[gap.kind] || gap.kind}</b><small>{gap.layer || 'Across layers'} / {gap.object_ids.join(', ')}</small></span>
             <em>{decision ? STATUS_LABELS[decision.status] : gap.severity}</em>
           </summary>
-          <div className="design-gap-detail"><p>{GAP_SUMMARIES[gap.kind] || gap.summary}</p><dl><div><dt>规则</dt><dd>{gap.rule_id}</dd></div><div><dt>阻断输入</dt><dd>{gap.blocking_inputs.join(', ') || '无'}</dd></div></dl><code>{JSON.stringify(gap.evidence[0], null, 2)}</code>
+          <div className="design-gap-detail"><p>{GAP_SUMMARIES[gap.kind] || gap.summary}</p><dl><div><dt>Rule</dt><dd>{gap.rule_id}</dd></div><div><dt>Blocking inputs</dt><dd>{gap.blocking_inputs.join(', ') || 'None'}</dd></div></dl><code>{JSON.stringify(gap.evidence[0], null, 2)}</code>
             <div className="design-inline-actions">
-              {gap.allowed_actions.includes('CONFIRMED_VALID') && <button type="button" disabled={Boolean(busy)} onClick={() => recordDecision(gap, 'CONFIRMED_VALID')}>确认现状有效</button>}
-              {gap.allowed_actions.includes('EXCLUDED') && <button type="button" disabled={Boolean(busy)} onClick={() => recordDecision(gap, 'EXCLUDED')}>排除本项</button>}
-              {gap.allowed_actions.includes('NEEDS_INFORMATION') && <button type="button" disabled={Boolean(busy)} onClick={() => recordDecision(gap, 'NEEDS_INFORMATION')}>标记待补资料</button>}
+              {gap.allowed_actions.includes('CONFIRMED_VALID') && <button type="button" disabled={Boolean(busy)} onClick={() => recordDecision(gap, 'CONFIRMED_VALID')}>Confirm current condition</button>}
+              {gap.allowed_actions.includes('EXCLUDED') && <button type="button" disabled={Boolean(busy)} onClick={() => recordDecision(gap, 'EXCLUDED')}>Exclude item</button>}
+              {gap.allowed_actions.includes('NEEDS_INFORMATION') && <button type="button" disabled={Boolean(busy)} onClick={() => recordDecision(gap, 'NEEDS_INFORMATION')}>Request information</button>}
             </div>
           </div>
         </details></div>
       })}
-      {!filteredGaps.length && <p className="design-zero">当前分类没有检测到设计待核项。</p>}
+      {!filteredGaps.length && <p className="design-zero">No design items were found in this category.</p>}
     </div>
-    {visibleLimit < filteredGaps.length && <button type="button" className="design-more" onClick={() => setVisibleLimit((value) => value + 40)}>再显示 40 项</button>}
+    {visibleLimit < filteredGaps.length && <button type="button" className="design-more" onClick={() => setVisibleLimit((value) => value + 40)}>Show 40 more</button>}
 
     <div className="design-generate">
-      <button type="button" disabled={Boolean(busy) || !gaps.some((gap) => gap.kind === 'UNCONNECTED_PREMISE' && selectedSet.has(gap.gap_id))} onClick={() => generateScenario('UNCONNECTED_PREMISE', 'COMPLETION')}><Network size={17} /><span><b>确定性散户并网</b><small>AI 不可用时的规则方案，并明确标注非 AI</small></span></button>
-      <button type="button" disabled={Boolean(busy) || !gaps.some((gap) => gap.kind === 'SUSPECT_CABLE' && selectedSet.has(gap.gap_id))} onClick={() => generateScenario('SUSPECT_CABLE', 'UPGRADE_OPTIMIZATION')}><GitFork size={17} /><span><b>确定性线路资格检查</b><small>只处理所选存疑项，不冒充 AI 优化</small></span></button>
+      <button type="button" disabled={Boolean(busy) || !gaps.some((gap) => gap.kind === 'UNCONNECTED_PREMISE' && selectedSet.has(gap.gap_id))} onClick={() => generateScenario('UNCONNECTED_PREMISE', 'COMPLETION')}><Network size={17} /><span><b>Rule-based access planning</b><small>A deterministic alternative when the agent is unavailable</small></span></button>
+      <button type="button" disabled={Boolean(busy) || !gaps.some((gap) => gap.kind === 'SUSPECT_CABLE' && selectedSet.has(gap.gap_id))} onClick={() => generateScenario('SUSPECT_CABLE', 'UPGRADE_OPTIMIZATION')}><GitFork size={17} /><span><b>Rule-based route eligibility</b><small>Check only the selected routes with deterministic rules</small></span></button>
     </div>
 
     <AiDesignPlanner
@@ -408,8 +408,8 @@ function DesignWorkbenchSession({ jobId }) {
     />
 
     {(activeScenario || design.scenario_count > 0) && <div className="design-candidates">
-      <div className="design-section-title"><div><small>LEVEL 3–4</small><h3>设计候选审批与部分采纳</h3></div><span>{activeScenario ? `${candidates.length} CANDIDATES` : `${design.scenario_count} SAVED SCENARIOS`}</span></div>
-      {design.scenarios?.length > 0 && <div className="design-scenario-tabs" role="group" aria-label="已生成方案">{design.scenarios.map((saved) => <button type="button" aria-pressed={activeScenario?.scenario_id === saved.scenario_id} key={saved.scenario_id} onClick={() => activateSavedScenario(saved)}><b>{saved.mode}</b><small>{saved.candidate_count} 项 · 修订 {saved.review_session?.revisions?.[saved.scenario_id] || 0}</small></button>)}</div>}
+      <div className="design-section-title"><div><small>LEVEL 3–4</small><h3>Review candidates and select what to adopt</h3></div><span>{activeScenario ? `${candidates.length} CANDIDATES` : `${design.scenario_count} SAVED SCENARIOS`}</span></div>
+      {design.scenarios?.length > 0 && <div className="design-scenario-tabs" role="group" aria-label="Saved scenarios">{design.scenarios.map((saved) => <button type="button" aria-pressed={activeScenario?.scenario_id === saved.scenario_id} key={saved.scenario_id} onClick={() => activateSavedScenario(saved)}><b>{saved.mode}</b><small>{saved.candidate_count} items / Revision {saved.review_session?.revisions?.[saved.scenario_id] || 0}</small></button>)}</div>}
       {candidates.slice(0, visibleCandidateLimit).map((candidate) => {
         const blockers = blockingConstraintCount(candidate)
         const approved = candidate.design_status === 'APPROVED'
@@ -419,23 +419,23 @@ function DesignWorkbenchSession({ jobId }) {
         return <article className="design-candidate" key={candidate.candidate_id}>
           <label><input type="checkbox" disabled={!approved} checked={selectedCandidates.has(candidate.candidate_id)} onChange={() => toggleCandidate(candidate.candidate_id)} /><span><b>{candidate.feature_type || candidate.relation_type || candidate.candidate_kind}</b><small>{candidate.candidate_id}</small></span></label>
           <p>{candidate.design_reason}</p>
-          <div className="candidate-facts"><span>{STATUS_LABELS[candidate.design_status] || candidate.design_status}</span><span>{candidate.constraint_results?.length || 0} 条约束证据</span><span className={blockers ? 'blocked' : ''}>{blockers ? `${blockers} 条硬阻断` : '无硬阻断'}</span></div>
+          <div className="candidate-facts"><span>{STATUS_LABELS[candidate.design_status] || candidate.design_status}</span><span>{candidate.constraint_results?.length || 0} constraint records</span><span className={blockers ? 'blocked' : ''}>{blockers ? `${blockers} hard blockers` : 'No hard blockers'}</span></div>
           <div className="design-inline-actions">
-            {reviewable && <><button type="button" disabled={Boolean(busy) || Boolean(blockers)} onClick={() => previewCandidate(candidate, 'ACCEPT')}>{blockers ? '硬约束阻断，无法采纳' : '预览采纳'}</button><button type="button" disabled={Boolean(busy)} onClick={() => previewCandidate(candidate, 'REJECT')}>预览拒绝</button><button type="button" disabled={Boolean(busy)} onClick={() => previewCandidate(candidate, 'NEEDS_INFORMATION')}>预览待补资料</button><button type="button" disabled={Boolean(busy) || Boolean(blockers)} onClick={() => { setEditingCandidateId(candidate.candidate_id); setCandidateEdits((current) => ({ ...current, [candidate.candidate_id]: current[candidate.candidate_id] || JSON.stringify({ attributes: { NOTE: '请填写有证据支持的修改' } }, null, 2) })) }}>修改候选</button></>}
-            {canUndo && <button type="button" disabled={Boolean(busy)} onClick={() => previewCandidate(candidate, 'UNDO')}>预览撤销上次决定</button>}
+            {reviewable && <><button type="button" disabled={Boolean(busy) || Boolean(blockers)} onClick={() => previewCandidate(candidate, 'ACCEPT')}>{blockers ? 'Blocked by constraints' : 'Preview acceptance'}</button><button type="button" disabled={Boolean(busy)} onClick={() => previewCandidate(candidate, 'REJECT')}>Preview rejection</button><button type="button" disabled={Boolean(busy)} onClick={() => previewCandidate(candidate, 'NEEDS_INFORMATION')}>Preview information request</button><button type="button" disabled={Boolean(busy) || Boolean(blockers)} onClick={() => { setEditingCandidateId(candidate.candidate_id); setCandidateEdits((current) => ({ ...current, [candidate.candidate_id]: current[candidate.candidate_id] || JSON.stringify({ attributes: { NOTE: 'Enter an evidence-backed change' } }, null, 2) })) }}>Edit candidate</button></>}
+            {canUndo && <button type="button" disabled={Boolean(busy)} onClick={() => previewCandidate(candidate, 'UNDO')}>Preview undo</button>}
           </div>
-          {editingCandidateId === candidate.candidate_id && <div className="design-edit"><label htmlFor={`edit-${candidate.candidate_id}`}>候选修改 JSON</label><textarea id={`edit-${candidate.candidate_id}`} value={candidateEdits[candidate.candidate_id] || ''} onChange={(event) => setCandidateEdits((current) => ({ ...current, [candidate.candidate_id]: event.target.value }))} /><div className="design-inline-actions"><button type="button" onClick={() => previewCandidate(candidate, 'MODIFY')}>预览修改</button><button type="button" onClick={() => setEditingCandidateId('')}>取消编辑</button></div></div>}
+          {editingCandidateId === candidate.candidate_id && <div className="design-edit"><label htmlFor={`edit-${candidate.candidate_id}`}>Candidate changes as JSON</label><textarea id={`edit-${candidate.candidate_id}`} value={candidateEdits[candidate.candidate_id] || ''} onChange={(event) => setCandidateEdits((current) => ({ ...current, [candidate.candidate_id]: event.target.value }))} /><div className="design-inline-actions"><button type="button" onClick={() => previewCandidate(candidate, 'MODIFY')}>Preview changes</button><button type="button" onClick={() => setEditingCandidateId('')}>Cancel editing</button></div></div>}
         </article>
       })}
-      {visibleCandidateLimit < candidates.length && <button type="button" className="design-more" onClick={() => setVisibleCandidateLimit((value) => value + 40)}>再显示 40 个候选项</button>}
-      {reviewPreview && <div className="design-confirm"><FileCheck2 size={20} /><p><b>等待最终确认</b><span>{reviewPreview.candidateId} · {REVIEW_ACTION_LABELS[reviewPreview.action]} · 当前修订 {reviewPreview.revision}</span></p><button type="button" disabled={Boolean(busy)} onClick={applyPreview}>确认写入候选审批日志</button><button type="button" onClick={() => setReviewPreview(null)}>取消</button></div>}
+      {visibleCandidateLimit < candidates.length && <button type="button" className="design-more" onClick={() => setVisibleCandidateLimit((value) => value + 40)}>Show 40 more candidates</button>}
+      {reviewPreview && <div className="design-confirm"><FileCheck2 size={20} /><p><b>Ready for confirmation</b><span>{reviewPreview.candidateId} / {REVIEW_ACTION_LABELS[reviewPreview.action]} / Current revision {reviewPreview.revision}</span></p><button type="button" disabled={Boolean(busy)} onClick={applyPreview}>Confirm and save decision</button><button type="button" onClick={() => setReviewPreview(null)}>Cancel</button></div>}
     </div>}
 
     <div className="design-version">
-      <div><small>LEVEL 5 · IMMUTABLE DRAFT</small><h3>生成独立新版本</h3><p>只打包已审批且勾选的候选项；依赖项会按规则闭包纳入。原始转换成品不会被覆盖。</p></div>
-      <button type="button" className="design-primary" disabled={Boolean(busy) || !selectedCandidateIds.length} onClick={createVersion}>生成部分采纳版本（{selectedCandidateIds.length}）</button>
+      <div><small>LEVEL 5 / IMMUTABLE DRAFT</small><h3>Create an independent version</h3><p>Package only selected approved candidates, including required dependencies. The original conversion is retained.</p></div>
+      <button type="button" className="design-primary" disabled={Boolean(busy) || !selectedCandidateIds.length} onClick={createVersion}>Create version from {selectedCandidateIds.length} selected candidates</button>
     </div>
-    {design.versions?.length > 0 && <div className="design-version-list">{design.versions.map((version) => <a key={version.version_id} href={fileUrl(jobId, `${version.path}/design_version_manifest.json`)} target="_blank" rel="noreferrer"><FileCheck2 size={16} /><span><b>{version.version_id}</b><small>{version.status} · {version.included_candidate_count} 项</small></span></a>)}</div>}
+    {design.versions?.length > 0 && <div className="design-version-list">{design.versions.map((version) => <a key={version.version_id} href={fileUrl(jobId, `${version.path}/design_version_manifest.json`)} target="_blank" rel="noreferrer"><FileCheck2 size={16} /><span><b>{version.version_id}</b><small>{version.status} / {version.included_candidate_count} items</small></span></a>)}</div>}
   </BorderGlow>
 }
 

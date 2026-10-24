@@ -92,11 +92,11 @@ test('dual capacity ledger keeps service and connection meanings separate', () =
     connection: { unconnected_count: 12, passage_count: 4, spliced_count: 8, terminated_count: 0, stored_count: 0, unknown_count: 0, coverage_ratio: 1 },
   })
 
-  assert.equal(groups[0].title, '业务使用账')
+  assert.equal(groups[0].title, 'Service usage ledger')
   assert.deepEqual(groups[0].rows.map((row) => [row.label, row.value]), [
-    ['在用', 10], ['预留', 2], ['明确可用', 0], ['不适用', 0], ['未知', 12],
+    ['In service', 10], ['Reserved', 2], ['Confirmed available', 0], ['Not applicable', 0], ['Unknown', 12],
   ])
-  assert.equal(groups[1].title, '物理连接账')
+  assert.equal(groups[1].title, 'Physical connection ledger')
   assert.equal(groups[1].rows.find((row) => row.key === 'passage').value, 4)
 })
 

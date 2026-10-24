@@ -15,19 +15,19 @@ export function capacityBuckets(summary = {}) {
 
 
 export function fibreCellState(fibre = {}) {
-  if (fibre.certainty === 'CONFLICT') return { tone: 'conflict', label: '冲突' }
+  if (fibre.certainty === 'CONFLICT') return { tone: 'conflict', label: 'Conflict' }
   if (fibre.service_state === 'UNKNOWN' || fibre.certainty === 'UNKNOWN') {
-    return { tone: 'unknown', label: '未知' }
+    return { tone: 'unknown', label: 'Unknown' }
   }
   if (fibre.service_state === 'AVAILABLE_CONFIRMED' && fibre.certainty === 'CONFIRMED') {
-    return { tone: 'available', label: '明确可用' }
+    return { tone: 'available', label: 'Confirmed available' }
   }
-  if (fibre.service_state === 'IN_SERVICE') return { tone: 'used', label: '在用' }
-  if (fibre.service_state === 'RESERVED') return { tone: 'reserved', label: '预留' }
+  if (fibre.service_state === 'IN_SERVICE') return { tone: 'used', label: 'In service' }
+  if (fibre.service_state === 'RESERVED') return { tone: 'reserved', label: 'Reserved' }
   if (['SPLICED', 'PASSAGE', 'TERMINATED'].includes(fibre.connection_state)) {
-    return { tone: 'connected', label: '连接占用' }
+    return { tone: 'connected', label: 'Connection occupied' }
   }
-  return { tone: 'unknown', label: '未知' }
+  return { tone: 'unknown', label: 'Unknown' }
 }
 
 
@@ -147,27 +147,27 @@ export function capacityLedgerGroups(ledger) {
   return [
     {
       key: 'service',
-      title: '业务使用账',
+      title: 'Service usage ledger',
       coverage: service.coverage_ratio,
       rows: [
-        ['inService', '在用', service.in_service_count],
-        ['reserved', '预留', service.reserved_count],
-        ['available', '明确可用', service.available_confirmed_count],
-        ['notApplicable', '不适用', service.not_applicable_count],
-        ['unknown', '未知', service.unknown_count],
+        ['inService', 'In service', service.in_service_count],
+        ['reserved', 'Reserved', service.reserved_count],
+        ['available', 'Confirmed available', service.available_confirmed_count],
+        ['notApplicable', 'Not applicable', service.not_applicable_count],
+        ['unknown', 'Unknown', service.unknown_count],
       ].map(([key, label, value]) => ({ key, label, value })),
     },
     {
       key: 'connection',
-      title: '物理连接账',
+      title: 'Physical connection ledger',
       coverage: connection.coverage_ratio,
       rows: [
-        ['unconnected', '未接续', connection.unconnected_count],
-        ['passage', '通过', connection.passage_count],
-        ['spliced', '熔接', connection.spliced_count],
-        ['terminated', '端接', connection.terminated_count],
-        ['stored', '盘留', connection.stored_count],
-        ['unknown', '未知', connection.unknown_count],
+        ['unconnected', 'Unconnected', connection.unconnected_count],
+        ['passage', 'Pass-through', connection.passage_count],
+        ['spliced', 'Spliced', connection.spliced_count],
+        ['terminated', 'Terminated', connection.terminated_count],
+        ['stored', 'Stored', connection.stored_count],
+        ['unknown', 'Unknown', connection.unknown_count],
       ].map(([key, label, value]) => ({ key, label, value })),
     },
   ]

@@ -1,0 +1,176 @@
+[
+  {
+    "method": "sky",
+    "changed_layers": [
+      {
+        "layer": "BOUNDARY FAT_TEXT_POINT",
+        "field": "text"
+      },
+      {
+        "layer": "FAT ARAR_TEXT_POINT",
+        "field": "text"
+      },
+      {
+        "layer": "FAT AREA_TEXT_POINT",
+        "field": "text"
+      },
+      {
+        "layer": "FAT CODE_TEXT_POINT",
+        "field": "text"
+      },
+      {
+        "layer": "FAT SP_TEXT_POINT",
+        "field": "text"
+      },
+      {
+        "layer": "FAT_TEXT_POINT",
+        "field": "text"
+      }
+    ],
+    "expected_ids": [
+      "DMPH-2.011.A01",
+      "DMPH-2.011.A02",
+      "DMPH-2.011.B01",
+      "DMPH-2.011.C01",
+      "DMPH-2.011.C02",
+      "DMPH-2.011.C03"
+    ],
+    "readable_ids": [
+      "DMPH-2.011.A01",
+      "DMPH-2.011.A02",
+      "DMPH-2.011.B01",
+      "DMPH-2.011.C01",
+      "DMPH-2.011.C02",
+      "DMPH-2.011.C03"
+    ],
+    "definition": "Only FAT text label settings changed; no output geometry, properties or relations changed"
+  },
+  {
+    "method": "zero2",
+    "changed_layers": [
+      {
+        "layer": "BOUNDARY_FAT_LINESTRING",
+        "field": "Text"
+      },
+      {
+        "layer": "BOUNDARY_FAT_POINT",
+        "field": "Text"
+      },
+      {
+        "layer": "FAT_ARAR_MULTILINESTRING",
+        "field": "Text"
+      },
+      {
+        "layer": "FAT_ARAR_MULTIPOINT",
+        "field": "Text"
+      },
+      {
+        "layer": "FAT_AREA_FDT_1",
+        "field": "Text"
+      },
+      {
+        "layer": "FAT_AREA_LINESTRING",
+        "field": "Text"
+      },
+      {
+        "layer": "FAT_AREA_POINT",
+        "field": "Text"
+      },
+      {
+        "layer": "FAT_CODE",
+        "field": "Text"
+      },
+      {
+        "layer": "FAT_DWG",
+        "field": "Text"
+      },
+      {
+        "layer": "FAT_INFO_MULTILINESTRING",
+        "field": "Text"
+      },
+      {
+        "layer": "FAT_INFO_MULTIPOINT",
+        "field": "Text"
+      },
+      {
+        "layer": "FAT_SP_LINESTRING",
+        "field": "Text"
+      },
+      {
+        "layer": "FAT_SP_POINT",
+        "field": "Text"
+      },
+      {
+        "layer": "FAT",
+        "field": "Text"
+      }
+    ],
+    "expected_ids": [
+      "DMPH-2.011.A01",
+      "DMPH-2.011.A02",
+      "DMPH-2.011.B01",
+      "DMPH-2.011.C01",
+      "DMPH-2.011.C02",
+      "DMPH-2.011.C03"
+    ],
+    "readable_ids": [
+      "DMPH-2.011.A01",
+      "DMPH-2.011.A02",
+      "DMPH-2.011.B01",
+      "DMPH-2.011.C01",
+      "DMPH-2.011.C02",
+      "DMPH-2.011.C03"
+    ],
+    "definition": "Only FAT text label settings changed; no output geometry, properties or relations changed"
+  },
+  {
+    "method": "studio",
+    "changed_layers": [
+      {
+        "layer": "boundary_fat_point",
+        "field": "text_value"
+      },
+      {
+        "layer": "fat_arar_point",
+        "field": "text_value"
+      },
+      {
+        "layer": "fat_area_point",
+        "field": "text_value"
+      },
+      {
+        "layer": "fat_code_point",
+        "field": "text_value"
+      },
+      {
+        "layer": "fat_info_point",
+        "field": "text_value"
+      },
+      {
+        "layer": "fat_point",
+        "field": "text_value"
+      },
+      {
+        "layer": "fat_sp_point",
+        "field": "text_value"
+      }
+    ],
+    "expected_ids": [
+      "DMPH-2.011.A01",
+      "DMPH-2.011.A02",
+      "DMPH-2.011.B01",
+      "DMPH-2.011.C01",
+      "DMPH-2.011.C02",
+      "DMPH-2.011.C03"
+    ],
+    "readable_ids": [
+      "DMPH-2.011.A01",
+      "DMPH-2.011.A02",
+      "DMPH-2.011.B01",
+      "DMPH-2.011.C01",
+      "DMPH-2.011.C02",
+      "DMPH-2.011.C03"
+    ],
+    "definition": "Only FAT text label settings changed; no output geometry, properties or relations changed"
+  }
+]

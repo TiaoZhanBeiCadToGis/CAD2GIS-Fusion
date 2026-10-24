@@ -1,0 +1,92 @@
+{
+  "source": "OpenStreetMap map API immutable local snapshot",
+  "osm_sha256": "6f4e02fc33d00299954e2a30d957a43a30f026c0c78afc55b03ea072a760775a",
+  "osm_way_count": 110,
+  "segment_count": 1456,
+  "node_count": 1444,
+  "connected_components": [
+    1243,
+    84,
+    74,
+    43
+  ],
+  "geometric_crossings_without_osm_node": [],
+  "metric_crs": "+proj=aeqd +lat_0=0.6192627 +lon_0=122.91198315 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs +type=crs",
+  "allocation_count": 682,
+  "routing_status_counts": {
+    "ROUTED_25M": 479,
+    "ROUTED_100M_ONLY": 192,
+    "SNAP_OVER_100M": 11
+  },
+  "max_planar_vs_ellipsoid_difference_m": 1.8725054360402282e-06,
+  "real_cases": [
+    {
+      "start_snap_m": 108.45666369932832,
+      "end_snap_m": 5.860688626735804,
+      "status": "SNAP_OVER_100M",
+      "code": "IDN-GOR-BAT-000000151",
+      "handle": "IMB-HOMEPASS-11187",
+      "label": "151",
+      "bpe_code": "DMPH-1.010.B03",
+      "boite_handle": "12E88",
+      "start": [
+        122.90440993128561,
+        0.6226769149805851
+      ],
+      "end": [
+        122.905350252986,
+        0.6226679301797011
+      ]
+    },
+    {
+      "start_snap_m": 11.213731908026828,
+      "end_snap_m": 9.732909425503552,
+      "status": "ROUTED_25M",
+      "length_m": 99.98457835595008,
+      "ellipsoidal_length_m": 99.98457826685359,
+      "total_with_access_m": 120.93121968948046,
+      "osm_way_ids": "1420334523|586153128",
+      "code": "IDN-GOR-BAT-000000253",
+      "handle": "IMB-HOMEPASS-1131F",
+      "label": "253",
+      "bpe_code": "DMPH-1.010.A05",
+      "boite_handle": "12DA8",
+      "start": [
+        122.91077476394035,
+        0.6242835665143803
+      ],
+      "end": [
+        122.91149339999993,
+        0.6243794999999969
+      ]
+    },
+    {
+      "start_snap_m": 18.16986129001748,
+      "end_snap_m": 6.971917579526482,
+      "status": "ROUTED_25M",
+      "length_m": 1409.0512844766133,
+      "ellipsoidal_length_m": 1409.0512827664325,
+      "total_with_access_m": 1434.1930633461573,
+      "osm_way_ids": "586153124|586140152|586153128",
+      "code": "IDN-GOR-BAT-000000302",
+      "handle": "IMB-HOMEPASS-113E3",
+      "label": "302",
+      "bpe_code": "DMPH-1.010.A08",
+      "boite_handle": "12DD2",
+      "start": [
+        122.91475518778996,
+        0.6236169294883097
+      ],
+      "end": [
+        122.91472479999995,
+        0.6229740000000145
+      ]
+    }
+  ],
+  "construction_ready": false,
+  "limits": [
+    "OSM corridor only; not surveyed drop fibre",
+    "25 m default snap; 100 m sensitivity is not permission to build access lines",
+    "Unknown FAT occupied ports, school demand, land access and service boundary approval"
+  ]
+}

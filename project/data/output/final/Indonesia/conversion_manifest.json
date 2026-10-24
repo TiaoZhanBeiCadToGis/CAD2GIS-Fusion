@@ -8,13 +8,18 @@
   "converter": {
     "engine": {
       "name": "CAD2GIS-Fusion",
-      "sha256": "167e85485a85184be0f3a6d3d9d5856a18145e0b216a9529f4fa11304f1cfa98",
+      "sha256": "ddd3680a7a471803283ac993d0b1e449bb3c36c0c1ba5a1728b3fbe12ba7bc24",
       "contract": "1.0"
     },
     "version": "unversioned",
     "rule_version": "unversioned",
     "semantic_profile": "gorontalo_dmph.yaml",
-    "reviewed_drawing_match": null,
+    "reviewed_drawing_match": {
+      "name": "Gorontalo DMPH",
+      "sha256": "557E01413C394421C55709CE94B091793196BEE1EC0452C46F69A72E4E815557",
+      "profile": "semantic_profiles/gorontalo_dmph.yaml",
+      "match": "exact_source_sha256"
+    },
     "profile_resolution": {
       "version": 1,
       "status": "MATCHED",
@@ -8607,12 +8612,12 @@
         {
           "kind": "family",
           "file": "profile_families\\homepass_fat.yaml",
-          "sha256": "0AC8EEFFC745255C76DE357FCF1C1D4AD970A69E78F103E71F5BB1E4AE276B0B"
+          "sha256": "A9C829E3A8B2324CFB5FE6A72285CE9941210795FBB876A6257DACC3D97239CC"
         },
         {
           "kind": "project_facts",
           "file": "project_facts\\gorontalo_dmph.yaml",
-          "sha256": "F6FAFA089432F16CFFE7293FA6929474F5FEB9329E91EE914F0363481F523548"
+          "sha256": "4756549520B7A66D7E714F089392827798DF06D2C2D7C1290EEB2E23AB6B0E2B"
         }
       ],
       "source_variables": {
@@ -17289,6 +17294,30 @@
       "homepass_area_service",
       "service_zone_hierarchy"
     ]
+  },
+  "source_audit": {
+    "schema_version": "fiberweave-source-audit-1",
+    "status": "REVIEW_REQUIRED",
+    "summary_text": "源检查：8506 条存储实体，2382 条文字/标注，0 个外参，1 类待核对项。",
+    "engineering_approval": false,
+    "absolute_accuracy_verified": false,
+    "units": {
+      "insunits": 6,
+      "declared_name": "metre",
+      "automatic_scaling": false
+    },
+    "warnings": [
+      {
+        "code": "OLE_CONTENT",
+        "count": 4,
+        "message": "存在 OLE 内容，其表格或图像内容不能仅靠几何转换核验。",
+        "required_action": "补充可读表格或原始附件；OCR 只能生成待复核候选。"
+      }
+    ],
+    "entity_count": 8506,
+    "annotation_count": 2382,
+    "external_geometry_count": 0,
+    "detail_location": "source intake inspection and pipeline stats.source_audit"
   },
   "artifacts": {
     "audit_report_html": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO_report.html",

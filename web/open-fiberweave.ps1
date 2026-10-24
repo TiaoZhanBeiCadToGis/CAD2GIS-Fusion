@@ -7,6 +7,7 @@ param(
     [switch]$InstallDependencies,
     [switch]$Rebuild,
     [switch]$RequireAI,
+    [switch]$UseDeepSeekSession,
     [switch]$SkipModelProbe,
     [switch]$NoBrowser,
     [switch]$Silent
@@ -21,11 +22,11 @@ $repoRoot = [System.IO.Path]::GetFullPath((Split-Path $PSScriptRoot -Parent))
 $startScript = Join-Path $repoRoot 'web\start-web.ps1'
 $modelStartScript = Join-Path $repoRoot 'project\scripts\start-local-model.ps1'
 $url = 'http://127.0.0.1:8000/'
-$healthUrls = @(
-    'http://127.0.0.1:11434/api/tags',
-    'http://127.0.0.1:8000/health',
-    'http://127.0.0.1:8000/models'
-)
+$healthUrls = @('http://127.0.0.1:8000/health', 'http://127.0.0.1:8000/api/agent/status')
+if ($UseDeepSeekSession) {
+    $env:FIBERWEAVE_AGENT_USE_DEEPSEEK_SESSION = '1'
+    if (-not $env:FIBERWEAVE_AGENT_MODEL) { $env:FIBERWEAVE_AGENT_MODEL = 'deepseek-chat' }
+}
 
 function Test-FiberWeavePython {
     param([string]$Executable)
@@ -101,9 +102,6 @@ try {
     if (-not (Test-Path -LiteralPath $startScript -PathType Leaf)) {
         throw "The website startup script does not exist: $startScript"
     }
-    if (-not (Test-Path -LiteralPath $modelStartScript -PathType Leaf)) {
-        throw "The model startup script does not exist: $modelStartScript"
-    }
     $resolvedPython = Resolve-FiberWeavePython -Requested $Python
     $configuration = [ordered]@{
         repo_root = $repoRoot
@@ -111,6 +109,7 @@ try {
         start_script = [System.IO.Path]::GetFullPath($startScript)
         model = $Model
         model_start_script = [System.IO.Path]::GetFullPath($modelStartScript)
+        agent_mode = 'SERVER'
         health_urls = $healthUrls
         url = $url
     }
@@ -142,20 +141,6 @@ except Exception as error:
     $aiReady = $false
     $aiFailure = $null
 
-    if (-not $SkipModelProbe) {
-        try {
-            $modelResult = & $modelStartScript -Model $Model | ConvertFrom-Json
-            $aiReady = $modelResult.actual_inference -eq $true
-            if (-not $aiReady) { throw 'The local model did not pass actual inference.' }
-        }
-        catch {
-            $aiFailure = $_.Exception.Message
-            if ($RequireAI) {
-                throw "Local AI is required but unavailable: $aiFailure"
-            }
-        }
-    }
-
     $startParameters = @{
         Production = $true
         Python = $resolvedPython
@@ -172,6 +157,21 @@ except Exception as error:
     ) | Set-Content -LiteralPath $launcherLog -Encoding UTF8
     & $startScript @startParameters
     if (-not $?) { throw 'Website startup failed. Read api-error.log in the runtime log directory.' }
+    if (-not $SkipModelProbe) {
+        try {
+            $agent = Invoke-RestMethod -Uri 'http://127.0.0.1:8000/api/agent/status' -TimeoutSec 10
+            $aiReady = $agent.ready -eq $true
+            if (-not $aiReady) { throw 'The deployment owner must configure the online Agent service.' }
+            if ($RequireAI) {
+                $modelResult = Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:8000/api/agent/test' -TimeoutSec 90
+                if (-not $modelResult.model) { throw 'The online Agent did not return an actual model response.' }
+            }
+        } catch {
+            $aiFailure = $_.Exception.Message
+            if ($RequireAI) { throw "Online Agent is required but unavailable: $aiFailure" }
+        }
+    }
+    "online_agent_configured=$($aiReady.ToString().ToLowerInvariant())" | Add-Content -LiteralPath $launcherLog -Encoding UTF8
     "Ready: $url" | Add-Content -LiteralPath $launcherLog -Encoding UTF8
 
     if ($aiFailure) {
@@ -179,7 +179,7 @@ except Exception as error:
             'ai_ready=false'
             "model=$Model"
             "reason=$aiFailure"
-            "remediation=powershell -NoProfile -ExecutionPolicy Bypass -File `"$repoRoot\project\scripts\setup-local-runtime.ps1`" -InstallOllama -PullModel -Model $Model"
+            'remediation=Deployment owner: configure FIBERWEAVE_AGENT_BASE_URL, FIBERWEAVE_AGENT_API_KEY and FIBERWEAVE_AGENT_MODEL; see project/docs/ONLINE_AGENT.md. Users do not need a local model.'
         ) | Set-Content -LiteralPath $launcherErrorLog -Encoding UTF8
     }
     elseif (Test-Path -LiteralPath $launcherErrorLog) {

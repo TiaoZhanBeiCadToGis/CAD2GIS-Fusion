@@ -54,7 +54,7 @@ def test_draft_only_and_full_shared_inventory_without_mutation():
     assert result['quantities']['summary']['cable_installation_length_m'] == 20
     assert all(r['quantity_type'] == 'INVENTORY' and r['unit_price'] is None for r in result['quantities']['rows'])
     assert {'FW-A-POWER_CLEARANCE', 'FW-A-OPTICAL_BUDGET', 'FW-A-COMMON_RISK', 'FW-A-CAD_FIDELITY'} <= {r['id'] for r in result['unassessed']}
-    assert all(c['status'] in ('PASS', 'FAIL', 'UNASSESSED') and c['scope'] and c['basis'] for c in result['checks'])
+    assert all(c['status'] in ('PASS', 'FAIL', 'UNASSESSED', 'UNVERIFIABLE') and c['scope'] and c['basis'] for c in result['checks'])
     assert snapshot == before
     assert result == assess_design(snapshot)
     json.dumps(result, allow_nan=False)

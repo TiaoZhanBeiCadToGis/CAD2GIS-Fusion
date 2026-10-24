@@ -1,189 +1,189 @@
 <!DOCTYPE qgis PUBLIC 'http://mrcc.com/qgis.dtd' 'SYSTEM'>
-<qgis autoRefreshMode="Disabled" labelsEnabled="1" autoRefreshTime="0" simplifyLocal="1" simplifyMaxScale="1" simplifyDrawingHints="1" hasScaleBasedVisibilityFlag="0" readOnly="0" simplifyAlgorithm="0" simplifyDrawingTol="1" symbologyReferenceScale="-1" styleCategories="AllStyleCategories" minScale="0" version="3.44.13-Solothurn" maxScale="0">
+<qgis hasScaleBasedVisibilityFlag="0" minScale="0" readOnly="0" simplifyMaxScale="1" version="3.44.12-Solothurn" labelsEnabled="1" maxScale="0" styleCategories="AllStyleCategories" simplifyDrawingTol="1" simplifyLocal="1" autoRefreshMode="Disabled" symbologyReferenceScale="-1" simplifyDrawingHints="1" simplifyAlgorithm="0" autoRefreshTime="0">
   <flags>
     <Identifiable>1</Identifiable>
     <Removable>1</Removable>
     <Searchable>1</Searchable>
     <Private>0</Private>
   </flags>
-  <temporal mode="0" endExpression="" limitMode="0" endField="" durationField="" startField="" startExpression="" accumulate="0" fixedDuration="0" durationUnit="min" enabled="0">
+  <temporal fixedDuration="0" startField="" accumulate="0" enabled="0" startExpression="" durationField="" mode="0" endExpression="" durationUnit="min" endField="" limitMode="0">
     <fixedRange>
       <start></start>
       <end></end>
     </fixedRange>
   </temporal>
-  <elevation showMarkerSymbolInSurfacePlots="0" zoffset="0" respectLayerSymbol="1" extrusion="0" zscale="1" extrusionEnabled="0" clamping="Terrain" customToleranceEnabled="0" symbology="Line" binding="Centroid" type="IndividualFeatures">
+  <elevation binding="Centroid" respectLayerSymbol="1" showMarkerSymbolInSurfacePlots="0" symbology="Line" zscale="1" type="IndividualFeatures" extrusionEnabled="0" customToleranceEnabled="0" extrusion="0" zoffset="0" clamping="Terrain">
     <data-defined-properties>
       <Option type="Map">
-        <Option value="" name="name" type="QString"/>
+        <Option name="name" type="QString" value=""/>
         <Option name="properties"/>
-        <Option value="collection" name="type" type="QString"/>
+        <Option name="type" type="QString" value="collection"/>
       </Option>
     </data-defined-properties>
     <profileLineSymbol>
-      <symbol clip_to_extent="1" frame_rate="10" is_animated="0" name="" force_rhr="0" alpha="1" type="line">
+      <symbol frame_rate="10" alpha="1" name="" clip_to_extent="1" type="line" is_animated="0" force_rhr="0">
         <data_defined_properties>
           <Option type="Map">
-            <Option value="" name="name" type="QString"/>
+            <Option name="name" type="QString" value=""/>
             <Option name="properties"/>
-            <Option value="collection" name="type" type="QString"/>
+            <Option name="type" type="QString" value="collection"/>
           </Option>
         </data_defined_properties>
-        <layer id="{8e8dd297-a174-4385-8f3d-ffd32e01729a}" pass="0" class="SimpleLine" enabled="1" locked="0">
+        <layer enabled="1" pass="0" id="{93960b2d-186c-4501-b515-2f523780084c}" class="SimpleLine" locked="0">
           <Option type="Map">
-            <Option value="0" name="align_dash_pattern" type="QString"/>
-            <Option value="square" name="capstyle" type="QString"/>
-            <Option value="5;2" name="customdash" type="QString"/>
-            <Option value="3x:0,0,0,0,0,0" name="customdash_map_unit_scale" type="QString"/>
-            <Option value="MM" name="customdash_unit" type="QString"/>
-            <Option value="0" name="dash_pattern_offset" type="QString"/>
-            <Option value="3x:0,0,0,0,0,0" name="dash_pattern_offset_map_unit_scale" type="QString"/>
-            <Option value="MM" name="dash_pattern_offset_unit" type="QString"/>
-            <Option value="0" name="draw_inside_polygon" type="QString"/>
-            <Option value="bevel" name="joinstyle" type="QString"/>
-            <Option value="225,89,137,255,rgb:0.8823529,0.3490196,0.5372549,1" name="line_color" type="QString"/>
-            <Option value="solid" name="line_style" type="QString"/>
-            <Option value="0.6" name="line_width" type="QString"/>
-            <Option value="MM" name="line_width_unit" type="QString"/>
-            <Option value="0" name="offset" type="QString"/>
-            <Option value="3x:0,0,0,0,0,0" name="offset_map_unit_scale" type="QString"/>
-            <Option value="MM" name="offset_unit" type="QString"/>
-            <Option value="0" name="ring_filter" type="QString"/>
-            <Option value="0" name="trim_distance_end" type="QString"/>
-            <Option value="3x:0,0,0,0,0,0" name="trim_distance_end_map_unit_scale" type="QString"/>
-            <Option value="MM" name="trim_distance_end_unit" type="QString"/>
-            <Option value="0" name="trim_distance_start" type="QString"/>
-            <Option value="3x:0,0,0,0,0,0" name="trim_distance_start_map_unit_scale" type="QString"/>
-            <Option value="MM" name="trim_distance_start_unit" type="QString"/>
-            <Option value="0" name="tweak_dash_pattern_on_corners" type="QString"/>
-            <Option value="0" name="use_custom_dash" type="QString"/>
-            <Option value="3x:0,0,0,0,0,0" name="width_map_unit_scale" type="QString"/>
+            <Option name="align_dash_pattern" type="QString" value="0"/>
+            <Option name="capstyle" type="QString" value="square"/>
+            <Option name="customdash" type="QString" value="5;2"/>
+            <Option name="customdash_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
+            <Option name="customdash_unit" type="QString" value="MM"/>
+            <Option name="dash_pattern_offset" type="QString" value="0"/>
+            <Option name="dash_pattern_offset_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
+            <Option name="dash_pattern_offset_unit" type="QString" value="MM"/>
+            <Option name="draw_inside_polygon" type="QString" value="0"/>
+            <Option name="joinstyle" type="QString" value="bevel"/>
+            <Option name="line_color" type="QString" value="231,113,72,255,rgb:0.9058824,0.4431373,0.2823529,1"/>
+            <Option name="line_style" type="QString" value="solid"/>
+            <Option name="line_width" type="QString" value="0.6"/>
+            <Option name="line_width_unit" type="QString" value="MM"/>
+            <Option name="offset" type="QString" value="0"/>
+            <Option name="offset_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
+            <Option name="offset_unit" type="QString" value="MM"/>
+            <Option name="ring_filter" type="QString" value="0"/>
+            <Option name="trim_distance_end" type="QString" value="0"/>
+            <Option name="trim_distance_end_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
+            <Option name="trim_distance_end_unit" type="QString" value="MM"/>
+            <Option name="trim_distance_start" type="QString" value="0"/>
+            <Option name="trim_distance_start_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
+            <Option name="trim_distance_start_unit" type="QString" value="MM"/>
+            <Option name="tweak_dash_pattern_on_corners" type="QString" value="0"/>
+            <Option name="use_custom_dash" type="QString" value="0"/>
+            <Option name="width_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
           </Option>
           <data_defined_properties>
             <Option type="Map">
-              <Option value="" name="name" type="QString"/>
+              <Option name="name" type="QString" value=""/>
               <Option name="properties"/>
-              <Option value="collection" name="type" type="QString"/>
+              <Option name="type" type="QString" value="collection"/>
             </Option>
           </data_defined_properties>
         </layer>
       </symbol>
     </profileLineSymbol>
     <profileFillSymbol>
-      <symbol clip_to_extent="1" frame_rate="10" is_animated="0" name="" force_rhr="0" alpha="1" type="fill">
+      <symbol frame_rate="10" alpha="1" name="" clip_to_extent="1" type="fill" is_animated="0" force_rhr="0">
         <data_defined_properties>
           <Option type="Map">
-            <Option value="" name="name" type="QString"/>
+            <Option name="name" type="QString" value=""/>
             <Option name="properties"/>
-            <Option value="collection" name="type" type="QString"/>
+            <Option name="type" type="QString" value="collection"/>
           </Option>
         </data_defined_properties>
-        <layer id="{273bc6bc-8d2c-4ace-b94f-09cd7e18395c}" pass="0" class="SimpleFill" enabled="1" locked="0">
+        <layer enabled="1" pass="0" id="{b301194a-f022-4b2e-ac80-7020353103fa}" class="SimpleFill" locked="0">
           <Option type="Map">
-            <Option value="3x:0,0,0,0,0,0" name="border_width_map_unit_scale" type="QString"/>
-            <Option value="225,89,137,255,rgb:0.8823529,0.3490196,0.5372549,1" name="color" type="QString"/>
-            <Option value="bevel" name="joinstyle" type="QString"/>
-            <Option value="0,0" name="offset" type="QString"/>
-            <Option value="3x:0,0,0,0,0,0" name="offset_map_unit_scale" type="QString"/>
-            <Option value="MM" name="offset_unit" type="QString"/>
-            <Option value="161,64,98,255,rgb:0.6302434,0.2493019,0.3837797,1" name="outline_color" type="QString"/>
-            <Option value="solid" name="outline_style" type="QString"/>
-            <Option value="0.2" name="outline_width" type="QString"/>
-            <Option value="MM" name="outline_width_unit" type="QString"/>
-            <Option value="solid" name="style" type="QString"/>
+            <Option name="border_width_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
+            <Option name="color" type="QString" value="231,113,72,255,rgb:0.9058824,0.4431373,0.2823529,1"/>
+            <Option name="joinstyle" type="QString" value="bevel"/>
+            <Option name="offset" type="QString" value="0,0"/>
+            <Option name="offset_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
+            <Option name="offset_unit" type="QString" value="MM"/>
+            <Option name="outline_color" type="QString" value="165,81,51,255,rgb:0.6470588,0.3165179,0.2016785,1"/>
+            <Option name="outline_style" type="QString" value="solid"/>
+            <Option name="outline_width" type="QString" value="0.2"/>
+            <Option name="outline_width_unit" type="QString" value="MM"/>
+            <Option name="style" type="QString" value="solid"/>
           </Option>
           <data_defined_properties>
             <Option type="Map">
-              <Option value="" name="name" type="QString"/>
+              <Option name="name" type="QString" value=""/>
               <Option name="properties"/>
-              <Option value="collection" name="type" type="QString"/>
+              <Option name="type" type="QString" value="collection"/>
             </Option>
           </data_defined_properties>
         </layer>
       </symbol>
     </profileFillSymbol>
     <profileMarkerSymbol>
-      <symbol clip_to_extent="1" frame_rate="10" is_animated="0" name="" force_rhr="0" alpha="1" type="marker">
+      <symbol frame_rate="10" alpha="1" name="" clip_to_extent="1" type="marker" is_animated="0" force_rhr="0">
         <data_defined_properties>
           <Option type="Map">
-            <Option value="" name="name" type="QString"/>
+            <Option name="name" type="QString" value=""/>
             <Option name="properties"/>
-            <Option value="collection" name="type" type="QString"/>
+            <Option name="type" type="QString" value="collection"/>
           </Option>
         </data_defined_properties>
-        <layer id="{4b90a340-5cf8-4d07-8a8e-ddb787c49aa2}" pass="0" class="SimpleMarker" enabled="1" locked="0">
+        <layer enabled="1" pass="0" id="{c8409000-c0ef-4ebb-843d-67012044d48d}" class="SimpleMarker" locked="0">
           <Option type="Map">
-            <Option value="0" name="angle" type="QString"/>
-            <Option value="square" name="cap_style" type="QString"/>
-            <Option value="225,89,137,255,rgb:0.8823529,0.3490196,0.5372549,1" name="color" type="QString"/>
-            <Option value="1" name="horizontal_anchor_point" type="QString"/>
-            <Option value="bevel" name="joinstyle" type="QString"/>
-            <Option value="diamond" name="name" type="QString"/>
-            <Option value="0,0" name="offset" type="QString"/>
-            <Option value="3x:0,0,0,0,0,0" name="offset_map_unit_scale" type="QString"/>
-            <Option value="MM" name="offset_unit" type="QString"/>
-            <Option value="161,64,98,255,rgb:0.6302434,0.2493019,0.3837797,1" name="outline_color" type="QString"/>
-            <Option value="solid" name="outline_style" type="QString"/>
-            <Option value="0.2" name="outline_width" type="QString"/>
-            <Option value="3x:0,0,0,0,0,0" name="outline_width_map_unit_scale" type="QString"/>
-            <Option value="MM" name="outline_width_unit" type="QString"/>
-            <Option value="diameter" name="scale_method" type="QString"/>
-            <Option value="3" name="size" type="QString"/>
-            <Option value="3x:0,0,0,0,0,0" name="size_map_unit_scale" type="QString"/>
-            <Option value="MM" name="size_unit" type="QString"/>
-            <Option value="1" name="vertical_anchor_point" type="QString"/>
+            <Option name="angle" type="QString" value="0"/>
+            <Option name="cap_style" type="QString" value="square"/>
+            <Option name="color" type="QString" value="231,113,72,255,rgb:0.9058824,0.4431373,0.2823529,1"/>
+            <Option name="horizontal_anchor_point" type="QString" value="1"/>
+            <Option name="joinstyle" type="QString" value="bevel"/>
+            <Option name="name" type="QString" value="diamond"/>
+            <Option name="offset" type="QString" value="0,0"/>
+            <Option name="offset_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
+            <Option name="offset_unit" type="QString" value="MM"/>
+            <Option name="outline_color" type="QString" value="165,81,51,255,rgb:0.6470588,0.3165179,0.2016785,1"/>
+            <Option name="outline_style" type="QString" value="solid"/>
+            <Option name="outline_width" type="QString" value="0.2"/>
+            <Option name="outline_width_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
+            <Option name="outline_width_unit" type="QString" value="MM"/>
+            <Option name="scale_method" type="QString" value="diameter"/>
+            <Option name="size" type="QString" value="3"/>
+            <Option name="size_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
+            <Option name="size_unit" type="QString" value="MM"/>
+            <Option name="vertical_anchor_point" type="QString" value="1"/>
           </Option>
           <data_defined_properties>
             <Option type="Map">
-              <Option value="" name="name" type="QString"/>
+              <Option name="name" type="QString" value=""/>
               <Option name="properties"/>
-              <Option value="collection" name="type" type="QString"/>
+              <Option name="type" type="QString" value="collection"/>
             </Option>
           </data_defined_properties>
         </layer>
       </symbol>
     </profileMarkerSymbol>
   </elevation>
-  <renderer-v2 enableorderby="0" forceraster="0" referencescale="-1" symbollevels="0" type="RuleRenderer">
-    <rules key="{82071296-624b-4888-9032-26fc9b2b20aa}">
-      <rule symbol="0" filter="TRUE" label="Building / premise" key="{9f8cecbe-de5a-4039-8216-98e1c530f2f0}"/>
+  <renderer-v2 symbollevels="0" type="RuleRenderer" referencescale="-1" forceraster="0" enableorderby="0">
+    <rules key="{479c7f67-eef6-4a39-b188-06051787f607}">
+      <rule filter="TRUE" label="Building / premise" key="{c2bd1dca-1a8a-48ce-a0b8-e8a9f9d1a8d8}" symbol="0"/>
     </rules>
     <symbols>
-      <symbol clip_to_extent="1" frame_rate="10" is_animated="0" name="0" force_rhr="0" alpha="1" type="marker">
+      <symbol frame_rate="10" alpha="1" name="0" clip_to_extent="1" type="marker" is_animated="0" force_rhr="0">
         <data_defined_properties>
           <Option type="Map">
-            <Option value="" name="name" type="QString"/>
+            <Option name="name" type="QString" value=""/>
             <Option name="properties"/>
-            <Option value="collection" name="type" type="QString"/>
+            <Option name="type" type="QString" value="collection"/>
           </Option>
         </data_defined_properties>
-        <layer id="{4cd7acda-a4a4-41e8-9543-215aacb34cab}" pass="0" class="SimpleMarker" enabled="1" locked="0">
+        <layer enabled="1" pass="0" id="{b66e3c80-f137-47b6-8568-1e08f5502a6c}" class="SimpleMarker" locked="0">
           <Option type="Map">
-            <Option value="0" name="angle" type="QString"/>
-            <Option value="square" name="cap_style" type="QString"/>
-            <Option value="17,17,17,255,rgb:0.0666667,0.0666667,0.0666667,1" name="color" type="QString"/>
-            <Option value="1" name="horizontal_anchor_point" type="QString"/>
-            <Option value="bevel" name="joinstyle" type="QString"/>
-            <Option value="square" name="name" type="QString"/>
-            <Option value="0,0" name="offset" type="QString"/>
-            <Option value="3x:0,0,0,0,0,0" name="offset_map_unit_scale" type="QString"/>
-            <Option value="MM" name="offset_unit" type="QString"/>
-            <Option value="255,255,255,255,rgb:1,1,1,1" name="outline_color" type="QString"/>
-            <Option value="solid" name="outline_style" type="QString"/>
-            <Option value="0.45" name="outline_width" type="QString"/>
-            <Option value="3x:0,0,0,0,0,0" name="outline_width_map_unit_scale" type="QString"/>
-            <Option value="MM" name="outline_width_unit" type="QString"/>
-            <Option value="diameter" name="scale_method" type="QString"/>
-            <Option value="2.4" name="size" type="QString"/>
-            <Option value="3x:0,0,0,0,0,0" name="size_map_unit_scale" type="QString"/>
-            <Option value="MM" name="size_unit" type="QString"/>
-            <Option value="1" name="vertical_anchor_point" type="QString"/>
+            <Option name="angle" type="QString" value="0"/>
+            <Option name="cap_style" type="QString" value="square"/>
+            <Option name="color" type="QString" value="17,17,17,255,rgb:0.0666667,0.0666667,0.0666667,1"/>
+            <Option name="horizontal_anchor_point" type="QString" value="1"/>
+            <Option name="joinstyle" type="QString" value="bevel"/>
+            <Option name="name" type="QString" value="square"/>
+            <Option name="offset" type="QString" value="0,0"/>
+            <Option name="offset_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
+            <Option name="offset_unit" type="QString" value="MM"/>
+            <Option name="outline_color" type="QString" value="255,255,255,255,rgb:1,1,1,1"/>
+            <Option name="outline_style" type="QString" value="solid"/>
+            <Option name="outline_width" type="QString" value="0.45"/>
+            <Option name="outline_width_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
+            <Option name="outline_width_unit" type="QString" value="MM"/>
+            <Option name="scale_method" type="QString" value="diameter"/>
+            <Option name="size" type="QString" value="2.4"/>
+            <Option name="size_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
+            <Option name="size_unit" type="QString" value="MM"/>
+            <Option name="vertical_anchor_point" type="QString" value="1"/>
           </Option>
           <data_defined_properties>
             <Option type="Map">
-              <Option value="" name="name" type="QString"/>
+              <Option name="name" type="QString" value=""/>
               <Option name="properties"/>
-              <Option value="collection" name="type" type="QString"/>
+              <Option name="type" type="QString" value="collection"/>
             </Option>
           </data_defined_properties>
         </layer>
@@ -191,9 +191,9 @@
     </symbols>
     <data-defined-properties>
       <Option type="Map">
-        <Option value="" name="name" type="QString"/>
+        <Option name="name" type="QString" value=""/>
         <Option name="properties"/>
-        <Option value="collection" name="type" type="QString"/>
+        <Option name="type" type="QString" value="collection"/>
       </Option>
     </data-defined-properties>
   </renderer-v2>
@@ -202,111 +202,111 @@
   </selection>
   <labeling type="simple">
     <settings calloutType="simple">
-      <text-style fontSizeMapUnitScale="3x:0,0,0,0,0,0" fontSizeUnit="Point" previewBkgrdColor="255,255,255,255,rgb:1,1,1,1" namedStyle="" blendMode="0" textOrientation="horizontal" multilineHeightUnit="Percentage" useSubstitutions="0" fontLetterSpacing="0" multilineHeight="1" legendString="Aa" textColor="48,52,59,255,rgb:0.1882353,0.2039216,0.2313725,1" fieldName="CODE" fontSize="7.4000000000000004" fontStrikeout="0" fontKerning="1" forcedBold="0" fontUnderline="0" forcedItalic="0" fontFamily="Open Sans" fontWeight="50" tabStopDistanceMapUnitScale="3x:0,0,0,0,0,0" capitalization="0" fontWordSpacing="0" allowHtml="0" textOpacity="1" isExpression="0" fontItalic="0" tabStopDistance="6" tabStopDistanceUnit="Percentage">
+      <text-style textOpacity="1" fontFamily="Open Sans" fontStrikeout="0" tabStopDistanceMapUnitScale="3x:0,0,0,0,0,0" multilineHeight="1" fontLetterSpacing="0" useSubstitutions="0" legendString="Aa" allowHtml="0" textColor="48,52,59,255,rgb:0.1882353,0.2039216,0.2313725,1" fieldName="CODE" blendMode="0" capitalization="0" textOrientation="horizontal" tabStopDistanceUnit="Percentage" tabStopDistance="6" fontKerning="1" multilineHeightUnit="Percentage" isExpression="0" fontSizeUnit="Point" fontSize="7.4000000000000004" forcedBold="0" fontSizeMapUnitScale="3x:0,0,0,0,0,0" namedStyle="" fontWeight="50" fontItalic="0" forcedItalic="0" fontUnderline="0" fontWordSpacing="0" previewBkgrdColor="255,255,255,255,rgb:1,1,1,1">
         <families/>
-        <text-buffer bufferNoFill="1" bufferSizeMapUnitScale="3x:0,0,0,0,0,0" bufferDraw="1" bufferSizeUnits="MM" bufferOpacity="1" bufferSize="0.32000000000000001" bufferColor="255,255,255,255,rgb:1,1,1,1" bufferBlendMode="0" bufferJoinStyle="128"/>
-        <text-mask maskJoinStyle="128" maskSizeUnits="MM" maskType="0" maskSizeMapUnitScale="3x:0,0,0,0,0,0" maskSize2="1.5" maskEnabled="0" maskedSymbolLayers="" maskSize="1.5" maskOpacity="1"/>
-        <background shapeSizeUnit="MM" shapeFillColor="255,255,255,255,rgb:1,1,1,1" shapeSizeX="0" shapeRadiiUnit="MM" shapeSVGFile="" shapeRadiiMapUnitScale="3x:0,0,0,0,0,0" shapeBorderWidthMapUnitScale="3x:0,0,0,0,0,0" shapeJoinStyle="64" shapeSizeType="0" shapeDraw="0" shapeBorderColor="128,128,128,255,rgb:0.5019608,0.5019608,0.5019608,1" shapeBorderWidth="0" shapeRadiiX="0" shapeRotation="0" shapeBlendMode="0" shapeRotationType="0" shapeType="0" shapeBorderWidthUnit="MM" shapeRadiiY="0" shapeSizeY="0" shapeOffsetY="0" shapeSizeMapUnitScale="3x:0,0,0,0,0,0" shapeOffsetMapUnitScale="3x:0,0,0,0,0,0" shapeOffsetX="0" shapeOpacity="1" shapeOffsetUnit="MM">
-          <symbol clip_to_extent="1" frame_rate="10" is_animated="0" name="fillSymbol" force_rhr="0" alpha="1" type="fill">
+        <text-buffer bufferSizeUnits="MM" bufferSize="0.32000000000000001" bufferColor="255,255,255,255,rgb:1,1,1,1" bufferSizeMapUnitScale="3x:0,0,0,0,0,0" bufferDraw="1" bufferNoFill="1" bufferBlendMode="0" bufferJoinStyle="128" bufferOpacity="1"/>
+        <text-mask maskSizeMapUnitScale="3x:0,0,0,0,0,0" maskJoinStyle="128" maskSizeUnits="MM" maskEnabled="0" maskType="0" maskSize="1.5" maskOpacity="1" maskSize2="1.5" maskedSymbolLayers=""/>
+        <background shapeDraw="0" shapeBorderWidthMapUnitScale="3x:0,0,0,0,0,0" shapeSizeMapUnitScale="3x:0,0,0,0,0,0" shapeFillColor="255,255,255,255,rgb:1,1,1,1" shapeBorderColor="128,128,128,255,rgb:0.5019608,0.5019608,0.5019608,1" shapeBorderWidth="0" shapeBorderWidthUnit="MM" shapeType="0" shapeSVGFile="" shapeSizeY="0" shapeSizeUnit="MM" shapeRotationType="0" shapeRadiiUnit="MM" shapeJoinStyle="64" shapeOffsetX="0" shapeBlendMode="0" shapeRotation="0" shapeRadiiMapUnitScale="3x:0,0,0,0,0,0" shapeSizeType="0" shapeOffsetMapUnitScale="3x:0,0,0,0,0,0" shapeRadiiX="0" shapeOpacity="1" shapeOffsetY="0" shapeRadiiY="0" shapeSizeX="0" shapeOffsetUnit="MM">
+          <symbol frame_rate="10" alpha="1" name="fillSymbol" clip_to_extent="1" type="fill" is_animated="0" force_rhr="0">
             <data_defined_properties>
               <Option type="Map">
-                <Option value="" name="name" type="QString"/>
+                <Option name="name" type="QString" value=""/>
                 <Option name="properties"/>
-                <Option value="collection" name="type" type="QString"/>
+                <Option name="type" type="QString" value="collection"/>
               </Option>
             </data_defined_properties>
-            <layer id="" pass="0" class="SimpleFill" enabled="1" locked="0">
+            <layer enabled="1" pass="0" id="" class="SimpleFill" locked="0">
               <Option type="Map">
-                <Option value="3x:0,0,0,0,0,0" name="border_width_map_unit_scale" type="QString"/>
-                <Option value="255,255,255,255,rgb:1,1,1,1" name="color" type="QString"/>
-                <Option value="bevel" name="joinstyle" type="QString"/>
-                <Option value="0,0" name="offset" type="QString"/>
-                <Option value="3x:0,0,0,0,0,0" name="offset_map_unit_scale" type="QString"/>
-                <Option value="MM" name="offset_unit" type="QString"/>
-                <Option value="128,128,128,255,rgb:0.5019608,0.5019608,0.5019608,1" name="outline_color" type="QString"/>
-                <Option value="no" name="outline_style" type="QString"/>
-                <Option value="0" name="outline_width" type="QString"/>
-                <Option value="MM" name="outline_width_unit" type="QString"/>
-                <Option value="solid" name="style" type="QString"/>
+                <Option name="border_width_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
+                <Option name="color" type="QString" value="255,255,255,255,rgb:1,1,1,1"/>
+                <Option name="joinstyle" type="QString" value="bevel"/>
+                <Option name="offset" type="QString" value="0,0"/>
+                <Option name="offset_map_unit_scale" type="QString" value="3x:0,0,0,0,0,0"/>
+                <Option name="offset_unit" type="QString" value="MM"/>
+                <Option name="outline_color" type="QString" value="128,128,128,255,rgb:0.5019608,0.5019608,0.5019608,1"/>
+                <Option name="outline_style" type="QString" value="no"/>
+                <Option name="outline_width" type="QString" value="0"/>
+                <Option name="outline_width_unit" type="QString" value="MM"/>
+                <Option name="style" type="QString" value="solid"/>
               </Option>
               <data_defined_properties>
                 <Option type="Map">
-                  <Option value="" name="name" type="QString"/>
+                  <Option name="name" type="QString" value=""/>
                   <Option name="properties"/>
-                  <Option value="collection" name="type" type="QString"/>
+                  <Option name="type" type="QString" value="collection"/>
                 </Option>
               </data_defined_properties>
             </layer>
           </symbol>
         </background>
-        <shadow shadowDraw="0" shadowUnder="0" shadowRadiusAlphaOnly="0" shadowScale="100" shadowRadius="1.5" shadowRadiusMapUnitScale="3x:0,0,0,0,0,0" shadowBlendMode="6" shadowOpacity="0.69999999999999996" shadowColor="0,0,0,255,rgb:0,0,0,1" shadowOffsetUnit="MM" shadowOffsetAngle="135" shadowRadiusUnit="MM" shadowOffsetMapUnitScale="3x:0,0,0,0,0,0" shadowOffsetGlobal="1" shadowOffsetDist="1"/>
+        <shadow shadowUnder="0" shadowOffsetUnit="MM" shadowOffsetMapUnitScale="3x:0,0,0,0,0,0" shadowOpacity="0.69999999999999996" shadowBlendMode="6" shadowRadiusMapUnitScale="3x:0,0,0,0,0,0" shadowOffsetAngle="135" shadowScale="100" shadowRadius="1.5" shadowOffsetDist="1" shadowRadiusUnit="MM" shadowColor="0,0,0,255,rgb:0,0,0,1" shadowDraw="0" shadowRadiusAlphaOnly="0" shadowOffsetGlobal="1"/>
         <dd_properties>
           <Option type="Map">
-            <Option value="" name="name" type="QString"/>
+            <Option name="name" type="QString" value=""/>
             <Option name="properties"/>
-            <Option value="collection" name="type" type="QString"/>
+            <Option name="type" type="QString" value="collection"/>
           </Option>
         </dd_properties>
         <substitutions/>
       </text-style>
-      <text-format useMaxLineLengthForAutoWrap="1" formatNumbers="0" rightDirectionSymbol=">" placeDirectionSymbol="0" autoWrapLength="0" decimals="3" reverseDirectionSymbol="0" plussign="0" leftDirectionSymbol="&lt;" addDirectionSymbol="0" multilineAlign="3" wrapChar=""/>
-      <placement labelOffsetMapUnitScale="3x:0,0,0,0,0,0" allowDegraded="1" maxCurvedCharAngleOut="-25" prioritization="PreferCloser" rotationUnit="AngleDegrees" offsetType="0" xOffset="0" geometryGeneratorType="PointGeometry" yOffset="0" lineAnchorClipping="0" maximumDistanceUnit="MM" geometryGenerator="" fitInPolygonOnly="0" maxCurvedCharAngleIn="25" predefinedPositionOrder="TR,TL,BR,BL,R,L,TSR,BSR" placementFlags="10" overrunDistanceMapUnitScale="3x:0,0,0,0,0,0" lineAnchorTextPoint="FollowPlacement" overlapHandling="PreventOverlap" quadOffset="4" distMapUnitScale="3x:0,0,0,0,0,0" repeatDistance="0" layerType="UnknownGeometry" dist="1.6000000000000001" maximumDistanceMapUnitScale="3x:0,0,0,0,0,0" priority="10" centroidInside="0" maximumDistance="0" overrunDistanceUnit="MM" polygonPlacementFlags="2" placement="6" lineAnchorPercent="0.5" overrunDistance="0" offsetUnits="MM" repeatDistanceUnits="MM" rotationAngle="0" geometryGeneratorEnabled="0" centroidWhole="0" preserveRotation="1" distUnits="MM" repeatDistanceMapUnitScale="3x:0,0,0,0,0,0" lineAnchorType="0"/>
-      <rendering maxNumLabels="0" labelPerPart="0" minFeatureSize="0" obstacle="1" scaleMax="0" obstacleFactor="1" obstacleType="1" mergeLines="0" drawLabels="1" scaleVisibility="0" fontMaxPixelSize="10000" fontLimitPixelSize="0" unplacedVisibility="0" scaleMin="0" upsidedownLabels="0" fontMinPixelSize="0" limitNumLabels="0" zIndex="10"/>
+      <text-format multilineAlign="3" rightDirectionSymbol=">" placeDirectionSymbol="0" decimals="3" wrapChar="" plussign="0" leftDirectionSymbol="&lt;" reverseDirectionSymbol="0" addDirectionSymbol="0" useMaxLineLengthForAutoWrap="1" formatNumbers="0" autoWrapLength="0"/>
+      <placement prioritization="PreferCloser" geometryGeneratorEnabled="0" placement="6" layerType="UnknownGeometry" xOffset="0" overrunDistanceUnit="MM" placementFlags="10" preserveRotation="1" priority="10" rotationUnit="AngleDegrees" allowDegraded="1" maximumDistance="0" centroidInside="0" rotationAngle="0" overlapHandling="PreventOverlap" dist="1.6000000000000001" lineAnchorClipping="0" lineAnchorType="0" overrunDistanceMapUnitScale="3x:0,0,0,0,0,0" fitInPolygonOnly="0" polygonPlacementFlags="2" predefinedPositionOrder="TR,TL,BR,BL,R,L,TSR,BSR" distMapUnitScale="3x:0,0,0,0,0,0" yOffset="0" offsetType="0" lineAnchorPercent="0.5" overrunDistance="0" maximumDistanceUnit="MM" quadOffset="4" maximumDistanceMapUnitScale="3x:0,0,0,0,0,0" lineAnchorTextPoint="FollowPlacement" labelOffsetMapUnitScale="3x:0,0,0,0,0,0" centroidWhole="0" repeatDistanceUnits="MM" maxCurvedCharAngleOut="-25" geometryGenerator="" repeatDistanceMapUnitScale="3x:0,0,0,0,0,0" geometryGeneratorType="PointGeometry" repeatDistance="0" distUnits="MM" offsetUnits="MM" maxCurvedCharAngleIn="25"/>
+      <rendering minFeatureSize="0" scaleVisibility="0" scaleMin="0" fontLimitPixelSize="0" mergeLines="0" fontMinPixelSize="0" drawLabels="1" unplacedVisibility="0" obstacleFactor="1" scaleMax="0" labelPerPart="0" obstacle="1" limitNumLabels="0" fontMaxPixelSize="10000" maxNumLabels="0" upsidedownLabels="0" obstacleType="1" zIndex="10"/>
       <dd_properties>
         <Option type="Map">
-          <Option value="" name="name" type="QString"/>
+          <Option name="name" type="QString" value=""/>
           <Option name="properties" type="Map">
             <Option name="Show" type="Map">
-              <Option value="true" name="active" type="bool"/>
-              <Option value="coalesce(&quot;CODE&quot;,'') &lt;> ''" name="expression" type="QString"/>
-              <Option value="3" name="type" type="int"/>
+              <Option name="active" type="bool" value="true"/>
+              <Option name="expression" type="QString" value="coalesce(&quot;CODE&quot;,'') &lt;> ''"/>
+              <Option name="type" type="int" value="3"/>
             </Option>
             <Option name="Size" type="Map">
-              <Option value="true" name="active" type="bool"/>
-              <Option value="CASE WHEN @map_scale &lt;= 150 THEN 10.00 WHEN @map_scale &lt;= 650 THEN 9.00 WHEN @map_scale &lt;= 1600 THEN 8.20 WHEN @map_scale &lt;= 5000 THEN 7.40 ELSE 6.60 END" name="expression" type="QString"/>
-              <Option value="3" name="type" type="int"/>
+              <Option name="active" type="bool" value="true"/>
+              <Option name="expression" type="QString" value="CASE WHEN @map_scale &lt;= 150 THEN 10.00 WHEN @map_scale &lt;= 650 THEN 9.00 WHEN @map_scale &lt;= 1600 THEN 8.20 WHEN @map_scale &lt;= 5000 THEN 7.40 ELSE 6.60 END"/>
+              <Option name="type" type="int" value="3"/>
             </Option>
           </Option>
-          <Option value="collection" name="type" type="QString"/>
+          <Option name="type" type="QString" value="collection"/>
         </Option>
       </dd_properties>
       <callout type="simple">
         <Option type="Map">
-          <Option value="pole_of_inaccessibility" name="anchorPoint" type="QString"/>
-          <Option value="0" name="blendMode" type="int"/>
+          <Option name="anchorPoint" type="QString" value="pole_of_inaccessibility"/>
+          <Option name="blendMode" type="int" value="0"/>
           <Option name="ddProperties" type="Map">
-            <Option value="" name="name" type="QString"/>
+            <Option name="name" type="QString" value=""/>
             <Option name="properties"/>
-            <Option value="collection" name="type" type="QString"/>
+            <Option name="type" type="QString" value="collection"/>
           </Option>
-          <Option value="false" name="drawToAllParts" type="bool"/>
-          <Option value="1" name="enabled" type="QString"/>
-          <Option value="point_on_exterior" name="labelAnchorPoint" type="QString"/>
-          <Option value="&lt;symbol clip_to_extent=&quot;1&quot; frame_rate=&quot;10&quot; is_animated=&quot;0&quot; name=&quot;symbol&quot; force_rhr=&quot;0&quot; alpha=&quot;1&quot; type=&quot;line&quot;>&lt;data_defined_properties>&lt;Option type=&quot;Map&quot;>&lt;Option value=&quot;&quot; name=&quot;name&quot; type=&quot;QString&quot;/>&lt;Option name=&quot;properties&quot;/>&lt;Option value=&quot;collection&quot; name=&quot;type&quot; type=&quot;QString&quot;/>&lt;/Option>&lt;/data_defined_properties>&lt;layer id=&quot;{3fd2fec0-bc78-485b-a066-0f96ee8f934c}&quot; pass=&quot;0&quot; class=&quot;SimpleLine&quot; enabled=&quot;1&quot; locked=&quot;0&quot;>&lt;Option type=&quot;Map&quot;>&lt;Option value=&quot;0&quot; name=&quot;align_dash_pattern&quot; type=&quot;QString&quot;/>&lt;Option value=&quot;square&quot; name=&quot;capstyle&quot; type=&quot;QString&quot;/>&lt;Option value=&quot;5;2&quot; name=&quot;customdash&quot; type=&quot;QString&quot;/>&lt;Option value=&quot;3x:0,0,0,0,0,0&quot; name=&quot;customdash_map_unit_scale&quot; type=&quot;QString&quot;/>&lt;Option value=&quot;MM&quot; name=&quot;customdash_unit&quot; type=&quot;QString&quot;/>&lt;Option value=&quot;0&quot; name=&quot;dash_pattern_offset&quot; type=&quot;QString&quot;/>&lt;Option value=&quot;3x:0,0,0,0,0,0&quot; name=&quot;dash_pattern_offset_map_unit_scale&quot; type=&quot;QString&quot;/>&lt;Option value=&quot;MM&quot; name=&quot;dash_pattern_offset_unit&quot; type=&quot;QString&quot;/>&lt;Option value=&quot;0&quot; name=&quot;draw_inside_polygon&quot; type=&quot;QString&quot;/>&lt;Option value=&quot;bevel&quot; name=&quot;joinstyle&quot; type=&quot;QString&quot;/>&lt;Option value=&quot;105,115,122,255,rgb:0.4117647,0.4509804,0.4784314,1&quot; name=&quot;line_color&quot; type=&quot;QString&quot;/>&lt;Option value=&quot;solid&quot; name=&quot;line_style&quot; type=&quot;QString&quot;/>&lt;Option value=&quot;0.18&quot; name=&quot;line_width&quot; type=&quot;QString&quot;/>&lt;Option value=&quot;MM&quot; name=&quot;line_width_unit&quot; type=&quot;QString&quot;/>&lt;Option value=&quot;0&quot; name=&quot;offset&quot; type=&quot;QString&quot;/>&lt;Option value=&quot;3x:0,0,0,0,0,0&quot; name=&quot;offset_map_unit_scale&quot; type=&quot;QString&quot;/>&lt;Option value=&quot;MM&quot; name=&quot;offset_unit&quot; type=&quot;QString&quot;/>&lt;Option value=&quot;0&quot; name=&quot;ring_filter&quot; type=&quot;QString&quot;/>&lt;Option value=&quot;0&quot; name=&quot;trim_distance_end&quot; type=&quot;QString&quot;/>&lt;Option value=&quot;3x:0,0,0,0,0,0&quot; name=&quot;trim_distance_end_map_unit_scale&quot; type=&quot;QString&quot;/>&lt;Option value=&quot;MM&quot; name=&quot;trim_distance_end_unit&quot; type=&quot;QString&quot;/>&lt;Option value=&quot;0&quot; name=&quot;trim_distance_start&quot; type=&quot;QString&quot;/>&lt;Option value=&quot;3x:0,0,0,0,0,0&quot; name=&quot;trim_distance_start_map_unit_scale&quot; type=&quot;QString&quot;/>&lt;Option value=&quot;MM&quot; name=&quot;trim_distance_start_unit&quot; type=&quot;QString&quot;/>&lt;Option value=&quot;0&quot; name=&quot;tweak_dash_pattern_on_corners&quot; type=&quot;QString&quot;/>&lt;Option value=&quot;0&quot; name=&quot;use_custom_dash&quot; type=&quot;QString&quot;/>&lt;Option value=&quot;3x:0,0,0,0,0,0&quot; name=&quot;width_map_unit_scale&quot; type=&quot;QString&quot;/>&lt;/Option>&lt;data_defined_properties>&lt;Option type=&quot;Map&quot;>&lt;Option value=&quot;&quot; name=&quot;name&quot; type=&quot;QString&quot;/>&lt;Option name=&quot;properties&quot;/>&lt;Option value=&quot;collection&quot; name=&quot;type&quot; type=&quot;QString&quot;/>&lt;/Option>&lt;/data_defined_properties>&lt;/layer>&lt;/symbol>" name="lineSymbol" type="QString"/>
-          <Option value="0.8" name="minLength" type="double"/>
-          <Option value="3x:0,0,0,0,0,0" name="minLengthMapUnitScale" type="QString"/>
-          <Option value="MM" name="minLengthUnit" type="QString"/>
-          <Option value="0.5" name="offsetFromAnchor" type="double"/>
-          <Option value="3x:0,0,0,0,0,0" name="offsetFromAnchorMapUnitScale" type="QString"/>
-          <Option value="MM" name="offsetFromAnchorUnit" type="QString"/>
-          <Option value="0" name="offsetFromLabel" type="double"/>
-          <Option value="3x:0,0,0,0,0,0" name="offsetFromLabelMapUnitScale" type="QString"/>
-          <Option value="MM" name="offsetFromLabelUnit" type="QString"/>
+          <Option name="drawToAllParts" type="bool" value="false"/>
+          <Option name="enabled" type="QString" value="1"/>
+          <Option name="labelAnchorPoint" type="QString" value="point_on_exterior"/>
+          <Option name="lineSymbol" type="QString" value="&lt;symbol frame_rate=&quot;10&quot; alpha=&quot;1&quot; name=&quot;symbol&quot; clip_to_extent=&quot;1&quot; type=&quot;line&quot; is_animated=&quot;0&quot; force_rhr=&quot;0&quot;>&lt;data_defined_properties>&lt;Option type=&quot;Map&quot;>&lt;Option name=&quot;name&quot; type=&quot;QString&quot; value=&quot;&quot;/>&lt;Option name=&quot;properties&quot;/>&lt;Option name=&quot;type&quot; type=&quot;QString&quot; value=&quot;collection&quot;/>&lt;/Option>&lt;/data_defined_properties>&lt;layer enabled=&quot;1&quot; pass=&quot;0&quot; id=&quot;{12f25bd7-40f5-4493-bfc0-97248fedffdb}&quot; class=&quot;SimpleLine&quot; locked=&quot;0&quot;>&lt;Option type=&quot;Map&quot;>&lt;Option name=&quot;align_dash_pattern&quot; type=&quot;QString&quot; value=&quot;0&quot;/>&lt;Option name=&quot;capstyle&quot; type=&quot;QString&quot; value=&quot;square&quot;/>&lt;Option name=&quot;customdash&quot; type=&quot;QString&quot; value=&quot;5;2&quot;/>&lt;Option name=&quot;customdash_map_unit_scale&quot; type=&quot;QString&quot; value=&quot;3x:0,0,0,0,0,0&quot;/>&lt;Option name=&quot;customdash_unit&quot; type=&quot;QString&quot; value=&quot;MM&quot;/>&lt;Option name=&quot;dash_pattern_offset&quot; type=&quot;QString&quot; value=&quot;0&quot;/>&lt;Option name=&quot;dash_pattern_offset_map_unit_scale&quot; type=&quot;QString&quot; value=&quot;3x:0,0,0,0,0,0&quot;/>&lt;Option name=&quot;dash_pattern_offset_unit&quot; type=&quot;QString&quot; value=&quot;MM&quot;/>&lt;Option name=&quot;draw_inside_polygon&quot; type=&quot;QString&quot; value=&quot;0&quot;/>&lt;Option name=&quot;joinstyle&quot; type=&quot;QString&quot; value=&quot;bevel&quot;/>&lt;Option name=&quot;line_color&quot; type=&quot;QString&quot; value=&quot;105,115,122,255,rgb:0.4117647,0.4509804,0.4784314,1&quot;/>&lt;Option name=&quot;line_style&quot; type=&quot;QString&quot; value=&quot;solid&quot;/>&lt;Option name=&quot;line_width&quot; type=&quot;QString&quot; value=&quot;0.18&quot;/>&lt;Option name=&quot;line_width_unit&quot; type=&quot;QString&quot; value=&quot;MM&quot;/>&lt;Option name=&quot;offset&quot; type=&quot;QString&quot; value=&quot;0&quot;/>&lt;Option name=&quot;offset_map_unit_scale&quot; type=&quot;QString&quot; value=&quot;3x:0,0,0,0,0,0&quot;/>&lt;Option name=&quot;offset_unit&quot; type=&quot;QString&quot; value=&quot;MM&quot;/>&lt;Option name=&quot;ring_filter&quot; type=&quot;QString&quot; value=&quot;0&quot;/>&lt;Option name=&quot;trim_distance_end&quot; type=&quot;QString&quot; value=&quot;0&quot;/>&lt;Option name=&quot;trim_distance_end_map_unit_scale&quot; type=&quot;QString&quot; value=&quot;3x:0,0,0,0,0,0&quot;/>&lt;Option name=&quot;trim_distance_end_unit&quot; type=&quot;QString&quot; value=&quot;MM&quot;/>&lt;Option name=&quot;trim_distance_start&quot; type=&quot;QString&quot; value=&quot;0&quot;/>&lt;Option name=&quot;trim_distance_start_map_unit_scale&quot; type=&quot;QString&quot; value=&quot;3x:0,0,0,0,0,0&quot;/>&lt;Option name=&quot;trim_distance_start_unit&quot; type=&quot;QString&quot; value=&quot;MM&quot;/>&lt;Option name=&quot;tweak_dash_pattern_on_corners&quot; type=&quot;QString&quot; value=&quot;0&quot;/>&lt;Option name=&quot;use_custom_dash&quot; type=&quot;QString&quot; value=&quot;0&quot;/>&lt;Option name=&quot;width_map_unit_scale&quot; type=&quot;QString&quot; value=&quot;3x:0,0,0,0,0,0&quot;/>&lt;/Option>&lt;data_defined_properties>&lt;Option type=&quot;Map&quot;>&lt;Option name=&quot;name&quot; type=&quot;QString&quot; value=&quot;&quot;/>&lt;Option name=&quot;properties&quot;/>&lt;Option name=&quot;type&quot; type=&quot;QString&quot; value=&quot;collection&quot;/>&lt;/Option>&lt;/data_defined_properties>&lt;/layer>&lt;/symbol>"/>
+          <Option name="minLength" type="double" value="0.8"/>
+          <Option name="minLengthMapUnitScale" type="QString" value="3x:0,0,0,0,0,0"/>
+          <Option name="minLengthUnit" type="QString" value="MM"/>
+          <Option name="offsetFromAnchor" type="double" value="0.5"/>
+          <Option name="offsetFromAnchorMapUnitScale" type="QString" value="3x:0,0,0,0,0,0"/>
+          <Option name="offsetFromAnchorUnit" type="QString" value="MM"/>
+          <Option name="offsetFromLabel" type="double" value="0"/>
+          <Option name="offsetFromLabelMapUnitScale" type="QString" value="3x:0,0,0,0,0,0"/>
+          <Option name="offsetFromLabelUnit" type="QString" value="MM"/>
         </Option>
       </callout>
     </settings>
   </labeling>
   <customproperties>
     <Option type="Map">
-      <Option value="17" name="cad2gis/record_count" type="int"/>
+      <Option name="cad2gis/record_count" type="int" value="17"/>
     </Option>
   </customproperties>
   <blendMode>0</blendMode>
   <featureBlendMode>0</featureBlendMode>
   <layerOpacity>1</layerOpacity>
-  <geometryOptions geometryPrecision="0" removeDuplicateNodes="0">
+  <geometryOptions removeDuplicateNodes="0" geometryPrecision="0">
     <activeChecks type="StringList">
-      <Option value="" type="QString"/>
+      <Option type="QString" value=""/>
     </activeChecks>
     <checkConfiguration/>
   </geometryOptions>
@@ -314,392 +314,392 @@
   <referencedLayers/>
   <referencingLayers/>
   <fieldConfiguration>
-    <field name="CODE" configurationFlags="NoFlag">
+    <field configurationFlags="NoFlag" name="CODE">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field name="REF_PLAQUE" configurationFlags="NoFlag">
+    <field configurationFlags="NoFlag" name="REF_PLAQUE">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field name="REGION" configurationFlags="NoFlag">
+    <field configurationFlags="NoFlag" name="REGION">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field name="PROVINCE" configurationFlags="NoFlag">
+    <field configurationFlags="NoFlag" name="PROVINCE">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field name="VILLE" configurationFlags="NoFlag">
+    <field configurationFlags="NoFlag" name="VILLE">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field name="COMMUNE" configurationFlags="NoFlag">
+    <field configurationFlags="NoFlag" name="COMMUNE">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field name="QUARTIER" configurationFlags="NoFlag">
+    <field configurationFlags="NoFlag" name="QUARTIER">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field name="CODE_POSTA" configurationFlags="NoFlag">
+    <field configurationFlags="NoFlag" name="CODE_POSTA">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field name="NUMERO_VOI" configurationFlags="NoFlag">
+    <field configurationFlags="NoFlag" name="NUMERO_VOI">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field name="COMPL_NUM" configurationFlags="NoFlag">
+    <field configurationFlags="NoFlag" name="COMPL_NUM">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field name="CODE_VOIE" configurationFlags="NoFlag">
+    <field configurationFlags="NoFlag" name="CODE_VOIE">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field name="TYPE_VOIE" configurationFlags="NoFlag">
+    <field configurationFlags="NoFlag" name="TYPE_VOIE">
       <editWidget type="ValueMap">
         <config>
           <Option type="Map">
             <Option name="map" type="List">
               <Option type="Map">
-                <Option value="RUE" name="RUE" type="QString"/>
+                <Option name="RUE" type="QString" value="RUE"/>
               </Option>
               <Option type="Map">
-                <Option value="AV" name="AV" type="QString"/>
+                <Option name="AV" type="QString" value="AV"/>
               </Option>
               <Option type="Map">
-                <Option value="BD" name="BD" type="QString"/>
+                <Option name="BD" type="QString" value="BD"/>
               </Option>
               <Option type="Map">
-                <Option value="NR" name="NR" type="QString"/>
+                <Option name="NR" type="QString" value="NR"/>
               </Option>
             </Option>
           </Option>
         </config>
       </editWidget>
     </field>
-    <field name="NOM_VOIE" configurationFlags="NoFlag">
+    <field configurationFlags="NoFlag" name="NOM_VOIE">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field name="COMPL_VOIE" configurationFlags="NoFlag">
+    <field configurationFlags="NoFlag" name="COMPL_VOIE">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field name="NOM_BATIME" configurationFlags="NoFlag">
+    <field configurationFlags="NoFlag" name="NOM_BATIME">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field name="TYPE_BATIM" configurationFlags="NoFlag">
+    <field configurationFlags="NoFlag" name="TYPE_BATIM">
       <editWidget type="ValueMap">
         <config>
           <Option type="Map">
             <Option name="map" type="List">
               <Option type="Map">
-                <Option value="BATIMENT PUBLIC" name="BATIMENT PUBLIC" type="QString"/>
+                <Option name="BATIMENT PUBLIC" type="QString" value="BATIMENT PUBLIC"/>
               </Option>
               <Option type="Map">
-                <Option value="BATIMENT RELIGIEUX" name="BATIMENT RELIGIEUX" type="QString"/>
+                <Option name="BATIMENT RELIGIEUX" type="QString" value="BATIMENT RELIGIEUX"/>
               </Option>
               <Option type="Map">
-                <Option value="COMMERCE" name="COMMERCE" type="QString"/>
+                <Option name="COMMERCE" type="QString" value="COMMERCE"/>
               </Option>
               <Option type="Map">
-                <Option value="DIVERS" name="DIVERS" type="QString"/>
+                <Option name="DIVERS" type="QString" value="DIVERS"/>
               </Option>
               <Option type="Map">
-                <Option value="ENTREPOT" name="ENTREPOT" type="QString"/>
+                <Option name="ENTREPOT" type="QString" value="ENTREPOT"/>
               </Option>
               <Option type="Map">
-                <Option value="ENTREPRISE" name="ENTREPRISE" type="QString"/>
+                <Option name="ENTREPRISE" type="QString" value="ENTREPRISE"/>
               </Option>
               <Option type="Map">
-                <Option value="EOLIENNE" name="EOLIENNE" type="QString"/>
+                <Option name="EOLIENNE" type="QString" value="EOLIENNE"/>
               </Option>
               <Option type="Map">
-                <Option value="EQUIPEMENT SPORTIF" name="EQUIPEMENT SPORTIF" type="QString"/>
+                <Option name="EQUIPEMENT SPORTIF" type="QString" value="EQUIPEMENT SPORTIF"/>
               </Option>
               <Option type="Map">
-                <Option value="ETABLISSEMENT PRIVE" name="ETABLISSEMENT PRIVE" type="QString"/>
+                <Option name="ETABLISSEMENT PRIVE" type="QString" value="ETABLISSEMENT PRIVE"/>
               </Option>
               <Option type="Map">
-                <Option value="EXPLOITATION AGRICOLE" name="EXPLOITATION AGRICOLE" type="QString"/>
+                <Option name="EXPLOITATION AGRICOLE" type="QString" value="EXPLOITATION AGRICOLE"/>
               </Option>
               <Option type="Map">
-                <Option value="IMMEUBLE" name="IMMEUBLE" type="QString"/>
+                <Option name="IMMEUBLE" type="QString" value="IMMEUBLE"/>
               </Option>
               <Option type="Map">
-                <Option value="BATIMENT" name="BATIMENT" type="QString"/>
+                <Option name="BATIMENT" type="QString" value="BATIMENT"/>
               </Option>
               <Option type="Map">
-                <Option value="VILLA" name="VILLA" type="QString"/>
+                <Option name="VILLA" type="QString" value="VILLA"/>
               </Option>
               <Option type="Map">
-                <Option value="BATIMENT R+1" name="BATIMENT R+1" type="QString"/>
+                <Option name="BATIMENT R+1" type="QString" value="BATIMENT R+1"/>
               </Option>
               <Option type="Map">
-                <Option value="BATIMENT R+2" name="BATIMENT R+2" type="QString"/>
+                <Option name="BATIMENT R+2" type="QString" value="BATIMENT R+2"/>
               </Option>
               <Option type="Map">
-                <Option value="BATIMENT R+3" name="BATIMENT R+3" type="QString"/>
+                <Option name="BATIMENT R+3" type="QString" value="BATIMENT R+3"/>
               </Option>
               <Option type="Map">
-                <Option value="IMMEUBLE COLLECTIF" name="IMMEUBLE COLLECTIF" type="QString"/>
+                <Option name="IMMEUBLE COLLECTIF" type="QString" value="IMMEUBLE COLLECTIF"/>
               </Option>
               <Option type="Map">
-                <Option value="POSTE ELECTRIQUE" name="POSTE ELECTRIQUE" type="QString"/>
+                <Option name="POSTE ELECTRIQUE" type="QString" value="POSTE ELECTRIQUE"/>
               </Option>
               <Option type="Map">
-                <Option value="PYLONE" name="PYLONE" type="QString"/>
+                <Option name="PYLONE" type="QString" value="PYLONE"/>
               </Option>
               <Option type="Map">
-                <Option value="STATION METEO" name="STATION METEO" type="QString"/>
+                <Option name="STATION METEO" type="QString" value="STATION METEO"/>
               </Option>
               <Option type="Map">
-                <Option value="STATION POMPAGE" name="STATION POMPAGE" type="QString"/>
+                <Option name="STATION POMPAGE" type="QString" value="STATION POMPAGE"/>
               </Option>
               <Option type="Map">
-                <Option value="USINE" name="USINE" type="QString"/>
+                <Option name="USINE" type="QString" value="USINE"/>
               </Option>
             </Option>
           </Option>
         </config>
       </editWidget>
     </field>
-    <field name="TYPE_CLIEN" configurationFlags="NoFlag">
+    <field configurationFlags="NoFlag" name="TYPE_CLIEN">
       <editWidget type="ValueMap">
         <config>
           <Option type="Map">
             <Option name="map" type="List">
               <Option type="Map">
-                <Option value="RESIDENTIEL" name="RESIDENTIEL" type="QString"/>
+                <Option name="RESIDENTIEL" type="QString" value="RESIDENTIEL"/>
               </Option>
               <Option type="Map">
-                <Option value="PROFESSIONNEL" name="PROFESSIONNEL" type="QString"/>
+                <Option name="PROFESSIONNEL" type="QString" value="PROFESSIONNEL"/>
               </Option>
               <Option type="Map">
-                <Option value="ADMINISTRATION" name="ADMINISTRATION" type="QString"/>
+                <Option name="ADMINISTRATION" type="QString" value="ADMINISTRATION"/>
               </Option>
               <Option type="Map">
-                <Option value="ENTREPRISE" name="ENTREPRISE" type="QString"/>
+                <Option name="ENTREPRISE" type="QString" value="ENTREPRISE"/>
               </Option>
               <Option type="Map">
-                <Option value="OPERATEUR" name="OPERATEUR" type="QString"/>
+                <Option name="OPERATEUR" type="QString" value="OPERATEUR"/>
               </Option>
               <Option type="Map">
-                <Option value="PRIVE" name="PRIVE" type="QString"/>
+                <Option name="PRIVE" type="QString" value="PRIVE"/>
               </Option>
             </Option>
           </Option>
         </config>
       </editWidget>
     </field>
-    <field name="NB_LOC_RES" configurationFlags="NoFlag">
+    <field configurationFlags="NoFlag" name="NB_LOC_RES">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field name="NB_LOC_PRO" configurationFlags="NoFlag">
+    <field configurationFlags="NoFlag" name="NB_LOC_PRO">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field name="NB_LOC_TOT" configurationFlags="NoFlag">
+    <field configurationFlags="NoFlag" name="NB_LOC_TOT">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field name="RACCORDEME" configurationFlags="NoFlag">
+    <field configurationFlags="NoFlag" name="RACCORDEME">
       <editWidget type="ValueMap">
         <config>
           <Option type="Map">
             <Option name="map" type="List">
               <Option type="Map">
-                <Option value="SOUTERRAIN" name="SOUTERRAIN" type="QString"/>
+                <Option name="SOUTERRAIN" type="QString" value="SOUTERRAIN"/>
               </Option>
               <Option type="Map">
-                <Option value="FACADE" name="FACADE" type="QString"/>
+                <Option name="FACADE" type="QString" value="FACADE"/>
               </Option>
               <Option type="Map">
-                <Option value="AERIEN" name="AERIEN" type="QString"/>
+                <Option name="AERIEN" type="QString" value="AERIEN"/>
               </Option>
               <Option type="Map">
-                <Option value="COLONNE MONTANTE" name="COLONNE MONTANTE" type="QString"/>
+                <Option name="COLONNE MONTANTE" type="QString" value="COLONNE MONTANTE"/>
               </Option>
             </Option>
           </Option>
         </config>
       </editWidget>
     </field>
-    <field name="STATUT" configurationFlags="NoFlag">
+    <field configurationFlags="NoFlag" name="STATUT">
       <editWidget type="ValueMap">
         <config>
           <Option type="Map">
             <Option name="map" type="List">
               <Option type="Map">
-                <Option value="DEPLOYE" name="DEPLOYE" type="QString"/>
+                <Option name="DEPLOYE" type="QString" value="DEPLOYE"/>
               </Option>
               <Option type="Map">
-                <Option value="EN COURS DE DEPLOIEMENT" name="EN COURS DE DEPLOIEMENT" type="QString"/>
+                <Option name="EN COURS DE DEPLOIEMENT" type="QString" value="EN COURS DE DEPLOIEMENT"/>
               </Option>
               <Option type="Map">
-                <Option value="EN PROJET" name="EN PROJET" type="QString"/>
+                <Option name="EN PROJET" type="QString" value="EN PROJET"/>
               </Option>
             </Option>
           </Option>
         </config>
       </editWidget>
     </field>
-    <field name="GESTION" configurationFlags="NoFlag">
+    <field configurationFlags="NoFlag" name="GESTION">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field name="NUM_GESTIO" configurationFlags="NoFlag">
+    <field configurationFlags="NoFlag" name="NUM_GESTIO">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field name="NB_ETAGE" configurationFlags="NoFlag">
+    <field configurationFlags="NoFlag" name="NB_ETAGE">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field name="COL_MONTAN" configurationFlags="NoFlag">
+    <field configurationFlags="NoFlag" name="COL_MONTAN">
       <editWidget type="ValueMap">
         <config>
           <Option type="Map">
             <Option name="map" type="List">
               <Option type="Map">
-                <Option value="OUI" name="OUI" type="QString"/>
+                <Option name="OUI" type="QString" value="OUI"/>
               </Option>
               <Option type="Map">
-                <Option value="NON" name="NON" type="QString"/>
+                <Option name="NON" type="QString" value="NON"/>
               </Option>
               <Option type="Map">
-                <Option value="NC" name="NC" type="QString"/>
+                <Option name="NC" type="QString" value="NC"/>
               </Option>
             </Option>
           </Option>
         </config>
       </editWidget>
     </field>
-    <field name="SOUS_SOL" configurationFlags="NoFlag">
+    <field configurationFlags="NoFlag" name="SOUS_SOL">
       <editWidget type="ValueMap">
         <config>
           <Option type="Map">
             <Option name="map" type="List">
               <Option type="Map">
-                <Option value="OUI" name="OUI" type="QString"/>
+                <Option name="OUI" type="QString" value="OUI"/>
               </Option>
               <Option type="Map">
-                <Option value="NON" name="NON" type="QString"/>
+                <Option name="NON" type="QString" value="NON"/>
               </Option>
               <Option type="Map">
-                <Option value="NC" name="NC" type="QString"/>
+                <Option name="NC" type="QString" value="NC"/>
               </Option>
             </Option>
           </Option>
         </config>
       </editWidget>
     </field>
-    <field name="SOUS_SOL_C" configurationFlags="NoFlag">
+    <field configurationFlags="NoFlag" name="SOUS_SOL_C">
       <editWidget type="ValueMap">
         <config>
           <Option type="Map">
             <Option name="map" type="List">
               <Option type="Map">
-                <Option value="OUI" name="OUI" type="QString"/>
+                <Option name="OUI" type="QString" value="OUI"/>
               </Option>
               <Option type="Map">
-                <Option value="NON" name="NON" type="QString"/>
+                <Option name="NON" type="QString" value="NON"/>
               </Option>
               <Option type="Map">
-                <Option value="NC" name="NC" type="QString"/>
+                <Option name="NC" type="QString" value="NC"/>
               </Option>
             </Option>
           </Option>
         </config>
       </editWidget>
     </field>
-    <field name="BPE_CODE" configurationFlags="NoFlag">
+    <field configurationFlags="NoFlag" name="BPE_CODE">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field name="X" configurationFlags="NoFlag">
+    <field configurationFlags="NoFlag" name="X">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field name="Y" configurationFlags="NoFlag">
+    <field configurationFlags="NoFlag" name="Y">
       <editWidget type="">
         <config>
           <Option/>
         </config>
       </editWidget>
     </field>
-    <field name="COMMENT" configurationFlags="NoFlag">
+    <field configurationFlags="NoFlag" name="COMMENT">
       <editWidget type="">
         <config>
           <Option/>
@@ -708,178 +708,178 @@
     </field>
   </fieldConfiguration>
   <aliases>
-    <alias index="0" field="CODE" name=""/>
-    <alias index="1" field="REF_PLAQUE" name=""/>
-    <alias index="2" field="REGION" name=""/>
-    <alias index="3" field="PROVINCE" name=""/>
-    <alias index="4" field="VILLE" name=""/>
-    <alias index="5" field="COMMUNE" name=""/>
-    <alias index="6" field="QUARTIER" name=""/>
-    <alias index="7" field="CODE_POSTA" name=""/>
-    <alias index="8" field="NUMERO_VOI" name=""/>
-    <alias index="9" field="COMPL_NUM" name=""/>
-    <alias index="10" field="CODE_VOIE" name=""/>
-    <alias index="11" field="TYPE_VOIE" name=""/>
-    <alias index="12" field="NOM_VOIE" name=""/>
-    <alias index="13" field="COMPL_VOIE" name=""/>
-    <alias index="14" field="NOM_BATIME" name=""/>
-    <alias index="15" field="TYPE_BATIM" name=""/>
-    <alias index="16" field="TYPE_CLIEN" name=""/>
-    <alias index="17" field="NB_LOC_RES" name=""/>
-    <alias index="18" field="NB_LOC_PRO" name=""/>
-    <alias index="19" field="NB_LOC_TOT" name=""/>
-    <alias index="20" field="RACCORDEME" name=""/>
-    <alias index="21" field="STATUT" name=""/>
-    <alias index="22" field="GESTION" name=""/>
-    <alias index="23" field="NUM_GESTIO" name=""/>
-    <alias index="24" field="NB_ETAGE" name=""/>
-    <alias index="25" field="COL_MONTAN" name=""/>
-    <alias index="26" field="SOUS_SOL" name=""/>
-    <alias index="27" field="SOUS_SOL_C" name=""/>
-    <alias index="28" field="BPE_CODE" name=""/>
-    <alias index="29" field="X" name=""/>
-    <alias index="30" field="Y" name=""/>
-    <alias index="31" field="COMMENT" name=""/>
+    <alias name="" field="CODE" index="0"/>
+    <alias name="" field="REF_PLAQUE" index="1"/>
+    <alias name="" field="REGION" index="2"/>
+    <alias name="" field="PROVINCE" index="3"/>
+    <alias name="" field="VILLE" index="4"/>
+    <alias name="" field="COMMUNE" index="5"/>
+    <alias name="" field="QUARTIER" index="6"/>
+    <alias name="" field="CODE_POSTA" index="7"/>
+    <alias name="" field="NUMERO_VOI" index="8"/>
+    <alias name="" field="COMPL_NUM" index="9"/>
+    <alias name="" field="CODE_VOIE" index="10"/>
+    <alias name="" field="TYPE_VOIE" index="11"/>
+    <alias name="" field="NOM_VOIE" index="12"/>
+    <alias name="" field="COMPL_VOIE" index="13"/>
+    <alias name="" field="NOM_BATIME" index="14"/>
+    <alias name="" field="TYPE_BATIM" index="15"/>
+    <alias name="" field="TYPE_CLIEN" index="16"/>
+    <alias name="" field="NB_LOC_RES" index="17"/>
+    <alias name="" field="NB_LOC_PRO" index="18"/>
+    <alias name="" field="NB_LOC_TOT" index="19"/>
+    <alias name="" field="RACCORDEME" index="20"/>
+    <alias name="" field="STATUT" index="21"/>
+    <alias name="" field="GESTION" index="22"/>
+    <alias name="" field="NUM_GESTIO" index="23"/>
+    <alias name="" field="NB_ETAGE" index="24"/>
+    <alias name="" field="COL_MONTAN" index="25"/>
+    <alias name="" field="SOUS_SOL" index="26"/>
+    <alias name="" field="SOUS_SOL_C" index="27"/>
+    <alias name="" field="BPE_CODE" index="28"/>
+    <alias name="" field="X" index="29"/>
+    <alias name="" field="Y" index="30"/>
+    <alias name="" field="COMMENT" index="31"/>
   </aliases>
   <defaults>
-    <default field="CODE" applyOnUpdate="0" expression=""/>
-    <default field="REF_PLAQUE" applyOnUpdate="0" expression=""/>
-    <default field="REGION" applyOnUpdate="0" expression=""/>
-    <default field="PROVINCE" applyOnUpdate="0" expression=""/>
-    <default field="VILLE" applyOnUpdate="0" expression=""/>
-    <default field="COMMUNE" applyOnUpdate="0" expression=""/>
-    <default field="QUARTIER" applyOnUpdate="0" expression=""/>
-    <default field="CODE_POSTA" applyOnUpdate="0" expression=""/>
-    <default field="NUMERO_VOI" applyOnUpdate="0" expression=""/>
-    <default field="COMPL_NUM" applyOnUpdate="0" expression=""/>
-    <default field="CODE_VOIE" applyOnUpdate="0" expression=""/>
-    <default field="TYPE_VOIE" applyOnUpdate="0" expression=""/>
-    <default field="NOM_VOIE" applyOnUpdate="0" expression=""/>
-    <default field="COMPL_VOIE" applyOnUpdate="0" expression=""/>
-    <default field="NOM_BATIME" applyOnUpdate="0" expression=""/>
-    <default field="TYPE_BATIM" applyOnUpdate="0" expression=""/>
-    <default field="TYPE_CLIEN" applyOnUpdate="0" expression=""/>
-    <default field="NB_LOC_RES" applyOnUpdate="0" expression=""/>
-    <default field="NB_LOC_PRO" applyOnUpdate="0" expression=""/>
-    <default field="NB_LOC_TOT" applyOnUpdate="0" expression=""/>
-    <default field="RACCORDEME" applyOnUpdate="0" expression=""/>
-    <default field="STATUT" applyOnUpdate="0" expression=""/>
-    <default field="GESTION" applyOnUpdate="0" expression=""/>
-    <default field="NUM_GESTIO" applyOnUpdate="0" expression=""/>
-    <default field="NB_ETAGE" applyOnUpdate="0" expression=""/>
-    <default field="COL_MONTAN" applyOnUpdate="0" expression=""/>
-    <default field="SOUS_SOL" applyOnUpdate="0" expression=""/>
-    <default field="SOUS_SOL_C" applyOnUpdate="0" expression=""/>
-    <default field="BPE_CODE" applyOnUpdate="0" expression=""/>
-    <default field="X" applyOnUpdate="0" expression=""/>
-    <default field="Y" applyOnUpdate="0" expression=""/>
-    <default field="COMMENT" applyOnUpdate="0" expression=""/>
+    <default field="CODE" expression="" applyOnUpdate="0"/>
+    <default field="REF_PLAQUE" expression="" applyOnUpdate="0"/>
+    <default field="REGION" expression="" applyOnUpdate="0"/>
+    <default field="PROVINCE" expression="" applyOnUpdate="0"/>
+    <default field="VILLE" expression="" applyOnUpdate="0"/>
+    <default field="COMMUNE" expression="" applyOnUpdate="0"/>
+    <default field="QUARTIER" expression="" applyOnUpdate="0"/>
+    <default field="CODE_POSTA" expression="" applyOnUpdate="0"/>
+    <default field="NUMERO_VOI" expression="" applyOnUpdate="0"/>
+    <default field="COMPL_NUM" expression="" applyOnUpdate="0"/>
+    <default field="CODE_VOIE" expression="" applyOnUpdate="0"/>
+    <default field="TYPE_VOIE" expression="" applyOnUpdate="0"/>
+    <default field="NOM_VOIE" expression="" applyOnUpdate="0"/>
+    <default field="COMPL_VOIE" expression="" applyOnUpdate="0"/>
+    <default field="NOM_BATIME" expression="" applyOnUpdate="0"/>
+    <default field="TYPE_BATIM" expression="" applyOnUpdate="0"/>
+    <default field="TYPE_CLIEN" expression="" applyOnUpdate="0"/>
+    <default field="NB_LOC_RES" expression="" applyOnUpdate="0"/>
+    <default field="NB_LOC_PRO" expression="" applyOnUpdate="0"/>
+    <default field="NB_LOC_TOT" expression="" applyOnUpdate="0"/>
+    <default field="RACCORDEME" expression="" applyOnUpdate="0"/>
+    <default field="STATUT" expression="" applyOnUpdate="0"/>
+    <default field="GESTION" expression="" applyOnUpdate="0"/>
+    <default field="NUM_GESTIO" expression="" applyOnUpdate="0"/>
+    <default field="NB_ETAGE" expression="" applyOnUpdate="0"/>
+    <default field="COL_MONTAN" expression="" applyOnUpdate="0"/>
+    <default field="SOUS_SOL" expression="" applyOnUpdate="0"/>
+    <default field="SOUS_SOL_C" expression="" applyOnUpdate="0"/>
+    <default field="BPE_CODE" expression="" applyOnUpdate="0"/>
+    <default field="X" expression="" applyOnUpdate="0"/>
+    <default field="Y" expression="" applyOnUpdate="0"/>
+    <default field="COMMENT" expression="" applyOnUpdate="0"/>
   </defaults>
   <constraints>
-    <constraint constraints="0" field="CODE" unique_strength="0" notnull_strength="0" exp_strength="0"/>
-    <constraint constraints="0" field="REF_PLAQUE" unique_strength="0" notnull_strength="0" exp_strength="0"/>
-    <constraint constraints="0" field="REGION" unique_strength="0" notnull_strength="0" exp_strength="0"/>
-    <constraint constraints="0" field="PROVINCE" unique_strength="0" notnull_strength="0" exp_strength="0"/>
-    <constraint constraints="0" field="VILLE" unique_strength="0" notnull_strength="0" exp_strength="0"/>
-    <constraint constraints="0" field="COMMUNE" unique_strength="0" notnull_strength="0" exp_strength="0"/>
-    <constraint constraints="0" field="QUARTIER" unique_strength="0" notnull_strength="0" exp_strength="0"/>
-    <constraint constraints="0" field="CODE_POSTA" unique_strength="0" notnull_strength="0" exp_strength="0"/>
-    <constraint constraints="0" field="NUMERO_VOI" unique_strength="0" notnull_strength="0" exp_strength="0"/>
-    <constraint constraints="0" field="COMPL_NUM" unique_strength="0" notnull_strength="0" exp_strength="0"/>
-    <constraint constraints="0" field="CODE_VOIE" unique_strength="0" notnull_strength="0" exp_strength="0"/>
-    <constraint constraints="0" field="TYPE_VOIE" unique_strength="0" notnull_strength="0" exp_strength="0"/>
-    <constraint constraints="0" field="NOM_VOIE" unique_strength="0" notnull_strength="0" exp_strength="0"/>
-    <constraint constraints="0" field="COMPL_VOIE" unique_strength="0" notnull_strength="0" exp_strength="0"/>
-    <constraint constraints="0" field="NOM_BATIME" unique_strength="0" notnull_strength="0" exp_strength="0"/>
-    <constraint constraints="0" field="TYPE_BATIM" unique_strength="0" notnull_strength="0" exp_strength="0"/>
-    <constraint constraints="0" field="TYPE_CLIEN" unique_strength="0" notnull_strength="0" exp_strength="0"/>
-    <constraint constraints="0" field="NB_LOC_RES" unique_strength="0" notnull_strength="0" exp_strength="0"/>
-    <constraint constraints="0" field="NB_LOC_PRO" unique_strength="0" notnull_strength="0" exp_strength="0"/>
-    <constraint constraints="0" field="NB_LOC_TOT" unique_strength="0" notnull_strength="0" exp_strength="0"/>
-    <constraint constraints="0" field="RACCORDEME" unique_strength="0" notnull_strength="0" exp_strength="0"/>
-    <constraint constraints="0" field="STATUT" unique_strength="0" notnull_strength="0" exp_strength="0"/>
-    <constraint constraints="0" field="GESTION" unique_strength="0" notnull_strength="0" exp_strength="0"/>
-    <constraint constraints="0" field="NUM_GESTIO" unique_strength="0" notnull_strength="0" exp_strength="0"/>
-    <constraint constraints="0" field="NB_ETAGE" unique_strength="0" notnull_strength="0" exp_strength="0"/>
-    <constraint constraints="0" field="COL_MONTAN" unique_strength="0" notnull_strength="0" exp_strength="0"/>
-    <constraint constraints="0" field="SOUS_SOL" unique_strength="0" notnull_strength="0" exp_strength="0"/>
-    <constraint constraints="0" field="SOUS_SOL_C" unique_strength="0" notnull_strength="0" exp_strength="0"/>
-    <constraint constraints="0" field="BPE_CODE" unique_strength="0" notnull_strength="0" exp_strength="0"/>
-    <constraint constraints="0" field="X" unique_strength="0" notnull_strength="0" exp_strength="0"/>
-    <constraint constraints="0" field="Y" unique_strength="0" notnull_strength="0" exp_strength="0"/>
-    <constraint constraints="0" field="COMMENT" unique_strength="0" notnull_strength="0" exp_strength="0"/>
+    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="CODE" constraints="0"/>
+    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="REF_PLAQUE" constraints="0"/>
+    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="REGION" constraints="0"/>
+    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="PROVINCE" constraints="0"/>
+    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="VILLE" constraints="0"/>
+    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="COMMUNE" constraints="0"/>
+    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="QUARTIER" constraints="0"/>
+    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="CODE_POSTA" constraints="0"/>
+    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="NUMERO_VOI" constraints="0"/>
+    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="COMPL_NUM" constraints="0"/>
+    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="CODE_VOIE" constraints="0"/>
+    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="TYPE_VOIE" constraints="0"/>
+    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="NOM_VOIE" constraints="0"/>
+    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="COMPL_VOIE" constraints="0"/>
+    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="NOM_BATIME" constraints="0"/>
+    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="TYPE_BATIM" constraints="0"/>
+    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="TYPE_CLIEN" constraints="0"/>
+    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="NB_LOC_RES" constraints="0"/>
+    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="NB_LOC_PRO" constraints="0"/>
+    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="NB_LOC_TOT" constraints="0"/>
+    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="RACCORDEME" constraints="0"/>
+    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="STATUT" constraints="0"/>
+    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="GESTION" constraints="0"/>
+    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="NUM_GESTIO" constraints="0"/>
+    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="NB_ETAGE" constraints="0"/>
+    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="COL_MONTAN" constraints="0"/>
+    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="SOUS_SOL" constraints="0"/>
+    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="SOUS_SOL_C" constraints="0"/>
+    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="BPE_CODE" constraints="0"/>
+    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="X" constraints="0"/>
+    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="Y" constraints="0"/>
+    <constraint unique_strength="0" notnull_strength="0" exp_strength="0" field="COMMENT" constraints="0"/>
   </constraints>
   <constraintExpressions>
-    <constraint field="CODE" exp="" desc=""/>
-    <constraint field="REF_PLAQUE" exp="" desc=""/>
-    <constraint field="REGION" exp="" desc=""/>
-    <constraint field="PROVINCE" exp="" desc=""/>
-    <constraint field="VILLE" exp="" desc=""/>
-    <constraint field="COMMUNE" exp="" desc=""/>
-    <constraint field="QUARTIER" exp="" desc=""/>
-    <constraint field="CODE_POSTA" exp="" desc=""/>
-    <constraint field="NUMERO_VOI" exp="" desc=""/>
-    <constraint field="COMPL_NUM" exp="" desc=""/>
-    <constraint field="CODE_VOIE" exp="" desc=""/>
-    <constraint field="TYPE_VOIE" exp="" desc=""/>
-    <constraint field="NOM_VOIE" exp="" desc=""/>
-    <constraint field="COMPL_VOIE" exp="" desc=""/>
-    <constraint field="NOM_BATIME" exp="" desc=""/>
-    <constraint field="TYPE_BATIM" exp="" desc=""/>
-    <constraint field="TYPE_CLIEN" exp="" desc=""/>
-    <constraint field="NB_LOC_RES" exp="" desc=""/>
-    <constraint field="NB_LOC_PRO" exp="" desc=""/>
-    <constraint field="NB_LOC_TOT" exp="" desc=""/>
-    <constraint field="RACCORDEME" exp="" desc=""/>
-    <constraint field="STATUT" exp="" desc=""/>
-    <constraint field="GESTION" exp="" desc=""/>
-    <constraint field="NUM_GESTIO" exp="" desc=""/>
-    <constraint field="NB_ETAGE" exp="" desc=""/>
-    <constraint field="COL_MONTAN" exp="" desc=""/>
-    <constraint field="SOUS_SOL" exp="" desc=""/>
-    <constraint field="SOUS_SOL_C" exp="" desc=""/>
-    <constraint field="BPE_CODE" exp="" desc=""/>
-    <constraint field="X" exp="" desc=""/>
-    <constraint field="Y" exp="" desc=""/>
-    <constraint field="COMMENT" exp="" desc=""/>
+    <constraint exp="" desc="" field="CODE"/>
+    <constraint exp="" desc="" field="REF_PLAQUE"/>
+    <constraint exp="" desc="" field="REGION"/>
+    <constraint exp="" desc="" field="PROVINCE"/>
+    <constraint exp="" desc="" field="VILLE"/>
+    <constraint exp="" desc="" field="COMMUNE"/>
+    <constraint exp="" desc="" field="QUARTIER"/>
+    <constraint exp="" desc="" field="CODE_POSTA"/>
+    <constraint exp="" desc="" field="NUMERO_VOI"/>
+    <constraint exp="" desc="" field="COMPL_NUM"/>
+    <constraint exp="" desc="" field="CODE_VOIE"/>
+    <constraint exp="" desc="" field="TYPE_VOIE"/>
+    <constraint exp="" desc="" field="NOM_VOIE"/>
+    <constraint exp="" desc="" field="COMPL_VOIE"/>
+    <constraint exp="" desc="" field="NOM_BATIME"/>
+    <constraint exp="" desc="" field="TYPE_BATIM"/>
+    <constraint exp="" desc="" field="TYPE_CLIEN"/>
+    <constraint exp="" desc="" field="NB_LOC_RES"/>
+    <constraint exp="" desc="" field="NB_LOC_PRO"/>
+    <constraint exp="" desc="" field="NB_LOC_TOT"/>
+    <constraint exp="" desc="" field="RACCORDEME"/>
+    <constraint exp="" desc="" field="STATUT"/>
+    <constraint exp="" desc="" field="GESTION"/>
+    <constraint exp="" desc="" field="NUM_GESTIO"/>
+    <constraint exp="" desc="" field="NB_ETAGE"/>
+    <constraint exp="" desc="" field="COL_MONTAN"/>
+    <constraint exp="" desc="" field="SOUS_SOL"/>
+    <constraint exp="" desc="" field="SOUS_SOL_C"/>
+    <constraint exp="" desc="" field="BPE_CODE"/>
+    <constraint exp="" desc="" field="X"/>
+    <constraint exp="" desc="" field="Y"/>
+    <constraint exp="" desc="" field="COMMENT"/>
   </constraintExpressions>
   <expressionfields/>
   <attributeactions/>
-  <attributetableconfig sortOrder="0" actionWidgetStyle="dropDown" sortExpression="&quot;CODE&quot;">
+  <attributetableconfig actionWidgetStyle="dropDown" sortExpression="&quot;CODE&quot;" sortOrder="0">
     <columns>
-      <column width="190" name="CODE" type="field" hidden="0"/>
-      <column width="-1" type="actions" hidden="0"/>
-      <column width="-1" name="BPE_CODE" type="field" hidden="0"/>
-      <column width="-1" name="CODE_POSTA" type="field" hidden="0"/>
-      <column width="-1" name="CODE_VOIE" type="field" hidden="0"/>
-      <column width="-1" name="COL_MONTAN" type="field" hidden="0"/>
-      <column width="-1" name="COMMENT" type="field" hidden="0"/>
-      <column width="-1" name="COMMUNE" type="field" hidden="0"/>
-      <column width="-1" name="COMPL_NUM" type="field" hidden="0"/>
-      <column width="-1" name="COMPL_VOIE" type="field" hidden="0"/>
-      <column width="-1" name="GESTION" type="field" hidden="0"/>
-      <column width="-1" name="NB_ETAGE" type="field" hidden="0"/>
-      <column width="-1" name="NB_LOC_PRO" type="field" hidden="0"/>
-      <column width="-1" name="NB_LOC_RES" type="field" hidden="0"/>
-      <column width="-1" name="NB_LOC_TOT" type="field" hidden="0"/>
-      <column width="-1" name="NOM_BATIME" type="field" hidden="0"/>
-      <column width="-1" name="NOM_VOIE" type="field" hidden="0"/>
-      <column width="-1" name="NUMERO_VOI" type="field" hidden="0"/>
-      <column width="-1" name="NUM_GESTIO" type="field" hidden="0"/>
-      <column width="-1" name="PROVINCE" type="field" hidden="0"/>
-      <column width="-1" name="QUARTIER" type="field" hidden="0"/>
-      <column width="-1" name="RACCORDEME" type="field" hidden="0"/>
-      <column width="-1" name="REF_PLAQUE" type="field" hidden="0"/>
-      <column width="-1" name="REGION" type="field" hidden="0"/>
-      <column width="-1" name="SOUS_SOL" type="field" hidden="0"/>
-      <column width="-1" name="SOUS_SOL_C" type="field" hidden="0"/>
-      <column width="-1" name="STATUT" type="field" hidden="0"/>
-      <column width="-1" name="TYPE_BATIM" type="field" hidden="0"/>
-      <column width="-1" name="TYPE_CLIEN" type="field" hidden="0"/>
-      <column width="-1" name="TYPE_VOIE" type="field" hidden="0"/>
-      <column width="-1" name="VILLE" type="field" hidden="0"/>
-      <column width="-1" name="X" type="field" hidden="0"/>
-      <column width="-1" name="Y" type="field" hidden="0"/>
+      <column hidden="0" name="CODE" width="190" type="field"/>
+      <column hidden="0" width="-1" type="actions"/>
+      <column hidden="0" name="BPE_CODE" width="-1" type="field"/>
+      <column hidden="0" name="CODE_POSTA" width="-1" type="field"/>
+      <column hidden="0" name="CODE_VOIE" width="-1" type="field"/>
+      <column hidden="0" name="COL_MONTAN" width="-1" type="field"/>
+      <column hidden="0" name="COMMENT" width="-1" type="field"/>
+      <column hidden="0" name="COMMUNE" width="-1" type="field"/>
+      <column hidden="0" name="COMPL_NUM" width="-1" type="field"/>
+      <column hidden="0" name="COMPL_VOIE" width="-1" type="field"/>
+      <column hidden="0" name="GESTION" width="-1" type="field"/>
+      <column hidden="0" name="NB_ETAGE" width="-1" type="field"/>
+      <column hidden="0" name="NB_LOC_PRO" width="-1" type="field"/>
+      <column hidden="0" name="NB_LOC_RES" width="-1" type="field"/>
+      <column hidden="0" name="NB_LOC_TOT" width="-1" type="field"/>
+      <column hidden="0" name="NOM_BATIME" width="-1" type="field"/>
+      <column hidden="0" name="NOM_VOIE" width="-1" type="field"/>
+      <column hidden="0" name="NUMERO_VOI" width="-1" type="field"/>
+      <column hidden="0" name="NUM_GESTIO" width="-1" type="field"/>
+      <column hidden="0" name="PROVINCE" width="-1" type="field"/>
+      <column hidden="0" name="QUARTIER" width="-1" type="field"/>
+      <column hidden="0" name="RACCORDEME" width="-1" type="field"/>
+      <column hidden="0" name="REF_PLAQUE" width="-1" type="field"/>
+      <column hidden="0" name="REGION" width="-1" type="field"/>
+      <column hidden="0" name="SOUS_SOL" width="-1" type="field"/>
+      <column hidden="0" name="SOUS_SOL_C" width="-1" type="field"/>
+      <column hidden="0" name="STATUT" width="-1" type="field"/>
+      <column hidden="0" name="TYPE_BATIM" width="-1" type="field"/>
+      <column hidden="0" name="TYPE_CLIEN" width="-1" type="field"/>
+      <column hidden="0" name="TYPE_VOIE" width="-1" type="field"/>
+      <column hidden="0" name="VILLE" width="-1" type="field"/>
+      <column hidden="0" name="X" width="-1" type="field"/>
+      <column hidden="0" name="Y" width="-1" type="field"/>
     </columns>
   </attributetableconfig>
   <conditionalstyles>

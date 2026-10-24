@@ -5,6 +5,6 @@ export default function SceneHeading({ children }) {
 export function OpeningSequence() {
   return <div className="opening-sequence" aria-hidden="true">
     <div className="opening-shutter opening-shutter-top" /><div className="opening-shutter opening-shutter-bottom" />
-    <div className="opening-identity"><span>FTTH INTELLIGENCE / ENGINEERING WORKSPACE</span><div className="opening-word"><b>FIBER</b><b>WEAVE</b></div><i /><small>从几何，到可追溯的网络。</small></div>
+    <div className="opening-identity"><span>ENGINEERING WITH EVIDENCE</span><div className="opening-word"><b>FIBER</b><b>WEAVE</b></div><i /><small>Read. Review. Design.</small></div>
   </div>
 }

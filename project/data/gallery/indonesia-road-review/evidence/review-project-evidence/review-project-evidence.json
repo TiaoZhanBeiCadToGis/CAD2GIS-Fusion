@@ -1,0 +1,57 @@
+{
+  "status": "PASS",
+  "project": "D:\\Avid\\CAD2GIS\\FiberWeave-develop\\project\\data\\output\\indonesia-real-acceptance-20261021\\review\\Indonesia-real-roads-review.qgz",
+  "vector_layers": 19,
+  "all_layers_valid": true,
+  "source_hashes_unchanged": true,
+  "protected_files": 146,
+  "paths_25m": 479,
+  "paths_100m": 192,
+  "needs_access_data": 203,
+  "bookmarks": 4,
+  "source_dependency": "Eight formal source layers remain in existing final/Indonesia; review layers are stored beside this QGZ.",
+  "fresh_process_reopen": true,
+  "reopened_feature_counts": {
+    "BOITE": 43,
+    "CABLE": 43,
+    "DeepSeek实跑 · 682户候选分配 · 非施工线": 682,
+    "DeepSeek实跑 · 用户253沿路99.985m": 1,
+    "DeepSeek实跑 · 用户302沿路绕行1409.051m": 1,
+    "IMB": 682,
+    "INFRASTRUCTURE": 31,
+    "PTECH": 167,
+    "SITE": 2,
+    "ZNRO": 1,
+    "ZPM": 2,
+    "原DWG服务区与总边界": 44,
+    "支撑点13708 · 唯一符号关联 · 精确接触待核验": 1,
+    "原图越界用户151 · 边界外4.126m": 1,
+    "敏感性路径 · 25–100m接入 · 192户 · 待核验": 192,
+    "支撑点附近原始线路13552": 1,
+    "接入资料待补 · 203户": 203,
+    "候选沿路路径 · 25m接入内 · 479户": 479,
+    "highway": 110
+  },
+  "sqlite_integrity": {
+    "real-network.gpkg": "ok",
+    "source-audit.gpkg": "ok",
+    "deepseek-results.gpkg": "ok"
+  },
+  "route_geometry_checks": {
+    "253": {
+      "geometry_length_m": 99.98457875050175,
+      "receipt_length_m": 99.98457875050175,
+      "vertex_count": 3
+    },
+    "302": {
+      "geometry_length_m": 1409.0512844205703,
+      "receipt_length_m": 1409.0512844205703,
+      "vertex_count": 39
+    }
+  },
+  "service_handles_and_assignments_verified": 682,
+  "service_distance_max_error_m": 0,
+  "support_evidence_verified": true,
+  "bookmarks_verified": 4,
+  "gpkg_reader_fix": "Initialize subset in the OGR URI; avoid mutating shared providers with setSubsetString"
+}

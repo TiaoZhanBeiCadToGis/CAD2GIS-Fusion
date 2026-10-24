@@ -12,6 +12,7 @@ from cad2gis.commands import MockProvider
 from ..map_tools.inspect import InspectMapTool
 from .layers import NAMES, OwnedLayers
 from .session import ReadOnlySession
+from .theme import apply_theme, set_role
 
 
 FIXTURES = {'normal': '正常场景', 'topology_gap': '拓扑缺口', 'crs_blocked': 'CRS 未确认'}
@@ -30,6 +31,7 @@ class ReadOnlyWorkbenchDock(QDockWidget):
 
     def __init__(self, iface):
         super().__init__('FiberWeave · 地图检查 Q1', iface.mainWindow())
+        apply_theme(self)
         self.setObjectName('FiberWeaveQ1Workbench')
         self.iface = iface
         self.canvas = iface.mapCanvas()
@@ -46,7 +48,7 @@ class ReadOnlyWorkbenchDock(QDockWidget):
         layout = QVBoxLayout(body)
         self.banner = QLabel('请选择合成场景。')
         self.banner.setWordWrap(True)
-        self.banner.setStyleSheet('QLabel {background:#e9f2f5; color:#234b61; padding:10px; border-radius:4px;}')
+        set_role(self.banner, 'status')
         layout.addWidget(self.banner)
         row = QHBoxLayout()
         row.addWidget(QLabel('演示场景'))

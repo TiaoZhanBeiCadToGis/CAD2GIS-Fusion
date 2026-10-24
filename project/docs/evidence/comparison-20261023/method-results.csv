@@ -1,0 +1,17 @@
+﻿method,sample,status,features,layers,invalid_geometries,unreadable_geometries,positive_source_handles,positive_source_total,positive_semantic_correct,positive_semantic_total,negative_exclusion_correct,negative_exclusion_total,model_text_exact,model_text_total,block_instance_handles,block_instance_total,business_layer_counts,homepass_anchor_max_m
+gdal,Indonesia,OK,9652,1,4,0,51,51,,,,,1364,1364,222,222,{},
+qgis_native,Indonesia,OK,9596,6,19,4,51,51,,,,,1364,1364,222,222,{},
+sky,Indonesia,OK,5401,47,2,0,0,51,,,,,0,1364,0,222,{},
+studio,Indonesia,OK,9798,102,2,0,51,51,,,,,1364,1364,222,222,{},
+zero2,Indonesia,OK,9099,94,2,0,36,51,,,,,1364,1364,175,222,{},
+runker,Indonesia,OK,8986,3,0,0,21,51,,,,,1361,1364,0,222,{},
+mola,Indonesia,OK,1150,8,0,0,51,51,36,51,3,3,682,1364,212,222,"{'SITE': 2, 'BOITE': 43, 'PTECH': 167, 'IMB': 682, 'INFRASTRUCTURE': 31, 'CABLE': 179, 'ZPM': 43, 'ZNRO': 3}",1.1175870895385742e-08
+fiberweave,Indonesia,OK,971,8,0,0,51,51,51,51,3,3,682,1364,212,222,"{'SITE': 2, 'BOITE': 43, 'INFRASTRUCTURE': 31, 'PTECH': 167, 'ZNRO': 1, 'IMB': 682, 'CABLE': 43, 'ZPM': 2}",1.3038548526529874e-08
+gdal,Morocco,OK,1437,1,1,0,50,50,,,,,504,506,108,108,{},
+qgis_native,Morocco,OK,1389,6,39,2,49,50,,,,,504,506,108,108,{},
+sky,Morocco,OK,562,48,0,0,0,50,,,,,0,506,0,108,{},
+studio,Morocco,OK,1371,70,1,0,50,50,,,,,506,506,108,108,{},
+zero2,Morocco,OK,1182,49,0,0,47,50,,,,,504,506,85,108,{},
+runker,Morocco,OK,1272,3,1,0,23,50,,,,,506,506,0,108,{},
+mola,Morocco,NO_BUSINESS_DELIVERY,,,,,,,,,,,,,,,,
+fiberweave,Morocco,OK,125,8,0,0,49,50,49,50,20,20,0,506,47,108,"{'BOITE': 46, 'SITE': 1, 'CABLE': 25, 'ZPM': 1, 'ZNRO': 1, 'IMB': 17, 'INFRASTRUCTURE': 34}",

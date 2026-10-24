@@ -2,6 +2,7 @@
 param(
     [switch]$NoBrowser,
     [switch]$RequireAI,
+    [switch]$UseDeepSeekSession,
     [switch]$SkipModelProbe,
     [switch]$ValidateOnly,
     [switch]$InstallDependencies,
