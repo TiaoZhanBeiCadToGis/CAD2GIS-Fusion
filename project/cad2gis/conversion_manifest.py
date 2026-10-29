@@ -9,7 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import uuid
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any, Mapping
 
 from .context import PipelineContext
@@ -38,9 +38,10 @@ def _relative_artifacts(artifacts: Mapping[str, str | Path]) -> dict[str, str]:
     normalized: dict[str, str] = {}
     for name, raw_path in sorted(artifacts.items()):
         path = Path(raw_path)
-        if path.is_absolute():
+        portable = PurePosixPath(str(raw_path).replace('\\', '/'))
+        if path.is_absolute() or portable.is_absolute() or '..' in portable.parts or ':' in str(raw_path):
             raise ValueError(f"Public artifact path must be relative: {path}")
-        normalized[str(name)] = path.as_posix()
+        normalized[str(name)] = portable.as_posix()
     return normalized
 
 

@@ -656,6 +656,14 @@ def test_nested_border_frames_are_not_service_zones():
     assert features == []
 
 
+def test_degenerate_closed_line_is_not_a_service_area():
+    primitive = CADPrimitive(handle='zero', entity_type='LWPOLYLINE', layer='ZPM',
+                             geometry=LineString([(1, 1), (1, 1)]), source_file='x.dxf')
+    features = []
+    derive_service_zones(features, [primitive], '', 'x.dxf', None)
+    assert features == []
+
+
 def test_nested_operational_boundaries_become_zpm_and_znro():
     outer = CADPrimitive(
         handle="outer", entity_type="LWPOLYLINE", layer="BOEDER",

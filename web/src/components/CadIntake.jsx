@@ -76,6 +76,7 @@ export default function CadIntake() {
     } catch (requestError) { setError(requestError.message); setBusy(false) }
   }
   const location = inspection?.location_evidence
+  const context = inspection?.source_context
   return <BorderGlow as="form" data-scene-card backgroundColor="#1b142be8" borderRadius={20} className="cad-intake workflow-column" onSubmit={submit} aria-labelledby="cad-intake-title">
     <header className="workflow-heading"><FileCode2 size={25} /><h2 id="cad-intake-title">Build GIS from CAD</h2></header>
     <p className="workflow-intro">从 DWG 或 DXF 中提取八层业务对象，保留原图证据，继续审查网络、比较设计方案。</p>
@@ -92,6 +93,8 @@ export default function CadIntake() {
       <strong role="status">{phase === 'ready' ? 'Inspection complete. Ready to convert.' : phase === 'reading' ? 'Inspecting region, coordinates and drawing content…' : phase === 'error' ? 'Inspection incomplete' : 'Select a drawing to start inspection'}</strong>
       {inspection && <><dl>
         <div><dt>Region evidence</dt><dd>{location?.region?.label || 'No explicit region found'}</dd></div>
+        {context?.filename && <div><dt>Project label candidate</dt><dd>{context.filename.project_label_candidate} · 来自文件名，待核对</dd></div>}
+        {context?.country_region && <div><dt>Country / region candidate</dt><dd>{context.country_region.candidates.map(item => item.name).join(' / ') || '尚无可靠候选'} · {context.country_region.status === 'FILENAME_COORDINATE_CONFLICT' ? '与文件名冲突，请复核' : '按图纸坐标初筛，业务规则仍需图内证据'}</dd></div>}
         <div><dt>Coordinate system</dt><dd>{inspection.source_epsg ? `EPSG:${inspection.source_epsg}` : 'Not declared. Original coordinates can be retained.'}</dd></div>
         <div><dt>Orientation</dt><dd>{location?.orientation?.label || 'No explicit north direction found'}</dd></div>
         {location?.anchor && <div><dt>Drawing anchor</dt><dd>Longitude {location.anchor.longitude}°, latitude {location.anchor.latitude}°</dd></div>}

@@ -36,6 +36,7 @@ Thumbs.db
 /项目资料/
 /symbology-style.db
 /project/data/temp/
+/project/data/gallery/
 /project/data/archive/
 /project/data/output/*
 !/project/data/output/.gitkeep
@@ -53,6 +54,14 @@ Thumbs.db
 /web/config/
 /web/test-results/
 /web/playwright-report/
+/project/data/cad_input/originals/
+/project/data/cad_input/references/
+/project/data/cad_input/runs/
+/project/data/cad_input/inspection/
+/project/data/cad_input/deliveries/
+/project/data/cad_input/current.json
+/project/data/cad_input/index.html
+/project/data/cad_input/splits/
 
 # Keep only the current installable release
 /releases/*

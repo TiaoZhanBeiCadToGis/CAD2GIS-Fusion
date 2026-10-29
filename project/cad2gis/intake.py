@@ -80,7 +80,9 @@ def _inspect_locked(path,digest,cache,profile_note):
                     and (path.suffix.lower() == '.dxf' or
                          (cache / 'drawing.dxf').is_file() and
                          cached.get('parsed_dxf_sha256') == _digest(cache / 'drawing.dxf'))):
-                return {**cached, "input_path": str(path), "reviewed_drawing": profile_note}
+                from .source_context import source_context
+                return {**cached, "input_path": str(path), "reviewed_drawing": profile_note,
+                        "source_context": source_context(path,cached.get('detection',{}))}
         except (ValueError, OSError):
             pass  # Old, partial or corrupted cache is not intake evidence.
     dxf = path
@@ -101,7 +103,9 @@ def _inspect_locked(path,digest,cache,profile_note):
     embedded = detected.get("embedded_geodata") or {}
     epsg = embedded.get("epsg")
     from .intake_location import location_evidence
+    from .source_context import source_context
     result = {"inspection_version": INSPECTION_VERSION,
+              "source_context": source_context(path,detected),
               "location_evidence": location_evidence(doc, detected),
               "input_path": str(path), "source_sha256": digest, "reviewed_drawing": profile_note,
               "source_epsg": epsg, "status": "embedded" if epsg else "unknown",

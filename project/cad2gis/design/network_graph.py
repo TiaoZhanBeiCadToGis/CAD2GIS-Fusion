@@ -13,10 +13,11 @@ import math
 import re
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from pyproj import CRS, Transformer
+from shapely import from_wkt
 from shapely.geometry import LineString, Point
 from shapely.geometry.base import BaseGeometry
 from shapely.ops import substring, transform
@@ -46,6 +47,66 @@ class SupportedRoute:
     blocking_inputs: tuple[str, ...] = ()
     working_crs: str | None = None
     segment_sources: tuple[Mapping[str, Any], ...] = ()
+    route_policy: str = "REUSE_FIRST"
+    cost_components: Mapping[str, Any] = field(default_factory=dict)
+    diagnostics: tuple[Mapping[str, Any], ...] = ()
+    boite_attachment: Mapping[str, Any] | None = None
+
+
+def normalize_routing_options(options: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """Validate operator inputs without inventing engineering thresholds.
+
+    Forbidden polygons are supplied in the frozen input coordinate system;
+    model-generated geometry remains prohibited by the AI intent guardrail.
+    """
+    if options is None:
+        options = {}
+    if not isinstance(options, Mapping):
+        raise NetworkGraphError("INVALID_ROUTING_OPTIONS", "routing_options must be an object")
+    allowed = {"route_policy", "max_free_span_m", "max_total_length_m", "forbidden_areas", "forbidden_crs"}
+    if set(options) - allowed:
+        raise NetworkGraphError("INVALID_ROUTING_OPTIONS", "unknown routing option", fields=sorted(set(options) - allowed))
+    policy = options.get("route_policy", "REUSE_FIRST")
+    policy = getattr(policy, "value", policy)
+    if policy not in {"REUSE_FIRST", "SHORTEST_VALID", "MIN_NEW_BUILD", "BALANCED"}:
+        raise NetworkGraphError("INVALID_ROUTE_POLICY", str(policy))
+    result: dict[str, Any] = {"route_policy": policy}
+    for key in ("max_free_span_m", "max_total_length_m"):
+        value = options.get(key)
+        if value is not None:
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+                raise NetworkGraphError("INVALID_ROUTING_OPTIONS", f"{key} must be finite metres")
+            if value < 0 or (key == "max_total_length_m" and value == 0):
+                raise NetworkGraphError("INVALID_ROUTING_OPTIONS", f"invalid {key}")
+            value = float(value)
+        result[key] = value
+    areas = options.get("forbidden_areas", [])
+    if not isinstance(areas, Sequence) or isinstance(areas, (str, bytes)):
+        raise NetworkGraphError("INVALID_ROUTING_OPTIONS", "forbidden_areas must be a list")
+    normalized, seen = [], set()
+    for item in areas:
+        if not isinstance(item, Mapping) or set(item) != {"id", "wkt"}:
+            raise NetworkGraphError("INVALID_ROUTING_OPTIONS", "each forbidden area requires id and wkt")
+        identifier = item["id"]
+        if not isinstance(identifier, str) or not identifier.strip() or identifier in seen:
+            raise NetworkGraphError("INVALID_ROUTING_OPTIONS", "forbidden area IDs must be unique nonempty strings")
+        try:
+            geometry = from_wkt(item["wkt"])
+            valid = geometry.geom_type in {"Polygon", "MultiPolygon"} and not geometry.is_empty and geometry.is_valid
+        except Exception as exc:
+            raise NetworkGraphError("INVALID_ROUTING_OPTIONS", "invalid forbidden area WKT") from exc
+        if not valid:
+            raise NetworkGraphError("INVALID_ROUTING_OPTIONS", "forbidden area must be a valid nonempty polygon")
+        normalized.append({"id": identifier, "wkt": geometry.wkt})
+        seen.add(identifier)
+    crs = options.get("forbidden_crs")
+    if crs is not None:
+        try:
+            crs = CRS.from_user_input(crs).to_string()
+        except Exception as exc:
+            raise NetworkGraphError("INVALID_ROUTING_OPTIONS", "invalid forbidden_crs") from exc
+    result.update(forbidden_areas=sorted(normalized, key=lambda item: item["id"]), forbidden_crs=crs)
+    return result
 
 
 @dataclass(frozen=True)
@@ -111,8 +172,11 @@ def _fact_id(layer: str, row: Mapping[str, Any]) -> str:
 
 
 def _aliases(row: Mapping[str, Any]) -> tuple[str, ...]:
+    handle = _text(row.get("HANDLE"))
     return tuple(sorted({
-        value for value in (_text(row.get("CODE")), _text(row.get("HANDLE"))) if value
+        value for value in (
+            _text(row.get("CODE")), handle, f"HANDLE:{handle}" if handle else ""
+        ) if value
     }))
 
 
@@ -237,6 +301,7 @@ class EvidenceNetworkGraph:
         working_crs: str | None,
         transformer: Transformer | None,
         blocking_inputs: Sequence[str] = (),
+        attachment_fallback_m: float = 0.0,
     ) -> None:
         self.package = package
         self.profile = dict(profile)
@@ -247,6 +312,7 @@ class EvidenceNetworkGraph:
         self.working_crs = working_crs
         self._transformer = transformer
         self._blocking_inputs = tuple(sorted(set(blocking_inputs)))
+        self._attachment_fallback_m = float(attachment_fallback_m)
 
     @classmethod
     def from_input(
@@ -286,6 +352,20 @@ class EvidenceNetworkGraph:
         if not isinstance(config.get("allow_geometry_fallback", False), bool):
             raise NetworkGraphError(
                 "INVALID_CARRIER_PROFILE", "carrier.allow_geometry_fallback must be boolean"
+            )
+        # A BOITE without a source pole reference may only attach to a carrier
+        # inside this drawing-scoped tolerance. Zero means "never infer".
+        try:
+            attachment_fallback_m = float(config.get("boite_attachment_fallback_m", 0.0))
+        except (TypeError, ValueError) as exc:
+            raise NetworkGraphError(
+                "INVALID_CARRIER_PROFILE",
+                "carrier.boite_attachment_fallback_m must be finite metres",
+            ) from exc
+        if not math.isfinite(attachment_fallback_m) or attachment_fallback_m < 0:
+            raise NetworkGraphError(
+                "INVALID_CARRIER_PROFILE",
+                "carrier.boite_attachment_fallback_m must be finite metres",
             )
 
         rows = {
@@ -426,9 +506,18 @@ class EvidenceNetworkGraph:
             working_crs=working_crs,
             transformer=transformer,
             blocking_inputs=blocking_inputs,
+            attachment_fallback_m=attachment_fallback_m,
         )
 
-    def _boite_support(self, boite_id: str) -> str | None:
+    def _boite_attachment(self, boite_id: str) -> dict[str, Any] | None:
+        """Resolve the BOITE's support without inventing a mounted relation.
+
+        An explicit source pole reference wins. Only when a drawing-scoped
+        profile allows it, a BOITE whose own point lies on an authorized
+        carrier may attach to the nearest support of that carrier; the method
+        and distance are recorded so a reviewer can reject the inference.
+        """
+
         row = self._rows["BOITE"].get(boite_id)
         if row is None:
             return None
@@ -444,10 +533,32 @@ class EvidenceNetworkGraph:
                 candidates = ptech_aliases.get(reference, ())
                 if len(candidates) == 1 and candidates[0] in self._nodes:
                     matches.add(candidates[0])
-        return next(iter(matches)) if len(matches) == 1 else None
+        if len(matches) == 1:
+            support = next(iter(matches))
+            return dict(method="SOURCE_POLE_REFERENCE", support_id=support, distance_m=0.0,
+                        carrier_ids=list(self._node_carriers.get(support, ())))
+        geometry = row.get("geometry")
+        if geometry is None or geometry.is_empty or self._attachment_fallback_m <= 0:
+            return None
+        candidates: list[tuple[float, str, str, str]] = []
+        for node, edges in self._adjacency.items():
+            for edge in edges:
+                distance = float(edge.geometry.distance(geometry))
+                if distance <= self._attachment_fallback_m + 1e-9:
+                    candidates.append((distance, edge.infrastructure_id, node, edge.target))
+        if not candidates:
+            return None
+        distance, carrier_id, first, second = min(candidates)
+        support = min((first, second), key=lambda node: float(self._nodes[node].distance(geometry)))
+        return dict(method="INFERRED_NEAREST_CARRIER", support_id=support, distance_m=distance,
+                    carrier_ids=[carrier_id])
+
+    def _boite_support(self, boite_id: str) -> str | None:
+        attachment = self._boite_attachment(boite_id)
+        return None if attachment is None else str(attachment["support_id"])
 
     def _shortest_paths(
-        self, source: str
+        self, source: str, forbidden: Sequence[BaseGeometry] = ()
     ) -> tuple[
         dict[str, tuple[float, tuple[str, ...]]],
         dict[str, tuple[str, _CarrierEdge]],
@@ -460,6 +571,8 @@ class EvidenceNetworkGraph:
             if best.get(node) != (distance, signature):
                 continue
             for edge in self._adjacency.get(node, ()):
+                if any(edge.geometry.intersects(area) for area in forbidden):
+                    continue
                 next_signature = (*signature, f"{edge.infrastructure_id}>{edge.target}")
                 candidate = (distance + edge.length_m, next_signature)
                 if edge.target not in best or candidate < best[edge.target]:
@@ -509,64 +622,96 @@ class EvidenceNetworkGraph:
         geometry = LineString(coordinates)
         return geometry if geometry.is_valid and geometry.length > 0 else None
 
-    def shortest_supported_route(self, boite_id: str, premise_id: str) -> SupportedRoute:
+    def shortest_supported_route(
+        self, boite_id: str, premise_id: str, *, routing_options: Mapping[str, Any] | None = None,
+    ) -> SupportedRoute:
         """Route from an explicitly mounted BOITE to an IMB over recorded carriers."""
+        options = normalize_routing_options(routing_options)
+        policy = options["route_policy"]
+        diagnostics: list[dict[str, Any]] = []
 
+        def blocked(*reasons: str) -> SupportedRoute:
+            return SupportedRoute(
+                None, None, (), (), tuple(sorted(set(reasons))), self.working_crs,
+                route_policy=policy, diagnostics=tuple(diagnostics),
+            )
+
+        if policy == "BALANCED":
+            return blocked("ROUTE_POLICY_WEIGHTS")
         if self.working_crs is None:
-            return SupportedRoute(
-                None, None, (), (), ("CONFIRMED_OUTPUT_CRS",), None, ()
-            )
+            return blocked("CONFIRMED_OUTPUT_CRS")
         if boite_id not in self._rows["BOITE"] or premise_id not in self._rows["IMB"]:
-            return SupportedRoute(
-                None, None, (), (), ("ROUTE_ENDPOINT_OBJECTS",), self.working_crs, ()
-            )
+            return blocked("ROUTE_ENDPOINT_OBJECTS")
         premise = _point_geometry(self._rows["IMB"][premise_id])
         if premise is None:
-            return SupportedRoute(
-                None, None, (), (), ("PREMISE_POINT_GEOMETRY",), self.working_crs, ()
-            )
-        source_support = self._boite_support(boite_id)
+            return blocked("PREMISE_POINT_GEOMETRY")
+        source_attachment = self._boite_attachment(boite_id)
+        source_support = None if source_attachment is None else str(source_attachment["support_id"])
         if source_support is None:
             if self._blocking_inputs:
-                return SupportedRoute(
-                    None,
-                    None,
-                    (),
-                    (),
-                    self._blocking_inputs,
-                    self.working_crs,
-                    (),
-                )
+                return blocked(*self._blocking_inputs)
             blocker = (
                 "SUPPORTED_CARRIER_PATH" if not self._nodes else "BOITE_SUPPORT_RELATION"
             )
-            return SupportedRoute(
-                None, None, (), (), (blocker,), self.working_crs, ()
-            )
+            return blocked(blocker)
+        diagnostics.append({"kind": "BOITE_ATTACHMENT", **source_attachment})
 
-        best, predecessor = self._shortest_paths(source_support)
+        forbidden = [(item["id"], from_wkt(item["wkt"])) for item in options["forbidden_areas"]]
+        if forbidden:
+            input_crs = confirmed_output_crs(self.package)
+            if not options["forbidden_crs"] or input_crs != CRS.from_user_input(options["forbidden_crs"]):
+                return blocked("FORBIDDEN_AREA_CRS")
+            seen_edges = set()
+            for edges in self._adjacency.values():
+                for edge in edges:
+                    key = (edge.infrastructure_id, *sorted((edge.source, edge.target)))
+                    hits = [name for name, area in forbidden if edge.geometry.intersects(area)]
+                    if hits and key not in seen_edges:
+                        diagnostics.append({"kind": "CARRIER_EDGE", "source_object_id": edge.infrastructure_id,
+                                            "support_ids": list(key[1:]), "status": "EXCLUDED",
+                                            "reasons": ["FORBIDDEN_AREA"], "forbidden_area_ids": hits})
+                        seen_edges.add(key)
+        best, predecessor = self._shortest_paths(source_support, [area for _, area in forbidden])
         metric_premise = _metric_geometry(premise, self._transformer)
-        ranked: list[tuple[float, float, str, tuple[str, ...]]] = []
-        for support_id, (network_length, signature) in best.items():
+        ranked: list[tuple[tuple[Any, ...], str, float, float]] = []
+        rejected: set[str] = set()
+        for support_id, (network_length, signature) in sorted(best.items()):
             point = self._nodes[support_id]
             drop_length = float(
                 _metric_geometry(point, self._transformer).distance(metric_premise)
             )
-            ranked.append(
-                (drop_length, network_length + drop_length, support_id, signature)
-            )
+            total_length = network_length + drop_length
+            reasons = []
+            if options["max_free_span_m"] is not None and drop_length > options["max_free_span_m"] + 1e-9:
+                reasons.append("MAX_FREE_SPAN")
+            if options["max_total_length_m"] is not None and total_length > options["max_total_length_m"] + 1e-9:
+                reasons.append("MAX_TOTAL_LENGTH")
+            span = LineString([point, premise]) if not point.equals(premise) else point
+            hits = [name for name, area in forbidden if span.intersects(area)]
+            if hits:
+                reasons.append("FORBIDDEN_AREA")
+            diagnostics.append({"kind": "TERMINAL_SUPPORT", "support_id": support_id,
+                                "existing_carrier_m": network_length, "free_span_m": drop_length,
+                                "total_length_m": total_length, "status": "EXCLUDED" if reasons else "VALID_ALTERNATIVE",
+                                "reasons": reasons, "forbidden_area_ids": hits})
+            if reasons:
+                rejected.update(reasons)
+                continue
+            # MIN_NEW_BUILD shares the evidenced free-span objective. No
+            # monetary rate or multi-objective weight is inferred here.
+            rank = (total_length, drop_length, support_id, signature) if policy == "SHORTEST_VALID" else (
+                drop_length, total_length, support_id, signature)
+            ranked.append((rank, support_id, drop_length, total_length))
         if not ranked:
-            blockers = self._blocking_inputs or ("SUPPORTED_CARRIER_PATH",)
-            return SupportedRoute(
-                None, None, (), (), blockers, self.working_crs, ()
-            )
-        drop_length, total_length, target_support, _signature = min(ranked)
+            return blocked(*(rejected or set(self._blocking_inputs) or {"SUPPORTED_CARRIER_PATH"}))
+        _rank, target_support, drop_length, total_length = min(ranked)
+        for item in diagnostics:
+            if item.get("support_id") == target_support:
+                item["status"] = "SELECTED"
         steps = self._steps(source_support, target_support, predecessor)
         geometry = self._route_geometry(source_support, steps, premise)
         if geometry is None:
-            return SupportedRoute(
-                None, None, (), (), ("NONZERO_DROP_GEOMETRY",), self.working_crs, ()
-            )
+            return blocked("NONZERO_DROP_GEOMETRY")
         support_ids = [source_support, *(edge.target for edge in steps)]
         carrier_ids = [edge.infrastructure_id for edge in steps]
         if not carrier_ids:
@@ -596,7 +741,13 @@ class EvidenceNetworkGraph:
             blocking_inputs=(),
             working_crs=self.working_crs,
             segment_sources=segment_sources,
+            route_policy=policy,
+            cost_components={"existing_carrier_m": total_length - drop_length,
+                             "free_span_m": drop_length, "total_length_m": total_length,
+                             "cost_basis": "DISTANCE_METRES_NOT_MONETARY"},
+            diagnostics=tuple(diagnostics),
+            boite_attachment=source_attachment,
         )
 
 
-__all__ = ["EvidenceNetworkGraph", "NetworkGraphError", "SupportedRoute"]
+__all__ = ["EvidenceNetworkGraph", "NetworkGraphError", "SupportedRoute", "normalize_routing_options"]

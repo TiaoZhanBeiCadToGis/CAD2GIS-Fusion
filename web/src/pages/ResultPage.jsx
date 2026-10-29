@@ -64,7 +64,16 @@ function ResultPage() {
     fetch(fileUrl(jobId, manifestFile), { signal: controller.signal }).then(async response => {
       if (!response.ok) throw new Error('The delivery manifest could not be loaded. Download it from the deliverables to inspect it.')
       return response.json()
-    }).then(data => setManifestState({ key: manifestKey, data, error: '' })).catch(error => { if (error.name !== 'AbortError') setManifestState({ key: manifestKey, data: null, error: error.message }) })
+    }).then(async data => {
+      if (data.workflow?.path && !Array.isArray(data.workflow.stages)) {
+        const response = await fetch(fileUrl(jobId, data.workflow.path), { signal: controller.signal })
+        if (!response.ok) throw new Error('The workflow could not be loaded. Open the portable workflow from deliverables.')
+        const workflow = await response.json()
+        if (workflow.source_sha256?.toLowerCase() !== data.source?.sha256?.toLowerCase()) throw new Error('The workflow belongs to a different source. Review source binding.')
+        data = { ...data, workflow }
+      }
+      setManifestState({ key: manifestKey, data, error: '' })
+    }).catch(error => { if (error.name !== 'AbortError') setManifestState({ key: manifestKey, data: null, error: error.message }) })
     return () => controller.abort()
   }, [jobId, manifestFile, manifestKey])
 
@@ -124,6 +133,7 @@ function ResultPage() {
   const ruleShare = acceptance?.rule_direct_share ?? mappingRate
   const slideIds = resultSlideIds(outputFiles.includes('audit/review.html'))
   const topologyView = topologyStatusPresentation(topologyState.building ? 'BUILDING' : topologyState.status)
+  const deliveryReviewUrl = `${API_ROOT}/delivery-review/job/${encodeURIComponent(jobId)}/ui`
 
   const requestTopologyBuild = async () => {
     setTopologyState((current) => ({ ...current, building: true, error: '' }))
@@ -176,9 +186,10 @@ function ResultPage() {
 
         <PageNext target="delivery-evidence" label="Capabilities and evidence" />
         </Slide>
-        <DeliveryEvidence result={result} manifest={manifest} error={manifestError} nextTarget={outputFiles.includes('audit/review.html') ? 'spatial-review' : 'network-anatomy'} />
+        <DeliveryEvidence result={result} manifest={manifest} error={manifestError} artifactUrl={name => fileUrl(jobId, name)} nextTarget={outputFiles.includes('audit/review.html') ? 'spatial-review' : 'network-anatomy'} />
         {outputFiles.includes('audit/review.html') && <Slide id="spatial-review" data-page-screen data-motion-scene><SceneHeading>Map and source evidence</SceneHeading><BorderGlow as="section" className="downloads-card review-map-card" data-scene-card>
           <h2>Review locations and source evidence</h2>
+          {manifest?.workflow?.artifacts?.review_binding && <p><a href={deliveryReviewUrl} target="_blank" rel="noreferrer">Open full source and registration workspace</a> — inspect linked source instances, save control points, preview residuals and create a separate QGIS delivery version.</p>}
           {spatialState && <p role="status">{spatialState.duplicate_spatial_review_exempt ? "This spatial evidence has already been reviewed." : `Saved ${spatialState.reviewed}/${spatialState.total} human reviews.`} Changed objects and engineering rules still require review.</p>}
           <a href={fileUrl(jobId,'audit/review.html')} target="_blank" rel="noreferrer">Open map in a new window to zoom, inspect and annotate</a>
           <iframe data-media-reveal title="Conversion map and quality review" src={fileUrl(jobId,'audit/review.html')} loading="lazy" />

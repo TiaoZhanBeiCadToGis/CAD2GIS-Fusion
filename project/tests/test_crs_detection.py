@@ -21,6 +21,30 @@ import pytest
 from cad2gis.utils import detect_crs
 
 
+def test_independent_coordinate_note_overrides_utm_magnitude_guess():
+    doc = ezdxf.new()
+    doc.modelspace().add_line((70000,-20000),(370000,3185000))
+    doc.modelspace().add_text('坐标系为独立坐标系。', dxfattribs={'insert': (70000,-20000)})
+    result = detect_crs(doc)
+    assert result['coord_type'] == 'source_declared_local'
+    assert result['candidate_epsg'] == []
+    assert result['coordinate_evidence']['declared_local_crs']
+
+
+def test_geodata_zero_design_point_is_a_valid_origin():
+    doc=ezdxf.new('R2013')
+    doc.modelspace().add_line((0,0),(20,10))
+    data=doc.modelspace().new_geodata()
+    data.dxf.coordinate_type=1
+    data.dxf.design_point=(0,0,0)
+    data.dxf.reference_point=(685710,9185968,0)
+    data.dxf.north_direction=(0,1)
+    result=detect_crs(doc)['embedded_geodata']
+    assert result['design_point']==[0.0,0.0]
+    assert result['reference_point']==[685710.0,9185968.0]
+    assert result['requires_local_grid_transform'] is True
+
+
 # ── 投影米(UTM 量级)──────────────────────────────────
 
 class TestProjectedMeters:

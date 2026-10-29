@@ -1,0 +1,87 @@
+{
+  "status": "passed",
+  "entry_checks": {
+    "saved_engine_before": "",
+    "load_unload_reload": true,
+    "classFactory": true,
+    "module_file": "D:\\Avid\\CAD2GIS\\FiberWeave-develop\\project\\data\\temp\\release-1.4.0-native\\profiles\\profiles\\release140/python/plugins\\fiberweave\\__init__.py",
+    "processing_provider": "fiberweave",
+    "direct_conversion_menu": true,
+    "restored_engine": "D:\\Avid\\CAD2GIS\\FiberWeave-develop\\project\\data\\temp\\release-1.4.0-native\\profiles\\profiles\\release140\\python\\plugins\\fiberweave\\engine",
+    "theme_path": "D:\\Avid\\CAD2GIS\\FiberWeave-develop\\project\\data\\temp\\release-1.4.0-native\\profiles\\profiles\\release140\\python\\plugins\\fiberweave\\engine\\qgis_plugin\\cad2gis_design\\workbench\\theme.py",
+    "workbench_conversion_action": true
+  },
+  "runs": [
+    {
+      "output_dir": "D:\\Avid\\CAD2GIS\\FiberWeave-develop\\project\\data\\temp\\release-1.4.0-installed-conversion\\delivery\\run_20261028_230520_aa39aa",
+      "gpkg": "D:\\Avid\\CAD2GIS\\FiberWeave-develop\\project\\data\\temp\\release-1.4.0-installed-conversion\\delivery\\run_20261028_230520_aa39aa\\gpkg\\APD - KELURAHAN LAMTEH DAYAH ACEH.gpkg",
+      "sha256": "04c39386d4234bf6276a5232e5416eb8d94fd308887be27888cd58f503a6011b",
+      "seconds": 97.64099999999962,
+      "llm": {
+        "enabled": false,
+        "reason": "enable_llm_false",
+        "signature_requests": 0
+      },
+      "source_epsg_ui": "23846"
+    }
+  ],
+  "previous_outputs_unchanged": true,
+  "run_button_enabled": true,
+  "plugin_version": "1.4.0",
+  "input": "D:\\Avid\\CAD2GIS\\FiberWeave-develop\\project\\data\\cad_input\\APD - KELURAHAN LAMTEH DAYAH ACEH.dwg",
+  "output": "D:\\Avid\\CAD2GIS\\FiberWeave-develop\\project\\data\\temp\\release-1.4.0-installed-conversion\\delivery",
+  "llm_enabled": false,
+  "llm_status": "<span style='color:#52666e'>关闭 · 纯规则 · 断网可运行</span>",
+  "structural_health": "99.9%",
+  "automatic_mapping": "36.6%",
+  "verified_accuracy": "待评测",
+  "accuracy_evidence": "需冻结人工标注 GT；不会用健康分或映射率代替准确率 · 34 个仅几何候选已隔离到复核层",
+  "layers": [
+    "BOITE",
+    "CABLE",
+    "IMB",
+    "INFRASTRUCTURE",
+    "PTECH",
+    "SITE",
+    "ZNRO",
+    "ZPM",
+    "待复核 · HOMEPASS_REVIEW",
+    "待复核 · PTECH_CANDIDATE",
+    "待复核 · SEMANTIC_CANDIDATE"
+  ],
+  "review_layers": [
+    {
+      "name": "待复核 · HOMEPASS_REVIEW",
+      "count": 847,
+      "read_only": true
+    },
+    {
+      "name": "待复核 · PTECH_CANDIDATE",
+      "count": 6,
+      "read_only": true
+    },
+    {
+      "name": "待复核 · SEMANTIC_CANDIDATE",
+      "count": 34,
+      "read_only": true
+    }
+  ],
+  "root_layers": {
+    "待复核 · SEMANTIC_CANDIDATE": true,
+    "待复核 · HOMEPASS_REVIEW": true,
+    "待复核 · PTECH_CANDIDATE": true,
+    "PTECH": true,
+    "SITE": true,
+    "IMB": true,
+    "BOITE": true,
+    "INFRASTRUCTURE": true,
+    "CABLE": true,
+    "ZPM": true,
+    "ZNRO": true
+  },
+  "project_crs": "EPSG:3857",
+  "default_extent": "10615168.7445953637361526,609311.8988251237897202 : 10616434.4731297343969345,610716.5229729703860357",
+  "standard_qgz": "D:\\Avid\\CAD2GIS\\FiberWeave-develop\\project\\data\\temp\\release-1.4.0-installed-conversion\\delivery\\run_20261028_230520_aa39aa\\Shape\\APD - KELURAHAN LAMTEH DAYAH ACEH_FiberWeave.qgz",
+  "report_html": "D:\\Avid\\CAD2GIS\\FiberWeave-develop\\project\\data\\temp\\release-1.4.0-installed-conversion\\delivery\\run_20261028_230520_aa39aa\\APD - KELURAHAN LAMTEH DAYAH ACEH_report.html",
+  "qt_errors": []
+}

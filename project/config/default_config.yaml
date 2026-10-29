@@ -169,6 +169,11 @@ telecom_delivery:
   homepass_area_layers: ["FAT AREA FDT 1"]
   homepass_service_boite_types: ["FAT"]
   homepass_area_boite_tolerance: 8.0
+  service_zone_delivery_policy:
+    enabled: true
+    gap_bridge_m: 8.0
+    closure_gap_m: 0.25
+    outer_boundary_layers: [BATAS]
   # 开放多段线闭合属于图纸级例外；通用默认禁止，避免把任意线框变成区域。
   homepass_allow_ordered_open_area_closure: false
   # 正式 IMB CODE 只能在具体图纸画像提供已批准前缀时生成。

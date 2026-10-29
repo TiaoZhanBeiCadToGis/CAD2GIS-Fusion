@@ -14,6 +14,7 @@
 .view-gallery .gallery-access-note p{font-size:17px;line-height:1.7;margin:0}.view-gallery .gallery-access-note svg{flex-shrink:0;margin-top:4px}
 .view-gallery .gallery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px}
 .view-gallery .gallery-project{display:flex;flex-direction:column;min-width:0}
+.view-gallery .gallery-toolbar>.primary-action{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;background:#e1cfff;color:#21152f;border:1px solid #b395d1;border-radius:999px;cursor:pointer}
 .view-gallery .gallery-image{display:block;position:relative;overflow:hidden;border-radius:21px 21px 0 0;background:#efeaf6;border-bottom:1px solid #ad94ce4d}
 .view-gallery .gallery-image img{width:100%;height:auto;aspect-ratio:16/10;object-fit:contain;display:block;transition:transform .5s ease}
 .view-gallery .gallery-image:hover img{transform:scale(1.025)}

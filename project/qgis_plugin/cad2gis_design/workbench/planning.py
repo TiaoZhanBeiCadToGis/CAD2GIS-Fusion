@@ -28,6 +28,11 @@ class NetworkPlanner(QWidget):
         layout.addWidget(self.mode)
         self.hint=QLabel('读取当前 Working 图层；支持编辑缓冲区预览。场景另存为新版本。')
         self.hint.setWordWrap(True); layout.addWidget(self.hint)
+        self.evidence_drop = QPushButton('源证据约束住户接入…')
+        self.evidence_drop.setToolTip('从冻结转换成果生成独立候选包；可选复用优先或总路径最短，保留服务归属与端口门禁。')
+        self.evidence_drop.clicked.connect(self.open_evidence_drop)
+        self.evidence_drop.setEnabled(callable(getattr(self.wb, 'premise_design_callback', None)))
+        layout.addWidget(self.evidence_drop)
         self.parameter_scroll=QScrollArea(); self.parameter_scroll.setWidgetResizable(True)
         self.parameter_scroll.setMinimumHeight(185); self.parameter_scroll.setMaximumHeight(330)
         parameter_body=QWidget(); parameters=QVBoxLayout(parameter_body)
@@ -84,6 +89,11 @@ class NetworkPlanner(QWidget):
         if self.result:
             self.apply.setEnabled(False)
             self.summary.setText('参数已变化，请重新分析后生成场景。')
+
+    def open_evidence_drop(self):
+        callback = getattr(self.wb, 'premise_design_callback', None)
+        if callable(callback):
+            callback()
 
     def set_running(self,running):
         for widget in (self.settings,self.growth_box,self.completion_box,self.mode):

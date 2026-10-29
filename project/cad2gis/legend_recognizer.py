@@ -80,6 +80,67 @@ def _is_layout_layer(layer: str) -> bool:
     return any(k in up for k in ("TITLE", "FRAME", "BORDER", "REVISION", "SIGNATURE"))
 
 
+def _enclosing_symbol_table(cluster, primitives):
+    """Resolve an embedded heading to a bounded, divided model-space table.
+
+    A paper-space heading has no model-space location. It may therefore only
+    anchor a dense symbol cluster when an independent closed rectangular grid
+    encloses it. The frame, rather than arbitrary padding, supplies the extent.
+    A route crossing that extent vetoes the partition.
+    """
+    from shapely.geometry import Polygon, box
+
+    candidates = []
+    for primitive in primitives:
+        geometry = primitive.geometry
+        attrs = primitive.block_attrs or {}
+        if geometry is None or geometry.is_empty or not geometry.is_valid or attrs.get("layout_role"):
+            continue
+        if str(attrs.get("layout_name", "Model")).casefold() not in ("model", "modelspace", ""):
+            continue
+        if geometry.geom_type == "Polygon":
+            polygon = geometry
+        elif geometry.geom_type == "LineString" and (geometry.is_ring or primitive.is_closed):
+            polygon = Polygon(geometry)
+        else:
+            continue
+        if not polygon.is_valid or polygon.area <= 0:
+            continue
+        xmin, ymin, xmax, ymax = polygon.bounds
+        width, height = xmax-xmin, ymax-ymin
+        tolerance = max(width, height) * 1e-8
+        rectangle = box(xmin, ymin, xmax, ymax)
+        if polygon.symmetric_difference(rectangle).area > tolerance*tolerance:
+            continue
+        if not all(rectangle.covers(p.geometry.centroid) for p in cluster):
+            continue
+        rows, columns = set(), set()
+        crossing = False
+        for item in primitives:
+            line = item.geometry
+            if line is None or line.geom_type != "LineString" or line.is_ring:
+                continue
+            if not _is_layout_layer(item.layer) and line.crosses(rectangle):
+                crossing = True
+                break
+            if not rectangle.buffer(tolerance).covers(line):
+                continue
+            x0, y0, x1, y1 = line.bounds
+            if y1-y0 <= tolerance and x1-x0 >= width*.25 and ymin+tolerance < y0 < ymax-tolerance:
+                rows.add(round((y0-ymin)/height, 8))
+            if x1-x0 <= tolerance and y1-y0 >= height*.25 and xmin+tolerance < x0 < xmax-tolerance:
+                columns.add(round((x0-xmin)/width, 8))
+        if crossing or len(rows) < 4 or len(columns) < 3:
+            continue
+        candidates.append((polygon.area, primitive.handle, rectangle.bounds))
+    if not candidates:
+        return None
+    _, handle, bounds = min(candidates)
+    return LegendRegion(*bounds, symbol_count=len(cluster),
+                        layer_diversity=len({p.layer for p in cluster}),
+                        anchor_text=f"EMBEDDED_LEGEND_GRID:{handle}")
+
+
 def detect_legend_regions(
     primitives: List[CADPrimitive],
     annotations: List[CADPrimitive],
@@ -145,7 +206,11 @@ def detect_legend_regions(
         xs = [float(p.geometry.centroid.x) for p in business]
         ys = [float(p.geometry.centroid.y) for p in business]
         anchor = _find_anchor(annotations, xs, ys, max_distance=max(50.0, 2.0 * cell))
-        if not anchor and not embedded_title_anchor:
+        if not anchor:
+            if embedded_title_anchor and allow_long_line_samples:
+                table = _enclosing_symbol_table(business, primitives)
+                if table is not None:
+                    out.append(table)
             # Dense multicolour drafting is common in standard details and
             # physical plans. Without independent legend-title evidence it
             # cannot quarantine a region or teach semantics to its whole layer.
@@ -154,7 +219,7 @@ def detect_legend_regions(
             xmin=min(xs), ymin=min(ys), xmax=max(xs), ymax=max(ys),
             symbol_count=len(business),
             layer_diversity=len(layers),
-            anchor_text=anchor or "EMBEDDED_LEGEND_TITLE",
+            anchor_text=anchor,
         ))
         logger.info("识别图例区: %d 符号 / %d 图层, 锚点=%r",
                     out[-1].symbol_count, out[-1].layer_diversity, out[-1].anchor_text)
@@ -170,6 +235,9 @@ def detect_legend_regions(
     # no drawing coordinates/handles.
     if not allow_long_line_samples:
         return out
+
+    from .legend_swatch_layout import swatch_panel_regions
+    out.extend(swatch_panel_regions(primitives, annotations))
 
     semantic_labels: List[CADPrimitive] = []
     for annotation in annotations:
@@ -360,6 +428,10 @@ def _merge_entries(legend: LegendDictionary,
                    annotations: List[CADPrimitive],
                    text_radius: float) -> None:
     """为每个符号找最近 TEXT 标注，生成 LegendEntry"""
+    from shapely import STRtree
+    from shapely.geometry import box
+    indexed_annotations = [ann for ann in annotations if ann.geometry is not None and not ann.geometry.is_empty]
+    annotation_tree = STRtree([ann.geometry for ann in indexed_annotations])
     for prim in symbol_prims:
         g = prim.geometry
         if g is None:
@@ -367,7 +439,12 @@ def _merge_entries(legend: LegendDictionary,
         sx, sy = float(g.centroid.x), float(g.centroid.y)
         # 最近 TEXT
         best_text, best_dist = "", 1e18
-        for ann in annotations:
+        # Only text inside the allowed radius can affect the result. Preserve
+        # input order for equal-distance ties, as in the original full scan.
+        candidates = sorted(annotation_tree.query(box(
+            sx - text_radius, sy - text_radius, sx + text_radius, sy + text_radius)))
+        for index in candidates:
+            ann = indexed_annotations[int(index)]
             ag = ann.geometry
             if ag is None:
                 continue

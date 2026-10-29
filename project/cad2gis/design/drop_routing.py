@@ -29,11 +29,11 @@ from .models import (
     DesignMode,
     Scenario,
 )
-from .network_graph import EvidenceNetworkGraph, SupportedRoute
+from .network_graph import EvidenceNetworkGraph, SupportedRoute, normalize_routing_options
 from .provenance import portable_manifest_reference
 
 
-DROP_GENERATION_RULE = "CUSTOMER_DROP_SUPPORTED_ROUTE_V1"
+DROP_GENERATION_RULE = "CUSTOMER_DROP_SUPPORTED_ROUTE_V2"
 
 
 class DropRoutingError(ValueError):
@@ -51,6 +51,7 @@ class _RootRoute:
     reachable: bool
     source_object_ids: tuple[str, ...] = ()
     qualified_decisions: tuple[GapDecision, ...] = ()
+    review_required_cable_ids: tuple[str, ...] = ()
 
 
 def _text(value: Any) -> str:
@@ -91,8 +92,11 @@ def _rows(package: DesignInputPackage, layer: str) -> dict[str, dict[str, Any]]:
 
 
 def _aliases(row: Mapping[str, Any]) -> tuple[str, ...]:
+    handle = _text(row.get("HANDLE"))
     return tuple(sorted({
-        value for value in (_text(row.get("CODE")), _text(row.get("HANDLE"))) if value
+        value for value in (
+            _text(row.get("CODE")), handle, f"HANDLE:{handle}" if handle else ""
+        ) if value
     }))
 
 
@@ -123,24 +127,37 @@ def _root_route(
     cables = _rows(package, "CABLE")
     endpoint_index = _alias_index({**sites, **boites})
     suspect_by_cable: dict[str, str] = {}
+    geometry_bad: set[str] = set()
     for gap in inventory.gaps:
         if gap.kind is not GapKind.SUSPECT_CABLE:
             continue
+        issue = str((gap.metrics or {}).get("geometry_issue") or "")
         for object_id in gap.object_ids:
             if object_id.startswith("CABLE:"):
                 suspect_by_cable[object_id] = gap.gap_id
+                if issue:
+                    geometry_bad.add(object_id)
 
     adjacency: defaultdict[str, list[tuple[str, str, str | None]]] = defaultdict(list)
+    evidence_bad: set[str] = set()
     for cable_id in sorted(cables):
+        # A topology/role review flag describes conversion confidence, not the
+        # existence of an endpoint pair. Only invalid geometry or an explicit
+        # EXCLUDED decision removes the physical link; both are still reported.
+        if cable_id in geometry_bad:
+            evidence_bad.add(cable_id)
+            continue
         gap_id = suspect_by_cable.get(cable_id)
         if gap_id:
             decision = decisions.get(gap_id)
-            if decision is None or decision.status is not GapDecisionStatus.CONFIRMED_VALID:
+            if decision is not None and decision.status is GapDecisionStatus.EXCLUDED:
+                evidence_bad.add(cable_id)
                 continue
         cable = cables[cable_id]
         origin = endpoint_index.get(_text(cable.get("ORIGINE")), ())
         target = endpoint_index.get(_text(cable.get("EXTREMITE")), ())
         if len(origin) != 1 or len(target) != 1 or origin[0] == target[0]:
+            evidence_bad.add(cable_id)
             continue
         adjacency[origin[0]].append((target[0], cable_id, gap_id))
         adjacency[target[0]].append((origin[0], cable_id, gap_id))
@@ -148,13 +165,14 @@ def _root_route(
     if boite_id not in boites:
         return _RootRoute(False)
     queue: list[
-        tuple[int, tuple[str, ...], str, tuple[str, ...], tuple[GapDecision, ...]]
+        tuple[int, tuple[str, ...], str, tuple[str, ...],
+              tuple[GapDecision, ...], tuple[str, ...]]
     ] = [
-        (0, (), boite_id, (boite_id,), ())
+        (0, (), boite_id, (boite_id,), (), ())
     ]
     best: dict[str, tuple[int, tuple[str, ...]]] = {boite_id: (0, ())}
     while queue:
-        hops, signature, node, object_path, qualified = queue.pop(0)
+        hops, signature, node, object_path, qualified, review = queue.pop(0)
         if best.get(node) != (hops, signature):
             continue
         if node in sites:
@@ -162,6 +180,7 @@ def _root_route(
                 True,
                 tuple(sorted(set(object_path))),
                 tuple(sorted(set(qualified), key=lambda item: item.gap_id)),
+                tuple(sorted(set(review))),
             )
         for neighbor, cable_id, gap_id in sorted(
             adjacency.get(node, ()), key=lambda item: (item[1], item[0])
@@ -171,14 +190,25 @@ def _root_route(
             if neighbor in best and best[neighbor] <= candidate:
                 continue
             best[neighbor] = candidate
+            decision = None if gap_id is None else decisions.get(gap_id)
+            next_review = review
+            next_qualified = qualified
+            if gap_id is not None:
+                # No positive qualification yet: the source endpoint pair still
+                # proves the link, but the route stays visibly review-required.
+                if decision is None or decision.status is not GapDecisionStatus.CONFIRMED_VALID:
+                    next_review = (*review, cable_id)
+                if decision is not None and decision.status is GapDecisionStatus.CONFIRMED_VALID:
+                    next_qualified = (*qualified, decision)
             queue.append((
                 hops + 1,
                 next_signature,
                 neighbor,
                 (*object_path, cable_id, neighbor),
-                qualified if gap_id is None else (*qualified, decisions[gap_id]),
+                next_qualified,
+                next_review,
             ))
-    return _RootRoute(False)
+    return _RootRoute(False, (), (), tuple(sorted(evidence_bad)))
 
 
 def _port_constraint(
@@ -375,6 +405,7 @@ def generate_drop_scenario(
     *,
     gap_decisions: Mapping[str, GapDecision | Mapping[str, Any]] | None = None,
     ai_context: Mapping[str, Any] | None = None,
+    routing_options: Mapping[str, Any] | None = None,
 ) -> Scenario:
     """Create deterministic, unpublished candidates for selected premise gaps."""
 
@@ -401,6 +432,7 @@ def generate_drop_scenario(
             "PROFILE_DIGEST_MISMATCH",
             "normalized profile content does not match the gap inventory",
         )
+    routing = normalize_routing_options(routing_options)
     selected = inventory.select(selected_gap_ids, kind=GapKind.UNCONNECTED_PREMISE)
     try:
         decisions = normalize_gap_decisions(inventory, gap_decisions)
@@ -418,6 +450,7 @@ def generate_drop_scenario(
             "selected_gap_ids": [gap.gap_id for gap in selected],
             "gap_decision_digest": decision_digest,
             "generation_rule": DROP_GENERATION_RULE,
+            "routing_options": routing,
         }
     if ai_context is not None:
         scenario_identity["ai_context"] = dict(ai_context)
@@ -429,6 +462,7 @@ def generate_drop_scenario(
     blocked_gaps: list[dict[str, Any]] = []
     route_by_candidate: dict[str, SupportedRoute] = {}
     gap_by_candidate: dict[str, Any] = {}
+    route_evaluations: dict[str, Any] = {}
 
     for gap in selected:
         boite_id, premise_id = _gap_endpoints(gap)
@@ -456,7 +490,15 @@ def generate_drop_scenario(
         if not root.reachable:
             blocked_gaps.append(_blocked(gap.gap_id, "SERVICE_ROOT_REACHABILITY"))
             continue
-        route = graph.shortest_supported_route(boite_id, premise_id)
+        route = graph.shortest_supported_route(boite_id, premise_id, routing_options=routing)
+        route_evaluations[gap.gap_id] = {
+            "premise": premise_id, "service_boite": boite_id,
+            "route_policy": route.route_policy, "cost": dict(route.cost_components),
+            "diagnostics": [dict(item) for item in route.diagnostics],
+            "boite_attachment": dict(route.boite_attachment) if route.boite_attachment else None,
+            "root_route_review_cables": list(root.review_required_cable_ids),
+            "blocking_inputs": list(route.blocking_inputs),
+        }
         if route.blocking_inputs or route.geometry is None:
             blocked_gaps.append(_blocked(gap.gap_id, *route.blocking_inputs))
             continue
@@ -525,6 +567,7 @@ def generate_drop_scenario(
                 "design_role": "CUSTOMER_DROP",
                 "service_boite": boite_id,
                 "premise": premise_id,
+                "ROUTE_POLICY": route.route_policy,
                 **({} if ai_context is None else {
                     "AI_INTENT_ID": ai_context["intent_id"],
                     "AI_RUN_ID": ai_context["run_id"],
@@ -539,6 +582,12 @@ def generate_drop_scenario(
             extensions={
                 "source_gap_id": gap.gap_id,
                 "route_length_m": route.length_m,
+                "route_cost": dict(route.cost_components),
+                "routing_options": routing,
+                "route_diagnostics": [dict(item) for item in route.diagnostics],
+                "boite_attachment": dict(route.boite_attachment) if route.boite_attachment else None,
+                "root_route_review_cables": list(root.review_required_cable_ids),
+                "engineering_acceptance": "NOT_VERIFIED",
                 "working_crs": route.working_crs,
                 "support_ids": list(route.support_ids),
                 "segment_sources": [dict(item) for item in route.segment_sources],
@@ -585,6 +634,8 @@ def generate_drop_scenario(
             "selected_gap_ids": [gap.gap_id for gap in selected],
             "blocked_gaps": blocked_gaps,
             "candidate_count": len(candidates),
+            "routing_options": routing,
+            "route_evaluations": route_evaluations,
             "standards": list(profile.get("standards") or []),
             "source_gpkg_sha256": inventory.source_gpkg_sha256,
             "inventory_business_digest": inventory.business_digest,

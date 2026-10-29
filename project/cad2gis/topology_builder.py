@@ -326,6 +326,12 @@ def link_endpoints_to_devices(
         if _is_non_routing_line(feat):
             stats["skipped_non_routing"] += 1
             continue
+        # Source-walk assembly has already exhausted exact device contacts.
+        # A later radius-based label guess must not undo its refusal to connect
+        # a displaced annotation symbol. Keep absent endpoints absent.
+        if (feat.fixed_props or {}).get('ASSEMBLY_RULE_ID') == 'EXACT_SOURCE_WALK_CONTACTS_V1':
+            stats['skipped_exact_source_walks'] = stats.get('skipped_exact_source_walks', 0) + 1
+            continue
         allowed_device_codes = ENDPOINT_DEVICE_CODES_BY_LINE.get(feat.standard_code)
         if not allowed_device_codes:
             continue

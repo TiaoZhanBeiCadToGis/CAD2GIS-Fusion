@@ -65,6 +65,11 @@ def _annotations():
 # ── detect_legend_regions ─────────────────────────────
 
 class TestDetectLegendRegions:
+    def test_remote_or_unlocated_heading_cannot_quarantine_physical_plan(self):
+        far_title = CADPrimitive(handle='far', entity_type='TEXT', layer='TEXT',
+                                geometry=Point(50000, 50000), text_content='图例')
+        assert detect_legend_regions(_symbols(8), [far_title], title_texts=['图例']) == []
+
     def test_dense_drafting_with_pipeline_caption_is_not_a_legend(self):
         caption = CADPrimitive(handle="caption", entity_type="TEXT", layer="TEXT",
                                geometry=Point(3, 3), text_content="NEW PIPELINE")

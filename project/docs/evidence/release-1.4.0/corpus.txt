@@ -1,0 +1,10 @@
+train ID-Hutabohu START
+ID-Hutabohu COMPLETED 46.453 
+train ID-Lamteh-SF START
+ID-Lamteh-SF COMPLETED 48.157 
+train ID-Lamteh-main START
+ID-Lamteh-main COMPLETED 62.391 
+train MA-AGA START
+MA-AGA COMPLETED 20.641 
+test ID-Kletek START
+ID-Kletek COMPLETED 12.61 

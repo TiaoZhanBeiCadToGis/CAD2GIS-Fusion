@@ -153,6 +153,12 @@ def spatial_dbscan(
     n = len(points)
     if n == 0:
         return {}, {}
+    # Dense radius graphs contain millions of redundant edges. Contract cells
+    # whose diameter is strictly below eps, then test whether neighbouring
+    # cells have any real edge. This preserves connected components, including
+    # sparse bridges (unlike sampling or centroid-only clustering).
+    if n >= 10000 and math.isfinite(eps) and eps > 0:
+        return _radius_components_grid(points, eps)
     import numpy as np
     import shapely
 
@@ -175,6 +181,59 @@ def spatial_dbscan(
         groups[find(i)].append(i)
     labels = {i: find(i) for i in range(n)}
     return labels, groups
+
+
+def _radius_components_grid(points, eps):
+    """Exact radius connectivity; O(n) storage, no dense pair matrix.
+
+    Cell side eps/2 gives a diameter < eps. One verified cross-cell edge is
+    sufficient because each cell is connected internally. Roots are canonical
+    minimum input indices; callers must use membership, not a root's identity.
+    """
+    import numpy as np
+    from scipy.spatial import cKDTree
+
+    xy = np.asarray(points, dtype=float)
+    if not np.isfinite(xy).all():
+        raise ValueError("Spatial clustering requires finite coordinates")
+    scaled = (xy - xy.min(axis=0)) / (eps / 2)
+    if not np.isfinite(scaled).all() or scaled.max() >= np.iinfo(np.int64).max:
+        raise ValueError("Spatial clustering coordinate range exceeds grid capacity")
+    cells = defaultdict(list)
+    for i, key in enumerate(np.floor(scaled).astype(np.int64)):
+        cells[(int(key[0]), int(key[1]))].append(i)
+    find, union = _union_find(len(points))
+    bounds, trees = {}, {}
+    for key, members in cells.items():
+        for i in members[1:]:
+            union(members[0], i)
+        cloud = xy[members]
+        bounds[key] = (cloud.min(axis=0), cloud.max(axis=0))
+    # Include separation 3 for exact-boundary and floating-point cases.
+    offsets = [(dx, dy) for dx in range(4) for dy in range(-3, 4)
+               if dx > 0 or dy > 0]
+    for key, members in cells.items():
+        amin, amax = bounds[key]
+        for dx, dy in offsets:
+            other = (key[0] + dx, key[1] + dy)
+            neighbours = cells.get(other)
+            if not neighbours or find(members[0]) == find(neighbours[0]):
+                continue
+            bmin, bmax = bounds[other]
+            gap = np.maximum(0, np.maximum(bmin - amax, amin - bmax))
+            if float(np.hypot(*gap)) > eps:
+                continue
+            if other not in trees:
+                trees[other] = cKDTree(xy[neighbours])
+            distances, _ = trees[other].query(
+                xy[members], k=1, distance_upper_bound=np.nextafter(eps, np.inf))
+            if np.any(distances <= eps):
+                union(members[0], neighbours[0])
+    components = defaultdict(list)
+    for i in range(len(points)):
+        components[find(i)].append(i)
+    groups = {members[0]: members for members in components.values()}
+    return {i: root for root, members in groups.items() for i in members}, groups
 
 
 # ──────────────────────────────────────────────────────────────
@@ -575,6 +634,7 @@ def detect_stacked_schematic_zone(
         # Fallback: choose the largest interior horizontal whitespace gap.
         ordered = ordered_ys
         candidates = []
+        gap_candidates = []
         for index, (left, right) in enumerate(zip(ordered, ordered[1:])):
             lower_count = index + 1
             upper_count = len(ordered) - lower_count
@@ -585,19 +645,28 @@ def detect_stacked_schematic_zone(
                 or gap < canvas_height * 0.06
             ):
                 continue
-            candidate = (left + right) / 2.0
-            lower_lines = [
-                item for item in prims
-                if item.geometry is not None
-                and not item.geometry.is_empty
-                and item.geometry.centroid.y <= candidate
+            gap_candidates.append((gap, (left + right) / 2.0))
+        if gap_candidates:
+            # Evaluate each source line once. Repeatedly walking every CAD
+            # vertex for every whitespace gap made large civil sheets stall.
+            # Prefix counts preserve the same <= cut and orthogonality rule.
+            from bisect import bisect_right
+            primitive_ids = {id(item) for item in prims}
+            line_rows = sorted([
+                (y, item) for item, y in zip(items, ys)
+                if id(item) in primitive_ids
                 and _line_length(item.geometry) is not None
-            ]
-            if not lower_lines:
-                continue
-            ortho = sum(_is_ortho_line(item.geometry) for item in lower_lines) / len(lower_lines)
-            if ortho >= 0.60:
-                candidates.append((gap, ortho, candidate))
+            ], key=lambda row: row[0])
+            line_ys = [row[0] for row in line_rows]
+            ortho_prefix = [0]
+            for _, item in line_rows:
+                ortho_prefix.append(ortho_prefix[-1] + int(_is_ortho_line(item.geometry)))
+            for gap, candidate in gap_candidates:
+                count = bisect_right(line_ys, candidate)
+                if count:
+                    ortho = ortho_prefix[count] / count
+                    if ortho >= 0.60:
+                        candidates.append((gap, ortho, candidate))
         if candidates:
             _, _, cut_y = max(candidates, key=lambda item: (item[0], item[1]))
             method = "whitespace_plus_orthogonality"

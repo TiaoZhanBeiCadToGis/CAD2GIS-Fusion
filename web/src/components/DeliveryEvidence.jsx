@@ -15,7 +15,7 @@ const familyNames = { building_access: 'Building access', homepass_fat: 'Homepas
 const factNames = { APPLIED: 'Reviewed source facts loaded', SOURCE_MISMATCH: 'Source changed; previous project facts not loaded', FAMILY_NOT_ACCEPTED: 'Drawing family not accepted; project facts not loaded', DISABLED: 'Project facts disabled', NOT_REQUESTED: 'Project facts not loaded' }
 const familyStatuses = { MATCHED: 'Source evidence matched', INSUFFICIENT_EVIDENCE: 'Insufficient family evidence; using general processing', AMBIGUOUS: 'Conflicting family evidence; using general processing', REQUESTED_FAMILY_CONFLICT: 'Selected profile conflicts with source evidence', DISABLED: 'Drawing-family rules disabled' }
 
-export default function DeliveryEvidence({ result, manifest, error, nextTarget }) {
+export default function DeliveryEvidence({ result, manifest, error, nextTarget, artifactUrl }) {
   const capabilities = manifest?.capabilities || result.capabilities || {}
   const plan = manifest?.strategy_plan || result.strategy_plan || {}
   const publication = manifest?.publication_status || result.publication_status
@@ -30,6 +30,15 @@ export default function DeliveryEvidence({ result, manifest, error, nextTarget }
       <p><small>Automated quality gate</small><b>{gate?.passed === true ? 'Automated checks passed' : gate?.passed === false ? 'Action required' : 'Not provided'}</b><span>Separate from human-validated accuracy</span></p>
     </div>
     {error && <p className="evidence-note">{error}</p>}
+    {manifest?.workflow && <details className="profile-resolution" open>
+      <summary>Source to QGIS handover</summary>
+      <p>Follow the source binding, stage evidence, registration review, SVG catalog and QGIS package in order. Pending checks stay visible.</p>
+      <ol>{(manifest.workflow.stages || []).map(stage => <li key={stage.id}>
+        <b>{stage.title}</b> — {stage.status}
+        <p>{stage.artifacts.map(item => artifactUrl ? <a key={item.key} href={artifactUrl(item.path)} target="_blank" rel="noreferrer" style={{ marginRight: '1rem' }}>{item.key}</a> : <span key={item.key}>{item.path} </span>)}</p>
+      </li>)}</ol>
+      {artifactUrl && <a href={artifactUrl('workflow.html')} target="_blank" rel="noreferrer">Open portable workflow and instructions</a>}
+    </details>}
     <details className="profile-resolution" open>
       <summary>Rules and project facts for this drawing</summary>
       {profile ? <>

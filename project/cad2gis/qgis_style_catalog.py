@@ -131,9 +131,9 @@ def point_label_expression(
     """Choose a portable point label without falling back to long asset IDs.
 
     The delivery QGZ references Shapefiles, whose strict field schema does not
-    carry the richer ``DISPLAY_LABEL`` extension.  On a dense IMB layer, use
-    the source house number or source premise name retained by that schema.
-    The choice is structural (density + fields), never country-name based.
+    carry the richer ``DISPLAY_LABEL`` extension.  Every IMB layer uses the
+    source house number or source premise name retained by that schema.
+    A small project can have source names without any formal business CODE.
     """
 
     fields = {str(field) for field in available_fields}
@@ -156,7 +156,7 @@ def point_label_expression(
         return display
 
     code = actual("CODE")
-    if str(layer_name).upper() != "IMB" or int(feature_count) <= 200:
+    if str(layer_name).upper() != "IMB":
         return code or ""
 
     number = actual("NUMERO_VOIE")
@@ -195,10 +195,11 @@ def point_label_show_expression(
 
 
 def point_label_minimum_scale(layer_name: str, feature_count: int) -> float:
-    """Return the most zoomed-out scale for labels on a dense point layer."""
+    """Keep source labels eligible; PAL resolves density in the visible map.
 
-    if str(layer_name).upper() == "IMB" and int(feature_count) > 200:
-        return 2500.0
+    Total project size does not describe the current viewport. A count-based
+    scale gate would hide even isolated source-named premises in a large plan.
+    """
     return 0.0
 
 

@@ -1,0 +1,26 @@
+﻿schema_version: "1.0"
+name: kletek_sidoarjo
+rule_version: DESIGN-GAPS-1.2.0+SIDOARJO.1
+
+carrier:
+  # Same source grammar as the other Indonesian APD sheets: SLING WIRE is the
+  # aerial support and TYPE is AERIEN. This drawing is a retained test sample,
+  # so the profile is a documented rule-development artifact, not a blind result.
+  type_fields: [TYPE]
+  source_subtype_fields: [SOURCE_SUBTYPE]
+  accepted_semantic_statuses: [SOURCE_CONFIRMED]
+  allowed_types:
+    - AERIEN
+  allowed_source_subtypes:
+    - SLING_WIRE
+  require_source_subtype: true
+  require_topology_evidence: true
+  allow_geometry_fallback: false
+  boite_attachment_fallback_m: 2.0
+
+source_scope:
+  reviewed_drawing_sha256: 756F6E5BB4FEB61FED2D86046478E0FB714434628BD0F17DB4D78FEF0B221016
+  review_status: REVIEWED_FOR_DESIGN
+  reviewed_decisions:
+    - SIDOARJO_SLING_WIRE_IS_AN_AERIAL_PHYSICAL_SUPPORT
+    - FAT_ATTACHMENT_MAY_SNAP_TO_A_TOUCHED_CARRIER_WITHIN_2M

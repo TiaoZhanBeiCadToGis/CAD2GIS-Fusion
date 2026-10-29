@@ -125,7 +125,16 @@ def test_real_sdk_stdio_full_dxf_workflow(small_dxf, tmp_path):
             manifest = next(a for a in converted['artifacts'] if a['relative_path'] == 'conversion_manifest.json')
             read = await call(client, 'read_artifact', job_id=converted['job_id'], artifact_id=manifest['artifact_id'])
             assert read['data']['trust'] == 'source_content'
-            assert json.loads(read['data']['text'])['layer_counts'] == converted['result']['summary']['layer_counts']
+            # Real source/workflow evidence can exceed one 16 KiB page. Read
+            # the published cursor contract instead of parsing a JSON fragment.
+            chunks = [read['data']['text']]
+            while read['data']['has_more']:
+                offset = read['data']['next_offset']
+                read = await call(client, 'read_artifact', job_id=converted['job_id'],
+                                  artifact_id=manifest['artifact_id'], offset=offset)
+                assert read['data']['next_offset'] > offset
+                chunks.append(read['data']['text'])
+            assert json.loads(''.join(chunks))['layer_counts'] == converted['result']['summary']['layer_counts']
             resource = await client.read_resource(f"cad2gis://jobs/{converted['job_id']}/manifest")
             assert json.loads(resource.contents[0].text)['ok'] is True
             layer = next(name for name, count in converted['result']['summary']['layer_counts'].items() if count and name in caps['layers'])

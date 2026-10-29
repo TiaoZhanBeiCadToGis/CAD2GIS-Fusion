@@ -1,0 +1,5 @@
+ID-Hutabohu canonical QGIS PASS
+ID-Kletek canonical QGIS PASS
+ID-Lamteh-SF canonical QGIS PASS
+ID-Lamteh-main canonical QGIS PASS
+MA-AGA canonical QGIS PASS

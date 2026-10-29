@@ -794,7 +794,9 @@ class DesignWorkspace:
             ) from exc
         return decision
 
-    def generate_drop_scenario(self, selected_gap_ids: Sequence[str]) -> Scenario:
+    def generate_drop_scenario(
+        self, selected_gap_ids: Sequence[str], *, routing_options: Mapping[str, Any] | None = None,
+    ) -> Scenario:
         """Build and persist one idempotent, review-only premise-drop scenario."""
 
         package, conversion, profile = self._load_or_freeze_input()
@@ -816,6 +818,7 @@ class DesignWorkspace:
                 selected_gap_ids,
                 profile,
                 gap_decisions=latest_decisions,
+                routing_options=routing_options,
             )
         except (TypeError, ValueError) as exc:
             raise DesignWorkspaceError("DROP_SCENARIO_INVALID", str(exc)) from exc

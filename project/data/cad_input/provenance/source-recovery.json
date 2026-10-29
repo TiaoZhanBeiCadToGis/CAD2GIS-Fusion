@@ -1,0 +1,46 @@
+[
+  {
+    "filename": "APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.dwg",
+    "commit": "8794437",
+    "git_blob": "a2f224eb8a5708afc4003fcd75d20cefd2214b3a",
+    "sha256": "557e01413c394421c55709ce94b091793196bee1ec0452c46f69a72e4e815557",
+    "bytes": 1755055,
+    "baseline_sha_matches": [
+      "hutabohu"
+    ],
+    "provenance": "local supplied Git repository history; not a new web download"
+  },
+  {
+    "filename": "APD - KELURAHAN LAMTEH DAYAH ACEH - SF.dwg",
+    "commit": "8794437",
+    "git_blob": "28d6eb87410aea188d007c796181865df689abe4",
+    "sha256": "5b0872935a070cac9b3969811799d229bb48e534085254930263d526db9c5735",
+    "bytes": 4848807,
+    "baseline_sha_matches": [
+      "lamteh_sf"
+    ],
+    "provenance": "local supplied Git repository history; not a new web download"
+  },
+  {
+    "filename": "APD - KELURAHAN LAMTEH DAYAH ACEH.dwg",
+    "commit": "8794437",
+    "git_blob": "91e17355e6457230f288331597b05ae6497d3d04",
+    "sha256": "d71ad87e6c0c81811725cf6238dd883621f0d09c03815c81eebd067eec1f8e78",
+    "bytes": 5253009,
+    "baseline_sha_matches": [
+      "lamteh_main"
+    ],
+    "provenance": "local supplied Git repository history; not a new web download"
+  },
+  {
+    "filename": "APD - KLETEK RW 05 SIDOARJO.dwg",
+    "commit": "8794437",
+    "git_blob": "bbb785de051e0abe8202917f59461c68747f07e1",
+    "sha256": "756f6e5bb4feb61fed2d86046478e0fb714434628bd0f17db4d78fef0b221016",
+    "bytes": 308753,
+    "baseline_sha_matches": [
+      "kletek"
+    ],
+    "provenance": "local supplied Git repository history; not a new web download"
+  }
+]

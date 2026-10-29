@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="2" failures="0" skipped="0" tests="12" time="1604.857" timestamp="2026-10-28T23:33:27.807448+08:00" hostname="ZRBexplorer"><testcase classname="tests.commands.test_current_design" name="test_install_rebinds_real_readers_preserves_facts_and_reopens" time="379.623" /><testcase classname="tests.commands.test_planning_project" name="test_invalid_manual_scope_has_no_publication[before_proposal_digest-FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF]" time="180.687" /><testcase classname="tests.commands.test_current_chain" name="test_installed_candidate_lock_flows_into_next_real_partial_copy[False]" time="876.763" /><testcase classname="tests.commands.test_coordinated_locks" name="test_root_and_materialized_mixed_origins_release_and_undo_together" time="527.848" /><testcase classname="tests.commands.test_planning_project" name="test_approved_manual_generation_reopens_sealed_result_without_algorithms" time="300.534" /><testcase classname="tests.commands.test_coordinated_locks" name="test_materialized_shared_release_and_inverse_restore_original_protection" time="617.033" /><testcase classname="tests.commands.test_planning_project" name="test_manual_position_reaches_real_nodes_and_restart_reuses_upstream" time="412.247" /><testcase classname="tests.commands.test_planning_project" name="test_unadapted_root_native_review_cannot_be_erased_by_shared_override[REJECT]" time="227.472" /><testcase classname="tests.commands.test_current_chain" name="test_installed_candidate_lock_flows_into_next_real_partial_copy[True]" time="0.002"><error message="failed on setup with &quot;worker 'gw1' crashed while running 'tests/commands/test_current_chain.py::test_installed_candidate_lock_flows_into_next_real_partial_copy[True]'&quot;">worker 'gw1' crashed while running 'tests/commands/test_current_chain.py::test_installed_candidate_lock_flows_into_next_real_partial_copy[True]'</error></testcase><testcase classname="tests.test_qgis_plugin_adapter" name="test_main_plugin_owns_topology_action_and_lifecycle_is_idempotent" time="0.003" /><testcase classname="tests.commands.test_incremental_lock_scope" name="test_materialized_stage_lock_cannot_be_released_through_an_older_source" time="307.826" /><testcase classname="pytest" name="internal" time="0.000"><error message="internal error">Traceback (most recent call last):
+  File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\_pytest\main.py", line 330, in wrap_session
+    session.exitstatus = doit(config, session) or 0
+                         ^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\_pytest\main.py", line 384, in _main
+    config.hook.pytest_runtestloop(session=session)
+  File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\pluggy\_caller.py", line 197, in __call__
+    return self._hookexec(
+           ^^^^^^^^^^^^^^^
+  File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\pluggy\_manager.py", line 183, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\pluggy\_execution.py", line 195, in _multicall
+    raise exception
+  File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\pluggy\_execution.py", line 167, in _multicall
+    teardown.throw(exception)
+  File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\_pytest\logging.py", line 816, in pytest_runtestloop
+    return (yield)  # Run all the tests.
+            ^^^^^
+  File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\pluggy\_execution.py", line 167, in _multicall
+    teardown.throw(exception)
+  File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\_pytest\terminal.py", line 708, in pytest_runtestloop
+    result = yield
+             ^^^^^
+  File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\pluggy\_execution.py", line 147, in _multicall
+    res = hook_impl.function(*args)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\xdist\dsession.py", line 138, in pytest_runtestloop
+    self.loop_once()
+  File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\xdist\dsession.py", line 163, in loop_once
+    call(**kwargs)
+  File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\xdist\dsession.py", line 266, in worker_errordown
+    self._clone_node(node)
+  File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\xdist\dsession.py", line 395, in _clone_node
+    clone = self.nodemanager.setup_node(spec, self.queue.put)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\xdist\workermanage.py", line 106, in setup_node
+    gw = self.group.makegateway(spec)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\execnet\multi.py", line 154, in makegateway
+    gw = gateway_bootstrap.bootstrap(io, spec)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\execnet\gateway_bootstrap.py", line 88, in bootstrap
+    bootstrap_import(io, spec)
+  File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\execnet\gateway_bootstrap.py", line 36, in bootstrap_import
+    s = io.read(1)
+        ^^^^^^^^^^
+  File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\execnet\gateway_base.py", line 536, in read
+    raise EOFError("expected %d bytes, got %d" % (numbytes, len(buf)))
+EOFError: expected 1 bytes, got 0</error></testcase></testsuite></testsuites>

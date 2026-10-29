@@ -2,12 +2,14 @@
 from __future__ import annotations
 
 import ipaddress
+import hashlib
 import json
 import os
 from pathlib import Path
 import re
 import shutil
 import subprocess
+import zipfile
 from urllib.parse import urlsplit
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -16,7 +18,7 @@ ID_PATTERN = re.compile(r"^[a-z][a-z0-9-]{1,63}$")
 
 
 def project_path(item: dict) -> Path:
-    root = (PROJECT_ROOT / "data/gallery").resolve()
+    root = (PROJECT_ROOT / ("data/cad_input/deliveries" if item.get("corpus_id") else "data/gallery")).resolve()
     path = (PROJECT_ROOT / item["project_path"]).resolve()
     if not path.is_relative_to(root) or path.suffix.lower() != ".qgz":
         raise ValueError("Gallery project is outside its managed data directory")
@@ -31,8 +33,41 @@ def package_path(item: dict) -> Path:
     return REPO_ROOT / "web/public/media/gallery" / f"{item['id']}.zip"
 
 
+def prepare_project(item: dict) -> Path:
+    """Expand a versioned distribution snapshot only when it is opened."""
+    path = project_path(item)
+    if path.is_file() or item.get('corpus_id') or not item.get('package_sha256'):
+        return path
+    package = package_path(item)
+    if hashlib.sha256(package.read_bytes()).hexdigest() != item['package_sha256']:
+        raise ValueError('Gallery package checksum mismatch')
+    from .design.locking import interprocess_lock
+    folder = path.parent
+    folder.mkdir(parents=True, exist_ok=True)
+    with interprocess_lock(folder / '.extract.lock'):
+        if path.is_file():
+            return path
+        with zipfile.ZipFile(package) as archive:
+            members = []
+            for member in archive.infolist():
+                relative = Path(member.filename)
+                if not relative.parts or relative.parts[0] != item['id']:
+                    raise ValueError('Unexpected gallery package root')
+                target = (folder / Path(*relative.parts[1:])).resolve()
+                if not target.is_relative_to(folder.resolve()):
+                    raise ValueError('Gallery package escapes its directory')
+                if not member.is_dir():
+                    members.append((member, target))
+            # Publish the entry project last so interrupted expansion is retryable.
+            for member, target in sorted(members, key=lambda pair: pair[1] == path):
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(archive.read(member))
+    return path
+
+
 def load_catalog() -> dict:
-    document = json.loads((PROJECT_ROOT / "config/deliverable_gallery.json").read_text(encoding="utf-8"))
+    current = PROJECT_ROOT / "data/cad_input/current.json"
+    document = current_catalog(current) if current.is_file() else json.loads((PROJECT_ROOT / "config/deliverable_gallery.json").read_text(encoding="utf-8"))
     seen = set()
     for item in document["items"]:
         identifier = item["id"]
@@ -41,6 +76,37 @@ def load_catalog() -> dict:
         seen.add(identifier)
         project_path(item)
     return document
+
+
+def current_catalog(current: Path) -> dict:
+    """Read the published corpus on every request; never substitute older results."""
+    corpus = json.loads(current.read_text(encoding="utf-8"))
+    items = []
+    for row in corpus["drawings"]:
+        identifier = row["id"]
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", identifier):
+            raise ValueError("Invalid corpus identifier")
+        item = dict(id=identifier.lower(), corpus_id=identifier,
+                    project_path=f"data/cad_input/{row['delivery']}/FiberWeave.qgz")
+        folder = project_path(item).parent
+        manifest_bytes = (folder / "conversion_manifest.json").read_bytes()
+        manifest = json.loads(manifest_bytes)
+        validation = json.loads((folder / "qgis-validation.json").read_text(encoding="utf-8"))
+        source_hash = manifest["source"]["sha256"].lower()
+        if source_hash != row["source_sha256"].lower() or validation.get("source_sha256", "").lower() != source_hash:
+            raise ValueError("Gallery source binding mismatch")
+        if not validation.get("passed"):
+            raise ValueError("Gallery delivery has not passed validation")
+        version = hashlib.sha256(manifest_bytes + (folder / "FiberWeave.qgz").read_bytes()
+                                 + (folder / "qgis-preview.png").read_bytes()).hexdigest()
+        item.update(title=Path(manifest["source"]["name"]).stem,
+                    subtitle=identifier, region="Morocco" if identifier.startswith("MA-") else "Indonesia",
+                    category="Current delivery", status="Converted", crs=validation.get("data_crs"),
+                    description="Current eight-layer delivery, original CAD evidence and registration review.",
+                    phase=corpus.get("phase"), revision=version, source_sha256=source_hash,
+                    validated=True, layer_count=validation.get("layer_count"))
+        items.append(item)
+    return dict(schema_version=2, generated_at=corpus.get("phase"), items=items)
 
 
 def find_item(identifier: str) -> dict:
@@ -56,11 +122,18 @@ def _missing(identifier: str):
 def public_item(item: dict) -> dict:
     # Keep build inputs and absolute paths out of HTTP responses.
     public = {key: value for key, value in item.items() if key not in {"project_path", "source_project", "extras"}}
-    public.update(available=project_path(item).is_file(),
+    public.update(available=project_path(item).is_file() or (bool(item.get('package_sha256')) and package_path(item).is_file()),
                   download_available=package_path(item).is_file(),
                   preview_url=f"/media/gallery/{item['id']}.png",
                   download_url=f"/media/gallery/{item['id']}.zip",
                   open_url=f"/api/gallery/{item['id']}/open")
+    if item.get('drawing_id'):
+        public['review_url'] = f"/api/delivery-review/gallery/{item['id']}/ui"
+    if item.get("corpus_id"):
+        base = f"/api/delivery-review/corpus/{item['corpus_id']}"
+        public.update(preview_url=f"/api/gallery/{item['id']}/preview?v={item['revision']}",
+                      download_url=f"/api/gallery/{item['id']}/download",
+                      download_available=project_path(item).is_file(), review_url=base + "/ui")
     return public
 
 
@@ -101,7 +174,7 @@ def is_loopback(host: str | None) -> bool:
 
 
 def launch_project(item: dict) -> int:
-    path = project_path(item)
+    path = prepare_project(item)
     if not path.is_file():
         raise FileNotFoundError("The portable gallery project is missing. Reinstall the complete web package.")
     executable = qgis_executable()

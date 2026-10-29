@@ -655,6 +655,12 @@ class RuleEngine:
         再拼接图层名+块名做联合匹配(防嵌入式关键词如 TITLE_BLOCK 漏网)。
         """
         patterns = self.tables.get("ignored_name_patterns", []) or []
+        attrs = getattr(prim, 'block_attrs', {}) or {}
+        contract = attrs.get('sheet_source_contract') or {}
+        if (attrs.get('layout_role') == 'PHYSICAL'
+                and contract.get('rule') == 'sheet_legend_width_and_pole_witness_v1'
+                and contract.get('source_sha256')):
+            return False
         # 预处理器会把“看起来像业务线、实际属于制图辅助元素”的对象
         # 明确标为版面角色。这里必须与预处理器共享完整角色集合，否则
         # 标记虽然写入了 prim，仍会落入 geometry fallback 并进入 GPKG。
@@ -677,6 +683,12 @@ class RuleEngine:
         # 再拼接块名做联合检测（防 TITLE_BLOCK 等嵌入式关键词）
         block_name = getattr(prim, "block_name", "") or ""
         if block_name:
+            # Vendor block libraries can retain a "Title Block...$Anonymous"
+            # namespace on genuine equipment. An evidence-bound exact layer
+            # rule may override that name only; spatial roles and ignored layer
+            # names above still win. Do not explode one symbol into its parts.
+            if match_by_profile_layer(prim, self.profile_layer_rules).matched:
+                return False
             name = f"{layer} {block_name}"
             if any(re.search(pat, name) for pat in patterns):
                 return True
@@ -697,6 +709,10 @@ class RuleEngine:
         # 版面要素预过滤(图框/图例/指北针等),优先于所有匹配
         if self._is_ignored(prim):
             return RuleMatch(matched=False, match_type="ignored_layout")
+        contract = (getattr(prim,'block_attrs',{}) or {}).get('sheet_source_contract') or {}
+        if contract.get('rule') == 'sheet_legend_width_and_pole_witness_v1' and contract.get('source_sha256'):
+            return RuleMatch(matched=True, match_type='exact_layer', target_code=contract['target_code'],
+                             target_name=contract['target'], mapping_type='1:1')
         m = match_by_profile_layer(
             prim, self.profile_layer_rules
         )

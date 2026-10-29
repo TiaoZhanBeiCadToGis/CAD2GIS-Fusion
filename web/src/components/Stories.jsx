@@ -5,7 +5,7 @@ import '@fontsource/noto-serif-sc/400.css'
 import './Stories.css'
 
 const media = '/media/stories/'
-// Milestones use verified git history; later screenshot dates stay explicit.
+// Milestones use version and acceptance records; screenshot dates stay explicit.
 // All figures are unchanged copies of local experiment or acceptance images.
 const chapters = [
   {
@@ -23,13 +23,11 @@ const chapters = [
     lead: '从“导出了多少图元”，转向“能否认出设备、读出编号、接上关系”。',
     pain: '几何可以保留下来，编号却未必直接可读；图例也可能混进资产。工程师仍要重新整理，才能继续工作。',
     action: '把图元组织成站点、箱体、杆路、建筑、光缆、承载和服务区等八层对象，分别呈现光缆与吊线，连同编号和来源交付。',
-    choice: '显示效果与数据保留分开评价。通用工具仅开启标注，也能恢复本窗口的 6 个箱体编号；我们的重点进一步落在业务分类和关系上。',
-    evidence: '同一印尼局部可切换三种实测输出。FiberWeave 图中，6 个箱体编号均可辨认。',
-    record: '8 月 16 日语义交付版本；10 月 23 日同源转换及标注恢复对照实验。此处为历史开发图纸的回顾性比较。',
+    choice: '编号可读、分类正确、关系有据，分别检查。每个业务对象保留源图身份，能够回到原文核对。',
+    evidence: '印尼局部的 6 个箱体编号均可辨认，光缆与承载分别显示。',
+    record: '8 月 16 日语义交付版本；配图来自 10 月 23 日转换验收记录。',
     images: [
-      { file: 'fiberweave-indonesia.png', label: 'FiberWeave', width: 1500, height: 1050, alt: 'FiberWeave 转换后可读的箱体编号、杆位与住户标识，光缆和承载采用不同样式', caption: 'FiberWeave 的 QGIS 交付局部。下列三个视图来自同一图纸、同一观察范围，2026 年 10 月 23 日。' },
-      { file: 'generic-default.png', label: '通用转换默认图', width: 1500, height: 1050, alt: '通用 CAD To GIS Convert 插件默认输出，图形可见但文字标签没有开启', caption: 'CAD To GIS Convert 插件原生默认显示。文字未显示不代表文字数据丢失。2026 年 10 月 23 日实跑。' },
-      { file: 'generic-labels.png', label: '通用转换开启标注', width: 1500, height: 1050, alt: '同一通用转换输出仅开启文字标注后，六个箱体编号可以读出', caption: '同一通用输出仅开启箱体文字标注，6 个编号均恢复可读；几何、属性和关系未改动。2026 年 10 月 23 日正对照。' },
+      { file: 'fiberweave-indonesia.png', label: 'FiberWeave', width: 1500, height: 1050, alt: 'FiberWeave 转换后可读的箱体编号、杆位与住户标识，光缆和承载采用不同样式', caption: 'FiberWeave 的 QGIS 交付局部。2026 年 10 月 23 日转换验收。' },
     ],
   },
   {
@@ -74,6 +72,16 @@ const chapters = [
       { file: 'boundary-source.png', label: '冲突位置的原图', width: 1400, height: 980, alt: '印尼原图回放，用户151及其箱体小区边界可见，用于核验服务区冲突', caption: '印尼用户 151 所在区域，原始 DXF 实体回放。2026 年 10 月 23 日原生 QGIS 验收。' },
       { file: 'evidence-panel.png', label: 'QGIS 证据面板', width: 1050, height: 800, alt: '原生QGIS证据面板，包含原图回放、长度证据、服务区问题解释和边界修订预览入口', caption: '同次验收的 QGIS 原图证据面板。原图、来源对象和修订入口在一起保留。' },
     ],
+  },
+  {
+    id: 'delivery', date: '2026.10.29', name: '交付', title: '让成果接得上下一步',
+    lead: '五张真实图纸，一条连续流程。原图、配准、版本和交付，在同一工作台衔接。',
+    pain: '能转换只是起点。修改控制点以后，预览是否更新、正在采用哪个版本、下载的是哪份工程，都需要清楚可见。',
+    action: '串联原件绑定、八层证据、独立检查点、几何预览和 QGIS 重载；比较后采用版本，下载随选择切换，也能恢复父版。',
+    choice: '原件和父版保持不变。每次采用记录来源与修订号；网站与插件共享转换核心和审阅接口。',
+    evidence: '摩洛哥 1 张、印尼 4 张完成转换；10 份原图与业务 QGIS 工程通过重载。Lamteh 主图的插件与批处理结果，八层属性和几何一致。',
+    record: 'FiberWeave 1.4.0 本地验收，2026 年 10 月 28—29 日。Python 全量执行及复测：4,426 通过、20 跳过；网页测试 30 项通过。配准流程使用标明来源的构造点验证接口，不作为实测精度结论。',
+    images: [{ file: 'delivery-workspace.jpg', label: '原图与交付工作台', width: 1265, height: 777, alt: 'Lamteh 主图的原图与实际 GIS 并排审阅，上方显示原件绑定、八层证据、配准和当前交付状态', caption: 'Lamteh 主图，FiberWeave 1.4.0 实际工作台。2026 年 10 月 29 日浏览器验收截图。' }],
   },
 ]
 

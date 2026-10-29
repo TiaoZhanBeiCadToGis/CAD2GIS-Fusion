@@ -285,3 +285,146 @@ def test_confirmed_geographic_output_uses_recorded_local_metric_working_crs():
     assert route.working_crs == "EPSG:32631"
     assert route.length_m is not None and route.length_m > 1_000_000
     assert list(route.geometry.coords)[-1] == (10.0, 2.0)
+
+
+def test_explicit_shortest_policy_minimizes_total_length_without_changing_default():
+    graph = EvidenceNetworkGraph.from_input(supported_package(), routing_profile())
+    reused = graph.shortest_supported_route("BOITE:B-1", "IMB:I-1")
+    shortest = graph.shortest_supported_route(
+        "BOITE:B-1", "IMB:I-1", routing_options={"route_policy": "SHORTEST_VALID"},
+    )
+    assert reused.length_m == pytest.approx(12)
+    assert shortest.length_m == pytest.approx(104 ** .5)
+    assert shortest.support_ids == ("PTECH:P-ROOT",)
+    assert shortest.cost_components["free_span_m"] == pytest.approx(104 ** .5)
+    assert shortest.cost_components["existing_carrier_m"] == 0
+
+
+def test_maximum_free_span_changes_the_shortest_legal_route():
+    graph = EvidenceNetworkGraph.from_input(supported_package(), routing_profile())
+    route = graph.shortest_supported_route("BOITE:B-1", "IMB:I-1", routing_options={
+        "route_policy": "SHORTEST_VALID", "max_free_span_m": 6,
+    })
+    assert route.support_ids == ("PTECH:P-ROOT", "PTECH:P-MID")
+    assert route.length_m == pytest.approx(5 + 29 ** .5)
+    assert any("MAX_FREE_SPAN" in d.get("reasons", []) for d in route.diagnostics)
+
+
+def test_total_length_and_free_span_constraints_return_explicit_no_route():
+    route = EvidenceNetworkGraph.from_input(supported_package(), routing_profile()).shortest_supported_route(
+        "BOITE:B-1", "IMB:I-1", routing_options={
+            "route_policy": "SHORTEST_VALID", "max_free_span_m": 3, "max_total_length_m": 11,
+        },
+    )
+    assert route.geometry is None
+    assert set(route.blocking_inputs) == {"MAX_FREE_SPAN", "MAX_TOTAL_LENGTH"}
+
+
+def test_forbidden_area_blocks_carrier_and_free_span_without_joining_a_crossing():
+    route = EvidenceNetworkGraph.from_input(supported_package(), routing_profile()).shortest_supported_route(
+        "BOITE:B-1", "IMB:I-1", routing_options={
+            "forbidden_crs": "EPSG:32631",
+            "forbidden_areas": [{"id": "road-cut", "wkt": "POLYGON ((6 -1, 9 -1, 9 3, 6 3, 6 -1))"}],
+        },
+    )
+    assert route.geometry is None
+    assert route.blocking_inputs == ("FORBIDDEN_AREA",)
+    assert any(d.get("source_object_id") == "INFRASTRUCTURE:INF-B" for d in route.diagnostics)
+    assert all("INF-C" not in str(d.get("source_object_ids", [])) for d in route.diagnostics)
+
+
+@pytest.mark.parametrize("crs", [None, "EPSG:4326"])
+def test_forbidden_area_requires_explicit_matching_input_crs(crs):
+    route = EvidenceNetworkGraph.from_input(supported_package(), routing_profile()).shortest_supported_route(
+        "BOITE:B-1", "IMB:I-1", routing_options={
+            "forbidden_crs": crs,
+            "forbidden_areas": [{"id": "worksite", "wkt": "POLYGON ((6 -1, 9 -1, 9 3, 6 3, 6 -1))"}],
+        },
+    )
+    assert route.geometry is None
+    assert route.blocking_inputs == ("FORBIDDEN_AREA_CRS",)
+
+
+def test_balanced_policy_without_weights_is_explicitly_unavailable():
+    route = EvidenceNetworkGraph.from_input(supported_package(), routing_profile()).shortest_supported_route(
+        "BOITE:B-1", "IMB:I-1", routing_options={"route_policy": "BALANCED"},
+    )
+    assert route.geometry is None
+    assert route.blocking_inputs == ("ROUTE_POLICY_WEIGHTS",)
+
+
+def test_boite_attachment_fallback_is_profile_scoped_and_recorded():
+    package = supported_package()
+    package.layers["BOITE"].loc[0, "CODE_PTC"] = None
+    package.layers["BOITE"].loc[0, "geometry"] = Point(1.0, 1.0)
+    profile = routing_profile()
+
+    strict = EvidenceNetworkGraph.from_input(package, profile).shortest_supported_route(
+        "BOITE:B-1", "IMB:I-1"
+    )
+    assert strict.blocking_inputs == ("BOITE_SUPPORT_RELATION",)
+    assert strict.boite_attachment is None
+
+    profile["carrier"]["boite_attachment_fallback_m"] = 0.5
+    narrow = EvidenceNetworkGraph.from_input(package, profile).shortest_supported_route(
+        "BOITE:B-1", "IMB:I-1"
+    )
+    assert narrow.blocking_inputs == ("BOITE_SUPPORT_RELATION",)
+
+    profile["carrier"]["boite_attachment_fallback_m"] = 2.0
+    route = EvidenceNetworkGraph.from_input(package, profile).shortest_supported_route(
+        "BOITE:B-1", "IMB:I-1"
+    )
+    assert route.blocking_inputs == ()
+    assert route.boite_attachment["method"] == "INFERRED_NEAREST_CARRIER"
+    assert route.boite_attachment["distance_m"] == pytest.approx(1.0)
+    assert route.boite_attachment["support_id"] in {"PTECH:P-ROOT", "PTECH:P-MID"}
+    assert any(item.get("kind") == "BOITE_ATTACHMENT" for item in route.diagnostics)
+
+
+def test_explicit_pole_reference_is_still_the_preferred_attachment():
+    route = EvidenceNetworkGraph.from_input(
+        supported_package(), routing_profile()
+    ).shortest_supported_route("BOITE:B-1", "IMB:I-1")
+
+    assert route.boite_attachment == {
+        "method": "SOURCE_POLE_REFERENCE",
+        "support_id": "PTECH:P-ROOT",
+        "distance_m": 0.0,
+        "carrier_ids": ["INFRASTRUCTURE:INF-A"],
+    }
+
+
+def test_profile_rejects_invalid_attachment_tolerance(tmp_path):
+    from cad2gis.design.gap_analysis import GapAnalysisError
+
+    path = tmp_path / "profile.yaml"
+    path.write_text(
+        "schema_version: '1.0'\nname: probe\nrule_version: probe\n"
+        "carrier:\n  boite_attachment_fallback_m: -1\n",
+        encoding="utf8",
+    )
+    with pytest.raises(GapAnalysisError):
+        load_design_profile(path)
+
+
+def test_forbidden_carrier_edge_uses_a_longer_recorded_detour_when_span_is_bounded():
+    package = supported_package()
+    frame = package.layers["INFRASTRUCTURE"]
+    frame.loc[len(frame)] = {
+        "CODE": "INF-DETOUR", "HANDLE": "H-DETOUR", "TYPE": "AERIEN",
+        "SPECIFICATION": "SLING_WIRE", "ORIGINE": "P-ROOT", "EXTREMITE": "P-NEAR",
+        "TOPOLOGY_STATUS": "SNAPPED", "SEMANTIC_STATUS": "SOURCE_CONFIRMED",
+        "geometry": LineString([(0, 0), (0, -5), (10, -5), (10, 0)]),
+    }
+    route = EvidenceNetworkGraph.from_input(package, routing_profile()).shortest_supported_route(
+        "BOITE:B-1", "IMB:I-1", routing_options={
+            "route_policy": "SHORTEST_VALID", "max_free_span_m": 3,
+            "forbidden_crs": "EPSG:32631",
+            "forbidden_areas": [{"id": "road-cut", "wkt": "POLYGON ((6 -1, 9 -1, 9 1, 6 1, 6 -1))"}],
+        },
+    )
+    assert route.blocking_inputs == ()
+    assert route.length_m == pytest.approx(22)
+    assert "INFRASTRUCTURE:INF-DETOUR" in route.source_object_ids
+    assert "INFRASTRUCTURE:INF-B" not in route.source_object_ids

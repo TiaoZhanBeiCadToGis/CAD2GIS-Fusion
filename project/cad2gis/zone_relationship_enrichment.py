@@ -481,6 +481,14 @@ def enrich_zone_relationships(
     decision = text(settings.get("decision_source"))
     if not settings.get("enabled") or not decision:
         return report
+    from .service_zone_identity import is_service_range
+    ranges = [item for item in features if is_service_range(item)]
+    if ranges:
+        regular = [item for item in features if not is_service_range(item)]
+        report = enrich_zone_relationships(regular, config)
+        features[:] = regular + ranges
+        report['source_service_ranges_excluded_from_pm_identity'] = len(ranges)
+        return report
     decision_ref = f"PROFILE_REVIEW:{decision}"
     sites = _service_sites(features, settings)
     if not sites:

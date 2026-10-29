@@ -375,6 +375,96 @@ class TestFieldTypeAlignment:
         assert al.get("COMPL_VOIE") == "COMPLEMENT_VOIE"
 
 
+def _site(code, site_type="PM", x=0.0, y=0.0):
+    return GISFeature(handle=f"s-{code}", feature_type="站点", standard_code="4102011",
+                      layer="SITE", instance_id=code, geometry=Point(x, y),
+                      fixed_props={"CODE": code, "TYPE": site_type})
+
+
+def _service_range(code, coords, handle=None):
+    return GISFeature(handle=handle or f"z-{code}", feature_type="服务范围",
+                      standard_code="4304011", layer="ZPM",
+                      geometry=Polygon(coords),
+                      fixed_props={"CODE": code,
+                                   "ZONE_GENERATION_RULE": "SOURCE_SERVICE_ZONE_DELIVERY_V1"})
+
+
+class TestSourceServiceRangeApplicability:
+    """A source FAT range must not be reported as a missing formal PM zone.
+
+    The delivery intentionally keeps FAT service ranges in ZPM when no
+    authoritative PM boundary exists. The checker may warn, but it must not
+    turn "no PM boundary observed" into a formal partition error, and it must
+    not hide genuine disconnection or formal overlaps.
+    """
+
+    def test_service_range_only_zpm_is_a_warning_not_a_formal_partition_error(self):
+        site = _site("PM-1")
+        zone = _service_range("FAT-AREA-01", [(0, 0), (4, 0), (4, 4), (0, 4)])
+        checker = DesignChecker()
+        _, items = checker.check_all({"SITE": [site], "ZPM": [zone]})
+        presence = [it for it in items if it.rule_id == "5.10"]
+        assert presence, "缺少 PM 分区的现状必须保留为可审阅项"
+        assert all(it.severity == "WARNING" for it in presence)
+        assert any(it.detail and it.detail.get("source_service_range_is_not_pm_boundary")
+                   for it in presence)
+        assert not any(it.severity == "ERROR" and it.rule_id == "5.10" for it in items)
+
+    def test_formal_zone_still_reports_missing_pm_as_error(self):
+        site = _site("PM-1")
+        zone = GISFeature(handle="z-formal", feature_type="ZPM", standard_code="4304011",
+                          layer="ZPM", geometry=Polygon([(0, 0), (4, 0), (4, 4), (0, 4)]),
+                          fixed_props={"CODE": "PM-9", "REF_SRO": "PM-9"})
+        checker = DesignChecker()
+        _, items = checker.check_all({"SITE": [site], "ZPM": [zone]})
+        errors = [it for it in items if it.rule_id == "5.10" and it.severity == "ERROR"]
+        assert errors, "正式 ZPM 与 PM 编号不一致时仍必须报错"
+
+    def test_uncoded_cable_with_pm_endpoint_is_not_reported_as_no_outgoing_cable(self):
+        site = _site("PM-1")
+        box = GISFeature(handle="b1", feature_type="箱体", standard_code="4103011",
+                         layer="BOITE", instance_id="BPE-1", geometry=Point(9, 0),
+                         fixed_props={"CODE": "BPE-1", "TYPE": "BPE"})
+        cable = GISFeature(handle="c1", feature_type="光缆", standard_code="4203011",
+                           layer="CABLE", geometry=LineString([(0, 0), (9, 0)]),
+                           fixed_props={"ORIGINE": "PM-1", "EXTREMITE": "BPE-1"})
+        checker = DesignChecker()
+        _, items = checker.check_all(
+            {"SITE": [site], "BOITE": [box], "CABLE": [cable]},
+            endpoint_tolerance=1.0,
+        )
+        no_outgoing = [it for it in items if it.rule_id == "5.30"]
+        assert no_outgoing and all(it.severity == "WARNING" for it in no_outgoing)
+        assert all(it.detail and it.detail.get("connected_role_unstated") for it in no_outgoing)
+
+    def test_pm_without_any_cable_still_reports_missing_distribution(self):
+        site = _site("PM-1")
+        checker = DesignChecker()
+        _, items = checker.check_all({"SITE": [site]})
+        no_outgoing = [it for it in items if it.rule_id == "5.30"]
+        assert no_outgoing and all(it.severity == "ERROR" for it in no_outgoing)
+
+    def test_overlapping_source_ranges_warn_but_formal_overlap_stays_error(self):
+        first = _service_range("FAT-AREA-01", [(0, 0), (4, 0), (4, 4), (0, 4)], handle="z1")
+        second = _service_range("FAT-AREA-02", [(2, 0), (6, 0), (6, 4), (2, 4)], handle="z2")
+        checker = DesignChecker()
+        _, items = checker.check_all({"ZPM": [first, second]})
+        overlaps = [it for it in items if it.rule_id == "6.10"]
+        assert overlaps and all(it.severity == "WARNING" for it in overlaps)
+        assert all(it.detail.get("source_service_range") for it in overlaps)
+
+        formal_one = GISFeature(handle="f1", feature_type="ZPM", standard_code="4304011",
+                                layer="ZPM", geometry=Polygon([(0, 0), (4, 0), (4, 4), (0, 4)]),
+                                fixed_props={"CODE": "A", "REF_SRO": "A"})
+        formal_two = GISFeature(handle="f2", feature_type="ZPM", standard_code="4304011",
+                                layer="ZPM", geometry=Polygon([(2, 0), (6, 0), (6, 4), (2, 4)]),
+                                fixed_props={"CODE": "B", "REF_SRO": "B"})
+        checker = DesignChecker()
+        _, items = checker.check_all({"ZPM": [formal_one, formal_two]})
+        overlaps = [it for it in items if it.rule_id == "6.10"]
+        assert overlaps and all(it.severity == "ERROR" for it in overlaps)
+
+
 class TestSubtypeValueDomain:
     """扩展后 Type boite.csv 含新子类型(FDT/CLOSURE/SLIMBOX 等)"""
 

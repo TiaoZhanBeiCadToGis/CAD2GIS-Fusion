@@ -186,7 +186,12 @@ def classify_annotation(text: str) -> Tuple[str, Dict[str, str]]:
         return "unknown", {}
     text = text.strip()
     for category, pattern, field in _CLASSIFICATION_RULES:
-        m = pattern.search(text)
+        matches = pattern.finditer(text)
+        # Pipe diameter/material notation is not an asset identifier. A
+        # generic alphanumeric regex otherwise promotes nearby DN400/PVC110
+        # labels to repeated official CODEs on unrelated telecom routes.
+        m = next((match for match in matches if category != 'id_number' or not re.fullmatch(
+            r'(?:DN|DE|PVC|HDPE|PE|BD|D)\d+(?:\.\d+)?', match.group(1), re.I)), None)
         if m:
             return category, {field: m.group(1)}
     return "unknown", {"raw_text": text}

@@ -34,7 +34,10 @@ try {
     }
 } finally { $archive.Dispose() }
 New-Item -ItemType Directory -Path $stageRoot -Force | Out-Null
-Expand-Archive -LiteralPath $package -DestinationPath $stageRoot
+# Windows PowerShell's Expand-Archive is slow on a ~1,850-entry plugin bundle
+# and can abort while cleaning extracted items. The .NET extractor validates
+# entry names above and copies the same archive atomically into the stage.
+[IO.Compression.ZipFile]::ExtractToDirectory($package, $stageRoot)
 $entrySource = Get-Content -LiteralPath (Join-Path $staged '__init__.py') -Raw -Encoding UTF8
 if ($entrySource -notmatch '(?m)^def classFactory\(iface\):') { throw 'Plugin classFactory entry is invalid; existing installation unchanged.' }
 New-Item -ItemType Directory -Path $pluginsRoot -Force | Out-Null

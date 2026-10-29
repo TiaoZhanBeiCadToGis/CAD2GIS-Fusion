@@ -175,7 +175,14 @@ def _service_finding(
             label for label in labels
             if sum(area.geometry.covers(label.geometry) for area in spatial_areas) != 1
         ]
-        if any(len(matches) > 1 for _, matches in ambiguous_areas):
+        evidence.extend(
+            f"SERVICE_AREA_CANDIDATES:{area.handle}:"
+            + ",".join(sorted(str(device.handle) for device in matches))
+            for area, matches in ambiguous_areas
+        )
+        evidence.extend(f"SERVICE_LABEL_RELATION_UNRESOLVED:{label.handle}" for label in unmatched_labels)
+        defer_uniqueness = bool(settings.get("defer_relation_uniqueness_to_resolver", False))
+        if any(len(matches) > 1 for _, matches in ambiguous_areas) and not defer_uniqueness:
             status = CapabilityStatus.CONFLICTING
             reasons = ("AREA_WITH_MULTIPLE_SERVICE_DEVICES",)
         elif (
@@ -192,7 +199,11 @@ def _service_finding(
             reasons = ("CAPABILITY_AUTHORIZATION_REQUIRED",)
         else:
             status = CapabilityStatus.AVAILABLE
-            reasons = ("COMPLETE_UNIQUE_SERVICE_EVIDENCE",)
+            reasons = (
+                ("SOURCE_SERVICE_EVIDENCE_READY", "SERVICE_RELATION_UNIQUENESS_DEFERRED")
+                if defer_uniqueness and (ambiguous_areas or unmatched_labels)
+                else ("COMPLETE_UNIQUE_SERVICE_EVIDENCE",)
+            )
     return CapabilityFinding(
         name=name,
         phase=CapabilityPhase.SOURCE,

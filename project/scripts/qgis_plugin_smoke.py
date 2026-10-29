@@ -78,7 +78,7 @@ def _poll() -> None:
         if not capture_scheduled:
             capture_scheduled = True
             dialog._locate_result()
-            if dialog.review_button.isEnabled():
+            if dialog.review_button.isEnabled() and os.environ.get("FIBERWEAVE_QGIS_SMOKE_REVIEW", "1") == "1":
                 dialog._open_review()
             qgis.utils.iface.mapCanvas().refresh()
             QTimer.singleShot(4500, _capture)

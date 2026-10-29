@@ -14,6 +14,9 @@ carrier:
   require_source_subtype: true
   require_topology_evidence: true
   allow_geometry_fallback: false
+  # FATs whose source pole reference did not resolve may attach to a carrier
+  # they touch within this tolerance; the method is recorded on the candidate.
+  boite_attachment_fallback_m: 2.0
 
 drop_connection:
   required_premise_mode:

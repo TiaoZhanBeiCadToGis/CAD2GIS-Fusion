@@ -350,12 +350,8 @@ def detect_crs(doc) -> Dict[str, Any]:
         embedded = None
         if geodata is not None:
             definition = str(getattr(geodata, "coordinate_system_definition", "") or "")
-            epsg_matches = re.findall(
-                r"(?:EPSG[^0-9]{0,30}|Alias\s+id=\")([1-9][0-9]{3,6})",
-                definition,
-                flags=re.I,
-            )
-            epsg = int(epsg_matches[0]) if epsg_matches else None
+            from .crs_resolution import embedded_epsg
+            epsg = embedded_epsg(definition)
             design = getattr(geodata.dxf, "design_point", None)
             reference = getattr(geodata.dxf, "reference_point", None)
             north = getattr(geodata.dxf, "north_direction", None)
@@ -367,11 +363,11 @@ def detect_crs(doc) -> Dict[str, Any]:
                 "coordinate_type_name": {
                     0: "unknown", 1: "local_grid", 2: "projected_grid", 3: "geographic"
                 }.get(coordinate_type, "unknown"),
-                "design_point": [float(design[0]), float(design[1])] if design else None,
-                "reference_point": [float(reference[0]), float(reference[1])] if reference else None,
-                "north_direction": [float(north[0]), float(north[1])] if north else None,
+                "design_point": [float(design[0]), float(design[1])] if design is not None else None,
+                "reference_point": [float(reference[0]), float(reference[1])] if reference is not None else None,
+                "north_direction": [float(north[0]), float(north[1])] if north is not None else None,
                 "horizontal_unit_scale": float(
-                    getattr(geodata.dxf, "horizontal_unit_scale", 1.0) or 1.0
+                    getattr(geodata.dxf, "horizontal_unit_scale", 1.0)
                 ),
                 "geo_rss": str(getattr(geodata.dxf, "geo_rss_tag", "") or ""),
                 "crs_name": "",
@@ -395,14 +391,18 @@ def detect_crs(doc) -> Dict[str, Any]:
             except Exception:
                 extmin, extmax = None, None
 
-        if not extmin or not extmax:
-            return _unknown_result(insunits, unit, "无坐标范围(空文档或 header 缺失)")
+        if extmin is None or extmax is None:
+            result = _unknown_result(insunits, unit, "无坐标范围(空文档或 header 缺失)")
+            if embedded: result['embedded_geodata'] = embedded
+            return _with_crs_priority(result)
 
         xmin, ymin = float(extmin[0]), float(extmin[1])
         xmax, ymax = float(extmax[0]), float(extmax[1])
         # 再次校验回退后是否仍为哨兵(空 modelspace 时 bbox 也是哨兵)
         if xmin >= xmax or ymin >= ymax:
-            return _unknown_result(insunits, unit, "无有效坐标范围(空 modelspace)")
+            result = _unknown_result(insunits, unit, "无有效坐标范围(空 modelspace)")
+            if embedded: result['embedded_geodata'] = embedded
+            return _with_crs_priority(result)
 
         cx = (xmin + xmax) / 2.0
         cy = (ymin + ymax) / 2.0
@@ -473,10 +473,40 @@ def detect_crs(doc) -> Dict[str, Any]:
                     + ("需先执行本地网格参考点/北向变换" if embedded["requires_local_grid_transform"]
                        else "坐标已是声明投影网格")
                 )
-        return result
+        from .coordinate_diagnostics import diagnose_coordinate_evidence
+        from .coordinate_anchors import extract_named_coordinate_anchors
+        diagnostics = diagnose_coordinate_evidence(doc)
+        result['coordinate_evidence'] = diagnostics
+        result['named_coordinate_anchors'] = extract_named_coordinate_anchors(doc)
+        from .reference_grid import reference_frames
+        result['source_reference_frames'] = reference_frames(doc)
+        if diagnostics['declared_local_crs'] and not (embedded and embedded.get('epsg')):
+            result['magnitude_candidates_rejected'] = result['candidate_epsg']
+            result['candidate_epsg'] = []
+            result['coord_type'] = 'source_declared_local'
+            result['note'] = '源图明确声明独立坐标系；仅凭坐标量级不能指定 EPSG，需控制点或转换参数。'
+        if diagnostics['schematic_length_evidence']:
+            result['note'] += ' 源图部分线路为示意长度，见坐标证据中的片区和图元；这些线路不能用单一投影恢复实测路由。'
+        return _with_crs_priority(result)
     except Exception as ex:
         logger.debug("detect_crs 失败: %s", ex)
         return _unknown_result(None, "unknown", f"检测失败: {ex}")
+
+
+def _with_crs_priority(result):
+    from .crs_resolution import resolve_source_crs
+    try:
+        resolution = resolve_source_crs(result)
+        result['priority_resolution'] = resolution
+        if resolution['selected_epsg']:
+            result['detected_epsg'] = resolution['selected_epsg']
+            result['confidence'] = 'source_confirmed'
+            if resolution.get('authority') == 'SOURCE_TEXT_EPSG':
+                result['note'] = f"源坐标声明 EPSG:{resolution['selected_epsg']}；优先于地名和坐标量级候选。"
+    except ValueError as ex:
+        result['priority_resolution'] = {'status':'DECLARATION_CONFLICT_OR_INVALID', 'reason':str(ex)}
+        result.pop('detected_epsg', None)
+    return result
 
 
 def _unknown_result(insunits: Optional[int], unit: str, note: str) -> Dict[str, Any]:

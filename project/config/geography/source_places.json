@@ -1,0 +1,176 @@
+{
+  "schema_version": "fiberweave-source-places-1",
+  "places": [
+    {
+      "id": "CN-CQ-Qijiang-Dongxi",
+      "name": "中国·重庆市綦江区东溪镇",
+      "required_text_patterns": [
+        "东丁公路",
+        "东溪镇中心卫生院"
+      ],
+      "center_wgs84": [
+        106.654,
+        28.7665
+      ],
+      "bbox_wgs84": [
+        106.5436667,
+        28.661064,
+        106.7340024,
+        28.835238
+      ],
+      "map_url": "https://www.openstreetmap.org/relation/20588075",
+      "geocoder": "https://nominatim.openstreetmap.org/search?q=%E4%B8%9C%E6%BA%AA%E9%95%87%20%E7%B6%A6%E6%B1%9F%E5%8C%BA&format=jsonv2&addressdetails=1&limit=5",
+      "geographic_reference": "OSM relation 20588075; administrative area, not asset location",
+      "license": "OpenStreetMap contributors, ODbL 1.0",
+      "checked_on": "2026-10-28",
+      "references": [
+        {
+          "url": "https://ghzrzyj.cq.gov.cn/ztlm_186/kczyztlm/kyqzwgk/202212/W020221223668455275491.pdf",
+          "finding": "綦江区丁山镇东北邻东溪镇，东丁公路贯通两镇"
+        },
+        {
+          "url": "https://www.cq.gov.cn/zwgk/zfxxgkml/hygq/202212/t20221215_11390653_app.html",
+          "finding": "綦江区东溪镇中心卫生院地址为东溪镇正街328号；忠县同名镇医院地址为宣公路16号"
+        }
+      ],
+      "street_reference": "dongxi-streets.geojson"
+    },
+    {
+      "id": "CN-WH-Fuyuanli-block",
+      "name": "武汉市江汉区富源里—民主一街/前进一路街区",
+      "scope": "STREET_BLOCK",
+      "required_text_patterns": [
+        "富源里",
+        "民主一街",
+        "前进一路"
+      ],
+      "center_wgs84": [
+        114.27691,
+        30.57951
+      ],
+      "bbox_wgs84": [
+        114.2758907,
+        30.5787125,
+        114.2787757,
+        30.5809617
+      ],
+      "geometry_wgs84": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              114.2758907,
+              30.5797044
+            ],
+            [
+              114.2772992,
+              30.5803018
+            ],
+            [
+              114.277941,
+              30.5793509
+            ],
+            [
+              114.2765201,
+              30.5787125
+            ],
+            [
+              114.2758907,
+              30.5797044
+            ]
+          ]
+        ]
+      },
+      "osm_node_ids": [
+        1880395969,
+        1880395990,
+        1880395999,
+        1880396005
+      ],
+      "references": [
+        {
+          "url": "https://www.jianghan.gov.cn/zfxxgk/fdzdgknr/qtzdgknr/jytabl/202210/t20221027_2074399.shtml",
+          "finding": "富源里北至民主一街、南至民主二街、西至民意一路、东至前进一路"
+        }
+      ],
+      "map_url": "https://www.openstreetmap.org/#map=18/30.57951/114.27691",
+      "geographic_reference": "Named source streets and frozen OSM junction nodes; not measured asset coordinates",
+      "license": "OpenStreetMap contributors, ODbL 1.0",
+      "checked_on": "2026-10-28",
+      "osm_snapshot_sha256": "dfe7357b833e6b3f9313a3fa73e536f38da6e5defb3ff3f945c9e9a74687c8b6",
+      "street_reference": "wuhan-streets.geojson"
+    },
+    {
+      "id": "CN-WH-Tianmendun-junction",
+      "name": "武汉市江汉区天门墩路—长江日报路街区",
+      "scope": "NAMED_STREET_JUNCTION",
+      "required_text_patterns": [
+        "天门墩",
+        "长江日报路"
+      ],
+      "center_wgs84": [
+        114.2695828,
+        30.6065576
+      ],
+      "bbox_wgs84": [
+        114.267,
+        30.6045,
+        114.2725,
+        30.609
+      ],
+      "osm_node_ids": [
+        4103995019
+      ],
+      "references": [
+        {
+          "url": "https://www.jianghan.gov.cn/qzfpcjg/qfzhggj_46161/fdzdgknr/sqjj/202101/t20210106_1589782.shtml",
+          "finding": "天门墩社区西至天门墩路，南接长江日报路"
+        }
+      ],
+      "map_url": "https://www.openstreetmap.org/#map=18/30.6065576/114.2695828",
+      "geographic_reference": "Named source streets and frozen OSM junction nodes; not measured asset coordinates",
+      "license": "OpenStreetMap contributors, ODbL 1.0",
+      "checked_on": "2026-10-28",
+      "osm_snapshot_sha256": "dfe7357b833e6b3f9313a3fa73e536f38da6e5defb3ff3f945c9e9a74687c8b6",
+      "street_reference": "wuhan-streets.geojson"
+    },
+    {
+      "id": "CN-WH-Xinhua-Changqing-junction",
+      "name": "武汉市江汉区新华路—常青一路街区",
+      "scope": "NAMED_STREET_JUNCTION",
+      "required_text_patterns": [
+        "新华路",
+        "常青一路",
+        "武汉市第一中学"
+      ],
+      "center_wgs84": [
+        114.255204525,
+        30.625910375
+      ],
+      "bbox_wgs84": [
+        114.2528,
+        30.6238,
+        114.258,
+        30.628
+      ],
+      "osm_node_ids": [
+        7159632309,
+        7159632307,
+        7159632306,
+        7159632308
+      ],
+      "references": [
+        {
+          "url": "https://cjrb.cjn.cn/html/2026-10/25/content_151730_3950510.htm",
+          "finding": "长江日报报道新华路常青一路路口，作为街名组合的独立交叉核对"
+        }
+      ],
+      "map_url": "https://www.openstreetmap.org/#map=18/30.625910375/114.255204525",
+      "geographic_reference": "Named source streets and frozen OSM junction nodes; not measured asset coordinates",
+      "license": "OpenStreetMap contributors, ODbL 1.0",
+      "checked_on": "2026-10-28",
+      "osm_snapshot_sha256": "dfe7357b833e6b3f9313a3fa73e536f38da6e5defb3ff3f945c9e9a74687c8b6",
+      "street_reference": "wuhan-streets.geojson"
+    }
+  ]
+}

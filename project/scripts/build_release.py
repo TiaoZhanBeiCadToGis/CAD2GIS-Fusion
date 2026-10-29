@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import os
 from pathlib import Path
 import shutil
@@ -13,7 +14,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[2]
 WEB_FOLDERS = (
     "web/dist", "project/cad2gis", "project/config", "project/services",
-    "project/scripts", "project/data/cad_input", "project/data/reference", "project/data/gallery", "project/docs/evidence",
+    "project/scripts", "project/data/cad_input", "project/data/reference", "project/docs/evidence",
 )
 WEB_FILES = (
     "Start-FiberWeave.cmd", "Start-FiberWeave.ps1", "web/open-fiberweave.ps1",
@@ -21,16 +22,31 @@ WEB_FILES = (
     "project/.env.example", "project/docs/MCP_LOCAL_GUIDE.md",
     "project/docs/RELEASE.md",
     "project/docs/EVIDENCE_WORKFLOW.md",
-    "project/docs/COMPARISON.md",
+    "project/docs/WORKFLOW.md",
     "project/docs/ONLINE_AGENT.md",
     "project/docs/USER_GUIDE.md", "project/docs/PROFILE_RULES.md",
 )
 
 
 def web_members(root: Path = ROOT):
+    catalog = json.loads((root / 'project/config/deliverable_gallery.json').read_text(encoding='utf-8'))
+    current_ids = {item['id'] for item in catalog['items']}
     paths = [root / name for name in WEB_FILES]
     paths += [p for name in WEB_FOLDERS for p in (root / name).rglob("*") if p.is_file()]
     for path in sorted(set(paths)):
+        relative = path.relative_to(root).as_posix()
+        if relative.startswith('project/data/gallery/') and path.relative_to(root/'project/data/gallery').parts[0] not in current_ids:
+            continue
+        if relative.startswith('web/dist/media/gallery/') and path.name != 'catalog.json' and path.stem not in current_ids:
+            continue
+        if relative.startswith('project/data/cad_input/'):
+            sample_path = path.relative_to(root/'project/data/cad_input')
+            if path.suffix.lower() == '.dwg':
+                continue  # The complete original is already in each View delivery ZIP.
+            if sample_path.parts[0] in {'runs','deliveries','inspection','references','splits'}:
+                continue
+            if sample_path.name in {'current.json','index.html'}:
+                continue
         if "__pycache__" in path.parts or path.suffix in {".pyc", ".pyo", ".log"}:
             continue
         if not path.is_file():
@@ -43,6 +59,8 @@ def main():
     parser.add_argument("--skip-web-build", action="store_true", help="Package an already verified web/dist")
     args = parser.parse_args()
     if not args.skip_web_build:
+        if (ROOT / 'project/data/cad_input/current.json').is_file():
+            subprocess.run([sys.executable, str(ROOT / 'project/scripts/build_deliverable_gallery.py')], check=True)
         pnpm = shutil.which("pnpm.cmd") or shutil.which("pnpm")
         if not pnpm:
             raise RuntimeError("Install Node.js and pnpm to build releases")

@@ -1,58 +1,48 @@
-# 更新 main
+# FiberWeave 1.4.0 发布准备
 
-本次整理位于 `release/1.3.0`，本地提交完成后再执行下面步骤。保留既有 main 和开发历史，不使用 `--force`。
+工程在本地准备，尚未提交、推送或创建 GitHub Release。
 
-## 1. 检查待发布提交
+```text
+FiberWeave-develop/
+  README.md                     项目与快速开始
+  Start-FiberWeave.cmd           网站启动入口
+  docs/assets/                  品牌素材
+  project/
+    cad2gis/                    共享转换、证据和设计核心
+    services/                   Web、Worker、MCP 与审阅会话
+    qgis_plugin/                QGIS 插件
+    config/                     规则、结构型 profile 与绑定项目事实
+    data/cad_input/             摩洛哥 1 张、印尼 4 张及来源清单
+    tests/                      回归测试
+    scripts/                    构建、转换、验证工具
+    docs/                       使用流程与本版验证
+  web/                          网站源码
+  releases/                     当前 QGIS/Web 包与 SHA256
+```
 
-在 PowerShell 中：
+`cad_input/runs/`、`deliveries/`、`inspection/` 是本地生成目录，不提交 Git，也不装入网站发行包。首次获取源码后按 WORKFLOW.md 复跑即可生成。
+
+## 本地复核和提交
+
+验证期间保持 `project/cad2gis/` 和 `project/config/` 不变。引擎摘要进入预览、设计事务和交付证据；运行中改代码会使旧预览失效。代码有修改时，重新运行受影响测试，并以新批次复跑样例、重建发行包。
 
 ```powershell
 Set-Location D:\Avid\CAD2GIS\FiberWeave-develop
-git switch release/1.3.0
+git branch --show-current
 git status --short
-git log -3 --oneline
+git diff --cached --stat
 .\.venv\Scripts\python.exe project/scripts/check_release.py
+# 检查 errors 为 [] 后，由你执行：
+git commit -m "release: FiberWeave 1.4.0"
 ```
 
-`git status --short` 应为空，发布检查应返回 `errors: []`。当前分支已包含整理、README、两张正式样例和两个安装包；不需要再次全量添加文件。
-
-## 2. 获取远端并检查可快进
+## 由你更新 GitHub
 
 ```powershell
 git fetch origin refs/heads/main:refs/remotes/origin/main
 git merge-base --is-ancestor origin/main HEAD
-if ($LASTEXITCODE -ne 0) { throw '远端 main 有新改动，先合并并复测，不能强推。' }
-git diff --stat origin/main HEAD
+if ($LASTEXITCODE -ne 0) { throw '先整合远端的新改动并复测，不要强推。' }
+git push -u origin release/1.4.0
 ```
 
-只有祖先检查成功才继续。如果 main 在本次准备后有新提交，应先合并和复测，保留对方的工作；不要用重置或强推绕过。
-
-## 3. 发布 main 和版本标签
-
-```powershell
-git push origin HEAD:main
-if ($LASTEXITCODE -ne 0) { throw 'main 推送未成功，停止打标签。' }
-git fetch origin refs/heads/main:refs/remotes/origin/main
-if ((git rev-parse HEAD) -ne (git rev-parse origin/main)) { throw '远端提交不一致，停止打标签。' }
-git tag -a v1.3.0 -m 'FiberWeave 1.3.0'
-git push origin v1.3.0
-```
-
-如果分支保护拒绝直接更新 main，先 `git push -u origin release/1.3.0`，在 GitHub 创建合入 main 的 Pull Request；不要关闭保护。合并后为实际 main 提交打标签。
-
-随后可在 GitHub Releases 选择 `v1.3.0`，正文引用 [RELEASE.md](RELEASE.md)，上传 `releases/FiberWeave-QGIS.zip`、`FiberWeave-Web.zip`、`SHA256SUMS.txt`。本地准备不会自动创建远端 Release。
-
-## 后续重建
-
-```powershell
-.\.venv\Scripts\python.exe -m pytest project/tests -q
-pnpm.cmd --dir web lint
-pnpm.cmd --dir web test
-pnpm.cmd --dir web test:e2e
-.\.venv\Scripts\python.exe project/scripts/validate_current_deliveries.py
-.\.venv\Scripts\python.exe project/scripts/build_release.py
-git add -A
-.\.venv\Scripts\python.exe project/scripts/check_release.py
-```
-
-新修改后要重新构建，确保网站、插件、内嵌核心和摘要一致。运行缓存、密钥、历史任务和本机依赖不应纳入 Git。
+在 GitHub 为 `release/1.4.0` 创建合入 `main` 的 Pull Request。合并后在实际 main 提交上创建 `v1.4.0` 标签和 Release，正文使用 RELEASE.md，上传 `FiberWeave-QGIS.zip`、`FiberWeave-Web.zip`、`SHA256SUMS.txt`。本地版本采用功能只操作工程交付，不进行 Git 发布。

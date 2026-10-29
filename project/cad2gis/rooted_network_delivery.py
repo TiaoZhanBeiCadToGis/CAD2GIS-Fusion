@@ -214,6 +214,8 @@ def _device_for_endpoint(
 
 
 def _standardize_device_codes(features: List[GISFeature], project_code: str) -> None:
+    from .service_zone_identity import is_service_range
+    features = [item for item in features if not is_service_range(item)]
     imbs = sorted(
         (item for item in features if _layer(item) == "IMB"),
         key=_source_handle,
@@ -791,6 +793,9 @@ def _fill_references(
     for feature in features:
         layer, original = _layer(feature), _props(feature)
         props = dict(original)
+        from .service_zone_identity import is_service_range
+        if is_service_range(feature):
+            continue
         if layer == "ZPM":
             props["REF_SRO"] = project_code
             if explicit_pm_code:

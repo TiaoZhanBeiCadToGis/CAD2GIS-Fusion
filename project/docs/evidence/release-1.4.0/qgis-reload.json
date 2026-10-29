@@ -1,0 +1,87 @@
+{
+  "phase": "release-1-4-0-verified",
+  "passed": true,
+  "engine_freeze_matches": true,
+  "drawings": [
+    {
+      "id": "ID-Hutabohu",
+      "source_sha256": "557e01413c394421c55709ce94b091793196bee1ec0452c46f69a72e4e815557",
+      "projects": {
+        "FiberWeave.qgz": {
+          "layers": 8,
+          "features": 1014,
+          "relative_paths_valid": true
+        },
+        "SourceCAD.qgz": {
+          "layers": 24,
+          "features": 16236,
+          "relative_paths_valid": true
+        }
+      }
+    },
+    {
+      "id": "ID-Kletek",
+      "source_sha256": "756f6e5bb4feb61fed2d86046478e0fb714434628bd0f17db4d78fef0b221016",
+      "projects": {
+        "FiberWeave.qgz": {
+          "layers": 8,
+          "features": 198,
+          "relative_paths_valid": true
+        },
+        "SourceCAD.qgz": {
+          "layers": 9,
+          "features": 2029,
+          "relative_paths_valid": true
+        }
+      }
+    },
+    {
+      "id": "ID-Lamteh-SF",
+      "source_sha256": "5b0872935a070cac9b3969811799d229bb48e534085254930263d526db9c5735",
+      "projects": {
+        "FiberWeave.qgz": {
+          "layers": 8,
+          "features": 32,
+          "relative_paths_valid": true
+        },
+        "SourceCAD.qgz": {
+          "layers": 6,
+          "features": 1828,
+          "relative_paths_valid": true
+        }
+      }
+    },
+    {
+      "id": "ID-Lamteh-main",
+      "source_sha256": "d71ad87e6c0c81811725cf6238dd883621f0d09c03815c81eebd067eec1f8e78",
+      "projects": {
+        "FiberWeave.qgz": {
+          "layers": 8,
+          "features": 811,
+          "relative_paths_valid": true
+        },
+        "SourceCAD.qgz": {
+          "layers": 12,
+          "features": 8255,
+          "relative_paths_valid": true
+        }
+      }
+    },
+    {
+      "id": "MA-AGA",
+      "source_sha256": "3b842e307ec19c90259a4b176b5a641fce94d1e5c1b5bf46cb984cede89e3cca",
+      "projects": {
+        "FiberWeave.qgz": {
+          "layers": 8,
+          "features": 125,
+          "relative_paths_valid": true
+        },
+        "SourceCAD.qgz": {
+          "layers": 3,
+          "features": 1703,
+          "relative_paths_valid": true
+        }
+      }
+    }
+  ]
+}

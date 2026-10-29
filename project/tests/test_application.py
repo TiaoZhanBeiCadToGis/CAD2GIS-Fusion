@@ -72,12 +72,16 @@ def test_application_runs_shared_pipeline_and_returns_json_safe_result(
     assert payload["health"] == {"score": 0.91}
     assert payload["output_files"] == [
         "audit.html", "audit.json", "conversion_manifest.json", "gpkg/sample.gpkg",
+        "workflow.html", "workflow.json",
     ]
     assert payload["contract_version"] == "1.0"
     assert payload["publication_status"] == "STAGING"
     import json
     manifest = json.loads((output_dir / payload["conversion_manifest"]).read_text())
     assert manifest["artifacts"]["file_003"] == "gpkg/sample.gpkg"
+    workflow = json.loads((output_dir / manifest['workflow']['path']).read_text(encoding='utf8'))
+    assert workflow['stages'][0]['status'] == 'MISSING'
+    assert manifest['artifacts']['workflow'] == 'workflow.html'
     assert "conversion_manifest.json" not in manifest["artifacts"].values()
     assert payload["total_gis_features"] == 3
 

@@ -1,0 +1,29 @@
+﻿schema_version: "1.0"
+name: lamteh_aceh
+rule_version: DESIGN-GAPS-1.2.0+ACEH.1
+
+carrier:
+  # The source layer is SLING WIRE and the converted support class is
+  # AERIEN/SLING_WIRE with SNAPPED topology. TYPE_LOG is a network role, so it
+  # is deliberately not used as the physical type.
+  type_fields: [TYPE]
+  source_subtype_fields: [SOURCE_SUBTYPE]
+  accepted_semantic_statuses: [SOURCE_CONFIRMED]
+  allowed_types:
+    - AERIEN
+  allowed_source_subtypes:
+    - SLING_WIRE
+  require_source_subtype: true
+  require_topology_evidence: true
+  allow_geometry_fallback: false
+  # A FAT without a source pole reference may attach to a carrier that its own
+  # point touches within this drawing-scoped tolerance. The attachment method
+  # and distance are recorded on every candidate and require review.
+  boite_attachment_fallback_m: 2.0
+
+source_scope:
+  reviewed_drawing_sha256: D71AD87E6C0C81811725CF6238DD883621F0D09C03815C81EEBD067EEC1F8E78
+  review_status: REVIEWED_FOR_DESIGN
+  reviewed_decisions:
+    - ACEH_SLING_WIRE_IS_AN_AERIAL_PHYSICAL_SUPPORT
+    - FAT_ATTACHMENT_MAY_SNAP_TO_A_TOUCHED_CARRIER_WITHIN_2M

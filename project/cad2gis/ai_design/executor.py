@@ -83,6 +83,7 @@ def execute_intent(
         scenario = generate_drop_scenario(
             package, inventory, packet.selected_gap_ids, profile,
             gap_decisions=latest, ai_context=context,
+            routing_options={"route_policy": intent.route_policy.value},
         )
     else:
         scenario = generate_optimization_scenario(

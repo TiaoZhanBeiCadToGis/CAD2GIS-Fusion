@@ -1,0 +1,29 @@
+$ node --test src/*.test.js
+✔ control CSV preserves quoted evidence and enforces source binding (1.5003ms)
+✔ control import refuses nonfinite and duplicate identifiers instead of coercing them (0.5611ms)
+✔ review edits invalidate a fitted preview even if its visible geometry remains (0.8911ms)
+✔ source linkage uses occurrence identity and preserves multiple derived outputs (1.72ms)
+✔ document-level source SHA cannot be discarded by importing unbound rows (0.2386ms)
+✔ search pagination retains the same query instead of changing to viewport rows (0.1808ms)
+✔ conversion requires completed inspection, including after input changes (0.6976ms)
+✔ unknown usage never becomes available (0.848ms)
+✔ tree keeps overlapping cables as separate edges (10.981ms)
+✔ unknown and conflict fibres are never styled as available (0.2052ms)
+✔ hierarchy follows PM to BPE to PBO without flattening downstream devices (0.4034ms)
+✔ hierarchy does not duplicate a PM subtree through an incoming transport chain (0.1976ms)
+✔ focused graph keeps the selected cable and one-hop physical context only (0.2586ms)
+✔ dual capacity ledger keeps service and connection meanings separate (0.327ms)
+✔ issue queue filters by severity, object kind, code and design blocking (0.2246ms)
+✔ topology intake reports every missing evidence role (1.6897ms)
+✔ topology intake enforces role formats and rejects duplicate filenames (0.3022ms)
+✔ complete role selection is ready to upload (0.1585ms)
+✔ topology status gives an actionable next step without pretending data is ready (0.8763ms)
+✔ topology entry is enabled only after a READY status (0.1696ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 136.855

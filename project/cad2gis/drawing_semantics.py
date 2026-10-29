@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, Optional
 
 _FO_RE = re.compile(r"(?i)\b(?P<capacity>\d{1,4})\s*FO\b")
+_FO_CORE_RE = re.compile(r"(?i)\bFO\s*(?P<capacity>[1-9]\d{0,3})\s*CORE\b")
 _CORE_TUBE_RE = re.compile(
     r"(?i)\b(?:FIBER|FIBRE|CABLE)?\s*(?P<capacity>\d{1,4})\s*C"
     r"(?:\s*[/_]\s*(?P<tubes>\d{1,3})\s*T)?\b"
@@ -63,7 +64,7 @@ def parse_cable_specification(text: str) -> Optional[CableSpecification]:
     value = " ".join(str(text or "").split())
     if not value:
         return None
-    match = _FO_RE.search(value)
+    match = _FO_RE.search(value) or _FO_CORE_RE.search(value)
     if match:
         return CableSpecification(
             capacity=int(match.group("capacity")), raw_text=value, notation="FO"

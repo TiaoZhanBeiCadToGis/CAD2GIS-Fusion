@@ -111,3 +111,78 @@ def test_absent_qgis_has_download_fallback(client, monkeypatch):
     assert api.get("/gallery/morocco-test/download").status_code == 200
     assert api.post("/gallery/morocco-test/open", headers={"X-FiberWeave-Action": "open-qgis"}).status_code == 503
     launch.assert_not_called()
+
+
+def publish_corpus(project, revision='one', delivery='deliveries/ID-Test'):
+    root = project / 'data/cad_input'
+    folder = root / delivery
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / 'FiberWeave.qgz').write_bytes(revision.encode())
+    (folder / 'qgis-preview.png').write_bytes(('preview-' + revision).encode())
+    (folder / 'conversion_manifest.json').write_text(json.dumps({'source': {'name': 'Test.dwg', 'sha256': 'a'*64}}))
+    (folder / 'qgis-validation.json').write_text(json.dumps({'passed': True, 'source_sha256': 'a'*64, 'layer_count': 8}))
+    (root / 'current.json').write_text(json.dumps({'phase': revision, 'drawings': [
+        {'id': 'ID-Test', 'delivery': delivery, 'source_sha256': 'a'*64}]}))
+    return root, folder
+
+
+def test_current_publication_replaces_legacy_gallery_and_refreshes_every_action(client):
+    import io
+    import zipfile
+    api, launch, project = client
+    _, folder = publish_corpus(project)
+    response = api.get('/gallery')
+    assert response.headers['cache-control'] == 'no-store'
+    item = response.json()['items'][0]
+    assert item['id'] == 'id-test'
+    assert item['review_url'].endswith('/corpus/ID-Test/ui')
+    assert api.get('/gallery/id-test/preview').content == b'preview-one'
+    with zipfile.ZipFile(io.BytesIO(api.get('/gallery/id-test/download').content)) as package:
+        assert package.read('id-test/FiberWeave.qgz') == b'one'
+    publish_corpus(project, 'two')
+    newer = api.get('/gallery').json()['items'][0]
+    assert item['preview_url'] != newer['preview_url']
+    assert api.get('/gallery/id-test/preview').content == b'preview-two'
+    assert api.get('/gallery/morocco-test').status_code == 404
+    assert api.post('/gallery/id-test/open', headers={'X-FiberWeave-Action': 'open-qgis'}).status_code == 202
+    assert launch.call_args.args[0][-1] == str((folder / 'FiberWeave.qgz').resolve())
+
+
+def test_current_binding_failure_does_not_fall_back_to_old_gallery(client):
+    api, _, project = client
+    _, folder = publish_corpus(project)
+    (folder / 'qgis-validation.json').write_text(json.dumps({'passed': True, 'source_sha256': 'b'*64}))
+    assert api.get('/gallery').status_code == 503
+
+
+def test_current_paths_cannot_escape_deliveries(client):
+    api, _, project = client
+    root, _ = publish_corpus(project)
+    current = json.loads((root / 'current.json').read_text())
+    current['drawings'][0]['delivery'] = '../gallery/morocco-test'
+    (root / 'current.json').write_text(json.dumps(current))
+    assert api.get('/gallery').status_code == 503
+
+
+def test_distribution_snapshot_expands_on_demand_with_checksum_and_path_checks(client):
+    import hashlib
+    import zipfile
+    api, _, project = client
+    package = project.parent / 'web/public/media/gallery/morocco-test.zip'
+    with zipfile.ZipFile(package, 'w') as archive:
+        archive.writestr('morocco-test/FiberWeave.qgz', b'latest')
+        archive.writestr('morocco-test/Shape/data.gpkg', b'data')
+    item = {'id': 'morocco-test', 'drawing_id': 'MA-Test',
+            'project_path': 'data/gallery/morocco-test/revision/FiberWeave.qgz',
+            'package_sha256': hashlib.sha256(package.read_bytes()).hexdigest()}
+    assert gallery.public_item(item)['available']
+    assert gallery.prepare_project(item).read_bytes() == b'latest'
+    assert (gallery.project_path(item).parent / 'Shape/data.gpkg').read_bytes() == b'data'
+    item['project_path'] = 'data/gallery/morocco-test/second/FiberWeave.qgz'
+    with zipfile.ZipFile(package, 'w') as archive:
+        archive.writestr('morocco-test/../../escape.txt', b'bad')
+    with pytest.raises(ValueError, match='checksum'):
+        gallery.prepare_project(item)
+    item['package_sha256'] = hashlib.sha256(package.read_bytes()).hexdigest()
+    with pytest.raises(ValueError, match='escapes'):
+        gallery.prepare_project(item)

@@ -63,19 +63,47 @@ def entity_geometry(entity):
 
 
 def build_index(doc, *, source_sha256, dxf_sha256, source_crs=None):
+    from ezdxf.math import Matrix44
+    from shapely.affinity import affine_transform
     records, unresolved = [], []
-    def visit(entity, space, chain=(), definitions=()):
+    def visit(entity, space, chain=(), definitions=(), matrix=None, inherited_layer='0'):
+        matrix = matrix if matrix is not None else Matrix44()
         handle = str(entity.dxf.get('handle', '')).upper()
         record = dict(handle=handle, layout=space, insert_chain=list(chain),
                       occurrence_id='/'.join((space, *chain, handle)),
                       type=entity.dxftype(), layer=entity.dxf.get('layer', '0'),
                       coordinate_frame='BLOCK_DEFINITION' if chain else 'LAYOUT_WCS')
+        record['effective_layer'] = inherited_layer if record['layer'] == '0' else record['layer']
+        record['color'] = entity.dxf.get('color', 256)
+        record['linetype'] = entity.dxf.get('linetype', 'BYLAYER')
         try:
-            geometry = entity_geometry(entity)
+            from .source_geometry import decode_source_geometry
+            geometry, decoded = decode_source_geometry(entity, entity_geometry)
+            if decoded.get('components'):
+                record['components'] = decoded.pop('components')
+            record['geometry_decode'] = decoded
+            if decoded.get('geometry_limitations'):
+                record['geometry_limitations'] = decoded['geometry_limitations']
+            if decoded.get('external_resource'):
+                unresolved.append(dict(handle=handle, occurrence_id=record['occurrence_id'], **decoded['external_resource']))
             record['geometry'] = mapping(geometry) if geometry is not None and not geometry.is_empty else None
             record['bounds'] = list(geometry.bounds) if geometry is not None and not geometry.is_empty else None
+            # Row-vector Matrix44 composition respects nested INSERT scale,
+            # reflection, rotation, translation and block base points.
+            origin = matrix.transform((0,0,0)); x = matrix.transform((1,0,0)); y = matrix.transform((0,1,0))
+            record['world_transform_2d'] = [x.x-origin.x,y.x-origin.x,x.y-origin.y,y.y-origin.y,origin.x,origin.y]
+            if abs(x.z-origin.z)>1e-8 or abs(y.z-origin.z)>1e-8:
+                record['wcs_error'] = 'NON_PLANAR_BLOCK_REQUIRES_NATIVE_REVIEW'
+            elif chain and geometry is not None and not geometry.is_empty:
+                transformed = affine_transform(geometry, [x.x-origin.x,y.x-origin.x,x.y-origin.y,y.y-origin.y,origin.x,origin.y])
+                record['geometry_wcs'] = mapping(transformed)
+            for component in record.get('components', []):
+                from shapely.geometry import shape
+                if not record.get('wcs_error'):
+                    component['geometry_wcs'] = mapping(affine_transform(shape(component['geometry']),
+                        [x.x-origin.x,y.x-origin.x,x.y-origin.y,y.y-origin.y,origin.x,origin.y]))
         except Exception as error:
-            record.update(geometry=None, bounds=None, geometry_error=type(error).__name__)
+            record.update(geometry=None, bounds=None, geometry_error=type(error).__name__+': '+str(error))
         if entity.dxftype() in ('TEXT', 'MTEXT', 'ATTRIB', 'ATTDEF'):
             record['text'] = entity.plain_text() if entity.dxftype() == 'MTEXT' else entity.dxf.get('text', '')
         if entity.dxftype() == 'LWPOLYLINE':
@@ -90,7 +118,7 @@ def build_index(doc, *, source_sha256, dxf_sha256, source_crs=None):
         if entity.dxftype() != 'INSERT':
             return
         for attr in entity.attribs:
-            visit(attr, space, chain, definitions)
+            visit(attr, space, chain, definitions, matrix, record['effective_layer'])
         name = entity.dxf.name
         block = doc.blocks.get(name)
         if block is None or name in definitions or len(definitions) >= 32:
@@ -100,7 +128,7 @@ def build_index(doc, *, source_sha256, dxf_sha256, source_crs=None):
             unresolved.append(dict(handle=handle, block=name, reason='XREF_NOT_RESOLVED'))
             return
         for child in block:
-            visit(child, space, (*chain, handle), (*definitions, name))
+            visit(child, space, (*chain, handle), (*definitions, name), entity.matrix44() @ matrix, record['effective_layer'])
     for layout in doc.layouts:
         for entity in layout:
             visit(entity, layout.name)
@@ -121,6 +149,17 @@ def write_bundle(dxf_path, source_path, directory, *, source_crs=None, dimension
     doc = ezdxf.readfile(dxf_path)
     index = build_index(doc, source_sha256=source_hash,
                         dxf_sha256=dxf_hash, source_crs=source_crs)
+    from .source_embedded import bind_embedded_objects
+    bind_embedded_objects(doc, source_path, index, directory)
+    # Ship the exact input bytes as well as the normalized DXF. A portable
+    # delivery must not depend on a source path on its author's workstation.
+    original = directory / ('original' + Path(source_path).suffix.lower())
+    if Path(source_path).resolve() != original.resolve():
+        shutil.copy2(source_path, original)
+    if file_hash(original) != source_hash:
+        raise ValueError('Original source changed while binding the delivery')
+    index['original_file'] = original.name
+    index['original_name'] = Path(source_path).name
     if dimensions is None:
         from .length_evidence import extract_dimensions
         dimensions = extract_dimensions(doc)
@@ -147,8 +186,16 @@ def load_bundle(directory, expected_source_sha256):
         raise ValueError('Source evidence index was modified')
     if file_hash(directory / 'source.dxf') != index.get('dxf_sha256'):
         raise ValueError('Source DXF evidence was modified')
+    if index.get('original_file'):
+        original = (directory / index['original_file']).resolve()
+        if not original.is_relative_to(directory.resolve()) or file_hash(original) != expected_source_sha256:
+            raise ValueError('Original source evidence was modified')
     if index.get('dimensions_sha256') and file_hash(directory / 'dimensions.json') != index['dimensions_sha256']:
         raise ValueError('Dimension evidence was modified')
+    for asset in index.get('embedded_assets', []):
+        path = (directory / asset['path']).resolve()
+        if not path.is_relative_to(directory.resolve()) or not path.is_file() or file_hash(path) != asset['sha256']:
+            raise ValueError('Embedded source asset was modified or escaped the evidence bundle')
     return index
 
 

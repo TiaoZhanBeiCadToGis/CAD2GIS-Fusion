@@ -227,6 +227,13 @@ def convert(
         publication_status="STAGING",
     )
     write_conversion_manifest(output_dir / manifest_name, manifest_payload)
+    from .delivery_workflow import write_workflow
+    workflow = write_workflow(output_dir, manifest_payload, stats=context.stats)
+    manifest_payload['workflow'] = {key:workflow[key] for key in ('schema_version','source_sha256','engineering_approval')}
+    manifest_payload['workflow']['path'] = 'workflow.json'
+    manifest_payload['artifacts'].update(workflow['artifacts'])
+    manifest_payload['artifacts'].update(workflow='workflow.html', workflow_manifest='workflow.json')
+    write_conversion_manifest(output_dir / manifest_name, manifest_payload)
     summary = _json_value(context.summary())
     summary.update({
         "contract_version": manifest_payload["contract_version"],

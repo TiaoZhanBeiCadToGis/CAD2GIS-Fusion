@@ -1,5 +1,7 @@
 from pathlib import Path
 
+import pytest
+
 import cad2gis.qgis_style_catalog as style_catalog
 
 from cad2gis.qgis_style_catalog import (
@@ -126,21 +128,27 @@ def test_imb_anomaly_symbol_properties_keep_one_base_symbol_and_emphasize_only_r
     }
 
 
-def test_dense_imb_labels_are_scale_gated_without_hiding_sparse_projects():
+def test_imb_source_labels_are_not_hidden_by_total_project_feature_count():
     sparse = point_label_show_expression("IMB", 17, "DISPLAY_LABEL")
     dense = point_label_show_expression("IMB", 682, "DISPLAY_LABEL")
 
     assert "@map_scale" not in sparse
     assert 'coalesce("DISPLAY_LABEL",\'\') <> \'\'' in dense
     assert point_label_minimum_scale("IMB", 17) == 0.0
-    assert point_label_minimum_scale("IMB", 682) == 2500.0
+    # Lamteh-main has 423 source labels. Even an isolated visible premise
+    # must remain eligible beyond 1:2500; PAL still handles actual collisions.
+    assert point_label_minimum_scale("IMB", 423) == 0.0
+    assert point_label_minimum_scale("IMB", 682) == 0.0
     assert point_label_minimum_scale("BOITE", 682) == 0.0
 
 
-def test_dense_shapefile_imb_labels_fall_back_to_short_source_premise_fields():
+@pytest.mark.parametrize("feature_count", [126, 423, 682])
+def test_shapefile_imb_labels_keep_source_names_at_every_project_size(feature_count):
+    # Kletek: 126 nonempty NOM_BATIMENT values (e.g. 4BE = NN-1) and no
+    # formal CODE. Lamteh-main: 39 numbers + 384 named premises, no CODE.
     expression = point_label_expression(
         "IMB",
-        682,
+        feature_count,
         {"CODE", "NUMERO_VOI", "NOM_BATIME"},
         {
             "NUMERO_VOI": "NUMERO_VOIE",
@@ -152,7 +160,7 @@ def test_dense_shapefile_imb_labels_fall_back_to_short_source_premise_fields():
     assert 'to_string("NUMERO_VOI")' in expression
     assert '"NOM_BATIME"' in expression
     assert expression.endswith('ELSE "CODE" END')
-    show = point_label_show_expression("IMB", 682, expression)
+    show = point_label_show_expression("IMB", feature_count, expression)
     assert "coalesce((CASE" in show
 
 

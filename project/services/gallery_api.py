@@ -1,6 +1,10 @@
 """Read-only gallery endpoints plus a guarded, explicit local desktop launch."""
-from fastapi import APIRouter, HTTPException, Request
+import tempfile
+import zipfile
+from pathlib import Path
+from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import FileResponse
+from starlette.background import BackgroundTask
 
 from cad2gis import deliverable_gallery as gallery
 
@@ -17,7 +21,8 @@ def _item(identifier: str) -> dict:
 
 
 @router.get("")
-def list_gallery(request: Request):
+def list_gallery(request: Request, response: Response):
+    response.headers['Cache-Control'] = 'no-store'
     try:
         catalog = gallery.load_catalog()
         return {"schema_version": catalog["schema_version"],
@@ -35,10 +40,36 @@ def get_gallery_item(identifier: str):
 
 @router.get("/{identifier}/download")
 def download_gallery_project(identifier: str):
-    path = gallery.package_path(_item(identifier))
+    item = _item(identifier)
+    if item.get('corpus_id'):
+        root = gallery.project_path(item).parent
+        with tempfile.NamedTemporaryFile(suffix='.zip', delete=False) as stream:
+            path = Path(stream.name)
+        try:
+            with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as archive:
+                for source in sorted(root.rglob('*')):
+                    if source.is_file():
+                        if not source.resolve().is_relative_to(root.resolve()) or source.is_symlink():
+                            raise ValueError('Delivery contains an external link')
+                        archive.write(source, item['id'] + '/' + source.relative_to(root).as_posix())
+            return FileResponse(path, filename=f'{identifier}.zip', media_type='application/zip',
+                                background=BackgroundTask(path.unlink, missing_ok=True))
+        except Exception:
+            path.unlink(missing_ok=True)
+            raise
+    path = gallery.package_path(item)
     if not path.is_file():
         raise HTTPException(404, "The complete project package is missing")
     return FileResponse(path, filename=f"{identifier}.zip", media_type="application/zip")
+
+
+@router.get('/{identifier}/preview')
+def gallery_preview(identifier: str):
+    item = _item(identifier)
+    if not item.get('corpus_id'):
+        raise HTTPException(404, 'No live delivery preview')
+    return FileResponse(gallery.project_path(item).parent / 'qgis-preview.png',
+                        media_type='image/png', headers={'Cache-Control': 'no-cache'})
 
 
 @router.post("/{identifier}/open", status_code=202)

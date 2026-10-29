@@ -1,0 +1,46 @@
+{
+  "passed": true,
+  "engine": {
+    "name": "CAD2GIS-Fusion",
+    "sha256": "4fb0498b0f1caddd9f594b7c65e3e4d5bd8657b2fd8053d81a5ba6bf4de0edd9",
+    "contract": "1.0"
+  },
+  "collected": 4446,
+  "latest_results": {
+    "passed": 4426,
+    "skipped": 20,
+    "failed": 0
+  },
+  "execution_method": "Full suite, followed by frozen-code rerun of 11 affected cases and one newly added case. This is an aggregate of actual executions, not one uninterrupted green run.",
+  "initial": {
+    "report": "pytest.xml",
+    "passed": 4414,
+    "failed": 11,
+    "skipped": 20
+  },
+  "rerun": {
+    "reports": [
+      "pytest-rerun.xml",
+      "pytest-resume.xml"
+    ],
+    "passed": 11,
+    "note": "One worker was interrupted; the interrupted case was rerun separately."
+  },
+  "added": {
+    "report": "pytest-added.xml",
+    "passed": 1
+  },
+  "initial_failure_diagnosis": "Ten source-bound design transactions overlapped changes to engine files; persisted errors included REVIEW_ENGINE_CHANGED and STAGED_PRODUCER_CHANGED. One plugin lifecycle expectation was updated from six to seven actions and checks removal of the new action.",
+  "web": {
+    "unit_passed": 20,
+    "e2e_passed": 10,
+    "lint_passed": true
+  },
+  "conversion": "conversion.json",
+  "qgis_reopen": "qgis-reload.json",
+  "handover": "handover.json",
+  "native_plugin": "qgis-native.json",
+  "installed_conversion": "installed-conversion.json",
+  "plugin_parity": "plugin-parity.json",
+  "browser": "browser.json"
+}

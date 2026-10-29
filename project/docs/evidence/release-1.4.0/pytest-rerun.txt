@@ -1,0 +1,88 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.14, pytest-9.1.1, pluggy-1.7.0 -- D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\Avid\CAD2GIS\FiberWeave-develop\project
+configfile: pytest.ini
+plugins: anyio-4.15.1, xdist-3.8.0
+created: 4/4 workers
+4 workers [11 items]
+
+scheduling tests via LoadScheduling
+
+project\tests\commands\test_coordinated_locks.py::test_root_and_materialized_mixed_origins_release_and_undo_together 
+project\tests\commands\test_current_design.py::test_install_rebinds_real_readers_preserves_facts_and_reopens 
+project\tests\commands\test_current_chain.py::test_installed_candidate_lock_flows_into_next_real_partial_copy[False] 
+project\tests\commands\test_planning_project.py::test_invalid_manual_scope_has_no_publication[before_proposal_digest-FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF] 
+[gw3] [  9%] PASSED project\tests\commands\test_planning_project.py::test_invalid_manual_scope_has_no_publication[before_proposal_digest-FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF] 
+project\tests\commands\test_planning_project.py::test_approved_manual_generation_reopens_sealed_result_without_algorithms 
+[gw0] [ 18%] PASSED project\tests\commands\test_current_design.py::test_install_rebinds_real_readers_preserves_facts_and_reopens 
+project\tests\commands\test_coordinated_locks.py::test_materialized_shared_release_and_inverse_restore_original_protection 
+[gw3] [ 27%] PASSED project\tests\commands\test_planning_project.py::test_approved_manual_generation_reopens_sealed_result_without_algorithms 
+project\tests\commands\test_planning_project.py::test_manual_position_reaches_real_nodes_and_restart_reuses_upstream 
+[gw2] [ 36%] PASSED project\tests\commands\test_coordinated_locks.py::test_root_and_materialized_mixed_origins_release_and_undo_together 
+project\tests\commands\test_planning_project.py::test_unadapted_root_native_review_cannot_be_erased_by_shared_override[REJECT] 
+[gw2] [ 45%] PASSED project\tests\commands\test_planning_project.py::test_unadapted_root_native_review_cannot_be_erased_by_shared_override[REJECT] 
+[gw1] [ 54%] PASSED project\tests\commands\test_current_chain.py::test_installed_candidate_lock_flows_into_next_real_partial_copy[False] 
+project\tests\commands\test_current_chain.py::test_installed_candidate_lock_flows_into_next_real_partial_copy[True] 
+[gw3] [ 63%] PASSED project\tests\commands\test_planning_project.py::test_manual_position_reaches_real_nodes_and_restart_reuses_upstream 
+project\tests\test_qgis_plugin_adapter.py::test_main_plugin_owns_topology_action_and_lifecycle_is_idempotent 
+[gw3] [ 72%] PASSED project\tests\test_qgis_plugin_adapter.py::test_main_plugin_owns_topology_action_and_lifecycle_is_idempotent 
+[gw0] [ 81%] PASSED project\tests\commands\test_coordinated_locks.py::test_materialized_shared_release_and_inverse_restore_original_protection 
+project\tests\commands\test_incremental_lock_scope.py::test_materialized_stage_lock_cannot_be_released_through_an_older_source 
+[gw0] [ 90%] PASSED project\tests\commands\test_incremental_lock_scope.py::test_materialized_stage_lock_cannot_be_released_through_an_older_source 
+[gw1] node down: Not properly terminated
+[gw1] [100%] FAILED project\tests\commands\test_current_chain.py::test_installed_candidate_lock_flows_into_next_real_partial_copy[True] 
+
+replacing crashed worker gw1
+INTERNALERROR> Traceback (most recent call last):
+INTERNALERROR>   File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\_pytest\main.py", line 330, in wrap_session
+INTERNALERROR>     session.exitstatus = doit(config, session) or 0
+INTERNALERROR>                          ^^^^^^^^^^^^^^^^^^^^^
+INTERNALERROR>   File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\_pytest\main.py", line 384, in _main
+INTERNALERROR>     config.hook.pytest_runtestloop(session=session)
+INTERNALERROR>   File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\pluggy\_caller.py", line 197, in __call__
+INTERNALERROR>     return self._hookexec(
+INTERNALERROR>            ^^^^^^^^^^^^^^^
+INTERNALERROR>   File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\pluggy\_manager.py", line 183, in _hookexec
+INTERNALERROR>     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+INTERNALERROR>            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+INTERNALERROR>   File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\pluggy\_execution.py", line 195, in _multicall
+INTERNALERROR>     raise exception
+INTERNALERROR>   File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\pluggy\_execution.py", line 167, in _multicall
+INTERNALERROR>     teardown.throw(exception)
+INTERNALERROR>   File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\_pytest\logging.py", line 816, in pytest_runtestloop
+INTERNALERROR>     return (yield)  # Run all the tests.
+INTERNALERROR>             ^^^^^
+INTERNALERROR>   File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\pluggy\_execution.py", line 167, in _multicall
+INTERNALERROR>     teardown.throw(exception)
+INTERNALERROR>   File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\_pytest\terminal.py", line 708, in pytest_runtestloop
+INTERNALERROR>     result = yield
+INTERNALERROR>              ^^^^^
+INTERNALERROR>   File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\pluggy\_execution.py", line 147, in _multicall
+INTERNALERROR>     res = hook_impl.function(*args)
+INTERNALERROR>           ^^^^^^^^^^^^^^^^^^^^^^^^^
+INTERNALERROR>   File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\xdist\dsession.py", line 138, in pytest_runtestloop
+INTERNALERROR>     self.loop_once()
+INTERNALERROR>   File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\xdist\dsession.py", line 163, in loop_once
+INTERNALERROR>     call(**kwargs)
+INTERNALERROR>   File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\xdist\dsession.py", line 266, in worker_errordown
+INTERNALERROR>     self._clone_node(node)
+INTERNALERROR>   File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\xdist\dsession.py", line 395, in _clone_node
+INTERNALERROR>     clone = self.nodemanager.setup_node(spec, self.queue.put)
+INTERNALERROR>             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+INTERNALERROR>   File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\xdist\workermanage.py", line 106, in setup_node
+INTERNALERROR>     gw = self.group.makegateway(spec)
+INTERNALERROR>          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+INTERNALERROR>   File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\execnet\multi.py", line 154, in makegateway
+INTERNALERROR>     gw = gateway_bootstrap.bootstrap(io, spec)
+INTERNALERROR>          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+INTERNALERROR>   File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\execnet\gateway_bootstrap.py", line 88, in bootstrap
+INTERNALERROR>     bootstrap_import(io, spec)
+INTERNALERROR>   File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\execnet\gateway_bootstrap.py", line 36, in bootstrap_import
+INTERNALERROR>     s = io.read(1)
+INTERNALERROR>         ^^^^^^^^^^
+INTERNALERROR>   File "D:\Avid\CAD2GIS\FiberWeave-develop\.venv\Lib\site-packages\execnet\gateway_base.py", line 536, in read
+INTERNALERROR>     raise EOFError("expected %d bytes, got %d" % (numbytes, len(buf)))
+INTERNALERROR> EOFError: expected 1 bytes, got 0
+
+================== 1 failed, 10 passed in 1604.86s (0:26:44) ==================

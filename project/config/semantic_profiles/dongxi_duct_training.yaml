@@ -1,0 +1,14 @@
+# Training-only overlay, authorized by exact original SHA256 in the registry.
+# DS-02 paper legend HANDLE 5DAF66 says 设计通信管线. The 81 open
+# 通信线路长度统计 polylines follow the road plan and are annotated 3/6/9/12孔 Φ110.
+# DS-04 repeats that route layer and explicitly names communication inspection
+# chambers. This proves civil duct routes, not installed optical cables or cores.
+# Mixed 通信土建 geometry, duplicated detail sheets and chamber blocks remain
+# review candidates. No coordinates, EPSG, cable capacity or coverage invented.
+drawing_profiles:
+  generic:
+    confirmed_layer_rules:
+      - layer: 通信线路长度统计
+        geometry_type: LineString
+        target_code: '4204011'
+        target_name: 通信管道

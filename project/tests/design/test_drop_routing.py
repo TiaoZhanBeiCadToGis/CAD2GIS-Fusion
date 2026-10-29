@@ -11,7 +11,7 @@ import yaml
 from shapely.geometry import Point
 
 from cad2gis.design.gap_analysis import analyze_engineering_gaps
-from cad2gis.design.gaps import GapDecision, GapKind
+from cad2gis.design.gaps import GapDecision, GapDecisionStatus, GapKind
 from cad2gis.design.models import ConstraintStatus
 from cad2gis.design.drop_routing import DropRoutingError, generate_drop_scenario
 from cad2gis.design.qgis_adapter import QgisReviewRequest
@@ -74,6 +74,7 @@ def test_selected_premise_generates_traceable_unpublished_candidate():
         "design_role": "CUSTOMER_DROP",
         "service_boite": "BOITE:B-1",
         "premise": "IMB:I-1",
+        "ROUTE_POLICY": "REUSE_FIRST",
     }
     assert "TYPE_CABLE" not in cable.attributes
     assert set(cable.source_objects) >= {
@@ -121,6 +122,42 @@ def test_unselected_gaps_create_no_candidate_and_do_not_mutate_facts():
     assert before == {name: frame.to_json() for name, frame in package.layers.items()}
 
 
+def test_drop_routing_options_change_geometry_identity_and_keep_auditable_costs():
+    package = supported_package()
+    profile = routing_profile()
+    inventory = analyze_engineering_gaps(package, profile)
+    gap = _only_gap(inventory, "UNCONNECTED_PREMISE")
+    before = {name: frame.to_json() for name, frame in package.layers.items()}
+    reused = generate_drop_scenario(package, inventory, [gap.gap_id], profile)
+    shortest = generate_drop_scenario(package, inventory, [gap.gap_id], profile, routing_options={
+        "route_policy": "SHORTEST_VALID", "max_free_span_m": 6,
+    })
+    candidate = shortest.candidate_objects[0]
+    assert shortest.scenario_id != reused.scenario_id
+    assert candidate.extensions["route_length_m"] == pytest.approx(5 + 29 ** .5)
+    assert candidate.extensions["route_cost"]["existing_carrier_m"] == pytest.approx(5)
+    assert candidate.attributes["ROUTE_POLICY"] == "SHORTEST_VALID"
+    assert shortest.metadata["routing_options"]["max_free_span_m"] == 6
+    assert shortest.metadata["route_evaluations"][gap.gap_id]["diagnostics"]
+    assert candidate.code is None and candidate.review_required
+    assert before == {name: frame.to_json() for name, frame in package.layers.items()}
+
+
+def test_shortest_policy_does_not_bypass_missing_port_or_changed_service_relation():
+    package = supported_package()
+    package.layers["BOITE"].drop(columns=["AVAILABLE_PORTS"], inplace=True)
+    profile = routing_profile()
+    inventory = analyze_engineering_gaps(package, profile)
+    gap = _only_gap(inventory, "UNCONNECTED_PREMISE")
+    options = {"route_policy": "SHORTEST_VALID"}
+    candidate = generate_drop_scenario(package, inventory, [gap.gap_id], profile, routing_options=options).candidate_objects[0]
+    assert _constraints(candidate)["CAPACITY_PORT_EVIDENCE"].status is ConstraintStatus.UNVERIFIABLE
+    package.layers["IMB"].loc[0, "BPE_CODE"] = "UNRELATED"
+    scenario = generate_drop_scenario(package, inventory, [gap.gap_id], profile, routing_options=options)
+    assert not scenario.candidate_objects
+    assert scenario.metadata["blocked_gaps"][0]["blocking_inputs"] == ["EXPLICIT_SERVICE_RELATION"]
+
+
 def test_missing_authorized_carrier_reports_blocker_without_drawing_geometry():
     package = supported_package()
     profile = routing_profile()
@@ -140,7 +177,7 @@ def test_missing_authorized_carrier_reports_blocker_without_drawing_geometry():
     ]
 
 
-def test_suspect_root_cable_requires_explicit_input_qualification_decision():
+def test_review_flagged_root_cable_keeps_physical_reachability_but_stays_reviewed():
     package = supported_package()
     package.layers["CABLE"].loc[0, "TOPOLOGY_STATUS"] = "PARTIAL"
     profile = routing_profile()
@@ -148,7 +185,7 @@ def test_suspect_root_cable_requires_explicit_input_qualification_decision():
     premise_gap = _only_gap(inventory, "UNCONNECTED_PREMISE")
     cable_gap = _only_gap(inventory, "SUSPECT_CABLE")
 
-    blocked = generate_drop_scenario(package, inventory, [premise_gap.gap_id], profile)
+    scenario = generate_drop_scenario(package, inventory, [premise_gap.gap_id], profile)
     qualified = generate_drop_scenario(
         package,
         inventory,
@@ -159,14 +196,31 @@ def test_suspect_root_cable_requires_explicit_input_qualification_decision():
         },
     )
 
-    assert blocked.candidate_objects == []
-    assert blocked.metadata["blocked_gaps"][0]["blocking_inputs"] == [
-        "SERVICE_ROOT_REACHABILITY"
+    assert len(scenario.candidate_objects) == 1
+    assert "SERVICE_ROOT_REACHABLE" in _constraints(scenario.candidate_objects[0])
+    assert scenario.candidate_objects[0].extensions["root_route_review_cables"] == [
+        "CABLE:C-ROOT"
     ]
     assert len(qualified.candidate_objects) == 1
     qualification = qualified.candidate_objects[0].extensions["qualified_gap_decisions"]
     assert [item["gap_id"] for item in qualification] == [cable_gap.gap_id]
+    assert qualified.candidate_objects[0].extensions["root_route_review_cables"] == []
     assert qualified.metadata["gap_decision_revision"] == 1
+
+
+def test_root_route_still_requires_recorded_endpoints():
+    package = supported_package()
+    package.layers["CABLE"].loc[0, "ORIGINE"] = None
+    profile = routing_profile()
+    inventory = analyze_engineering_gaps(package, profile)
+    premise_gap = _only_gap(inventory, "UNCONNECTED_PREMISE")
+
+    scenario = generate_drop_scenario(package, inventory, [premise_gap.gap_id], profile)
+
+    assert scenario.candidate_objects == []
+    assert scenario.metadata["blocked_gaps"][0]["blocking_inputs"] == [
+        "SERVICE_ROOT_REACHABILITY"
+    ]
 
 
 @pytest.mark.parametrize(
@@ -428,6 +482,50 @@ def test_workspace_writes_idempotent_candidate_package_without_mutating_facts(tm
     }
 
 
+def test_new_routing_version_round_trips_diagnostics_in_independent_candidate_layer(tmp_path):
+    import sqlite3
+    root, profile_path = _completed_job(tmp_path)
+    workspace = DesignWorkspace.open(root, profile_path=profile_path)
+    gap = _only_gap(workspace.analyze(), "UNCONNECTED_PREMISE")
+    before = _sha256(workspace.fact_gpkg)
+    scenario = workspace.generate_drop_scenario([gap.gap_id], routing_options={
+        "route_policy": "SHORTEST_VALID", "max_free_span_m": 6,
+    })
+    folder = workspace.scenarios_dir / scenario.scenario_id
+    with sqlite3.connect(folder / "proposed_design.gpkg") as conn:
+        record = json.loads(conn.execute("select record_json from candidate_objects").fetchone()[0])
+    assert record["attributes"]["premise"] == "IMB:I-1"
+    assert record["attributes"]["service_boite"] == "BOITE:B-1"
+    assert record["extensions"]["segment_sources"][0]["source_object_id"] == "INFRASTRUCTURE:INF-A"
+    assert record["extensions"]["segment_sources"][-1]["segment_kind"] == "PROPOSED_PREMISE_SPAN"
+    assert record["extensions"]["route_diagnostics"]
+    assert record["extensions"]["route_cost"]["total_length_m"] == pytest.approx(5 + 29 ** .5)
+    assert load_candidate_package(folder).scenarios[0].to_record() == scenario.to_record()
+    assert _sha256(workspace.fact_gpkg) == before
+
+
+def test_legacy_v1_candidate_package_without_routing_extensions_still_loads(tmp_path):
+    from cad2gis.design.writers import write_candidate_package
+    package = supported_package()
+    profile = routing_profile()
+    inventory = analyze_engineering_gaps(package, profile)
+    gap = _only_gap(inventory, "UNCONNECTED_PREMISE")
+    scenario = generate_drop_scenario(package, inventory, [gap.gap_id], profile)
+    scenario.metadata["generation_rule"] = "CUSTOMER_DROP_SUPPORTED_ROUTE_V1"
+    scenario.metadata.pop("routing_options")
+    scenario.metadata.pop("route_evaluations")
+    candidate = scenario.candidate_objects[0]
+    candidate.generation_rule = "CUSTOMER_DROP_SUPPORTED_ROUTE_V1"
+    candidate.attributes.pop("ROUTE_POLICY")
+    for name in ("route_cost", "routing_options", "route_diagnostics", "engineering_acceptance"):
+        candidate.extensions.pop(name)
+    folder = tmp_path / "legacy-package"
+    write_candidate_package([scenario], folder, sample_kind="SYNTHETIC_TEST", output_crs="EPSG:32631")
+    loaded = load_candidate_package(folder).scenarios[0]
+    assert loaded.to_record() == scenario.to_record()
+    assert loaded.candidate_objects[0].generation_rule == "CUSTOMER_DROP_SUPPORTED_ROUTE_V1"
+
+
 def test_workspace_reviews_candidate_and_creates_separate_design_version(tmp_path):
     root, profile_path = _completed_job(tmp_path)
     workspace = DesignWorkspace.open(root, profile_path=profile_path)
@@ -494,3 +592,23 @@ def test_workspace_aborts_version_if_validated_profile_changes_before_publish(
     assert not any(
         item.name.startswith("DVER-") for item in workspace.versions_dir.iterdir()
     )
+
+
+def test_explicitly_excluded_cable_blocks_the_proposed_root_route():
+    package = supported_package()
+    package.layers["CABLE"].loc[0, "TOPOLOGY_STATUS"] = "PARTIAL"
+    profile = routing_profile()
+    inventory = analyze_engineering_gaps(package, profile)
+    suspect = _only_gap(inventory, "SUSPECT_CABLE")
+    gap = _only_gap(inventory, "UNCONNECTED_PREMISE")
+    decision = _decision(inventory, suspect, GapDecisionStatus.EXCLUDED)
+
+    scenario = generate_drop_scenario(
+        package, inventory, [gap.gap_id], profile,
+        gap_decisions={suspect.gap_id: decision},
+    )
+
+    assert scenario.candidate_objects == []
+    assert [item["blocking_inputs"] for item in scenario.metadata["blocked_gaps"]] == [
+        ["SERVICE_ROOT_REACHABILITY"]
+    ]

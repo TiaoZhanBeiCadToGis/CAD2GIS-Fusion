@@ -477,6 +477,7 @@ def apply_project_profile(
     # 3 GEOMETRY. X/Y are always WGS84; length is metric only when provable.
     _fill_geometry(features, geometry_epsg, profile, events)
 
+    from .service_zone_identity import is_service_range
     # 4 CODE precedence: source > manual override > frozen manifest > template.
     sequences: Dict[str, int] = {}
     for old in previous_manifest.values():
@@ -495,7 +496,7 @@ def apply_project_profile(
         manual = override_map.get((source_handle, layer, "CODE"))
         if not reserved and manual:
             reserved = _text(manual.value)
-        if not reserved and key in previous_manifest:
+        if not reserved and key in previous_manifest and not is_service_range(feature):
             reserved = previous_manifest[key].code
         if reserved:
             scoped_code = (layer, reserved)
@@ -519,10 +520,10 @@ def apply_project_profile(
         if not code and manual:
             code, rule_id, source_kind = _text(manual.value), "MANUAL_OVERRIDE", "MANUAL"
         frozen = previous_manifest.get(stable_key)
-        if not code and frozen:
+        if not code and frozen and not is_service_range(feature):
             code, rule_id, sequence, source_kind = frozen.code, frozen.rule_id, frozen.sequence, "MANIFEST"
         if not code:
-            rule = _rule_for(feature, profile.code_rules)
+            rule = None if is_service_range(feature) else _rule_for(feature, profile.code_rules)
             if rule:
                 sequence = max(sequences.get(rule.rule_id, rule.start_number - 1) + 1, rule.start_number)
                 code = _format_code(rule, profile, sequence)
@@ -573,6 +574,8 @@ def apply_project_profile(
     for feature in features:
         layer, props = feature_layer(feature), feature.fixed_props
         for rule in profile.constants:
+            if is_service_range(feature) and rule.field_name in {'REF_PM', 'REF_SRO', 'REF_NRO', 'REF_PLAQUE'}:
+                continue
             if rule.layer != layer or not _matches(props, rule.condition_field, rule.condition_value):
                 continue
             if _text(props.get(rule.field_name)):

@@ -225,9 +225,11 @@ def backfill_audited_strict_field_evidence(
         refs = _audit_source_refs(feature)
         code = props.get("CODE")
         code_source = _text(props.get("CODE_SOURCE"))
+        from .service_zone_identity import is_service_range
         if (
             code
             and refs
+            and not is_service_range(feature)
             and code_source in {
                 "HANDLE_BOUND_STABLE_SEQUENCE",
                 "STABLE_INFRASTRUCTURE_IDENTITY",

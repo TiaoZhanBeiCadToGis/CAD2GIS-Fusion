@@ -6,6 +6,7 @@
 
 #  CAD 解析
 ezdxf>=1.4.0
+olefile>=0.47
 
 # GIS 处理
 shapely>=2.0

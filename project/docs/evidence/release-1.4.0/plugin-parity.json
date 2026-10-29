@@ -1,0 +1,53 @@
+{
+  "passed": true,
+  "layers": [
+    {
+      "layer": "SITE",
+      "features": 2,
+      "all_attributes_equal": true,
+      "geometry_equal": true
+    },
+    {
+      "layer": "BOITE",
+      "features": 38,
+      "all_attributes_equal": true,
+      "geometry_equal": true
+    },
+    {
+      "layer": "PTECH",
+      "features": 208,
+      "all_attributes_equal": true,
+      "geometry_equal": true
+    },
+    {
+      "layer": "IMB",
+      "features": 423,
+      "all_attributes_equal": true,
+      "geometry_equal": true
+    },
+    {
+      "layer": "CABLE",
+      "features": 38,
+      "all_attributes_equal": true,
+      "geometry_equal": true
+    },
+    {
+      "layer": "INFRASTRUCTURE",
+      "features": 53,
+      "all_attributes_equal": true,
+      "geometry_equal": true
+    },
+    {
+      "layer": "ZPM",
+      "features": 38,
+      "all_attributes_equal": true,
+      "geometry_equal": true
+    },
+    {
+      "layer": "ZNRO",
+      "features": 11,
+      "all_attributes_equal": true,
+      "geometry_equal": true
+    }
+  ]
+}

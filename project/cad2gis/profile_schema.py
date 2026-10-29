@@ -147,7 +147,16 @@ def _layer_rules(value, path):
 
 def _paths(family_id):
     """Exact approved paths, not a recursive name blacklist."""
-    paths = {}
+    def metric_gap(value, path):
+        import math
+        if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+            _fail(path, 'expected finite non-negative metric gap')
+    paths = {
+        'telecom_delivery.service_zone_delivery_policy.enabled': _boolean,
+        'telecom_delivery.service_zone_delivery_policy.gap_bridge_m': metric_gap,
+        'telecom_delivery.service_zone_delivery_policy.closure_gap_m': metric_gap,
+        'telecom_delivery.service_zone_delivery_policy.outer_boundary_layers': _strings,
+    }
     common_caps = {
         "carrier_network": {"authorized": _boolean, "source_layers": _strings},
         "legend_codebook": {"authorized": _boolean, "evidence_patterns": _patterns},
@@ -167,7 +176,9 @@ def _paths(family_id):
         common_caps["rooted_optical_network"]["evidence_patterns"] = _patterns
     else:
         common_caps["homepass_area_service"] = {"authorized": _boolean, "annotation_layers": _strings,
-            "area_layers": _strings, "service_device_patterns": _patterns}
+            "defer_relation_uniqueness_to_resolver": _boolean,
+            "area_layers": _strings, "service_device_patterns": _patterns,
+            "service_device_layers": _strings}
         common_caps["rooted_optical_network"]["source_layers"] = _strings
         for name in ("support_colocation", "carrier_network"):
             common_caps[name]["semantic_rules"] = _semantic_rules

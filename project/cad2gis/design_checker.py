@@ -32,6 +32,7 @@ from .models import (
     ErrorAnalysis,
     GISFeature,
 )
+from .service_zone_identity import is_service_range
 
 logger = logging.getLogger(__name__)
 
@@ -362,8 +363,11 @@ class DesignChecker:
     def _check_isolation(self, fbl: Dict[str, List[GISFeature]]) -> None:
         site_codes = self._get_code_map(fbl.get("SITE", []))
         boite_codes = self._get_code_map(fbl.get("BOITE", []))
-        cable_codes = self._get_code_map(fbl.get("CABLE", []))
-        zpm_codes = self._get_code_map(fbl.get("ZPM", []))
+        # An absent operator cable CODE must not hide evidenced endpoint links.
+        cable_items = [(self._device_code(f) or f.handle, f) for f in fbl.get("CABLE", [])]
+        formal_zones = [f for f in fbl.get("ZPM", []) if not is_service_range(f)]
+        zpm_codes = self._get_code_map(formal_zones)
+        service_range_only = bool(fbl.get("ZPM")) and not formal_zones
 
         # PM、FDT、SRO 都是统一 SITE 模型中的服务区根；图纸使用哪一种
         # 名称不改变 REF_PM/REF_SRO 的引用语义。
@@ -382,7 +386,9 @@ class DesignChecker:
         all_endpoint_codes: Set[str] = set()
         # 收集每个PM对应的光缆
         pm_to_cables: Dict[str, List[str]] = {}
-        for code, feat in cable_codes.items():
+        unknown_role_roots: Set[str] = set()
+        endpoint_graph: Dict[str, Set[str]] = {}
+        for code, feat in cable_items:
             cable_type = self._get_prop(feat, "TYPE_CABLE")
             orig = self._get_prop(feat, "ORIGINE")
             extre = self._get_prop(feat, "EXTREMITE")
@@ -390,6 +396,11 @@ class DesignChecker:
                 all_endpoint_codes.add(orig)
             if extre:
                 all_endpoint_codes.add(extre)
+            if orig and extre and orig != extre:
+                endpoint_graph.setdefault(orig, set()).add(extre)
+                endpoint_graph.setdefault(extre, set()).add(orig)
+            if not cable_type:
+                unknown_role_roots.update({orig, extre}.intersection(site_cable_root_codes))
             if cable_type != "DISTRIBUTION":
                 continue
             ref_pm = self._get_prop(feat, "REF_PM")
@@ -429,6 +440,18 @@ class DesignChecker:
                 ref_pm = self._get_prop(feat, "REF_PM")
                 if ref_pm:
                     pm_to_pbos.setdefault(ref_pm, []).append(code)
+                elif code in endpoint_graph:
+                    # A unique service root in the explicit endpoint component
+                    # proves connection, without filling an unobserved REF_PM.
+                    pending, seen = [code], set()
+                    while pending:
+                        node = pending.pop()
+                        if node not in seen:
+                            seen.add(node)
+                            pending.extend(endpoint_graph.get(node, set()) - seen)
+                    roots = seen.intersection(site_pm_codes)
+                    if len(roots) == 1:
+                        pm_to_pbos.setdefault(next(iter(roots)), []).append(code)
 
         # ── 5.1: SITE(PM) ↔ ZPM 双向孤立性 ──
         # 正向：每个PM必须有同CODE的ZPM
@@ -438,9 +461,11 @@ class DesignChecker:
                     rule_id="5.10",
                     category="孤立性检查",
                     layer="SITE/ZPM",
-                    severity="ERROR",
-                    message=f"SITE PM {code} 在ZPM图层中无对应记录(有PM无片区)",
+                    severity="WARNING" if service_range_only else "ERROR",
+                    message=(f"SITE {code} 尚无核验的 PM 分区；当前 ZPM 输出的是源 FAT 服务范围"
+                             if service_range_only else f"SITE PM {code} 在ZPM图层中无对应记录(有PM无片区)"),
                     handle=feat.handle,
+                    detail={"source_service_range_is_not_pm_boundary": service_range_only},
                 ))
         # 反向：每个ZPM必须有同CODE的PM
         for code, feat in zpm_codes.items():
@@ -489,7 +514,7 @@ class DesignChecker:
 
         # ── 5.3: SITE(PM) ↔ CABLE(DISTRIBUTION) 主从双向孤立性 ──
         # 正向：CABLE的REF_PM必须指向存在的PM
-        for code, feat in cable_codes.items():
+        for code, feat in cable_items:
             cable_type = self._get_prop(feat, "TYPE_CABLE")
             ref_pm = self._get_prop(feat, "REF_PM")
             if (
@@ -512,14 +537,16 @@ class DesignChecker:
                     rule_id="5.30",
                     category="孤立性检查",
                     layer="SITE/CABLE",
-                    severity="ERROR",
-                    message=f"SITE PM {code} 没有DISTRIBUTION光缆(光交无出线光缆)",
+                    severity="WARNING" if code in unknown_role_roots else "ERROR",
+                    message=(f"SITE {code} 有源端点光缆连接，但源图未声明 DISTRIBUTION 角色"
+                             if code in unknown_role_roots else f"SITE PM {code} 没有DISTRIBUTION光缆(光交无出线光缆)"),
                     handle=feat.handle,
+                    detail={"connected_role_unstated": code in unknown_role_roots},
                 ))
 
         # ── 5.4: CABLE端点 ↔ BOITE/SITE 双向孤立性 ──
         # 正向：ORIGINE/EXTREMITE应在BOITE(BPE/PBO)或SITE(PM)中
-        for code, feat in cable_codes.items():
+        for code, feat in cable_items:
             cable_type = self._get_prop(feat, "TYPE_CABLE")
             if cable_type != "DISTRIBUTION":
                 continue
@@ -573,7 +600,7 @@ class DesignChecker:
     def _check_geometry(self, fbl: Dict[str, List[GISFeature]]) -> None:
         # ── 6.1/6.2: ZNRO/ZPM 多边形不可重叠（可共边/共端点） ──
         for layer_name in ["ZNRO", "ZPM"]:
-            features = fbl.get(layer_name, [])
+            features = [f for f in fbl.get(layer_name, []) if f.geometry is not None]
             if len(features) < 2:
                 continue
             geoms = [f.geometry for f in features if f.geometry is not None]
@@ -589,14 +616,17 @@ class DesignChecker:
                         continue
                     other = geoms[j]
                     if geom.intersects(other) and not geom.touches(other):
+                        source_range = is_service_range(features[i]) or is_service_range(features[j])
                         self.items.append(ValidationItem(
                             rule_id="6.10",
                             category="几何检测",
                             layer=layer_name,
-                            severity="ERROR",
-                            message=f"图层{layer_name}中存在重叠多边形(片区互相覆盖)",
+                            severity="WARNING" if source_range else "ERROR",
+                            message=(f"图层{layer_name}源服务范围相交；保留源形状，交叠住户归属需单独核验"
+                                     if source_range else f"图层{layer_name}中存在重叠多边形(片区互相覆盖)"),
                             handle=features[i].handle,
-                            detail={"handle2": features[j].handle},
+                            detail={"handle2": features[j].handle, "source_service_range": source_range,
+                                    "overlap_area_native_sq": geom.intersection(other).area},
                         ))
 
         # ── 6.3: SITE(PM) 必须在同CODE的ZPM范围内 ──

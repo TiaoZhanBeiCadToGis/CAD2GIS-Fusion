@@ -155,7 +155,9 @@ def run_smoke(
 
     try:
         timeout = httpx.Timeout(30.0, connect=5.0)
-        with httpx.Client(base_url=base_url.rstrip("/"), timeout=timeout) as client:
+        # The smoke target is a local server. Inheriting a desktop proxy setting
+        # (or a bracketed IPv6 NO_PROXY entry) must not reroute or break it.
+        with httpx.Client(base_url=base_url.rstrip("/"), timeout=timeout, trust_env=False) as client:
             runtime = _response_json(client.get("/runtime", params={"probe": "true"}), "runtime")
             components = runtime.get("components") or {}
             model_status = components.get("model") or {}

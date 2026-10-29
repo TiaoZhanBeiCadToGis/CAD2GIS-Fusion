@@ -42,7 +42,7 @@ def approve(value, command, params):
 
     req = request(value, command, params)
     preview = ReviewCommandProvider(service=value).preview(req)
-    assert preview.status == 'PREVIEW', preview.to_record()
+    assert preview.status == 'PREVIEW', preview.error.to_record() if preview.error else preview.to_record()
     execution = CommandExecutionV1_10(
         execution_id=uuid4(), request=req, preview_id=preview.preview.preview_id,
         diff_sha256=preview.preview.diff_sha256, artifact_binding_sha256=preview.preview.artifact_binding_sha256,

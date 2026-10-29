@@ -56,6 +56,7 @@ from cad2gis.version import __version__  # noqa: E402
 from cad2gis import local_models as local_model_runtime  # noqa: E402
 from cad2gis import managed_agent, api_models, deliverable_gallery  # noqa: E402
 from services import gallery_api  # noqa: E402
+from services import delivery_review_api  # noqa: E402
 from services import backend_lifecycle  # noqa: E402
 from cad2gis.ai_design import (  # noqa: E402
     AiDesignService,
@@ -123,7 +124,7 @@ _JOBS_LOCK = threading.RLock()
 # stale Python process after updating the website or backend files in place.
 _BACKEND_FILES = (Path(__file__), Path(managed_agent.__file__), Path(api_models.__file__),
                   Path(gallery_api.__file__), Path(deliverable_gallery.__file__),
-                  Path(backend_lifecycle.__file__))
+                  Path(backend_lifecycle.__file__), Path(delivery_review_api.__file__))
 _BACKEND_REVISION = hashlib.sha256(':'.join(
     hashlib.sha256(path.read_bytes()).hexdigest() for path in _BACKEND_FILES
 ).encode('ascii')).hexdigest()
@@ -368,6 +369,10 @@ def _completed_job_directory(job_id: str) -> Path:
     if not directory.is_dir():
         raise HTTPException(404, f"任务产物目录不存在: {job_id}")
     return directory
+
+
+app.include_router(delivery_review_api.create_delivery_review_router(
+    OUTPUT_ROOT, _PROJECT_ROOT, job_resolver=_completed_job_directory))
 
 
 def _same_filesystem_path(first: Path, second: Path) -> bool:
@@ -1858,20 +1863,25 @@ def generate_design_scenario(
     """Generate a user-requested completion or optimization candidate package."""
     values = _design_payload(
         payload,
-        allowed={"mode", "selected_gap_ids"},
+        allowed={"mode", "selected_gap_ids", "routing_options"},
         required={"mode", "selected_gap_ids"},
     )
     mode = _design_text(values, "mode").upper()
     selected_gap_ids = _design_string_list(values, "selected_gap_ids")
+    routing_options = values.get("routing_options")
+    if routing_options is not None and not isinstance(routing_options, dict):
+        raise HTTPException(400, "routing_options 必须为对象")
     if mode not in {"COMPLETION", "UPGRADE_OPTIMIZATION"}:
         raise HTTPException(
             400, "mode 仅支持 COMPLETION 或 UPGRADE_OPTIMIZATION"
         )
+    if mode != "COMPLETION" and routing_options is not None:
+        raise HTTPException(400, "routing_options 目前仅适用于住户接入补全")
     try:
         with _design_operation_lock(job_id):
             workspace = _design_workspace(job_id, require_started=True)
             scenario = (
-                workspace.generate_drop_scenario(selected_gap_ids)
+                workspace.generate_drop_scenario(selected_gap_ids, routing_options=routing_options)
                 if mode == "COMPLETION"
                 else workspace.generate_optimization_scenario(selected_gap_ids)
             )
@@ -2464,15 +2474,16 @@ def _build_qgis_delivery(payload):
     env["QT_QPA_PLATFORM"] = "offscreen"
     env["PYTHONIOENCODING"] = "utf-8"
     try:
-        result = subprocess.run([python, str(_PROJECT_ROOT / "scripts/build_qgis_project.py"),
-            str(gpkg), str(out / "Shape/FiberWeave.qgz"), "--shape-dir", str(out / "Shape"),
-            "--basemap", "off", "--profile", str(payload.get("stats", {}).get("drawing_profile", "generic"))],
+        result = subprocess.run([python, str(_PROJECT_ROOT / "scripts/package_corpus_qgis.py"),
+            "--delivery", str(out), "--rebuild"],
             env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180,
             creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0)
     except (OSError, subprocess.TimeoutExpired) as ex:
         payload["qgis_build"] = {"status": "failed", "message": str(ex)}
         return
-    payload["qgis_build"] = {"status": "completed" if result.returncode == 0 else "failed",
+    validation = out / 'qgis-validation.json'
+    passed = json.loads(validation.read_text(encoding='utf8')).get('passed') if validation.exists() else False
+    payload["qgis_build"] = {"status": "completed" if result.returncode == 0 and passed is True else "failed",
         "message": (result.stdout + result.stderr)[-2000:]}
 
 

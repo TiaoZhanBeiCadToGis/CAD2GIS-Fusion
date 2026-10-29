@@ -1049,7 +1049,13 @@ def derive_service_zones(
         if geometry.geom_type == "Polygon":
             return geometry
         if geometry.geom_type == "LineString" and geometry.is_ring:
-            return Polygon(geometry.coords)
+            coordinates = list(geometry.coords)
+            # GEOS can report a repeated two-point, zero-length line as a
+            # ring. It cannot define a service area and must not crash intake.
+            if len(coordinates) < 4 or len(set(coordinates)) < 3:
+                return None
+            polygon = Polygon(coordinates)
+            return polygon if polygon.is_valid and polygon.area > 0 else None
         return None
 
     # Remove earlier geometry-only/routing-frame promotions.  Explicit source
@@ -2065,6 +2071,57 @@ def normalize_telecom_identifiers(
     hinted = {str(value).upper() for value in (schematic_hints or {}).get("codes", [])}
     stats = {"pbo": 0, "fat": 0, "bpe": 0, "fdt": 0, "ptech": 0, "cable": 0}
 
+    if rules.get('typed_layer_source_labels'):
+        from .pole_label_ownership import resolve_pole_label_ownership
+        from .field_evidence import FieldEvidence, attach_field_evidence
+
+        poles = []
+        for i, feature in enumerate(features):
+            footprint = _symbol_footprint(feature)
+            if feature.standard_code != '4104011' or not pole_layer_re.search(_source_layer(feature)) or footprint is None:
+                continue
+            poles.append((i, feature, footprint))
+        for i, assignment in resolve_pole_label_ownership(poles, annotations).items():
+            feature = features[i]
+            annotation, value = assignment['annotation'], assignment['code']
+            _set_code(feature, value, str(annotation.text_content).strip(), source_confirmed=True)
+            if feature.fixed_props.get('CODE') != value:
+                continue
+            feature.fixed_props.update(LABEL_SOURCE=assignment['method'],
+                LABEL_SOURCE_HANDLE=annotation.handle, LABEL_SOURCE_LAYER=annotation.layer,
+                LABEL_DISTANCE=float(annotation.geometry.distance(feature.geometry)))
+            if assignment['trace']:
+                feature.fixed_props['LABEL_ASSIGNMENT_EVIDENCE_JSON'] = json.dumps(
+                    assignment['trace'], sort_keys=True)
+            attach_field_evidence(feature, FieldEvidence(field='CODE', value=value,
+                evidence_level='SOURCE_STRICT', source_type='TEXT',
+                rule_id='DRAWING_REPEATED_POLE_LABEL_OFFSET_V1' if assignment['trace'] else 'UNIQUE_TYPED_POLE_ID_TEXT',
+                source_refs=tuple([f'DWG_INSERT:{feature.handle}', f'DWG_TEXT:{annotation.handle}',
+                                   *assignment['calibration_refs']]),
+                confidence=0.99, scope='DRAWING' if assignment['trace'] else 'OBJECT'))
+        # A nearby pole/house annotation cannot name an optical device. Accept
+        # only a complete source token on its own FDT/FAT annotation layer,
+        # with a locally unique one-to-one object relation.
+        typed_labels = [(a, re.fullmatch(r"[A-Z][A-Z0-9]{1,15}(?:[-.]\d+)+(?:[.][A-Z]\d+)?",
+                                        str(a.text_content or '').strip(), re.I)) for a in annotations]
+        candidates = {}
+        for i, feature in enumerate(features):
+            subtype = str((feature.fixed_props or {}).get('TYPE') or '').upper()
+            if subtype not in {'FDT', 'FAT'} or feature.standard_code not in {'4103011', '4105011', '4102011'}:
+                continue
+            candidates[i] = [j for j, (a, match) in enumerate(typed_labels) if match
+                and re.match(r'^' + subtype + r'(?:\b|_)', a.layer or '', re.I)
+                and a.geometry is not None and feature.geometry is not None
+                and a.geometry.distance(feature.geometry) <= 18.0]
+        occurrences = Counter(j for values in candidates.values() for j in values)
+        for i, values in candidates.items():
+            if len(values) == 1 and occurrences[values[0]] == 1:
+                annotation, match = typed_labels[values[0]]
+                value = match.group().upper()
+                _set_code(features[i], value, match.group(), source_confirmed=True)
+                features[i].fixed_props.update(LABEL_SOURCE='UNIQUE_TYPED_SOURCE_LAYER_TEXT',
+                    LABEL_SOURCE_HANDLE=annotation.handle, LABEL_SOURCE_LAYER=annotation.layer)
+
     if recover_displaced and source_asset_re is not None and terminal_asset_re is not None:
         # Exact Model-space identifiers may have been assigned an imperfect
         # layout role by the spatial partitioner.  The matcher itself is
@@ -2150,7 +2207,13 @@ def normalize_telecom_identifiers(
                 stats[local_type.lower()] += 1
             elif bj or "CLOSURE" in subtype or subtype == "BPE":
                 props["TYPE"] = "BPE"
-                if source_asset:
+                if confirmed_code := _confirmed_existing_code(props):
+                    props.setdefault("DISPLAY_LABEL", confirmed_code)
+                    props.setdefault("LABEL_SOURCE", "CONFIRMED_EXISTING_CODE")
+                    props.setdefault("LABEL_CONFIDENCE", 1.0)
+                    props.setdefault("SEMANTIC_STATUS", "SOURCE_CONFIRMED")
+                    feature.instance_id = confirmed_code
+                elif source_asset:
                     source_code = re.sub(r"[ _]+", "-", source_asset.group(0).upper())
                     _set_code(feature, source_code, source_asset.group(0), True)
                 elif bj and generate_standard_codes:

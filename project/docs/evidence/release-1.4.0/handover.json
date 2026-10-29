@@ -1,0 +1,42 @@
+{
+  "passed": true,
+  "drawings": [
+    {
+      "id": "ID-Hutabohu",
+      "source_bound": true,
+      "links_passed": true,
+      "business_count": 1014
+    },
+    {
+      "id": "ID-Kletek",
+      "source_bound": true,
+      "links_passed": true,
+      "business_count": 198
+    },
+    {
+      "id": "ID-Lamteh-SF",
+      "source_bound": true,
+      "links_passed": true,
+      "business_count": 32,
+      "full_handover": true,
+      "parent_unchanged": true,
+      "download_version_matches": true,
+      "qgis_reloaded": true,
+      "restored_parent": true,
+      "fixture_not_survey": true,
+      "version_id": "48565633e9cf4c9684632bc67bcef6f9"
+    },
+    {
+      "id": "ID-Lamteh-main",
+      "source_bound": true,
+      "links_passed": true,
+      "business_count": 811
+    },
+    {
+      "id": "MA-AGA",
+      "source_bound": true,
+      "links_passed": true,
+      "business_count": 125
+    }
+  ]
+}

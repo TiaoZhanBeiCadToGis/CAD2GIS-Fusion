@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "detail": {
+    "menu_entry": true,
+    "local_service": true,
+    "source_sha256": "5b0872935a070cac9b3969811799d229bb48e534085254930263d526db9c5735",
+    "business_count": 32,
+    "qgis_layers": 8,
+    "plugin": "fiberweave.plugin",
+    "worker_python": "D:\\QGIS 3.44.12\\bin\\python.exe",
+    "browser_url": "http://127.0.0.1:50962/delivery-review/package/current/ui"
+  }
+}

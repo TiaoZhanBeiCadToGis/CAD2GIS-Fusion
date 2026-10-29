@@ -24,13 +24,14 @@ from .theme import apply_theme, install_dock_title, set_role
 class DeliveryWorkbench(QDockWidget):
     selectionContextChanged = pyqtSignal(dict)
 
-    def __init__(self, iface, convert_callback, basemap_callback=None):
+    def __init__(self, iface, convert_callback, basemap_callback=None, premise_design_callback=None):
         super().__init__('FiberWeave — 可读，可审，可设计', iface.mainWindow())
         self.setObjectName('FiberWeaveDeliveryWorkbench')
         apply_theme(self)
         self.title_label = install_dock_title(self)
         self.setMinimumWidth(540)
         self.iface, self.canvas = iface, iface.mapCanvas()
+        self.premise_design_callback = premise_design_callback
         self.project = QgsProject.instance()
         self.ready, self.busy = False, False
         self.delivery, self.records, self.selected = None, {}, []

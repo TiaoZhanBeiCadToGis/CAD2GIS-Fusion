@@ -2,14 +2,14 @@
 name=FiberWeave
 qgisMinimumVersion=3.44
 qgisMaximumVersion=3.99
-version=1.3.0
+version=1.4.0
 author=Rongbo Zhao (RowanZhao07), FiberWeave team
 email=
 homepage=https://github.com/TiaoZhanBeiCadToGis/CAD2GIS-Fusion
 repository=https://github.com/TiaoZhanBeiCadToGis/CAD2GIS-Fusion
 tracker=https://github.com/TiaoZhanBeiCadToGis/CAD2GIS-Fusion/issues
 description=可读，可审，可设计。图纸转换、证据审查与 Agent 辅助设计，共享网站和 QGIS 工程闭环。
-about=FiberWeave 1.3.0 增加内置对话 Agent、国产兼容模型与附图读取、当前地图工具、可撤销副本操作和临时路网分析。共享审查、1.12 命令核心和 MCP 工具链。候选设计仍需工程审核，源场勘保持只读。
+about=FiberWeave 1.4.0 增加内置对话 Agent、国产兼容模型与附图读取、当前地图工具、可撤销副本操作和临时路网分析。共享审查、1.12 命令核心和 MCP 工具链。候选设计仍需工程审核，源场勘保持只读。
 category=Vector
 hasProcessingProvider=yes
 experimental=False

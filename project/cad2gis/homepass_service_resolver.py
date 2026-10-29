@@ -190,6 +190,7 @@ def derive_homepass_service_imbs(
     area_boite_tolerance: float = 8.0,
     allow_ordered_open_area_closure: bool = False,
     code_prefix: str = "",
+    require_service_plan_extent: bool = False,
 ) -> Dict[str, Any]:
     """Create source-anchored IMBs and recover their unique FAT relation."""
 
@@ -237,6 +238,12 @@ def derive_homepass_service_imbs(
     review_count = 0
     unique_homepass_area_assignments = 0
     accepted_assignments: List[Dict[str, Any]] = []
+    from shapely.ops import unary_union
+    extent_geometries = [p.geometry.envelope for p in area_primitives
+                        if _layer_key(p.layer) in area_layer_keys and p.geometry is not None and not p.geometry.is_empty]
+    plan_extent = unary_union(extent_geometries).envelope.buffer(
+        max(0.0, float(area_boite_tolerance))) if extent_geometries and require_service_plan_extent else None
+    excluded_plan_labels = []
 
     def add_review(
         source: CADPrimitive,
@@ -289,6 +296,10 @@ def derive_homepass_service_imbs(
         ),
     ):
         if str(annotation.handle) in existing_source_handles:
+            continue
+        if plan_extent is not None and not plan_extent.covers(point):
+            add_review(annotation, point, 'HOME_LABEL_OUTSIDE_SERVICE_PLAN_EXTENT')
+            excluded_plan_labels.append(str(annotation.handle))
             continue
         candidate_areas = [
             area_index
@@ -429,6 +440,7 @@ def derive_homepass_service_imbs(
 
     return {
         "matched_homepasses": len(homepasses),
+        "excluded_outside_service_plan": excluded_plan_labels,
         "service_areas": len(areas),
         "service_boites": len(boites),
         "invalid_area_handles": sorted(invalid_area_handles),

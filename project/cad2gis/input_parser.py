@@ -166,6 +166,13 @@ def _extract_insert_entity(entity, source_path: str) -> CADPrimitive:
             val = safe_str(getattr(attr.dxf, "text", None))
             if tag:
                 block_attrs[f"att_{tag}"] = val
+                # Duplicate tags are legal in source blocks (e.g. asset ID and
+                # project reference both named FAT_SEQUENCE). Keep occurrences
+                # and handles; the legacy scalar remains compatible.
+                block_attrs.setdefault("attribute_occurrences", []).append({
+                    "tag": tag, "value": val,
+                    "handle": safe_str(getattr(attr.dxf, "handle", None)),
+                })
             if not instance_code and val:
                 code = extract_instance_code(val)
                 if code:
@@ -179,12 +186,31 @@ def _extract_insert_entity(entity, source_path: str) -> CADPrimitive:
     try:
         from ezdxf import bbox as _bbox
 
-        ext = _bbox.extents(list(entity.virtual_entities()), fast=False)
+        children = list(entity.virtual_entities())
+        circles = []
+        for child in children:
+            if child.dxftype() == 'CIRCLE':
+                center = child.dxf.center
+                circles.append({'center': [float(center.x), float(center.y)],
+                                'radius': float(child.dxf.radius)})
+        if circles:
+            block_attrs['symbol_circles'] = circles
+        ext = _bbox.extents(children, fast=False)
         if ext.has_data:
             block_attrs["symbol_bounds"] = [
                 float(ext.extmin.x), float(ext.extmin.y),
                 float(ext.extmax.x), float(ext.extmax.y),
             ]
+        # Explicit frame/leader attachment points survive rotation. An AABB
+        # corner is not necessarily a source vertex of the actual symbol.
+        vertices = set()
+        for child in children:
+            if child.dxftype() == 'LINE':
+                vertices.update((float(p.x), float(p.y)) for p in (child.dxf.start, child.dxf.end))
+            elif child.dxftype() == 'LWPOLYLINE':
+                vertices.update((float(p.x), float(p.y)) for p in child.vertices_in_wcs())
+        if vertices:
+            block_attrs['symbol_contact_vertices'] = sorted(vertices)
     except Exception:
         pass
 

@@ -142,6 +142,7 @@ def load_delivery(
         "basemaps": list(result.get("basemaps_added") or []),
         "project_crs": result.get("project_crs"),
         "profile": profile,
+        "location_project": result.get('location_project'),
         "opened": bool(open_project),
         "warnings": [],
     }

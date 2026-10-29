@@ -411,7 +411,6 @@ def merge_broken_lines(
         for j, mg in enumerate(merged):
             if j not in merged_used:
                 first = lines[0]
-                suffix_id = len([x for x in merged_used]) + (j - len(merged_used))
                 new_prims.append(CADPrimitive(
                     handle=f"{first.handle}_m{j}",
                     entity_type=first.entity_type,

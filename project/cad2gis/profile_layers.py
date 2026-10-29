@@ -195,6 +195,19 @@ def resolve_parsed_config(config, input_path, primitives, annotations):
             trace["merge_order"].append("project_facts")
             trace["layers"].append({"kind": "project_facts", "file": str(legacy_path.relative_to(root.resolve())),
                                      "sha256": _digest(legacy_path)})
+    # Explicit recipes and registry autoload must have the same precedence.
+    # Wait for the source hash/family checks before deciding whether generic
+    # source grammar may replace family defaults. A recipe's mere presence is
+    # not authority, but successfully bound facts preserve its reviewed policy.
+    if config.get("profile_family_autoload", True) and trace["status"] != "REQUESTED_FAMILY_CONFLICT":
+        if trace["project_facts"]["status"] == "APPLIED":
+            trace["optical_source_grammar"] = {
+                "status": "REVIEWED_SOURCE_RULES_PRESERVED", "authority": "SOURCE_BOUND_PROJECT_FACTS"}
+        else:
+            from .optical_source_grammar import bind_optical_source_grammar
+            trace["optical_source_grammar"] = bind_optical_source_grammar(effective._raw, primitives)
+            from .explicit_telecom_vocabulary import bind_explicit_telecom_vocabulary
+            trace['explicit_telecom_vocabulary'] = bind_explicit_telecom_vocabulary(effective._raw, primitives)
     trace["source_variables"] = extract_source_variables(primitives)
     bind_source_variables(effective._raw, selected, trace["source_variables"])
     effective._raw["profile_resolution"] = trace

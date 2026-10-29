@@ -48,3 +48,17 @@ test('native plugin link opens the same website API settings dialog',async({page
   await expect(page.getByRole('dialog')).not.toBeVisible()
   await expect(page.locator('.hero-film')).toHaveCount(0)
 })
+
+test('View refreshes the published revision and exposes source review', async ({page}) => {
+  let revision = 'one'
+  await page.route('**/api/gallery', route => route.fulfill({json: {
+    items: [{...items[0], title: `Current ${revision}`, phase: revision,
+      review_url: '/api/delivery-review/corpus/ID-Test/ui'}], desktop: {available: true},
+  }}))
+  await page.goto('/#view')
+  await expect(page.locator('.gallery-project h2')).toHaveText('Current one')
+  await expect(page.getByRole('link', {name: 'Review source & map'})).toHaveAttribute('href', '/api/delivery-review/corpus/ID-Test/ui')
+  revision = 'two'
+  await page.getByRole('button', {name: 'Refresh', exact: true}).click()
+  await expect(page.locator('.gallery-project h2')).toHaveText('Current two')
+})

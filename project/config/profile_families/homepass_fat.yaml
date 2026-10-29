@@ -6,10 +6,16 @@ settings:
   capabilities:
     homepass_area_service:
       authorized: true
+      defer_relation_uniqueness_to_resolver: true
       annotation_layers:
       - Home Number
       area_layers:
       - FAT AREA FDT 1
+      # Match the family's physical device layers even when a dynamic block
+      # has an anonymous name. Legend samples cannot be applicability evidence.
+      service_device_layers:
+      - FAT
+      - FAT DWG
       service_device_patterns:
       - \bFAT\b
       - \b[A-Z][A-Z0-9]{1,15}[-.]\d+[.]\d+[.][A-Z]\d+\b
@@ -95,6 +101,11 @@ settings:
     execute_plan: true
     enforce_shadow_equivalence: true
   telecom_delivery:
+    service_zone_delivery_policy:
+      enabled: true
+      gap_bridge_m: 8.0
+      outer_boundary_layers:
+      - BATAS
     status_inference:
       source_fields:
       - SOURCE_STATUS

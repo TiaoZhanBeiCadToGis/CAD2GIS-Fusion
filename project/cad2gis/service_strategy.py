@@ -266,6 +266,7 @@ def resolve_service_relationships(
                 config.get("homepass_allow_ordered_open_area_closure", False)
             ),
             code_prefix=str(config.get("homepass_code_prefix") or ""),
+            require_service_plan_extent=bool(config.get("homepass_require_service_plan_extent", False)),
         )
         homepass_stats.setdefault("status", "resolved")
 

@@ -45,7 +45,7 @@ try {
         }
         $engineScripts = Join-Path $engineRoot 'scripts'
         New-Item -ItemType Directory -Force -Path $engineScripts | Out-Null
-        foreach ($name in @('build_qgis_project.py', 'qgis_interactive_label_hook.py', 'freeze_design_input.py')) {
+        foreach ($name in @('build_qgis_project.py', 'qgis_interactive_label_hook.py', 'freeze_design_input.py', 'package_corpus_qgis.py', 'build_source_cad_project.py')) {
             Copy-Item -LiteralPath (Join-Path $projectRoot "scripts\$name") `
                 -Destination $engineScripts -Force
         }
@@ -73,6 +73,15 @@ try {
             Remove-Item -Force
 
         $sitePackages = Split-Path -Parent $ezdxfSource
+        # Source OLE tables/images require olefile; QGIS provides Pillow and
+        # openpyxl, but does not ship this pure-Python compound-file decoder.
+        $olefileSource = Join-Path $sitePackages 'olefile'
+        if (-not (Test-Path -LiteralPath (Join-Path $olefileSource '__init__.py'))) {
+            throw 'Cannot locate olefile. Install project/requirements.txt in the build Python first.'
+        }
+        Copy-Item -LiteralPath $olefileSource -Destination $vendorRoot -Recurse -Force
+        & $PythonExecutable (Join-Path $projectRoot 'scripts\vendor_review_runtime.py') $vendorRoot
+        if ($LASTEXITCODE -ne 0) { throw 'Cannot package the local review HTTP runtime.' }
         $license = Get-ChildItem -LiteralPath $sitePackages -Directory -Filter 'ezdxf-*.dist-info' |
             ForEach-Object { Join-Path $_.FullName 'licenses\LICENSE' } |
             Where-Object { Test-Path -LiteralPath $_ } |
@@ -119,6 +128,9 @@ try {
         if (-not $SourceOnly) {
             $required += @(
                 'fiberweave/engine/cad2gis/pipeline.py',
+                'fiberweave/engine/vendor/olefile/__init__.py',
+                'fiberweave/engine/vendor/olefile/LICENSE.txt',
+                'fiberweave/engine/cad2gis/static/delivery_review/workspace.mjs',
                 'fiberweave/engine/cad2gis/fibre_topology/__init__.py',
                 'fiberweave/engine/qgis_plugin/cad2gis_design/fibre_dock.py',
                 'fiberweave/engine/qgis_plugin/cad2gis_design/fibre_adapter.py',

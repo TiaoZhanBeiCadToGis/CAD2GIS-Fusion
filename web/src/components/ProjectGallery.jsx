@@ -27,8 +27,10 @@ function GalleryProject({ item, desktop }) {
       {item.subtitle && <p className="gallery-subtitle">{item.subtitle}</p>}
       <p className="gallery-description">{item.description}</p>
       <div className="gallery-project-facts"><span>{item.status}</span>{item.crs && <span>{item.crs}</span>}</div>
+      {item.phase && <p className="gallery-subtitle">Delivery: {item.phase} · {item.revision?.slice(0, 8)}</p>}
       {item.caveats?.length > 0 && <details className="gallery-caveat"><summary>Project notes</summary>{item.caveats.map(note => <p key={note}>{note}</p>)}</details>}
       <div className="gallery-project-actions">
+        {item.review_url && !desktop?.previewOnly && <a href={item.review_url} target="_blank" rel="noreferrer"><ArrowUpRight size={18}/>Review source & map</a>}
         <button type="button" className="primary-action" disabled={launching || !desktop?.available || !item.available} onClick={launch}><FolderOpen size={18}/>{launching ? 'Opening…' : 'Open in QGIS'}</button>
         {item.download_available !== false ? <a href={item.download_url} download><Download size={18}/>Download project</a> : <span>Package unavailable</span>}
       </div>
@@ -47,19 +49,23 @@ export default function ProjectGallery() {
   useEffect(() => {
     if (activeId !== 'view') return undefined
     const controller = new AbortController()
-    getProjectGallery(controller.signal).then(data => { setCatalog(data); setError('') })
+    const refresh = () => getProjectGallery(controller.signal).then(data => { setCatalog(data); setError('') })
       .catch(err => { if (err.name !== 'AbortError') setError('The project gallery could not be loaded. Check the local service and try again.') })
-    return () => controller.abort()
+    refresh()
+    const timer = window.setInterval(refresh, 30000)
+    window.addEventListener('focus', refresh)
+    return () => { controller.abort(); window.clearInterval(timer); window.removeEventListener('focus', refresh) }
   }, [activeId, retry])
   const items = useMemo(() => (catalog?.items || []).filter(item =>
     (region === 'All projects' || item.region === region) &&
     `${item.title} ${item.subtitle || ''} ${item.description} ${item.category}`.toLowerCase().includes(query.toLowerCase().trim())
   ), [catalog, region, query])
   return <div className="view-gallery">
-    <header className="gallery-heading" data-scene-title><div><p>PROJECT LIBRARY</p><h1>Open the work.</h1></div><p>Real QGIS projects, from source references to engineering review. Explore a map, open it on your desktop, or take the complete project with you.</p></header>
+    <header className="gallery-heading" data-scene-title><div><p>CURRENT DELIVERIES</p><h1>Open the work.</h1></div><p>The latest published drawings, connected to their source evidence and QGIS delivery. Preview the map, review the source, or open the complete project.</p></header>
     <div className="gallery-toolbar">
       <nav aria-label="Filter projects by region">{['All projects','Morocco','Indonesia'].map(value => <button type="button" key={value} aria-pressed={region === value} onClick={() => setRegion(value)}>{value}</button>)}</nav>
       <label className="gallery-search"><Search size={19}/><input type="search" aria-label="Search QGIS projects" placeholder="Find a project" value={query} onChange={e => setQuery(e.target.value)} /></label>
+      <button type="button" className="primary-action" onClick={() => setRetry(value => value + 1)}><RotateCw size={17}/>Refresh</button>
     </div>
     {catalog && <div className="gallery-access-note"><FolderOpen size={19}/><p>{catalog.desktop?.available ? 'Open in QGIS starts a separate project window on this computer. Downloads include the project and its local data; extract the ZIP, then open the .qgz file.' : `${catalog.desktop?.reason || 'Desktop launch is available from the locally running FiberWeave website.'} You can still download the complete ZIP, extract it and open the .qgz file in QGIS.`}</p></div>}
     {error ? <div className="gallery-empty" role="alert"><p>{error}</p><button type="button" onClick={() => setRetry(value => value+1)}><RotateCw size={17}/>Retry</button></div>

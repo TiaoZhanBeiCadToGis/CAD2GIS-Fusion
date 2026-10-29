@@ -27,6 +27,7 @@ class FiberWeavePlugin:
         self.design_plugin = None
         self.workbench = None
         self.conversion_action = None
+        self.location_action = None
 
     def initGui(self):
         self.initProcessing()
@@ -46,6 +47,14 @@ class FiberWeavePlugin:
             self.review_action = QAction("FiberWeave 候选审核（兼容入口）", self.iface.mainWindow())
             self.review_action.triggered.connect(self.show_review)
             self.iface.addPluginToMenu(self.MENU, self.review_action)
+        if getattr(self, 'handover_action', None) is None:
+            self.handover_action = QAction('FiberWeave 原图配准与交付版本', self.iface.mainWindow())
+            self.handover_action.triggered.connect(self.show_handover)
+            self.iface.addPluginToMenu(self.MENU, self.handover_action)
+        if self.location_action is None:
+            self.location_action = QAction('FiberWeave 打开街区定位工程', self.iface.mainWindow())
+            self.location_action.triggered.connect(self.show_location)
+            self.iface.addPluginToMenu(self.MENU, self.location_action)
         if self.topology_action is None:
             self.topology_action = QAction("FiberWeave 光纤拓扑（兼容入口，只读）", self.iface.mainWindow())
             self.topology_action.triggered.connect(self.show_topology)
@@ -65,9 +74,16 @@ class FiberWeavePlugin:
         # A cancelled review close must leave all host resources registered.
         if self.design_plugin is not None:
             self.design_plugin.unload()
+        if getattr(self, 'handover_action', None) is not None and self.iface is not None:
+            self.iface.removePluginMenu(self.MENU, self.handover_action)
+            self.handover_action.deleteLater()
+            self.handover_action = None
         if self.workbench is not None:
             self.workbench.dispose()
             self.workbench = None
+        if self.location_action is not None and self.iface is not None:
+            self.iface.removePluginMenu(self.MENU,self.location_action)
+            self.location_action = None
         if self.conversion_action is not None and self.iface is not None:
             self.iface.removePluginMenu(self.MENU, self.conversion_action)
             self.conversion_action.deleteLater()
@@ -114,7 +130,7 @@ class FiberWeavePlugin:
             from qgis_plugin.cad2gis_design.workbench.live import DeliveryWorkbench
             from .presenter import set_basemap
             self.workbench = DeliveryWorkbench(self.iface, self.show_dialog,
-                lambda mode: set_basemap(self.iface, mode))
+                lambda mode: set_basemap(self.iface, mode), self.show_premise_design)
             if self.dialog is not None and self.dialog.task is not None:
                 self.workbench.set_busy(True)
         else:
@@ -124,9 +140,56 @@ class FiberWeavePlugin:
         if self.workbench is not None:
             self.workbench.set_busy(busy)
 
+    def show_location(self):
+        from qgis.core import QgsProject
+        from qgis.PyQt.QtCore import QUrl
+        from qgis.PyQt.QtGui import QDesktopServices
+        filename=QgsProject.instance().fileName()
+        if filename:
+            folder=Path(filename).parent
+            for root in (folder,folder.parent):
+                candidate=root/'Location.qgz'
+                if candidate.is_file():
+                    QDesktopServices.openUrl(QUrl.fromLocalFile(str(candidate)));return
+        self.iface.messageBar().pushWarning('街区定位','本工程没有街区定位成果。用新版转换含地名线索的原图后，可从此入口打开独立地图。')
+
+    def show_handover(self):
+        from qgis.core import QgsProject
+        from qgis.PyQt.QtCore import QSettings
+        from .bootstrap import restore_engine_root
+        from .runtime import default_worker_python
+        from .handover import HandoverSession
+        filename = QgsProject.instance().fileName()
+        if filename:
+            folder = Path(filename).parent
+            for root in (folder, folder.parent):
+                entry = root / 'audit/review-workspace.html'
+                if entry.is_file():
+                    sessions = getattr(self, '_handover_sessions', {})
+                    self._handover_sessions = sessions
+                    session = sessions.get(str(root))
+                    if session and session.open():
+                        return
+                    settings = QSettings()
+                    prefix = FiberWeaveDialog.SETTINGS_PREFIX
+                    try:
+                        engine = restore_engine_root(settings.value(f'{prefix}/engine', '', type=str))
+                        python = settings.value(f'{prefix}/python', default_worker_python(), type=str)
+                        sessions[str(root)] = HandoverSession(self.iface, root, engine, python)
+                        self.iface.messageBar().pushInfo('交付版本', '正在核对原件并启动本地审阅工作台…')
+                    except (OSError, RuntimeError) as exc:
+                        self.iface.messageBar().pushWarning('交付版本', str(exc))
+                    return
+        self.iface.messageBar().pushInfo('交付版本', '请先打开转换生成的 FiberWeave.qgz，再进入原图配准与交付版本。')
+
     def show_review(self):
         self.review_plugin = self._shared_design_plugin()
         self.review_plugin.run()
+
+    def show_premise_design(self):
+        """Use the managed review dock, including its existing unload guards."""
+        self.show_review()
+        self.review_plugin.dock.open_premise_generator()
 
     def show_topology(self):
         self.topology_plugin = self._shared_design_plugin()

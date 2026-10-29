@@ -165,6 +165,18 @@ def _validate_profile(profile: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(value, bool):
             raise GapAnalysisError("INVALID_PROFILE", f"carrier.{field} must be boolean")
         carrier[field] = value
+    fallback = carrier.get("boite_attachment_fallback_m", 0.0)
+    if (
+        isinstance(fallback, bool)
+        or not isinstance(fallback, (int, float))
+        or not math.isfinite(fallback)
+        or fallback < 0
+    ):
+        raise GapAnalysisError(
+            "INVALID_PROFILE",
+            "carrier.boite_attachment_fallback_m must be finite non-negative metres",
+        )
+    carrier["boite_attachment_fallback_m"] = float(fallback)
 
     capacity = profile.get("capacity")
     if not isinstance(capacity, dict):

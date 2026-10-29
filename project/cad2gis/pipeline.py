@@ -63,6 +63,7 @@ from .fusion_audit import (
     run_relation_audit,
 )
 from .input_parser import parse_cad
+import math
 from .legend_recognizer import (
     apply_legend_technical_hints,
     build_legend_dictionary,
@@ -284,7 +285,14 @@ class Pipeline:
             self._stage5_build_features(ctx)
             self._stage3b_annotation(ctx)
             self._stage3e_semantic_enrich(ctx)
+            from .telecom_callouts import enrich_telecom_callouts
+            ctx.stats["telecom_callouts"] = enrich_telecom_callouts(
+                ctx.gis_features, ctx.primitives, ctx.annotations)
             self._stage3f_network_finalize(ctx)
+            from .telecom_callouts import finalize_named_callout_tables
+            finalize_named_callout_tables(ctx.gis_features, ctx.primitives, ctx.stats['telecom_callouts'])
+            from .source_symbol_contacts import restore_circle_contacts
+            ctx.stats['source_symbol_contacts'] = restore_circle_contacts(ctx.gis_features, ctx.primitives)
             self._stage5c_topology(ctx)
             self._stage5d_fusion_relation_audit(ctx)
             self._stage3c_context_refine(ctx)
@@ -351,6 +359,8 @@ class Pipeline:
         )
         ctx.primitives = primitives
         ctx.annotations = annotations
+        from .source_context import locate_source_area
+        ctx.stats['source_area_context'] = locate_source_area(annotations)
         ctx.stats['source_audit'] = parse_stats.get('source_audit')
         ctx.stats['source_evidence_dxf'] = keep_dxf_to
         ctx.stats['parsed_dxf_sha256'] = parse_stats.get('parsed_dxf_sha256')
@@ -370,11 +380,15 @@ class Pipeline:
             detected = parse_stats["crs_detection"]
             embedded = detected.get("embedded_geodata") or {}
             settings = self.config.get("telecom_delivery", {}) or {}
-            if embedded.get("epsg") and settings.get("auto_use_embedded_crs", True):
-                if self.config.get("source_epsg_explicit") and ctx.source_epsg != int(embedded["epsg"]):
-                    raise ValueError("手动源 EPSG 与图纸 GEODATA 冲突，请核对坐标声明")
-                ctx.source_epsg = int(embedded["epsg"])
-                if settings.get("auto_reproject_embedded_crs", True) and not self.config.get("target_epsg_explicit"):
+            from .crs_resolution import resolve_source_crs
+            resolution = resolve_source_crs(detected, configured=ctx.source_epsg,
+                explicit=bool(self.config.get("source_epsg_explicit")),
+                auto_embedded=settings.get("auto_use_embedded_crs", True))
+            ctx.stats['crs_resolution'] = resolution
+            detected['priority_resolution'] = resolution
+            if resolution['selected_epsg'] is not None:
+                ctx.source_epsg = resolution['selected_epsg']
+                if resolution.get('authority') in ('SOURCE_GEODATA_EPSG','SOURCE_TEXT_EPSG') and settings.get("auto_reproject_embedded_crs", True) and not self.config.get("target_epsg_explicit"):
                     ctx.target_epsg = int(settings.get("basemap_target_epsg", 4326))
         ctx.report_progress(
             f"[层1] 解析完成: {len(primitives)} 图元, {len(annotations)} 标注"
@@ -613,12 +627,24 @@ class Pipeline:
     def _stage2e_spatial_partition(self, ctx: PipelineContext) -> None:
         """Publish the five-region partition and enforce its GIS boundary."""
         ctx.report_progress("[层2.6] 五区空间分区汇总")
+        from .partition_evidence import partition_repeated_geometry
+        ctx.stats['partition_evidence'] = partition_repeated_geometry(
+            ctx.cleaned_primitives, ctx.annotations,
+            source_sha256=ctx.stats['source_evidence_sha256'],
+            reviewed=((self.config.get('profile_resolution') or {}).get('project_facts') or {}).get('status') == 'APPLIED')
         preliminary = (
             dict(ctx.precheck_report.spatial_zone)
             if ctx.precheck_report and ctx.precheck_report.spatial_zone
             else {}
         )
         report = finalize_spatial_partition(ctx.cleaned_primitives, ctx.annotations)
+        from .sheet_legend_contract import recover_sheet_routes
+        sheet_contract = recover_sheet_routes(ctx.stats.get('source_evidence_dxf'),
+            ctx.cleaned_primitives, ctx.annotations, source_sha256=ctx.stats['source_evidence_sha256'])
+        ctx.stats['sheet_legend_contract'] = sheet_contract
+        if sheet_contract['selected']:
+            report = finalize_spatial_partition(ctx.cleaned_primitives, ctx.annotations)
+        ctx.stats['partition_evidence']['sheet_legend_contract'] = sheet_contract
         report["preliminary_cluster_detection"] = preliminary
         report["source_epsg"] = ctx.source_epsg
         ctx.stats["spatial_partition"] = report
@@ -858,11 +884,19 @@ class Pipeline:
         引用了源坐标的不可变几何对象、未跟随转换，导致输出声明 WGS84 实为源坐标。
         """
         embedded = (ctx.stats.get("crs_detection") or {}).get("embedded_geodata") or {}
+        from .reference_grid import locate_reference_grids
+        ctx.stats['reference_grid_location'] = locate_reference_grids(
+            ctx.gis_features, (ctx.stats.get('crs_detection') or {}).get('source_reference_frames', []),
+            ctx.stats.get('source_area_context') or {}, source_epsg=ctx.source_epsg)
         evidence_affine_matrix = None
         if embedded.get("requires_local_grid_transform"):
             design = embedded.get("design_point")
             reference = embedded.get("reference_point")
             north = embedded.get("north_direction")
+            if design is None or reference is None or north is None:
+                raise ValueError("GEODATA 本地网格参数不完整，不能把局部坐标直接当作投影坐标输出")
+            if not all(math.isfinite(float(v)) for row in (design, reference, north) for v in row) or math.hypot(*north) <= 0:
+                raise ValueError("GEODATA 本地网格参数无效，请复核参考点与北向")
             if design and reference and north:
                 nx, ny = float(north[0]), float(north[1])
                 magnitude = (nx * nx + ny * ny) ** 0.5 or 1.0
@@ -875,6 +909,16 @@ class Pipeline:
                 xoff = float(reference[0]) - a * float(design[0]) - b * float(design[1])
                 yoff = float(reference[1]) - d * float(design[0]) - e * float(design[1])
                 matrix = [a, b, d, e, xoff, yoff]
+                from .source_registration import load_bound_references, refine_declared_grid
+                references = load_bound_references(ctx.input_path, ctx.stats.get('source_evidence_sha256'))
+                anchors = list(references['anchors'])
+                own = (ctx.stats.get('crs_detection') or {}).get('named_coordinate_anchors') or {}
+                for anchor in own.get('anchors', []):
+                    anchors.append(dict(anchor, source_sha256=ctx.stats.get('source_evidence_sha256')))
+                registration = refine_declared_grid(ctx.gis_features, matrix, ctx.source_epsg, anchors)
+                registration['source_binding'] = references
+                ctx.stats['source_reference_registration'] = registration
+                matrix = registration['matrix']
                 evidence_affine_matrix = matrix
                 for item in [
                     *ctx.gis_features, *ctx.auxiliary_features, *ctx.review_features,
@@ -887,7 +931,11 @@ class Pipeline:
                     "source_epsg": ctx.source_epsg,
                     "matrix": matrix,
                     "method": "DXF_GEODATA_LOCAL_GRID",
+                    "nominal_matrix": registration['nominal_matrix'],
+                    "source_reference_registration": registration,
                 }
+                if registration['applied']:
+                    ctx.stats['geodata_transform']['method'] = 'DXF_GEODATA_PLUS_SOURCE_REFERENCES'
                 for feat in [*ctx.gis_features, *ctx.auxiliary_features]:
                     feat.source_crs = ctx.source_epsg
                 ctx.report_progress(
@@ -1530,6 +1578,10 @@ class Pipeline:
         # Service equipment geometry is authoritative only after cable/support
         # colocation.  Resolving FAT areas earlier creates avoidable near-ties
         # on dense drawings even when the final 43×43 relation is unique.
+        if cable_delivery.get("strategy") == "source_walk_device_contacts":
+            from .info_leader_contacts import bind_info_leader_contacts
+            ctx.stats['info_leader_contacts'] = bind_info_leader_contacts(
+                ctx.gis_features, ctx.primitives, ctx.annotations)
         root_candidates = [
             item for item in ctx.gis_features
             if item.standard_code == "4102011"
@@ -1567,6 +1619,8 @@ class Pipeline:
                 preliminary_strategy_plan if execute_capability_plan else None
             ),
         )
+        from .service_zone_delivery import apply_service_zone_delivery_policy
+        apply_service_zone_delivery_policy(ctx, settings, service_relationship_stats)
         imb_stats = {
             **service_relationship_stats,
             "legacy": legacy_imb_stats,
@@ -1603,6 +1657,9 @@ class Pipeline:
                 "status": "disabled_without_explicit_strategy",
             }
         )
+        if cable_delivery.get("strategy") == "source_walk_device_contacts":
+            from .source_walk_delivery import split_source_walks
+            cable_assembly_stats = split_source_walks(ctx.gis_features, source_primitives=ctx.primitives)
         ctx.stats["multi_root_cable_assembly"] = cable_assembly_stats
         cable_assembly_stats["source_walk_carriers"] = restore_source_walk_carriers(ctx.gis_features)
         split_candidates = derive_cable_split_review_candidates(
@@ -1632,6 +1689,7 @@ class Pipeline:
             "pbo_alignment": pbo_stats,
             "ptech_alignment": ptech_stats,
             "boite_pole_support": support_stats,
+            "info_leader_contacts": ctx.stats.get('info_leader_contacts'),
             "network_micro_gaps": gap_stats,
             "retraced_route_repair": retrace_stats,
             "multi_root_cable_assembly": cable_assembly_stats,
@@ -1688,6 +1746,10 @@ class Pipeline:
 
     def _stage5b_write(self, ctx: PipelineContext, output_path: Optional[str]) -> None:
         ctx.report_progress("[层5b] 输出 GIS 文件")
+        from .asset_naming import assign_asset_names
+        ctx.stats['asset_naming'] = assign_asset_names(
+            clean_business_features(ctx.gis_features), source_sha256=ctx.stats['source_evidence_sha256'],
+            source_name=Path(ctx.input_path).name)
 
         fmt = (ctx.output_format or "gpkg").lower()
         base = os.path.splitext(os.path.basename(ctx.input_path))[0]
@@ -1845,6 +1907,13 @@ class Pipeline:
             evidence_dir = artifact_root / 'audit' / 'source_evidence'
             dimensions = ctx.stats['dimension_evidence']
             source_index = write_bundle(evidence_dxf, ctx.input_path, evidence_dir, source_crs=ctx.source_epsg, dimensions=dimensions)
+            from .source_cad_delivery import write_source_cad_delivery
+            ctx.stats['source_cad_delivery'] = write_source_cad_delivery(
+                artifact_root/'audit/source_cad', source_index, ctx.cleaned_primitives,
+                ctx.annotations, clean_business_features(ctx.gis_features))
+            for name in ('partition_evidence', 'asset_naming'):
+                (artifact_root/'audit'/f'{name}.json').write_text(
+                    json.dumps(ctx.stats.get(name, {}), ensure_ascii=False, indent=2), encoding='utf8')
             lengths = feature_lengths(ctx.gis_features, dimensions,
                 source_crs=ctx.source_epsg, target_crs=ctx.target_epsg or ctx.source_epsg)
             (evidence_dir / 'lengths.json').write_text(json.dumps(lengths, ensure_ascii=False, allow_nan=False), encoding='utf-8')

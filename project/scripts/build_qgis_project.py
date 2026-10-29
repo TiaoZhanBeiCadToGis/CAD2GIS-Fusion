@@ -207,6 +207,9 @@ def _apply_gpkg_field_definitions(gpkg: Path) -> None:
                 layer.CreateField(definition)
                 continue
             current = layer.GetLayerDefn().GetFieldDefn(index)
+            if (current.GetWidth() == int(width) and current.GetPrecision() == int(precision)
+                    and current.GetComment() == comment):
+                continue
             definition = ogr.FieldDefn(current.GetName(), current.GetType())
             definition.SetSubType(current.GetSubType())
             definition.SetWidth(int(width))
@@ -718,6 +721,11 @@ def build(
         )
         if layer:
             _default_style(layer)
+            # Empty Shapefile headers report a zero extent. Keep the required
+            # eight layers, but do not let empty layers drag the GUI full-view
+            # extent to (0, 0) for an unreferenced engineering drawing.
+            if layer.featureCount() == 0:
+                root.findLayer(layer.id()).setItemVisibilityChecked(False)
             _clear_display_aliases(layer)
             _configure_attribute_table(layer)
             applied, missing = _configure_editor_value_maps(layer, value_domains)
@@ -793,6 +801,10 @@ def build(
         layer for layer in visible_layers
         if layer.name() in {"BOITE", "PTECH", "SITE", "IMB"} and layer.featureCount() > 0
     ]
+    if profile == "generic":
+        # Newly admitted drawings have no reviewed operational-core contract.
+        # Include real line endpoints, which can extend beyond the last pole.
+        extent_layers = [layer for layer in visible_layers if layer.featureCount() > 0]
     if not extent_layers:
         extent_layers = [
             layer for layer in visible_layers
@@ -867,8 +879,10 @@ def build(
             job.waitForFinished()
             painter.end()
             image.save(str(preview))
+    location_project = build_location_project(gpkg.parent.parent)
     return {
         "read_ok": ok,
+        "location_project": location_project,
         "layer_count": len(check.mapLayers()),
         "root_children": [node.name() for node in check.layerTreeRoot().children()],
         "invalid_layers": invalid,
@@ -888,6 +902,65 @@ def build(
             for (layer, field), domain in value_domains.unresolved.items()
         },
     }
+
+
+def build_location_project(delivery: Path):
+    """A separate map for named streets and provisional reference-frame views.
+
+    Never attach an EPSG to local business layers just to enable a basemap.
+    """
+    from qgis.core import QgsRectangle
+    source=delivery/'audit/location-context.geojson'
+    if not source.is_file():return None
+    area=json.loads((delivery/'audit/source-area.json').read_text(encoding='utf8'))['matches'][0]
+    output=delivery/'Location.qgz';project=QgsProject();project.setFileName(str(output))
+    project.setTitle(area['name']+' · 街区定位与源参照候选')
+    project.setCrs(QgsCoordinateReferenceSystem('EPSG:3857'))
+    specs=[(source,'源地名确认的街区/路口','#176b86')]
+    roads=delivery/'audit/location-streets.geojson'
+    if roads.is_file():specs.append((roads,'OSM 道路快照','#909da8'))
+    versions=delivery/'audit/location-map-versions.json'
+    if versions.is_file():
+        for row in json.loads(versions.read_text(encoding='utf8'))['versions']:
+            specs.append((delivery/'audit'/row['path'],
+                '源参照恢复候选 / '+row['crs_name'],'#d97720'))
+    candidate_seen=False
+    for path,name,color in specs:
+        layer=QgsVectorLayer(str(path),name,'ogr')
+        if not layer.isValid():raise ValueError('定位图层无效: '+str(path))
+        layer.setReadOnly(True);layer.setCustomProperty('FiberWeave/data_role','LOCATION_CONTEXT_NOT_SURVEY')
+        if layer.geometryType()==1:
+            symbol=QgsLineSymbol.createSimple({'line_color':color,'line_width':'0.55',
+                'line_style':'dash' if '候选' in name else 'solid'})
+        elif layer.geometryType()==2:
+            symbol=QgsFillSymbol.createSimple({'color':'23,107,134,40','outline_color':color,'outline_width':'0.7'})
+        else:symbol=QgsMarkerSymbol.createSimple({'name':'circle','color':color,'size':'4'})
+        layer.renderer().setSymbol(symbol)
+        if path==roads and layer.fields().indexFromName('name')>=0:
+            labels=QgsPalLayerSettings();labels.fieldName='name'
+            labels.placement=QgsPalLayerSettings.Line
+            fmt=QgsTextFormat();fmt.setFont(QFont('Microsoft YaHei'));fmt.setSize(9)
+            buffer=QgsTextBufferSettings();buffer.setEnabled(True);buffer.setSize(.7);buffer.setColor(QColor('white'))
+            fmt.setBuffer(buffer);labels.setFormat(fmt)
+            layer.setLabeling(QgsVectorLayerSimpleLabeling(labels));layer.setLabelsEnabled(True)
+        project.addMapLayer(layer)
+        if '候选' in name:
+            project.layerTreeRoot().findLayer(layer.id()).setItemVisibilityChecked(not candidate_seen)
+            candidate_seen=True
+    west,south,east,north=area['bbox_wgs84']
+    extent=QgsCoordinateTransform(QgsCoordinateReferenceSystem('EPSG:4326'),project.crs(),project).transformBoundingBox(QgsRectangle(west,south,east,north))
+    if versions.is_file():
+        candidate=next((l for l in project.mapLayers().values() if '候选' in l.name()),None)
+        if candidate:
+            extent=QgsCoordinateTransform(candidate.crs(),project.crs(),project).transformBoundingBox(candidate.extent());extent.scale(1.3)
+    project.viewSettings().setDefaultViewExtent(QgsReferencedRectangle(extent,project.crs()))
+    project.setCustomVariables({'fiberweave_location_role':'CONTEXT_AND_CANDIDATES','fiberweave_source_crs_inferred':False})
+    if not project.write():raise ValueError('无法写出街区定位工程')
+    check=QgsProject()
+    if not check.read(str(output)) or any(not l.isValid() for l in check.mapLayers().values()):
+        raise ValueError('街区定位工程重新打开失败')
+    count=len(check.mapLayers());check.clear();project.clear()
+    return {'path':str(output),'passed':True,'layers':count,'formal_geometry_modified':False}
 
 
 def main() -> int:

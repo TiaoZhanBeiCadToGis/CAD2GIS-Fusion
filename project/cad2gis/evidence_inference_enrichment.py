@@ -312,6 +312,9 @@ def enrich_evidence_inferred_fields(
 
         for layer in ("ZPM", "ZNRO"):
             for zone in by_layer.get(layer, []):
+                from .service_zone_identity import is_service_range
+                if is_service_range(zone):
+                    continue
                 zone_code = text(zone.fixed_props.get("CODE"))
                 if not zone_code:
                     continue
@@ -392,6 +395,9 @@ def enrich_evidence_inferred_fields(
         ]
         for layer in ("ZPM", "ZNRO"):
             for zone in by_layer.get(layer, []):
+                from .service_zone_identity import is_service_range
+                if is_service_range(zone):
+                    continue
                 if text(zone_cfg.get("count_scope")).upper() == "DRAWING_SERVICE_SET":
                     covered = validated_service_set
                     scope_ref = "COUNT_SCOPE:DRAWING_SERVICE_SET"

@@ -5,6 +5,7 @@ import json
 from types import SimpleNamespace
 
 import yaml
+import pytest
 
 from cad2gis.ai_design.guardrails import validate_design_intent
 from cad2gis.ai_design.models import AiPlanningRun
@@ -143,6 +144,22 @@ def test_ai_premise_intent_selects_evidenced_anchor_and_deterministic_geometry(
     assert candidate.code is None
     assert candidate.proposed_geometry is not None
     assert _source_hash(workspace) == before
+
+
+def test_ai_shortest_policy_reaches_the_actual_route_solver(tmp_path, standard_chunks):
+    from dataclasses import replace
+    from cad2gis.ai_design.models import RoutePolicy
+    workspace = _job(tmp_path)
+    gap = next(item for item in workspace.summary()["gaps"] if item["kind"] == "UNCONNECTED_PREMISE")
+
+    class ShortestPlanner(_FixturePlanner):
+        def _intent(self, packet):
+            return replace(super()._intent(packet), route_policy=RoutePolicy.SHORTEST_VALID)
+
+    run = workspace.generate_ai_scenarios([gap["gap_id"]], ShortestPlanner("PREMISE_CONNECTION", standard_chunks))
+    candidate = workspace.load_scenario(run.scenario_ids[0]).candidate_objects[0]
+    assert candidate.extensions["route_length_m"] == pytest.approx(104 ** .5)
+    assert candidate.attributes["ROUTE_POLICY"] == "SHORTEST_VALID"
 
 
 def test_ai_optimization_hard_failure_is_persisted_but_not_approvable(

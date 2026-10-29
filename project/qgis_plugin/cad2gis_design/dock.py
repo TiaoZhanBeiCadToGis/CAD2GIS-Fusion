@@ -10,7 +10,7 @@ from qgis.PyQt.QtWidgets import (
 )
 from qgis.core import (
     QgsCoordinateReferenceSystem, QgsFeature, QgsGeometry, QgsProject,
-    QgsVectorLayer, QgsWkbTypes,
+    QgsVectorLayer, QgsWkbTypes, QgsLineSymbol,
 )
 from shapely import from_wkb, to_wkb
 
@@ -56,6 +56,9 @@ class DesignReviewDock(QDockWidget):
         files.addWidget(load)
         files.addWidget(save)
         layout.addLayout(files)
+        self.generate_premise_button = QPushButton("生成住户接入候选…")
+        self.generate_premise_button.clicked.connect(self.open_premise_generator)
+        layout.addWidget(self.generate_premise_button)
         self.scenario = QComboBox()
         self.scenario.currentIndexChanged.connect(self._scenario_changed)
         layout.addWidget(self.scenario)
@@ -154,6 +157,44 @@ class DesignReviewDock(QDockWidget):
         path = QFileDialog.getExistingDirectory(self, "选择含 run_manifest.json 的候选包目录")
         if path:
             self.load_package(path)
+
+    def open_premise_generator(self):
+        from .premise_dialog import PremiseRoutingDialog
+        dialog = PremiseRoutingDialog(self)
+        dialog.exec_()
+
+    def generate_from_workspace(self, workspace, selected_gap_ids, *, routing_options=None):
+        """Create an immutable design package and display it through the review UI."""
+        scenario = workspace.generate_drop_scenario(selected_gap_ids, routing_options=routing_options)
+        directory = workspace.scenarios_dir / scenario.scenario_id
+        if not self.load_package(directory):
+            return None
+        self._add_premise_candidate_layer(directory, scenario)
+        blocked = scenario.metadata.get("blocked_gaps", [])
+        self.status.setText(f"已保存 {len(scenario.candidate_objects)} 条住户接入候选，{len(blocked)} 个缺口被阻断。工程验收未完成。目录：{directory}")
+        if not scenario.candidate_objects:
+            self.details.setPlainText(_json(scenario.to_record()))
+            self.constraints.setPlainText(_json({"blocked_gaps": blocked, "route_evaluations": scenario.metadata.get("route_evaluations", {})}))
+        return scenario
+
+    def _add_premise_candidate_layer(self, directory, scenario):
+        if not scenario.candidate_objects:
+            return
+        project = QgsProject.instance()
+        name = f"住户接入设计候选 / {scenario.scenario_id}"
+        if any(layer.customProperty("fiberweave/drop_scenario", "") == scenario.scenario_id for layer in project.mapLayers().values()):
+            return
+        layer = QgsVectorLayer(str(directory / "proposed_design.gpkg") + "|layername=candidate_objects", name, "ogr")
+        if not layer.isValid():
+            raise ValueError("候选包已保存，但候选线图层载入失败。")
+        layer.setReadOnly(True)
+        layer.setCustomProperty("fiberweave/drop_scenario", scenario.scenario_id)
+        layer.renderer().setSymbol(QgsLineSymbol.createSimple({"line_color": "230,138,0,255", "line_width": "0.8", "line_style": "dash"}))
+        group = project.layerTreeRoot().findGroup("住户接入设计候选（待审核）")
+        if group is None:
+            group = project.layerTreeRoot().addGroup("住户接入设计候选（待审核）")
+        project.addMapLayer(layer, False)
+        group.addLayer(layer)
 
     def _choose_audit(self):
         path, _ = QFileDialog.getSaveFileName(self, "审计另存为全新 JSON（拒绝覆盖）", "", "JSON (*.json)")

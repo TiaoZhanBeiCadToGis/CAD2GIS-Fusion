@@ -14,7 +14,7 @@ def resolved_builtin_profile(filename):
         primitives, annotations = homepass_evidence()
         primitives[0].layer = "FAT AREA FDT 1"
     elif filename == "aga_alb_tr2.yaml":
-        source = root / "data/cad_input/AGA-Al Baraka TR2-含坐标系.dwg"
+        source = root / "data/cad_input/AGA-Al Baraka TR2.dwg"
         primitives, annotations = building_evidence()
     else:
         raise ValueError(f"Unknown built-in test composition: {filename}")

@@ -2,6 +2,8 @@
   "schema_version": 1,
   "drawings": [
     {"name": "AGA-Al Baraka TR2", "sha256": "3B842E307EC19C90259A4B176B5A641FCE94D1E5C1B5BF46CB984CEDE89E3CCA", "profile": "semantic_profiles/aga_alb_tr2.yaml"},
-    {"name": "Gorontalo DMPH", "sha256": "557E01413C394421C55709CE94B091793196BEE1EC0452C46F69A72E4E815557", "profile": "semantic_profiles/gorontalo_dmph.yaml"}
+    {"name": "Gorontalo DMPH", "sha256": "557E01413C394421C55709CE94B091793196BEE1EC0452C46F69A72E4E815557", "profile": "semantic_profiles/gorontalo_dmph.yaml"},
+    {"name": "Dongxi DS-02 training-source audit", "sha256": "445DF8E26C87C747CAA60B91DD9A3BEFD909219494BB86238E91BE940FD8845D", "profile": "semantic_profiles/dongxi_duct_training.yaml", "review_kind": "source_evidence_rule_development", "engineering_approval": false},
+    {"name": "Dongxi DS-04 training-source audit", "sha256": "2C27EA91D932F37B1AD90B057E00B77F50BF3FEE0CC7EDCEBBACC783521A318E", "profile": "semantic_profiles/dongxi_duct_training.yaml", "review_kind": "source_evidence_rule_development", "engineering_approval": false}
   ]
 }

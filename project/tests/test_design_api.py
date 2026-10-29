@@ -103,6 +103,35 @@ def test_completed_job_can_analyze_and_read_design_summary(design_api):
     assert client.get(f"/jobs/{job_id}/design").json() == body
 
 
+def test_drop_api_executes_route_options_and_exposes_candidate_costs(design_api):
+    client, api, job_id = design_api
+    summary = client.post(f"/jobs/{job_id}/design/analyze").json()
+    gap = _unconnected_gap(summary)
+    source = api.OUTPUT_ROOT / job_id / "facts.gpkg"
+    import hashlib
+    before = hashlib.sha256(source.read_bytes()).hexdigest()
+    response = client.post(f"/jobs/{job_id}/design/scenarios", json={
+        "mode": "COMPLETION", "selected_gap_ids": [gap["gap_id"]],
+        "routing_options": {"route_policy": "SHORTEST_VALID", "max_free_span_m": 6},
+    })
+    assert response.status_code == 200, response.text
+    candidate = response.json()["generated_scenario"]["candidate_objects"][0]
+    assert candidate["extensions"]["route_length_m"] == pytest.approx(5 + 29 ** .5)
+    assert candidate["attributes"]["ROUTE_POLICY"] == "SHORTEST_VALID"
+    assert candidate["extensions"]["route_cost"]["existing_carrier_m"] == pytest.approx(5)
+    assert hashlib.sha256(source.read_bytes()).hexdigest() == before
+
+
+def test_drop_api_rejects_unrecognized_or_nonfinite_constraints(design_api):
+    client, _api, job_id = design_api
+    gap = _unconnected_gap(client.post(f"/jobs/{job_id}/design/analyze").json())
+    for options in [{"max_free_span_m": -1}, {"max_total_length_m": True}, {"max_free_span_m": "ten"}, {"unknown": 1}]:
+        response = client.post(f"/jobs/{job_id}/design/scenarios", json={
+            "mode": "COMPLETION", "selected_gap_ids": [gap["gap_id"]], "routing_options": options,
+        })
+        assert response.status_code == 400, response.text
+
+
 def test_design_api_runs_scenario_review_version_and_gap_decision(design_api):
     client, _api, job_id = design_api
     summary = client.post(f"/jobs/{job_id}/design/analyze").json()
