@@ -1,0 +1,97 @@
+schema_version: 2
+kind: family
+family_id: building_access
+dialect: morocco
+settings:
+  capabilities:
+    terminal_building_service:
+      authorized: true
+      annotation_patterns:
+      - ^\s*Imm\s*0*\d{1,4}\s*$
+      boundary_layers:
+      - outline
+      service_device_patterns:
+      - \bPBO?[- _]?\d
+      - \bPB0[- _]?\d
+      service_device_pattern_fields:
+      - block_name
+      - block_type
+      - instance_code
+      - layer
+      - text_content
+      defer_relation_uniqueness_to_resolver: true
+    rooted_optical_network:
+      authorized: true
+      evidence_patterns:
+      - \bFDT\b
+      - \bODF\b
+      - \bPBO?[- _]?\d
+    support_colocation:
+      authorized: true
+      delivery_relation_types:
+      - site_cable_endpoint
+    carrier_network:
+      authorized: true
+      source_layers:
+      - GC
+      - BLOCAGE
+      - FACADE
+      - ADDUCTION
+    legend_codebook:
+      authorized: true
+      evidence_patterns:
+      - LEGENDS
+      - Cable Existing
+      - Micro Cable
+      - Loose Cable
+    service_zone_hierarchy:
+      authorized: true
+      source_layers:
+      - outline
+    schematic_fibre_allocation:
+      authorized: true
+      evidence_patterns:
+      - Cable\s+\d+\s+\d+FO
+      - Port ODF
+      - Slimbox
+    multidimensional_classification:
+      authorized: true
+      evidence_patterns:
+      - PBO
+      - Cable
+      - FDT
+  capability_planning:
+    execute_plan: true
+    enforce_shadow_equivalence: true
+  telecom_delivery:
+    status_inference:
+      source_fields:
+      - SOURCE_STATUS
+      - STATUS_LABEL
+      - SOURCE_LAYER
+      - LAYER
+      source_terms:
+        DEPLOYE:
+        - EXISTING
+        - EXIST
+        - EKSISTING
+        EN PROJET:
+        - NEW
+        - PROPOSED
+        - PLANNED
+        EN COURS DE DEPLOIEMENT:
+        - UNDER CONSTRUCTION
+        - CONSTRUCTION IN PROGRESS
+    evidence_inference:
+      zones:
+        relationships:
+          pm_site_types:
+          - PM
+          - FDT
+          - SRO
+        identity:
+          nro_code_template: UNF-NRO-{plate_code}
+          match_pm_site_by_code: true
+          plate_code_patterns:
+          - ^(?P<plate>[A-Z0-9]+(?:-[A-Z0-9]+)*)-TR\d+$
+          - ^(?P<plate>[A-Z0-9]+(?:-[A-Z0-9]+)+)$

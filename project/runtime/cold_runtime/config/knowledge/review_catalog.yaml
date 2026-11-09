@@ -1,0 +1,12 @@
+schema_version: "1.0"
+documents:
+  - document_id: telecom-network-design-standard
+    title: 通信网络设计规范
+    version: SOURCE_PROVIDED_NO_VERSION
+    source_path: project/config/knowledge/sources/design-standard.pdf
+    sha256: aa3b431e0eaaa2c3548818cb2749d0c2293efcea274d71a7753355b3c06b1b6d
+    profiles: ["*"]
+    review_status: REFERENCE_ONLY
+    object_types: [SITE, BOITE, PTECH, IMB, CABLE, INFRASTRUCTURE, ZPM, ZNRO]
+    rule_ids: ["*"]
+chunks: []

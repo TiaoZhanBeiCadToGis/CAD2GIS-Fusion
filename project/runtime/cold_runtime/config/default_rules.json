@@ -1,0 +1,413 @@
+{
+  "ignored_name_patterns": [
+    "(?i)(?:^|[-_ ])(?:BORDER|FRAME|TITLE(?:_?BLOCK)?|LEGEND|REVISION|SIGNATURE|NORTH(?:_?ARROW)?)(?:$|[-_ ])",
+    "(?i)^(?:OUTLINE|COMPASS|BOEDER)$",
+    "(?i)^(?:BASE(?:\\s|_)?MAP|BASIC\\s+MAP|BOUNDARY(?:\\s+CLUSTER)?)$"
+  ],
+  "text_patterns": [
+    {
+      "pattern": "(?i)(?:\\bODF\\s*0*[1-9]\\b|OPTICAL\\s+DISTRIBUTION\\s+FRAME)",
+      "target_code": "4303013",
+      "target_name": "ODF/配线架",
+      "ext_code": 7
+    },
+    {
+      "pattern": "基站|基站设备",
+      "target_code": "4102011",
+      "target_name": "基站",
+      "ext_code": 1
+    },
+    {
+      "pattern": "机房|通信机房|设备间",
+      "target_code": "4303013",
+      "target_name": "机房",
+      "ext_code": 7
+    },
+    {
+      "pattern": "光缆|光缆段|光缆线路",
+      "target_code": "4203011",
+      "target_name": "光缆",
+      "ext_code": 3
+    },
+    {
+      "pattern": "管孔|管道孔",
+      "target_code": "4104011",
+      "target_name": "管孔",
+      "ext_code": 1
+    },
+    {
+      "pattern": "接头盒|光缆接头",
+      "target_code": "4103011",
+      "target_name": "接头盒",
+      "ext_code": 1
+    },
+    {
+      "pattern": "光交箱|光缆交接箱",
+      "target_code": "4103011",
+      "target_name": "光交箱",
+      "ext_code": 1
+    },
+    {
+      "pattern": "分光箱|分光器",
+      "target_code": "4105011",
+      "target_name": "分光箱",
+      "ext_code": 1
+    },
+    {
+      "pattern": "基站设备",
+      "target_code": "4102011",
+      "target_name": "基站",
+      "ext_code": 1
+    }
+  ],
+  "semantic_annotation_patterns": [
+    "(?i)\\bODF\\s*0*[1-9]\\b",
+    "(?i)\\b144\\s*FO\\b",
+    "(?i)OPTICAL\\s+DISTRIBUTION\\s+FRAME"
+  ],
+  "geometry_patterns": [
+    {
+      "geometry_type": "Point",
+      "area_max": 0,
+      "target_code": "4101000",
+      "target_name": "未分类点",
+      "ext_code": 0
+    },
+    {
+      "geometry_type": "LineString",
+      "is_closed": false,
+      "target_code": "4202012",
+      "target_name": "未分类线",
+      "ext_code": 3
+    },
+    {
+      "geometry_type": "Polygon",
+      "area_min": 50,
+      "target_code": "4303013",
+      "target_name": "建筑物",
+      "ext_code": 7
+    },
+    {
+      "geometry_type": "Polygon",
+      "target_code": "4303013",
+      "target_name": "机房",
+      "ext_code": 7
+    }
+  ],
+  "code_prefix_rules": [
+    {
+      "prefix": "BAT-",
+      "target_code": "4101011",
+      "target_name": "IMB楼宇",
+      "ext_code": 1
+    },
+    {
+      "prefix": "ODF",
+      "target_code": "4303013",
+      "target_name": "ODF/配线架",
+      "ext_code": 7
+    },
+    {
+      "prefix": "BPE-",
+      "target_code": "4103011",
+      "target_name": "BOITE箱体",
+      "ext_code": 1
+    },
+    {
+      "prefix": "PBO-",
+      "target_code": "4103011",
+      "target_name": "BOITE箱体",
+      "ext_code": 1
+    },
+    {
+      "prefix": "BPI-",
+      "target_code": "4103011",
+      "target_name": "BOITE箱体",
+      "ext_code": 1
+    },
+    {
+      "prefix": "PTO-",
+      "target_code": "4103011",
+      "target_name": "BOITE箱体",
+      "ext_code": 1
+    },
+    {
+      "prefix": "CDI-",
+      "target_code": "4203011",
+      "target_name": "CABLE光缆",
+      "ext_code": 3
+    },
+    {
+      "prefix": "IAM-",
+      "target_code": "4104011",
+      "target_name": "PTECH技术点",
+      "ext_code": 1
+    },
+    {
+      "prefix": "NI-",
+      "target_code": "4104011",
+      "target_name": "PTECH技术点",
+      "ext_code": 1
+    },
+    {
+      "prefix": "IMB-",
+      "target_code": "4104011",
+      "target_name": "PTECH技术点",
+      "ext_code": 1
+    },
+    {
+      "prefix": "UNF-INF-",
+      "target_code": "4204011",
+      "target_name": "INFRASTRUCTURE管道",
+      "ext_code": 3
+    },
+    {
+      "prefix": "PBO",
+      "target_code": "4103011",
+      "target_name": "BOITE箱体",
+      "ext_code": 1
+    },
+    {
+      "prefix": "BPE",
+      "target_code": "4103011",
+      "target_name": "BOITE箱体",
+      "ext_code": 1
+    },
+    {
+      "prefix": "BPI",
+      "target_code": "4103011",
+      "target_name": "BOITE箱体",
+      "ext_code": 1
+    },
+    {
+      "prefix": "PTO",
+      "target_code": "4103011",
+      "target_name": "BOITE箱体",
+      "ext_code": 1
+    }
+  ],
+  "block_keyword_rules": [
+    {
+      "keyword": "FDT",
+      "target_code": "4103011",
+      "target_name": "BOITE箱体",
+      "ext_code": 1
+    },
+    {
+      "keyword": "FAT",
+      "target_code": "4103011",
+      "target_name": "BOITE箱体",
+      "ext_code": 1
+    },
+    {
+      "keyword": "CLOSURE",
+      "target_code": "4103011",
+      "target_name": "BOITE箱体",
+      "ext_code": 1
+    },
+    {
+      "keyword": "SLIMBOX",
+      "target_code": "4103011",
+      "target_name": "BOITE箱体",
+      "ext_code": 1
+    },
+    {
+      "keyword": "BLACKBOX",
+      "target_code": "4103011",
+      "target_name": "BOITE箱体",
+      "ext_code": 1
+    }
+  ],
+  "layer_keyword_rules": [
+    {
+      "keyword": "CABLE",
+      "target_code": "4203011",
+      "target_name": "CABLE光缆",
+      "ext_code": 3
+    },
+    {
+      "keyword": "FLAT TYPE",
+      "target_code": "4203011",
+      "target_name": "CABLE光缆",
+      "ext_code": 3
+    },
+    {
+      "keyword": "AIGUILLAGE",
+      "target_code": "4203011",
+      "target_name": "CABLE光缆",
+      "ext_code": 3
+    },
+    {
+      "keyword": "PIPE",
+      "target_code": "4204011",
+      "target_name": "INFRASTRUCTURE管道",
+      "ext_code": 3
+    },
+    {
+      "keyword": "BLOCKAGE",
+      "target_code": "4204011",
+      "target_name": "INFRASTRUCTURE管道",
+      "ext_code": 3
+    },
+    {
+      "keyword": "FACADE",
+      "target_code": "4204011",
+      "target_name": "INFRASTRUCTURE管道",
+      "ext_code": 3
+    },
+    {
+      "keyword": "BOX",
+      "target_code": "4103011",
+      "target_name": "BOITE箱体",
+      "ext_code": 1
+    },
+    {
+      "keyword": "BOITE",
+      "target_code": "4103011",
+      "target_name": "BOITE箱体",
+      "ext_code": 1
+    },
+    {
+      "keyword": "CLOSURE",
+      "target_code": "4103011",
+      "target_name": "BOITE箱体",
+      "ext_code": 1
+    },
+    {
+      "keyword": "FSC",
+      "target_code": "4103011",
+      "target_name": "BOITE箱体",
+      "ext_code": 1
+    },
+    {
+      "keyword": "FDT",
+      "target_code": "4103011",
+      "target_name": "BOITE箱体",
+      "ext_code": 1
+    },
+    {
+      "keyword": "FAT",
+      "target_code": "4103011",
+      "target_name": "BOITE箱体",
+      "ext_code": 1
+    },
+    {
+      "keyword": "SPLITTER",
+      "target_code": "4103011",
+      "target_name": "BOITE箱体",
+      "ext_code": 1
+    },
+    {
+      "keyword": "OLT",
+      "target_code": "4102011",
+      "target_name": "SITE站点",
+      "ext_code": 1
+    },
+    {
+      "keyword": "FTTS",
+      "target_code": "4102011",
+      "target_name": "SITE站点",
+      "ext_code": 1
+    },
+    {
+      "keyword": "CHAMBER",
+      "target_code": "4104011",
+      "target_name": "PTECH技术点",
+      "ext_code": 1
+    },
+    {
+      "keyword": "CH IAM",
+      "target_code": "4104011",
+      "target_name": "PTECH技术点",
+      "ext_code": 1
+    },
+    {
+      "keyword": "CH INWI",
+      "target_code": "4104011",
+      "target_name": "PTECH技术点",
+      "ext_code": 1
+    },
+    {
+      "keyword": "NEW DUCT",
+      "target_code": "4204011",
+      "target_name": "INFRASTRUCTURE管道",
+      "ext_code": 3
+    },
+    {
+      "keyword": "GC EXISTING",
+      "target_code": "4204011",
+      "target_name": "INFRASTRUCTURE管道",
+      "ext_code": 3
+    },
+    {
+      "keyword": "GC TRADITIONNELLE",
+      "target_code": "4204011",
+      "target_name": "INFRASTRUCTURE管道",
+      "ext_code": 3
+    }
+  ],
+  "legend": {
+    "cell": 15.0,
+    "min_layers": 5,
+    "min_symbols": 5,
+    "text_radius": 3.0
+  },
+  "subtype_rules": {
+    "4103011": [
+      {
+        "pattern": "FDT|FIBER DISTRIBUTION TERMINAL",
+        "subtype": "FDT"
+      },
+      {
+        "pattern": "FAT|FIBER ACCESS TERMINAL",
+        "subtype": "FAT"
+      },
+      {
+        "pattern": "CLOSURE",
+        "subtype": "CLOSURE"
+      },
+      {
+        "pattern": "SPLITTER",
+        "subtype": "SPLITTER"
+      },
+      {
+        "pattern": "OTB|OPTICAL TERMINAL BOX",
+        "subtype": "OTB"
+      },
+      {
+        "pattern": "ONT",
+        "subtype": "ONT"
+      },
+      {
+        "pattern": "SLIMBOX",
+        "subtype": "SLIMBOX"
+      },
+      {
+        "pattern": "BLACKBOX",
+        "subtype": "BLACKBOX"
+      },
+      {
+        "pattern": "PBO|BPE|BPI|PTO",
+        "subtype": "ACCESS_BOX"
+      }
+    ],
+    "4203011": [
+      {
+        "pattern": "BOM",
+        "subtype": "RACCORDEMENT"
+      },
+      {
+        "pattern": "FEEDER",
+        "subtype": "FEEDER"
+      },
+      {
+        "pattern": "DISTRIBUTION",
+        "subtype": "DISTRIBUTION"
+      },
+      {
+        "pattern": "DROP",
+        "subtype": "DROP"
+      }
+    ]
+  }
+}

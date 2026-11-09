@@ -13,6 +13,7 @@ from pathlib import Path
 import sys
 import sqlite3
 from contextlib import closing
+from urllib.parse import parse_qs, parse_qsl, urlencode
 
 from qgis.core import (
     QgsCoordinateTransform, QgsProject, QgsRectangle, QgsVectorLayer,
@@ -29,6 +30,39 @@ BUSINESS_ORDER = [
 ]
 SATELLITE_LAYER = "Google Satellite Hybrid"
 STREET_LAYER = "OpenStreetMap"
+ESRI_LAYER = "Esri World Imagery"
+ESRI_XYZ_URL = 'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+ESRI_MAX_ZOOM = 18
+
+
+def is_canonical_esri_layer(layer) -> bool:
+    if layer.providerType() != 'wms':
+        return False
+    parameters = parse_qs(layer.source())
+    return parameters.get('type') == ['xyz'] and parameters.get('url') == [ESRI_XYZ_URL]
+
+
+def repair_esri_layer(layer) -> bool:
+    """Repair only the standard online service; retain layer identity/style."""
+    if not is_canonical_esri_layer(layer):
+        return False
+    parameters = parse_qsl(layer.source(), keep_blank_values=True)
+    try:
+        zoom = int(dict(parameters).get('zmax', '0'))
+    except ValueError:
+        return False
+    raw_url = next((part[4:] for part in layer.source().split('&') if part.startswith('url=')), '')
+    encoded_scheme = raw_url.lower().startswith(('https%3a', 'http%3a'))
+    if zoom <= ESRI_MAX_ZOOM and not encoded_scheme:
+        return False
+    opacity = layer.opacity()
+    uri = urlencode([(key, str(min(zoom, ESRI_MAX_ZOOM)) if key == 'zmax' else value)
+                     for key, value in parameters], safe=':/')
+    layer.setDataSource(uri, layer.name(), 'wms')
+    layer.setOpacity(opacity)
+    layer.setCustomProperty('fiberweave/native_max_zoom', ESRI_MAX_ZOOM)
+    layer.triggerRepaint()
+    return True
 
 
 def _load_style_module(engine_root: Path):
@@ -37,7 +71,7 @@ def _load_style_module(engine_root: Path):
         raise RuntimeError(f"共享 QGIS 工程构建器不存在: {path}")
     if str(engine_root) not in sys.path:
         sys.path.insert(0, str(engine_root))
-    spec = importlib.util.spec_from_file_location("fiberweave_qgis_style_builder", path)
+    spec = importlib.util.spec_from_file_location("tracenet_qgis_style_builder", path)
     if spec is None or spec.loader is None:
         raise RuntimeError(f"无法加载共享 QGIS 工程构建器: {path}")
     module = importlib.util.module_from_spec(spec)
@@ -142,7 +176,6 @@ def load_delivery(
         "basemaps": list(result.get("basemaps_added") or []),
         "project_crs": result.get("project_crs"),
         "profile": profile,
-        "location_project": result.get('location_project'),
         "opened": bool(open_project),
         "warnings": [],
     }
@@ -191,7 +224,7 @@ def load_conversion_review(payload: dict, iface) -> list:
             if not layer.crs().isValid() and project.crs().isValid():
                 raise RuntimeError("复核坐标系未知，请先打开本次生成的无坐标系工程，再查看复核层")
             layer.setReadOnly(True)
-            layer.setCustomProperty("FiberWeave/data_role", "REVIEW_CANDIDATE")
+            layer.setCustomProperty("TraceNet/data_role", "REVIEW_CANDIDATE")
             # Provider defaults can fill a whole candidate zone opaquely and
             # conceal the formal cable network underneath it.
             if layer.geometryType() == QgsWkbTypes.PolygonGeometry:
@@ -233,27 +266,27 @@ def set_basemap(iface, mode: str) -> str:
     """Switch between canonical street/satellite layers without changing data."""
 
     requested = str(mode or "").lower()
-    if requested not in {"street", "satellite", "off"}:
+    if requested not in {"street", "satellite", "esri", "off"}:
         raise ValueError(f"未知底图模式: {mode}")
     project = QgsProject.instance()
-    if requested != 'off':
+    if requested != "off":
         restore_basemaps(project)
     nodes = {
         node.layer().name(): node
         for node in project.layerTreeRoot().findLayers()
         if node.layer() is not None
     }
-    required = SATELLITE_LAYER if requested == "satellite" else STREET_LAYER
+    if ESRI_LAYER not in nodes:
+        existing = next((node for node in nodes.values() if is_canonical_esri_layer(node.layer())), None)
+        if existing is not None:
+            nodes[ESRI_LAYER] = existing
+    required = {"satellite": SATELLITE_LAYER, "esri": ESRI_LAYER, "street": STREET_LAYER}.get(requested)
     if requested != "off" and required not in nodes:
-        raise RuntimeError("底图层未能创建，请检查 QGIS 的 WMS/XYZ 数据提供器。")
-    for name in (SATELLITE_LAYER, STREET_LAYER):
+        raise RuntimeError("工程没有底图层；请确认 CAD 具有可靠 CRS 后重新转换")
+    for name in (SATELLITE_LAYER, ESRI_LAYER, STREET_LAYER):
         node = nodes.get(name)
         if node is not None:
-            visible = (
-                requested == "satellite"
-                if name == SATELLITE_LAYER
-                else requested == "street"
-            )
+            visible = requested != "off" and name == required
             node.setItemVisibilityChecked(visible)
             node.layer().triggerRepaint()
     iface.mapCanvas().refresh()
@@ -268,19 +301,25 @@ def restore_basemaps(project) -> list:
                 and (l.name() in BUSINESS_ORDER or l.customProperty('fiberweave/edit_role', '') in BUSINESS_ORDER)]
     if business and any(not l.crs().isValid() for l in business):
         raise ValueError('业务图层包含未知坐标系，请先确认 CRS。')
+    for layer in project.mapLayers().values():
+        repair_esri_layer(layer)
     names = {l.name() for l in project.mapLayers().values()}
+    existing_esri = any(is_canonical_esri_layer(layer) for layer in project.mapLayers().values())
     builder = _load_style_module(resolve_engine_root())
     specs = (
         (SATELLITE_LAYER, 'https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}',
          'Google', 'https://www.google.com/help/terms_maps/', 'https://www.google.com/'),
+        (ESRI_LAYER, ESRI_XYZ_URL,
+         'Esri, Maxar, Earthstar Geographics and GIS User Community', 'https://www.esri.com/en-us/legal/terms/data-attributions', ''),
         (STREET_LAYER, 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
          '© OpenStreetMap contributors', 'https://www.openstreetmap.org/copyright', ''),
     )
     added = []
     for name, url, attribution, attribution_url, referer in specs:
-        if name not in names:
+        if name not in names and not (name == ESRI_LAYER and existing_esri):
             layer = builder._add_xyz(project, name, url, visible=False,
-                attribution=attribution, attribution_url=attribution_url, max_zoom=19, referer=referer)
+                attribution=attribution, attribution_url=attribution_url,
+                max_zoom=ESRI_MAX_ZOOM if name == ESRI_LAYER else 19, referer=referer)
             if layer is None:
                 raise RuntimeError(f'{name} 底图层创建失败。')
             layer.setCustomProperty('fiberweave/basemap', True)

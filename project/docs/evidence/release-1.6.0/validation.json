@@ -1,0 +1,34 @@
+{
+  "installed_baseline": "1.5.15",
+  "release_version": "1.6.0",
+  "cold_runtime_files_checked": 798,
+  "cold_runtime_changed": [],
+  "routing_regression": {
+    "passed": 70
+  },
+  "review_regression": {
+    "passed": 97
+  },
+  "ftth_native": {
+    "passed": 31
+  },
+  "extension_and_archive_tests": {
+    "passed": 5
+  },
+  "clean_package_native_entry": {
+    "passed": 1
+  },
+  "website_package_changed": false,
+  "large_survey_cache_in_code_package": false,
+  "tests_scope": "Native and synthetic regression; not a fresh rerun of all historic Plan/EJA drawings.",
+  "generic_project_native_end_to_end": {
+    "status": "PASS",
+    "elapsed_seconds": 464.187,
+    "solver_mocked": false,
+    "fixture": "Synthetic_UTM48S_TwoPM",
+    "candidate_modes": [
+      "COST",
+      "LENGTH"
+    ]
+  }
+}

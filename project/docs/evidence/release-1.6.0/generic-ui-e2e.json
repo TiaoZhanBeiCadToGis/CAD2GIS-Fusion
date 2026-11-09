@@ -1,0 +1,346 @@
+{
+  "status": "PASS",
+  "plugin_root": "C:\\Users\\ssss\\Documents\\FiberWeave\\发布准备_1.6.0_20261110\\clean-install\\fiberweave",
+  "output": "C:\\Users\\ssss\\Documents\\FiberWeave\\发布准备_1.6.0_20261110\\generic-e2e",
+  "started_utc": "2026-11-09T17:06:35.862498+00:00",
+  "solver_mocked": false,
+  "user_qgis_changed": false,
+  "installed_plugin_modified": false,
+  "checks": [
+    "actual_dialog_and_importer_created_two_pm_project",
+    "actual_panel_registered_arbitrary_project_using_isolated_registry",
+    "actual_qprocess_started_without_solver_mocks",
+    "real_multi_pm_solver_reached_complete_with_verified_native_exports",
+    "both_native_candidates_reopened_utm48s_fixed_assets_demand_141_fields_two_pm",
+    "completed_job_frozen_source_restored_generic_identity"
+  ],
+  "package_module_sha256": {
+    "engine/qgis_plugin/cad2gis_design/workbench/generic_project.py": "ab9112a421c556cf8acaae458f07022d536d396a245bf41b802f73388ec9919e",
+    "engine/qgis_plugin/cad2gis_design/workbench/multisource.py": "1e878dd715e18902e64a4f706411d83999ea59a71fc90049470f8994ca912758",
+    "engine/cold_runtime/multisource_runtime/generic_project_job.py": "d8860b41f1ba9a39184f1b817df74167d6722fc056c9376160dcbaf2c45c6477",
+    "engine/cold_runtime/multisource_runtime/generic_project_replay.py": "0dd26b18c9ebe6dfaa009cb9ed8ea66749c139ca95f6dce5c11bf9b6e9d7433e"
+  },
+  "import_result": {
+    "status": "READY",
+    "manifest_path": "C:\\Users\\ssss\\Documents\\FiberWeave\\发布准备_1.6.0_20261110\\generic-e2e\\imported-project\\project.json",
+    "input_path": "C:\\Users\\ssss\\Documents\\FiberWeave\\发布准备_1.6.0_20261110\\generic-e2e\\imported-project\\data\\project-input.json",
+    "report_path": "C:\\Users\\ssss\\Documents\\FiberWeave\\发布准备_1.6.0_20261110\\generic-e2e\\imported-project\\输入核验.html",
+    "inventory": {
+      "site": 2,
+      "imb": 2,
+      "pbo": 2,
+      "households": 12,
+      "pm": 2,
+      "counts": {
+        "SITE": 2,
+        "BOITE": 2,
+        "PTECH": 0,
+        "IMB": 2,
+        "CABLE": 0,
+        "INFRASTRUCTURE": 0,
+        "ZPM": 0,
+        "ZNRO": 0
+      }
+    },
+    "blocking_issues": [],
+    "warnings": [],
+    "project_id": "Synthetic_UTM48S_TwoPM"
+  },
+  "job_directory": "C:\\Users\\ssss\\Documents\\FiberWeave\\发布准备_1.6.0_20261110\\generic-e2e\\jobs\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c",
+  "worker_pid": 78456,
+  "request": {
+    "survey_manifest": "C:\\Users\\ssss\\Documents\\FiberWeave\\发布准备_1.6.0_20261110\\generic-e2e\\imported-project\\project.json",
+    "output_directory": "C:\\Users\\ssss\\Documents\\FiberWeave\\发布准备_1.6.0_20261110\\generic-e2e\\jobs\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c",
+    "mode": "ALL",
+    "surface_model": "IMPORTED",
+    "allow_shared_boundary_entry": false,
+    "accepted_research_assumptions": true
+  },
+  "worker_exit_code": 0,
+  "final_state": {
+    "status": "COMPLETE",
+    "run_id": "2445b70a50bf445baa3bd752bf2643ef",
+    "time_utc": "2026-11-09T17:14:16.958609+00:00",
+    "output_directory": "C:\\Users\\ssss\\Documents\\FiberWeave\\发布准备_1.6.0_20261110\\generic-e2e\\jobs\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c",
+    "prepared_directory": "C:\\Users\\ssss\\Documents\\FiberWeave\\发布准备_1.6.0_20261110\\generic-e2e\\jobs\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\prepared",
+    "project_id": "Synthetic_UTM48S_TwoPM",
+    "progress": 100,
+    "native_export_verified": true,
+    "source_inventory": {
+      "site": 2,
+      "imb": 2,
+      "pbo": 2,
+      "households": 12,
+      "pm": 2,
+      "counts": {
+        "SITE": 2,
+        "BOITE": 2,
+        "PTECH": 0,
+        "IMB": 2,
+        "CABLE": 0,
+        "INFRASTRUCTURE": 0,
+        "ZPM": 0,
+        "ZNRO": 0
+      }
+    },
+    "strategy_selection": "COMPLETE_QUOTE_COST_AND_PRICE_FREE_LENGTH",
+    "global_optimum_claimed": false,
+    "source_upstream_policy": "STRICT_VERIFIED",
+    "planned_upstream_enabled": false,
+    "estimate_scope": "FULL_NETWORK_STRICT",
+    "source_upstream_pending": false
+  },
+  "candidates": {
+    "COST": {
+      "project": "C:\\Users\\ssss\\Documents\\FiberWeave\\发布准备_1.6.0_20261110\\generic-e2e\\jobs\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\候选_COST.qgz",
+      "native_layer_count": 13,
+      "schema_fields": 141,
+      "demand_units": 12,
+      "pm_count": 2,
+      "fixed_pbo_source_to_delivery": {
+        "UTM48S_PBO_1": "PBO-PF27965-0001",
+        "UTM48S_PBO_2": "PBO-PF27965-0002"
+      },
+      "imb_code_aliases": {},
+      "explicit_service_and_pm_assignment_verified": true,
+      "currency": "CNY",
+      "total_cost": 17370.534204544703,
+      "length_objective_m": 118.25685989607194
+    },
+    "LENGTH": {
+      "project": "C:\\Users\\ssss\\Documents\\FiberWeave\\发布准备_1.6.0_20261110\\generic-e2e\\jobs\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\候选_LENGTH.qgz",
+      "native_layer_count": 13,
+      "schema_fields": 141,
+      "demand_units": 12,
+      "pm_count": 2,
+      "fixed_pbo_source_to_delivery": {
+        "UTM48S_PBO_1": "PBO-PF27965-0001",
+        "UTM48S_PBO_2": "PBO-PF27965-0002"
+      },
+      "imb_code_aliases": {},
+      "explicit_service_and_pm_assignment_verified": true,
+      "currency": "CNY",
+      "total_cost": 17370.534204544703,
+      "length_objective_m": 118.25685989607194
+    }
+  },
+  "diagnostics": {
+    "run-status.json": {
+      "status": "COMPLETE",
+      "run_id": "2445b70a50bf445baa3bd752bf2643ef",
+      "time_utc": "2026-11-09T17:14:16.958609+00:00",
+      "output_directory": "C:\\Users\\ssss\\Documents\\FiberWeave\\发布准备_1.6.0_20261110\\generic-e2e\\jobs\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c",
+      "prepared_directory": "C:\\Users\\ssss\\Documents\\FiberWeave\\发布准备_1.6.0_20261110\\generic-e2e\\jobs\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\prepared",
+      "project_id": "Synthetic_UTM48S_TwoPM",
+      "progress": 100,
+      "native_export_verified": true,
+      "source_inventory": {
+        "site": 2,
+        "imb": 2,
+        "pbo": 2,
+        "households": 12,
+        "pm": 2,
+        "counts": {
+          "SITE": 2,
+          "BOITE": 2,
+          "PTECH": 0,
+          "IMB": 2,
+          "CABLE": 0,
+          "INFRASTRUCTURE": 0,
+          "ZPM": 0,
+          "ZNRO": 0
+        }
+      },
+      "strategy_selection": "COMPLETE_QUOTE_COST_AND_PRICE_FREE_LENGTH",
+      "global_optimum_claimed": false,
+      "source_upstream_policy": "STRICT_VERIFIED",
+      "planned_upstream_enabled": false,
+      "estimate_scope": "FULL_NETWORK_STRICT",
+      "source_upstream_pending": false
+    },
+    "stage-timings.json": [
+      {
+        "phase": "input-completeness-and-indoor-planning",
+        "status": "PASS",
+        "elapsed_seconds": 1.180997599993134,
+        "finished_utc": "2026-11-09T17:07:03.939357+00:00"
+      },
+      {
+        "phase": "native-surfaces",
+        "label": "导出并核对通行工程",
+        "status": "PASS",
+        "started_utc": "2026-11-09T17:07:03.952623+00:00",
+        "finished_utc": "2026-11-09T17:07:10.603262+00:00",
+        "elapsed_seconds": 6.650788700004341,
+        "log": "C:\\Users\\ssss\\Documents\\FiberWeave\\发布准备_1.6.0_20261110\\generic-e2e\\jobs\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\logs\\001-native-surfaces.log"
+      },
+      {
+        "phase": "pm1-graph",
+        "label": "PM1 ·  · 构建通行图",
+        "status": "PASS",
+        "started_utc": "2026-11-09T17:07:10.830447+00:00",
+        "finished_utc": "2026-11-09T17:07:30.752717+00:00",
+        "elapsed_seconds": 19.921601600013673,
+        "log": "C:\\Users\\ssss\\Documents\\FiberWeave\\发布准备_1.6.0_20261110\\generic-e2e\\jobs\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\logs\\002-pm1-graph.log"
+      },
+      {
+        "phase": "pm1-COST-screen",
+        "label": "PM1 · 成本 · 比较候选策略",
+        "status": "PASS",
+        "started_utc": "2026-11-09T17:07:30.768294+00:00",
+        "finished_utc": "2026-11-09T17:08:40.634729+00:00",
+        "elapsed_seconds": 69.86643379999441,
+        "log": "C:\\Users\\ssss\\Documents\\FiberWeave\\发布准备_1.6.0_20261110\\generic-e2e\\jobs\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\logs\\003-pm1-COST-screen.log"
+      },
+      {
+        "phase": "pm1-COST-refine",
+        "label": "PM1 · 成本 · 优化与简化线路",
+        "status": "PASS",
+        "started_utc": "2026-11-09T17:08:40.641708+00:00",
+        "finished_utc": "2026-11-09T17:08:54.682642+00:00",
+        "elapsed_seconds": 14.040890899981605,
+        "log": "C:\\Users\\ssss\\Documents\\FiberWeave\\发布准备_1.6.0_20261110\\generic-e2e\\jobs\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\logs\\004-pm1-COST-refine.log"
+      },
+      {
+        "phase": "pm1-COST-replay",
+        "label": "PM1 · 成本 · 完整资源复核",
+        "status": "PASS",
+        "started_utc": "2026-11-09T17:08:54.690312+00:00",
+        "finished_utc": "2026-11-09T17:09:04.815404+00:00",
+        "elapsed_seconds": 10.12491929999669,
+        "log": "C:\\Users\\ssss\\Documents\\FiberWeave\\发布准备_1.6.0_20261110\\generic-e2e\\jobs\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\logs\\005-pm1-COST-replay.log"
+      },
+      {
+        "phase": "pm1-LENGTH-screen",
+        "label": "PM1 · 长度 · 比较候选策略",
+        "status": "PASS",
+        "started_utc": "2026-11-09T17:09:04.821938+00:00",
+        "finished_utc": "2026-11-09T17:10:01.112522+00:00",
+        "elapsed_seconds": 56.2898973999836,
+        "log": "C:\\Users\\ssss\\Documents\\FiberWeave\\发布准备_1.6.0_20261110\\generic-e2e\\jobs\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\logs\\006-pm1-LENGTH-screen.log"
+      },
+      {
+        "phase": "pm1-LENGTH-refine",
+        "label": "PM1 · 长度 · 优化与简化线路",
+        "status": "PASS",
+        "started_utc": "2026-11-09T17:10:01.117778+00:00",
+        "finished_utc": "2026-11-09T17:10:11.690096+00:00",
+        "elapsed_seconds": 10.5720989999827,
+        "log": "C:\\Users\\ssss\\Documents\\FiberWeave\\发布准备_1.6.0_20261110\\generic-e2e\\jobs\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\logs\\007-pm1-LENGTH-refine.log"
+      },
+      {
+        "phase": "pm1-LENGTH-replay",
+        "label": "PM1 · 长度 · 完整资源复核",
+        "status": "PASS",
+        "started_utc": "2026-11-09T17:10:11.704539+00:00",
+        "finished_utc": "2026-11-09T17:10:21.517988+00:00",
+        "elapsed_seconds": 9.813114799995674,
+        "log": "C:\\Users\\ssss\\Documents\\FiberWeave\\发布准备_1.6.0_20261110\\generic-e2e\\jobs\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\logs\\008-pm1-LENGTH-replay.log"
+      },
+      {
+        "phase": "pm2-graph",
+        "label": "PM2 ·  · 构建通行图",
+        "status": "PASS",
+        "started_utc": "2026-11-09T17:10:21.617285+00:00",
+        "finished_utc": "2026-11-09T17:10:45.311027+00:00",
+        "elapsed_seconds": 23.69357649999438,
+        "log": "C:\\Users\\ssss\\Documents\\FiberWeave\\发布准备_1.6.0_20261110\\generic-e2e\\jobs\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\logs\\009-pm2-graph.log"
+      },
+      {
+        "phase": "pm2-COST-screen",
+        "label": "PM2 · 成本 · 比较候选策略",
+        "status": "PASS",
+        "started_utc": "2026-11-09T17:10:45.318131+00:00",
+        "finished_utc": "2026-11-09T17:11:52.600778+00:00",
+        "elapsed_seconds": 67.28238429999328,
+        "log": "C:\\Users\\ssss\\Documents\\FiberWeave\\发布准备_1.6.0_20261110\\generic-e2e\\jobs\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\logs\\010-pm2-COST-screen.log"
+      },
+      {
+        "phase": "pm2-COST-refine",
+        "label": "PM2 · 成本 · 优化与简化线路",
+        "status": "PASS",
+        "started_utc": "2026-11-09T17:11:52.617394+00:00",
+        "finished_utc": "2026-11-09T17:12:04.851446+00:00",
+        "elapsed_seconds": 12.234197400015546,
+        "log": "C:\\Users\\ssss\\Documents\\FiberWeave\\发布准备_1.6.0_20261110\\generic-e2e\\jobs\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\logs\\011-pm2-COST-refine.log"
+      },
+      {
+        "phase": "pm2-COST-replay",
+        "label": "PM2 · 成本 · 完整资源复核",
+        "status": "PASS",
+        "started_utc": "2026-11-09T17:12:04.866613+00:00",
+        "finished_utc": "2026-11-09T17:12:19.652971+00:00",
+        "elapsed_seconds": 14.785784800013062,
+        "log": "C:\\Users\\ssss\\Documents\\FiberWeave\\发布准备_1.6.0_20261110\\generic-e2e\\jobs\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\logs\\012-pm2-COST-replay.log"
+      },
+      {
+        "phase": "pm2-LENGTH-screen",
+        "label": "PM2 · 长度 · 比较候选策略",
+        "status": "PASS",
+        "started_utc": "2026-11-09T17:12:19.659916+00:00",
+        "finished_utc": "2026-11-09T17:13:10.955043+00:00",
+        "elapsed_seconds": 51.29499299998861,
+        "log": "C:\\Users\\ssss\\Documents\\FiberWeave\\发布准备_1.6.0_20261110\\generic-e2e\\jobs\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\logs\\013-pm2-LENGTH-screen.log"
+      },
+      {
+        "phase": "pm2-LENGTH-refine",
+        "label": "PM2 · 长度 · 优化与简化线路",
+        "status": "PASS",
+        "started_utc": "2026-11-09T17:13:10.965070+00:00",
+        "finished_utc": "2026-11-09T17:13:21.082194+00:00",
+        "elapsed_seconds": 10.116780199983623,
+        "log": "C:\\Users\\ssss\\Documents\\FiberWeave\\发布准备_1.6.0_20261110\\generic-e2e\\jobs\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\logs\\014-pm2-LENGTH-refine.log"
+      },
+      {
+        "phase": "pm2-LENGTH-replay",
+        "label": "PM2 · 长度 · 完整资源复核",
+        "status": "PASS",
+        "started_utc": "2026-11-09T17:13:21.096418+00:00",
+        "finished_utc": "2026-11-09T17:13:34.996428+00:00",
+        "elapsed_seconds": 13.899172699981136,
+        "log": "C:\\Users\\ssss\\Documents\\FiberWeave\\发布准备_1.6.0_20261110\\generic-e2e\\jobs\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\logs\\015-pm2-LENGTH-replay.log"
+      },
+      {
+        "phase": "whole-project-replay",
+        "label": "全项目归属、承载、容量与造价复核",
+        "status": "PASS",
+        "started_utc": "2026-11-09T17:13:35.012703+00:00",
+        "finished_utc": "2026-11-09T17:13:50.149400+00:00",
+        "elapsed_seconds": 15.136535799974808,
+        "log": "C:\\Users\\ssss\\Documents\\FiberWeave\\发布准备_1.6.0_20261110\\generic-e2e\\jobs\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\logs\\016-whole-project-replay.log"
+      },
+      {
+        "phase": "native-results",
+        "label": "导出并核对双候选",
+        "status": "PASS",
+        "started_utc": "2026-11-09T17:13:50.173435+00:00",
+        "finished_utc": "2026-11-09T17:14:16.867890+00:00",
+        "elapsed_seconds": 26.693880999984685,
+        "log": "C:\\Users\\ssss\\Documents\\FiberWeave\\发布准备_1.6.0_20261110\\generic-e2e\\jobs\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\logs\\017-native-results.log"
+      }
+    ],
+    "log_tails": {
+      "logs\\001-native-surfaces.log": "{\"status\": \"NATIVE_REOPEN_VERIFIED\", \"native_export_verified\": true, \"project_id\": \"Synthetic_UTM48S_TwoPM\"}\n",
+      "logs\\002-pm1-graph.log": "{\"status\": \"PASS\", \"nodes\": 610, \"edges\": 48487, \"buildings\": 1, \"households\": 5, \"pbo\": 1, \"old_selected_routes_used\": false, \"policy\": {\"building_engineering_tolerance_m\": 0, \"ground_engineering_tolerance_m\": 0, \"numeric_epsilon_m\": 0.001, \"road_boundary_band_m\": 1.0, \"unknown_ground_subtracted\": true, \"roofs_are_ground_survey\": false, \"permission_confirmed\": false}, \"candidate_sampling\": {\"grid_spacing_m\": 4.0, \"ring_sampling_simplify_m\": 0.5, \"visibility_neighbour_limit\": 128, \"crossing_station_spacing_m\": 2.0, \"exact_surface_geometry_unchanged\": true, \"every_edge_exactly_validated\": true, \"finite_candidate_graph\": true, \"global_optimum_claimed\": false}, \"graph_proof_file\": \"C:\\\\Users\\\\ssss\\\\Documents\\\\FiberWeave\\\\发布准备_1.6.0_20261110\\\\generic-e2e\\\\jobs\\\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\\\districts\\\\PM_1\\\\solve\\\\graph\\\\graph-proof.json\"}\n",
+      "logs\\003-pm1-COST-screen.log": "{\"status\": \"PASS\", \"mode\": \"COST\", \"plans\": 4, \"added_plans\": 4, \"screen_append\": false, \"rejections\": []}\n",
+      "logs\\004-pm1-COST-refine.log": "{\"status\": \"PASS\", \"processed\": 1, \"next_start\": 1, \"results\": [{\"status\": \"PASS\", \"rows\": [{\"candidate\": \"refine-0-COST_SHARE-order0-groups1-archive0\", \"mode\": \"COST\", \"guide\": \"COST_SHARE\", \"tree\": \"C:\\\\Users\\\\ssss\\\\Documents\\\\FiberWeave\\\\发布准备_1.6.0_20261110\\\\generic-e2e\\\\jobs\\\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\\\districts\\\\PM_1\\\\solve\\\\refinements\\\\COST\\\\refine-0-COST_SHARE-order0-groups1\\\\physical-tree.json\", \"plan\": \"C:\\\\Users\\\\ssss\\\\Documents\\\\FiberWeave\\\\发布准备_1.6.0_20261110\\\\generic-e2e\\\\jobs\\\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\\\districts\\\\PM_1\\\\solve\\\\refinements\\\\COST\\\\refine-0-COST_SHARE-order0-groups1\\\\archive0-plan.json\", \"screen_score\": 901.2588939426385, \"screen_cost_proxy_basis\": \"SHARED_SUPPORTS_AND_PULLING_ONCE_PLUS_OPTICAL\", \"refinement_parent\": \"COST_SHARE-order0-groups1\", \"screening_only\": true, \"physical_unique_m\": 25.314723485659613, \"screen_objective_proxy\": 3432.7312425086, \"screen_proxy_basis\": \"OPTICAL_COST_PLUS_PHYSICAL_UNIQUE_M_TIMES_CIVIL_PRICE\"}], \"audit\": \"C:\\\\Users\\\\ssss\\\\Documents\\\\FiberWeave\\\\发布准备_1.6.0_20261110\\\\generic-e2e\\\\jobs\\\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\\\districts\\\\PM_1\\\\solve\\\\refinements\\\\COST\\\\refine-0-COST_SHARE-order0-groups1\\\\audit.json\"}], \"original_seeds_preserved\": true}\n",
+      "logs\\005-pm1-COST-replay.log": "{\"status\": \"PASS\", \"candidate\": \"COST_SHARE-order0-groups1\", \"mode\": \"COST\", \"directory\": \"C:\\\\Users\\\\ssss\\\\Documents\\\\FiberWeave\\\\发布准备_1.6.0_20261110\\\\generic-e2e\\\\jobs\\\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\\\districts\\\\PM_1\\\\solve\\\\replays\\\\COST\\\\COST_SHARE-order0-groups1\", \"accounting\": {\"cost_components_mad\": {\"civil\": 2616.3251623244264, \"ptech\": 850.0, \"cable\": 118.2294566950515, \"boxes\": 100.0, \"pm\": 5000.0}, \"total_mad\": 8684.554619019478, \"contingency_fraction\": 0, \"vat_added\": false, \"unknown_vertical_length_included\": false, \"cable_field_m\": 29.557364173762874, \"infra_field_m\": 29.557364173762874, \"civil_unique_m\": 29.557364173762874, \"length_objective_m\": 59.11472834752575, \"length_objective_basis\": \"SUM_EACH_CABLE_GEOMETRY_PLUS_UNION_ALL_INFRA_GEOMETRY\", \"joint_field_m\": 59.11472834752575}}\n",
+      "logs\\006-pm1-LENGTH-screen.log": "{\"status\": \"PASS\", \"mode\": \"LENGTH\", \"plans\": 3, \"added_plans\": 3, \"screen_append\": false, \"rejections\": []}\n",
+      "logs\\007-pm1-LENGTH-refine.log": "{\"status\": \"PASS\", \"processed\": 1, \"next_start\": 1, \"results\": [{\"status\": \"PASS\", \"rows\": [{\"candidate\": \"refine-0-LENGTH_SHARE-order0-groups1-archive0\", \"mode\": \"LENGTH\", \"guide\": \"LENGTH_SHARE\", \"tree\": \"C:\\\\Users\\\\ssss\\\\Documents\\\\FiberWeave\\\\发布准备_1.6.0_20261110\\\\generic-e2e\\\\jobs\\\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\\\districts\\\\PM_1\\\\solve\\\\refinements\\\\LENGTH\\\\refine-0-LENGTH_SHARE-order0-groups1\\\\physical-tree.json\", \"plan\": \"C:\\\\Users\\\\ssss\\\\Documents\\\\FiberWeave\\\\发布准备_1.6.0_20261110\\\\generic-e2e\\\\jobs\\\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\\\districts\\\\PM_1\\\\solve\\\\refinements\\\\LENGTH\\\\refine-0-LENGTH_SHARE-order0-groups1\\\\archive0-plan.json\", \"screen_score\": 25.314723485659613, \"screen_cost_proxy_basis\": \"SHARED_SUPPORTS_AND_PULLING_ONCE_PLUS_OPTICAL\", \"refinement_parent\": \"LENGTH_SHARE-order0-groups1\", \"screening_only\": true, \"physical_unique_m\": 25.314723485659613, \"screen_objective_proxy\": 50.629446971319226, \"screen_proxy_basis\": \"OPTICAL_CABLE_M_PLUS_PHYSICAL_UNIQUE_M\"}], \"audit\": \"C:\\\\Users\\\\ssss\\\\Documents\\\\FiberWeave\\\\发布准备_1.6.0_20261110\\\\generic-e2e\\\\jobs\\\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\\\districts\\\\PM_1\\\\solve\\\\refinements\\\\LENGTH\\\\refine-0-LENGTH_SHARE-order0-groups1\\\\audit.json\"}], \"original_seeds_preserved\": true}\n",
+      "logs\\008-pm1-LENGTH-replay.log": "{\"status\": \"PASS\", \"candidate\": \"LENGTH_SHARE-order0-groups1\", \"mode\": \"LENGTH\", \"directory\": \"C:\\\\Users\\\\ssss\\\\Documents\\\\FiberWeave\\\\发布准备_1.6.0_20261110\\\\generic-e2e\\\\jobs\\\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\\\districts\\\\PM_1\\\\solve\\\\replays\\\\LENGTH\\\\LENGTH_SHARE-order0-groups1\", \"accounting\": {\"cost_components_mad\": {\"civil\": 2616.3251623244264, \"ptech\": 850.0, \"cable\": 118.2294566950515, \"boxes\": 100.0, \"pm\": 5000.0}, \"total_mad\": 8684.554619019478, \"contingency_fraction\": 0, \"vat_added\": false, \"unknown_vertical_length_included\": false, \"cable_field_m\": 29.557364173762874, \"infra_field_m\": 29.557364173762874, \"civil_unique_m\": 29.557364173762874, \"length_objective_m\": 59.11472834752575, \"length_objective_basis\": \"SUM_EACH_CABLE_GEOMETRY_PLUS_UNION_ALL_INFRA_GEOMETRY\", \"joint_field_m\": 59.11472834752575}}\n",
+      "logs\\009-pm2-graph.log": "{\"status\": \"PASS\", \"nodes\": 610, \"edges\": 48502, \"buildings\": 1, \"households\": 7, \"pbo\": 1, \"old_selected_routes_used\": false, \"policy\": {\"building_engineering_tolerance_m\": 0, \"ground_engineering_tolerance_m\": 0, \"numeric_epsilon_m\": 0.001, \"road_boundary_band_m\": 1.0, \"unknown_ground_subtracted\": true, \"roofs_are_ground_survey\": false, \"permission_confirmed\": false}, \"candidate_sampling\": {\"grid_spacing_m\": 4.0, \"ring_sampling_simplify_m\": 0.5, \"visibility_neighbour_limit\": 128, \"crossing_station_spacing_m\": 2.0, \"exact_surface_geometry_unchanged\": true, \"every_edge_exactly_validated\": true, \"finite_candidate_graph\": true, \"global_optimum_claimed\": false}, \"graph_proof_file\": \"C:\\\\Users\\\\ssss\\\\Documents\\\\FiberWeave\\\\发布准备_1.6.0_20261110\\\\generic-e2e\\\\jobs\\\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\\\districts\\\\PM_2\\\\solve\\\\graph\\\\graph-proof.json\"}\n",
+      "logs\\010-pm2-COST-screen.log": "{\"status\": \"PASS\", \"mode\": \"COST\", \"plans\": 4, \"added_plans\": 4, \"screen_append\": false, \"rejections\": []}\n",
+      "logs\\011-pm2-COST-refine.log": "{\"status\": \"PASS\", \"processed\": 1, \"next_start\": 1, \"results\": [{\"status\": \"PASS\", \"rows\": [{\"candidate\": \"refine-0-COST_SHARE-order0-groups1-archive0\", \"mode\": \"COST\", \"guide\": \"COST_SHARE\", \"tree\": \"C:\\\\Users\\\\ssss\\\\Documents\\\\FiberWeave\\\\发布准备_1.6.0_20261110\\\\generic-e2e\\\\jobs\\\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\\\districts\\\\PM_2\\\\solve\\\\refinements\\\\COST\\\\refine-0-COST_SHARE-order0-groups1\\\\physical-tree.json\", \"plan\": \"C:\\\\Users\\\\ssss\\\\Documents\\\\FiberWeave\\\\发布准备_1.6.0_20261110\\\\generic-e2e\\\\jobs\\\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\\\districts\\\\PM_2\\\\solve\\\\refinements\\\\COST\\\\refine-0-COST_SHARE-order0-groups1\\\\archive0-plan.json\", \"screen_score\": 901.3137003471325, \"screen_cost_proxy_basis\": \"SHARED_SUPPORTS_AND_PULLING_ONCE_PLUS_OPTICAL\", \"refinement_parent\": \"COST_SHARE-order0-groups1\", \"screening_only\": true, \"physical_unique_m\": 25.3284250867831, \"screen_objective_proxy\": 3434.1562090254424, \"screen_proxy_basis\": \"OPTICAL_COST_PLUS_PHYSICAL_UNIQUE_M_TIMES_CIVIL_PRICE\"}], \"audit\": \"C:\\\\Users\\\\ssss\\\\Documents\\\\FiberWeave\\\\发布准备_1.6.0_20261110\\\\generic-e2e\\\\jobs\\\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\\\districts\\\\PM_2\\\\solve\\\\refinements\\\\COST\\\\refine-0-COST_SHARE-order0-groups1\\\\audit.json\"}], \"original_seeds_preserved\": true}\n",
+      "logs\\012-pm2-COST-replay.log": "{\"status\": \"PASS\", \"candidate\": \"COST_SHARE-order0-groups1\", \"mode\": \"COST\", \"directory\": \"C:\\\\Users\\\\ssss\\\\Documents\\\\FiberWeave\\\\发布准备_1.6.0_20261110\\\\generic-e2e\\\\jobs\\\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\\\districts\\\\PM_2\\\\solve\\\\replays\\\\COST\\\\COST_SHARE-order0-groups1\", \"accounting\": {\"cost_components_mad\": {\"civil\": 2617.695322428132, \"ptech\": 850.0, \"cable\": 118.28426309709238, \"boxes\": 100.0, \"pm\": 5000.0}, \"total_mad\": 8685.979585525225, \"contingency_fraction\": 0, \"vat_added\": false, \"unknown_vertical_length_included\": false, \"cable_field_m\": 29.571065774273094, \"infra_field_m\": 29.571065774273094, \"civil_unique_m\": 29.571065774273094, \"length_objective_m\": 59.14213154854619, \"length_objective_basis\": \"SUM_EACH_CABLE_GEOMETRY_PLUS_UNION_ALL_INFRA_GEOMETRY\", \"joint_field_m\": 59.14213154854619}}\n",
+      "logs\\013-pm2-LENGTH-screen.log": "{\"status\": \"PASS\", \"mode\": \"LENGTH\", \"plans\": 3, \"added_plans\": 3, \"screen_append\": false, \"rejections\": []}\n",
+      "logs\\014-pm2-LENGTH-refine.log": "{\"status\": \"PASS\", \"processed\": 1, \"next_start\": 1, \"results\": [{\"status\": \"PASS\", \"rows\": [{\"candidate\": \"refine-0-LENGTH_SHARE-order0-groups1-archive0\", \"mode\": \"LENGTH\", \"guide\": \"LENGTH_SHARE\", \"tree\": \"C:\\\\Users\\\\ssss\\\\Documents\\\\FiberWeave\\\\发布准备_1.6.0_20261110\\\\generic-e2e\\\\jobs\\\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\\\districts\\\\PM_2\\\\solve\\\\refinements\\\\LENGTH\\\\refine-0-LENGTH_SHARE-order0-groups1\\\\physical-tree.json\", \"plan\": \"C:\\\\Users\\\\ssss\\\\Documents\\\\FiberWeave\\\\发布准备_1.6.0_20261110\\\\generic-e2e\\\\jobs\\\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\\\districts\\\\PM_2\\\\solve\\\\refinements\\\\LENGTH\\\\refine-0-LENGTH_SHARE-order0-groups1\\\\archive0-plan.json\", \"screen_score\": 25.3284250867831, \"screen_cost_proxy_basis\": \"SHARED_SUPPORTS_AND_PULLING_ONCE_PLUS_OPTICAL\", \"refinement_parent\": \"LENGTH_SHARE-order0-groups1\", \"screening_only\": true, \"physical_unique_m\": 25.3284250867831, \"screen_objective_proxy\": 50.6568501735662, \"screen_proxy_basis\": \"OPTICAL_CABLE_M_PLUS_PHYSICAL_UNIQUE_M\"}], \"audit\": \"C:\\\\Users\\\\ssss\\\\Documents\\\\FiberWeave\\\\发布准备_1.6.0_20261110\\\\generic-e2e\\\\jobs\\\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\\\districts\\\\PM_2\\\\solve\\\\refinements\\\\LENGTH\\\\refine-0-LENGTH_SHARE-order0-groups1\\\\audit.json\"}], \"original_seeds_preserved\": true}\n",
+      "logs\\015-pm2-LENGTH-replay.log": "{\"status\": \"PASS\", \"candidate\": \"LENGTH_SHARE-order0-groups1\", \"mode\": \"LENGTH\", \"directory\": \"C:\\\\Users\\\\ssss\\\\Documents\\\\FiberWeave\\\\发布准备_1.6.0_20261110\\\\generic-e2e\\\\jobs\\\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\\\districts\\\\PM_2\\\\solve\\\\replays\\\\LENGTH\\\\LENGTH_SHARE-order0-groups1\", \"accounting\": {\"cost_components_mad\": {\"civil\": 2617.695322428132, \"ptech\": 850.0, \"cable\": 118.28426309709238, \"boxes\": 100.0, \"pm\": 5000.0}, \"total_mad\": 8685.979585525225, \"contingency_fraction\": 0, \"vat_added\": false, \"unknown_vertical_length_included\": false, \"cable_field_m\": 29.571065774273094, \"infra_field_m\": 29.571065774273094, \"civil_unique_m\": 29.571065774273094, \"length_objective_m\": 59.14213154854619, \"length_objective_basis\": \"SUM_EACH_CABLE_GEOMETRY_PLUS_UNION_ALL_INFRA_GEOMETRY\", \"joint_field_m\": 59.14213154854619}}\n",
+      "logs\\016-whole-project-replay.log": "{\"COST\": {\"status\": \"PASS\", \"candidate\": \"combination-0\", \"mode\": \"COST\", \"directory\": \"C:\\\\Users\\\\ssss\\\\Documents\\\\FiberWeave\\\\发布准备_1.6.0_20261110\\\\generic-e2e\\\\jobs\\\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\\\solve\\\\whole-project-replays\\\\COST\\\\combination-0\", \"accounting\": {\"cost_components\": {\"civil\": 5234.020484752558, \"ptech\": 1700.0, \"cable\": 236.5137197921439, \"boxes\": 200.0, \"pm\": 10000.0}, \"total_cost\": 17370.534204544703, \"total_mad\": 17370.534204544703, \"currency\": \"CNY\", \"cost_components_mad\": {\"civil\": 5234.020484752558, \"ptech\": 1700.0, \"cable\": 236.5137197921439, \"boxes\": 200.0, \"pm\": 10000.0}, \"contingency_fraction\": 0, \"vat_added\": false, \"unknown_vertical_length_included\": false, \"cable_field_m\": 59.128429948035965, \"infra_field_m\": 59.128429948035965, \"civil_unique_m\": 59.12842994803597, \"length_objective_m\": 118.25685989607194, \"length_objective_basis\": \"SUM_EACH_CABLE_GEOMETRY_PLUS_UNION_ALL_INFRA_GEOMETRY\", \"joint_field_m\": 118.25685989607193, \"estimate_scope\": \"FULL_NETWORK_STRICT\"}}, \"LENGTH\": {\"status\": \"PASS\", \"candidate\": \"combination-0\", \"mode\": \"LENGTH\", \"directory\": \"C:\\\\Users\\\\ssss\\\\Documents\\\\FiberWeave\\\\发布准备_1.6.0_20261110\\\\generic-e2e\\\\jobs\\\\Synthetic_UTM48S_TwoPM_20261110_010643_5039c\\\\solve\\\\whole-project-replays\\\\LENGTH\\\\combination-0\", \"accounting\": {\"cost_components\": {\"civil\": 5234.020484752558, \"ptech\": 1700.0, \"cable\": 236.5137197921439, \"boxes\": 200.0, \"pm\": 10000.0}, \"total_cost\": 17370.534204544703, \"total_mad\": 17370.534204544703, \"currency\": \"CNY\", \"cost_components_mad\": {\"civil\": 5234.020484752558, \"ptech\": 1700.0, \"cable\": 236.5137197921439, \"boxes\": 200.0, \"pm\": 10000.0}, \"contingency_fraction\": 0, \"vat_added\": false, \"unknown_vertical_length_included\": false, \"cable_field_m\": 59.128429948035965, \"infra_field_m\": 59.128429948035965, \"civil_unique_m\": 59.12842994803597, \"length_objective_m\": 118.25685989607194, \"length_objective_basis\": \"SUM_EACH_CABLE_GEOMETRY_PLUS_UNION_ALL_INFRA_GEOMETRY\", \"joint_field_m\": 118.25685989607193, \"estimate_scope\": \"FULL_NETWORK_STRICT\"}}}\n",
+      "logs\\017-native-results.log": "{'status': 'PASS', 'business_layers': ['SITE', 'BOITE', 'PTECH', 'IMB', 'INFRASTRUCTURE', 'CABLE', 'ZPM', 'ZNRO'], 'retained_unmeasured_cable_records': 0}\n{'status': 'PASS', 'business_layers': ['SITE', 'BOITE', 'PTECH', 'IMB', 'INFRASTRUCTURE', 'CABLE', 'ZPM', 'ZNRO'], 'retained_unmeasured_cable_records': 0}\n{\"status\": \"NATIVE_REOPEN_VERIFIED\", \"native_export_verified\": true, \"project_id\": \"Synthetic_UTM48S_TwoPM\"}\n"
+    }
+  },
+  "ui_messages": [],
+  "callback_errors": [],
+  "elapsed_seconds": 464.187,
+  "finished_utc": "2026-11-09T17:14:20.053988+00:00"
+}

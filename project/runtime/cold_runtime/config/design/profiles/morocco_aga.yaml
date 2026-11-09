@@ -1,0 +1,72 @@
+name: morocco_aga
+profile_version: "2026-08-27-provisional"
+freeze_status: PROVISIONAL
+conversion_run_id: morocco_full_20260825_final_basename_v31
+rule_version: TELECOM-MULTIDIM-2.0.0
+
+source_file: project/data/cad_input/AGA-Al Baraka TR2-含坐标系.dwg
+gpkg: project/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.gpkg
+qgz: project/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2.qgz
+report: project/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2_report.json
+audit_gpkg: project/data/reference/design_inputs/aga-v31-provisional/frozen/AGA-ALB-TR2-audit.gpkg
+freeze_table: project/data/reference/design/aga-v31-freeze.xlsx
+
+source_crs: EPSG:26192
+output_crs: EPSG:4326
+crs_status: SOURCE_CONFIRMED_OUTPUT_REPROJECTED
+
+layer_counts:
+  SITE: 1
+  BOITE: 46
+  PTECH: 0
+  IMB: 17
+  CABLE: 25
+  INFRASTRUCTURE: 34
+  ZPM: 1
+  ZNRO: 0
+
+absence_reasons:
+  PTECH: NOT_PRESENT_IN_SOURCE
+  ZNRO: NOT_PRESENT_IN_SOURCE
+absence_reason_status:
+  PTECH: PENDING_GIS_CONFIRMATION
+  ZNRO: PENDING_GIS_CONFIRMATION
+
+field_source_registry: project/data/reference/design_inputs/aga-v31-provisional/frozen/field_source_registry.json
+code_dependency_rules: project/config/design/code_dependency_rules.yaml
+direction_evidence_status: NOT_RECORDED_BY_CONVERTER
+geometry_history_status: NOT_RECORDED_BY_CONVERTER
+
+unresolved_items:
+  - issue_id: AGA-FREEZE-001
+    type: BASELINE_COUNT_MISMATCH
+    status: OPEN
+    blocking_scope: GIS_APPROVAL
+    reason: GIS 附件为 99 条，当前候选为 124 条；不得混合统计。
+  - issue_id: DIRECTION_EVIDENCE_INCOMPLETE
+    type: DIRECTION_EVIDENCE_INCOMPLETE
+    status: OPEN
+    blocking_scope: AUTO_DIRECTION_REPAIR
+    reason: 当前报告未记录每条 CABLE 的 CAD 源首末点及完整合并/变换历史。
+  - issue_id: AGA-FREEZE-003
+    type: EMPTY_LAYER_REASON
+    layer: PTECH
+    status: OPEN
+    blocking_scope: GIS_APPROVAL
+    reason: NOT_PRESENT_IN_SOURCE 尚待 GIS 签字。
+  - issue_id: AGA-FREEZE-004
+    type: EMPTY_LAYER_REASON
+    layer: ZNRO
+    status: OPEN
+    blocking_scope: GIS_APPROVAL
+    reason: NOT_PRESENT_IN_SOURCE 尚待 GIS 签字。
+  - issue_id: AGA-FREEZE-005
+    type: HUMAN_GROUND_TRUTH_MISSING
+    status: OPEN
+    blocking_scope: GIS_APPROVAL
+    reason: 场景 B/C/D 真值和 CODE 直接引用尚未完成 GIS 签字。
+  - issue_id: AGA-FREEZE-006
+    type: BASELINE_REPLACEMENT_PLANNED
+    status: OPEN
+    blocking_scope: NONE
+    reason: 本批次为临时 v31 候选；后续以新版本目录替换，不覆盖。

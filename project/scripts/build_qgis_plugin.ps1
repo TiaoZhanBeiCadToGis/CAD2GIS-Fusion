@@ -9,6 +9,15 @@ param(
 $ErrorActionPreference = 'Stop'
 if (-not $OutputDirectory) { $OutputDirectory = Join-Path $PSScriptRoot '..\dist\qgis-plugin' }
 $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+if (-not $SourceOnly -and (Test-Path -LiteralPath (Join-Path $projectRoot 'runtime\cold_runtime'))) {
+    $releaseName = if ($ProductZipName) { $ProductZipName } else { 'FiberWeave-QGIS.zip' }
+    if ([IO.Path]::GetFileName($releaseName) -ne $releaseName -or [IO.Path]::GetExtension($releaseName) -ne '.zip') {
+        throw 'ProductZipName must be a plain .zip filename.'
+    }
+    & $PythonExecutable (Join-Path $PSScriptRoot 'build_qgis_release.py') --output (Join-Path $OutputDirectory $releaseName)
+    if ($LASTEXITCODE -ne 0) { throw 'Complete plugin release failed' }
+    return
+}
 $pluginSource = Join-Path $projectRoot 'qgis_plugin\fiberweave'
 $outputRoot = [System.IO.Path]::GetFullPath($OutputDirectory)
 New-Item -ItemType Directory -Force -Path $outputRoot | Out-Null

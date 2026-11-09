@@ -1,0 +1,45 @@
+schema_version: "1.0"
+policy_version: "1.0.0"
+scenario_id: hca02_reuse_v1
+profile_id: hca02_incremental_access
+variant: REUSE
+premise_model: BUILDING_ACCESS
+random_seed: 402
+expected_full_counts:
+  SITE: 1
+  BOITE: 54
+  PTECH: 105
+  IMB: 100
+  CABLE: 90
+  INFRASTRUCTURE: 204
+  ZPM: 1
+  ZNRO: 1
+public_layer_actions:
+  SITE: COPY_SOURCE
+  BOITE: FILTER_SOURCE
+  PTECH: FILTER_SOURCE
+  IMB: COPY_SOURCE
+  CABLE: FILTER_SOURCE
+  INFRASTRUCTURE: FILTER_SOURCE
+  ZPM: EMPTY_SCHEMA
+  ZNRO: EMPTY_SCHEMA
+masked_fields:
+  - IMB.BPE_CODE
+allowed_duplicate_code_layers:
+  - PTECH
+  - INFRASTRUCTURE
+demand:
+  strategy: PRESERVE_SOURCE
+  residential_tiers: []
+  commercial_every: 0
+  floors_divisor: 1
+  access_mode: MIXED_SOURCE
+survey_register: null
+resources:
+  strategy: SOURCE_DEPLOYED_NETWORK_CLOSURE
+  accepted_statuses: [DEPLOYE]
+  anchor_count: 0
+  spacing_m: 0.0
+degradation: null
+output:
+  project_title: "HCA02 deployed-network reuse survey v1"

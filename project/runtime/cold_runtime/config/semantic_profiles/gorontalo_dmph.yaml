@@ -1,0 +1,5 @@
+# Compatibility entry point: reusable family plus separately SHA256-authorized project facts.
+schema_version: 2
+kind: composition
+family: ../profile_families/homepass_fat.yaml
+project_facts: ../project_facts/gorontalo_dmph.yaml

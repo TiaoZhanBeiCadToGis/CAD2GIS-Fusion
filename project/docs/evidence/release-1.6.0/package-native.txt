@@ -1,0 +1,8 @@
+test_blank_project_workbench_and_menu_share_persistent_ftth_editor (__main__.UnifiedEntryTests.test_blank_project_workbench_and_menu_share_persistent_ftth_editor) ... D:\Tools\QGIS 3.44.13\apps\Python312\Lib\site-packages\osgeo\ogr.py:621: FutureWarning: Neither ogr.UseExceptions() nor ogr.DontUseExceptions() has been explicitly called. In GDAL 4.0, exceptions will be enabled by default.
+  warnings.warn(
+ok
+
+----------------------------------------------------------------------
+Ran 1 test in 9.822s
+
+OK

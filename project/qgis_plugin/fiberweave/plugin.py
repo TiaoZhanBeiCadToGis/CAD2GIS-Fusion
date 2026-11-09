@@ -28,8 +28,11 @@ class FiberWeavePlugin:
         self.workbench = None
         self.conversion_action = None
         self.location_action = None
+        self.visualization_action = None
 
     def initGui(self):
+        from .ftth_extension import register_ftth
+        register_ftth(self)
         self.initProcessing()
         if self.iface is None:
             return
@@ -43,6 +46,10 @@ class FiberWeavePlugin:
             self.conversion_action = QAction("FiberWeave 转换 CAD", self.iface.mainWindow())
             self.conversion_action.triggered.connect(self.show_dialog)
             self.iface.addPluginToMenu(self.MENU, self.conversion_action)
+        if self.visualization_action is None:
+            self.visualization_action = QAction('FiberWeave 网络可视化', self.iface.mainWindow())
+            self.visualization_action.triggered.connect(self.show_visualization)
+            self.iface.addPluginToMenu(self.MENU, self.visualization_action)
         if self.review_action is None:
             self.review_action = QAction("FiberWeave 候选审核（兼容入口）", self.iface.mainWindow())
             self.review_action.triggered.connect(self.show_review)
@@ -64,6 +71,20 @@ class FiberWeavePlugin:
             self.engineering_action.triggered.connect(self.show_engineering)
             self.iface.addPluginToMenu(self.MENU, self.engineering_action)
 
+        if getattr(self, 'cold_start_action', None) is None:
+            self.cold_start_action = QAction('FiberWeave 场勘重新设计', self.iface.mainWindow())
+            self.cold_start_action.triggered.connect(self.show_cold_design)
+            self.iface.addPluginToMenu(self.MENU, self.cold_start_action)
+        if getattr(self, 'imagery_action', None) is None:
+            self.imagery_action = QAction('FiberWeave 影像导入与对照', self.iface.mainWindow())
+            self.imagery_action.triggered.connect(self.show_imagery)
+            self.iface.addPluginToMenu(self.MENU, self.imagery_action)
+
+        if getattr(self, 'multisource_action', None) is None:
+            self.multisource_action = QAction('FiberWeave 多源通行网络与方案', self.iface.mainWindow())
+            self.multisource_action.triggered.connect(self.show_multisource_design)
+            self.iface.addPluginToMenu(self.MENU, self.multisource_action)
+
     def initProcessing(self):
         """Register for both QGIS Desktop and headless qgis_process."""
         if self.provider is None:
@@ -71,6 +92,17 @@ class FiberWeavePlugin:
             QgsApplication.processingRegistry().addProvider(self.provider)
 
     def unload(self):
+        from .ftth_extension import unregister_ftth
+        unregister_ftth(self)
+        for name in ('cold_start_action','imagery_action','multisource_action'):
+            action=getattr(self,name,None)
+            if action is not None and self.iface is not None:
+                self.iface.removePluginMenu(self.MENU,action)
+                action.deleteLater();setattr(self,name,None)
+        if self.visualization_action is not None and self.iface is not None:
+            self.iface.removePluginMenu(self.MENU, self.visualization_action)
+            self.visualization_action.deleteLater()
+            self.visualization_action = None
         # A cancelled review close must leave all host resources registered.
         if self.design_plugin is not None:
             self.design_plugin.unload()
@@ -130,11 +162,29 @@ class FiberWeavePlugin:
             from qgis_plugin.cad2gis_design.workbench.live import DeliveryWorkbench
             from .presenter import set_basemap
             self.workbench = DeliveryWorkbench(self.iface, self.show_dialog,
-                lambda mode: set_basemap(self.iface, mode), self.show_premise_design)
+                lambda mode: set_basemap(self.iface, mode), self.show_premise_design,
+                ftth_callback=self.show_ftth_design)
             if self.dialog is not None and self.dialog.task is not None:
                 self.workbench.set_busy(True)
         else:
             self.workbench.toggle()
+
+    def show_ftth_design(self, operation='show'):
+        from .ftth_extension import register_ftth
+        register_ftth(self)
+        extension = getattr(self, 'ftth_extension', None)
+        if extension is None:
+            return
+        dock = extension.show()
+        if dock is not None and operation in ('new', 'open', 'import'):
+            callback = {'new': dock.new_workspace, 'open': dock.open_workspace,
+                        'import': dock.import_layers}[operation]
+            dock.run(callback)
+
+    def show_visualization(self):
+        if self.workbench is None:
+            self.show_workbench()
+        self.workbench.show_topology_visualization()
 
     def _conversion_state(self, busy):
         if self.workbench is not None:
@@ -222,3 +272,18 @@ class FiberWeavePlugin:
         from qgis_plugin.cad2gis_design.plugin import DesignReviewPlugin
 
         return DesignReviewPlugin
+
+    def show_cold_design(self):
+        if self.workbench is None:self.show_workbench()
+        self.workbench.toolbar.show();self.workbench.show();self.workbench.raise_()
+        self.workbench.tabs.setCurrentWidget(self.workbench.multisource)
+
+    def show_imagery(self):
+        if self.workbench is None:self.show_workbench()
+        self.workbench.toolbar.show();self.workbench.show();self.workbench.raise_()
+        self.workbench.tabs.setCurrentWidget(self.workbench.imagery)
+
+    def show_multisource_design(self):
+        if self.workbench is None:self.show_workbench()
+        self.workbench.toolbar.show();self.workbench.show();self.workbench.raise_()
+        self.workbench.tabs.setCurrentWidget(self.workbench.multisource)

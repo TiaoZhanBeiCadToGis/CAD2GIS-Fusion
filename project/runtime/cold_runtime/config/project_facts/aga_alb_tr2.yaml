@@ -1,0 +1,75 @@
+schema_version: 2
+kind: project_facts
+source_sha256: 3B842E307EC19C90259A4B176B5A641FCE94D1E5C1B5BF46CB984CEDE89E3CCA
+settings:
+  capabilities:
+    terminal_building_service:
+      area_device_tolerance: 0.6
+    support_colocation:
+      tolerance: 0.01
+    project_participants:
+      authorized: true
+      evidence_patterns:
+      - FiberHome
+      - INWI
+    address_context:
+      authorized: true
+      evidence_patterns:
+      - AGA
+      - AL BARAKA
+  telecom_delivery:
+    status_inference:
+      enabled: true
+      drawing_context: PLANNING_DESIGN
+      design_default: EN PROJET
+      default_layers:
+      - SITE
+      - BOITE
+      - PTECH
+      - IMB
+      - CABLE
+      - INFRASTRUCTURE
+      - ZPM
+      - ZNRO
+    auxiliary_enrichment:
+      decision_source: USER_APPROVED_AUXILIARY_INFERENCE_20260904
+      defaults:
+        CABLE:
+          FABRIQUANT: FiberHome
+          TYPE_FIBRE: G652
+          REF_PRODUIT: SM SIMPLE MODE
+        BOITE:
+          FABRIQUANT: FiberHome
+      catalog: []
+    boite_enrichment:
+      decision_source: USER_APPROVED_AUXILIARY_INFERENCE_20260904
+      household_counting: false
+      default_splices: 0
+    evidence_inference:
+      decision_source: USER_APPROVED_TIERED_FIELD_INFERENCE_20260905
+      zones:
+        relationships:
+          enabled: true
+          split_multi_root_zpm: true
+          single_nro_fallback: true
+          single_pm_fallback: true
+          decision_source: USER_APPROVED_ZONE_RELATIONSHIP_20260905
+    region_code: AGA-ALB
+    rooted_delivery:
+      project_code: AGA-ALB-TR2
+      confirmed_encasement: true
+      encasement_confirmation_source: GIS_TEAM_CONFIRMED_ENCASEMENT_20260822
+      allowed_pending_boite_original_ids:
+      - BJ05
+      - BJ07
+      - PB251
+      - PB252
+      - PB311
+      - PB312
+      - PB321
+      - PB322
+      - PB331
+      - PB332
+    promote_validated_service_zones: true
+    complete_service_zone_pair: true
+    assign_internal_zone_region_codes: true

@@ -1,0 +1,6 @@
+{
+  "format": "fiberweave.plan-survey.v1",
+  "name": "Plan人工确认场勘输入",
+  "data_directory": "data",
+  "scope": "固定源点和楼内走向；室外网络重新生成"
+}

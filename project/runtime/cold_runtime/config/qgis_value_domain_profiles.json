@@ -1,0 +1,45 @@
+{
+  "_meta": {
+    "description": "Shared French-schema QGIS editor value domains for reusable Morocco and Indonesia engineering templates. Country profiles retain drawing-specific extraction and topology behavior, while forms expose the same validated domain superset.",
+    "indonesia_evidence": [
+      "config/project_facts/gorontalo_dmph.yaml",
+      "data/output/final/Indonesia/gpkg/APD - DUSUN MENARA DAN PUSAT HUTABOHU GORONTALO.gpkg"
+    ]
+  },
+  "catalog_files": {
+    "l_bpe_type": "Type boite.csv",
+    "l_imb_client": "l_imb_type.csv"
+  },
+  "inline_domains": {
+    "common_boite_type": [
+      "BPE",
+      "PBO",
+      "BPI",
+      "PTO",
+      "FAT",
+      "CLOSURE",
+      "SPLITTER",
+      "OTB",
+      "SLIMBOX",
+      "BLACKBOX",
+      "ACCESS_BOX"
+    ],
+    "common_ptech_type_appui": ["NA", "NR"]
+  },
+  "profiles": {
+    "morocco": {
+      "schema_value_lists": true,
+      "field_domains": {
+        "BOITE.TYPE": "common_boite_type",
+        "PTECH.TYPE_APPUI": "common_ptech_type_appui"
+      }
+    },
+    "indonesia": {
+      "schema_value_lists": true,
+      "field_domains": {
+        "BOITE.TYPE": "common_boite_type",
+        "PTECH.TYPE_APPUI": "common_ptech_type_appui"
+      }
+    }
+  }
+}

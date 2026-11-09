@@ -1,0 +1,148 @@
+schema_version: "1.1"
+registry_id: SHARED-TELECOM-RESEARCH
+registry_version: "2026-09-30"
+base_registry_ref: FIBERWEAVE-ENGINEERING-BASE@2026-09-29
+source_catalog:
+  - source_id: SHARED-TASK3-EVIDENCE
+    source_type: EVIDENCE_CORPUS
+    uri_or_path: project/config/engineering_evidence/task3_spec.yaml
+    locator: reuse, survey, crossing, ownership, and documentation observations
+    sha256: BDA94D6102584E09D3A8F9F058664098F77EEF1AE0F11252BD9310A33171CD22
+    authority: CROSS_PROJECT_EVIDENCE
+    license_or_confidentiality: COMPETITION_INTERNAL
+  - source_id: SHARED-MOROCCO-EVIDENCE
+    source_type: EVIDENCE_CORPUS
+    uri_or_path: project/config/engineering_evidence/morocco_templates.yaml
+    locator: topology and capacity inverse-study observations
+    sha256: 1159D4F66967ED50CCDBC129C1C9BC28C039A20E1D4B3DCACEE170535B8847C7
+    authority: CROSS_PROJECT_EVIDENCE
+    license_or_confidentiality: COMPETITION_INTERNAL
+  - source_id: SHARED-PUSHPK-EVIDENCE
+    source_type: EVIDENCE_CORPUS
+    uri_or_path: project/config/engineering_evidence/pushpk_dreieich.yaml
+    locator: existing-pipe and foreign-utility constraint observations
+    sha256: 78277D808E96B17E51A7FDE3DC8F8DDEF4F3C38E5C3631E21880396D5C99C289
+    authority: CROSS_PROJECT_EVIDENCE
+    license_or_confidentiality: COMPETITION_INTERNAL
+rules:
+  - rule_id: SHARED-APPLICABILITY-BASIS-001
+    rule_version: "1.0.0"
+    title: Shared principles require explicit portable applicability basis
+    domain: shared_applicability_basis
+    evidence_class: SOURCE_FACT
+    authority_level: RESEARCH_VALIDATED
+    lifecycle_status: ACTIVE
+    scope_type: GLOBAL
+    scope_ref: "*"
+    source_refs: [SHARED-TASK3-EVIDENCE, SHARED-MOROCCO-EVIDENCE]
+    applies_to: [RULE.APPLICABILITY]
+    parameters:
+      allowed_bases: [PHYSICAL_INVARIANT, OPEN_STANDARD, MULTI_PROJECT_OBSERVATION]
+      excluded_bases: [OPERATOR_POLICY, LOCAL_CONSTRUCTION_POLICY]
+    dependencies: []
+    derivation: null
+    design_gates: [DEMAND_AND_PARTITION, ROUTE_CANDIDATE, FIBRE_DETAIL]
+    notes: Country is evidence context, not an automatic prohibition.
+    supersedes: null
+  - rule_id: SHARED-CAPACITY-CONSERVATION-001
+    rule_version: "1.0.0"
+    title: Assigned demand and reserved capacity must be conserved
+    domain: shared_capacity_conservation
+    evidence_class: DERIVED_RULE
+    authority_level: RESEARCH_VALIDATED
+    lifecycle_status: ACTIVE
+    scope_type: GLOBAL
+    scope_ref: "*"
+    source_refs: [SHARED-TASK3-EVIDENCE, SHARED-MOROCCO-EVIDENCE]
+    applies_to: [NETWORK.CAPACITY_BALANCE]
+    parameters: {applicability_basis: PHYSICAL_INVARIANT, unknown_is_usable: false}
+    dependencies: [SHARED-APPLICABILITY-BASIS-001]
+    derivation: Capacity cannot be allocated twice or created by missing data.
+    design_gates: [DEMAND_AND_PARTITION, FIBRE_DETAIL]
+    notes: Does not prescribe an operator reserve percentage.
+    supersedes: null
+  - rule_id: SHARED-UNIQUE-FIBRE-PORT-001
+    rule_version: "1.0.0"
+    title: Active fibre and port assignments are unique unless an explicit shared device models fan-out
+    domain: shared_assignment_uniqueness
+    evidence_class: DERIVED_RULE
+    authority_level: RESEARCH_VALIDATED
+    lifecycle_status: ACTIVE
+    scope_type: GLOBAL
+    scope_ref: "*"
+    source_refs: [SHARED-TASK3-EVIDENCE, SHARED-MOROCCO-EVIDENCE]
+    applies_to: [FIBRE.ASSIGNMENT, PORT.ASSIGNMENT]
+    parameters:
+      applicability_basis: PHYSICAL_INVARIANT
+      duplicate_active_assignment_allowed: false
+      explicit_fanout_device_required: true
+    dependencies: [SHARED-APPLICABILITY-BASIS-001]
+    derivation: A physical fibre end or unsplit port cannot terminate two independent active relations simultaneously.
+    design_gates: [FIBRE_DETAIL]
+    notes: Does not define splitter ratio or product structure.
+    supersedes: null
+  - rule_id: SHARED-ROOTED-CONNECTIVITY-001
+    rule_version: "1.0.0"
+    title: A tree-design candidate must remain connected to its declared root
+    domain: shared_rooted_connectivity
+    evidence_class: DERIVED_RULE
+    authority_level: RESEARCH_VALIDATED
+    lifecycle_status: ACTIVE
+    scope_type: GLOBAL
+    scope_ref: "*"
+    source_refs: [SHARED-TASK3-EVIDENCE, SHARED-MOROCCO-EVIDENCE]
+    applies_to: [NETWORK.ROOTED_TOPOLOGY]
+    parameters:
+      applicability_basis: PHYSICAL_INVARIANT
+      applies_when_topology_class: TREE
+      require_one_declared_root: true
+      require_reachability: true
+    dependencies: [SHARED-APPLICABILITY-BASIS-001]
+    derivation: Every served node in a declared access tree requires a path to the selected root.
+    design_gates: [DEMAND_AND_PARTITION, ROUTE_CANDIDATE]
+    notes: Ring or protected topologies require a different explicit model.
+    supersedes: null
+  - rule_id: SHARED-REUSE-BEFORE-NEWBUILD-001
+    rule_version: "1.0.0"
+    title: Verify usable existing carrier before proposing new construction
+    domain: shared_resource_reuse
+    evidence_class: DERIVED_RULE
+    authority_level: RESEARCH_VALIDATED
+    lifecycle_status: ACTIVE
+    scope_type: GLOBAL
+    scope_ref: "*"
+    source_refs: [SHARED-TASK3-EVIDENCE, SHARED-PUSHPK-EVIDENCE]
+    applies_to: [ROUTE.CARRIER_SELECTION]
+    parameters:
+      applicability_basis: MULTI_PROJECT_OBSERVATION
+      independent_evidence: [TELEKOM_SPEC_EXISTING_DUCT, PUSHPK_PIPES]
+      checked_counterexamples: [FOREIGN_UTILITY_NOT_REUSABLE, UNKNOWN_CAPACITY_NOT_USABLE]
+      require_type_capacity_state_evidence: true
+    dependencies: [SHARED-APPLICABILITY-BASIS-001]
+    derivation: Existing carrier is considered first only when identity, type, capacity, and state are evidenced.
+    design_gates: [ROUTE_CANDIDATE]
+    notes: Does not assume every mapped pipe is reusable.
+    supersedes: null
+  - rule_id: SHARED-CROSSING-OWNERSHIP-EVIDENCE-001
+    rule_version: "1.0.0"
+    title: Route candidates expose crossings ownership and approval unknowns
+    domain: shared_route_constraints
+    evidence_class: DERIVED_RULE
+    authority_level: RESEARCH_VALIDATED
+    lifecycle_status: ACTIVE
+    scope_type: GLOBAL
+    scope_ref: "*"
+    source_refs: [SHARED-TASK3-EVIDENCE, SHARED-PUSHPK-EVIDENCE]
+    applies_to: [ROUTE.CONSTRAINT_EVIDENCE]
+    parameters:
+      applicability_basis: MULTI_PROJECT_OBSERVATION
+      independent_evidence: [TELEKOM_SPEC_SURVEY, PUSHPK_FOREIGN_UTILITY_AND_PITWORK]
+      checked_counterexamples: [LOCAL_APPROVAL_PROCESS_NOT_PORTABLE]
+      required_classes: [ROAD, RAIL, WATER, PRIVATE_LAND]
+      unknown_requires_review: true
+    dependencies: [SHARED-APPLICABILITY-BASIS-001]
+    derivation: Crossings and ownership alter constructability across projects even though approval procedures remain local.
+    design_gates: [ROUTE_CANDIDATE]
+    notes: Country-specific approvals are not imported.
+    supersedes: null
+promotion_records: []

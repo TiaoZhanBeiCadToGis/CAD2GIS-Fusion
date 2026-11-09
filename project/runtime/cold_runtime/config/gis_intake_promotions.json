@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "purpose": "Promote reviewed reference versions without changing CAD2GIS semantics or deliveries",
+  "candidate_roots": [
+    "work"
+  ],
+  "canonical_roots": [
+    "project/data/reference"
+  ],
+  "promotions": [
+    {
+      "source": "work/烽火八大图层字段字典(完整版).xlsx",
+      "canonical": "project/data/reference/schema/eight-layer-field-dictionary.xlsx",
+      "sha256": "94b76655d0d1a07638af9ee9c5ea90b315bafb1d0460399cdbec9bfb251fdf7d",
+      "replaces_sha256": "582cc6798625e203e4e56dc937027cf8fcd44911ba5fc7d4bb7bafaf4636a246",
+      "evidence": "Matches the canonical file in CAD2GIS-Fusion-main at c270943"
+    },
+    {
+      "source": "work/qgis属性表字段获取与编写顺序表（完整版，.xlsx",
+      "canonical": "project/data/reference/schema/field-entry-order.xlsx",
+      "sha256": "9a86f6a95ab968702ffaeb5fbbb232ba59dab6c8162167a339bd437fca758c1f",
+      "evidence": "Matches the canonical file in CAD2GIS-Fusion-main at c270943"
+    }
+  ]
+}

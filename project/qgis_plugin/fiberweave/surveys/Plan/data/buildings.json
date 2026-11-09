@@ -1,0 +1,3251 @@
+{
+  "JAD-MAR-BAT-0001": {
+    "entry_node": "entry:JAD-MAR-BAT-0001",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0031"
+        ],
+        "capacity": 24,
+        "units": 14,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543803.0895671723,
+            3676163.0885119606
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0031"
+    ],
+    "units": 14,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      0
+    ],
+    "inherited_footprint_indices": [
+      1
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0002": {
+    "entry_node": "entry:JAD-MAR-BAT-0002",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0032"
+        ],
+        "capacity": 24,
+        "units": 14,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543821.2899736783,
+            3676175.395197514
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0032"
+    ],
+    "units": 14,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      1
+    ],
+    "inherited_footprint_indices": [
+      2
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0003": {
+    "entry_node": "entry:JAD-MAR-BAT-0003",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0025"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543834.8460632529,
+            3676194.860123237
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0026"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543832.6490216189,
+            3676196.471524266
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            543834.8460632529,
+            3676194.860123237
+          ],
+          [
+            543832.6490216189,
+            3676196.471524266
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0025",
+      "PBO-JAD-MAR-0026"
+    ],
+    "units": 20,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      2
+    ],
+    "inherited_footprint_indices": [
+      10
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0004": {
+    "entry_node": "entry:JAD-MAR-BAT-0004",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0017"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543851.4430200468,
+            3676206.5942124953
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0018"
+        ],
+        "capacity": 12,
+        "units": 12,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543849.6907399609,
+            3676208.480527496
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            543851.4430200468,
+            3676206.5942124953
+          ],
+          [
+            543849.6907399609,
+            3676208.480527496
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0017",
+      "PBO-JAD-MAR-0018"
+    ],
+    "units": 22,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      3
+    ],
+    "inherited_footprint_indices": [
+      11
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0005": {
+    "entry_node": "entry:JAD-MAR-BAT-0005",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0019"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543862.3294642345,
+            3676222.0897174105
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0020"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543860.9794922734,
+            3676223.6005583545
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            543862.3294642345,
+            3676222.0897174105
+          ],
+          [
+            543860.9794922734,
+            3676223.6005583545
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0019",
+      "PBO-JAD-MAR-0020"
+    ],
+    "units": 20,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      4
+    ],
+    "inherited_footprint_indices": [
+      12
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0006": {
+    "entry_node": "entry:JAD-MAR-BAT-0006",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0005"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543876.9976189041,
+            3676233.303015889
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0006"
+        ],
+        "capacity": 12,
+        "units": 12,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543875.1939405843,
+            3676234.798203614
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            543876.9976189041,
+            3676233.303015889
+          ],
+          [
+            543875.1939405843,
+            3676234.798203614
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0005",
+      "PBO-JAD-MAR-0006"
+    ],
+    "units": 22,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      5
+    ],
+    "inherited_footprint_indices": [
+      15
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0007": {
+    "entry_node": "entry:JAD-MAR-BAT-0007",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0007"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543886.9006882998,
+            3676247.207178234
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0008"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543884.5069646998,
+            3676248.876685929
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            543886.9006882998,
+            3676247.207178234
+          ],
+          [
+            543884.5069646998,
+            3676248.876685929
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0007",
+      "PBO-JAD-MAR-0008"
+    ],
+    "units": 20,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      6
+    ],
+    "inherited_footprint_indices": [
+      14
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0008": {
+    "entry_node": "entry:JAD-MAR-BAT-0008",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0011"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543907.3239441608,
+            3676260.8902649833
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0012"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543905.982916785,
+            3676262.141845212
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            543907.3239441608,
+            3676260.8902649833
+          ],
+          [
+            543905.982916785,
+            3676262.141845212
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0011",
+      "PBO-JAD-MAR-0012"
+    ],
+    "units": 20,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      7
+    ],
+    "inherited_footprint_indices": [
+      13
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0009": {
+    "entry_node": "entry:JAD-MAR-BAT-0009",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0009"
+        ],
+        "capacity": 12,
+        "units": 8,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543916.2328993615,
+            3676249.062763769
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0010"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543917.3169021378,
+            3676247.7374236085
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            543916.2328993615,
+            3676249.062763769
+          ],
+          [
+            543917.3169021378,
+            3676247.7374236085
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0009",
+      "PBO-JAD-MAR-0010"
+    ],
+    "units": 18,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      8
+    ],
+    "inherited_footprint_indices": [
+      16
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0010": {
+    "entry_node": "entry:JAD-MAR-BAT-0010",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0003"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543900.0203943443,
+            3676235.5898438413
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0004"
+        ],
+        "capacity": 12,
+        "units": 12,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543902.3828453937,
+            3676232.945872081
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            543900.0203943443,
+            3676235.5898438413
+          ],
+          [
+            543902.3828453937,
+            3676232.945872081
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0003",
+      "PBO-JAD-MAR-0004"
+    ],
+    "units": 22,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      9
+    ],
+    "inherited_footprint_indices": [
+      4
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0011": {
+    "entry_node": "entry:JAD-MAR-BAT-0011",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0001"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543888.1393093652,
+            3676223.531762346
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0002"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543889.735125065,
+            3676222.418757174
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            543888.1393093652,
+            3676223.531762346
+          ],
+          [
+            543889.735125065,
+            3676222.418757174
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0001",
+      "PBO-JAD-MAR-0002"
+    ],
+    "units": 20,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      10
+    ],
+    "inherited_footprint_indices": [
+      6
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0012": {
+    "entry_node": "entry:JAD-MAR-BAT-0012",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0013"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543874.1216271344,
+            3676207.5713190637
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0014"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543876.1108062674,
+            3676206.342100562
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            543874.1216271344,
+            3676207.5713190637
+          ],
+          [
+            543876.1108062674,
+            3676206.342100562
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0013",
+      "PBO-JAD-MAR-0014"
+    ],
+    "units": 20,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      11
+    ],
+    "inherited_footprint_indices": [
+      5
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0013": {
+    "entry_node": "entry:JAD-MAR-BAT-0013",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0015"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543860.5195516885,
+            3676197.4330789926
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0016"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543862.4685134992,
+            3676195.488657282
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            543860.5195516885,
+            3676197.4330789926
+          ],
+          [
+            543862.4685134992,
+            3676195.488657282
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0015",
+      "PBO-JAD-MAR-0016"
+    ],
+    "units": 20,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      12
+    ],
+    "inherited_footprint_indices": [
+      9
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0014": {
+    "entry_node": "entry:JAD-MAR-BAT-0014",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0021"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543847.3735541664,
+            3676179.718171181
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0022"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543849.6443556692,
+            3676177.849745522
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            543847.3735541664,
+            3676179.718171181
+          ],
+          [
+            543849.6443556692,
+            3676177.849745522
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0021",
+      "PBO-JAD-MAR-0022"
+    ],
+    "units": 20,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      13
+    ],
+    "inherited_footprint_indices": [
+      7
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0015": {
+    "entry_node": "entry:JAD-MAR-BAT-0015",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0023"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543833.6888081843,
+            3676168.2143406053
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0024"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543835.3740367927,
+            3676166.390604594
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            543833.6888081843,
+            3676168.2143406053
+          ],
+          [
+            543835.3740367927,
+            3676166.390604594
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0023",
+      "PBO-JAD-MAR-0024"
+    ],
+    "units": 20,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      14
+    ],
+    "inherited_footprint_indices": [
+      8
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0016": {
+    "entry_node": "entry:JAD-MAR-BAT-0016",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0027"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543820.1251657762,
+            3676151.2674560603
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0028"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543821.0702768181,
+            3676150.2580623934
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            543820.1251657762,
+            3676151.2674560603
+          ],
+          [
+            543821.0702768181,
+            3676150.2580623934
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0027",
+      "PBO-JAD-MAR-0028"
+    ],
+    "units": 20,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      15
+    ],
+    "inherited_footprint_indices": [
+      3
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0017": {
+    "entry_node": "entry:JAD-MAR-BAT-0017",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0029"
+        ],
+        "capacity": 12,
+        "units": 8,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543808.9005741909,
+            3676155.0295852735
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0030"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543807.9037738986,
+            3676154.29760238
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            543808.9005741909,
+            3676155.0295852735
+          ],
+          [
+            543807.9037738986,
+            3676154.29760238
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0029",
+      "PBO-JAD-MAR-0030"
+    ],
+    "units": 18,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      16
+    ],
+    "inherited_footprint_indices": [
+      1
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0018": {
+    "entry_node": "entry:JAD-MAR-BAT-0018",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0061"
+        ],
+        "capacity": 12,
+        "units": 12,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543865.4212446196,
+            3676148.462470594
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0062"
+        ],
+        "capacity": 24,
+        "units": 16,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543861.6820893134,
+            3676147.7494360604
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            543865.4212446196,
+            3676148.462470594
+          ],
+          [
+            543861.6820893134,
+            3676147.7494360604
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0061",
+      "PBO-JAD-MAR-0062"
+    ],
+    "units": 28,
+    "ports": 36,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      17
+    ],
+    "inherited_footprint_indices": [
+      18
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0019": {
+    "entry_node": "entry:JAD-MAR-BAT-0019",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0063"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543880.3318894815,
+            3676160.170826342
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0064"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543878.0130440535,
+            3676161.5509020505
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            543880.3318894815,
+            3676160.170826342
+          ],
+          [
+            543878.0130440535,
+            3676161.5509020505
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0063",
+      "PBO-JAD-MAR-0064"
+    ],
+    "units": 20,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      18
+    ],
+    "inherited_footprint_indices": [
+      24
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0020": {
+    "entry_node": "entry:JAD-MAR-BAT-0020",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0065"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543894.2646486647,
+            3676175.7714310526
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0066"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543892.7995814938,
+            3676176.8565010503
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            543894.2646486647,
+            3676175.7714310526
+          ],
+          [
+            543892.7995814938,
+            3676176.8565010503
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0065",
+      "PBO-JAD-MAR-0066"
+    ],
+    "units": 20,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      19
+    ],
+    "inherited_footprint_indices": [
+      23
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0021": {
+    "entry_node": "entry:JAD-MAR-BAT-0021",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0067"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543910.4559105935,
+            3676189.860093991
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0068"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543908.0465338636,
+            3676191.9833081854
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            543910.4559105935,
+            3676189.860093991
+          ],
+          [
+            543908.0465338636,
+            3676191.9833081854
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0067",
+      "PBO-JAD-MAR-0068"
+    ],
+    "units": 20,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      20
+    ],
+    "inherited_footprint_indices": [
+      22
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0022": {
+    "entry_node": "entry:JAD-MAR-BAT-0022",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0069"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543914.7093856736,
+            3676175.6656352705
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0070"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543917.9010170064,
+            3676173.4396247026
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            543914.7093856736,
+            3676175.6656352705
+          ],
+          [
+            543917.9010170064,
+            3676173.4396247026
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0069",
+      "PBO-JAD-MAR-0070"
+    ],
+    "units": 20,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      21
+    ],
+    "inherited_footprint_indices": [
+      21
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0023": {
+    "entry_node": "entry:JAD-MAR-BAT-0023",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0053"
+        ],
+        "capacity": 12,
+        "units": 12,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543915.7960295826,
+            3676151.692960149
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0054"
+        ],
+        "capacity": 24,
+        "units": 14,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543912.0680211792,
+            3676152.5377262915
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            543915.7960295826,
+            3676151.692960149
+          ],
+          [
+            543912.0680211792,
+            3676152.5377262915
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0053",
+      "PBO-JAD-MAR-0054"
+    ],
+    "units": 26,
+    "ports": 36,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      22
+    ],
+    "inherited_footprint_indices": [
+      20
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0024": {
+    "entry_node": "entry:JAD-MAR-BAT-0024",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0059"
+        ],
+        "capacity": 12,
+        "units": 8,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543887.4317768045,
+            3676138.709291186
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0060"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543886.6965154725,
+            3676135.5690920437
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            543887.4317768045,
+            3676138.709291186
+          ],
+          [
+            543886.6965154725,
+            3676135.5690920437
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0059",
+      "PBO-JAD-MAR-0060"
+    ],
+    "units": 18,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      23
+    ],
+    "inherited_footprint_indices": [
+      19
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0025": {
+    "entry_node": "entry:JAD-MAR-BAT-0025",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0057"
+        ],
+        "capacity": 12,
+        "units": 8,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543913.8138287528,
+            3676137.6727202027
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0058"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543913.1523272445,
+            3676134.275496389
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            543913.8138287528,
+            3676137.6727202027
+          ],
+          [
+            543913.1523272445,
+            3676134.275496389
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0057",
+      "PBO-JAD-MAR-0058"
+    ],
+    "units": 18,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      24
+    ],
+    "inherited_footprint_indices": [
+      17
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0026": {
+    "entry_node": "entry:JAD-MAR-BAT-0026",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0055"
+        ],
+        "capacity": 12,
+        "units": 8,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543928.828726114,
+            3676131.312156626
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0056"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543928.1627522253,
+            3676128.0445631463
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            543928.828726114,
+            3676131.312156626
+          ],
+          [
+            543928.1627522253,
+            3676128.0445631463
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0055",
+      "PBO-JAD-MAR-0056"
+    ],
+    "units": 18,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      25
+    ],
+    "inherited_footprint_indices": [
+      25
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0027": {
+    "entry_node": "entry:JAD-MAR-BAT-0027",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0095"
+        ],
+        "capacity": 12,
+        "units": 8,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543955.0043409235,
+            3676126.487553726
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0096"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543954.903789178,
+            3676125.170015332
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            543955.0043409235,
+            3676126.487553726
+          ],
+          [
+            543954.903789178,
+            3676125.170015332
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0095",
+      "PBO-JAD-MAR-0096"
+    ],
+    "units": 18,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      26
+    ],
+    "inherited_footprint_indices": [
+      27
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0028": {
+    "entry_node": "entry:JAD-MAR-BAT-0028",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0071"
+        ],
+        "capacity": 12,
+        "units": 8,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543971.895218962,
+            3676124.426867748
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0072"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543971.0817252648,
+            3676121.6733233356
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            543971.895218962,
+            3676124.426867748
+          ],
+          [
+            543971.0817252648,
+            3676121.6733233356
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0071",
+      "PBO-JAD-MAR-0072"
+    ],
+    "units": 18,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      27
+    ],
+    "inherited_footprint_indices": [
+      28
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0029": {
+    "entry_node": "entry:JAD-MAR-BAT-0029",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0093"
+        ],
+        "capacity": 12,
+        "units": 8,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543989.6781272929,
+            3676120.7128817756
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0094"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543991.297397507,
+            3676120.330724348
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            543989.6781272929,
+            3676120.7128817756
+          ],
+          [
+            543991.297397507,
+            3676120.330724348
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0093",
+      "PBO-JAD-MAR-0094"
+    ],
+    "units": 18,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      28
+    ],
+    "inherited_footprint_indices": [
+      50
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0030": {
+    "entry_node": "entry:JAD-MAR-BAT-0030",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0073"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543987.4506974015,
+            3676134.3729317565
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0074"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543988.5413412123,
+            3676136.616899352
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            543987.4506974015,
+            3676134.3729317565
+          ],
+          [
+            543988.5413412123,
+            3676136.616899352
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0073",
+      "PBO-JAD-MAR-0074"
+    ],
+    "units": 20,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      29
+    ],
+    "inherited_footprint_indices": [
+      49
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0031": {
+    "entry_node": "entry:JAD-MAR-BAT-0031",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0075"
+        ],
+        "capacity": 12,
+        "units": 8,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            544013.0083130591,
+            3676117.733753641
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0076"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            544012.3669032124,
+            3676115.6350695724
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            544013.0083130591,
+            3676117.733753641
+          ],
+          [
+            544012.3669032124,
+            3676115.6350695724
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0075",
+      "PBO-JAD-MAR-0076"
+    ],
+    "units": 18,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      30
+    ],
+    "inherited_footprint_indices": [
+      50
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0032": {
+    "entry_node": "entry:JAD-MAR-BAT-0032",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0077"
+        ],
+        "capacity": 12,
+        "units": 6,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            544033.349272382,
+            3676109.3506015157
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0078"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            544031.9747698245,
+            3676107.81065636
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            544033.349272382,
+            3676109.3506015157
+          ],
+          [
+            544031.9747698245,
+            3676107.81065636
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0077",
+      "PBO-JAD-MAR-0078"
+    ],
+    "units": 16,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      31
+    ],
+    "inherited_footprint_indices": [
+      45
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0033": {
+    "entry_node": "entry:JAD-MAR-BAT-0033",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0087"
+        ],
+        "capacity": 12,
+        "units": 12,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            544064.2870972588,
+            3676124.8565234384
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0088"
+        ],
+        "capacity": 24,
+        "units": 14,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            544062.825451422,
+            3676122.080617106
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            544064.2870972588,
+            3676124.8565234384
+          ],
+          [
+            544062.825451422,
+            3676122.080617106
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0087",
+      "PBO-JAD-MAR-0088"
+    ],
+    "units": 26,
+    "ports": 36,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      32
+    ],
+    "inherited_footprint_indices": [
+      27
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0034": {
+    "entry_node": "entry:JAD-MAR-BAT-0034",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0079"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            544046.0973039579,
+            3676134.8388624834
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0080"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            544044.6021156817,
+            3676133.0351841412
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            544046.0973039579,
+            3676134.8388624834
+          ],
+          [
+            544044.6021156817,
+            3676133.0351841412
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0079",
+      "PBO-JAD-MAR-0080"
+    ],
+    "units": 20,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      33
+    ],
+    "inherited_footprint_indices": [
+      35
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0035": {
+    "entry_node": "entry:JAD-MAR-BAT-0035",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0081"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            544033.2144631698,
+            3676148.9951738077
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0082"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            544032.3718992663,
+            3676147.084226746
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            544033.2144631698,
+            3676148.9951738077
+          ],
+          [
+            544032.3718992663,
+            3676147.084226746
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0081",
+      "PBO-JAD-MAR-0082"
+    ],
+    "units": 20,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      34
+    ],
+    "inherited_footprint_indices": [
+      38
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0036": {
+    "entry_node": "entry:JAD-MAR-BAT-0036",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0097"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            544016.3580733585,
+            3676158.049186391
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0098"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            544015.7127337399,
+            3676157.004867758
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            544016.3580733585,
+            3676158.049186391
+          ],
+          [
+            544015.7127337399,
+            3676157.004867758
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0097",
+      "PBO-JAD-MAR-0098"
+    ],
+    "units": 20,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      35
+    ],
+    "inherited_footprint_indices": [
+      41
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0037": {
+    "entry_node": "entry:JAD-MAR-BAT-0037",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0049"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            544002.2402206725,
+            3676170.2819539034
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0050"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            544001.32947053,
+            3676169.4069319014
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            544002.2402206725,
+            3676170.2819539034
+          ],
+          [
+            544001.32947053,
+            3676169.4069319014
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0049",
+      "PBO-JAD-MAR-0050"
+    ],
+    "units": 20,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      36
+    ],
+    "inherited_footprint_indices": [
+      41
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0038": {
+    "entry_node": "entry:JAD-MAR-BAT-0038",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0041"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543982.4602193349,
+            3676180.2743202457
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0042"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543981.1639491882,
+            3676178.3477200423
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            543982.4602193349,
+            3676180.2743202457
+          ],
+          [
+            543981.1639491882,
+            3676178.3477200423
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0041",
+      "PBO-JAD-MAR-0042"
+    ],
+    "units": 20,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      37
+    ],
+    "inherited_footprint_indices": [
+      48
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0039": {
+    "entry_node": "entry:JAD-MAR-BAT-0039",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0043"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543971.2446841161,
+            3676195.0072919503
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0044"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543969.8299644877,
+            3676192.7521434296
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            543971.2446841161,
+            3676195.0072919503
+          ],
+          [
+            543969.8299644877,
+            3676192.7521434296
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0043",
+      "PBO-JAD-MAR-0044"
+    ],
+    "units": 20,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      38
+    ],
+    "inherited_footprint_indices": [
+      42
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0040": {
+    "entry_node": "entry:JAD-MAR-BAT-0040",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0033"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543952.6291710587,
+            3676202.2819085624
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0034"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543951.7296018633,
+            3676201.082810602
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            543952.6291710587,
+            3676202.2819085624
+          ],
+          [
+            543951.7296018633,
+            3676201.082810602
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0033",
+      "PBO-JAD-MAR-0034"
+    ],
+    "units": 20,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      39
+    ],
+    "inherited_footprint_indices": [
+      49
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0041": {
+    "entry_node": "entry:JAD-MAR-BAT-0041",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0035"
+        ],
+        "capacity": 12,
+        "units": 12,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543937.4599089379,
+            3676216.878472897
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0036"
+        ],
+        "capacity": 24,
+        "units": 14,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543936.2764980189,
+            3676215.442458989
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            543937.4599089379,
+            3676216.878472897
+          ],
+          [
+            543936.2764980189,
+            3676215.442458989
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0035",
+      "PBO-JAD-MAR-0036"
+    ],
+    "units": 26,
+    "ports": 36,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      40
+    ],
+    "inherited_footprint_indices": [
+      41
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0042": {
+    "entry_node": "entry:JAD-MAR-BAT-0042",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0037"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543948.012334084,
+            3676226.0678981245
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0038"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543949.779064814,
+            3676228.4649760127
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            543948.012334084,
+            3676226.0678981245
+          ],
+          [
+            543949.779064814,
+            3676228.4649760127
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0037",
+      "PBO-JAD-MAR-0038"
+    ],
+    "units": 20,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      41
+    ],
+    "inherited_footprint_indices": [
+      40
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0043": {
+    "entry_node": "entry:JAD-MAR-BAT-0043",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0039"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543961.4146965081,
+            3676218.483639616
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0040"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543962.727737852,
+            3676219.924125913
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            543961.4146965081,
+            3676218.483639616
+          ],
+          [
+            543962.727737852,
+            3676219.924125913
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0039",
+      "PBO-JAD-MAR-0040"
+    ],
+    "units": 20,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      42
+    ],
+    "inherited_footprint_indices": [],
+    "footprint_index_rebound": true,
+    "footprint_location_review": true,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0044": {
+    "entry_node": "entry:JAD-MAR-BAT-0044",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0045"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543980.8025202159,
+            3676204.811326494
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0046"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543982.7391156673,
+            3676206.9871416506
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            543980.8025202159,
+            3676204.811326494
+          ],
+          [
+            543982.7391156673,
+            3676206.9871416506
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0045",
+      "PBO-JAD-MAR-0046"
+    ],
+    "units": 20,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      43
+    ],
+    "inherited_footprint_indices": [
+      30
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0045": {
+    "entry_node": "entry:JAD-MAR-BAT-0045",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0047"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543993.7366751295,
+            3676195.7508360962
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0048"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            543996.0610437256,
+            3676197.972475888
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            543993.7366751295,
+            3676195.7508360962
+          ],
+          [
+            543996.0610437256,
+            3676197.972475888
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0047",
+      "PBO-JAD-MAR-0048"
+    ],
+    "units": 20,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      44
+    ],
+    "inherited_footprint_indices": [],
+    "footprint_index_rebound": true,
+    "footprint_location_review": true,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0046": {
+    "entry_node": "entry:JAD-MAR-BAT-0046",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0051"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            544009.0412090549,
+            3676178.173889504
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0052"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            544010.4067667907,
+            3676179.973095539
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            544009.0412090549,
+            3676178.173889504
+          ],
+          [
+            544010.4067667907,
+            3676179.973095539
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0051",
+      "PBO-JAD-MAR-0052"
+    ],
+    "units": 20,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      45
+    ],
+    "inherited_footprint_indices": [
+      33
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0047": {
+    "entry_node": "entry:JAD-MAR-BAT-0047",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0099"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            544027.7999676357,
+            3676170.6112489826
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0100"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            544029.6438204086,
+            3676172.183609562
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            544027.7999676357,
+            3676170.6112489826
+          ],
+          [
+            544029.6438204086,
+            3676172.183609562
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0099",
+      "PBO-JAD-MAR-0100"
+    ],
+    "units": 20,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      46
+    ],
+    "inherited_footprint_indices": [],
+    "footprint_index_rebound": true,
+    "footprint_location_review": true,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0048": {
+    "entry_node": "entry:JAD-MAR-BAT-0048",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0083"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            544041.533001899,
+            3676158.0426358506
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0084"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            544042.592373082,
+            3676159.3121394753
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            544041.533001899,
+            3676158.0426358506
+          ],
+          [
+            544042.592373082,
+            3676159.3121394753
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0083",
+      "PBO-JAD-MAR-0084"
+    ],
+    "units": 20,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      47
+    ],
+    "inherited_footprint_indices": [
+      25
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0049": {
+    "entry_node": "entry:JAD-MAR-BAT-0049",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0085"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            544059.7708393997,
+            3676148.548647437
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0086"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            544061.0581650693,
+            3676150.7345085256
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            544059.7708393997,
+            3676148.548647437
+          ],
+          [
+            544061.0581650693,
+            3676150.7345085256
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0085",
+      "PBO-JAD-MAR-0086"
+    ],
+    "units": 20,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      48
+    ],
+    "inherited_footprint_indices": [],
+    "footprint_index_rebound": true,
+    "footprint_location_review": true,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0050": {
+    "entry_node": "entry:JAD-MAR-BAT-0050",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0089"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            544075.196008415,
+            3676134.0582473385
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0090"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            544077.0040919244,
+            3676136.197182569
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            544075.196008415,
+            3676134.0582473385
+          ],
+          [
+            544077.0040919244,
+            3676136.197182569
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0089",
+      "PBO-JAD-MAR-0090"
+    ],
+    "units": 20,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      49
+    ],
+    "inherited_footprint_indices": [
+      14
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  },
+  "JAD-MAR-BAT-0051": {
+    "entry_node": "entry:JAD-MAR-BAT-0051",
+    "slots": [
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0091"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            544087.3500945681,
+            3676127.8585515795
+          ]
+        }
+      },
+      {
+        "source_pbo_codes": [
+          "PBO-JAD-MAR-0092"
+        ],
+        "capacity": 12,
+        "units": 10,
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            544088.8341021063,
+            3676129.9863059833
+          ]
+        }
+      }
+    ],
+    "riser_geometries": [
+      {
+        "type": "LineString",
+        "coordinates": [
+          [
+            544087.3500945681,
+            3676127.8585515795
+          ],
+          [
+            544088.8341021063,
+            3676129.9863059833
+          ]
+        ]
+      }
+    ],
+    "layout_kind": "SOURCE_SPLIT",
+    "source_pbo_codes": [
+      "PBO-JAD-MAR-0091",
+      "PBO-JAD-MAR-0092"
+    ],
+    "units": 20,
+    "ports": 24,
+    "whole_building_riser_assumption": false,
+    "owned_roof_indices": [
+      50
+    ],
+    "inherited_footprint_indices": [
+      9
+    ],
+    "footprint_index_rebound": true,
+    "footprint_location_review": false,
+    "surface_source": "USER_SUPPLIED_0017_0016_CORRECTED_PLAN"
+  }
+}

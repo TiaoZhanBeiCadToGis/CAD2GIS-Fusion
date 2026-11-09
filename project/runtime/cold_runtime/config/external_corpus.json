@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "retrieved_at": "2026-09-05",
+  "human_ground_truth": false,
+  "samples": [
+    {
+      "id": "lvvwd-PL06-01",
+      "title": "FIBER OPTIC VAULT LOCATION - PLAN PL06-01 FIBER OPTIC VAULT LOCATION - PLAN (PDF) Download DWG 06/12/2023",
+      "source_url": "https://www.lvvwd.com/apps/design-detail-standards/index.cfml?lang=en&op=category&sort=name&sort_order=Asc&v_category=82C1D303-E654-F253-32042C8B682B8F54",
+      "download_url": "https://www.lvvwd.com/apps/design-detail-standards/ac_getfile.cfml?file=4CCE4246-A271-4F47-9A25-18F1E2E9E590.dwg&dir=Div_82C1D303-E654-F253-32042C8B682B8F54&name=PL06-01",
+      "sha256": "afbf10679798b2a61660ab33ae30428af2910b76cf16f87678005d1835e760ef",
+      "sample_kind": "public_standard_detail",
+      "license_status": "public_download_no_open_license_found",
+      "redistribute": false,
+      "crs": null,
+      "expected_use": "negative_transfer_standard_detail_not_field_network"
+    },
+    {
+      "id": "lvvwd-PL06-05",
+      "title": "FIBER OPTIC CONNECTION DETAIL PL06-05 FIBER OPTIC CONNECTION DETAIL (PDF) Download DWG 02/09/2019",
+      "source_url": "https://www.lvvwd.com/apps/design-detail-standards/index.cfml?lang=en&op=category&sort=name&sort_order=Asc&v_category=82C1D303-E654-F253-32042C8B682B8F54",
+      "download_url": "https://www.lvvwd.com/apps/design-detail-standards/ac_getfile.cfml?file=22F6557F-0CEA-410C-8D33-AA37234B44A3.dwg&dir=Div_82C1D303-E654-F253-32042C8B682B8F54&name=PL06-05",
+      "sha256": "24b06074f338cb92c4bba4adb1ddb7ef9ddbc6ed64f91eb703830b3bdef5d5ae",
+      "sample_kind": "public_standard_detail",
+      "license_status": "public_download_no_open_license_found",
+      "redistribute": false,
+      "crs": null,
+      "expected_use": "negative_transfer_standard_detail_not_field_network"
+    },
+    {
+      "id": "lvvwd-PL06-06",
+      "title": "FIBER OPTIC TERMINATION DETAIL PL06-06 FIBER OPTIC TERMINATION DETAIL (PDF) Download DWG 12/01/2009",
+      "source_url": "https://www.lvvwd.com/apps/design-detail-standards/index.cfml?lang=en&op=category&sort=name&sort_order=Asc&v_category=82C1D303-E654-F253-32042C8B682B8F54",
+      "download_url": "https://www.lvvwd.com/apps/design-detail-standards/ac_getfile.cfml?file=E4F5300B-34F2-4B71-BE3A-8A76593002EC.dwg&dir=Div_82C1D303-E654-F253-32042C8B682B8F54&name=PL06-06",
+      "sha256": "f19d1140e30c929d458d98366c457da4e5cea128390a1c1540261d9edabd993d",
+      "sample_kind": "public_standard_detail",
+      "license_status": "public_download_no_open_license_found",
+      "redistribute": false,
+      "crs": null,
+      "expected_use": "negative_transfer_standard_detail_not_field_network"
+    }
+  ]
+}

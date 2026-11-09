@@ -1,0 +1,79 @@
+"""Build the current website and QGIS distribution packages."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[2]
+WEB_FOLDERS = (
+    "web/dist", "project/cad2gis", "project/config", "project/services",
+    "project/scripts", "project/data/cad_input", "project/data/reference",
+)
+WEB_FILES = (
+    "Start-FiberWeave.cmd", "Start-FiberWeave.ps1", "web/open-fiberweave.ps1",
+    "web/start-web.ps1", "project/requirements.txt", "project/.env.example",
+    "project/docs/USER_GUIDE.md", "project/docs/PROFILE_RULES.md",
+)
+
+
+def web_members(root: Path = ROOT):
+    paths = [root / name for name in WEB_FILES]
+    paths += [p for name in WEB_FOLDERS for p in (root / name).rglob("*") if p.is_file()]
+    for path in sorted(set(paths)):
+        if "__pycache__" in path.parts or path.suffix in {".pyc", ".pyo", ".log"}:
+            continue
+        if not path.is_file():
+            raise FileNotFoundError(path)
+        yield path, path.relative_to(root).as_posix()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--skip-web-build", action="store_true", help="Package an already verified web/dist")
+    args = parser.parse_args()
+    if not args.skip_web_build:
+        pnpm = shutil.which("pnpm.cmd") or shutil.which("pnpm")
+        if not pnpm:
+            raise RuntimeError("Install Node.js and pnpm to build releases")
+        subprocess.run([pnpm, "--dir", str(ROOT / "web"), "build"], check=True)
+    if not (ROOT / "web/dist/index.html").is_file():
+        raise RuntimeError("Build web/dist before packaging")
+    release = ROOT / "releases"
+    release.mkdir(exist_ok=True)
+    env = dict(os.environ, PATH=str(Path(sys.executable).parent) + os.pathsep + os.environ.get("PATH", ""))
+    subprocess.run([
+        "powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+        str(ROOT / "project/scripts/build_qgis_plugin.ps1"),
+    ], env=env, check=True)
+    plugin_temporary = release / "FiberWeave-QGIS.tmp"
+    shutil.copyfile(ROOT / "project/dist/qgis-plugin/FiberWeave-QGIS.zip", plugin_temporary)
+    plugin_temporary.replace(release / "FiberWeave-QGIS.zip")
+    archive_path = release / "FiberWeave-Web.zip"
+    temporary = archive_path.with_suffix(".tmp")
+    with zipfile.ZipFile(temporary, "w", zipfile.ZIP_DEFLATED) as archive:
+        for path, name in web_members():
+            archive.write(path, "FiberWeave/" + name)
+        archive.writestr("FiberWeave/README.md", (
+            "# FiberWeave 网站\n\n"
+            "Windows x64 完整解压到可写目录，双击 Start-FiberWeave.cmd。\n"
+            "首次启动会按需下载校验 Python、创建 .venv 并联网安装依赖；之后双击打开。无需 Node.js。\n"
+            "DWG 需 ODA，完整 QGIS 工程需 QGIS，模型规划需 Ollama 和模型。\n"
+            "操作步骤见 project/docs/USER_GUIDE.md。\n"
+        ).encode("utf-8"))
+    temporary.replace(archive_path)
+    sums = []
+    for name in ("FiberWeave-QGIS.zip", "FiberWeave-Web.zip"):
+        path = release / name
+        sums.append(hashlib.sha256(path.read_bytes()).hexdigest() + "  " + name)
+        print(f"{name}: {path.stat().st_size / 1024**2:.2f} MiB")
+    (release / "SHA256SUMS.txt").write_text("\n".join(sums) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
