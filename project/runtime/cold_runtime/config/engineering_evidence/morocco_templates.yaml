@@ -1,0 +1,162 @@
+schema_version: "1.0"
+corpus_id: MOROCCO-TEMPLATE-INVERSE-STUDY
+corpus_version: "2026-09-30"
+sources:
+  - source_id: MOROCCO-PLAN
+    source_kind: DIRECTORY
+    logical_reference: MOROCCO_TEMPLATES:Plan_de_récolement
+    sha256: null
+    size_bytes: null
+    scope_type: PROJECT
+    scope_ref: PLAN_DE_RECOLEMENT
+    authority: ORGANIZER_SUPPLIED
+    license_or_confidentiality: COMPETITION_INTERNAL
+    content_roles: [HIDDEN_TRUTH]
+    locator_scheme: relative-file/layer/field
+  - source_id: MOROCCO-EJA02
+    source_kind: DIRECTORY
+    logical_reference: MOROCCO_TEMPLATES:EJA02-MRJ02
+    sha256: null
+    size_bytes: null
+    scope_type: PROJECT
+    scope_ref: EJA02-MRJ02
+    authority: ORGANIZER_SUPPLIED
+    license_or_confidentiality: COMPETITION_INTERNAL
+    content_roles: [HIDDEN_TRUTH]
+    locator_scheme: relative-file/layer/field
+  - source_id: MOROCCO-HCA02
+    source_kind: DIRECTORY
+    logical_reference: MOROCCO_TEMPLATES:HCA02
+    sha256: null
+    size_bytes: null
+    scope_type: PROJECT
+    scope_ref: HCA02
+    authority: ORGANIZER_SUPPLIED
+    license_or_confidentiality: COMPETITION_INTERNAL
+    content_roles: [HIDDEN_TRUTH]
+    locator_scheme: relative-file/layer/field
+  - source_id: MOROCCO-HCA03
+    source_kind: DIRECTORY
+    logical_reference: MOROCCO_TEMPLATES:HCA03
+    sha256: null
+    size_bytes: null
+    scope_type: PROJECT
+    scope_ref: HCA03
+    authority: ORGANIZER_SUPPLIED
+    license_or_confidentiality: COMPETITION_INTERNAL
+    content_roles: [HIDDEN_TRUTH]
+    locator_scheme: relative-file/layer/field
+observations:
+  - observation_id: PLAN-IMB-COUNT
+    source_id: MOROCCO-PLAN
+    locator: IMB/layer-summary
+    subject_type: LAYER
+    subject_ref: IMB
+    predicate: AGGREGATE_COUNT
+    value: 51
+    unit: FEATURES
+    evidence_class: SOURCE_FACT
+    confidence: 1.0
+    scope_type: PROJECT
+    scope_ref: PLAN_DE_RECOLEMENT
+    decision_status: ACCEPTED
+    notes: Aggregate only; object-to-box assignments remain hidden.
+  - observation_id: EJA02-IMB-COUNT
+    source_id: MOROCCO-EJA02
+    locator: IMB/layer-summary
+    subject_type: LAYER
+    subject_ref: IMB
+    predicate: AGGREGATE_COUNT
+    value: 47
+    unit: FEATURES
+    evidence_class: SOURCE_FACT
+    confidence: 1.0
+    scope_type: PROJECT
+    scope_ref: EJA02-MRJ02
+    decision_status: ACCEPTED
+    notes: Aggregate only.
+  - observation_id: EJA02-PBO12-DISTRIBUTION
+    source_id: MOROCCO-EJA02
+    locator: BOITE/aggregate/TYPE=PBO/CAPACITE
+    subject_type: LAYER_DISTRIBUTION
+    subject_ref: BOITE.PBO.CAPACITE
+    predicate: AGGREGATE_DISTRIBUTION
+    value: {capacity: 12, count: 93}
+    unit: UNCONFIRMED_PRODUCT_SERVICE_UNITS
+    evidence_class: SOURCE_FACT
+    confidence: 1.0
+    scope_type: PROJECT
+    scope_ref: EJA02-MRJ02
+    decision_status: ACCEPTED
+    notes: Aggregate observation only; product unit and individual PBO identities remain unconfirmed/hidden.
+  - observation_id: EJA02-BPE144-DISTRIBUTION
+    source_id: MOROCCO-EJA02
+    locator: BOITE/aggregate/TYPE=BPE/CAPACITE
+    subject_type: LAYER_DISTRIBUTION
+    subject_ref: BOITE.BPE.CAPACITE
+    predicate: AGGREGATE_DISTRIBUTION
+    value: {capacity: 144, count: 15}
+    unit: UNCONFIRMED_PRODUCT_SERVICE_UNITS
+    evidence_class: SOURCE_FACT
+    confidence: 1.0
+    scope_type: PROJECT
+    scope_ref: EJA02-MRJ02
+    decision_status: ACCEPTED
+    notes: Statistical observation, not a confirmed product catalog or runtime target count.
+  - observation_id: EJA02-PBO-COUNT-FORMULA-CHECK
+    source_id: MOROCCO-EJA02
+    locator: IMB.NB_LOC_TOT+BOITE/aggregate-check
+    subject_type: DERIVATION_CHECK
+    subject_ref: BUILDING_TO_PBO_COUNT
+    predicate: AGGREGATE_DISTRIBUTION
+    value: {formula: "SUM(CEIL(IMB.NB_LOC_TOT/12))", result: 93, observed_pbo_count: 93}
+    unit: FEATURES
+    evidence_class: DERIVED_RULE
+    confidence: 1.0
+    scope_type: PROJECT
+    scope_ref: EJA02-MRJ02
+    decision_status: ACCEPTED
+    notes: Aggregate validation only; no building-to-PBO mapping or designed code is exposed.
+  - observation_id: HCA02-IMB-COUNT
+    source_id: MOROCCO-HCA02
+    locator: IMB/layer-summary
+    subject_type: LAYER
+    subject_ref: IMB
+    predicate: AGGREGATE_COUNT
+    value: 100
+    unit: FEATURES
+    evidence_class: SOURCE_FACT
+    confidence: 1.0
+    scope_type: PROJECT
+    scope_ref: HCA02
+    decision_status: ACCEPTED
+    notes: Aggregate only.
+  - observation_id: HCA03-IMB-COUNT
+    source_id: MOROCCO-HCA03
+    locator: IMB/layer-summary
+    subject_type: LAYER
+    subject_ref: IMB
+    predicate: AGGREGATE_COUNT
+    value: 105
+    unit: FEATURES
+    evidence_class: SOURCE_FACT
+    confidence: 1.0
+    scope_type: PROJECT
+    scope_ref: HCA03
+    decision_status: ACCEPTED
+    notes: Aggregate only.
+  - observation_id: HCA03-ENDPOINT-REFERENCE-ANOMALY
+    source_id: MOROCCO-HCA03
+    locator: CABLE/anomaly-register/endpoint-code
+    subject_type: QUALITY_ISSUE
+    subject_ref: CABLE_ENDPOINT_REFERENCE
+    predicate: CABLE_ENDPOINT
+    value: PRESENT_BUT_OBJECT_MAPPING_WITHHELD
+    unit: null
+    evidence_class: HIDDEN_TRUTH
+    confidence: 0.8
+    scope_type: PROJECT
+    scope_ref: HCA03
+    decision_status: UNRESOLVED
+    notes: Candidate review fact; exact cable and endpoint remain hidden truth.
+conflicts: []

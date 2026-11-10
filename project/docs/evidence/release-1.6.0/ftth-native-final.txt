@@ -1,0 +1,45 @@
+test_area_checks_locate_uncovered_multiple_and_conflicting_hierarchy (__main__.WorkspaceTests.test_area_checks_locate_uncovered_multiple_and_conflicting_hierarchy) ... ok
+test_blank_workspace_has_eight_schema_layers_and_persistent_relations (__main__.WorkspaceTests.test_blank_workspace_has_eight_schema_layers_and_persistent_relations) ... D:\Tools\QGIS 3.44.13\apps\Python312\Lib\site-packages\osgeo\ogr.py:621: FutureWarning: Neither ogr.UseExceptions() nor ogr.DontUseExceptions() has been explicitly called. In GDAL 4.0, exceptions will be enabled by default.
+  warnings.warn(
+ok
+test_create_refuses_existing_directory_without_touching_it (__main__.WorkspaceTests.test_create_refuses_existing_directory_without_touching_it) ... ok
+test_device_rename_move_and_delete_preserve_explicit_endpoints (__main__.WorkspaceTests.test_device_rename_move_and_delete_preserve_explicit_endpoints) ... ok
+test_disconnected_or_incompatible_carriers_do_not_create_half_a_cable (__main__.WorkspaceTests.test_disconnected_or_incompatible_carriers_do_not_create_half_a_cable) ... ok
+test_dock_close_cannot_silently_discard_and_can_switch_after_save (__main__.WorkspaceTests.test_dock_close_cannot_silently_discard_and_can_switch_after_save) ... ok
+test_edit_checks_expose_moved_carrier_and_incorrect_box_support (__main__.WorkspaceTests.test_edit_checks_expose_moved_carrier_and_incorrect_box_support) ... ok
+test_engineering_command_undo_redo_spans_layers_and_state (__main__.WorkspaceTests.test_engineering_command_undo_redo_spans_layers_and_state) ... ok
+test_export_preserves_multi_carrier_relations_and_blocks_lossy_formal_delivery (__main__.WorkspaceTests.test_export_preserves_multi_carrier_relations_and_blocks_lossy_formal_delivery) ... ok
+test_failed_command_rolls_back_all_touched_layers (__main__.WorkspaceTests.test_failed_command_rolls_back_all_touched_layers) ... ok
+test_fixed_device_rejects_move_without_partial_changes (__main__.WorkspaceTests.test_fixed_device_rejects_move_without_partial_changes) ... ok
+test_import_uuid_collision_rejects_distinct_source_before_any_insert (__main__.WorkspaceTests.test_import_uuid_collision_rejects_distinct_source_before_any_insert) ... C:\Users\ssss\.codex\worktrees\fiberweave-160-release\CAD2GIS\project\tests\ftth\native_suite.py:263: DeprecationWarning: QgsField constructor is deprecated
+  source=QgsVectorLayer('Point?crs=EPSG:32629','distinct source','memory');source.dataProvider().addAttributes([QgsField('CODE',QVariant.String),QgsField('fw_uuid',QVariant.String)]);source.updateFields()
+ok
+test_intake_duplicate_codes_are_rejected_before_any_insert (__main__.WorkspaceTests.test_intake_duplicate_codes_are_rejected_before_any_insert) ... C:\Users\ssss\.codex\worktrees\fiberweave-160-release\CAD2GIS\project\tests\ftth\native_suite.py:147: DeprecationWarning: QgsField constructor is deprecated
+  source=QgsVectorLayer('Point?crs=EPSG:32629','duplicate','memory');source.dataProvider().addAttributes([QgsField('CODE',QVariant.String)]);source.updateFields()
+ok
+test_intake_is_a_copy_with_stable_identity_and_idempotent_reimport (__main__.WorkspaceTests.test_intake_is_a_copy_with_stable_identity_and_idempotent_reimport) ... C:\Users\ssss\.codex\worktrees\fiberweave-160-release\CAD2GIS\project\tests\ftth\native_suite.py:137: DeprecationWarning: QgsField constructor is deprecated
+  source=QgsVectorLayer('Point?crs=EPSG:32629','现场箱盒','memory');source.dataProvider().addAttributes([QgsField('my_code',QVariant.String)]);source.updateFields();f=QgsFeature(source.fields());f['my_code']='SOURCE-PBO';f.setGeometry(self.point());source.dataProvider().addFeatures([f])
+ok
+test_invalid_crs_does_not_create_workspace (__main__.WorkspaceTests.test_invalid_crs_does_not_create_workspace) ... ok
+test_multiple_carriers_are_ordered_and_split_without_duplicating_cables (__main__.WorkspaceTests.test_multiple_carriers_are_ordered_and_split_without_duplicating_cables) ... ok
+test_native_delete_cannot_bypass_referenced_object_protection (__main__.WorkspaceTests.test_native_delete_cannot_bypass_referenced_object_protection) ... ok
+test_native_edit_of_fixed_device_is_reverted_without_uncaught_qt_exception (__main__.WorkspaceTests.test_native_edit_of_fixed_device_is_reverted_without_uncaught_qt_exception) ... ok
+test_native_geometry_edit_and_native_undo_keep_length_consistent (__main__.WorkspaceTests.test_native_geometry_edit_and_native_undo_keep_length_consistent) ... ok
+test_native_manual_length_requires_explicit_basis_before_save (__main__.WorkspaceTests.test_native_manual_length_requires_explicit_basis_before_save) ... ok
+test_native_save_actions_are_guarded_only_for_workspace_layers (__main__.WorkspaceTests.test_native_save_actions_are_guarded_only_for_workspace_layers) ... ok
+test_native_uuid_change_is_rejected_without_losing_the_object (__main__.WorkspaceTests.test_native_uuid_change_is_rejected_without_losing_the_object) ... ok
+test_plugin_entry_registers_and_opens_actual_native_dock (__main__.WorkspaceTests.test_plugin_entry_registers_and_opens_actual_native_dock) ... ok
+test_provider_commit_failure_does_not_partially_save_other_layers (__main__.WorkspaceTests.test_provider_commit_failure_does_not_partially_save_other_layers) ... ERROR 1: failed to execute insert : injected-provider-failure
+ok
+test_relation_types_and_building_entry_are_checked (__main__.WorkspaceTests.test_relation_types_and_building_entry_are_checked) ... ok
+test_reopening_saved_qgis_project_adopts_workspace_layers_without_duplicates (__main__.WorkspaceTests.test_reopening_saved_qgis_project_adopts_workspace_layers_without_duplicates) ... ok
+test_save_rejects_native_duplicate_codes_and_invalid_values_without_losing_buffers (__main__.WorkspaceTests.test_save_rejects_native_duplicate_codes_and_invalid_values_without_losing_buffers) ... ok
+test_source_declared_length_is_not_overwritten (__main__.WorkspaceTests.test_source_declared_length_is_not_overwritten) ... ok
+test_strict_export_blocks_unreviewed_length_and_native_integrity_errors (__main__.WorkspaceTests.test_strict_export_blocks_unreviewed_length_and_native_integrity_errors) ... ok
+test_ui_uses_native_digitizing_and_domain_commands (__main__.WorkspaceTests.test_ui_uses_native_digitizing_and_domain_commands) ... ok
+test_zone_root_and_checks_are_not_silently_guessed (__main__.WorkspaceTests.test_zone_root_and_checks_are_not_silently_guessed) ... ok
+
+----------------------------------------------------------------------
+Ran 31 tests in 66.514s
+
+OK

@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "retrieved_date": "2026-10-23",
+  "currency": "IDR",
+  "price_basis": "DISPLAYED_PRICE_RESEARCH_PROXY_NOT_TAX_NORMALIZED",
+  "locality": "Indonesian public references, mainly Java; no confirmed Gorontalo project quotation",
+  "groups": {
+    "soil_trench": [
+      {"vendor": "Boringan Mitra Gali", "low": 35000, "high": 45000, "quantity": 1, "unit": "m", "currency": "IDR", "specification": "SOIL_OPEN_CUT_RESEARCH_DEPTH_40_50CM", "scope": "TRENCH_BASIC_BACKFILL_PROXY", "tax": "UNSPECIFIED", "url": "https://www.boringan.com/layanan/galian-kabel-pipa/", "source_scope": "40-50 cm depth; scope including backfill/restoration needs survey confirmation"},
+      {"vendor": "PT Hadidaya Mitra Rancage", "low": 25000, "high": 45000, "quantity": 1, "unit": "m", "currency": "IDR", "specification": "SOIL_OPEN_CUT_RESEARCH_DEPTH_40_50CM", "scope": "TRENCH_BASIC_BACKFILL_PROXY", "tax": "UNSPECIFIED", "url": "https://www.hadidaya.com/network-infra/pricelist/", "source_scope": "15-50 cm depth; protective pipe placement and soil tidying; 40-50 cm overlap used as research normalization, material inclusion unconfirmed"}
+    ],
+    "pipe_material": [
+      {"vendor": "ALVApipe", "low": 22000, "high": 38000, "quantity": 1, "unit": "m", "currency": "IDR", "specification": "HDPE_SMOOTHWALL_OD40_FAMILY", "scope": "MATERIAL", "tax": "EXCLUDED", "url": "https://www.alvapipe.com/artikel/spesifikasi-dan-harga-pipa-hdpe-telekomunikasi/", "source_date": "2026-03-24", "source_scope": "OD40 family market guide, not guaranteed exact 40/33 wall specification"}
+    ],
+    "cable_material": [
+      {"vendor": "CV EMPAT KARYA", "low": 3224550, "high": 3224550, "quantity": 1000, "unit": "m", "currency": "IDR", "specification": "2CORE_G657A1_OUTDOOR_3_MESSENGER", "scope": "MATERIAL", "tax": "INCLUDED_RATE_UNSPECIFIED", "url": "https://www.mbizmarket.co.id/catalog/detail/kabel-fo-drop-core-2-core-3-4844366-8116454.html", "source_scope": "PROVIEW outdoor 2 core, 3 messenger, 1000m; duct suitability NOT verified"}
+    ],
+    "cable_pull": [
+      {"vendor": "PT Hadidaya Mitra Rancage", "low": 4500, "high": 7000, "quantity": 1, "unit": "m", "currency": "IDR", "specification": "DROPWIRE_1_4CORE", "scope": "PULLING_LABOUR_PROXY", "tax": "UNSPECIFIED", "url": "https://www.hadidaya.com/network-infra/pricelist/", "source_scope": "Customer/building distribution dropwire; same rate in shared underground duct not confirmed"}
+    ],
+    "chamber": [
+      {"vendor": "PT Mitrabun Anugrah Semesta", "low": 5500000, "high": 5500000, "quantity": 1, "unit": "each", "currency": "IDR", "specification": "PRECAST_HANDHOLE_60_60_80CM", "scope": "MATERIAL_SET_INSTALLATION_UNCONFIRMED", "tax": "UNSPECIFIED", "url": "https://mitrabunprecast.com/harga-manhole/", "source_scope": "Published 2026 supply price per set, delivery area Java; installed labour/transport not confirmed"}
+    ]
+  },
+  "excluded_from_default": [
+    {"item": "Hadidaya paved trench", "low": 55000, "high": 95000, "unit": "IDR/m", "reason": "Different surface; separate sensitivity only", "url": "https://www.hadidaya.com/network-infra/pricelist/"},
+    {"item": "Hadidaya underground HDPE installation", "low": 9500, "high": 15000, "unit": "IDR/m", "reason": "May overlap trench pipe placement and cable pulling; not added a second time", "url": "https://www.hadidaya.com/network-infra/pricelist/"},
+    {"item": "Nale pipe 40/33 per meter", "price": 33300, "reason": "Title 40/33 conflicts with SKU 32/28; excluded pending specification confirmation", "url": "https://toko.nale.co.id/produk/pipa-hdpe-40-33-per-meter/"},
+    {"item": "Mbiz Vinilon pipe", "price": 27750, "reason": "Quoted unit lacks confirmed metre quantity", "url": "https://www.mbizmarket.co.id/catalog/detail/vinilon-subduct-hdpe-4033mm-3921908-7037888.html"},
+    {"item": "Java governor 60x60x60 handhole table", "prices": [1500000, 5195000], "reason": "Conflicting same-description rows and PDF text verification incomplete; not averaged", "url": "https://jdih.jatengprov.go.id/produk_hukum/kepgub/sk_100.3.3.1-510_th_2025_auten.pdf"},
+    {"item": "Nale 60x60 manhole", "price": 8325000, "reason": "Height and installation scope absent; not averaged with 60x60x80 material", "url": "https://toko.nale.co.id/produk/man-hole-60x60/"},
+    {"item": "Instalasi.id outdoor pulling", "low": 25000, "high": 55000, "reason": "Corporate/high-risk outdoor scope and unspecified core count differ from residential 1-4 core; not averaged", "url": "https://instalasi.id/jasa-instalasi-fiberoptic/"}
+  ],
+  "pending": ["GORONTALO_LOCAL_QUOTE_MISSING", "TAX_BASIS_NOT_NORMALIZED", "SHIPPING_AND_CHAMBER_INSTALLATION_EXCLUDED", "SOIL_TRENCH_SCOPE_NORMALIZATION_ASSUMED", "DUCT_CABLE_SUITABILITY_UNVERIFIED", "PULLING_METHOD_RATE_UNVERIFIED", "PIPE_MATERIAL_INCLUSION_IN_TRENCH_QUOTE_UNCONFIRMED", "PERMITS_DESIGN_SURVEY_CROSSINGS_RESTORATION_CONTINGENCY_EXCLUDED", "SPARE_CABLE_AND_EXTRA_PULL_PITS_NOT_INCLUDED"]
+}

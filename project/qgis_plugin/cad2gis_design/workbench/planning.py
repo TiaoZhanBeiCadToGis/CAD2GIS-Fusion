@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 from qgis.PyQt import sip
-from qgis.PyQt.QtCore import Qt
+from qgis.PyQt.QtCore import Qt, pyqtSignal
 from qgis.PyQt.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QFormLayout,QLabel,
     QComboBox,QDoubleSpinBox,QSpinBox,QPushButton,QTableWidget,QTableWidgetItem,
     QAbstractItemView,QPlainTextEdit,QProgressBar,QGroupBox,QCheckBox,QScrollArea)
@@ -16,6 +16,9 @@ from .network import capture,publish,fork_scenario,analysis_group
 
 
 class NetworkPlanner(QWidget):
+    analysisReady = pyqtSignal(object, object)
+    analysisInvalidated = pyqtSignal()
+
     def __init__(self,workbench):
         super().__init__()
         self.wb=workbench; self.project=workbench.project
@@ -87,6 +90,7 @@ class NetworkPlanner(QWidget):
 
     def parameters_changed(self,*_):
         if self.result:
+            self.analysisInvalidated.emit()
             self.apply.setEnabled(False)
             self.summary.setText('参数已变化，请重新分析后生成场景。')
 
@@ -101,6 +105,7 @@ class NetworkPlanner(QWidget):
         self.run.setEnabled(not running); self.cancel.setEnabled(running)
 
     def mode_changed(self,*_):
+        self.analysisInvalidated.emit()
         kind=self.mode.currentData()
         self.growth_box.setVisible(kind=='GROWTH'); self.completion_box.setVisible(kind=='COMPLETION')
         self.run.setText('校验网络连接' if kind=='TOPOLOGY' else '评估需求与容量' if kind=='GROWTH' else '诊断接入缺口')
@@ -163,6 +168,7 @@ class NetworkPlanner(QWidget):
         except Exception as error:
             self.fail(error); return
         self.result=None; self.apply.setEnabled(False); self.last_error=''; self.table.setRowCount(0)
+        self.analysisInvalidated.emit()
         self.progress.setRange(0,0); self.progress.show(); self.set_running(True)
         self.summary.setText('正在读取当前图元并计算…'+('（包含未保存的编辑）' if snapshot['unsaved'] else ''))
         def work(task):
@@ -185,6 +191,7 @@ class NetworkPlanner(QWidget):
                 result['options']=options
                 self.last_directory=publish(self.project,snapshot,result,kind)
                 self.snapshot=snapshot; self.result=result; self.fill(kind)
+                self.analysisReady.emit(snapshot, result)
             except Exception as exc: self.fail(exc)
         self.task=QgsTask.fromFunction('FiberWeave '+kind,work,on_finished=done)
         QgsApplication.taskManager().addTask(self.task)

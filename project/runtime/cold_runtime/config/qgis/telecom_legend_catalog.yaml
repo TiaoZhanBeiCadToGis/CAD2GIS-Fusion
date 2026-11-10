@@ -1,0 +1,187 @@
+version: TELECOM-QGIS-LEGEND-1.3.0
+display:
+  show_feature_counts: true
+  retain_zero_count_categories: true
+  # Point-label collision order.  A building identity is harder to recover
+  # from its symbol alone than a BOITE, so IMB wins only when PAL cannot place
+  # both.  This is drawing-independent and does not modify the global hook.
+  point_label_priorities:
+    IMB: 10
+    SITE: 9
+    BOITE: 7
+    PTECH: 6
+views:
+  business_network:
+    label: Business / Network View
+  capacity_audit:
+    label: Capacity / Audit View
+
+layers:
+  SITE:
+    primary_field: TYPE
+    categories:
+      - {value: FDT, label: FDT / Site, color: '#111111', outline_color: '#7A0018', shape: hexagon}
+      - {value: PM, label: Root site / PM, color: '#8D5524', shape: hexagon}
+      - {value: NRO, label: NRO site, color: '#B55239', shape: hexagon}
+      - {value: OLT, label: OLT site, color: '#7B3F00', shape: hexagon}
+      - {value: AUTRE, label: Other site, color: '#78909C', shape: hexagon}
+      - {value: __UNKNOWN__, label: Unknown site type, color: '#90A4AE', shape: hexagon}
+
+  BOITE:
+    primary_field: TYPE
+    categories:
+      - value: PBO_IMMEUBLE
+        label: IMMEUBLE
+        parent_label: PBO
+        color: '#23C9CC'
+        outline_color: '#00A4A8'
+        shape: circle
+        match: {TYPE: [PBO], MODE_POSE: [IMMEUBLE]}
+      - value: PBO_CHAMBRE
+        label: CHAMBRE
+        parent_label: PBO
+        color: '#F6A6A6'
+        outline_color: '#179C52'
+        shape: circle
+        match: {TYPE: [PBO], MODE_POSE: [CHAMBRE]}
+      - value: PBO_FACADE
+        label: FACADE
+        parent_label: PBO
+        color: '#2389E8'
+        outline_color: '#0B65B1'
+        shape: circle
+        match: {TYPE: [PBO], MODE_POSE: ['ANCRAGE FACADE', FACADE]}
+      - value: PBO_APPUI
+        label: APPUI
+        parent_label: PBO
+        color: '#F28C28'
+        outline_color: '#A64F00'
+        shape: circle
+        match: {TYPE: [PBO], MODE_POSE: [APPUI, POTEAU]}
+      - value: PBO_NICHE
+        label: NICHE
+        parent_label: PBO
+        color: '#A83DE0'
+        outline_color: '#6A1B9A'
+        shape: circle
+        match: {TYPE: [PBO], MODE_POSE: [NICHE]}
+      - value: PBO
+        label: Placement pending
+        parent_label: PBO
+        color: '#21C45B'
+        outline_color: '#7A0018'
+        shape: circle
+        match: {TYPE: [PBO]}
+      - value: BPE
+        label: BPE
+        color: '#FFD600'
+        outline_color: '#E0008A'
+        shape: circle
+        match: {TYPE: [BPE]}
+      - value: FAT_APPUI
+        label: Pole-mounted
+        parent_label: FAT
+        color: '#20C953'
+        outline_color: '#7A0018'
+        shape: circle
+        match: {TYPE: [FAT], MODE_POSE: [APPUI, POTEAU]}
+      - value: FAT
+        label: Placement pending
+        parent_label: FAT
+        color: '#20C953'
+        outline_color: '#7A0018'
+        shape: circle
+        match: {TYPE: [FAT]}
+      - {value: __UNKNOWN__, label: Unknown BOITE type, color: '#90A4AE', shape: diamond}
+
+  PTECH:
+    primary_field: TYPE
+    categories:
+      - {value: APPUI_POTEAU, values: [APPUI, POTEAU], label: Appui (Poteau), color: '#3498DB', shape: diamond}
+      - {value: CHAMBRE, label: Chambre, color: '#7D3C98', shape: diamond}
+      - {value: ANCRAGE_FACADE, values: ['ANCRAGE FACADE'], label: Ancrage Façade, color: '#E67E22', shape: diamond}
+      - {value: IMMEUBLE, label: Immeuble, color: '#229954', shape: diamond}
+      - {value: AUTRE, label: Autre, color: '#95A5A6', shape: diamond}
+      - {value: __UNKNOWN__, label: Inconnu, color: '#ECEFF1', outline_color: '#607D8B', shape: diamond}
+
+  IMB:
+    primary_field: TYPE_BATIMENT
+    categories:
+      # Preserve TYPE_BATIMENT in the data, but do not imply an unverified
+      # cartographic subdivision.  SITE remains visually distinct as hexagons.
+      - {value: __ALL__, label: Building / premise, color: '#111111', outline_color: '#FFFFFF', shape: square, size: 2.4, match_all: true}
+    # Presentation-only exception emphasis.  It remains part of the single
+    # IMB legend symbol and never becomes a business subtype.
+    anomaly_style: {outline_color: '#E53935', outline_width: 0.90, size: 3.6}
+
+  CABLE:
+    primary_field: TYPE_CABLE
+    secondary_field: CAPACITE
+    roles:
+      - {value: TRANSPORT, label: Transport, color: '#1746D1', line_style: solid}
+      - {value: DISTRIBUTION, label: Distribution, color: '#20B848', line_style: solid}
+      - {value: RACCORDEMENT, label: Raccordement, color: '#D94FD5', line_style: solid}
+      - {value: __UNKNOWN__, label: Unknown cable role, color: '#607D8B', line_style: dash}
+    non_optical_classes:
+      - {value: SLING_WIRE, label: Sling Wire, color: '#00C7D9', width: 0.90, line_style: solid}
+      - {value: DROP_DUCT, label: Drop Duct, color: '#1746D1', width: 0.90, line_style: dash}
+      - {value: FEEDER_CABLE_ROUTE, label: Feeder Cable Route, color: '#111111', width: 0.90, line_style: solid}
+    capacities: [1, 4, 8, 12, 16, 24, 36, 48, 64, 72, 96, 144, 288]
+    capacity_styles:
+      1:   {label: 1 FO, color: '#00C9C9', width: 0.45}
+      4:   {label: 4 FO, color: '#65D100', width: 0.50}
+      8:   {label: 8 FO, color: '#E53935', width: 0.55}
+      12:  {label: 12 FO, color: '#F57C00', width: 0.60}
+      16:  {label: 16 FO, color: '#E600C8', width: 0.65}
+      24:  {label: 24 FO, color: '#1A1A1A', width: 0.72}
+      36:  {label: 36 FO, color: '#B0004F', width: 0.78}
+      48:  {label: 48 FO, color: '#22B14C', width: 0.84}
+      64:  {label: 64 FO, color: '#2147DB', width: 0.92}
+      72:  {label: 72 FO, color: '#7B1FA2', width: 0.98}
+      96:  {label: 96 FO, color: '#8D4E3C', width: 1.06}
+      144: {label: 144 FO, color: '#0033A0', width: 1.18}
+      288: {label: 288 FO, color: '#4A148C', width: 1.30}
+    unknown_capacity: {label: Capacity unknown, color: '#78909C', width: 0.68, line_style: dash}
+    other_capacity: {label: Other source capacity, color: '#455A64', width: 0.75, line_style: dot}
+
+  INFRASTRUCTURE:
+    primary_field: TYPE
+    categories:
+      - {value: SOUTERRAIN, values: [SOUTERRAIN, UNDERGROUND], label: Underground, color: '#6A1B9A', width: 1.55, opacity: 0.42, line_style: dash}
+      - {value: AERIEN, values: [AERIEN, AERIAL], label: Aerial, color: '#0288D1', width: 1.45, opacity: 0.46, line_style: dash}
+      - {value: FACADE, label: Facade, color: '#EF6C00', width: 1.35, opacity: 0.46, line_style: dash}
+      - {value: IMMEUBLE, values: [IMMEUBLE, BUILDING], label: Building, color: '#20B848', width: 1.30, opacity: 0.42, line_style: dot}
+      - {value: COLONNE_MONTANTE, values: ['COLONNE MONTANTE'], label: Rising column, color: '#8E44AD', width: 1.30, opacity: 0.45, line_style: dot}
+      - {value: AUTRE, label: Other infrastructure, color: '#795548', width: 1.25, opacity: 0.42, line_style: dash}
+      - value: CONFIRMED_CARRIER_TYPE_PENDING
+        label: Carrier - installation type pending
+        color: '#607D8B'
+        width: 1.45
+        opacity: 0.55
+        line_style: dash
+        match_any:
+          - {TYPE: [__EMPTY__], FACILITY_ROLE: [CARRIER]}
+          - {TYPE: [__EMPTY__], SEMANTIC_STATUS: [DERIVED_CONFIRMED_ENCASEMENT]}
+      - {value: __UNKNOWN__, label: Unknown infrastructure, color: '#B0BEC5', width: 1.10, opacity: 0.48, line_style: dot}
+
+  ZPM:
+    primary_field: STATUT
+    label_field: CODE
+    categories:
+      - {value: DEPLOYE, label: ZPM / PM service area — deployed, color: '#2F8EDB', fill_opacity: 0.30, outline_width: 1.70}
+      - {value: EN_PROJET, values: ['EN PROJET'], label: ZPM / PM service area — planned, color: '#5AA6DF', fill_opacity: 0.24, outline_width: 1.60, line_style: dash}
+      - {value: __UNKNOWN__, label: ZPM / PM service area — status pending, color: '#2F8EDB', fill_opacity: 0.22, outline_width: 1.55}
+    boundary_styles:
+      GIS_VERIFIED: {line_style: solid}
+      AUTHORITATIVE: {line_style: solid}
+      SOURCE_CONFIRMED: {line_style: dash}
+      ALGORITHM_CANDIDATE: {line_style: dash_dot}
+      UNRESOLVED: {line_style: dot}
+
+  ZNRO:
+    primary_field: STATUT
+    label_field: CODE
+    categories:
+      - {value: DEPLOYE, label: ZNRO / NRO service area — deployed, color: '#9C274F', fill_opacity: 0.20, outline_width: 2.60}
+      - {value: EN_PROJET, values: ['EN PROJET'], label: ZNRO / NRO service area — planned, color: '#C45A78', fill_opacity: 0.16, outline_width: 2.40, line_style: dash_dot}
+      - {value: __UNKNOWN__, label: ZNRO / NRO service area — status pending, color: '#9C274F', fill_opacity: 0.14, outline_width: 2.30, line_style: dot}

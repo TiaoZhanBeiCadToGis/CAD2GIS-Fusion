@@ -1,0 +1,108 @@
+{
+  "schema": "cad2gis.metric_context_overrides.v1",
+  "source_directory": "C:\\Users\\ssss\\AppData\\Roaming\\QGIS\\QGIS3\\profiles\\default\\python\\plugins\\fiberweave\\engine\\cold_runtime\\cad2gis\\design",
+  "default_metric_crs": "EPSG:32629",
+  "context_module": "design_metric_context.py",
+  "changes": [
+    {
+      "module": "actual_entry_routing.py",
+      "source_sha256": "fcd71b3f7a19f71b76ba13fc79bf2c5991bc06bc7f037c68a4f66937ef51abc9",
+      "input_sha256": "fcd71b3f7a19f71b76ba13fc79bf2c5991bc06bc7f037c68a4f66937ef51abc9",
+      "metric_literal_replacements": 1,
+      "changes": [
+        "import project metric context",
+        "replace only legacy metric projection assumptions"
+      ]
+    },
+    {
+      "module": "boite_support_semantics.py",
+      "source_sha256": "c9225c7feeca012c66b5ab170765352691bd8c708403c943240c5e6d73abc35c",
+      "input_sha256": "c9225c7feeca012c66b5ab170765352691bd8c708403c943240c5e6d73abc35c",
+      "metric_literal_replacements": 1,
+      "changes": [
+        "import project metric context",
+        "replace only legacy metric projection assumptions"
+      ]
+    },
+    {
+      "module": "construction_support_choices.py",
+      "source_sha256": "497b3d1d641f82a8eeb516b0874cf3cfec0c59ad6b3c8f994fb2900aba455c17",
+      "input_sha256": "497b3d1d641f82a8eeb516b0874cf3cfec0c59ad6b3c8f994fb2900aba455c17",
+      "metric_literal_replacements": 1,
+      "changes": [
+        "import project metric context",
+        "replace only legacy metric projection assumptions"
+      ]
+    },
+    {
+      "module": "fixed_indoor_survey.py",
+      "source_sha256": "713a93cee746c8618c3d262a5451b41c8082b45b12ebfa8a9beb5c505542292c",
+      "input_sha256": "713a93cee746c8618c3d262a5451b41c8082b45b12ebfa8a9beb5c505542292c",
+      "metric_literal_replacements": 2,
+      "changes": [
+        "import project metric context",
+        "replace only legacy metric projection assumptions"
+      ]
+    },
+    {
+      "module": "full_service_candidates.py",
+      "source_sha256": "c129c8ccae62512921f4fef2801b56a21e6e12e23f0cd4eb2b6a0661f0ed5f65",
+      "input_sha256": "c129c8ccae62512921f4fef2801b56a21e6e12e23f0cd4eb2b6a0661f0ed5f65",
+      "metric_literal_replacements": 4,
+      "changes": [
+        "import project metric context",
+        "replace only legacy metric projection assumptions"
+      ]
+    },
+    {
+      "module": "full_service_geometry.py",
+      "source_sha256": "22fc7a55bbe2926681dddba7812d5f373e761e6ea2a304b5b06769618fa51080",
+      "input_sha256": "22fc7a55bbe2926681dddba7812d5f373e761e6ea2a304b5b06769618fa51080",
+      "metric_literal_replacements": 3,
+      "changes": [
+        "import project metric context",
+        "replace only legacy metric projection assumptions",
+        "preserve existing numerical endpoint alias correction"
+      ]
+    },
+    {
+      "module": "goal_finalize.py",
+      "source_sha256": "3946f6e9436ce29a55083c4b5c24869d79573815f842d523c3988495af1c2a81",
+      "input_sha256": "3946f6e9436ce29a55083c4b5c24869d79573815f842d523c3988495af1c2a81",
+      "metric_literal_replacements": 2,
+      "changes": [
+        "import project metric context",
+        "replace only legacy metric projection assumptions"
+      ]
+    },
+    {
+      "module": "goal_well_review.py",
+      "source_sha256": "cdec96717eb093d5c116add79d8b2ad512bc4132fb0dabfb3c045e45c9acc290",
+      "input_sha256": "cdec96717eb093d5c116add79d8b2ad512bc4132fb0dabfb3c045e45c9acc290",
+      "metric_literal_replacements": 1,
+      "changes": [
+        "import project metric context",
+        "replace only legacy metric projection assumptions"
+      ]
+    },
+    {
+      "module": "pm_boundary_scope.py",
+      "source_sha256": "25a60c2b74de6ebcb0decaf912d73120cd25993dbd25a16a3cd959a9573c7b1a",
+      "input_sha256": "25a60c2b74de6ebcb0decaf912d73120cd25993dbd25a16a3cd959a9573c7b1a",
+      "metric_literal_replacements": 1,
+      "changes": [
+        "import project metric context",
+        "replace only legacy metric projection assumptions"
+      ]
+    }
+  ],
+  "preserved_existing_geometry_baseline_sha256": "8bb3518781a0b778eca51733960d5b4cf0b83d8f91f515ae4f395a68bfb5e7ef",
+  "generic_service_zones_dispatch": {
+    "module": "design_service_zones.py",
+    "source_sha256": "46391bad2108c34c118a482ca502647f8f0d106eadc772006fd747ac6c1482ee",
+    "changes": [
+      "dispatch build and validation only for explicit PROJECT_DISTRIBUTION scope; legacy branches AST-identical"
+    ],
+    "new_dependency": "generic_service_zones.py"
+  }
+}

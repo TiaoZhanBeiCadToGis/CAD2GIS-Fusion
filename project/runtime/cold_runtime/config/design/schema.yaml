@@ -1,0 +1,46 @@
+version: "1.0"
+manifest:
+  required_fields:
+    - manifest_schema_version
+    - freeze_status
+    - conversion_run_id
+    - source_file_hash
+    - converter_version
+    - rule_version
+    - field_source_registry_version
+    - code_dependency_rule_version
+    - project_profile
+    - source_crs
+    - output_crs
+    - crs_status
+    - layer_counts
+    - absence_reasons
+    - files
+    - quality_gate_result
+    - evidence_package_ref
+    - direction_evidence_ref
+    - geometry_history_ref
+    - geometry_transform_count
+    - cable_wkb_digest
+    - unresolved_items
+    - unresolved_count
+    - created_at
+  freeze_status_values: [PROVISIONAL, GIS_APPROVED]
+  business_layers: [SITE, BOITE, PTECH, IMB, CABLE, INFRASTRUCTURE, ZPM, ZNRO]
+  missing_evidence_sentinel: NOT_RECORDED_BY_CONVERTER
+  qgis_contract:
+    enabled_by_profile_key: qgis_contract_required
+    primary_artifact_value: QGZ
+    required_checks:
+      - exactly_eight_business_layers
+      - relative_or_resolvable_datasources
+      - shapefile_record_counts_match_gpkg_and_profile
+      - qgis_project_crs_matches_source_crs
+      - qgis_layer_crs_matches_output_crs
+  empty_layer_reason_values:
+    - NOT_PRESENT_IN_SOURCE
+    - NOT_YET_DESIGNED
+    - EXTERNAL_DATA_REQUIRED
+    - UNRESOLVED
+    - CONVERSION_LOSS
+    - BUSINESS_DATA_REQUIRED

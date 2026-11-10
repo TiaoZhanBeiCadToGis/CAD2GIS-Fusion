@@ -1,0 +1,73 @@
+schema_version: "1.0"
+corpus_id: TASK3-TELEKOM-SPEC-EVIDENCE
+corpus_version: "2026-09-29"
+sources:
+  - source_id: TASK3-DESIGN-SPEC
+    source_kind: PDF
+    logical_reference: ORGANIZER_DATA:赛题三设计规范.pdf
+    sha256: null
+    size_bytes: null
+    scope_type: PROFILE
+    scope_ref: TELEKOM_DREIEICH
+    authority: ORGANIZER_SUPPLIED_REFERENCE
+    license_or_confidentiality: COMPETITION_INTERNAL
+    content_roles: [DESIGN_STANDARD, PRODUCT_REFERENCE]
+    locator_scheme: pdf-page/section
+observations:
+  - observation_id: TASK3-EXISTING-DUCT-FIRST
+    source_id: TASK3-DESIGN-SPEC
+    locator: pages 14-16, planning prerequisites
+    subject_type: PRINCIPLE
+    subject_ref: EXISTING_CARRIER
+    predicate: CHECK_REUSE_BEFORE_NEW_BUILD
+    value: true
+    unit: null
+    evidence_class: SOURCE_FACT
+    confidence: 0.95
+    scope_type: PROFILE
+    scope_ref: TELEKOM_DREIEICH
+    decision_status: ACCEPTED
+    notes: Candidate evidence for a separately derived cross-country principle.
+  - observation_id: TASK3-SURVEY-CROSSINGS-OWNERSHIP
+    source_id: TASK3-DESIGN-SPEC
+    locator: pages 102-104, site survey
+    subject_type: SURVEY_REQUIREMENT
+    subject_ref: CONSTRUCTION_CONSTRAINTS
+    predicate: RECORD_CROSSINGS_AND_PRIVATE_LAND
+    value: [ROAD, RAIL, WATER, PRIVATE_LAND]
+    unit: null
+    evidence_class: SOURCE_FACT
+    confidence: 0.95
+    scope_type: PROFILE
+    scope_ref: TELEKOM_DREIEICH
+    decision_status: ACCEPTED
+    notes: General survey evidence; local approval procedure remains German-scoped.
+  - observation_id: TASK3-SITE-PHOTOS-SKETCH
+    source_id: TASK3-DESIGN-SPEC
+    locator: pages 167-173, site protection and documentation
+    subject_type: DOCUMENTATION_REQUIREMENT
+    subject_ref: SITE_EVIDENCE
+    predicate: REQUIRE_PHOTO_SKETCH_APPROVAL_TRACE
+    value: true
+    unit: null
+    evidence_class: SOURCE_FACT
+    confidence: 0.9
+    scope_type: PROFILE
+    scope_ref: TELEKOM_DREIEICH
+    decision_status: ACCEPTED
+    notes: Exact approval workflow is not portable.
+  - observation_id: TASK3-OPERATOR-SPLIT-POLICY
+    source_id: TASK3-DESIGN-SPEC
+    locator: product and splitter chapters; exact page verification pending
+    subject_type: OPERATOR_POLICY
+    subject_ref: SPLITTER_CONFIGURATION
+    predicate: OPERATOR_SPECIFIC_SPLIT_RATIO
+    value: REFERENCE_ONLY
+    unit: null
+    evidence_class: PENDING_CONFIRM
+    confidence: 0.5
+    scope_type: PROFILE
+    scope_ref: TELEKOM_DREIEICH
+    decision_status: CANDIDATE
+    notes: Must not satisfy Morocco split-policy readiness.
+conflicts: []

@@ -1,0 +1,190 @@
+{
+  "version": "PLAN_NINE_CATEGORIES_20261107_V6_PROJECT_SHARED_ENTRY_OPTION",
+  "scope": "PLAN_FIXED_SITE_FIXED_PBO_RESEARCH_DESIGN",
+  "precedence": "FULL_DEMAND_THEN_CONNECTIVITY_THEN_ENGINEERING_FEASIBILITY_THEN_OBJECTIVE",
+  "categories": {
+    "1": {
+      "name": "场勘与固定点位",
+      "rules": [
+        "固定3处人工SITE、51个IMB、100处既定PBO位置",
+        "保留49条源楼内光缆、100条源楼内设施几何",
+        "系统配置容量、芯数和需求，不虚构楼高",
+        "旧助手影像判读建筑面与source参考轮廓不是不可变CAD测量事实；按用户授权可在影像不确定度内一致修正，保留真实转角、庭院、孔洞、固定点和来源，重新准入并重建图"
+      ]
+    },
+    "2": {
+      "name": "网络层级与连通",
+      "rules": [
+        "NRO—PM—分配接续设备—楼栋终端有根可达，无环",
+        "IMB不得跨楼中转",
+        "同楼PBO可按原资料串接，私有入楼段不得转出服务其他楼"
+      ]
+    },
+    "3": {
+      "name": "完整需求分配",
+      "rules": [
+        "51栋1018户全部分配，每栋唯一归属一个PM",
+        "完整premise_pbo服务关系覆盖全部PBO，不仅依赖IMB.BPE_CODE"
+      ]
+    },
+    "4": {
+      "name": "容量芯数与端口",
+      "rules": [
+        "PBO及每栋总容量覆盖需求",
+        "PM出线按下游PBO总端口核验，中间段按下游需求核验",
+        "分支端口按冻结项目配置限制，配置是研究假设而非通用产品事实"
+      ]
+    },
+    "5": {
+      "name": "楼栋穿越",
+      "rules": [
+        "公共主干不穿实际建筑面内部或未知区域",
+        "公共主干明确允许沿授权精确共边线进入已准入的组内公共庭院，并在院内继续公共分配；不要求该共边通道直接服务其两侧楼的PBO",
+        "私有地下入楼段只到所属楼首个固定PBO，不穿他楼或跨栋中转",
+        "每组约最多2处物理独立的外部共边引入口，按physical_entry_id计数；同一入口连续内部共边碎段不重复计数，内部共边续段不另算外部入口，明显公共开口不占名额",
+        "共边许可只覆盖精确授权线，不扩成面或缓冲地带，也不推广为建筑面内部任意通行",
+        "0008与0009的共有边按已确认0009临街长边的垂线贯穿当前两研究建筑面并集，内端取新内沿交点而非保留旧折线内端；两侧归属面及派生参考共边一致更新，并集、外边沿和孔洞保持；若新几何导致固定PBO原有例外不足，必须披露并阻断完整可行性，不自动扩大例外"
+      ]
+    },
+    "6": {
+      "name": "道路通行",
+      "rules": [
+        "建筑边界零容差，道路边界容差1米",
+        "允许边缘走线，横穿采用短且接近垂直路线",
+        "道路容差不得用于建筑避让",
+        "固定端点间合法直线或分段直线应作为候选，不能仅因可见半径、单一SITE接入点或整阶段代理拒绝而丢弃；须同时满足实际建筑、未知区域、道路横穿与完整目标不退化，拒绝时记录具体原因"
+      ]
+    },
+    "7": {
+      "name": "承载安装关联",
+      "rules": [
+        "每条CABLE具有连续且敷设方式兼容的INFRASTRUCTURE承载",
+        "多缆可共用设施，光缆和设施数量不必相同",
+        "箱盒支撑、光缆端点及设施端点一致"
+      ]
+    },
+    "8": {
+      "name": "技术点配置",
+      "rules": [
+        "依接续、分支、牵引、支撑和维护配置，不以每个折角自动设井",
+        "仅CHAMBRE井类在8米内进入审查、5米内优先，不强制合并",
+        "不以三向分支自动判定人孔规格"
+      ]
+    },
+    "9": {
+      "name": "字段与交付",
+      "rules": [
+        "8层141个业务字段，核验编码、枚举、引用、安装关系",
+        "设备类型和安装载体分别判断",
+        "未知属性保留待确认，迁移有来源，不假填",
+        "原生工程需保持8层141字段并可复制重开"
+      ]
+    }
+  },
+  "geometry": {
+    "building_tolerance_m": 0,
+    "road_boundary_tolerance_m": 1,
+    "numerical_epsilon_m": 0.003,
+    "maximum_shared_boundary_entries_per_group": 3,
+    "shared_boundary_entry_enabled_by_project": {"Plan": true, "EJA02": false},
+    "openings_count_towards_quota": false,
+    "shared_boundary_centerline_authorization": "USER_EXPLICIT_LATEST_MESSAGE",
+    "shared_boundary_use": "PUBLIC_TRUNK_TO_GROUP_PUBLIC_INTERIOR",
+    "shared_boundary_area_buffer_m": 0,
+    "owned_terminal_required_for_public_courtyard_entry": false,
+    "shared_entry_count_basis": "PHYSICAL_EXTERNAL_ENTRY_ID_NOT_INTERNAL_FRAGMENT_COUNT",
+    "internal_shared_boundary_segments_count_towards_quota": false,
+    "legal_straight_routing": "PREFER_ADMITTED_DIRECT_OR_PIECEWISE_STRAIGHT_WITH_ENGINEERING_AND_COMPLETE_OBJECTIVE_NONREGRESSION"
+  },
+  "research_boundary_regularization": {
+    "visual_reference_policy": "USER_AUTHORIZED_UNCERTAIN_VISUAL_REFERENCE_REGULARIZATION",
+    "maximum_generic_image_deviation_m": 0.5,
+    "image_uncertainty_is_not_engineering_route_tolerance": true,
+    "explicit_cad_or_survey_geometry_locked": true,
+    "fixed_asset_coordinates_and_owner_ids_unchanged": true,
+    "shared_partition_method": "PERPENDICULAR_TO_CONFIRMED_OUTER_FRONTAGE_ACROSS_CURRENT_RESEARCH_PAIR_UNION",
+    "0008_0009_confirmed_frontage": [
+      [
+        543912.291,
+        3676269.009
+      ],
+      [
+        543927.184,
+        3676256.62
+      ]
+    ],
+    "frontage_crs": "EPSG:32629",
+    "old_inner_endpoint_fixed": false,
+    "existing_fixed_endpoint_exception_automatically_expanded": false,
+    "fresh_admission_and_graph_required": true
+  },
+  "technical_points": {
+    "review_radius_m": 8,
+    "priority_radius_m": 5,
+    "types": [
+      "CHAMBRE"
+    ],
+    "forced_merge": false,
+    "max_pull_span_m": 100
+  },
+  "exceptions": [
+    {
+      "id": "SOURCE_FIXED_0008_ENDPOINT",
+      "scope": "0008所属固定PBO地下末端接入",
+      "approximate_depth_m": 0.15,
+      "general_building_tolerance": false
+    }
+  ],
+  "assumptions": {
+    "greenery_avoidance": false,
+    "greenery_price_penalty": 0,
+    "vertical_height_estimated": false,
+    "installation_permissions_confirmed": false
+  },
+  "objectives": {
+    "COST": "完整土建、光缆、PM、箱盒、技术点费用",
+    "LENGTH": "同一可行条件下的累计光缆长度与去重设施长度之和；不以价格选优或打破平局"
+  },
+  "accounting": {
+    "contingency_fraction": 0,
+    "vat_added": false,
+    "include_indoor": true,
+    "separate_cable_pricing": true,
+    "deduplicate_shared_civil": true,
+    "display_length": "完整LONGUEUR字段总和，与去重施工长度分别披露"
+  },
+  "evidence": {
+    "bind_to_current_design_and_contract": true,
+    "inherited_pass_is_not_current_proof": true,
+    "all_nine_categories_required_before_selection": true,
+    "unknown_attributes_may_remain_disclosed": true,
+    "unreviewed_well_pairs_block_full_constraint_claim": true
+  },
+  "research_surface_classes": {
+    "classes": [
+      "BUILDING",
+      "ROAD",
+      "OPEN_GROUND"
+    ],
+    "scope": "DESIGN_SCOPE_ONLY",
+    "other_land_open_authorization": "USER_EXPLICIT_THREE_CLASS_POLICY",
+    "unknown_evidence_retained": true,
+    "field_verified": false,
+    "osm_role": "POSITION_EXISTENCE_CONNECTIVITY_REFERENCE_NOT_MEASURED_WIDTH",
+    "osm_width_proxy_margin_each_side_m": 0.25,
+    "nonmotor_paths_are_not_motor_carriageway": true,
+    "plan_footprint": "ONE_CONNECTED_FACE_PER_IMB_GROUND_BASELINE_NOT_ROOF_PROJECTION",
+    "whole_facade_reconstruction_is_separate_pending_research": true,
+    "fixed_assets_moved": false
+  },
+  "manual_revision": {
+    "surface_and_passage_editing": true,
+    "immutable_parent_and_new_revision_required": true,
+    "fresh_admission_graph_and_final_route_audit_required": true,
+    "ADD": "LEGAL_CANDIDATE_NOT_FORCED_ROUTE",
+    "BLOCK": "EXACT_INTERSECTION_FORBIDDEN",
+    "authority": "USER_EDIT_NOT_SURVEY_FACT",
+    "no_capacity_or_entry_quota_relaxation": true,
+    "unresolved_evidence_blocks_not_silently_cleared": true
+  }
+}

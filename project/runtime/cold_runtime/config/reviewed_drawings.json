@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "drawings": [
+    {"name": "AGA-Al Baraka TR2", "sha256": "3B842E307EC19C90259A4B176B5A641FCE94D1E5C1B5BF46CB984CEDE89E3CCA", "profile": "semantic_profiles/aga_alb_tr2.yaml"},
+    {"name": "Gorontalo DMPH", "sha256": "557E01413C394421C55709CE94B091793196BEE1EC0452C46F69A72E4E815557", "profile": "semantic_profiles/gorontalo_dmph.yaml"}
+  ]
+}

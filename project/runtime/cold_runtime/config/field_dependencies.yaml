@@ -1,0 +1,31 @@
+version: FIELD-DEPENDENCY-1.0.0
+planned_status: EN PROJET
+default_module:
+  value: 12
+  rule_id: DEFAULT_12_FIBRES_PER_TUBE
+  confidence: 0.55
+planned_property:
+  field: TYPE_PROP
+  value: CONSTRUCTION
+  rule_id: PLANNED_CONSTRUCTION_PROPERTY
+  confidence: 0.55
+material_fields:
+  capacity: CAPACITE
+  module: MODULO
+  tube_count: TUBE_COUNT
+  used: NB_FIBRE_UTIL
+  available: NB_FIBRE_DISP
+code_references:
+  CABLE: [ORIGINE, EXTREMITE]
+  INFRASTRUCTURE: [ORIGINE, EXTREMITE]
+  BOITE: [CODE_PTC, CABLE_AMONT]
+  IMB: [BPE_CODE]
+  ZPM: [REF_PM, REF_SRO]
+dependents:
+  CABLE:
+    ORIGINE: [TYPE_CABLE, CODE, NOM, REF_PM, CODE_INFRA]
+    EXTREMITE: [TYPE_CABLE, CODE, NOM, REF_PM, CODE_INFRA]
+    TYPE_CABLE: [CODE, NOM]
+  INFRASTRUCTURE:
+    ORIGINE: [TYPE_LOG]
+    EXTREMITE: [TYPE_LOG]

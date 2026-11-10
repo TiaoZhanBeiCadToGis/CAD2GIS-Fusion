@@ -5,7 +5,7 @@ from qgis.PyQt import sip
 from qgis.PyQt.QtCore import Qt, QThread, QTimer, pyqtSignal
 from qgis.PyQt.QtWidgets import (QAction, QAbstractItemView, QDockWidget, QLabel,
     QListWidget, QListWidgetItem, QPlainTextEdit, QSplitter, QTabWidget,
-    QToolBar, QVBoxLayout, QWidget)
+    QToolBar, QVBoxLayout, QWidget, QMenu, QToolButton)
 from qgis.core import QgsApplication, QgsProject, QgsVectorLayer
 from qgis.gui import QgsMapToolPan
 
@@ -18,18 +18,23 @@ from .planning import NetworkPlanner
 from .operations import NetworkOperations
 from .publication import DesignPublication
 from .agent_chat import AgentChat
+from .topology_panel import TopologyPanel
+from .cold_design import ColdDesignPanel
+from .imagery import ImageryPanel
+from .multisource import MultisourceRoutingPanel
 from .theme import apply_theme, install_dock_title, set_role
+from .adaptive_layout import AdaptiveTabs,install_topology_popout
 
 
 class DeliveryWorkbench(QDockWidget):
     selectionContextChanged = pyqtSignal(dict)
 
-    def __init__(self, iface, convert_callback, basemap_callback=None, premise_design_callback=None):
+    def __init__(self, iface, convert_callback, basemap_callback=None, premise_design_callback=None, *, ftth_callback=None):
         super().__init__('FiberWeave — 可读，可审，可设计', iface.mainWindow())
         self.setObjectName('FiberWeaveDeliveryWorkbench')
         apply_theme(self)
         self.title_label = install_dock_title(self)
-        self.setMinimumWidth(540)
+        self.setMinimumSize(360,240)
         self.iface, self.canvas = iface, iface.mapCanvas()
         self.premise_design_callback = premise_design_callback
         self.project = QgsProject.instance()
@@ -53,6 +58,7 @@ class DeliveryWorkbench(QDockWidget):
         for key, text, icon, callback in (
             ('convert', '数据接入：CAD 解析与语义映射', 'mActionAddOgrLayer.svg', convert_callback),
             ('open', '打开工程', 'mActionFileOpen.svg', lambda: iface.actionOpenProject().trigger()),
+            ('visualize', '网络可视化', 'mIconTopologyChecker.svg', self.show_topology_visualization),
             ('agent', 'Agent：当前工程对话与受控地图操作', 'mActionTextAnnotation.svg', self.show_agent),
             ('select', '地图选择', 'mActionSelectRectangle.svg', self.activate),
             ('objects', '资产溯源：对象属性与来源证据', 'mActionIdentify.svg', lambda: self.show_page(0)),
@@ -87,6 +93,18 @@ class DeliveryWorkbench(QDockWidget):
                 action.triggered.connect(lambda _checked=False, mode=key: self._basemap(basemap_callback, mode))
                 self.actions[key] = action
                 self.toolbar.addAction(action)
+                if key == 'satellite':
+                    action.setText('卫星地图')
+                    action.setToolTip('卫星地图：点击显示Google，右侧箭头选择Google或Esri在线影像')
+                    menu = QMenu(self.toolbar)
+                    for source_mode, source_text, source_name in [('satellite', 'Google 卫星影像', 'google'), ('esri', 'Esri 卫星影像', 'esri')]:
+                        source_action = menu.addAction(source_text)
+                        source_action.setObjectName('FiberWeave_basemap_' + source_name)
+                        source_action.triggered.connect(lambda _checked=False, mode=source_mode: self._basemap(basemap_callback, mode))
+                    action.setMenu(menu)
+                    button = self.toolbar.widgetForAction(action)
+                    button.setPopupMode(QToolButton.MenuButtonPopup)
+                    button.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
         self.summary = QLabel()
         body = QWidget()
         layout = QVBoxLayout(body)
@@ -96,7 +114,7 @@ class DeliveryWorkbench(QDockWidget):
         self.status.setWordWrap(True)
         set_role(self.status, 'status')
         layout.addWidget(self.status)
-        self.tabs = QTabWidget()
+        self.tabs = AdaptiveTabs(window_parent=iface.mainWindow())
         self.object_list = QListWidget()
         self.object_list.setSelectionMode(QAbstractItemView.ExtendedSelection)
         self.object_list.itemSelectionChanged.connect(self._list_selected)
@@ -125,6 +143,41 @@ class DeliveryWorkbench(QDockWidget):
         self.tabs.addTab(self.publication, '交付')
         self.agent = AgentChat(self)
         self.tabs.addTab(self.agent, 'Agent')
+        self.topology = TopologyPanel(self)
+        self.topology_popout = install_topology_popout(self.topology,iface.mainWindow())
+        self.tabs.addTab(self.topology, '拓扑')
+        self.cold = ColdDesignPanel(self)
+        self.tabs.addTab(self.cold, '历史设计回查')
+        self.imagery = ImageryPanel(self)
+        self.tabs.addTab(self.imagery, '影像')
+        self.multisource = MultisourceRoutingPanel(self)
+        self.tabs.addTab(self.multisource, '多源通行设计')
+        if ftth_callback is not None:
+            from .ftth_entry import FtthEntry
+            self.ftth_entry = FtthEntry(ftth_callback, self)
+            self.tabs.addTab(self.ftth_entry, 'FTTH工程绘制')
+            action = QAction(QgsApplication.getThemeIcon('/mActionAddPoint.svg'), 'FTTH工程绘制', self)
+            action.setObjectName('FiberWeave_ftth')
+            action.triggered.connect(lambda _checked=False: ftth_callback())
+            self.actions['ftth'] = action
+            self.toolbar.addAction(action)
+            button = self.toolbar.widgetForAction(action)
+            if button is not None:
+                button.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+        self.cold.start.setEnabled(False)
+        self.cold.start.setText('旧地表入口已归档，请使用多源通行设计')
+        for key,text,icon,panel in [('cold','多源通行设计','mActionAddPolyline.svg',self.multisource),('imagery','影像管理','mActionAddRasterLayer.svg',self.imagery)]:
+            action=QAction(QgsApplication.getThemeIcon('/'+icon),text,self)
+            action.triggered.connect(lambda _checked=False,p=panel: (self.show(),self.tabs.setCurrentWidget(p)))
+            self.actions[key]=action;self.toolbar.addAction(action)
+            button=self.toolbar.widgetForAction(action)
+            if button is not None:button.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+
+        self.planner.analysisReady.connect(self.topology.set_design_result)
+        self.planner.analysisInvalidated.connect(self.topology.invalidate_design)
+        visual_button = self.toolbar.widgetForAction(self.actions['visualize'])
+        if visual_button is not None:
+            visual_button.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
         self.tabs.currentChanged.connect(self._page_changed)
         from .map_guide import MapGuide
         self.map_guide = MapGuide(self)
@@ -146,6 +199,7 @@ class DeliveryWorkbench(QDockWidget):
         self.toolbar.setVisible(visible)
         self.map_guide.setVisible(visible)
         if not visible:
+            self.topology.suspend()
             self.clear_selection()
             self.hide()
 
@@ -238,7 +292,7 @@ class DeliveryWorkbench(QDockWidget):
                 self.issue_details.setPlainText('问题直接来自本次转换审核报告；点击可定位的条目查看对应对象。')
         except (ValueError, OSError, KeyError, TypeError) as error:
             self.ready = False
-            self.status.setText(str(error))
+            self.status.setText('转换/编辑上下文：'+str(error)+'\n场勘新设计与影像页可独立使用。')
             self.object_details.setPlainText('尚未加载可检查的转换结果。')
             self.issue_details.clear()
         self._set_actions()
@@ -258,6 +312,7 @@ class DeliveryWorkbench(QDockWidget):
         spatial = self.ready and self.delivery['map_allowed']
         self.actions['convert'].setEnabled(not self.busy)
         self.actions['open'].setEnabled(not self.busy)
+        self.actions['visualize'].setEnabled(not self.busy)
         for key in ('select', 'extent'):
             self.actions[key].setEnabled(bool(spatial))
         self.actions['objects'].setEnabled(self.ready)
@@ -289,12 +344,25 @@ class DeliveryWorkbench(QDockWidget):
 
     def _page_changed(self, _index):
         # The chat has its own compact, expandable project context.
-        self.status.setVisible(self.tabs.currentWidget() is not self.agent)
+        self.status.setVisible(self.tabs.currentWidget() not in (self.agent, self.topology))
+        if self.tabs.currentWidget() is self.topology:
+            self.topology.resume()
+            if self.topology.task is None and (self.topology.view is None or self.topology.stale):
+                self.topology.refresh_current()
 
     def show_agent(self):
         self.show()
         self.raise_()
         self.tabs.setCurrentWidget(self.agent)
+
+    def show_topology_visualization(self):
+        self.toolbar.show()
+        self.topology.resume()
+        self.show()
+        self.raise_()
+        self.tabs.setCurrentWidget(self.topology)
+        if self.topology.task is None and (self.topology.view is None or self.topology.stale):
+            self.topology.refresh_current()
 
     def activate(self, checked=True):
         if not checked:
@@ -411,11 +479,18 @@ class DeliveryWorkbench(QDockWidget):
         self.selectionContextChanged.emit(self.agent_snapshot())
 
     def closeEvent(self, event):
+        self.topology.suspend()
         self.editor.stop_tools()
         self.clear_selection()
         super().closeEvent(event)
 
     def dispose(self):
+        self.topology_popout.close()
+        self.tabs.restore_all()
+        self.multisource.dispose()
+        self.cold.dispose()
+        self.imagery.dispose()
+        self.topology.dispose()
         self.map_guide.dispose()
         self.agent.dispose()
         self.publication.dispose()

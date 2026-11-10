@@ -1,0 +1,5 @@
+# Compatibility entry point: reusable family plus separately SHA256-authorized project facts.
+schema_version: 2
+kind: composition
+family: ../profile_families/building_access.yaml
+project_facts: ../project_facts/aga_alb_tr2.yaml

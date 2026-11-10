@@ -1,6 +1,10 @@
 <p align="center"><img src="docs/assets/fiberweave.svg" width="64" alt="FiberWeave" /></p>
 
-# FiberWeave 1.4.0
+# FiberWeave
+
+**QGIS 插件 1.6.0 · 网站发行包 1.4.0**
+
+QGIS新版增加统一的FTTH工程绘制入口，包含现有多源通行设计运行代码。支持设备放置、承载和光缆绘制、关系配置、联动编辑、校验保存及撤销重做。安装包、功能范围和验证边界见 [1.6.0发布说明](docs/releases/FiberWeave-1.6.0.md)。大型样例影像与模型权重不包含在插件代码包中，已有项目数据保持独立。
 
 **可读，可审，可设计。** 面向通信基础设施的 CAD-to-GIS 工程工作台：把历史图纸中的设备、光缆、服务范围与来源证据组织成可查询、可复核、可继续设计的 GIS 工程。
 

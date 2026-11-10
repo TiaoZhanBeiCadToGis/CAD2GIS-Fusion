@@ -1,0 +1,55 @@
+schema_version: "1.0"
+project_code: EJA01-MRJ01
+
+# The competition reference delivery is intentionally external to Git.
+reference_root:
+  environment_variable: CAD2GIS_EJA01_MRJ01_REFERENCE_ROOT
+  repository_relative_candidates:
+    - ../组委会提供资料/赛题一/赛题一/GIS组逆向工程参考/Plan_de_récolement/EJA01_Livrables-optiques/EJA01-MRJ01
+
+gis:
+  path_from_reference_root: ../../Shape
+  layers:
+    cable: CABLE
+    splice_enclosure: BOITE
+  fields:
+    cable_code: CODE
+    origin: ORIGINE
+    extremity: EXTREMITE
+    capacity: CAPACITE
+    gis_used: NB_FIBRE_U
+    gis_available: NB_FIBRE_D
+    pm_reference: REF_PM
+    splice_count: NB_SPLICES
+
+workbooks:
+  routes_optiques: EJA01_MRJ01_Routes_Optiques.xlsx
+  plans_de_boite: EJA01_MRJ01_Plans_de_Boite.xlsx
+  plan_de_baie: EJA01_MRJ01_Plan_de_Baie.xlsx
+  synoptique: EJA01_MRJ01_Synoptique.xlsx
+
+fibre_model:
+  default_fibres_per_tube: 12
+  default_value_evidence_status: ASSUMED_STANDARD
+  unknown_never_means_available: true
+  explicit_splice_rows_required: true
+  preserve_source_conflicts: true
+
+automatic_connection_exclusions:
+  - pattern: "CTR-*"
+    reason: Transport-cable numbering alone is not evidence of a fibre splice.
+  - pattern: "*-1017"
+    reason: Similar consecutive cable identifiers remain separate physical cables unless a source row proves a connection.
+  - pattern: "*-1018"
+    reason: Similar consecutive cable identifiers remain separate physical cables unless a source row proves a connection.
+  - pattern: "ORIGINE==EXTREMITE_BY_NAME_ONLY"
+    reason: Similar BOITE and CABLE suffixes are search hints, not topology facts.
+
+publication:
+  keep_existing_eight_layers: true
+  topology_package_directory: topology
+  interfaces:
+    - shared_query
+    - fastapi_read_only
+    - qgis_read_only
+    - web_read_only

@@ -1,0 +1,301 @@
+# CAD2GIS 全局配置
+# 加载优先级：本文件 → 环境变量覆盖 → 命令行参数覆盖
+
+# ── 坐标系 ──
+# 透传策略：默认 null 不做重投影，沿用输入图纸原坐标系，由甲方自主重投影适配。
+# source_epsg: null=不声明/沿用输入原坐标；按工程指定真实 CRS（如 中国4547/摩洛哥4326）
+#              仅用于 SOURCE_CRS 元字段声明 + 显式 reproject 时作源 CRS
+# target_epsg: null=不转换；显式指定（如 4326）则重投影到目标 CRS
+source_epsg: null
+target_epsg: null
+
+# ── 预处理 ──
+merge_tolerance: 0.01       # 断线连接的端点距离阈值（图层单位）
+topology_tolerance: 0.01    # 拓扑构建的端点聚类阈值
+
+# 可选融合审计：只生成统计/报告/预览，不修改正式业务要素。
+fusion_audit:
+  enabled: false
+  relation_tolerance: 0.01
+# 线端点→设备点 CODE 匹配容差 + 6.6 端点重合检查容差（共用，自洽不误报）
+# 赛方成品理想 0.001（端点精确重合），CAD 输入绘制误差大默认 1.0 米；精确输入可调回 0.001
+endpoint_link_tolerance: 1.0
+
+# 线 buffer 搜索设备半径(#62):沿整条线搜设备 CODE,解决 CAD 制图误差。
+# 独立于 endpoint_link_tolerance,不牵连 design_checker 6.6 容差。
+device_search_radius: 25.0
+
+# Named TOPOLOGY paper layouts define logical network membership. Physical
+# coordinates are still read from Modelspace; distance remains the last
+# fallback after layout/component, source-handle and block-boundary evidence.
+topology_layout_framework:
+  line_join_tolerance: 0.05
+  device_join_distance: 8.0
+
+# ── 内部审计阈值（不会写入最终八层 GPKG/QGIS）──
+# Morocco clean-delivery 会对可唯一解析的符号边界偏差直接修复；这些参数
+# 仅保留给非交付模式的候选诊断，绝不产生最终 TOPOLOGY_GAP 图层。
+semantic_enrichment:
+  topology_gap_max_distance: 25.0
+  topology_gap_exact_tolerance: 0.01
+  topology_gap_ambiguity_margin: 1.0
+
+# ── 有效自动率提升（对象级候选优先）──
+# profile=auto 只负责选择候选规则集，不会自动改 CRS 或直接晋级规则。
+auto_rate_profile: "auto"
+auto_rate:
+  enabled: true
+  object_assembly_enabled: true
+  object_assembly_tolerance: 0.05
+  geometry_enabled: true
+  spatial_enabled: true
+  topology_enabled: true
+  llm_context_enabled: true
+  # A/B/C 默认只输出复核候选。人工冻结集达标前不得打开自动晋级。
+  promote_verified_candidates: false
+  context_endpoint_radius: 25.0
+  component_layer_patterns:
+    - "\\bFDT\\s+STRUCTURE\\b"
+    - "\\bFAT\\s+SP\\b"
+    - "\\bFDT\\s+SP\\b"
+    - "\\bFAT\\s+AREA(?:\\s+FDT\\s+\\d+)?\\b"
+
+# Drawing-profile layout rules. These are intentionally separate from the
+# global semantic rules: Indonesian FDT/FAT detail layers reuse business words
+# for splicing sheets and information frames, while Morocco uses those words
+# for real network objects.
+# Family-specific selectors are loaded only after source contract detection.
+drawing_profiles: {}
+
+# ── Evidence capability planning ──
+# These defaults describe what the generic engine is allowed to inspect.  A
+# drawing profile may authorize a capability and supply selectors/tolerances,
+# but no country or profile name selects a complete conversion pipeline.
+capabilities:
+  terminal_building_service: {mode: auto, authorized: false}
+  homepass_area_service: {mode: auto, authorized: false}
+  rooted_optical_network: {mode: auto, authorized: false}
+  support_colocation: {mode: auto, authorized: false}
+  carrier_network: {mode: auto, authorized: false}
+  legend_codebook: {mode: auto, authorized: false}
+  project_participants: {mode: auto, authorized: false}
+  service_zone_hierarchy: {mode: auto, authorized: false}
+  address_context: {mode: auto, authorized: false}
+  schematic_fibre_allocation: {mode: auto, authorized: false}
+  multidimensional_classification: {mode: auto, authorized: false}
+
+capability_planning:
+  # Shadow mode records the planned decisions while verified legacy
+  # executors still run. Profiles enable strict equality only after their
+  # capability report is proven equivalent.
+  enforce_shadow_equivalence: false
+  execute_plan: false
+
+# ── 语义映射 ──
+confidence_threshold: 0.6   # 低置信度阈值，低于此值触发LLM [STD-15]
+annotation_max_distance: 5.0  # 标注空间关联的最大搜索距离（图层单位）
+# CODE(实例编号)前缀白名单。旧泛正则误收 Distribution 等英文单词假码,
+# 2026-07-24 改白名单(摩洛哥 AGA 实测:PBO 箱体 + PB0 变体)。换数据前缀不同时改这里,不改代码。
+# 留空 [] → 用 cad2gis/utils.py 的 DEFAULT_CODE_PREFIXES 默认值
+code_prefixes: ["PBO", "PB0", "PM", "BPE", "BPI", "PTO", "CDI", "BAT"]
+
+# ── 主动学习 ──
+active_learning_batch_size: 50  # 每次展示给人工审核的样本数
+
+# ── LLM配置 ──
+# API Key等敏感信息通过环境变量读取，不在此文件中配置
+# OPENAI_API_KEY: 从 .env 文件读取
+# OPENAI_BASE_URL: 从 .env 文件读取
+# OPENAI_MODEL: 从 .env 文件读取
+llm_model: "gpt-3.5-turbo"
+llm_base_url: "https://api.openai.com/v1"
+llm_api_key: ""             # 留空则从环境变量读取
+# ── LLM 缓存 [移植队友签名分组缓存] ──
+# 按 (model, prompt) sha256 签名缓存解析结果,同签名复用,省 token 省调用。
+# 内存层(进程内 dict)+ 磁盘层(JSON 持久化,跨运行复用)。缓存不入库。
+llm_cache_enabled: true
+llm_cache_path: "config/llm_cache.json"
+
+# ── 输出 ──
+output_format: "geojson"    # geojson / gpkg / shapefile
+
+# Generic telecom clean-delivery settings. Drawing identity, project code and
+# human confirmations belong in explicit semantic profile overlays; FDT→SITE
+# is a global telecom identity rule and must not depend on a sample drawing.
+telecom_delivery:
+  schematic_detection: true
+  schematic_title_padding_ratio: 0.03
+  clean_eight_layer_output: true
+  region_code: ""
+  topology_snap_distance: 8.0
+  # Source cable endpoints touching an FDT footprint belong to that SITE.
+  # Preserve the original ports as evidence, then converge the optical graph
+  # on one logical SITE point for network analysis and QGIS display.
+  fdt_port_contact_tolerance: 0.75
+  pbo_to_cable_distance: 8.0
+  ptech_to_infrastructure_distance: 1.5
+  # 仅修复同一命名 TOPOLOGY 框架、同一语义网络中的 CAD 微小断口。
+  network_micro_gap_tolerance: 0.05
+  network_retrace_anchor_tolerance: 1.5
+  network_retrace_corridor_tolerance: 2.0
+  # BOITE.CODE_PTC 仅由唯一近邻且带源编号的电杆回填；无编号/歧义只留审计状态。
+  boite_to_pole_distance: 1.0
+  pole_support_ambiguity_margin: 0.25
+  # 源块外框明确重合时，允许 BOITE/PTECH 在已关联光缆上收敛为同一点。
+  boite_pole_mount_snap_distance: 8.0
+  # 图纸能力默认关闭；只有画像确认 FAT/电杆共位关系时才启用。
+  require_fat_ptech_colocation: false
+  fat_ptech_distance: 15.0
+  # 重描线路折叠同样是图纸能力，不能按国家自动启用。
+  collapse_retraced_network_routes: false
+  emit_ptech_review_candidates: true
+  # 光缆穿过 BOITE 时只输出复核拆分候选，不直接改写正式 CABLE。
+  cable_split_review_tolerance: 0.05
+  zone_frame_minimum_area: 1000.0
+  # 物理服务区边界层：单张 TR 图纸仅绘制自身 SRO 足迹（闭合线环，如 "outline"），
+  # 组装成 ZPM 面；父级 NRO 不在本图，不再从图框/图例框强行推断。
+  service_boundary_layer: "outline"
+  # 当前两份交付按 GIS 组既定“单项目区码 + 服务边界”规则恢复 ZPM/ZNRO。
+  # 通用边框必须先通过 >=80% 业务锚点覆盖校验；推导面、补齐的父/子面及
+  # 内部区码均保留 PENDING/INFERRED_REVIEW，不冒充运营商已确认边界。
+  promote_validated_service_zones: false
+  complete_service_zone_pair: false
+  assign_internal_zone_region_codes: false
+  identifier_annotation_distance: 8.0
+  # 服务关系解析先看图纸结构证据，不按国家名称硬分支。默认 auto 只有在
+  # “标注 + 服务区域 + 对应设备”三类证据齐全时才运行相应解析器。
+  service_resolution_strategy: "auto"
+  homepass_annotation_layers: ["Home Number"]
+  homepass_area_layers: ["FAT AREA FDT 1"]
+  homepass_service_boite_types: ["FAT"]
+  homepass_area_boite_tolerance: 8.0
+  # 开放多段线闭合属于图纸级例外；通用默认禁止，避免把任意线框变成区域。
+  homepass_allow_ordered_open_area_closure: false
+  # 正式 IMB CODE 只能在具体图纸画像提供已批准前缀时生成。
+  homepass_code_prefix: ""
+  # IMM 文字必须与建筑边界面及该面最后一个服务 PBO 同时匹配。
+  # 原始 IMM 编号保存在 ORIGINAL_ID，正式 IMB CODE 另行标准化。
+  building_boundary_layer: "outline"
+  building_boundary_precision_grid: 0.6
+  building_boite_route_tolerance: 0.25
+  building_terminal_margin: 0.5
+  building_root_connection_tolerance: 0.75
+  building_label_boundary_tolerance: 0.6
+  building_service_boite_types: ["PBO"]
+  # 未满足建筑面/服务终端证据的图纸仍不把 Imm 文字中心当建筑几何。
+  derive_immeubles_from_text: false
+  auto_use_embedded_crs: true
+  auto_reproject_embedded_crs: true
+  basemap_target_epsg: 4326
+
+# 多维分类只补充有来源或根树证据支持的字段，不改变身份和几何。
+multidimensional_classification:
+  enabled: true
+  contract: "config/multidimensional_classification.yaml"
+
+# ── 文字模式规则 ──
+# 这些规则在 default_rules.json 中详细定义
+# 此处仅列出分类关键词示例
+text_pattern_categories:
+  capacity: "\\d+芯"
+  feature_name: "基站|机房|光交箱|配电站|分光箱|光缆"
+  specification: "[A-Z]+-\\d+[A-Z]?\\d*"
+  id_number: "[A-Z]+[-]?\\d{3,}"
+  structure: "砖|混凝土|钢结构|木"
+  floor: "\\d+层"
+
+# ── 闭合多段线→面决策规则 [STD-07] ──
+closed_to_polygon_rules:
+  # 图层名包含以下关键词时，闭合线自动转为面
+  layer_keywords:
+    - "建筑"
+    - "机房"
+    - "用地"
+    - "房屋"
+    - "区域"
+    - "边界"
+  # 面积阈值（平方米），超过此值的闭合线自动转面
+  area_threshold: 50.0
+
+# ── 标准分类体系（YSDM 要素代码）──
+# 完整覆盖 layer_mapping.csv / encoding_mapping.csv / default_rules.json 出现的全部 target_code。
+# 供 semantic_mapper._resolve_feature_name(code→name) 与 llm_engine 标准体系prompt使用。
+#
+# ★ 编码结构说明（[STD-02] 复核结论 2026-07-20）：
+#   - target_code 为 7 位要素代码，前缀 41/42/43 约定 Point/Line/Polygon；
+#   - **几何类型以 ext_code 独立字段为权威来源**，不依赖编码末位；
+#   - 编码末位为历史子类标识，与 ext_code 不严格对齐（如线码 4203011 末位1、
+#     面码 4303013 末位3，均不等于其 ext_code）。development-standards.md STD-02
+#     已据此修正措辞。
+#   两套编码体系并存：
+#   (A) YSDM 通信要素代码（本项目主体系）：41/42/43 前缀，ext_code 见下。
+#   (B) GB/T 基础地理信息代码（encoding_mapping 的非通信要素）：ext_code=编码末位，
+#       如 3101013 末位3、1101021 末位1。geometry 按地物语义判定（房屋=面、三角点=点）。
+standard_categories:
+  # ── 点状要素 (Point) ──
+  - code: "4101000"
+    name: "未分类点"
+    ext_code: 0
+    geometry: "Point"            # geometry_pattern Point 回退专用 [STD-02 ext=0 NO_DETAIL]
+  - code: "4101011"
+    name: "楼宇"
+    ext_code: 1
+    geometry: "Point"            # IMB=IMMEUBLE 楼宇/建筑（基站归 SITE 4102011）
+  - code: "4102011"
+    name: "站点"
+    ext_code: 1
+    geometry: "Point"            # SITE 局站（基站为 SITE 子类）
+  - code: "4103011"
+    name: "箱体"
+    ext_code: 1
+    geometry: "Point"            # BOITE=BOITIER 通用箱体（PM/PBO/BPE 子类由 TYPE 字段区分）
+  - code: "4104011"
+    name: "技术点"
+    ext_code: 1
+    geometry: "Point"            # PTECH 人井/电杆/管孔
+  - code: "4105011"
+    name: "分光箱"
+    ext_code: 1
+    geometry: "Point"            # 分光器/分光箱(PBO)
+  - code: "1101021"
+    name: "三角点"
+    ext_code: 1
+    geometry: "Point"            # GB/T 测量控制点
+  - code: "2020011"
+    name: "高程点"
+    ext_code: 1
+    geometry: "Point"            # GB/T 地貌高程点
+  - code: "3805011"
+    name: "路灯"
+    ext_code: 1
+    geometry: "Point"            # GB/T 市政设施
+  # ── 线状要素 (LineString) ──
+  - code: "4202012"
+    name: "未分类线"
+    ext_code: 3
+    geometry: "LineString"       # geometry_pattern 兜底
+  - code: "4203011"
+    name: "光缆"
+    ext_code: 3
+    geometry: "LineString"       # CABLE 光缆段
+  - code: "4204011"
+    name: "管道"
+    ext_code: 3
+    geometry: "LineString"       # INFRASTRUCTURE 管道
+  # ── 面状要素 (Polygon) ──
+  - code: "4303013"
+    name: "机房"
+    ext_code: 7
+    geometry: "Polygon"          # 闭合建筑轮廓/机房（建筑物 geometry 回退亦归此）
+  - code: "4304011"
+    name: "SRO片区"
+    ext_code: 7
+    geometry: "Polygon"          # ZPM=ZONE SRO（字段 REF_SRO；PM范围图层亦归此）
+  - code: "4305011"
+    name: "NRO片区"
+    ext_code: 7
+    geometry: "Polygon"          # ZNRO=ZONE NRO（OLT范围图层亦归此）
+  - code: "3101013"
+    name: "一般房屋"
+    ext_code: 3
+    geometry: "Polygon"          # GB/T 居民地房屋（ext=末位3，GB/T 体系例外）

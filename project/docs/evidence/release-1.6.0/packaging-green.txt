@@ -1,0 +1,10 @@
+test_concurrent_entrypoint_or_protected_edits_refuse_before_writes (test_packaging.PackagingTests.test_concurrent_entrypoint_or_protected_edits_refuse_before_writes) ... ok
+test_concurrent_solver_edit_refuses_even_if_entrypoint_unchanged (test_packaging.PackagingTests.test_concurrent_solver_edit_refuses_even_if_entrypoint_unchanged) ... ok
+test_only_extension_files_and_hooks_change_idempotently (test_packaging.PackagingTests.test_only_extension_files_and_hooks_change_idempotently) ... ok
+test_missing_ftth_schema_fails_before_archive_is_written (test_release_archive.ReleaseTests.test_missing_ftth_schema_fails_before_archive_is_written) ... ok
+test_real_archive_contains_ftth_and_solver_from_canonical_sources (test_release_archive.ReleaseTests.test_real_archive_contains_ftth_and_solver_from_canonical_sources) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 24.549s
+
+OK

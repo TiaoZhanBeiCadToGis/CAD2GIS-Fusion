@@ -1,0 +1,1428 @@
+{
+  "SITE": {
+    "CODE": {
+      "type": "Text",
+      "width": 20,
+      "precision": 0,
+      "dbf_name": "CODE",
+      "required": true,
+      "description": "技术站点编码",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "REF_PLAQUE": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "REF_PLAQUE",
+      "required": true,
+      "description": "归属面板编码",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "REF_NRO": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "REF_NRO",
+      "required": true,
+      "description": "归属NRO编码",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "TYPE": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "TYPE",
+      "required": true,
+      "description": "类型",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "FABRIQUANT": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "FABRIQUANT",
+      "required": true,
+      "description": "光缆厂商编号",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "REF_PRODUIT": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "REF_PRODUI",
+      "required": false,
+      "description": "产品型号",
+      "metadata_source": "corrected_by_4dataset_consensus",
+      "storage_fallback": false
+    },
+    "MODE_POSE": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "MODE_POSE",
+      "required": true,
+      "description": "站点安装方式",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "STATUT": {
+      "type": "Text",
+      "width": 30,
+      "precision": 0,
+      "dbf_name": "STATUT",
+      "required": true,
+      "description": "部署状态",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "PROPRIETAIRE": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "PROPRIETAI",
+      "required": true,
+      "description": "产权方",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "GESTIONNAIRE": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "GESTIONNAI",
+      "required": true,
+      "description": "管理方",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "ADRESSSE": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "ADRESSSE",
+      "required": true,
+      "description": "站点附近地址",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "COMMUNE": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "COMMUNE",
+      "required": true,
+      "description": "市镇",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "CODE_POSTAL": {
+      "type": "Integer",
+      "width": 5,
+      "precision": 0,
+      "dbf_name": "CODE_POSTA",
+      "required": true,
+      "description": "邮政编码",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "X": {
+      "type": "Double",
+      "width": 24,
+      "precision": 15,
+      "dbf_name": "X",
+      "required": true,
+      "description": "地理坐标X",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": true
+    },
+    "Y": {
+      "type": "Double",
+      "width": 24,
+      "precision": 15,
+      "dbf_name": "Y",
+      "required": true,
+      "description": "地理坐标Y",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": true
+    },
+    "COMMENT": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "COMMENT",
+      "required": false,
+      "description": "备注信息",
+      "metadata_source": "corrected_by_4dataset_consensus",
+      "storage_fallback": false
+    }
+  },
+  "BOITE": {
+    "CODE": {
+      "type": "Text",
+      "width": 30,
+      "precision": 0,
+      "dbf_name": "CODE",
+      "required": true,
+      "description": "光箱编码",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "CODE_PTC": {
+      "type": "Text",
+      "width": 30,
+      "precision": 0,
+      "dbf_name": "CODE_PTC",
+      "required": true,
+      "description": "光箱安装技术点编码",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "REF_PLAQUE": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "REF_PLAQUE",
+      "required": true,
+      "description": "归属面板编码",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "REF_NRO": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "REF_NRO",
+      "required": true,
+      "description": "归属NRO编码",
+      "metadata_source": "corrected_by_4dataset_consensus",
+      "storage_fallback": false
+    },
+    "REF_PM": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "REF_PM",
+      "required": true,
+      "description": "归属PM编码",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "TYPE": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "TYPE",
+      "required": true,
+      "description": "箱体类型",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": true
+    },
+    "TYPE_STRUCTURE": {
+      "type": "Text",
+      "width": 30,
+      "precision": 0,
+      "dbf_name": "TYPE_STRUC",
+      "required": true,
+      "description": "传输网络/分配网络",
+      "metadata_source": "corrected_by_4dataset_consensus",
+      "storage_fallback": true
+    },
+    "MODE_POSE": {
+      "type": "Text",
+      "width": 30,
+      "precision": 0,
+      "dbf_name": "MODE_POSE",
+      "required": true,
+      "description": "安装方式",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "CAPACITE": {
+      "type": "Integer",
+      "width": 3,
+      "precision": 0,
+      "dbf_name": "CAPACITE",
+      "required": true,
+      "description": "箱体总熔接容量",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "NB_LOGEMENT": {
+      "type": "Integer",
+      "width": 10,
+      "precision": 0,
+      "dbf_name": "NB_LOGEMEN",
+      "required": false,
+      "description": "可接入住户数",
+      "metadata_source": "corrected_by_4dataset_consensus",
+      "storage_fallback": false
+    },
+    "NB_SPLICES": {
+      "type": "Integer",
+      "width": 3,
+      "precision": 0,
+      "dbf_name": "NB_SPLICES",
+      "required": false,
+      "description": "熔接数量",
+      "metadata_source": "corrected_by_4dataset_consensus",
+      "storage_fallback": false
+    },
+    "NB_FIBRE_UTIL": {
+      "type": "Integer",
+      "width": 3,
+      "precision": 0,
+      "dbf_name": "NB_FIBRE_U",
+      "required": true,
+      "description": "光纤总数",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "FABRIQUANT": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "FABRIQUANT",
+      "required": true,
+      "description": "厂商编号",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "REF_BPE": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "REF_BPE",
+      "required": true,
+      "description": "产品型号",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "NB_CASSETTES_MAX": {
+      "type": "Integer",
+      "width": 3,
+      "precision": 0,
+      "dbf_name": "NB_CASSETT",
+      "required": true,
+      "description": "最大托盘容纳数量",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "CABLE_AMONT": {
+      "type": "Text",
+      "width": 20,
+      "precision": 0,
+      "dbf_name": "CABLE_AMON",
+      "required": true,
+      "description": "上游/入箱光缆编号",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "STATUT": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "STATUT",
+      "required": true,
+      "description": "部署状态",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "PROPRIETAIRE": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "PROPRIETAI",
+      "required": true,
+      "description": "产权方",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "GESTIONNAIRE": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "GESTIONNAI",
+      "required": true,
+      "description": "管理方",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "ADRESSSE": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "ADRESSSE",
+      "required": true,
+      "description": "箱体附近地址",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "VILLE": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "VILLE",
+      "required": true,
+      "description": "城市",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "CODE_POSTAL": {
+      "type": "Integer",
+      "width": 5,
+      "precision": 0,
+      "dbf_name": "CODE_POSTA",
+      "required": true,
+      "description": "邮政编码",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "X": {
+      "type": "Double",
+      "width": 24,
+      "precision": 15,
+      "dbf_name": "X",
+      "required": true,
+      "description": "地理坐标X",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": true
+    },
+    "Y": {
+      "type": "Double",
+      "width": 24,
+      "precision": 15,
+      "dbf_name": "Y",
+      "required": true,
+      "description": "地理坐标Y",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": true
+    },
+    "COMMENT": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "COMMENT",
+      "required": false,
+      "description": "备注信息",
+      "metadata_source": "corrected_by_4dataset_consensus",
+      "storage_fallback": false
+    }
+  },
+  "PTECH": {
+    "CODE": {
+      "type": "Text",
+      "width": 30,
+      "precision": 0,
+      "dbf_name": "CODE",
+      "required": true,
+      "description": "技术点标识",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "NOM": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "NOM",
+      "required": true,
+      "description": "现场/业主数据库中的名称",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "REF_PLAQUE": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "REF_PLAQUE",
+      "required": true,
+      "description": "归属面板编码",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "TYPE": {
+      "type": "Text",
+      "width": 30,
+      "precision": 0,
+      "dbf_name": "TYPE",
+      "required": true,
+      "description": "技术点类型",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "NATURE": {
+      "type": "Text",
+      "width": 30,
+      "precision": 0,
+      "dbf_name": "NATURE",
+      "required": true,
+      "description": "技术点性质",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "HAUTEUR_APPUI": {
+      "type": "Double",
+      "width": 11,
+      "precision": 3,
+      "dbf_name": "HAUTEUR_AP",
+      "required": false,
+      "description": "支撑高度(米)",
+      "metadata_source": "corrected_by_4dataset_consensus",
+      "storage_fallback": true
+    },
+    "TYPE_APPUI": {
+      "type": "Text",
+      "width": 10,
+      "precision": 0,
+      "dbf_name": "TYPE_APPUI",
+      "required": true,
+      "description": "支撑类型",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "EFFORT_APPUI": {
+      "type": "Double",
+      "width": 11,
+      "precision": 3,
+      "dbf_name": "EFFORT_APP",
+      "required": false,
+      "description": "支撑额定拉力(daN)",
+      "metadata_source": "corrected_by_4dataset_consensus",
+      "storage_fallback": true
+    },
+    "NB_BOITIERS": {
+      "type": "Integer",
+      "width": 10,
+      "precision": 0,
+      "dbf_name": "NB_BOITIER",
+      "required": false,
+      "description": "技术点内箱体数量",
+      "metadata_source": "corrected_by_4dataset_consensus",
+      "storage_fallback": true
+    },
+    "STATUT": {
+      "type": "Text",
+      "width": 30,
+      "precision": 0,
+      "dbf_name": "STATUT",
+      "required": true,
+      "description": "部署状态",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "PROPRIETAIRE": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "PROPRIETAI",
+      "required": true,
+      "description": "产权方",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "GESTIONNAIRE": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "GESTIONNAI",
+      "required": true,
+      "description": "管理方",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "ADRESSSE": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "ADRESSSE",
+      "required": true,
+      "description": "箱体附近地址",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "VILLE": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "VILLE",
+      "required": true,
+      "description": "城市",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "CODE_POSTAL": {
+      "type": "Integer",
+      "width": 5,
+      "precision": 0,
+      "dbf_name": "CODE_POSTA",
+      "required": true,
+      "description": "邮政编码",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "X": {
+      "type": "Double",
+      "width": 24,
+      "precision": 15,
+      "dbf_name": "X",
+      "required": true,
+      "description": "地理坐标X",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": true
+    },
+    "Y": {
+      "type": "Double",
+      "width": 24,
+      "precision": 15,
+      "dbf_name": "Y",
+      "required": true,
+      "description": "地理坐标Y",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": true
+    },
+    "COMMENT": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "COMMENT",
+      "required": false,
+      "description": "备注信息",
+      "metadata_source": "corrected_by_4dataset_consensus",
+      "storage_fallback": false
+    }
+  },
+  "IMB": {
+    "CODE": {
+      "type": "Text",
+      "width": 30,
+      "precision": 0,
+      "dbf_name": "CODE",
+      "required": true,
+      "description": "地址唯一编码",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "REF_PLAQUE": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "REF_PLAQUE",
+      "required": true,
+      "description": "归属面板编码",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "REGION": {
+      "type": "Text",
+      "width": 100,
+      "precision": 0,
+      "dbf_name": "REGION",
+      "required": true,
+      "description": "大区名称",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "PROVINCE": {
+      "type": "Text",
+      "width": 100,
+      "precision": 0,
+      "dbf_name": "PROVINCE",
+      "required": true,
+      "description": "省份名称",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "VILLE": {
+      "type": "Text",
+      "width": 100,
+      "precision": 0,
+      "dbf_name": "VILLE",
+      "required": true,
+      "description": "城市名称",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "COMMUNE": {
+      "type": "Text",
+      "width": 100,
+      "precision": 0,
+      "dbf_name": "COMMUNE",
+      "required": true,
+      "description": "市镇名称",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "QUARTIER": {
+      "type": "Text",
+      "width": 100,
+      "precision": 0,
+      "dbf_name": "QUARTIER",
+      "required": true,
+      "description": "街区名称",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "CODE_POSTAL": {
+      "type": "Integer",
+      "width": 5,
+      "precision": 0,
+      "dbf_name": "CODE_POSTA",
+      "required": true,
+      "description": "邮政编码",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "NUMERO_VOIE": {
+      "type": "Integer",
+      "width": 10,
+      "precision": 0,
+      "dbf_name": "NUMERO_VOI",
+      "required": true,
+      "description": "门牌号",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "COMPLEMENT_NUM": {
+      "type": "Text",
+      "width": 10,
+      "precision": 0,
+      "dbf_name": "COMPL_NUM",
+      "required": false,
+      "description": "地址重复标识(bis等)",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "CODE_VOIE": {
+      "type": "Text",
+      "width": 20,
+      "precision": 0,
+      "dbf_name": "CODE_VOIE",
+      "required": true,
+      "description": "道路编码",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "TYPE_VOIE": {
+      "type": "Text",
+      "width": 10,
+      "precision": 0,
+      "dbf_name": "TYPE_VOIE",
+      "required": true,
+      "description": "道路类型",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "NOM_VOIE": {
+      "type": "Text",
+      "width": 100,
+      "precision": 0,
+      "dbf_name": "NOM_VOIE",
+      "required": true,
+      "description": "道路名称",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "COMPLEMENT_VOIE": {
+      "type": "Text",
+      "width": 100,
+      "precision": 0,
+      "dbf_name": "COMPL_VOIE",
+      "required": false,
+      "description": "地址补充信息(小区等)",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "NOM_BATIMENT": {
+      "type": "Text",
+      "width": 100,
+      "precision": 0,
+      "dbf_name": "NOM_BATIME",
+      "required": true,
+      "description": "建筑物名称",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "TYPE_BATIMENT": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "TYPE_BATIM",
+      "required": true,
+      "description": "建筑物类型",
+      "metadata_source": "corrected_by_4dataset_consensus",
+      "storage_fallback": false
+    },
+    "TYPE_CLIENT": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "TYPE_CLIEN",
+      "required": true,
+      "description": "客户类型",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "NB_LOC_RES": {
+      "type": "Integer",
+      "width": 10,
+      "precision": 0,
+      "dbf_name": "NB_LOC_RES",
+      "required": true,
+      "description": "住宅端口数量",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "NB_LOC_PRO": {
+      "type": "Integer",
+      "width": 10,
+      "precision": 0,
+      "dbf_name": "NB_LOC_PRO",
+      "required": false,
+      "description": "商用端口数量",
+      "metadata_source": "corrected_by_4dataset_consensus",
+      "storage_fallback": false
+    },
+    "NB_LOC_TOT": {
+      "type": "Integer",
+      "width": 10,
+      "precision": 0,
+      "dbf_name": "NB_LOC_TOT",
+      "required": true,
+      "description": "端口总数",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "RACCORDEMENT": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "RACCORDEME",
+      "required": true,
+      "description": "接入方式",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "STATUT": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "STATUT",
+      "required": true,
+      "description": "部署状态",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "GESTION": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "GESTION",
+      "required": false,
+      "description": "建筑物管理人",
+      "metadata_source": "corrected_by_4dataset_consensus",
+      "storage_fallback": false
+    },
+    "NUM_GESTIONNAIRE": {
+      "type": "Text",
+      "width": 23,
+      "precision": 0,
+      "dbf_name": "NUM_GESTIO",
+      "required": false,
+      "description": "管理人联系方式",
+      "metadata_source": "corrected_by_4dataset_consensus",
+      "storage_fallback": false
+    },
+    "NB_ETAGE": {
+      "type": "Integer",
+      "width": 2,
+      "precision": 0,
+      "dbf_name": "NB_ETAGE",
+      "required": true,
+      "description": "楼层数",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "COL_MONTANTE": {
+      "type": "Text",
+      "width": 3,
+      "precision": 0,
+      "dbf_name": "COL_MONTAN",
+      "required": true,
+      "description": "是否有垂直主干管",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "SOUS_SOL": {
+      "type": "Text",
+      "width": 3,
+      "precision": 0,
+      "dbf_name": "SOUS_SOL",
+      "required": true,
+      "description": "是否有地下室",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "SOUS_SOL_COMMUN": {
+      "type": "Text",
+      "width": 3,
+      "precision": 0,
+      "dbf_name": "SOUS_SOL_C",
+      "required": false,
+      "description": "是否有公共地下室",
+      "metadata_source": "corrected_by_4dataset_consensus",
+      "storage_fallback": false
+    },
+    "BPE_CODE": {
+      "type": "Text",
+      "width": 20,
+      "precision": 0,
+      "dbf_name": "BPE_CODE",
+      "required": true,
+      "description": "归属光分纤箱编码",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "X": {
+      "type": "Double",
+      "width": 24,
+      "precision": 15,
+      "dbf_name": "X",
+      "required": true,
+      "description": "地理坐标X",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": true
+    },
+    "Y": {
+      "type": "Double",
+      "width": 24,
+      "precision": 15,
+      "dbf_name": "Y",
+      "required": true,
+      "description": "地理坐标Y",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": true
+    },
+    "COMMENT": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "COMMENT",
+      "required": false,
+      "description": "备注信息",
+      "metadata_source": "corrected_by_4dataset_consensus",
+      "storage_fallback": false
+    }
+  },
+  "CABLE": {
+    "CODE": {
+      "type": "Text",
+      "width": 30,
+      "precision": 0,
+      "dbf_name": "CODE",
+      "required": true,
+      "description": "光缆编码",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "NOM": {
+      "type": "Text",
+      "width": 30,
+      "precision": 0,
+      "dbf_name": "NOM",
+      "required": false,
+      "description": "现场命名",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "REF_PLAQUE": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "REF_PLAQUE",
+      "required": true,
+      "description": "归属面板编码",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "REF_NRO": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "REF_NRO",
+      "required": true,
+      "description": "归属NRO编码",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "REF_PM": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "REF_PM",
+      "required": true,
+      "description": "归属PM编码",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "CODE_INFRA": {
+      "type": "Text",
+      "width": 20,
+      "precision": 0,
+      "dbf_name": "CODE_INFRA",
+      "required": true,
+      "description": "光缆承载基础设施编码",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "ORIGINE": {
+      "type": "Text",
+      "width": 20,
+      "precision": 0,
+      "dbf_name": "ORIGINE",
+      "required": true,
+      "description": "光缆上游箱体/站点编码",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "EXTREMITE": {
+      "type": "Text",
+      "width": 20,
+      "precision": 0,
+      "dbf_name": "EXTREMITE",
+      "required": true,
+      "description": "光缆下游箱体/站点编码",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "TYPE_CABLE": {
+      "type": "Text",
+      "width": 15,
+      "precision": 0,
+      "dbf_name": "TYPE_CABLE",
+      "required": true,
+      "description": "光缆类型",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "DIAMETRE": {
+      "type": "Integer",
+      "width": 2,
+      "precision": 3,
+      "dbf_name": "DIAMETRE",
+      "required": false,
+      "description": "直径",
+      "metadata_source": "corrected_by_4dataset_consensus",
+      "storage_fallback": false
+    },
+    "MODE_POSE": {
+      "type": "Text",
+      "width": 30,
+      "precision": 0,
+      "dbf_name": "MODE_POSE",
+      "required": true,
+      "description": "敷设方式",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "CAPACITE": {
+      "type": "Integer",
+      "width": 3,
+      "precision": 0,
+      "dbf_name": "CAPACITE",
+      "required": true,
+      "description": "光纤容量",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "MODULO": {
+      "type": "Integer",
+      "width": 2,
+      "precision": 0,
+      "dbf_name": "MODULO",
+      "required": false,
+      "description": "模块化",
+      "metadata_source": "corrected_by_4dataset_consensus",
+      "storage_fallback": false
+    },
+    "FABRIQUANT": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "FABRIQUANT",
+      "required": true,
+      "description": "光缆厂商编号",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "REF_PRODUIT": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "REF_PRODUI",
+      "required": true,
+      "description": "产品型号",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "TYPE_FIBRE": {
+      "type": "Text",
+      "width": 10,
+      "precision": 0,
+      "dbf_name": "TYPE_FIBRE",
+      "required": true,
+      "description": "光纤类型",
+      "metadata_source": "corrected_by_4dataset_consensus",
+      "storage_fallback": false
+    },
+    "NB_FIBRE_UTIL": {
+      "type": "Integer",
+      "width": 3,
+      "precision": 0,
+      "dbf_name": "NB_FIBRE_U",
+      "required": true,
+      "description": "已用光纤数",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "NB_FIBRE_DISP": {
+      "type": "Integer",
+      "width": 3,
+      "precision": 0,
+      "dbf_name": "NB_FIBRE_D",
+      "required": true,
+      "description": "可用光纤数",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "STATUT": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "STATUT",
+      "required": true,
+      "description": "部署状态",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "PROPRIETAIRE": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "PROPRIETAI",
+      "required": true,
+      "description": "产权方",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "GESTIONNAIRE": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "GESTIONNAI",
+      "required": true,
+      "description": "管理方",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "TYPE_PROP": {
+      "type": "Text",
+      "width": 30,
+      "precision": 0,
+      "dbf_name": "TYPE_PROP",
+      "required": true,
+      "description": "产权类型",
+      "metadata_source": "corrected_by_4dataset_consensus",
+      "storage_fallback": false
+    },
+    "LONGUEUR": {
+      "type": "Double",
+      "width": 24,
+      "precision": 3,
+      "dbf_name": "LONGUEUR",
+      "required": true,
+      "description": "光缆长度(m)",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": true
+    },
+    "COMMENT": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "COMMENT",
+      "required": false,
+      "description": "备注信息",
+      "metadata_source": "corrected_by_4dataset_consensus",
+      "storage_fallback": false
+    }
+  },
+  "INFRASTRUCTURE": {
+    "CODE": {
+      "type": "Text",
+      "width": 30,
+      "precision": 0,
+      "dbf_name": "CODE",
+      "required": true,
+      "description": "基础设施编码",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "NOM": {
+      "type": "Text",
+      "width": 30,
+      "precision": 0,
+      "dbf_name": "NOM",
+      "required": false,
+      "description": "现场命名",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "REF_PLAQUE": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "REF_PLAQUE",
+      "required": true,
+      "description": "归属面板编码",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "ORIGINE": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "ORIGINE",
+      "required": true,
+      "description": "基础设施起点技术点编码",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "EXTREMITE": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "EXTREMITE",
+      "required": true,
+      "description": "基础设施终点技术点编码",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "COMPOSITION": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "COMPOSITIO",
+      "required": true,
+      "description": "管道组合",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "TYPE": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "TYPE",
+      "required": true,
+      "description": "基础设施类型",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "TYPE_LOG": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "TYPE_LOG",
+      "required": true,
+      "description": "逻辑类型",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "STATUT": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "STATUT",
+      "required": true,
+      "description": "部署状态",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "PROPRIETAIRE": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "PROPRIETAI",
+      "required": true,
+      "description": "产权方",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "GESTIONNAIRE": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "GESTIONNAI",
+      "required": true,
+      "description": "管理方",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "LONGUEUR": {
+      "type": "Double",
+      "width": 24,
+      "precision": 3,
+      "dbf_name": "LONGUEUR",
+      "required": true,
+      "description": "基础设施长度(m)",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": true
+    },
+    "COMMENT": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "COMMENT",
+      "required": false,
+      "description": "备注信息",
+      "metadata_source": "corrected_by_4dataset_consensus",
+      "storage_fallback": false
+    }
+  },
+  "ZPM": {
+    "CODE": {
+      "type": "Text",
+      "width": 30,
+      "precision": 0,
+      "dbf_name": "CODE",
+      "required": true,
+      "description": "部署区域编码",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "REF_PLAQUE": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "REF_PLAQUE",
+      "required": true,
+      "description": "归属面板编码",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "REF_NRO": {
+      "type": "Text",
+      "width": 30,
+      "precision": 0,
+      "dbf_name": "REF_NRO",
+      "required": true,
+      "description": "NRO名称",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "REF_SRO": {
+      "type": "Text",
+      "width": 30,
+      "precision": 0,
+      "dbf_name": "REF_SRO",
+      "required": true,
+      "description": "PM名称",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "STATUT": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "STATUT",
+      "required": true,
+      "description": "部署状态",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "NB_PRISES": {
+      "type": "Integer",
+      "width": 10,
+      "precision": 0,
+      "dbf_name": "NB_PRISES",
+      "required": true,
+      "description": "住宅总数",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "COMMENT": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "COMMENT",
+      "required": false,
+      "description": "备注信息",
+      "metadata_source": "corrected_by_4dataset_consensus",
+      "storage_fallback": false
+    }
+  },
+  "ZNRO": {
+    "CODE": {
+      "type": "Text",
+      "width": 30,
+      "precision": 0,
+      "dbf_name": "CODE",
+      "required": true,
+      "description": "部署区域编码",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "REF_PLAQUE": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "REF_PLAQUE",
+      "required": true,
+      "description": "归属面板编码",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "REF_NRO": {
+      "type": "Text",
+      "width": 30,
+      "precision": 0,
+      "dbf_name": "REF_NRO",
+      "required": true,
+      "description": "NRO名称",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "STATUT": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "STATUT",
+      "required": true,
+      "description": "部署状态",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "NB_PRISES": {
+      "type": "Integer",
+      "width": 10,
+      "precision": 0,
+      "dbf_name": "NB_PRISES",
+      "required": true,
+      "description": "端口总数",
+      "metadata_source": "OFFICIAL_REGISTER",
+      "storage_fallback": false
+    },
+    "COMMENT": {
+      "type": "Text",
+      "width": 50,
+      "precision": 0,
+      "dbf_name": "COMMENT",
+      "required": false,
+      "description": "备注信息",
+      "metadata_source": "corrected_by_4dataset_consensus",
+      "storage_fallback": false
+    }
+  }
+}

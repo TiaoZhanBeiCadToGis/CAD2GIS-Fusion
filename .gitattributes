@@ -25,3 +25,6 @@
 project/data/output/final/** -text -whitespace linguist-generated=true
 project/data/gallery/** -text -whitespace linguist-generated=true
 project/docs/evidence/** -text -whitespace linguist-generated=true
+# Frozen runtime and vendored sources retain audited bytes on every platform.
+project/runtime/** -text -whitespace
+project/vendor/qgis/** -text -whitespace
