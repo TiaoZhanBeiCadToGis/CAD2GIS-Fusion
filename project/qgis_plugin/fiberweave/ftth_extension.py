@@ -7,9 +7,9 @@ def register_ftth(plugin):
     if plugin.iface is None or getattr(plugin,'ftth_extension',None) is not None:return
     plugin.ftth_extension=FtthExtension(plugin)
 
-def unregister_ftth(plugin):
+def unregister_ftth(plugin,*,decision=None):
     extension=getattr(plugin,'ftth_extension',None)
-    if extension is not None:extension.dispose();plugin.ftth_extension=None
+    if extension is not None:extension.dispose(decision=decision);plugin.ftth_extension=None
 
 class FtthExtension:
     def __init__(self,plugin):
@@ -28,9 +28,12 @@ class FtthExtension:
             return self.dock
         except Exception as e:QMessageBox.warning(self.iface.mainWindow(),'FTTH工程绘制无法打开',str(e))
 
-    def dispose(self):
+    def prepare_unload(self):
+        return self.dock.prepare_workspace_close() if self.dock is not None else None
+
+    def dispose(self,*,decision=None):
         # Runs before the existing plugin teardown. Cancel/failure preserves the
         # workspace and stops teardown; never silently drops edit buffers.
         if self.dock:
-            self.dock.close_workspace();self.dock.stop_tool();self.iface.removeDockWidget(self.dock);self.dock.deleteLater();self.dock=None
+            self.dock.close_workspace(decision=decision);self.dock.stop_tool();self.iface.removeDockWidget(self.dock);self.dock.deleteLater();self.dock=None
         self.iface.removePluginMenu(self.plugin.MENU,self.action);self.iface.removeToolBarIcon(self.action);self.action.deleteLater()

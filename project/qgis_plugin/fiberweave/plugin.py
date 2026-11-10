@@ -92,8 +92,14 @@ class FiberWeavePlugin:
             QgsApplication.processingRegistry().addProvider(self.provider)
 
     def unload(self):
+        # Collect FTTH's decision first, but do not discard or detach anything
+        # until all legacy review/engineering cancellation guards have passed.
+        extension = getattr(self, 'ftth_extension', None)
+        ftth_decision = extension.prepare_unload() if extension is not None else None
+        if self.design_plugin is not None:
+            self.design_plugin.unload()
         from .ftth_extension import unregister_ftth
-        unregister_ftth(self)
+        unregister_ftth(self, decision=ftth_decision)
         for name in ('cold_start_action','imagery_action','multisource_action'):
             action=getattr(self,name,None)
             if action is not None and self.iface is not None:
@@ -103,9 +109,6 @@ class FiberWeavePlugin:
             self.iface.removePluginMenu(self.MENU, self.visualization_action)
             self.visualization_action.deleteLater()
             self.visualization_action = None
-        # A cancelled review close must leave all host resources registered.
-        if self.design_plugin is not None:
-            self.design_plugin.unload()
         if getattr(self, 'handover_action', None) is not None and self.iface is not None:
             self.iface.removePluginMenu(self.MENU, self.handover_action)
             self.handover_action.deleteLater()
@@ -177,6 +180,10 @@ class FiberWeavePlugin:
             return
         dock = extension.show()
         if dock is not None and operation in ('new', 'open', 'import'):
+            if operation == 'import' and dock.ws is None:
+                dock.run(dock.new_workspace)
+                if dock.ws is None:
+                    return
             callback = {'new': dock.new_workspace, 'open': dock.open_workspace,
                         'import': dock.import_layers}[operation]
             dock.run(callback)

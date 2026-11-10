@@ -20,7 +20,9 @@ Local visual-model weights and their Python environment are external dependencie
 
 Install `releases/FiberWeave-QGIS.zip` through QGIS's Install from ZIP function, then restart QGIS to replace loaded Python modules. It installs the single `fiberweave` plugin.
 
-The code ZIP contains the engine, cold runtime, FTTH schema/UI and vendored portable dependencies. It excludes model weights, environments, machine secrets and approximately 533 MiB of Plan/EJA02 imagery caches. Those caches are optional project data, not a prerequisite for blank FTTH drawing or importing one's own generic project. Existing registered projects can be selected using **多源通行设计 → 打开项目**. The local legacy Plan/EJA02 cache remains untouched.
+The code ZIP contains the engine, cold runtime, FTTH schema/UI and vendored portable dependencies. It excludes model weights, environments, machine secrets and approximately 533 MiB of Plan/EJA02 imagery caches. Those caches are optional project data, not a prerequisite for blank FTTH drawing or importing one's own generic project. Existing registered projects can be selected using **多源通行设计 → 打开项目**.
+
+Before upgrading through QGIS, preserve any project data stored inside the old plugin directory: ZIP installation may replace that directory. Move or back up `surveys/multisource` to a separate user-owned project directory, then use **打开项目** to select its Plan/EJA02 `project.json`. Source images/model paths may need reconfiguration on a different machine. The release preparation itself does not modify the installed plugin or user projects.
 
 Build from the checked-out repository, without a prior plugin installation:
 

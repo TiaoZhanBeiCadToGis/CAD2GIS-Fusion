@@ -37,6 +37,32 @@ class Iface:
     def setActiveLayer(self,layer):self.active=layer
 
 class UnifiedEntryTests(unittest.TestCase):
+    def test_cancelled_review_unload_preserves_ftth_workspace_and_host_actions(self):
+        from fiberweave.plugin import FiberWeavePlugin
+        from qgis_plugin.cad2gis_design.plugin import DesignReviewPlugin
+        from cad2gis.ftth.workspace import Workspace
+        from qgis.core import QgsGeometry,QgsPointXY
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        iface=Iface();plugin=FiberWeavePlugin(iface)
+        try:
+            plugin.initGui();plugin.show_ftth_design();extension=plugin.ftth_extension;dock=extension.dock
+            workspace=Workspace.create(Path(isolated.name)/'unload',QgsProject.instance(),'EPSG:32629');dock.set_workspace(workspace)
+            uid=workspace.place_device('SITE','PM',QgsGeometry.fromPointXY(QgsPointXY(500000,3600000)))
+            review=DesignReviewPlugin(iface);review.engineering_dock=SimpleNamespace(confirm_close=lambda:False)
+            plugin.design_plugin=review;before=list(iface.menus)
+            with patch.object(QMessageBox,'question',return_value=QMessageBox.Discard):
+                with self.assertRaises(RuntimeError):plugin.unload()
+            self.assertIs(plugin.ftth_extension,extension)
+            self.assertIs(dock.ws,workspace)
+            self.assertEqual(workspace.object(uid)[0],'SITE')
+            self.assertEqual(iface.menus,before)
+        finally:
+            plugin.design_plugin=None
+            if getattr(plugin,'ftth_extension',None) and plugin.ftth_extension.dock:
+                plugin.ftth_extension.dock.close_workspace(decision='discard')
+            plugin.unload();QgsProject.instance().clear();iface.window.close()
+
     def test_blank_project_workbench_and_menu_share_persistent_ftth_editor(self):
         from fiberweave.plugin import FiberWeavePlugin
         from cad2gis.ftth.workspace import Workspace

@@ -19,11 +19,11 @@ Architecture: restore installed, tested source modules into their canonical repo
 
 ## Tasks
 
-- [ ] Inventory and pin installed 1.5.15 source; restore canonical source paths, FTTH tests and regression suites.
-- [ ] Add a failing native test for unified FTTH entry, then implement the callback entry without duplicating editor state.
-- [ ] Add deterministic release builder and archive completeness tests; prepare 1.6.0 metadata and notes.
-- [ ] Run FTTH native behavior suite, packaged startup/integration tests and relevant routing/review regressions.
-- [ ] Review staged source, archive content and build provenance independently; fix important findings.
+- [x] Inventory and pin installed 1.5.15 source; restore canonical source paths, FTTH tests and regression suites.
+- [x] Add a failing native test for unified FTTH entry, then implement the callback entry without duplicating editor state.
+- [x] Add deterministic release builder and archive completeness tests; prepare 1.6.0 metadata and notes.
+- [x] Run FTTH native behavior suite, packaged startup/integration tests and relevant routing/review regressions.
+- [x] Review staged source, archive content and build provenance independently; fix important findings.
 - [ ] Commit verified source as configured local author, push release branch, create PR, check CI and merge to main if allowed.
 
 ## Ledger
@@ -31,3 +31,9 @@ Architecture: restore installed, tested source modules into their canonical repo
 Investigation: installed plugin is 1.5.15, remote main is 1.4.0. FTTH is installed as a separate menu/toolbar extension, but the unified workbench has no FTTH entry. The local root and topology worktrees contain unrelated uncommitted changes; they remain untouched.
 
 Ruling: use a managed C-drive worktree to avoid disturbing current work and filling D. Keep large imagery/model caches outside the code release; ship a separately identified optional local preset pack if needed.
+
+Validation: 31 native FTTH behavior tests, 5 installer/archive tests, 70 routing unit checks and 97 review regression tests passed. Native clean-package entry passed. A real, synthetic UTM48S two-PM import/QProcess/dual-candidate/native-reopen test passed in 464.187 seconds; it is not a new full real-Plan/EJA optimization run. 798 frozen runtime files match the installed source bytes.
+
+Review: independent reviewer found early FTTH teardown before legacy review cancellation; a dirty-workspace native regression reproduced it, then passed after preflight decisions were separated from teardown. Import-without-workspace now offers creation before importing. Focused fix review reports both findings resolved. Final archive is regenerated after source changes.
+
+Ruling: upgrading QGIS may replace plugin-local survey caches. Make one local C-drive backup ZIP, keep it outside Git and document restoring it as external project data. Do not modify the currently installed plugin.

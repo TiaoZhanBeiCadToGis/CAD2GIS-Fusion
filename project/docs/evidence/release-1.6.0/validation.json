@@ -30,5 +30,15 @@
       "COST",
       "LENGTH"
     ]
+  },
+  "final_archive": {
+    "sha256": "fa233bf042ff8c4b7526745a3c95e46a55b61ac9ab35ab2c98f1b11d5d239e8d",
+    "source_parity_files": 2998,
+    "source_parity": "PASS"
+  },
+  "independent_review": {
+    "status": "IMPORTANT_AND_MINOR_RESOLVED",
+    "fix": "FTTH preflight before legacy unload cancellation; import starts workspace creation if needed",
+    "native_regression_tests": 2
   }
 }

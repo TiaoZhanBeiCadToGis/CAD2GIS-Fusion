@@ -90,13 +90,20 @@ class FtthDock(QDockWidget):
         features=self.ws.layers[role].selectedFeatures()
         if features:self.selected=str(features[0]['fw_uuid']);self.render_properties()
 
+    def prepare_workspace_close(self):
+        """Collect the decision without discarding or detaching any editor state."""
+        if not self.ws or not self.ws.group.modifiedLayers():return 'save'
+        result=QMessageBox.question(self,'关闭FTTH工程','有未保存的工程修改。保存、明确放弃，或取消关闭？',QMessageBox.Save|QMessageBox.Discard|QMessageBox.Cancel,QMessageBox.Cancel)
+        decision={QMessageBox.Save:'save',QMessageBox.Discard:'discard'}.get(result,'cancel')
+        if decision=='cancel':raise ValueError('已取消关闭，未保存编辑仍保留。')
+        if decision=='save':self.ws.save()
+        return decision
+
     def close_workspace(self,*,decision=None):
         if not self.ws:return
         w=self.ws
+        if decision is None:decision=self.prepare_workspace_close()
         if w.group.modifiedLayers():
-            if decision is None:
-                result=QMessageBox.question(self,'关闭FTTH工程','有未保存的工程修改。保存、明确放弃，或取消关闭？',QMessageBox.Save|QMessageBox.Discard|QMessageBox.Cancel,QMessageBox.Cancel)
-                decision={QMessageBox.Save:'save',QMessageBox.Discard:'discard'}.get(result,'cancel')
             if decision=='save':w.save()
             elif decision!='discard':raise ValueError('已取消关闭，未保存编辑仍保留。')
         self.detach_workspace();w.close(discard=decision=='discard');self.selected=None;self.refresh()
