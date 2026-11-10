@@ -16,6 +16,8 @@ The cold runtime preserves the installed multi-source ground preparation, Google
 
 Local visual-model weights and their Python environment are external dependencies. Use reviewed GIS surfaces when inference is not configured. Source ambiguity remains pending; research results are not construction permission or engineering acceptance.
 
+See the [Chinese local visual-model setup guide](../../project/docs/LOCAL_VISION_SETUP.md) for pinned model downloads, SHA-256 checks, Windows CPU environment installation, project configuration, and troubleshooting. This documentation update does not change the 1.6.0 plugin archive.
+
 ## Installation and optional project data
 
 Install `releases/FiberWeave-QGIS.zip` through QGIS's Install from ZIP function, then restart QGIS to replace loaded Python modules. It installs the single `fiberweave` plugin.

@@ -33,6 +33,8 @@ QGIS新版增加统一的FTTH工程绘制入口，包含现有多源通行设计
 
 DWG 使用 ODA 等受支持转换器，完整地图工程使用 QGIS。普通转换可离线运行；自然语言 Agent 在设置中连接兼容 API。安装包摘要见 [SHA256SUMS.txt](releases/SHA256SUMS.txt)。
 
+使用卫星影像自动分割建筑、道路时，另需配置独立本地视觉环境。模型下载链接、SHA256、Windows安装命令和插件填写步骤见 [本地视觉模型配置](project/docs/LOCAL_VISION_SETUP.md)。FTTH交互绘制和使用已复核GIS地面求解不需要安装视觉模型。
+
 ## 精选五图工程样例
 
 `project/data/cad_input` 收录 **摩洛哥 1 张、印尼 4 张**：AGA、Hutabohu、Kletek、Lamteh 主图与 SF 图。保留原始 DWG、来源清单和内容摘要，覆盖建筑接入、Homepass/FAT、杆路与主干光缆等不同表达。
