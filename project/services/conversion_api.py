@@ -174,10 +174,17 @@ async def _host_lifespan(_app):
     yield
 
 
+_WEB_MANIFEST = _PROJECT_ROOT.parent / "web" / "package.json"
+_WEB_VERSION = (
+    json.loads(_WEB_MANIFEST.read_text(encoding="utf-8"))["version"]
+    if _WEB_MANIFEST.is_file()
+    else __version__
+)
+
 app = FastAPI(
     title="CAD2GIS 转换服务",
     description="电信工程 CAD(DWG/DXF)→ GIS 智能转换,FTTH 光纤到户。",
-    version=__version__,
+    version=_WEB_VERSION,
     lifespan=_host_lifespan,
 )
 app.include_router(gallery_api.router)
