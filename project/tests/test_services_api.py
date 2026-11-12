@@ -14,6 +14,8 @@ OUTPUT_ROOT monkeypatch 到 tmp_path,不污染 data/output/。
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 import time
 
 import pytest
@@ -41,6 +43,10 @@ def test_health_ok(client):
     body = r.json()
     assert body["status"] == "ok"
     assert body["service"] == "cad2gis"
+    manifest = Path(__file__).resolve().parents[2] / "web" / "package.json"
+    version = json.loads(manifest.read_text(encoding="utf-8"))["version"]
+    assert body["version"] == version
+    assert client.get("/openapi.json").json()["info"]["version"] == version
 
 
 def test_runtime_endpoint_is_public_safe_and_truthful(client, monkeypatch):

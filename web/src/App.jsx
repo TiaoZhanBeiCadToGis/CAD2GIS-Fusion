@@ -1,6 +1,7 @@
 import { Component, lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowLeft, ArrowUpRight } from 'lucide-react'
+import { version } from '../package.json'
 import { createJob } from './api'
 import StartPage from './pages/StartPage'
 import AgentSettings from './components/AgentSettings'
@@ -19,7 +20,7 @@ import './Nocturne.css'
 
 export function Brand({ compact = false }) {
   return (
-    <Link className={`brand ${compact ? 'brand-compact' : ''}`} to="/" aria-label="FiberWeave home">
+    <Link className={`brand ${compact ? 'brand-compact' : ''}`} to="/" aria-label="FiberWeave home" title={`FiberWeave ${version}`}>
       <img className="brand-mark" src="/media/fiberweave.svg" width="42" height="42" alt="" />
       <span>Fiber<em>Weave</em></span>
     </Link>

@@ -18,7 +18,7 @@ WEB_FOLDERS = (
 )
 WEB_FILES = (
     "Start-FiberWeave.cmd", "Start-FiberWeave.ps1", "web/open-fiberweave.ps1",
-    "web/start-web.ps1", "project/requirements.txt", "project/requirements-mcp.txt",
+    "web/start-web.ps1", "web/package.json", "project/requirements.txt", "project/requirements-mcp.txt",
     "project/.env.example", "project/docs/MCP_LOCAL_GUIDE.md",
     "project/docs/RELEASE.md",
     "project/docs/EVIDENCE_WORKFLOW.md",
@@ -57,6 +57,7 @@ def web_members(root: Path = ROOT):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--skip-web-build", action="store_true", help="Package an already verified web/dist")
+    parser.add_argument("--web-only", action="store_true", help="Reuse the current QGIS archive")
     args = parser.parse_args()
     if not args.skip_web_build:
         if (ROOT / 'project/data/cad_input/current.json').is_file():
@@ -69,22 +70,28 @@ def main():
         raise RuntimeError("Build web/dist before packaging")
     release = ROOT / "releases"
     release.mkdir(exist_ok=True)
-    env = dict(os.environ, PATH=str(Path(sys.executable).parent) + os.pathsep + os.environ.get("PATH", ""))
-    subprocess.run([
-        "powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
-        str(ROOT / "project/scripts/build_qgis_plugin.ps1"),
-        "-PythonExecutable", sys.executable,
-    ], env=env, check=True)
-    plugin_temporary = release / "FiberWeave-QGIS.tmp"
-    shutil.copyfile(ROOT / "project/dist/qgis-plugin/FiberWeave-QGIS.zip", plugin_temporary)
-    plugin_temporary.replace(release / "FiberWeave-QGIS.zip")
+    plugin_archive = release / "FiberWeave-QGIS.zip"
+    if args.web_only:
+        if not plugin_archive.is_file():
+            raise FileNotFoundError(plugin_archive)
+    else:
+        env = dict(os.environ, PATH=str(Path(sys.executable).parent) + os.pathsep + os.environ.get("PATH", ""))
+        subprocess.run([
+            "powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+            str(ROOT / "project/scripts/build_qgis_plugin.ps1"),
+            "-PythonExecutable", sys.executable,
+        ], env=env, check=True)
+        plugin_temporary = release / "FiberWeave-QGIS.tmp"
+        shutil.copyfile(ROOT / "project/dist/qgis-plugin/FiberWeave-QGIS.zip", plugin_temporary)
+        plugin_temporary.replace(plugin_archive)
+    web_version = json.loads((ROOT / "web/package.json").read_text(encoding="utf-8"))["version"]
     archive_path = release / "FiberWeave-Web.zip"
     temporary = archive_path.with_suffix(".tmp")
     with zipfile.ZipFile(temporary, "w", zipfile.ZIP_DEFLATED) as archive:
         for path, name in web_members():
             archive.write(path, "FiberWeave/" + name)
         archive.writestr("FiberWeave/README.md", (
-            "# FiberWeave 网站\n\n"
+            f"# FiberWeave 网站 {web_version}\n\n"
             "Windows x64 完整解压到可写目录，双击 Start-FiberWeave.cmd。\n"
             "首次启动会按需下载校验 Python、创建 .venv 并联网安装依赖；之后双击打开。无需 Node.js。\n"
             "DWG 需 ODA，完整 QGIS 工程需 QGIS。Agent 由部署方连接在线服务，使用者无需安装模型。\n"

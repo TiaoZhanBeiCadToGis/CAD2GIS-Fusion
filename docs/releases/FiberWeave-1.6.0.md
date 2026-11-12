@@ -1,6 +1,6 @@
 # FiberWeave 1.6.0
 
-This QGIS technical preview consolidates the installed 1.5.15 capabilities and FTTH drawing extension into a source-built release. QGIS 3.44 is the validated target. The website remains on its separate existing release; this change does not relabel the website as 1.6.0.
+This QGIS technical preview consolidates the installed 1.5.15 capabilities and FTTH drawing extension into a source-built release. QGIS 3.44 is the validated target. The separate [website 1.6.0 release](../../project/docs/RELEASE.md) packages the local browser workflow.
 
 ## FTTH engineering drawing
 

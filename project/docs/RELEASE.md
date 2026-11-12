@@ -1,4 +1,10 @@
-# FiberWeave 1.4.0
+# FiberWeave 网页 1.6.0
+
+本次发布将网页源码、运行服务和 Windows 本地安装包的版本统一为 1.6.0。安装包内含已构建网页、共享转换服务与五份发布样例。网页提供 CAD 转换、原图与字段追溯、配准复核、版本采用、规则审查及局部辅助设计。FTTH 工程绘制和多源通行设计在 QGIS 插件中操作。
+
+完整解压 `releases/FiberWeave-Web.zip`，双击 `Start-FiberWeave.cmd`。服务启动后可在 `/health` 确认版本。开发者可用 `python project/scripts/build_release.py --web-only` 构建网页包并更新摘要。五图转换、配准和 QGIS 搬移的基线见下节。
+
+## FiberWeave 1.4.0 基线记录
 
 本版把原图接入、证据追溯、配准复核、版本采用和 QGIS 交付连接为连续流程，并将发行样例收敛为摩洛哥 1 张、印尼 4 张。
 
